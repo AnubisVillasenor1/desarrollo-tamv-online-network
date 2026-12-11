@@ -242,6 +242,7 @@ import { registerEconomyRoutes } from './routes/economy';
 import { registerNativeEnginesRoutes } from './routes/native-engines';
 import { registerSkillCatalogRoutes, SKILL_CATALOG_PUBLIC_SURFACE } from './routes/skill-catalog';
 import { registerGiftCatalogRoutes, GIFT_CATALOG_PUBLIC_SURFACE } from './routes/gift-catalog';
+import { registerSocialWallRoutes, SOCIAL_WALL_PUBLIC_SURFACE } from './routes/social-wall';
 import { registerCodexCapabilityRoutes } from './routes/codex-capabilities';
 import { registerHeptafederatedPreflightRoutes } from './routes/heptafederated-preflight';
 import { registerTreasuryRoutes } from './routes/treasury';
@@ -7010,6 +7011,16 @@ registerGiftCatalogRoutes({
   enforceRateLimit,
   rateLimiter: publicCognitionLimiter,
   publicSurface: GIFT_CATALOG_PUBLIC_SURFACE,
+});
+
+// Social wall: visibilidad, cotización de superlike y vista previa del feed
+// (state: draft | engine-generated). Cálculo determinista en memoria; no persiste
+// posts, no cobra, no emite tokens y no mueve fondos.
+registerSocialWallRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  publicSurface: SOCIAL_WALL_PUBLIC_SURFACE,
 });
 
 // Codex crosswalk: admin-only read access to the 20-family architecture catalog.

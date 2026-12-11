@@ -2137,3 +2137,148 @@ paths:
           description: GIFT_NOT_FOUND
         "429":
           description: Límite de peticiones alcanzado
+
+  /api/v1/social-wall/capabilities:
+    get:
+      summary: Capacidades y límites del muro social determinista
+      description: Publica modos de visibilidad, límites de superlike y tamaño máximo del feed. Es introspección de solo lectura; no persiste posts, no emite tokens y no mueve fondos.
+      operationId: getSocialWallCapabilities
+      responses:
+        "200":
+          description: Resumen con fundsMoved=false
+        "429":
+          description: Límite de peticiones alcanzado
+
+  /api/v1/social-wall/superlike-quote:
+    post:
+      summary: Cotización exacta de un superlike (sin mover fondos)
+      description: Calcula la parte del creador y de la plataforma en centavos enteros, con reparto 20/30/50 de la comisión. No cobra, no debita y no transfiere; toda respuesta declara fundsMoved=false.
+      operationId: quoteSocialWallSuperlike
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                priceMinor:
+                  type: integer
+                  minimum: 100
+                  maximum: 100000
+                  default: 500
+                platformFeeBps:
+                  type: integer
+                  minimum: 2000
+                  maximum: 5000
+                  default: 2500
+      responses:
+        "200":
+          description: Cotización con reparto exacto y fundsMoved=false
+        "400":
+          description: SOCIAL_WALL_QUOTE_INVALID o SOCIAL_WALL_QUOTE_OUT_OF_RANGE
+        "429":
+          description: Límite de peticiones alcanzado
+
+  /api/v1/social-wall/feed-preview:
+    post:
+      summary: Vista previa determinista del feed con visibilidad resuelta
+      description: Ordena hasta 50 posts por engagement, ingresos, ética y curación, y resuelve qué ve cada viewer. Calcula en memoria; no persiste, no modera y no concede acceso.
+      operationId: previewSocialWallFeed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [posts]
+              properties:
+                posts:
+                  type: array
+                  maxItems: 50
+                  items:
+                    type: object
+                    required: [id, authorId, createdAt, visibility, isCensoredForPublic, ethicalScore, riskScore, engagement]
+                    properties:
+                      id:
+                        type: string
+                      authorId:
+                        type: string
+                      createdAt:
+                        type: string
+                        format: date-time
+                      visibility:
+                        type: string
+                        enum: [PUBLIC_FREE, LOCKED_PREVIEW, SUBSCRIBERS_ONLY, OWNER_ONLY]
+                      unlockPriceMinor:
+                        type: integer
+                        minimum: 0
+                      isCensoredForPublic:
+                        type: boolean
+                      ethicalScore:
+                        type: number
+                      riskScore:
+                        type: number
+                      engagement:
+                        type: object
+                        required: [tachidos, tadehuevs, comments, shares, creatorRevenueMinor, platformRevenueMinor, badgesRevenueMinor]
+                        properties:
+                          tachidos:
+                            type: integer
+                            minimum: 0
+                          tadehuevs:
+                            type: integer
+                            minimum: 0
+                          comments:
+                            type: integer
+                            minimum: 0
+                          shares:
+                            type: integer
+                            minimum: 0
+                          creatorRevenueMinor:
+                            type: integer
+                            minimum: 0
+                          platformRevenueMinor:
+                            type: integer
+                            minimum: 0
+                          badgesRevenueMinor:
+                            type: integer
+                            minimum: 0
+                      governance:
+                        type: object
+                        required: [weight, curationStatus]
+                        properties:
+                          weight:
+                            type: number
+                          curationStatus:
+                            type: string
+                            enum: [PENDING, APPROVED, FLAGGED, SANCTIONED]
+                viewer:
+                  type: object
+                  properties:
+                    viewerId:
+                      type: string
+                      nullable: true
+                    subscriptions:
+                      type: array
+                      maxItems: 500
+                      items:
+                        type: string
+                    paidUnlocks:
+                      type: array
+                      maxItems: 500
+                      items:
+                        type: string
+                    isModerator:
+                      type: boolean
+                limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 200
+                  default: 50
+      responses:
+        "200":
+          description: Feed ordenado con visibilidad resuelta y fundsMoved=false
+        "400":
+          description: SOCIAL_WALL_INPUT_INVALID
+        "429":
+          description: Límite de peticiones alcanzado

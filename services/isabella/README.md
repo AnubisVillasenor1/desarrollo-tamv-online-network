@@ -27,7 +27,7 @@ corepack pnpm install --frozen-lockfile
 
 Un build local no equivale a una liberación. Antes de desplegar, exige evidencia del SHA exacto para `pnpm run validate`, la suite de seguridad, auditoría de dependencias, SBOM, escaneo de secretos, `pnpm run deploy:readiness` con configuración real del entorno y smoke post-deploy. El flujo de producción además requiere aprobación humana en el environment protegido, readiness satisfactoria, verificación canary y rollback probado. Si una puerta no se observó, se reporta pendiente; no se infiere como aprobada.
 
-## Superficie HTTP (355 entradas en el inventario de rutas; madurez variable)
+## Superficie HTTP (374 entradas en el inventario de rutas; madurez variable)
 
 ### Gobernanza y runtime
 - `GET /api/v1/nexus`, `GET /api/v1/nexus/health` — runtime Nexus (grafo, agente, workflows, cuántica local).
@@ -137,16 +137,16 @@ node scripts/repository-assurance.mjs  # 44/44 gates
 
 Un solo porcentaje, calculado por `scripts/production-progress.mjs` sobre cuatro ejes con peso declarado y evidencia sellada en `docs/status/production-progress-evidence.json`. Para reproducirlo: `node scripts/production-progress.mjs`; `--check` falla si la evidencia no corresponde al árbol actual.
 
-- **21,6 % es avance ponderado, no aptitud.** Con las diez puertas de despliegue sin evidencia sellada el sistema **no es desplegable hoy**, y el número no afirma lo contrario.
+- **21,7 % es avance ponderado, no aptitud.** Con las diez puertas de despliegue sin evidencia sellada el sistema **no es desplegable hoy**, y el número no afirma lo contrario.
 
 ## Evidencia actual
 
-AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=21.6%
+AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=21.7%
 
 > Nota: esta cifra es la que calcula `scripts/production-progress.mjs` en este árbol. Es el output del instrumento (avance ponderado, no aptitud): con `health_readiness` sin evidencia y 0/10 puertas de despliegue cerradas, el sistema no es desplegable hoy.
 Mientras no exista un denominador de requisitos ponderados y reproducible, una cifra agregada sería especulación y no se presenta como hecho.
 
-- **414 archivos de prueba / 2971 pruebas verdes**.
+- **416 archivos de prueba / 2999 pruebas verdes**.
 - `tsc --noEmit` = 0, `tsc -p tsconfig.layers.json` = 0.
 - ESLint 0 warnings, Prettier limpio en archivos nuevos.
 - Build: 2.6 MB, `node --check` OK.
@@ -183,7 +183,7 @@ docs/
   canon/           # Documentos canónicos importados con SHA-256
   infinity/        # Mapa operativo de la fusión Master Consolidated
   rfc/             # RFC-0001..0012
-  api/             # Inventario de rutas (355)
+  api/             # Inventario de rutas (374)
 tests/             # 397 archivos, 2843 pruebas
 ```
 

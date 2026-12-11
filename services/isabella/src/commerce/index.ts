@@ -16,3 +16,4 @@ export * from './pricing';
 export * from './revenue-share';
 export * from './gift-catalog';
 export * from './dream-auction';
+export * from './social-wall';
