@@ -20,9 +20,6 @@ CREATE TABLE IF NOT EXISTS public.isabella_ml_training_consents (
   )
 );
 
-CREATE INDEX IF NOT EXISTS isabella_ml_training_consent_scope_idx
-  ON public.isabella_ml_training_consents (territory_id, dataset_id, dataset_sha256, purpose, status);
-
 COMMENT ON TABLE public.isabella_ml_training_consents IS
   'Server-verified consent grants bound to the exact dataset hash, territory, dataset ID, and model-training purpose. Client requests cannot create grants.';
 COMMENT ON COLUMN public.isabella_ml_training_consents.consent_evidence_sha256 IS
