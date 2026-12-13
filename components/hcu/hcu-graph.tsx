@@ -181,7 +181,7 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
       </div>
       <div className="hcu-map-links">
         {hasActiveFilters && <button type="button" className="hcu-reset-button" onClick={resetFilters}>{english ? "Reset filters" : "Limpiar filtros"}</button>}
-        <a href="/api/v1/hcu/graph" target="_blank" rel="noopener noreferrer">{english ? "Public graph API" : "API pública del grafo"}<ArrowUpRight aria-hidden="true" /></a>
+        <a href="/api/v1/hcu/graph" target="_blank" rel="noopener noreferrer">{english ? "Public source graph API" : "API del grafo público de origen"}<ArrowUpRight aria-hidden="true" /></a>
       </div>
     </div>
 
@@ -320,12 +320,12 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
           <button type="button" className="button button-copper hcu-scenario-link" onClick={() => onUseAtom(selectedAtom.id)}>{english ? "Use as scenario input" : "Usar en el escenario"}<ArrowUpRight aria-hidden="true" /></button>
           <div className="hcu-related-list">
             <h4>{english ? "Related relationships" : "Relaciones relacionadas"}<span>{selectedAtomEdges.length}</span></h4>
-            {selectedAtomEdges.length ? selectedAtomEdges.map((edge) => <button type="button" key={edge.id} className="hcu-related-link" onClick={() => setSelection({ kind: "edge", id: edge.id })}><span>{relationshipName(edge)}</span><small>{localizedEvidenceStatus(edge.evidenceStatus, english)}</small></button>) : <p>{english ? "No public relationships are connected to this node yet." : "Aún no hay relaciones públicas conectadas a este nodo."}</p>}
+            {selectedAtomEdges.length ? selectedAtomEdges.map((edge) => <button type="button" key={edge.id} className="hcu-related-link" onClick={() => setSelection({ kind: "edge", id: edge.id })}><span>{relationshipName(edge)}</span><small>{localizedEvidenceStatus(edge.evidenceStatus, english)}</small></button>) : <p>{english ? "No relationships are connected to this node yet." : "Aún no hay relaciones conectadas a este nodo."}</p>}
           </div>
         </> : selectedEdge ? <>
           <p className="hcu-selection-kicker">{english ? "RELATIONSHIP · HYPEREDGE" : "RELACIÓN · HIPERARISTA"}</p>
           <h3 className="hcu-inspector-title">{relationshipName(selectedEdge)}</h3>
-          <p className="hcu-inspector-copy">{english ? "A declared relationship in the public graph. Its direction and status do not establish causation or independent verification." : "Relación declarada en el grafo público. Su dirección y estado no demuestran causalidad ni verificación independiente."}</p>
+          <p className="hcu-inspector-copy">{english ? "A declared relationship in the unified graph. Its source profile, direction and status do not establish causation or independent verification." : "Relación declarada en el grafo unificado. Su perfil de origen, dirección y estado no demuestran causalidad ni verificación independiente."}</p>
           <dl className="hcu-edge-detail-list">
             <div><dt>{english ? "Status" : "Estado"}</dt><dd>{localizedEvidenceStatus(selectedEdge.evidenceStatus, english)}</dd></div>
             <div><dt>{english ? "Weight" : "Peso"}</dt><dd>{selectedEdge.weight}</dd></div>
@@ -347,13 +347,13 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
     </div>
 
     <section className="hcu-edges" aria-labelledby="hcu-edges-title">
-      <div className="hcu-section-heading hcu-relationships-heading"><div><p className="eyebrow">{english ? "RELATIONSHIP REGISTER" : "REGISTRO DE RELACIONES"}</p><h2 id="hcu-edges-title">{english ? "Trace the connections." : "Sigue cada conexión."}</h2></div><p>{english ? "Every public edge retains its declared status, sign, weight, delay and source details." : "Cada arista pública conserva su estado declarado, signo, peso, rezago y datos de procedencia."}</p></div>
+      <div className="hcu-section-heading hcu-relationships-heading"><div><p className="eyebrow">{english ? "RELATIONSHIP REGISTER" : "REGISTRO DE RELACIONES"}</p><h2 id="hcu-edges-title">{english ? "Trace the connections." : "Sigue cada conexión."}</h2></div><p>{english ? "Every edge retains its source profile, declared status, sign, weight, delay and provenance details." : "Cada arista conserva su perfil de origen, estado declarado, signo, peso, rezago y procedencia."}</p></div>
       {visibleEdges.length ? <div className="hcu-edge-list">{visibleEdges.map((edge) => <article className="hcu-edge-card" key={edge.id}>
         <button type="button" className="hcu-edge-select" onClick={() => { setSelection({ kind: "edge", id: edge.id }); setView("3d") }}><span>{relationshipName(edge)}</span><ArrowUpRight aria-hidden="true" /></button>
         <div className="hcu-edge-meta"><span>{english ? "Weight" : "Peso"} {edge.weight}</span><span>{english ? "Delay" : "Rezago"} {edge.delayYears} {english ? "years" : "años"}</span><span>{edge.tqafLevel ?? "TQAF —"}</span><span>{localizedEvidenceStatus(edge.evidenceStatus, english)}</span></div>
         <p>{english ? "Source" : "Fuente"}: {safeExternalUrl(edge.sourceUrl) ? <a href={safeExternalUrl(edge.sourceUrl) ?? undefined} target="_blank" rel="noopener noreferrer">{edge.sourceTitle ?? edge.sourceUrl}<ArrowUpRight aria-hidden="true" /></a> : edge.sourceTitle ?? (english ? "No source recorded" : "Sin fuente registrada")}</p>
       </article>)}</div> : <p className="empty-state">{english ? "No public relationships match these filters." : "Ninguna relación pública coincide con estos filtros."}</p>}
-      <p className="hcu-trust-note">{english ? "Public means visible in this dataset, not independently verified. Model values are declared inputs; no score is a causal finding or impact measurement." : "Público significa visible en este conjunto de datos, no verificado independientemente. Los valores del modelo son entradas declaradas; ningún puntaje es un hallazgo causal o una medición de impacto."}</p>
+      <p className="hcu-trust-note">{english ? "Visible in the unified graph does not mean independently verified. Model values are declared inputs; synthetic federation links are hypotheses, and no score is a causal finding or impact measurement." : "Visible en el grafo unificado no significa verificado independientemente. Los valores son entradas declaradas; los vínculos federativos sintéticos son hipótesis, y ningún puntaje es un hallazgo causal ni una medición de impacto."}</p>
     </section>
   </div>
 }
