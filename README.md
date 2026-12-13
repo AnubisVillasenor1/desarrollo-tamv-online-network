@@ -160,6 +160,7 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 - [Índice general de documentación](docs/README.md)
 - [Referencia técnica detallada](docs/overview/technical-reference.md)
 - [Registro priorizado de deuda técnica](docs/architecture/technical-debt-register.md)
+- [OpenAPI de búsqueda léxica de Isabella](docs/api/openapi-isabella-search-v1.yaml)
 - [Contrato de migraciones](docs/database/migrations.md)
 - [Marcador de preparación para producción](docs/production/readiness-scorecard.md)
 - [Seguridad y preparación del release](docs/security/release-readiness.md)
