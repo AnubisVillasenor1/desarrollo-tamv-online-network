@@ -17,7 +17,7 @@ export async function readLimitedText(request: Request, maxBytes: number): Promi
 
   const declared = request.headers.get("content-length");
   if (declared !== null) {
-    if (!/^\\d+$/.test(declared) || !Number.isSafeInteger(Number(declared))) {
+    if (!/^\d+$/.test(declared) || !Number.isSafeInteger(Number(declared))) {
       await cancelRequestBody(request);
       return { ok: false, reason: "invalid_length" };
     }
