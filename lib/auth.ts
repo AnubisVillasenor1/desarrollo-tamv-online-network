@@ -83,9 +83,10 @@ export const auth = withRuntimeGuard(betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
-  },
-  sendVerificationEmail: async ({ user, url }) => {
-    await sendAuthMail({ kind: "verify-email", to: user.email, actionUrl: url })
+    expiresIn: 60 * 60,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendAuthMail({ kind: "verify-email", to: user.email, actionUrl: url })
+    },
   },
   trustedOrigins,
   session: {
