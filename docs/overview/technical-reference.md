@@ -91,7 +91,7 @@ Las rutas protegidas requieren sesión y autorización. Una URL accesible o un e
 
 ## HCU y visualización territorial
 
-El Observatorio HCU usa un grafo público respaldado por PostgreSQL y ofrece visualización interactiva, simulador y lectura alternativa. El `graph.js` del sitio estático es documental y no se sincroniza automáticamente con la aplicación. Las posiciones y métricas son codificaciones descriptivas: no son predicciones causales ni validación científica independiente. Especificación: [HCU Observatory v2](../../docs/architecture/hcu-observatory-v2.md).
+El Observatorio HCU ofrece una única exploración 3D que fusiona el grafo público de PostgreSQL con el perfil de simulación de siete federaciones, usando espacios de nombres separados para preservar procedencia y evitar colisiones. El `graph.js` del sitio institucional sigue siendo un corpus documental independiente y no se sincroniza automáticamente con la aplicación. Las posiciones y métricas son codificaciones descriptivas: no son predicciones causales ni validación científica independiente. Especificaciones: [HCU Observatory v2](../../docs/architecture/hcu-observatory-v2.md) y [HCU Unified 3D Observatory v1](../../docs/architecture/hcu-unified-3d-observatory-v1.md).
 
 ## Isabella — ISA-API v.GENESIS
 
