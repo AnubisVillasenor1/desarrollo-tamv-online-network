@@ -31,6 +31,24 @@ test("auth email rejects malformed recipients, insecure URLs, and foreign origin
   );
 });
 
+test("auth mail origin precedence matches the canonical auth runtime", async () => {
+  const envWithConflictingOrigins = {
+    ...env,
+    APP_URL: "https://tamv.online",
+    BETTER_AUTH_URL: "https://legacy.example",
+  };
+  let requested = false;
+  await sendAuthMail({
+    kind: "verify-email",
+    to: "user@example.com",
+    actionUrl: "https://tamv.online/verify",
+  }, envWithConflictingOrigins, async () => {
+    requested = true;
+    return new Response("{}", { status: 200 });
+  });
+  assert.equal(requested, true);
+});
+
 test("auth email sends a bounded server-side request without exposing provider details", async () => {
   let request;
   const fetcher = async (url, options) => {
