@@ -2,22 +2,22 @@
 
 ## Purpose
 
-The Human-Centric Unified (HCU) map is presented as an interactive knowledge field, not as a static infographic. Version 2 preserves the institutional Living Universe canvas and introduces a matching perspective-projected 3D field in the active Next.js route `/hcu`.
+The Human-Centric Unified (HCU) map is presented as one interactive knowledge field, not as a collection of competing maps. The active Next.js route `/hcu` renders the public PostgreSQL graph and the seven-federation simulation profile together in a single perspective-projected 3D field. Their IDs are namespaced and provenance is labeled so the visual merge does not claim semantic equivalence.
 
-The 3D view is the default experience. The former SVG schematic and grouped record list remain available as complementary views for comparison, reduced-motion contexts, and detailed text inspection.
+The unified 3D field is the only map mode in the active explorer. A grouped record view remains available for text inspection and accessibility; the former SVG schematic is no longer exposed as an alternate map control.
 
 ## Surfaces and source authority
 
 | Surface | Entry point | Data source | Role |
 |---|---|---|---|
-| Active application | `app/hcu/page.tsx` → `components/hcu/hcu-graph.tsx` | Public HCU graph from PostgreSQL through `getPublicHcuGraph()` | Current operational explorer, filtered graph and authenticated simulation entry point |
+| Active application | `app/hcu/page.tsx` → `components/hcu/hcu-experience.tsx` → `components/hcu/hcu-graph.tsx` | PostgreSQL public graph plus `federations-v1` profile, namespaced by source | One fused 3D explorer, filters, record inspector and authenticated simulation entry point |
 | Perspective field | `components/hcu/hcu-3d-canvas.tsx` | The graph supplied by the active explorer | Browser-rendered orbit groups, 3D perspective projection, relationships, selectable nodes and camera controls |
 | Descriptive panel | `components/hcu/hcu-analytics-overview.tsx` | Same public graph snapshot | Derived summaries and domain comparison table |
 | Institutional Living Universe | `WEBINSTITUCIONAL-TAMVONLINE/web/mapa.html`, `web/en/living-universe.html` | `WEBINSTITUCIONAL-TAMVONLINE/web/assets/mapa/graph.js` | Documentary map, bilingual source dossiers, static register and corpus-level analytics |
 | Institutional canvas engine | `WEBINSTITUCIONAL-TAMVONLINE/web/assets/mapa/map.js` | The single declared corpus in `graph.js` | Orbit controls, motion, focus expansion, filterable dossiers, corpus-derived analysis |
 | Corpus audit | `WEBINSTITUCIONAL-TAMVONLINE/tools/map-data-audit.mjs` | Institutional corpus and rendered pages | Existing E1–E12 checks plus E13 checks for the 3D observatory integration |
 
-These surfaces use different data stores and are not automatically synchronized. The active PostgreSQL graph must not be described as identical to the institutional `graph.js` corpus. The visual design is shared in intent, but each surface must label its own source and validation state.
+The active PostgreSQL graph and `federations-v1` simulation profile are fused into the same client-side visualization, but remain separate source namespaces. The institutional `WEBINSTITUCIONAL-TAMVONLINE/web/assets/mapa/graph.js` corpus remains a distinct documentary source and is not silently imported or treated as synchronized with PostgreSQL. Its independent source schema and audit remain authoritative for the institutional site.
 
 ## Interaction model
 
@@ -35,7 +35,7 @@ These surfaces use different data stores and are not automatically synchronized.
 
 ### Descriptive analytics
 
-The analytics are calculated from the same in-memory public graph supplied to the explorer. They include:
+The explorer analytics are calculated from the fused in-memory graph supplied to the explorer. Source-specific provenance remains visible; synthetic federation edges are not evidence of deployed integrations. They include:
 
 - domain, atom and hyperedge counts;
 - connected versus isolated atoms and cross-domain relationships;
@@ -54,7 +54,7 @@ The threshold 65 is an inherited visualization convention, not a validated clini
 - Device pixel ratio is capped at 2; the renderer is scoped to the canvas stage.
 - `requestAnimationFrame` scheduling is demand-driven while paused and continuous only while motion is enabled or the camera is settling.
 - `visibilitychange`, `IntersectionObserver` and a stage-scoped `ResizeObserver` manage offscreen rendering and geometry.
-- Canvas controls support pointer input, wheel zoom, and camera rotation by arrow keys. Visible controls expose layer and motion state with `aria-pressed`; the separate SVG and record views remain available as DOM-readable alternatives.
+- Canvas controls support pointer input, wheel zoom, and camera rotation by arrow keys. Visible controls expose layer and motion state with `aria-pressed`; the record view remains available as a DOM-readable alternative.
 - CSS includes responsive layouts, focus styles and reduced-motion rules.
 - The institutional page retains its static text record and noscript pathway; the visual canvas is an enhancement rather than the only source of information.
 
