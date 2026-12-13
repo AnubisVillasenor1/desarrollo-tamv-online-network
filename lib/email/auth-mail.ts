@@ -1,5 +1,3 @@
-import "server-only";
-
 export type AuthMailKind = "verify-email" | "reset-password";
 
 export type AuthMailInput = Readonly<{
