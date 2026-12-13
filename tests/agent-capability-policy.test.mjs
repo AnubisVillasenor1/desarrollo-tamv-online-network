@@ -67,14 +67,15 @@ test("external connector invocation remains disabled by default", () => {
   assert.equal(decision.reasonCode, "DISABLED_BY_DEFAULT");
 });
 
-test("shell execution cannot be enabled by supplying a scope or approval", () => {
+test("shell execution remains unavailable even with scope, approval and rollout flag", () => {
   const decision = evaluateCapability("shell.execute", {
     ...base,
     grantedScopes: ["runtime:shell"],
     approvalGranted: true,
+    enabledCapabilities: ["shell.execute"],
   });
   assert.equal(decision.allowed, false);
-  assert.equal(decision.reasonCode, "DISABLED_BY_DEFAULT");
+  assert.equal(decision.reasonCode, "ENVIRONMENT_NOT_ALLOWED");
 });
 
 test("deployment promotion is not allowed in production", () => {
@@ -84,7 +85,26 @@ test("deployment promotion is not allowed in production", () => {
     grantedScopes: ["deployment:promote"],
     approvalGranted: true,
   });
-  assert.equal(decision.reasonCode, "DISABLED_BY_DEFAULT");
+  assert.equal(decision.reasonCode, "ENVIRONMENT_NOT_ALLOWED");
+});
+
+test("explicitly rolled out connector requires approval", () => {
+  const decision = evaluateCapability("connector.invoke", {
+    ...base,
+    grantedScopes: ["connector:invoke"],
+    enabledCapabilities: ["connector.invoke"],
+  });
+  assert.equal(decision.reasonCode, "APPROVAL_REQUIRED");
+});
+
+test("approved connector passes only in an allowed environment", () => {
+  const decision = evaluateCapability("connector.invoke", {
+    ...base,
+    grantedScopes: ["connector:invoke"],
+    enabledCapabilities: ["connector.invoke"],
+    approvalGranted: true,
+  });
+  assert.equal(decision.allowed, true);
 });
 
 test("decision objects and missing-scope arrays are immutable", () => {
