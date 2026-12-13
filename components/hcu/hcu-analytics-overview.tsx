@@ -29,6 +29,8 @@ export function HcuAnalyticsOverview({ graph, locale, onSelectDomain }: Props) {
   const english = locale === "en"
   const stats = useMemo(() => {
     const atomById = new Map(graph.atoms.map((atom) => [atom.id, atom]))
+    const publicAtoms = graph.atoms.filter((atom) => atom.id.startsWith("public:"))
+    const federationAtoms = graph.atoms.filter((atom) => atom.id.startsWith("federation:"))
     const connected = new Set<string>()
     for (const edge of graph.edges) {
       edge.sourceAtomIds.forEach((id) => { if (atomById.has(id)) connected.add(id) })
@@ -65,9 +67,12 @@ export function HcuAnalyticsOverview({ graph, locale, onSelectDomain }: Props) {
       highRisk: graph.atoms.filter((atom) => Number.isFinite(atom.riskY) && atom.riskY >= 65).length,
       provisional: graph.atoms.filter((atom) => atom.isProvisional).length,
       quarantined: graph.atoms.filter((atom) => atom.isQuarantined).length,
-      meanInfluence: metricMean(graph.atoms.map((atom) => atom.influenceX)),
-      meanRisk: metricMean(graph.atoms.map((atom) => atom.riskY)),
-      meanEvidence: metricMean(graph.atoms.map((atom) => atom.evidenceZ)),
+      meanInfluencePublic: metricMean(publicAtoms.map((atom) => atom.influenceX)),
+      meanRiskPublic: metricMean(publicAtoms.map((atom) => atom.riskY)),
+      meanEvidencePublic: metricMean(publicAtoms.map((atom) => atom.evidenceZ)),
+      meanInfluenceFederation: metricMean(federationAtoms.map((atom) => atom.influenceX)),
+      meanRiskFederation: metricMean(federationAtoms.map((atom) => atom.riskY)),
+      meanEvidenceFederation: metricMean(federationAtoms.map((atom) => atom.evidenceZ)),
       edgesWithSourceUrl: graph.edges.filter((edge) => isPublicHttpUrl(edge.sourceUrl)).length,
       crossDomainEdges,
       edgeStatuses,
@@ -99,9 +104,12 @@ export function HcuAnalyticsOverview({ graph, locale, onSelectDomain }: Props) {
     </div>
 
     <div className="hcu-analytics-metrics">
-      <div><span>{english ? "Mean declared influence · X" : "Influencia declarada media · X"}</span><strong>{fmt(stats.meanInfluence)}</strong></div>
-      <div><span>{english ? "Mean declared risk · Y" : "Riesgo declarado medio · Y"}</span><strong>{fmt(stats.meanRisk)}</strong></div>
-      <div><span>{english ? "Mean declared evidence · Z" : "Evidencia declarada media · Z"}</span><strong>{fmt(stats.meanEvidence)}</strong></div>
+      <div><span>{english ? "Public graph · mean influence X" : "Grafo público · influencia media X"}</span><strong>{fmt(stats.meanInfluencePublic)}</strong></div>
+      <div><span>{english ? "Public graph · mean risk Y" : "Grafo público · riesgo medio Y"}</span><strong>{fmt(stats.meanRiskPublic)}</strong></div>
+      <div><span>{english ? "Public graph · mean evidence Z" : "Grafo público · evidencia media Z"}</span><strong>{fmt(stats.meanEvidencePublic)}</strong></div>
+      <div><span>{english ? "Synthetic federation · mean influence X" : "Federaciones sintéticas · influencia media X"}</span><strong>{fmt(stats.meanInfluenceFederation)}</strong></div>
+      <div><span>{english ? "Synthetic federation · mean risk Y" : "Federaciones sintéticas · riesgo medio Y"}</span><strong>{fmt(stats.meanRiskFederation)}</strong></div>
+      <div><span>{english ? "Synthetic federation · mean evidence Z" : "Federaciones sintéticas · evidencia media Z"}</span><strong>{fmt(stats.meanEvidenceFederation)}</strong></div>
       <div><span>{english ? "Relationships with public source URL" : "Relaciones con URL pública de fuente"}</span><strong>{stats.edgesWithSourceUrl} / {graph.edges.length}</strong></div>
     </div>
 
@@ -129,7 +137,7 @@ export function HcuAnalyticsOverview({ graph, locale, onSelectDomain }: Props) {
     </div>
 
     <p className="hcu-analytics-caveat">{english
-      ? "A declared source URL is a provenance pointer, not proof that a source supports the relationship. The risk threshold reflects a display convention, not a validated clinical, social or security score. Graph-derived aggregates are descriptive only."
-      : "Una URL declarada es una referencia de procedencia, no prueba de que una fuente respalde la relación. El umbral de riesgo es una convención de visualización, no una puntuación clínica, social o de seguridad validada. Los agregados del grafo son únicamente descriptivos."}</p>
+      ? "A declared source URL is a provenance pointer, not proof that a source supports the relationship. The risk threshold reflects a display convention, not a validated clinical, social or security score. Graph-derived aggregates are descriptive only. Means are calculated separately for each source profile and should not be compared as though they shared a common calibration."
+      : "Una URL declarada es una referencia de procedencia, no prueba de que una fuente respalde la relación. El umbral de riesgo es una convención de visualización, no una puntuación clínica, social o de seguridad validada. Los agregados del grafo son únicamente descriptivos. Las medias se calculan por separado para cada perfil de origen y no deben compararse como si compartieran una calibración común."}</p>
   </section>
 }
