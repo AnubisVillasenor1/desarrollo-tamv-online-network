@@ -99,6 +99,23 @@ export async function listTopicAttachments(topicId: string): Promise<PublicAttac
 }
 
 /** Metadata only for the attachments of a page of replies, grouped by reply id. */
+export async function listTopicAttachmentsByTopic(topicIds: string[]): Promise<Record<string, PublicAttachment[]>> {
+  const grouped: Record<string, PublicAttachment[]> = {}
+  if (topicIds.length === 0) return grouped
+  const result = await pool.query(
+    `SELECT id, topic_id AS "topicId", filename, mime_type AS "mimeType", byte_size AS "byteSize"
+       FROM public.forum_attachments
+      WHERE topic_id = ANY($1::text[]) AND reply_id IS NULL
+      ORDER BY created_at ASC, id ASC`,
+    [topicIds],
+  )
+  for (const row of result.rows as Array<PublicAttachment & { topicId: string }>) {
+    const { topicId, ...attachment } = row
+    ;(grouped[topicId] ??= []).push(attachment)
+  }
+  return grouped
+}
+
 export async function listReplyAttachments(replyIds: string[]): Promise<Record<string, PublicAttachment[]>> {
   const grouped: Record<string, PublicAttachment[]> = {}
   if (replyIds.length === 0) return grouped

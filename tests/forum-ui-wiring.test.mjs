@@ -10,6 +10,7 @@ const reportButton = read("components/forum/forum-report-button.tsx");
 const attachments = read("components/forum/forum-attachments.tsx");
 const rulesPage = read("app/foro/reglas/page.tsx");
 const readLib = read("lib/forum/read.ts");
+const shareButton = read("components/forum/forum-share-button.tsx");
 
 test("the rules page is published and linked from the board and the topic view", () => {
   assert.ok(existsSync("app/foro/reglas/page.tsx"));
@@ -62,4 +63,12 @@ test("uploads are sent as JSON with base64 content and downloads use the server 
   assert.match(board, /attachments\.length > 0 \? \{ title, body, category, attachments \}/);
   assert.match(topicView, /attachments\.length > 0 \? \{ body, attachments \}/);
   assert.match(attachments, /href=\{`\/api\/forum\/attachments\/\$\{file\.id\}`\}/);
+});
+
+test("forum topics can be shared from both the feed and the conversation page", () => {
+  assert.match(board, /ForumShareButton topicId=\{topic\.id\}/);
+  assert.match(topicView, /ForumShareButton topicId=\{topic\.id\}/);
+  assert.match(shareButton, /navigator\.share/);
+  assert.match(shareButton, /navigator\.clipboard\?\.writeText/);
+  assert.match(shareButton, /role="status"/);
 });

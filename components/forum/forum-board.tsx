@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { AttachmentList, AttachmentPicker, type PendingFile, type PublicAttachment } from "@/components/forum/forum-attachments";
 import { ReportButton } from "@/components/forum/forum-report-button";
+import { ForumShareButton } from "@/components/forum/forum-share-button";
 import { FORUM_CATEGORY_POLICY } from "@/lib/forum/policy";
 import { SectionAudioGuide } from "@/components/shared/section-audio-guide";
 import { ForumNotifications } from "@/components/forum/forum-notifications";
@@ -264,7 +265,7 @@ export function ForumBoard({ canModerate = false }: { canModerate?: boolean }) {
           <p className="mt-4 text-xs text-muted-foreground">Por {topic.authorName} · {readableDate(topic.createdAt)} · {topic.replyCount} respuestas</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button className="rounded-full border border-border px-4 py-2 text-sm" type="button" disabled={loadingReplies !== null} onClick={() => expanded === topic.id ? setExpanded(null) : void loadReplies(topic.id)}>{expanded === topic.id ? "Ocultar respuestas" : "Ver / responder"}</button>
-            <Link className="rounded-full border border-border px-4 py-2 text-sm" href={`/foro/${topic.id}`}>Conversación completa</Link>{topic.isOwn && <button className="rounded-full border border-border px-4 py-2 text-sm" type="button" disabled={busy} onClick={() => void removeTopic(topic)}>Eliminar mi conversación</button>}
+            <Link className="rounded-full border border-border px-4 py-2 text-sm" href={`/foro/${topic.id}`}>Conversación completa</Link><ForumShareButton topicId={topic.id} title={topic.title} />{topic.isOwn && <button className="rounded-full border border-border px-4 py-2 text-sm" type="button" disabled={busy} onClick={() => void removeTopic(topic)}>Eliminar mi conversación</button>}
             {authenticated && !topic.isOwn && <ReportButton targetType="topic" targetId={topic.id} />}
           </div>
           {expanded === topic.id && <div className="mt-5 border-t border-border pt-5">

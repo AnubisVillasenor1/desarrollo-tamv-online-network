@@ -3,7 +3,7 @@ import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 import { FORUM_CATEGORY_IDS, FORUM_LIMITS, isForumCategory, sanitizeForumText } from "@/lib/forum/policy";
-import { insertPendingAttachments, parsePendingAttachments } from "@/lib/forum/attachments";
+import { insertPendingAttachments, listTopicAttachmentsByTopic, parsePendingAttachments } from "@/lib/forum/attachments";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -49,8 +49,10 @@ export async function GET(request: Request) {
         LIMIT 51 OFFSET $${values.length}`;
     const result = await pool.query(sql, values);
     const hasMore = result.rows.length > 50;
+    const page = result.rows.slice(0, 50);
+    const attachmentsByTopic = await listTopicAttachmentsByTopic(page.map((topic) => String(topic.id)));
     return apiJson({
-      topics: result.rows.slice(0, 50),
+      topics: page.map((topic) => ({ ...topic, attachments: attachmentsByTopic[String(topic.id)] ?? [] })),
       nextOffset: hasMore ? offset + 50 : null,
       filters: { category, q: query },
     });

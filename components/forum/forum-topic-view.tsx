@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { AttachmentList, AttachmentPicker, type PendingFile, type PublicAttachment } from "@/components/forum/forum-attachments";
 import { ReportButton } from "@/components/forum/forum-report-button";
+import { ForumShareButton } from "@/components/forum/forum-share-button";
 
 type Topic = {
   id: string;
@@ -240,6 +241,7 @@ export function ForumTopicView({ topicId }: { topicId: string }) {
       <AttachmentList attachments={topic.attachments} />
       <div className="mt-4 flex flex-wrap gap-2">
         <LikeButton liked={Boolean(topic.likedByViewer)} count={topic.likeCount ?? 0} disabled={busy} onToggle={() => void toggleLike(null)} />
+        <ForumShareButton topicId={topic.id} title={topic.title} />
         {isAuthor && <button className="rounded-full border border-border px-4 py-2 text-sm" type="button" disabled={busy} onClick={() => void removeTopic()}>Eliminar mi conversación</button>}
         {authenticated && !isAuthor && <ReportButton targetType="topic" targetId={topic.id} />}
       </div>
