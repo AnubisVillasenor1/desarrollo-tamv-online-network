@@ -21,6 +21,19 @@ export class AuthMailConfigurationError extends Error {
   override readonly name = "AuthMailConfigurationError";
 }
 
+function escapeHtmlAttribute(value: string): string {
+  return value.replace(/[&<>"\']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"' : "&quot;",
+      "\'": "&#39;",
+    };
+    return entities[character] ?? character;
+  });
+}
+
 function assertActionUrl(value: string, env: AuthMailEnvironment): URL {
   const url = new URL(value);
   const isLocalDevelopment =
@@ -66,6 +79,7 @@ export async function sendAuthMail(
   }
 
   const actionUrl = assertActionUrl(input.actionUrl, env);
+  const safeActionUrl = escapeHtmlAttribute(actionUrl.toString());
   const verification = input.kind === "verify-email";
   const subject = verification ? "Verifica tu correo de TAMV" : "Restablece tu contraseña de TAMV";
   const heading = verification ? "Verifica tu dirección de correo" : "Restablece tu contraseña";
@@ -73,14 +87,14 @@ export async function sendAuthMail(
   const text = verification
     ? "Confirma que esta dirección de correo te pertenece para activar las funciones protegidas de tu cuenta."
     : "Solicitaste restablecer la contraseña de tu cuenta TAMV. Si no realizaste esta solicitud, ignora este mensaje.";
-  const html = `<!doctype html><html lang="es"><body style="font-family:Arial,sans-serif;color:#172033;line-height:1.6"><main style="max-width:560px;margin:24px auto;padding:28px;border:1px solid #d9e1eb;border-radius:16px"><h1>${heading}</h1><p>${text}</p><p><a href="${actionUrl.toString()}" style="display:inline-block;padding:12px 18px;background:#174ea6;color:#fff;text-decoration:none;border-radius:8px">${action}</a></p><p>Si el botón no funciona, abre este enlace:</p><p><a href="${actionUrl.toString()}">${actionUrl.toString()}</a></p><hr><small>TAMV Online Network · Si no reconoces esta solicitud, puedes ignorar este correo.</small></main></body></html>`;
+  const html = `<!doctype html><html lang="es"><body style="font-family:Arial,sans-serif;color:#172033;line-height:1.6"><main style="max-width:560px;margin:24px auto;padding:28px;border:1px solid #d9e1eb;border-radius:16px"><h1>${heading}</h1><p>${text}</p><p><a href="${safeActionUrl}" style="display:inline-block;padding:12px 18px;background:#174ea6;color:#fff;text-decoration:none;border-radius:8px">${action}</a></p><p>Si el botón no funciona, abre este enlace:</p><p><a href="${safeActionUrl}">${safeActionUrl}</a></p><hr><small>TAMV Online Network · Si no reconoces esta solicitud, puedes ignorar este correo.</small></main></body></html>`;
 
   const payload: Record<string, unknown> = {
     from,
     to: [input.to],
     subject,
     html,
-    text: `${heading}\n\n${text}\n\n${actionUrl.toString()}\n\nTAMV Online Network`,
+    text: `${heading}\n\n${text}\n\n${safeActionUrl}\n\nTAMV Online Network`,
   };
   const replyTo = env.AUTH_EMAIL_REPLY_TO?.trim();
   if (replyTo) payload.reply_to = replyTo;
