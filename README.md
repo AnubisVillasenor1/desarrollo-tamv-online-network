@@ -133,7 +133,7 @@ pnpm db:migrate:plan
 
 Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de recuperación. Aplica únicamente desde un entorno operador autorizado y con el digest revisado, siguiendo [docs/database/migrations.md](docs/database/migrations.md). No ejecutes migraciones contra producción como parte de una auditoría documental.
 
-**Atención:** el directorio contiene colisiones históricas en los prefijos `0016` y `0017`, documentadas en el contrato de migraciones. No renombres, edites ni omitas archivos para hacer pasar el preflight. Antes de promover cambios, reconcilia el historial con una base desechable/staging y la documentación canónica.
+**Atención:** el directorio contiene colisiones históricas en los prefijos `0016`, `0017` y `0031`, registradas como excepciones explícitas en `scripts/db-migration-contract.mjs`. No renombres, edites ni omitas esos archivos para hacer pasar el preflight. Las excepciones no deben extenderse a nuevas migraciones; antes de promover cambios, revisa el plan real contra una base desechable/staging y reconcilia la documentación canónica.
 
 ## Mapa del repositorio
 
@@ -165,6 +165,7 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 - [Estado y límites de MSR v2](docs/architecture/msr-v2.md)
 - [API transaccional MSR v2](docs/architecture/msr-v2-transactional-api.md)
 - [Estado de evidencia MSR-F v2, corte 2026-12-12](docs/architecture/msr-f-v2-estado-2026-12-12.md)
+- [Auditoría MSR y repositorio, corte 2026-12-13](docs/audit/2026-12-13-msr-repository-audit.md)
 - [Runtime nativo de ML de Isabella](docs/architecture/isabella-native-ml-runtime.md)
 - [Gobernanza de Isabella](docs/architecture/isabella-governance-core.md)
 - [Comunidad y foro](docs/community/foro-tamv.md)
