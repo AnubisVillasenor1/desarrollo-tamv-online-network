@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const experience = read("../components/hcu/hcu-experience.tsx");
 const graph = read("../components/hcu/hcu-graph.tsx");
 const page = read("../app/hcu/page.tsx");
+const analytics = read("../components/hcu/hcu-analytics-overview.tsx");
 
 test("HCU experience fuses both profiles into one graph and one 3D explorer", () => {
   assert.match(experience, /function mergeHcuGraphs\(/);
@@ -27,4 +28,12 @@ test("the 3D explorer no longer offers a competing 2D map toggle", () => {
   assert.match(graph, /Unified 3D field|Campo 3D unificado/);
   assert.doesNotMatch(graph, /english \? "2D scheme" : "Esquema 2D"/);
   assert.match(graph, /view === "3d" \? <Hcu3DCanvas/);
+});
+
+test("descriptive means stay separated by source profile", () => {
+  assert.match(analytics, /meanInfluencePublic/);
+  assert.match(analytics, /meanInfluenceFederation/);
+  assert.match(analytics, /graph\.atoms\.filter\(\(atom\) => atom\.id\.startsWith\("public:"\)\)/);
+  assert.match(analytics, /graph\.atoms\.filter\(\(atom\) => atom\.id\.startsWith\("federation:"\)\)/);
+  assert.match(analytics, /no deben compararse como si compartieran una calibración común|should not be compared as though they shared a common calibration/);
 });
