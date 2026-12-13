@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import { assessOperation, federationMap } from "../lib/isabella/federation.ts";
 import { analyzeCandidate, freezeSpec, judge, verdictMatches, viewFor } from "../lib/nanolize/harness.ts";
@@ -74,7 +75,7 @@ test("cortafuegos por rol y señales de capacidades nuevas", () => {
 });
 
 test("el ejemplo versionado pasa en procesos aislados", () => {
-  const verdict = nanolize(new URL("examples/nanolize/forum-offset", root).pathname);
+  const verdict = nanolize(fileURLToPath(new URL("examples/nanolize/forum-offset", root)));
   assert.equal(verdict.status, "succeeded");
   assert.equal(verdict.passed, 7);
 });

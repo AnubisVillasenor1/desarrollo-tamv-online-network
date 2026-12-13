@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 export const CORPUS_PATH = "data/isabella/corpus.json";
-const MAX_CHARS = 48_000;
+const MAX_CHARS = 24_000;
 
 const SOURCES = [
   { path: "README.md", tags: ["institucional", "vision", "estado"] },
@@ -60,8 +60,6 @@ const SOURCES = [
   { path: "docs/community/governance-charter.md", tags: ["comunidad", "gobernanza"] },
   { path: "docs/community/research-integrity.md", tags: ["comunidad", "investigacion", "integridad"] },
   { path: "docs/architecture/community-forum-moderation.md", tags: ["foro", "moderacion"] },
-  { path: "docs/architecture/isabella-unified-model.md", tags: ["isabella", "arquitectura"] },
-  { path: "docs/architecture/isabella-governance-core.md", tags: ["isabella", "gobernanza"] },
   { path: "docs/architecture/federation-reconciliation.md", tags: ["federacion", "arquitectura"] },
   { path: "docs/architecture/federation-contract.md", tags: ["federacion", "contrato"] },
   { path: "GOVERNANCE.md", tags: ["gobernanza"] },
@@ -156,18 +154,37 @@ export function buildCorpus(projectRoot = root) {
     const absolute = join(projectRoot, source.path);
     if (!existsSync(absolute)) continue;
     const raw = readFileSync(absolute, "utf8").replace(/\r\n/gu, "\n");
-    const text = (source.render ? source.render(raw) : raw).slice(0, MAX_CHARS);
-    const hash = createHash("sha256").update(text, "utf8").digest("hex");
-    const slug = source.path.replace(/[^a-z0-9]+/giu, "-").replace(/^-|-$/gu, "").toLowerCase();
-    documents.push({
-      id: `doc:${slug}`,
-      title: titleOf(text, source.path),
+    const text = source.render ? source.render(raw) : raw;
+    sourceManifest.push({
       path: source.path,
-      text,
+      sha256: createHash("sha256").update(text, "utf8").digest("hex"),
+      byteLength: Buffer.byteLength(text, "utf8"),
       tags: source.tags,
-      sha256: hash,
-      verified: true,
     });
+    const sourceSlug = source.path.replace(/[^a-z0-9]+/giu, "-").replace(/^-|-$/gu, "").toLowerCase();
+    // El título del archivo se conserva: al citar una sección, el contexto del
+    // documento completo sigue disponible para la recuperación.
+    const sourceTitle = titleOf(text, source.path);
+    const sections = splitDocumentSections(text, sourceTitle);
+    const slugCounts = new Map();
+    for (const section of sections) {
+      const part = (slugCounts.get(section.slug) ?? 0) + 1;
+      slugCounts.set(section.slug, part);
+      const slug = sections.filter((candidate) => candidate.slug === section.slug).length > 1
+        ? `${section.slug}-part-${String(part).padStart(3, "0")}`
+        : section.slug;
+      documents.push({
+        id: `doc:${sourceSlug}:${slug}`,
+        title: section.title,
+        documentTitle: sourceTitle,
+        path: source.path,
+        sectionLevel: section.level,
+        text: section.text,
+        tags: source.tags,
+        sha256: createHash("sha256").update(section.text, "utf8").digest("hex"),
+        verified: true,
+      });
+    }
   }
   documents.sort((left, right) => left.id.localeCompare(right.id));
   sourceManifest.sort((left, right) => left.path.localeCompare(right.path));

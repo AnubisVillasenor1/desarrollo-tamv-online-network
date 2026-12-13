@@ -50,6 +50,8 @@ export interface EvidenceRef {
 export interface CorpusDocument {
   id: string;
   title: string;
+  /** Título del archivo completo; `title` es el de la sección cuando el corpus está troceado. */
+  documentTitle?: string;
   path: string;
   text: string;
   tags?: string[];

@@ -113,7 +113,11 @@ function buildIndex(corpus: Corpus): Section[] {
       if (body.length < 20) continue;
       const heading = match ? plain(match[1]) : null;
       const counts = new Map<string, number>();
-      const all = stems(`${document.title} ${heading ?? ""} ${body}`);
+      // `documentTitle` conserva el título del archivo; en corpus troceados
+      // `title` es sólo el encabezado de la sección y repetirlo inflaría sus términos.
+      const documentTitle = document.documentTitle ?? document.title;
+      const context = heading && heading !== documentTitle ? `${documentTitle} ${heading}` : documentTitle;
+      const all = stems(`${context} ${body}`);
       for (const item of all) counts.set(item, (counts.get(item) ?? 0) + 1);
       sections.push({
         path: document.path,
@@ -121,7 +125,7 @@ function buildIndex(corpus: Corpus): Section[] {
         heading,
         body,
         stems: counts,
-        headingStems: new Set(stems(`${heading ?? ""} ${document.title}`)),
+        headingStems: new Set(stems(`${heading ?? ""} ${documentTitle}`)),
         ownStems: new Set(match && !match[0].startsWith("# ") ? stems(heading ?? "") : []),
         intro: first,
         length: Math.max(all.length, 1),
@@ -327,7 +331,8 @@ export function answerQuestion(corpus: Corpus, question: string, previousQuestio
   }
 
   const coverage = round(covered.size / terms.length);
-  const gaps = unknown.map((term) => term.word);
+  const missing = terms.filter((term) => !covered.has(term.stem)).map((term) => term.word);
+  const gaps = [...new Set([...unknown.map((term) => term.word), ...missing])];
   // Con términos ausentes de todo el corpus, media coincidencia no basta para responder.
   if (statements.length === 0 || coverage < 0.34 || (unknown.length > 0 && coverage <= 0.5)) {
     return reply("no_evidence", `No encuentro evidencia suficiente en el corpus para responder${gaps.length ? ` (no aparece: ${gaps.join(", ")})` : ""}. No voy a rellenarlo con suposiciones.`, {

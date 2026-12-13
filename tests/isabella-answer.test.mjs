@@ -32,7 +32,12 @@ test("every quoted statement exists in the cited document", () => {
   const result = ask("¿Quién fundó TAMV?");
   for (const statement of result.statements) {
     const source = result.sources.find((item) => item.ref === statement.ref);
-    const document = corpus.documents.find((item) => item.path === source.path);
+    // El corpus troceado guarda una sección por documento: hay que comparar con
+    // la sección citada, no con la primera del mismo archivo.
+    const document = corpus.documents.find((item) => item.path === source.path
+      && item.title.replace(/[*`]+/gu, "").trim() === source.section)
+      ?? corpus.documents.find((item) => item.path === source.path);
+    assert.ok(document, source.path);
     assert.ok(strip(document.text).includes(strip(statement.text).slice(0, 60)), statement.text);
   }
 });
