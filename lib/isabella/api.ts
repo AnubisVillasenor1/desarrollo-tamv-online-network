@@ -256,7 +256,9 @@ export async function handleIsabellaRequest(
       ? { id: "knowledge.search" as const, scope: "knowledge:read", purpose: "isabella-orion-search" }
       : method === "POST" && route === "mnemos/verify"
         ? { id: "evidence.verify" as const, scope: "evidence:verify", purpose: "isabella-mnemos-verify" }
-        : null;
+        : method === "GET" && path[0] === "mnemos" && path[1] === "record" && Boolean(path[2])
+          ? { id: "memory.read" as const, scope: "memory:read", purpose: "isabella-mnemos-read" }
+          : null;
   if (guardedCapability) {
     const configuredEnvironment = env.NODE_ENV;
     const environment: CapabilityEnvironment =
