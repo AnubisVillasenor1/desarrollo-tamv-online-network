@@ -43,9 +43,9 @@ test("training consent is server-verified against the exact dataset hash and sco
   for (const field of ["consent_ref", "territory_id", "dataset_id", "dataset_sha256", "consent_evidence_sha256", "verified_by", "expires_at", "revoked_at"]) {
     assert.ok(consentMigration.includes(field), "missing consent authority field: " + field);
   }
-  assert.match(train, /dataset_sha256 = \\$4/);
+  assert.match(train, /dataset_sha256 = \$4/);
   assert.match(train, /status = 'granted'/);
   assert.match(train, /revoked_at IS NULL/);
   assert.ok(train.indexOf("TRAINING_CONSENT_NOT_VERIFIED") < train.indexOf("const result = trainBinaryClassifier("));
-  assert.match(docs, /consentimiento.*verifica/i);
+  assert.match(docs, /registro de consentimiento activo/i);
 });
