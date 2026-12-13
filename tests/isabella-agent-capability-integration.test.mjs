@@ -47,7 +47,7 @@ test("MNEMOS verification is guarded as evidence verification, not a write", asy
     now: () => new Date("2026-12-13T00:00:00.000Z"),
   });
   const payload = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(payload.success, true);
+  assert.equal(response.status, 422);
+  assert.equal(payload.success, false);
   assert.equal(payload.data.ok, false);
 });
