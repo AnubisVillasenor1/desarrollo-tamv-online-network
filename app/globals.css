@@ -65,7 +65,9 @@ body {
   text-rendering: optimizeLegibility;
 }
 button, input { font: inherit; }
-a { color: inherit; }
+@layer base {
+  a { color: inherit; }
+}
 button, a { -webkit-tap-highlight-color: transparent; }
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
   outline: 3px solid var(--copper);
