@@ -96,7 +96,7 @@
     "@types/react-dom": "^19",
     "h264-mp4-encoder": "^1.0.12",
     "postcss": "^8.5",
-    "shadcn": "^4.23.1",
+    "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
     "typescript": "7.0.2"
   }
