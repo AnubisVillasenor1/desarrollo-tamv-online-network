@@ -65,6 +65,16 @@ function stable(value: unknown): string {
   const record = value as Record<string, unknown>;
   return "{" + Object.keys(record).sort().map((key) => JSON.stringify(key) + ":" + stable(record[key])).join(",") + "}";
 }
+
+export function hashNativeMLDataset(input: Pick<NativeMLTrainingInput, "territoryId" | "datasetId" | "featureNames" | "X" | "y">): string {
+  return sha256(stable({
+    territoryId: input.territoryId,
+    datasetId: input.datasetId,
+    featureNames: input.featureNames,
+    X: input.X,
+    y: input.y,
+  }));
+}
 function assertFiniteMatrix(X: unknown, featureCount?: number): asserts X is number[][] {
   if (!Array.isArray(X) || X.length < 1 || X.length > 10_000) throw new NativeMLValidationError("DATASET_ROWS_INVALID", "Dataset must contain 1 to 10000 rows.");
   let width: number | undefined = featureCount;
@@ -153,7 +163,7 @@ export function trainBinaryClassifier(input: NativeMLTrainingInput, config: Nati
     bias -= learningRate * biasGradient / trainX.length;
     for (let j = 0; j < width; j += 1) weights[j] -= learningRate * (gradients[j] / trainX.length + l2 * weights[j]);
   }
-  const datasetHash = sha256(stable({ territoryId: input.territoryId, datasetId: input.datasetId, featureNames: input.featureNames, X: input.X, y: input.y }));
+  const datasetHash = hashNativeMLDataset(input);
   const validation = metrics(testLabels, testIndexes.map((i) => score({ means, scales, weights, bias }, input.X[i])), threshold);
   const base = {
     schemaVersion: 1 as const, modelId: input.territoryId + ":binary-logistic:" + datasetHash.slice(0, 12) + ":" + sha256(stable({ epochs, learningRate, l2, threshold })).slice(0, 8),
