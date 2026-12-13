@@ -52,6 +52,7 @@ Este inventario se contrasta con los archivos versionados del directorio `migrat
 | 0031 | `0031_isabella_ml_training_consents.sql` |
 | 0032 | `0032_msr_federated_quorum.sql` |
 | 0033 | `0033_msr_v2_token_oracle.sql` |
+| 0034 | `0034_membership_price_ladder.sql` |
 
 **Precaución de compatibilidad:** antes de aplicar cualquier plan a una base compartida, inspecciona `public.tamv_schema_migrations`. Si un entorno externo registró manualmente el antiguo nombre `0014_msr_gasless_checkpoints.sql`, no elimines ni edites su registro para forzar una ejecución. Detén el despliegue y realiza una reconciliación de historial aprobada, respaldada y comprobada. No se ejecuta ni se recomienda ejecutar ninguna migración contra producción como parte de la sanitización documental.
 

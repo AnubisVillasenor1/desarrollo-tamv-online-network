@@ -2,7 +2,8 @@ import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { membershipSubscriptions, user } from "@/lib/db/schema"
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
-import { getMembershipPlan, isMembershipCheckoutAvailable, LIVE_MEMBERSHIP_STATUSES, MEMBERSHIP_TERMS_VERSION } from "@/lib/billing/plans"
+import { isMembershipCheckoutAvailable, LIVE_MEMBERSHIP_STATUSES, MEMBERSHIP_TERMS_VERSION, resolveCheckoutPlan } from "@/lib/billing/plans"
+import { getTier, isTierOperatorEnabled, isTierSellable } from "@/lib/billing/catalog"
 import { isMembershipEntitled } from "@/lib/billing/entitlement"
 import { getAppBaseUrl, getStripeSecret, stripePost } from "@/lib/billing/stripe"
 import { and, desc, eq, inArray } from "drizzle-orm"
@@ -12,7 +13,8 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 const checkoutInputSchema = z.object({
-  planId: z.enum(["individual", "business"]),
+  planId: z.enum(["individual", "business", "plus", "creator", "creator_pro", "enterprise", "enterprise_plus"]),
+  interval: z.enum(["month", "year"]).default("month"),
   businessName: z.string().trim().min(2).max(160).optional(),
   acceptedTerms: z.literal(true),
   termsVersion: z.literal(MEMBERSHIP_TERMS_VERSION),
@@ -105,9 +107,16 @@ export async function POST(request: Request) {
   const parsed = checkoutInputSchema.safeParse(body)
   if (!parsed.success) return apiError("Acepta las condiciones vigentes y selecciona un plan válido.", 400)
   const input = parsed.data
-  const plan = getMembershipPlan(input.planId)
-  if (!plan) return apiError("Selecciona un plan válido.", 400)
-  if (!isMembershipCheckoutAvailable(input.planId)) {
+  // El importe lo fija SIEMPRE el servidor a partir del catálogo; el cliente solo elige plan e intervalo.
+  const plan = resolveCheckoutPlan(input.planId, input.interval)
+  if (!plan) return apiError("Selecciona un plan e intervalo válidos.", 400)
+  const tier = getTier(input.planId)
+  if (tier) {
+    // Niveles USD: requieren entrega real de sus capacidades y activación explícita del operador.
+    if (!isTierSellable(tier.id, isTierOperatorEnabled(tier.id))) {
+      return apiError("Este nivel aún no está disponible para contratación: sus capacidades principales siguen en desarrollo o no ha sido activado por el operador.", 503)
+    }
+  } else if (!isMembershipCheckoutAvailable(input.planId)) {
     return apiError("La membresía empresarial está temporalmente cerrada hasta implementar y validar asientos, invitaciones, roles y acceso organizacional.", 503)
   }
   if (input.planId === "business" && !input.businessName) {
@@ -168,8 +177,10 @@ export async function POST(request: Request) {
         userId: session.user.id,
         planId: input.planId,
         status: "pending",
-        amountMxn: plan.amountMxn,
+        amountMxn: plan.legacyAmountMxn,
+        amountMinor: plan.amountMinor,
         currency: plan.currency,
+        billingInterval: plan.interval,
         businessName: input.planId === "business" ? input.businessName ?? null : null,
         termsVersion: input.termsVersion,
         termsAcceptedAt: now,
@@ -209,13 +220,14 @@ export async function POST(request: Request) {
     form.set("payment_method_collection", "always")
     form.set("line_items[0][quantity]", "1")
     form.set("line_items[0][price_data][currency]", plan.currency)
-    form.set("line_items[0][price_data][unit_amount]", String(plan.amountMxn * 100))
-    form.set("line_items[0][price_data][recurring][interval]", "month")
+    form.set("line_items[0][price_data][unit_amount]", String(plan.amountMinor))
+    form.set("line_items[0][price_data][recurring][interval]", plan.interval)
     form.set("line_items[0][price_data][product_data][name]", plan.name)
     form.set("line_items[0][price_data][product_data][description]", plan.description)
     form.set("metadata[membershipId]", membershipId)
     form.set("metadata[userId]", session.user.id)
     form.set("metadata[planId]", plan.id)
+    form.set("metadata[interval]", plan.interval)
     form.set("subscription_data[metadata][membershipId]", membershipId)
     form.set("subscription_data[metadata][userId]", session.user.id)
     form.set("subscription_data[metadata][planId]", plan.id)

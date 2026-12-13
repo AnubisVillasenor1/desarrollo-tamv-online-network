@@ -1,3 +1,5 @@
+import { getTier, tierAmountUsdCents, type BillingInterval } from "./catalog.ts"
+
 export const MEMBERSHIP_PLANS = {
   individual: {
     id: "individual",
@@ -34,6 +36,53 @@ export function getMembershipPlan(value: unknown) {
  */
 export function isMembershipCheckoutAvailable(value: unknown): value is MembershipPlanId {
   return isMembershipPlanId(value) && value === "individual"
+}
+
+/** Todos los planes que pueden tener una suscripción registrada. */
+export const ALL_SUBSCRIPTION_PLAN_IDS = [
+  "individual", "business", "plus", "creator", "creator_pro", "enterprise", "enterprise_plus",
+] as const
+export type SubscriptionPlanId = (typeof ALL_SUBSCRIPTION_PLAN_IDS)[number]
+
+export type CheckoutPlan = {
+  id: SubscriptionPlanId
+  name: string
+  description: string
+  currency: "mxn" | "usd"
+  /** Unidad menor de la moneda (centavos). */
+  amountMinor: number
+  interval: BillingInterval
+  /** Solo los planes heredados en pesos llenan la columna amount_mxn. */
+  legacyAmountMxn: number | null
+}
+
+/**
+ * Resuelve el importe SIEMPRE en el servidor. El cliente solo elige plan e intervalo.
+ * Los planes heredados (pesos) solo existen mensuales.
+ */
+export function resolveCheckoutPlan(planId: unknown, interval: BillingInterval = "month"): CheckoutPlan | null {
+  const legacy = getMembershipPlan(planId)
+  if (legacy) {
+    if (interval !== "month") return null
+    return {
+      id: legacy.id, name: legacy.name, description: legacy.description, currency: "mxn",
+      amountMinor: legacy.amountMxn * 100, interval: "month", legacyAmountMxn: legacy.amountMxn,
+    }
+  }
+  const tier = getTier(planId)
+  if (!tier) return null
+  const amountMinor = tierAmountUsdCents(tier.id, interval)
+  if (amountMinor === null || tier.id === "custom") return null
+  return {
+    id: tier.id as SubscriptionPlanId, name: tier.name,
+    description: tier.capabilities.filter((c) => c.status === "available").map((c) => c.es).join("; ")
+      || tier.audience.es,
+    currency: "usd", amountMinor, interval, legacyAmountMxn: null,
+  }
+}
+
+export function isSubscriptionPlanId(value: unknown): value is SubscriptionPlanId {
+  return typeof value === "string" && (ALL_SUBSCRIPTION_PLAN_IDS as readonly string[]).includes(value)
 }
 
 export const LIVE_MEMBERSHIP_STATUSES = [

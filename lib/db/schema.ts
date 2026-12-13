@@ -136,8 +136,12 @@ export const membershipSubscriptions = pgTable("membership_subscriptions", {
   userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   planId: text("plan_id").notNull(),
   status: text("status").notNull().default("pending"),
-  amountMxn: integer("amount_mxn").notNull(),
-  currency: text("currency").notNull().default("mxn"),
+  /** Solo planes heredados en pesos (229/699). Nulo en los niveles USD. */
+  amountMxn: integer("amount_mxn"),
+  /** Importe en la unidad menor de `currency` (centavos). */
+  amountMinor: integer("amount_minor").notNull(),
+  currency: text("currency").$type<"mxn" | "usd">().notNull().default("mxn"),
+  billingInterval: text("billing_interval").$type<"month" | "year">().notNull().default("month"),
   businessName: text("business_name"),
   businessWebsite: text("business_website"),
   termsVersion: text("terms_version").notNull(),

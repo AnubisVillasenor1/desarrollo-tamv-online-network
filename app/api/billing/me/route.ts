@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { membershipSubscriptions } from "@/lib/db/schema"
 import { isMembershipEntitled } from "@/lib/billing/entitlement"
+import { deliveredCapabilities } from "@/lib/billing/catalog"
 import { apiError, apiJson } from "@/lib/http"
 import { desc, eq } from "drizzle-orm"
 
@@ -19,6 +20,8 @@ export async function GET(request: Request) {
         planId: membershipSubscriptions.planId,
         status: membershipSubscriptions.status,
         amountMxn: membershipSubscriptions.amountMxn,
+        amountMinor: membershipSubscriptions.amountMinor,
+        billingInterval: membershipSubscriptions.billingInterval,
         currency: membershipSubscriptions.currency,
         businessName: membershipSubscriptions.businessName,
         stripeCheckoutUrl: membershipSubscriptions.stripeCheckoutUrl,
@@ -43,7 +46,10 @@ export async function GET(request: Request) {
           checkoutUrl = null
         }
       }
-      return { ...safeRecord, checkoutUrl, entitled: isMembershipEntitled(record.status, record.currentPeriodEnd, now) }
+      const entitled = isMembershipEntitled(record.status, record.currentPeriodEnd, now)
+      // Solo se listan capacidades que existen hoy; nunca las planeadas.
+      const capabilities = entitled ? deliveredCapabilities(record.planId).map((c) => c.key) : []
+      return { ...safeRecord, checkoutUrl, entitled, capabilities }
     })
     return apiJson({ memberships })
   } catch {

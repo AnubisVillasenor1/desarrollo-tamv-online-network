@@ -10,7 +10,7 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 const portalInputSchema = z.object({
-  planId: z.enum(["individual", "business"]),
+  planId: z.enum(["individual", "business", "plus", "creator", "creator_pro", "enterprise", "enterprise_plus"]),
 }).strict()
 
 type StripePortalSession = { url: string }

@@ -20,6 +20,10 @@ export const LEGACY_SEQUENCE_COLLISIONS = new Map(
   DOCUMENTED_LEGACY_COLLISIONS.map(({ sequence, names }) => [sequence, new Set(names)]),
 );
 
+function compareNames(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 export function isDocumentedLegacyCollision(sequence, names) {
   const sorted = [...names].sort();
   return DOCUMENTED_LEGACY_COLLISIONS.some(

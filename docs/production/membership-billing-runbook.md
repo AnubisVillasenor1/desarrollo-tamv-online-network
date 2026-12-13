@@ -87,3 +87,7 @@ Migration `0003_memberships_billing.sql` is additive: subscriptions, idempotent 
 - The privacy/terms pages in this branch state the outstanding legal decisions. Do not set approval flags until the responsible operator has completed those reviews.
 - A repository-root `LICENSE` is present and contains Apache License 2.0; `LICENSE-DOCS` contains CC BY 4.0 and `LICENSES.md` documents their intended scopes. This corrects an older audit statement that the root license was absent. The files do not establish ownership or clearance of every contribution, trademark, external repository, cultural record, or media asset. Review rights and file-specific notices before redistribution or commercial use.
 - No preview build or browser E2E is considered passed until CI/Vercel reports it and the relevant routes are exercised.
+
+## Escalera USD (migración 0034)
+
+Ver `membership-pricing-ladder.md`. Antes de activar `TAMV_TIER_PLUS_ENABLED=true`: aplicar la migración 0034, confirmar en Stripe que el cobro en USD está habilitado para la cuenta, y revisar la aprobación fiscal para ventas en USD.
