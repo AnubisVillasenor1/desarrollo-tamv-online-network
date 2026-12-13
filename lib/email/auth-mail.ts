@@ -90,7 +90,7 @@ export async function sendAuthMail(
     to: [input.to],
     subject,
     html,
-    text: `${heading}\n\n${text}\n\n${safeActionUrl}\n\nTAMV Online Network`,
+    text: `${heading}\n\n${text}\n\n${actionUrl.toString()}\n\nTAMV Online Network`,
   };
   const replyTo = env.AUTH_EMAIL_REPLY_TO?.trim();
   if (replyTo) payload.reply_to = replyTo;
