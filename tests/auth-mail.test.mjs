@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { sendAuthMail, AuthMailConfigurationError } from "../lib/email/auth-mail.ts";
+
+const env = {
+  RESEND_API_KEY: "re_test_key",
+  AUTH_EMAIL_FROM: "TAMV <auth@example.com>",
+};
+
+test("auth email fails closed when provider configuration is missing", async () => {
+  await assert.rejects(
+    sendAuthMail({ kind: "verify-email", to: "user@example.com", actionUrl: "https://tamv.online/verify" }, {}),
+    AuthMailConfigurationError,
+  );
+});
+
+test("auth email rejects malformed recipients and insecure external action URLs", async () => {
+  await assert.rejects(
+    sendAuthMail({ kind: "verify-email", to: "not-an-email", actionUrl: "https://tamv.online/verify" }, env, async () => new Response("{}", { status: 200 })),
+    TypeError,
+  );
+  await assert.rejects(
+    sendAuthMail({ kind: "reset-password", to: "user@example.com", actionUrl: "http://attacker.example/reset" }, env, async () => new Response("{}", { status: 200 })),
+    /HTTPS/,
+  );
+});
+
+test("auth email sends a bounded server-side request without exposing provider details", async () => {
+  let request;
+  const fetcher = async (url, options) => {
+    request = { url, options };
+    return new Response(JSON.stringify({ id: "email_123" }), { status: 200 });
+  };
+  await sendAuthMail({
+    kind: "reset-password",
+    to: "user@example.com",
+    actionUrl: "https://tamv.online/reset?token=opaque",
+  }, env, fetcher);
+
+  assert.equal(request.url, "https://api.resend.com/emails");
+  assert.equal(request.options.method, "POST");
+  assert.equal(request.options.headers.Authorization, "Bearer re_test_key");
+  assert.equal(request.options.cache, "no-store");
+  const payload = JSON.parse(request.options.body);
+  assert.equal(payload.to[0], "user@example.com");
+  assert.match(payload.subject, /Restablece tu contraseña/);
+  assert.match(payload.text, /https:\/\/tamv\.online\/reset\?token=opaque/);
+});
+
+test("provider errors expose status only, not upstream response bodies", async () => {
+  await assert.rejects(
+    sendAuthMail({ kind: "verify-email", to: "user@example.com", actionUrl: "https://tamv.online/verify" }, env, async () => new Response("private upstream diagnostic", { status: 429 })),
+    (error) => error instanceof Error && error.message === "Auth email delivery failed with provider status 429." && !error.message.includes("private upstream diagnostic"),
+  );
+});
