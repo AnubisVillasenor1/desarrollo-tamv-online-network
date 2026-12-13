@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto"
 import { pool } from "@/lib/db"
 import { notifyForumMember } from "@/lib/forum/notify"
 import { isForumModeratorRole } from "@/lib/forum/permissions"
-import { FORUM_LIMITS, isForumReportReason } from "@/lib/forum/policy"
+import { FORUM_LIMITS, isForumReportReason, sanitizeForumText } from "@/lib/forum/policy"
 import { UUID_PATTERN } from "../validation/uuid.ts"
 
 export type ForumReportError = { ok: false; status: 400 | 401 | 403 | 404 | 409 | 429 | 503; error: string }

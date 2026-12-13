@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
-import { FORUM_CATEGORY_IDS, FORUM_KIND_IDS, FORUM_LIMITS, FORUM_SORTS, isForumCategory, type ForumKindId } from "@/lib/forum/policy";
+import { FORUM_CATEGORY_IDS, FORUM_KIND_IDS, FORUM_LIMITS, FORUM_SORTS, isForumCategory, sanitizeForumText, type ForumKindId } from "@/lib/forum/policy";
 import { contentSha256, normalizeTag, parseTopicMetadata } from "@/lib/forum/content";
 import { getMemberStanding, writeDenial } from "@/lib/forum/standing";
-import { insertPendingAttachments, parsePendingAttachments } from "@/lib/forum/attachments";
+import { insertPendingAttachments, listTopicAttachmentsByTopic, parsePendingAttachments } from "@/lib/forum/attachments";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

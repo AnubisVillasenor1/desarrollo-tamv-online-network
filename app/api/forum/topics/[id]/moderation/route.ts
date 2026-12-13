@@ -3,6 +3,7 @@ import { pool } from "@/lib/db";
 import { getAppRole, getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 import { UUID_PATTERN } from "@/lib/validation/uuid";
+import { sanitizeForumText } from "@/lib/forum/policy";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

@@ -4,6 +4,7 @@ import { requireModeratorRequest } from "@/lib/auth-helpers";
 import { notifyForumMember } from "@/lib/forum/notify";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 import { UUID_PATTERN } from "@/lib/validation/uuid";
+import { sanitizeForumText } from "@/lib/forum/policy";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { AttachmentList, AttachmentPicker, type PendingFile, type PublicAttachment } from "@/components/forum/forum-attachments";
 import { ReportButton } from "@/components/forum/forum-report-button";
+import { ForumShareButton } from "@/components/forum/forum-share-button";
 import { FORUM_CATEGORY_POLICY, FORUM_KINDS, FORUM_LICENSES, FORUM_SORTS } from "@/lib/forum/policy";
 import { FORUM_LEVELS, type ForumCapabilities, type ForumLevel } from "@/lib/forum/trust";
 import { kindLabel } from "@/components/forum/forum-topic-tools";

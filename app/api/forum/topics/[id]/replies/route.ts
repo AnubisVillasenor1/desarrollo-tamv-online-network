@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
-import { FORUM_LIMITS } from "@/lib/forum/policy";
+import { FORUM_LIMITS, sanitizeForumText } from "@/lib/forum/policy";
 import { notifyForumMember } from "@/lib/forum/notify";
 import { getMemberStanding, writeDenial } from "@/lib/forum/standing";
 import { insertPendingAttachments, listReplyAttachments, parsePendingAttachments } from "@/lib/forum/attachments";
