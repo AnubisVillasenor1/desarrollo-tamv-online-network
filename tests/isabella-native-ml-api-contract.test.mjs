@@ -46,6 +46,6 @@ test("training consent is server-verified against the exact dataset hash and sco
   assert.match(train, /dataset_sha256 = \\$4/);
   assert.match(train, /status = 'granted'/);
   assert.match(train, /revoked_at IS NULL/);
-  assert.ok(train.indexOf("TRAINING_CONSENT_NOT_VERIFIED") < train.indexOf("trainBinaryClassifier"));
+  assert.ok(train.indexOf("TRAINING_CONSENT_NOT_VERIFIED") < train.indexOf("const result = trainBinaryClassifier("));
   assert.match(docs, /consentimiento.*verifica/i);
 });
