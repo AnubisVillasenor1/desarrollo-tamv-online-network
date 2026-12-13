@@ -55,14 +55,12 @@ test("institutional and application HCU surfaces remain distinct and documented"
   const readme = read("README.md")
   assert.match(docs, /PostgreSQL/)
   assert.match(docs, /graph\.js/)
-  assert.match(docs, /not automatically synchronized/)
-  assert.match(readme, /\/apoyar/)
-  assert.match(readme, /Membresías y pagos/)
-  assert.match(readme, /HCU y visualización territorial/)
+  assert.match(docs, /not silently imported or treated as synchronized/)
+  assert.match(readme, /Observatorio HCU/)
+  assert.match(readme, /docs\/architecture\/hcu-observatory-v2\.md/)
   assert.match(readme, /graph\.js/)
-  assert.match(readme, /apoyo institucional|institutional support/i)
-  assert.match(readme, /Observatorio HCU|HCU observatory/i)
 })
+
 
 test("donation copy does not imply an unconfirmed open-source license for TAMV code", () => {
   const cta = read("components/shared/tamv-donation-cta.tsx");

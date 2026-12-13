@@ -36,7 +36,8 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 | Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |
 | Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |
 | Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |
-| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) |
+| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |
+| Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |
 | Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |
 | Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |
 | Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |
@@ -49,11 +50,65 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 - **Identidad y acceso:** Better Auth, autorización por sesión y controles de API. Cada flujo debe validarse por ruta y entorno.
 - **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza, controles de afirmaciones y superficies de integración con servicios opcionales.
 - **MSR / BookPI:** recibos verificables, firma Ed25519, canonicalización, árboles Merkle, checkpoints y componentes de gobernanza con distintos niveles de madurez.
-- **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada.
+- **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada. La referencia técnica documenta que `WEBINSTITUCIONAL-TAMVONLINE/.../graph.js` es una fuente separada y no se sincroniza automáticamente con la aplicación.
 - **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.
 - **Documentación y pruebas:** contratos, vectores, pruebas unitarias/de estructura, procedimientos operativos y auditorías fechadas.
 
 ## Estado técnico y límites
+
+### Estado funcional por capacidad
+
+<!-- functional-status:start -->
+Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+
+| Estado | Funciones | % |
+|---|---:|---:|
+| Comprobada en un servidor local | 8 | 23 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |
+| Implementada, requiere configurar un servicio externo | 7 | 20 % |
+| Parcial | 2 | 6 % |
+| No implementada | 8 | 23 % |
+
+| Área | Función | Estado | Evidencia |
+|---|---|---|---|
+| Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |
+| Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |
+| Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
+| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
+| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |
+| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
+| Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
+| Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
+| Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |
+| Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |
+| Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |
+| Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |
+| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |
+| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |
+| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |
+| Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |
+| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |
+| Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |
+| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |
+| Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |
+| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |
+| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |
+| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |
+| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |
+| Plataforma | Social Relay | Parcial | `app/api/social-relay` |
+| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |
+| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |
+| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |
+| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |
+<!-- functional-status:end -->
+
+**Vigencia del registro siguiente:** es una auditoría histórica del SHA que identifica; no representa el estado actual del checkout ni del despliegue. Para decidir un release, consulta los checks del SHA exacto que se publicará.
 
 **Corte de referencia:** rama `main`, commit `f35f3f6320aa797a3f0de55c2ee513b5db7d64e2` (13 de diciembre de 2026; incorpora la unificación HCU). Los checks consultados para este SHA muestran fallos en CI, CodeQL, escaneo de secretos, SBOM/licencias y estado de Vercel. Por tanto, este corte **no se declara aprobado para producción**. La revisión detallada de MSR inspeccionó también el commit inmediatamente anterior `030d4c593737c47c7a5201809c75c228c4be96f8`; los mismos grupos de checks aparecían fallidos. Consulta los checks del SHA que pretendas liberar y vuelve a ejecutar los controles.
 
@@ -88,6 +143,11 @@ Usamos estas distinciones en todo el proyecto:
 6. **Verificado externamente:** existe evidencia de un tercero independiente.
 
 No se debe ascender una capacidad de nivel solo porque exista una ruta, migración, prueba de contrato o documento. Los informes fechados son snapshots históricos, no evidencia automática del estado actual.
+
+### Inventario funcional
+
+<!-- functional-status:start -->
+<!-- functional-status:end -->
 
 ## Inicio rápido
 
@@ -158,6 +218,7 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 ## Documentación canónica
 
 - [Índice general de documentación](docs/README.md)
+- [Índice canónico de la enciclopedia de conocimiento](docs/encyclopedia/README.md)
 - [Referencia técnica detallada](docs/overview/technical-reference.md)
 - [Registro priorizado de deuda técnica](docs/architecture/technical-debt-register.md)
 - [OpenAPI de búsqueda léxica de Isabella](docs/api/openapi-isabella-search-v1.yaml)
@@ -177,7 +238,9 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 
 ## Licencias, uso y contribución
 
-El repositorio contiene distintos tipos de activos. No asumas que todo tiene una única licencia: el software, la documentación, los datos y los activos de terceros pueden tener condiciones diferentes. Revisa [LICENSE](LICENSE), [LICENSES.md](LICENSES.md), [LICENSES/README.md](LICENSES/README.md) y los avisos de cada archivo antes de reutilizar o redistribuir contenido.
+El software original se ofrece bajo Apache-2.0 (consulta [LICENSE](LICENSE)); la documentación propia usa CC BY 4.0 (consulta [LICENSE-DOCS](LICENSE-DOCS)). ODbL-1.0 solo aplica a datasets identificados expresamente, y los activos de terceros conservan sus avisos y condiciones. Revisa [LICENSES.md](LICENSES.md), [LICENSES/README.md](LICENSES/README.md) y los avisos de cada archivo antes de reutilizar o redistribuir contenido. Esta política por tipo de activo no concede licencias sobre materiales de terceros ni implica derechos sobre datos no identificados.
+
+Los perfiles, DOI y referencias de indexación no se interpretan como certificación de OpenAIRE ni como aval institucional. La referencia al Servidor MCP de investigación alphaXiv describe una superficie técnica documentada; por sí sola no acredita credenciales, conexión activa ni despliegue.
 
 Las contribuciones deben seguir [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) y [GOVERNANCE.md](GOVERNANCE.md). Para vulnerabilidades, sigue [SECURITY.md](SECURITY.md) y evita publicar secretos, datos personales o detalles explotables antes de coordinar su corrección.
 

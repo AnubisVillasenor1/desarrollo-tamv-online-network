@@ -1,0 +1,566 @@
+.onboarding {
+  --welcome-ink: var(--ink);
+  --welcome-muted: var(--muted-ink);
+  --welcome-paper: var(--paper);
+  --welcome-white: var(--white);
+  --welcome-navy: var(--navy);
+  --welcome-accent: var(--copper);
+  color: var(--welcome-ink);
+  background: var(--welcome-paper);
+}
+
+.container {
+  width: min(1160px, calc(100% - 144px));
+  margin-inline: auto;
+}
+
+
+.hero {
+  overflow: hidden;
+  background: var(--welcome-navy);
+  color: var(--welcome-white);
+}
+
+.heroGrid {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+  padding-block: 56px 62px;
+}
+
+.heroCopy {
+  max-width: 620px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: var(--welcome-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .15em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+  content: "";
+}
+
+.hero h1,
+.intro h2,
+.forum h2,
+.adoption h2,
+.explore h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(34px, 5.4vw, 56px);
+  font-weight: 520;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.hero h1 {
+  max-width: 680px;
+  color: var(--welcome-white);
+}
+
+.hero h1 em {
+  color: var(--welcome-accent);
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+
+.heroLead {
+  max-width: 540px;
+  margin: 22px 0 0;
+  color: color-mix(in srgb, var(--welcome-white) 83%, transparent);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 28px;
+}
+
+.primaryButton,
+.secondaryButton,
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .2s ease, color .2s ease, transform .2s ease;
+}
+
+.primaryButton {
+  padding: 0 18px;
+  background: var(--welcome-accent);
+  color: var(--welcome-white);
+}
+
+.primaryButton:hover {
+  transform: translateY(-2px);
+  background: var(--copper-dark);
+}
+
+.primaryButton svg,
+.secondaryButton svg,
+.textLink svg {
+  width: 16px;
+  height: 16px;
+}
+
+.secondaryButton {
+  color: var(--welcome-white);
+}
+
+.secondaryButton:hover,
+.textLink:hover {
+  color: var(--welcome-accent);
+}
+
+.microcopy {
+  margin: 14px 0 0;
+  color: color-mix(in srgb, var(--welcome-white) 70%, transparent);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.heroVisual {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--welcome-white) 25%, transparent);
+  background: var(--welcome-navy);
+}
+
+.heroImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.82;
+  object-fit: cover;
+}
+
+.heroVisual figcaption {
+  padding: 12px 14px;
+  color: var(--welcome-white);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.intro {
+  padding-block: 58px 66px;
+  background: var(--welcome-white);
+}
+
+.introGrid,
+.adoptionGrid {
+  display: grid;
+  gap: 18px;
+  align-items: end;
+}
+
+.intro h2,
+.forum h2,
+.adoption h2,
+.explore h2 {
+  color: var(--welcome-navy);
+  font-size: clamp(32px, 6vw, 48px);
+}
+
+.introCopy,
+.forumCopy > p:not(.eyebrow),
+.adoptionCopy p,
+.exploreHeading > p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--welcome-muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.benefitGrid {
+  display: grid;
+  gap: 1px;
+  margin-top: 34px;
+  background: color-mix(in srgb, var(--welcome-navy) 17%, transparent);
+}
+
+.benefit {
+  min-height: 208px;
+  padding: 22px 20px 24px;
+  background: var(--welcome-white);
+}
+
+.benefitTopline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--welcome-accent);
+}
+
+.benefitTopline svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.6;
+}
+
+.benefitTopline span,
+.groupHeading > span {
+  color: var(--welcome-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.benefit h3 {
+  margin: 26px 0 8px;
+  color: var(--welcome-navy);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+
+.benefit p {
+  max-width: 350px;
+  margin: 0;
+  color: var(--welcome-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.forum {
+  padding-block: 58px;
+  background: var(--welcome-paper);
+}
+
+.forumGrid {
+  display: grid;
+  gap: 30px;
+  align-items: center;
+}
+
+.forumCopy > p:not(.eyebrow) {
+  margin-top: 17px;
+}
+
+.forumCopy ul {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 22px;
+  padding: 0;
+  color: var(--welcome-ink);
+  font-size: 13px;
+  line-height: 1.55;
+  list-style: none;
+}
+
+.forumCopy li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.forumCopy li::before {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  margin-top: .5em;
+  border-radius: 50%;
+  background: var(--welcome-accent);
+  content: "";
+}
+
+.textLink {
+  justify-content: flex-start;
+  min-height: 34px;
+  color: var(--welcome-navy);
+}
+
+.forumImage {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  color: var(--welcome-white);
+  background: var(--welcome-navy);
+  text-decoration: none;
+}
+
+.forumPhoto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.9;
+  background-image: url("/tamv-onboarding-contact-sheet.png");
+  background-position: 0 50%;
+  background-repeat: no-repeat;
+  background-size: 400% 500%;
+}
+
+.forumCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.forumImage span svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.adoption {
+  padding-block: 48px;
+  background: var(--welcome-navy);
+  color: var(--welcome-white);
+}
+
+.adoption .eyebrow {
+  color: var(--welcome-accent);
+}
+
+.adoption h2 {
+  max-width: 560px;
+  color: var(--welcome-white);
+}
+
+.adoptionCopy p {
+  color: color-mix(in srgb, var(--welcome-white) 86%, transparent);
+}
+
+.adoptionCopy .disclaimer {
+  margin-top: 12px;
+  color: color-mix(in srgb, var(--welcome-white) 68%, transparent);
+  font-size: 12px;
+}
+
+.explore {
+  padding-block: 58px 64px;
+  background: var(--welcome-paper);
+}
+
+.exploreHeading {
+  display: grid;
+  gap: 16px;
+  align-items: end;
+}
+
+.exploreHeading > p {
+  font-size: 13px;
+}
+
+.destinationGroups {
+  display: grid;
+  gap: 36px;
+  margin-top: 32px;
+}
+
+.destinationGroup {
+  min-width: 0;
+}
+
+.groupHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.groupHeading h3 {
+  margin: 0;
+  color: var(--welcome-navy);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+.groupHeading p {
+  max-width: 510px;
+  margin: 5px 0 0;
+  color: var(--welcome-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.groupHeading > span {
+  flex: none;
+  padding-bottom: 3px;
+}
+
+.destinationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.destination {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  color: var(--welcome-navy);
+  background: var(--welcome-white);
+  text-decoration: none;
+  transition: color .2s ease, background-color .2s ease;
+}
+
+.destination:hover {
+  color: var(--copper-dark);
+  background: color-mix(in srgb, var(--welcome-white) 86%, var(--welcome-accent));
+}
+
+.destinationImage {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  background-color: var(--welcome-navy);
+  background-image: url("/tamv-onboarding-contact-sheet.png");
+  background-repeat: no-repeat;
+  background-size: 400% 500%;
+}
+
+.destinationTitle {
+  min-width: 0;
+  padding: 9px 10px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.destination > svg {
+  width: 15px;
+  height: 15px;
+  margin-inline: 8px;
+}
+
+.finalCallout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 40px;
+  padding: 20px;
+  background: var(--welcome-white);
+}
+
+.finalCallout p {
+  margin: 0;
+  color: var(--welcome-navy);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@media (min-width: 600px) {
+  .container {
+    width: min(1160px, calc(100% - 144px));
+  }
+
+  .benefitGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .destinationGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (min-width: 900px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr);
+    gap: clamp(36px, 6vw, 84px);
+    padding-block: 52px 56px;
+  }
+
+  .introGrid,
+  .adoptionGrid,
+  .exploreHeading {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, .65fr);
+    gap: 8%;
+  }
+
+  .forumGrid {
+    grid-template-columns: minmax(0, .9fr) minmax(380px, 1.1fr);
+    gap: 8%;
+  }
+
+  .destinationGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .container {
+    width: min(100% - 88px, 480px);
+  }
+
+  .heroGrid {
+    padding-block: 42px 46px;
+  }
+
+  .heroVisual figcaption {
+    display: none;
+  }
+
+  .heroActions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .groupHeading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .destinationGroups {
+    gap: 30px;
+  }
+
+  .finalCallout {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton,
+  .secondaryButton,
+  .textLink,
+  .destination {
+    transition: none;
+  }
+
+  .primaryButton:hover {
+    transform: none;
+  }
+}

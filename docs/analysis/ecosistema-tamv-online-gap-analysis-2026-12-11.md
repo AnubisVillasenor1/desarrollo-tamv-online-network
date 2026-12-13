@@ -84,7 +84,7 @@ Antes de portar nada se verificó el árbol real:
 - `GET /api/v1/gifts/catalog/:id`.
 - `POST /api/v1/gifts/quote` (cálculo exacto; sin efectos secundarios).
 - Documentadas en `docs/api/openapi.yaml`; contadas por
-  `scripts/route-inventory.mjs` y protegidas por el rate limit existente.
+  `services/isabella/scripts/route-inventory.mjs` y protegidas por el rate limit existente.
 
 ## 5. Qué se decidió NO portar
 
@@ -101,8 +101,8 @@ Antes de portar nada se verificó el árbol real:
 ```sh
 cd services/isabella
 npx vitest run test/commerce test/routes/gift-catalog.test.ts
-node scripts/route-inventory.mjs
-node scripts/production-progress.mjs
+node services/isabella/scripts/route-inventory.mjs
+node services/isabella/scripts/production-progress.mjs
 ```
 
 La evidencia de este cambio son las pruebas del repositorio, no el documento

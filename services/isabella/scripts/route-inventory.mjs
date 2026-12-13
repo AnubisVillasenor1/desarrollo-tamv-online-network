@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const REPO_ROOT = process.cwd();
+const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const SRC_DIR = path.join(REPO_ROOT, "src");
 const TYPES_FILE = path.join(REPO_ROOT, "src", "inference", "types.ts");
 const API_BLUEPRINT = path.join(REPO_ROOT, "docs", "spec", "BLUEPRINT-API-v4.2.0.md");

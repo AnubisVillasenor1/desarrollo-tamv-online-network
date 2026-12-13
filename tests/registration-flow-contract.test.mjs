@@ -40,9 +40,9 @@ test("the portal requires a real server session and scopes user data to the acco
   assert.match(portalPage, /getPortalCounts\(account\.id\)/);
 });
 
-test("authentication remains configured for email/password without silently asserting email verification", () => {
+test("authentication requires email verification before establishing a session", () => {
   assert.match(auth, /emailAndPassword:\s*\{/);
   assert.match(auth, /enabled:\s*true/);
-  assert.match(auth, /autoSignIn:\s*true/);
-  assert.doesNotMatch(auth, /requireEmailVerification:\s*true/);
+  assert.match(auth, /autoSignIn:\s*false/);
+  assert.match(auth, /requireEmailVerification:\s*true/);
 });
