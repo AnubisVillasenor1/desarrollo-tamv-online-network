@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto"
+import { readLimitedText } from "@/lib/http/read-limited-text"
 import { asc, desc, sql } from "drizzle-orm"
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
@@ -95,14 +96,15 @@ export async function POST(request: Request) {
   }
   if (!origin || origin !== requestOrigin) return responseError("Cross-origin request rejected.", 403)
 
-  const declaredLength = Number(request.headers.get("content-length") ?? "0")
-  if (declaredLength > 4096) return responseError("Request body too large.", 413)
+  const boundedBody = await readLimitedText(request, 4096)
+  if (!boundedBody.ok) {
+    if (boundedBody.reason === "too_large") return responseError("Request body too large.", 413)
+    return responseError(boundedBody.reason === "invalid_length" ? "Invalid Content-Length." : "Invalid JSON body.", 400)
+  }
 
   let body: unknown
   try {
-    const raw = await request.text()
-    if (raw.length > 4096) return responseError("Request body too large.", 413)
-    body = JSON.parse(raw)
+    body = JSON.parse(boundedBody.text)
   } catch {
     return responseError("Invalid JSON body.", 400)
   }
