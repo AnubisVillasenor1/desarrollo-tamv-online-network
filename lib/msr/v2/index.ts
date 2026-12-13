@@ -111,6 +111,15 @@ export type {
   ReceiptWitness,
 } from "./receipts.ts";
 export { VERIFIER_VERSION, finalityRank, verifyReceipt } from "./verifier.ts";
+export {
+  MSR_F_DOMAIN,
+  hlcCompare,
+  hlcReceive,
+  hlcSend,
+  verifyMerkleProof as verifyFederatedMerkleProof,
+  verifyQuorumCert,
+} from "./receipt.ts";
+export type { Hlc, Membership, ProofStep, QuorumCert, ReceiptBody, SigAlg, SigEntry, VerifyResult } from "./receipt.ts";
 export type {
   ReceiptVerificationReport,
   VerificationCheck,
