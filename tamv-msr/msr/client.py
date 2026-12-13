@@ -62,11 +62,12 @@ class Client:
         payload = {"public": key.public, **({"alias": alias} if alias else {})}
         return self.send("register_identity", payload, key)
 
-    def intent_payload(self, intent: dict, evaluator, risk_score: int, policy: str, ttl=600):
+    def settlement_payload(self, settlement: dict, evaluator, risk_score: int, policy: str,
+                           ttl=600):
         """Lo que en producción haría el servicio EOCT: atestiguar el riesgo."""
         self.check_chain()
         att = {"risk_score": risk_score, "expires": int(time.time()) + ttl,
                "policy_hash": hashlib.sha3_256(policy.encode()).hexdigest()}
         att["signature"] = evaluator.sign(
-            "eoct", rules.attestation_body(self.chain, intent, att))
-        return {**intent, "eoct": att}
+            "eoct", rules.attestation_body(self.chain, settlement, att))
+        return {**settlement, "eoct": att}

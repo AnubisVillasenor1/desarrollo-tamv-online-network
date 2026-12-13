@@ -1,37 +1,48 @@
-# TAMV MSR · nodo piloto 0.1.0
+# TAMV MSR · nodo 0.2.0 (registro de evidencia sin criptomonedas)
 
-Registro append-only, firmado y re-ejecutable, basado en el documento `MSR-HYPER-DEF-1.0`
-de Edwin Oswaldo Castillo Trejo (Anubis Villaseñor).
+Registro append-only, firmado y re-ejecutable. Evoluciona `MSR-HYPER-DEF-1.0` con el Manifiesto
+Oficial (evidencia antes que narrativa), la Enciclopedia TAMV (federaciones F1–F7, ID-NVIDA,
+tramas BookPI de borde) y el motor de evolución (procedencia de cada cambio).
 
-**Estado: piloto de un solo nodo.** Sirve para operar un piloto controlado. No es una red
-descentralizada, no ha tenido auditoría externa y no debe custodiar valor real.
+**No hay moneda, token, minería, gas ni anclaje a Ethereum u otra cadena pública.** El ledger no
+crea, custodia ni transfiere valor: registra evidencia y gobernanza. Los pagos ocurren por canales
+bancarios y aquí solo se registra cómo se reparten (partida doble en moneda fiat: MXN, USD, EUR).
 
-El reparto del 75 % de este piloto es una regla contable interna sobre créditos TC sin valor real.
-No es una regalía legal sobre código Apache-2.0, no es una promesa de pago y no se aplica a la
+**Alcance legal del reparto.** Las posiciones del ledger son una regla contable interna del piloto:
+no es una regalía legal sobre código Apache-2.0, no es una promesa de pago y no se aplican a la
 reutilización de documentación CC BY 4.0. El modelo aplicable a ventas reales está en
-[`docs/legal/MONETIZATION-MODEL.md`](../docs/legal/MONETIZATION-MODEL.md) y sólo cubre ventas del
+[`docs/legal/MONETIZATION-MODEL.md`](../docs/legal/MONETIZATION-MODEL.md) y solo cubre ventas del
 marketplace procesadas por TAMV.
+
+**Estado: piloto, un solo secuenciador.** Cualquiera puede ejecutar réplicas que re-verifican cada
+entrada y testigos que cofirman las raíces. No es consenso tolerante a fallos bizantinos y no ha
+tenido auditoría externa.
 
 ## Qué hace y qué no
 
-| Especificación | En 0.1.0 |
+| Capacidad | En 0.2.0 |
 |---|---|
-| Células soberanas con reloj de Lamport | Sí |
-| ID-NVIDA | Sí: DID derivado de las claves públicas del usuario |
-| Firma híbrida | Sí: Ed25519 + ML-DSA-65 (FIPS 204), ambas obligatorias |
-| Quantum-Split | Sí como regla del ledger interno del piloto: 75 % al creador sobre el neto registrado. No es dinero real ni una regalía legal |
-| Reparación sin borrado | Sí, quórum 2 de 3 del Consejo |
-| Congelamiento por Guardianía | Sí |
-| BookPI, 7 federaciones, épocas Merkle, pruebas de inclusión | Sí |
-| Guard rules | `daily_limit` y `whitelist` (sin multisig) |
-| Simulación, explorador, métricas, auditoría independiente | Sí |
-| EOCT | **Parcial**: el nodo exige la firma de un evaluador autorizado. No hay motor que calcule el riesgo |
-| ZK-STARK, Tamvcrumbs privado | **No.** Solo se guarda un hash. Saldos y movimientos son públicos |
-| Consenso BFT, PoLE, Block-STM, multi-nodo | **No** |
-| Anclaje en Polygon/Ethereum | **No** (puedes publicar la raíz maestra a mano) |
-| AEGIS, Dark Forest, WebSocket, SDK TypeScript, OpenTelemetry | **No** |
-| Rust, BLAKE3, RocksDB | Sustituidos por Python, SHA3-256 y SQLite WAL |
+| Identidad ID-NVIDA con `kind` (person, agent, process, tool, dataset, org) | Sí: DID derivado de las claves públicas |
+| Firma híbrida Ed25519 + ML-DSA-65 (FIPS 204), ambas obligatorias | Sí |
+| 7 federaciones F1–F7 (restringidas: F1, F2 con quórum del Consejo, F7) | Sí |
+| Células con reloj de Lamport, congelamiento por Guardianía | Sí |
+| **Reparto de ingresos** (creador ≥ 75 %, Fénix 5 % redondeado hacia arriba, resto a infraestructura) | Sí: lo atestigua un emisor autorizado y el ledger comprueba la aritmética. Partida doble |
+| Atestación de riesgo EOCT por evaluador autorizado | Sí (firma); **no** hay motor que calcule el riesgo |
+| Reparación sin borrado (Consejo 2 de 3) | Sí |
+| **Procedencia de artefactos y modelos** (código, build, modelo, datos, documento) con linaje | Sí. `limitations` es obligatorio; `verified` y `certified` solo por verificadores (y Consejo) |
+| **Nodos de borde**: tramas BookPI de 168 bytes encadenadas y firmadas (Ed25519), sincronización de la cola offline | Sí. No incluye firmware ni DTLS/ML-KEM |
+| **Testigos**: cofirma de la raíz maestra de cada época (sustituye al anclaje público) | Sí. Umbral 2 de 3 |
+| **Réplicas verificadoras**: `msr follow` copia y re-ejecuta todo; el líder no puede colar entradas inválidas | Sí |
+| Épocas Merkle por federación, pruebas de inclusión, auditoría independiente con punto de control | Sí |
+| Consenso BFT, multi-secuenciador, ZK, PoST, AEGIS, WebSocket, OpenTelemetry | **No** |
 | Cifrado en reposo, HSM, rotación y revocación de claves | **No** (claves cifradas con AES-GCM si hay contraseña) |
+
+### Niveles de evidencia (principio «Lo que no afirmamos»)
+
+`hypothesis` → `implemented` → `verified` → `certified`. Cualquiera registra hasta
+`implemented`. `verified` exige un verificador autorizado y el hash de su informe;
+`certified` además quórum del Consejo. Un nivel solo sube, nunca se reescribe, y cada
+paso queda en el historial.
 
 ## Arranque rápido
 
@@ -74,6 +85,7 @@ Alternativa sin Docker: `deploy/msr.service` (systemd).
 3. Pon al menos un **testigo**: otro equipo, de otra persona, que audite cada pocos minutos.
    ```bash
    python -m msr audit --url https://tu-dominio --chain <chain> --checkpoint testigo.json
+   python -m msr witness --epoch <n> --key testigo.key   # solo después de que la auditoría pase
    ```
    Quien tenga la clave del nodo puede reescribir o truncar el historial. Esto solo se detecta
    contra puntos de control guardados fuera.
@@ -87,29 +99,39 @@ Toda escritura va firmada en tu equipo. `MSR_CHAIN` fija la red para la que firm
 export MSR_URL=http://127.0.0.1:8787 MSR_CHAIN=<chain> K=data/keys
 python -m msr keygen ana.key  && python -m msr register --key ana.key --alias ana
 python -m msr keygen beto.key && python -m msr register --key beto.key
-python -m msr tx create_cell '{"cell_id":"cell-ana","federation":"IdentityNvida"}'  --key ana.key
-python -m msr tx create_cell '{"cell_id":"cell-beto","federation":"IdentityNvida"}' --key beto.key
+python -m msr tx create_cell '{"cell_id":"cell-ana","federation":"F5-Operacional"}'  --key ana.key
+python -m msr tx create_cell '{"cell_id":"cell-beto","federation":"F5-Operacional"}' --key beto.key
 
-# Emitir TC: tesorería 2 de 3
-python -m msr tx mint '{"cell_id":"cell-ana","amount":5000,"reason":"piloto"}' \
-  --key $K/treasury-1.key --key $K/treasury-2.key
-
-# Pago: el evaluador atestigua el riesgo y después paga la usuaria
-echo "rastro local" > crumbs.txt; echo "politica v1" > policy.txt
-A="--id int-001 --from cell-ana --to cell-beto --amount 1000 --crumbs-file crumbs.txt"
+# Reparto: el evaluador atestigua el riesgo y el emisor de repartos lo registra.
+# El pago ya ocurrió por banco; solo se envía el hash del comprobante.
+echo "comprobante" > recibo.txt; echo "politica v1" > policy.txt
+A="--id rep-001 --payer cell-ana --to cell-beto --currency MXN --amount 100000 --receipt-file recibo.txt"
 python -m msr attest $A --evaluator-key $K/evaluator-1.key --risk 12 --policy policy.txt > att.json
-python -m msr pay $A --attestation att.json --key ana.key
+python -m msr settle $A --attestation att.json --key $K/settler-1.key
 
-# BookPI: registrar una obra (solo sale su huella) y sellar la época
+# Procedencia de un modelo o de código (limitations es obligatorio)
+python -m msr attest-artifact pesos.bin --id modelo-v1 --kind model --key ana.key \
+  --limitations "sin auditoría externa" --uri https://example.org/modelo
+python -m msr attest-artifact pesos.bin --id modelo-v1 --kind model --level verified \
+  --basis-file informe.pdf --limitations "solo conjunto X" --key $K/verifier-1.key
+
+# Nodo de borde: registrar su clave Ed25519 y volcar la cola offline (una trama hex por línea)
+python -m msr edge-register --node esp32-rdm-01 --pubkey <ed25519-hex> --key $K/operator-1.key
+python -m msr edge-sync --node esp32-rdm-01 cola.hex --key ana.key
+
+# BookPI: registrar una obra, sellar la época y cofirmarla con testigos
 python -m msr register-work README.md --id obra-001 --key ana.key
 python -m msr seal --key $K/operator-1.key
+python -m msr witness --epoch 1 --key $K/witness-1.key   # tras re-auditar con `msr audit`
+python -m msr witness --epoch 1 --key $K/witness-2.key
 
 # Reparación ética: Consejo 2 de 3
-python -m msr tx reparation '{"intent_id":"int-001","offender_cell_id":"cell-beto","amount":850,"reason":"caso"}' \
+python -m msr tx reparation '{"settlement_id":"rep-001","offender_cell_id":"cell-beto","amount":85000,"reason":"caso"}' \
   --key $K/council-1.key --key $K/council-2.key
 
-# La reparación congeló cell-beto; la Guardianía puede descongelar (y volver a congelar con `freeze`)
-python -m msr tx unfreeze '{"cell_id":"cell-beto","reason":"caso cerrado"}' --key $K/guardian-1.key
+# Réplica verificadora (otro equipo, otra persona)
+python -m msr follow --data replica --url https://tu-dominio --chain <chain> --interval 0
+python -m msr serve --data replica --replica --port 8788   # sirve lectura, rechaza escrituras
 ```
 
 Prueba de inclusión: `GET /v3/bookpi/verify/<entry_hash>`, guarda la respuesta y ejecuta
@@ -120,38 +142,53 @@ Prueba de inclusión: `GET /v3/bookpi/verify/<entry_hash>`, guarda la respuesta 
 Las escrituras reciben `{"body":{chain,type,actor,nonce,expires,payload},"signatures":[...]}`
 (ver `msr/client.py`).
 
-- Escritura: `POST /v3/tx`, `/v3/identities`, `/v3/msr/{cells,intents,mint,reparation}`,
-  `/v3/bookpi/{evidence,seal-epoch}`, `/v3/guard/{rules,freeze,unfreeze,simulate}`
-  (`simulate` usa un dominio de firma propio y no puede ejecutarse)
-- Lectura: `/v3/info`, `/v3/genesis`, `/v3/identities/{did}`, `/v3/msr/cells[/{id}[/history]]`,
-  `/v3/msr/balance/{id}`, `/v3/msr/intents/{id}`, `/v3/bookpi/{anchors,evidence/{id},events/{hash},verify/{hash}}`,
+- Escritura: `POST /v3/tx` (cualquier tipo), `/v3/identities`, `/v3/msr/{cells,settlements,reparation}`,
+  `/v3/registry/artifacts`, `/v3/edge/{nodes,sync}`, `/v3/bookpi/{evidence,seal-epoch,witness}`,
+  `/v3/guard/{freeze,unfreeze,simulate}` (`simulate` usa otro dominio de firma y no puede ejecutarse)
+- Lectura: `/v3/info` (incluye `role`: leader o replica), `/v3/genesis`, `/v3/identities/{did}`,
+  `/v3/msr/cells[/{id}[/history|/position]]`, `/v3/msr/settlements/{id}`,
+  `/v3/registry/artifacts/{id}`, `/v3/edge/nodes/{id}`,
+  `/v3/bookpi/{anchors,evidence/{id},events/{hash},verify/{hash}}`,
   `/v3/explorer/{ledger,stats,anchors}`, `/health`, `/version`, `/metrics`, `/` (explorador)
 
-`history` devuelve las últimas 100 entradas; `ledger` pagina hasta 200 con `?after=`.
+## Decisiones que tomé donde los documentos no cierran (revísalas)
 
-## Decisiones que tomé donde el documento no cierra (revísalas)
+- **Sin valor propio.** Se eliminaron `mint`, saldos, suministro y guard rules de gasto. Una
+  «posición» es contabilidad de pagos externos; por moneda, todas suman cero. Las monedas
+  permitidas están en el génesis (`params.currencies`); códigos como ETH o BTC se rechazan.
+- **Quién atestigua un pago.** El ledger no puede ver el banco, así que solo un emisor autorizado
+  de `settlements` puede registrar un reparto; antes lo hacía el pagador contra su saldo.
+- **Reparto:** creador ≥ 75 % (por defecto 85 %), Fénix 5 % hacia arriba, resto a infraestructura.
+  La Enciclopedia (§5.3) habla de otras tasas (75–88 % al creador) y de una regla 20/30/50 sobre
+  beneficio neto: **no coinciden con 85/5/10 y hay que definir cuál rige.** Se pueden cambiar en
+  `params` del génesis.
+- **Trama de borde:** la Enciclopedia (§6.3) declara `payload[32]` pero también 168 bytes y firma
+  sobre los bytes 0–103. Solo cuadra con `payload[48]` (4+4+8+8+32+48 = 104, más 64 de firma);
+  eso se implementó. El firmware debe usar la misma estructura.
+- **Anclaje:** en lugar de publicar en una cadena pública, la raíz la cofirman testigos
+  independientes. Un testigo solo vale si de verdad re-audita antes de firmar y es otra persona.
+- **El riesgo EOCT no lo declara el usuario.** Lo firma un evaluador autorizado.
 
-- **El 10 % restante** del 85/5/10 va a `cell-infraestructura`.
-- **Redondeo:** el Fondo Fénix redondea a favor del creador en el ledger interno. Esto no convierte el piloto en un sistema de pagos ni en una obligación legal de remuneración.
-- **Saldo inicial 0.** Los ejemplos `curl` del documento permitían crear células con 1000 TC:
-  cualquiera podría imprimir dinero.
-- **El riesgo EOCT no lo declara el usuario.** Si lo calcula su propio equipo, puede mentir sobre
-  las entradas, incluso con una prueba ZK correcta.
-- **Federaciones restringidas:** Cognitive, Governance y Academy solo admiten emisores autorizados.
-- **Fondos del sistema** (Fénix, infraestructura) no se pueden gastar en esta versión.
+## Puntos de los documentos a corregir
 
-## Puntos del documento a corregir
-
-- §19.2 dice que 3 validadores toleran 1 fallo. En BFT hacen falta 3f+1: **mínimo 4**.
-- §4.2 da por hecho que un hash queda fuera del derecho de supresión. Un hash de datos personales
-  puede seguir siendo dato personal; consúltalo con un abogado (LFPDPPP / GDPR).
+- MSR-HYPER-DEF §19.2 dice que 3 validadores toleran 1 fallo. En BFT hacen falta 3f+1: **mínimo 4**.
+- Un hash de datos personales puede seguir siendo dato personal (LFPDPPP / GDPR).
 - Registrar una huella prueba que existía al registrarse en este nodo, **no** quién es su autor.
-- Antes de operar TC con público, revisa su encaje regulatorio.
+- La Enciclopedia §6.5 propone anclaje con PoST/Chialisp y patrones de Azure Blockchain. Se
+  descartó: esta versión no depende de ninguna cadena ni de criptoactivos.
+- Los artículos de investigación adjuntos (LLM-JEPA, DeepSeek LLM, LLM-jp, μSmith, Nanolize,
+  Platonic Reasoning) tratan de modelos de lenguaje, no de registros. Solo se aprovecha la idea de
+  procedencia: `attest_artifact` con kind `model` y linaje de pesos.
+- El documento «Sistema de Evolución Autónoma» (Supabase/Deno) no se implementa aquí. Para que
+  sus decisiones y versiones queden auditables, cada release o PR puede registrarse con
+  `attest-artifact --kind build --parent <commit>`.
 
 ## Límites operativos
 
-Un proceso por directorio de datos. El arranque re-verifica todo el historial, así que crece con
-él. Las identidades se registran libremente (hay límite de peticiones por IP, no defensa Sybil) y
-los identificadores son de quien llega primero. No hay recuperación ni revocación de claves.
+Un secuenciador por red. Quien tenga `keys/node.key` puede reordenar o truncar el historial hacia
+el futuro; réplicas, testigos y puntos de control externos lo detectan, no lo impiden. Un proceso
+por directorio de datos. El arranque re-verifica todo el historial. Las identidades se registran
+libremente (límite de peticiones por IP, no defensa Sybil). No hay recuperación ni revocación de
+claves. Registrar `kind: person` no prueba que sea una persona.
 
 Sin licencia asignada: la decide el titular del proyecto.

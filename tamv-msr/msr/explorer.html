@@ -18,7 +18,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}
 <div id="chain" class="mono mut">cargando…</div>
 <div class="stats" id="stats"></div>
 <h2>Células</h2><div class="wrap"><table id="cells"></table></div>
-<h2>Intenciones</h2><div class="wrap"><table id="intents"></table></div>
+<h2>Repartos</h2><div class="wrap"><table id="intents"></table></div>
 <h2>Últimas entradas</h2><div class="wrap"><table id="entries"></table></div>
 <h2>Épocas selladas</h2><div class="wrap"><table id="anchors"></table></div>
 <p class="mut">Esta vista confía en el nodo. Para verificarlo usa <span class="mono">python -m msr audit</span> desde otro equipo.</p>
@@ -35,14 +35,14 @@ async function refresh(){try{
  const [info,s,cells,anchors]=await Promise.all([get('/v3/info'),get('/v3/explorer/stats'),get('/v3/msr/cells'),get('/v3/explorer/anchors')]);
  document.getElementById('chain').textContent=info.network+' · génesis '+info.chain;
  const box=document.getElementById('stats');box.replaceChildren();
- [['Entradas',s.entries],['TC emitidos',s.supply_tc],['Células',s.cells],['Congeladas',s.frozen_cells],['Reparaciones',s.reparations],['Épocas',s.epochs]].forEach(([k,v])=>{const d=el('div',undefined,'stat');d.append(el('b',v),el('span',k,'mut'));box.append(d)});
- table('cells',['Célula','Federación','Saldo TC','Reloj','Estado'],cells.map(c=>[c.cell_id,c.federation,c.balance,c.height,c.frozen?['Congelada','bad']:'Activa']));
+ [['Entradas',s.entries],['Artefactos',s.artifacts],['Épocas con testigos',s.witnessed_epochs],['Células',s.cells],['Congeladas',s.frozen_cells],['Reparaciones',s.reparations],['Épocas',s.epochs]].forEach(([k,v])=>{const d=el('div',undefined,'stat');d.append(el('b',v),el('span',k,'mut'));box.append(d)});
+ table('cells',['Célula','Federación','Posición (pagos externos)','Reloj','Estado'],cells.map(c=>[c.cell_id,c.federation,Object.entries(c.position).map(([k,v])=>k+' '+v).join(', ')||'—',c.height,c.frozen?['Congelada','bad']:'Activa']));
  const entries=await get('/v3/explorer/ledger?limit=30&after='+Math.max(0,info.seq-30));
  table('entries',['#','Fecha','Tipo','Hash'],entries.reverse().map(e=>[e.seq,when(e.ts),e.tx.body.type,short(e.entry_hash)]));
- const ids=[...new Set(entries.filter(e=>e.tx.body.type==='intent'||e.tx.body.type==='reparation').map(e=>e.tx.body.payload.intent_id))];
- const intents=await Promise.all(ids.map(i=>get('/v3/msr/intents/'+encodeURIComponent(i))));
- table('intents',['Intención','Origen','Creador','Total TC','Estado'],intents.map(i=>[i.intent_id,i.source,i.creator,i.total,i.status==='APPROVED'?'Aprobada':['No aprobada por TAMV · reparada','bad']]));
- table('anchors',['Época','Fecha','Registros','Raíz maestra'],anchors.reverse().map(a=>[a.epoch,when(a.ts),a.sealed_records_count,[a.master_msr_root,'mono']]));
+ const ids=[...new Set(entries.filter(e=>e.tx.body.type==='settlement'||e.tx.body.type==='reparation').map(e=>e.tx.body.payload.settlement_id))];
+ const intents=await Promise.all(ids.map(i=>get('/v3/msr/settlements/'+encodeURIComponent(i))));
+ table('intents',['Reparto','Pagador','Creador','Total (menores)','Estado'],intents.map(i=>[i.settlement_id,i.payer,i.creator,i.currency+' '+i.total,i.status==='APPROVED'?'Aprobada':['No aprobada por TAMV · reparada','bad']]));
+ table('anchors',['Época','Fecha','Registros','Testigos','Raíz maestra'],anchors.reverse().map(a=>[a.epoch,when(a.ts),a.sealed_records_count,a.witnesses.length+(a.witnessed?' ✓':''),[a.master_msr_root,'mono']]));
 }catch(e){document.getElementById('chain').textContent='No se pudo leer el nodo ('+e.message+')'}}
 refresh();setInterval(refresh,5000);
 </script></html>

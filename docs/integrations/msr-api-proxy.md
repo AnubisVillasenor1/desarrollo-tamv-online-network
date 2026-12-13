@@ -1,13 +1,13 @@
 # TAMV MSR API proxy
 
-This is a server-side, allowlisted proxy for the MSR 0.1.x pilot node. It does not expose the node URL, chain pin, or proxy credential to browser code.
+This is a server-side, allowlisted proxy for the MSR 0.2.x pilot node. It does not expose the node URL, chain pin, or proxy credential to browser code.
 
 ## Routes
 
 All routes require `Authorization: Bearer <TAMV_MSR_PROXY_TOKEN>`:
 
 - `GET /api/v1/msr/info`
-- `GET /api/v1/msr/balance/:cellId`
+- `GET /api/v1/msr/position/:cellId` (net bookkeeping position per fiat currency of externally settled payments; the node holds no value)
 - `GET /api/v1/msr/proof/:entryHash`
 - `POST /api/v1/msr/transactions`
 

@@ -52,7 +52,7 @@ def _no_dupes(pairs):
 
 
 def _no_float(_):
-    raise Rejected("BAD_JSON", "no se admiten decimales: TC usa enteros")
+    raise Rejected("BAD_JSON", "no se admiten decimales: solo enteros (importes en unidades menores)")
 
 
 def loads(data):

@@ -84,9 +84,9 @@ export async function handleMsrProxyRequest(
 
   if (method === "GET" && path.length === 1 && path[0] === "info") {
     upstreamPath = "/v3/info";
-  } else if (method === "GET" && path.length === 2 && path[0] === "balance"
+  } else if (method === "GET" && path.length === 2 && path[0] === "position"
       && path[1].trim().length > 0 && path[1].length <= 256) {
-    upstreamPath = `/v3/msr/balance/${encodeURIComponent(path[1])}`;
+    upstreamPath = `/v3/msr/cells/${encodeURIComponent(path[1])}/position`;
   } else if (method === "GET" && path.length === 2 && path[0] === "proof" && HASH_RE.test(path[1])) {
     expectedHash = path[1];
     upstreamPath = `/v3/bookpi/verify/${expectedHash}`;
@@ -151,9 +151,12 @@ export async function handleMsrProxyRequest(
       headers: { "content-type": "application/json" },
       body: JSON.stringify(transaction),
     } : {});
-    if (path[0] === "balance") {
-      if (!isRecord(result) || result.cell_id !== path[1] || !Number.isSafeInteger(result.balance_tc)
-        || (result.balance_tc as number) < 0 || typeof result.frozen !== "boolean") {
+    if (path[0] === "position") {
+      const position = isRecord(result) ? result.position : null;
+      if (!isRecord(result) || result.cell_id !== path[1] || !isRecord(position)
+        || !Object.entries(position).every(([currency, value]) =>
+          /^[A-Z]{3}$/.test(currency) && Number.isSafeInteger(value))
+        || typeof result.frozen !== "boolean") {
         return json(502, { success: false, error: "MSR_RESPONSE_INVALID" });
       }
     } else if (path[0] === "proof") {

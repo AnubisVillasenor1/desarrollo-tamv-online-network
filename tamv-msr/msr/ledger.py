@@ -70,10 +70,13 @@ class Replayer:
 
 
 class Ledger:
-    def __init__(self, data_dir, node_key: crypto.Keypair, clock=time.time):
+    def __init__(self, data_dir, node_key: crypto.Keypair | None = None, clock=time.time):
+        """Sin `node_key` el nodo es una réplica verificadora: solo acepta entradas ya
+        firmadas por el líder y las re-ejecuta una a una."""
         self.dir = Path(data_dir)
         self.genesis = loads((self.dir / "genesis.json").read_bytes())
-        rules.need(node_key.public == self.genesis["node_public"], "WRONG_NODE_KEY")
+        rules.need(node_key is None or node_key.public == self.genesis["node_public"],
+                   "WRONG_NODE_KEY")
         self.key, self.clock, self.lock = node_key, clock, threading.RLock()
         # Un solo escritor por directorio de datos.
         self._lockfile = open(self.dir / "node.lock", "w")
@@ -90,7 +93,11 @@ class Ledger:
         self.core = Replayer(self.genesis)
         for (data,) in self.db.execute("SELECT data FROM entries ORDER BY seq"):
             self.core.replay(loads(data))
-        self.core.state.check_conservation()
+        self.core.state.check_invariants()
+
+    @property
+    def replica(self):
+        return self.key is None
 
     @property
     def state(self):
@@ -103,7 +110,17 @@ class Ledger:
     def _now(self):
         return max(int(self.clock()), self.core.ts)
 
+    def ingest(self, entry: dict) -> dict:
+        """Réplica: verifica la entrada del líder con las mismas reglas y la guarda."""
+        rules.need(self.replica, "NOT_A_REPLICA")
+        with self.lock:
+            self.core.replay(entry)
+            self.db.execute("INSERT INTO entries VALUES(?,?,?)",
+                            (entry["seq"], entry["entry_hash"], canonical(entry).decode()))
+            return {"seq": entry["seq"], "entry_hash": entry["entry_hash"]}
+
     def submit(self, tx: dict) -> dict:
+        rules.need(not self.replica, "READ_ONLY_REPLICA", "envía las transacciones al líder")
         with self.lock:
             canonical(tx)
             entry, changes, federation = self.core.prepare(tx, self._now())

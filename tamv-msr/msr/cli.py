@@ -11,10 +11,12 @@ from pathlib import Path
 from .client import Client
 from .codec import Rejected, canonical, hobj, loads
 from .crypto import Keypair
+from . import rules
 from .ledger import Replayer, verify_proof
 
 ROLE_KEYS = ["node", "council-1", "council-2", "council-3", "guardian-1", "guardian-2",
-             "treasury-1", "treasury-2", "treasury-3", "evaluator-1", "academy-1", "operator-1"]
+             "witness-1", "witness-2", "witness-3", "evaluator-1", "issuer-1", "settler-1",
+             "verifier-1", "operator-1"]
 
 
 def passphrase():
@@ -44,16 +46,19 @@ def init_network(data_dir, network="tamv-msr-pilot", plaintext=False):
 
     genesis = {
         "network": network, "created": int(time.time()),
-        "params": {"eoct_max_risk": 150, "creator_min_bps": 7500, "fenix_bps": 500},
+        "params": {"eoct_max_risk": 150, "creator_min_bps": 7500, "fenix_bps": 500,
+                   "currencies": ["MXN", "USD", "EUR"]},
         "fenix_cell": "cell-fondo-fenix", "infra_cell": "cell-infraestructura",
         "node_public": keys["node"].public,
         "identities": [k.public for n, k in keys.items() if n != "node"],
         "roles": {"council": group("council", 2), "guardians": group("guardian", 1),
-                  "treasury": group("treasury", 2), "evaluators": group("evaluator", 1),
+                  "witnesses": group("witness", 2), "evaluators": group("evaluator", 1),
                   "operators": group("operator", 1)},
-        "issuers": {"AcademyUtamv": [dids["academy-1"]],
-                    "CognitiveIsabella": [dids["evaluator-1"]],
-                    "GovernanceCouncil": group("council", 2)["members"]},
+        "issuers": {"F1-Cognitiva": [dids["evaluator-1"]],
+                    "F2-Gobierno": group("council", 2)["members"],
+                    "F7-Estrategica": [dids["operator-1"]],
+                    "credentials": [dids["issuer-1"]], "settlements": [dids["settler-1"]],
+                    "verifiers": [dids["verifier-1"]]},
     }
     (data / "genesis.json").write_bytes(canonical(genesis))
     return hobj("genesis", genesis)
@@ -69,12 +74,48 @@ def audit(genesis, batches, expected_chain=None, checkpoint=None):
         core.replay(entry)
         if checkpoint and entry["seq"] == checkpoint[0]:
             seen = entry["entry_hash"]
-    core.state.check_conservation()
+    core.state.check_invariants()
     if checkpoint and checkpoint[0] and seen != checkpoint[1]:
         raise Rejected("HISTORY_REWRITTEN", f"no coincide el punto de control seq {checkpoint[0]}")
     return {"ok": True, "chain": chain, "seq": core.seq, "head": core.head,
-            "supply_tc": core.state.tables["meta"]["supply"],
+            "artifacts": len(core.state.tables["artifacts"]),
             "epochs": core.state.tables["meta"]["epoch"]}
+
+
+def settlement_of(args, client):
+    return {"settlement_id": args.id, "payer_cell_id": args.payer, "creator_cell_id": args.to,
+            "currency": args.currency, "total_minor": args.amount,
+            "creator_bps": args.creator_bps,
+            "fenix_bps": client.call("/v3/info")["params"]["fenix_bps"],
+            "external_ref_commitment": sha3_512_file(args.receipt_file)}
+
+
+def follow(args):
+    """Réplica: no confía en el líder. Cada entrada se re-ejecuta y se verifica."""
+    from .ledger import Ledger
+    if not args.chain:
+        raise Rejected("CHAIN_NOT_PINNED", "define MSR_CHAIN o --chain")
+    client = Client(args.url, args.chain)
+    data = Path(args.data)
+    if not (data / "genesis.json").exists():
+        genesis = client.call("/v3/genesis")
+        if hobj("genesis", genesis) != args.chain:
+            raise Rejected("GENESIS_MISMATCH", "el líder sirve otra red")
+        data.mkdir(parents=True, exist_ok=True)
+        (data / "genesis.json").write_bytes(canonical(genesis))
+    ledger = Ledger(data)
+    try:
+        while True:
+            batch = client.call(f"/v3/explorer/ledger?after={ledger.core.seq}&limit=200")
+            for entry in batch:
+                ledger.ingest(entry)
+            if not batch:
+                if args.interval <= 0:
+                    return {"ok": True, "chain": ledger.state.chain, "seq": ledger.core.seq,
+                            "head": ledger.core.head}
+                time.sleep(args.interval)
+    finally:
+        ledger.close()
 
 
 def remote_entries(client):
@@ -111,6 +152,7 @@ def build_parser():
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8787)
     p.add_argument("--node-key")
+    p.add_argument("--replica", action="store_true", help="solo lectura: sin clave de nodo")
     p = cmd("keygen", "crear una identidad ID-NVIDA")
     p.add_argument("out")
     p.add_argument("--insecure-plaintext-keys", action="store_true")
@@ -130,30 +172,53 @@ def build_parser():
     p.add_argument("type")
     p.add_argument("payload", help="JSON, o @archivo.json")
     p.add_argument("--simulate", action="store_true")
-    p = net(cmd("pay", "intención soberana (Quantum-Split)"))
-    p.add_argument("--id", required=True)
-    p.add_argument("--from", dest="source", required=True)
-    p.add_argument("--to", required=True)
-    p.add_argument("--amount", type=int, required=True)
-    p.add_argument("--creator-bps", type=int, default=8500)
-    p.add_argument("--crumbs-file", required=True, help="archivo local; solo se envía su hash")
+    def split_args(p):
+        p.add_argument("--id", required=True)
+        p.add_argument("--payer", required=True, help="célula pagadora")
+        p.add_argument("--to", required=True, help="célula creadora")
+        p.add_argument("--currency", default="MXN")
+        p.add_argument("--amount", type=int, required=True, help="unidades menores (centavos)")
+        p.add_argument("--creator-bps", type=int, default=8500)
+        p.add_argument("--receipt-file", required=True,
+                       help="comprobante del pago externo; solo se envía su hash")
+
+    p = net(cmd("settle", "registrar el reparto de un pago hecho fuera del ledger"))
+    split_args(p)
     p.add_argument("--attestation", required=True, help="JSON producido por `attest`")
-    p = net(cmd("attest", "evaluador EOCT: firmar el riesgo de una intención"), keys=False)
+    p = net(cmd("attest", "evaluador EOCT: firmar el riesgo de un reparto"), keys=False)
     p.add_argument("--evaluator-key", required=True)
     p.add_argument("--risk", type=int, required=True)
     p.add_argument("--policy", required=True, help="archivo de la política aplicada")
-    p.add_argument("--id", required=True)
-    p.add_argument("--from", dest="source", required=True)
-    p.add_argument("--to", required=True)
-    p.add_argument("--amount", type=int, required=True)
-    p.add_argument("--creator-bps", type=int, default=8500)
-    p.add_argument("--crumbs-file", required=True)
+    split_args(p)
     p = net(cmd("register-work", "BookPI: registrar la huella de un archivo"))
     p.add_argument("file")
     p.add_argument("--id", required=True)
-    p.add_argument("--federation", default="MemoryBookPi")
+    p.add_argument("--federation", default="F4-Memoria")
     p.add_argument("--uri")
     net(cmd("seal", "sellar la época heptafederada"))
+    p = net(cmd("witness", "cofirmar la raíz maestra de una época (re-audita antes)"))
+    p.add_argument("--epoch", type=int, required=True)
+    p = net(cmd("attest-artifact", "registrar procedencia de código, build, modelo o datos"))
+    p.add_argument("file")
+    p.add_argument("--id", required=True)
+    p.add_argument("--kind", required=True, choices=sorted(rules.ARTIFACT_KINDS))
+    p.add_argument("--level", default="implemented", choices=rules.LEVELS)
+    p.add_argument("--limitations", required=True, help="lo que NO se afirma (obligatorio)")
+    p.add_argument("--claims")
+    p.add_argument("--uri")
+    p.add_argument("--parent", action="append", default=[])
+    p.add_argument("--basis-file", help="informe de verificación (verified/certified)")
+    p = net(cmd("edge-register", "registrar un nodo de borde (operadores)"))
+    p.add_argument("--node", required=True)
+    p.add_argument("--pubkey", required=True, help="Ed25519 del nodo, hex")
+    p = net(cmd("edge-sync", "volcar tramas BookPI de un nodo de borde"))
+    p.add_argument("--node", required=True)
+    p.add_argument("frames", help="archivo con una trama hex por línea")
+    p = cmd("follow", "réplica verificadora: copia y re-ejecuta el ledger de un líder")
+    p.add_argument("--data", default="replica")
+    p.add_argument("--url", required=True)
+    p.add_argument("--chain", default=os.environ.get("MSR_CHAIN"))
+    p.add_argument("--interval", type=float, default=5, help="segundos; 0 = una sola pasada")
     p = net(cmd("audit", "auditar un nodo remoto re-ejecutando todo"), keys=False)
     p.add_argument("--checkpoint", help="archivo de punto de control; se crea o actualiza")
     p = cmd("verify", "auditar el ledger local")
@@ -191,7 +256,8 @@ def run(args):
         from .ledger import Ledger
         logging.basicConfig(level=logging.INFO,
                             format='{"ts":"%(asctime)s","level":"%(levelname)s","msg":"%(message)s"}')
-        key = load_key(args.node_key or Path(args.data) / "keys" / "node.key")
+        key = None if args.replica else load_key(
+            args.node_key or Path(args.data) / "keys" / "node.key")
         ledger = Ledger(args.data, key)
         print(f"MSR chain={ledger.state.chain} seq={ledger.core.seq}", flush=True)
         uvicorn.run(create_app(ledger), host=args.host, port=args.port, log_level="warning")
@@ -217,6 +283,8 @@ def run(args):
             raise Rejected("PROOF_INVALID")
         return {"ok": True, "entry_hash": args.entry_hash, "federation": proof["federation"]}
 
+    if args.cmd == "follow":
+        return follow(args)
     if args.cmd != "audit" and not args.chain:
         raise Rejected("CHAIN_NOT_PINNED", "define MSR_CHAIN o --chain para firmar")
     client = Client(args.url, args.chain)
@@ -231,13 +299,9 @@ def run(args):
             path.write_bytes(canonical({k: result[k] for k in ("chain", "seq", "head")}))
         return result
     if args.cmd == "attest":
-        intent = {"intent_id": args.id, "source_cell_id": args.source,
-                  "creator_cell_id": args.to, "total_tc": args.amount,
-                  "creator_bps": args.creator_bps,
-                  "fenix_bps": client.call("/v3/info")["params"]["fenix_bps"],
-                  "tamvcrumbs_commitment": sha3_512_file(args.crumbs_file)}
         policy = Path(args.policy).read_text(encoding="utf-8")
-        return client.intent_payload(intent, load_key(args.evaluator_key), args.risk, policy)
+        return client.settlement_payload(settlement_of(args, client), load_key(args.evaluator_key),
+                                         args.risk, policy)
 
     keys = [load_key(k) for k in args.key]
     if args.cmd == "register":
@@ -246,14 +310,33 @@ def run(args):
         text = Path(args.payload[1:]).read_bytes() if args.payload.startswith("@") else args.payload
         tx = client.build(args.type, loads(text), keys, simulate=args.simulate)
         return client.call("/v3/guard/simulate" if args.simulate else "/v3/tx", tx)
-    if args.cmd == "pay":
+    if args.cmd == "settle":
         payload = loads(Path(args.attestation).read_bytes())
-        wanted = {"intent_id": args.id, "source_cell_id": args.source, "creator_cell_id": args.to,
-                  "total_tc": args.amount, "creator_bps": args.creator_bps,
-                  "tamvcrumbs_commitment": sha3_512_file(args.crumbs_file)}
+        wanted = settlement_of(args, client)
         if any(payload.get(k) != v for k, v in wanted.items()):
-            raise Rejected("ATTESTATION_MISMATCH", "la atestación es de otra intención")
-        return client.send("intent", payload, *keys)
+            raise Rejected("ATTESTATION_MISMATCH", "la atestación es de otro reparto")
+        return client.send("settlement", payload, *keys)
+    if args.cmd == "witness":
+        anchors = {a["epoch"]: a for a in client.call("/v3/explorer/anchors")}
+        if args.epoch not in anchors:
+            raise Rejected("UNKNOWN_EPOCH", str(args.epoch))
+        return client.send("witness_anchor", {"epoch": args.epoch,
+                                              "master_msr_root": anchors[args.epoch]["master_msr_root"]},
+                           *keys)
+    if args.cmd == "attest-artifact":
+        payload = {"artifact_id": args.id, "kind": args.kind, "level": args.level,
+                   "digest_sha3_512": sha3_512_file(args.file), "limitations": args.limitations,
+                   **({"claims": args.claims} if args.claims else {}),
+                   **({"source_uri": args.uri} if args.uri else {}),
+                   **({"parents": args.parent} if args.parent else {}),
+                   **({"basis_sha3_512": sha3_512_file(args.basis_file)} if args.basis_file else {})}
+        return client.send("attest_artifact", payload, *keys)
+    if args.cmd == "edge-register":
+        return client.send("register_edge_node", {"node_id": args.node, "ed25519": args.pubkey},
+                           *keys)
+    if args.cmd == "edge-sync":
+        frames = [x.strip() for x in Path(args.frames).read_text().splitlines() if x.strip()]
+        return client.send("edge_sync", {"node_id": args.node, "frames": frames[:32]}, *keys)
     if args.cmd == "register-work":
         payload = {"evidence_id": args.id, "federation": args.federation,
                    "payload_sha3_512": sha3_512_file(args.file),

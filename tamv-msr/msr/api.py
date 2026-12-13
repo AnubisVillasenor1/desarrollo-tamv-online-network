@@ -19,7 +19,8 @@ MAX_BODY = 64 * 1024
 EXPLORER = (Path(__file__).parent / "explorer.html").read_text(encoding="utf-8")
 CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
        "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'")
-STATUS = {"UNKNOWN_CELL": 404, "UNKNOWN_INTENT": 404, "NOT_FOUND": 404, "BAD_SIGNATURE": 401,
+STATUS = {"UNKNOWN_CELL": 404, "UNKNOWN_SETTLEMENT": 404, "UNKNOWN_NODE": 404,
+          "UNKNOWN_EPOCH": 404, "READ_ONLY_REPLICA": 405, "NOT_FOUND": 404, "BAD_SIGNATURE": 401,
           "UNKNOWN_IDENTITY": 401, "NOT_OWNER": 403, "QUORUM": 403, "TOO_LARGE": 413,
           "RATE_LIMITED": 429, "BAD_JSON": 400, "BAD_SCHEMA": 400, "WRONG_ENDPOINT": 400}
 
@@ -92,7 +93,8 @@ def create_app(ledger: Ledger, rate_per_minute: int = 600) -> Starlette:
             g = ledger.genesis
             return {"chain": ledger.state.chain, "network": g["network"], "version": __version__,
                     "seq": ledger.core.seq, "head": ledger.core.head, "params": g["params"],
-                    "fenix_cell": g["fenix_cell"], "infra_cell": g["infra_cell"]}
+                    "fenix_cell": g["fenix_cell"], "infra_cell": g["infra_cell"],
+                    "role": "replica" if ledger.replica else "leader"}
 
     async def genesis(_):
         return ledger.genesis
@@ -107,12 +109,18 @@ def create_app(ledger: Ledger, rate_per_minute: int = 600) -> Starlette:
     async def cell(request):
         return found(table("cells").get(request.path_params["id"]))
 
-    async def balance(request):
+    async def position(request):
         c = found(table("cells").get(request.path_params["id"]))
-        return {"cell_id": c["cell_id"], "balance_tc": c["balance"], "frozen": c["frozen"]}
+        return {"cell_id": c["cell_id"], "position": c["position"], "frozen": c["frozen"]}
 
-    async def intent(request):
-        return found(table("intents").get(request.path_params["id"]))
+    async def settlement(request):
+        return found(table("settlements").get(request.path_params["id"]))
+
+    async def artifact(request):
+        return found(table("artifacts").get(request.path_params["id"]))
+
+    async def edge_node(request):
+        return found(table("edge_nodes").get(request.path_params["id"]))
 
     async def evidence(request):
         return found(table("evidence").get(request.path_params["id"]))
@@ -149,12 +157,14 @@ def create_app(ledger: Ledger, rate_per_minute: int = 600) -> Starlette:
     async def stats(_):
         with ledger.lock:
             t = ledger.state.tables
-            return {"supply_tc": t["meta"]["supply"], "entries": ledger.core.seq,
-                    "cells": len(t["cells"]), "intents": len(t["intents"]),
-                    "evidence": len(t["evidence"]), "epochs": t["meta"]["epoch"],
+            return {"entries": ledger.core.seq, "cells": len(t["cells"]),
+                    "settlements": len(t["settlements"]), "evidence": len(t["evidence"]),
+                    "artifacts": len(t["artifacts"]), "edge_nodes": len(t["edge_nodes"]),
+                    "epochs": t["meta"]["epoch"],
+                    "witnessed_epochs": sum(a["witnessed"] for a in t["anchors"].values()),
                     "unsealed": len(ledger.state.pending),
                     "frozen_cells": sum(c["frozen"] for c in t["cells"].values()),
-                    "reparations": sum(len(i["reparations"]) for i in t["intents"].values())}
+                    "reparations": sum(len(i["reparations"]) for i in t["settlements"].values())}
 
     async def health(_):
         return {"status": "ok", "seq": ledger.core.seq}
@@ -166,7 +176,8 @@ def create_app(ledger: Ledger, rate_per_minute: int = 600) -> Starlette:
         s = await stats(None)
         lines = [f"msr_ledger_size {s['entries']}", f"msr_cells_frozen {s['frozen_cells']}",
                  f"msr_anchor_epoch {s['epochs']}", f"msr_reparations_total {s['reparations']}",
-                 f"msr_intents_approved {s['intents']}",
+                 f"msr_settlements_total {s['settlements']}", f"msr_artifacts_total {s['artifacts']}",
+                 f"msr_epochs_witnessed {s['witnessed_epochs']}",
                  f"msr_tx_latency_seconds_sum {metrics['latency_sum']:.6f}",
                  f"msr_tx_latency_seconds_count {metrics['latency_count']}"]
         lines += [f'msr_rejected_total{{code="{k[1]}"}} {v}' for k, v in list(metrics.items())
@@ -191,17 +202,21 @@ def create_app(ledger: Ledger, rate_per_minute: int = 600) -> Starlette:
         get("/v3/identities/{did}", identity),
         get("/v3/msr/cells", cells), post("/v3/msr/cells", writer("create_cell")),
         get("/v3/msr/cells/{id}", cell), get("/v3/msr/cells/{id}/history", history),
-        get("/v3/msr/balance/{id}", balance),
-        post("/v3/msr/mint", writer("mint")),
-        post("/v3/msr/intents", writer("intent")), get("/v3/msr/intents/{id}", intent),
+        get("/v3/msr/cells/{id}/position", position),
+        post("/v3/msr/settlements", writer("settlement")),
+        get("/v3/msr/settlements/{id}", settlement),
         post("/v3/msr/reparation", writer("reparation")),
+        post("/v3/registry/artifacts", writer("attest_artifact")),
+        get("/v3/registry/artifacts/{id}", artifact),
+        post("/v3/edge/nodes", writer("register_edge_node")),
+        get("/v3/edge/nodes/{id}", edge_node), post("/v3/edge/sync", writer("edge_sync")),
+        post("/v3/bookpi/witness", writer("witness_anchor")),
         post("/v3/bookpi/evidence", writer("evidence")),
         get("/v3/bookpi/evidence/{id}", evidence),
         post("/v3/bookpi/seal-epoch", writer("seal_epoch")),
         get("/v3/bookpi/events/{hash}", event), get("/v3/bookpi/anchors", anchors),
         get("/v3/bookpi/verify/{hash}", verify),
         post("/v3/guard/simulate", simulate),
-        post("/v3/guard/rules", writer("set_guard_rules")),
         post("/v3/guard/freeze", writer("freeze")),
         post("/v3/guard/unfreeze", writer("unfreeze")),
         get("/v3/explorer/ledger", entries), get("/v3/explorer/cells/{id}/history", history),

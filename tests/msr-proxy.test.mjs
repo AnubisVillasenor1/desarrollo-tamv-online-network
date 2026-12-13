@@ -79,3 +79,29 @@ test("does not expose upstream error bodies or accept unknown paths", async () =
   const unknown = await handleMsrProxyRequest(request("admin"), ["admin"], env, async () => json(info));
   assert.equal(unknown.status, 404);
 });
+
+test("serves the bookkeeping position and validates the node response; the old balance route is gone", async () => {
+  const ok = { cell_id: "cell-ana", position: { MXN: -100000, USD: 5 }, frozen: false };
+  let call = 0;
+  const served = await handleMsrProxyRequest(request("position/cell-ana"), ["position", "cell-ana"], env, async (url) => {
+    call++;
+    if (call === 2) assert.equal(new URL(String(url)).pathname, "/v3/msr/cells/cell-ana/position");
+    return call === 1 ? json(info) : json(ok);
+  });
+  assert.equal(served.status, 200);
+  assert.deepEqual((await served.json()).data, ok);
+
+  for (const bad of [
+    { ...ok, cell_id: "otra" },
+    { ...ok, position: { MXN: 1.5 } },
+    { ...ok, frozen: "no" },
+  ]) {
+    let n = 0;
+    const rejected = await handleMsrProxyRequest(request("position/cell-ana"), ["position", "cell-ana"], env,
+      async () => (++n === 1 ? json(info) : json(bad)));
+    assert.equal(rejected.status, 502);
+  }
+
+  const legacy = await handleMsrProxyRequest(request("balance/cell-ana"), ["balance", "cell-ana"], env, async () => json(info));
+  assert.equal(legacy.status, 404);
+});

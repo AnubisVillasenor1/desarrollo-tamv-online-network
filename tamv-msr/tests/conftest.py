@@ -39,22 +39,23 @@ class World:
     def user(self, name, cell):
         self.k[name] = Keypair.generate()
         self.do("register_identity", {"public": self.k[name].public}, name)
-        self.do("create_cell", {"cell_id": cell, "federation": "IdentityNvida"}, name)
+        self.do("create_cell", {"cell_id": cell, "federation": "F5-Operacional"}, name)
 
-    def pay_payload(self, intent_id="i1", total=1000, risk=12, evaluator="evaluator-1", **extra):
-        intent = {"intent_id": intent_id, "source_cell_id": "a", "creator_cell_id": "b",
-                  "total_tc": total, "creator_bps": 8500, "fenix_bps": 500,
-                  "tamvcrumbs_commitment": "ab" * 64, **extra}
+    def pay_payload(self, settlement_id="i1", total=100_000, risk=12, evaluator="evaluator-1",
+                    **extra):
+        body = {"settlement_id": settlement_id, "payer_cell_id": "a", "creator_cell_id": "b",
+                "currency": "MXN", "total_minor": total, "creator_bps": 8500, "fenix_bps": 500,
+                "external_ref_commitment": "ab" * 64, **extra}
         att = {"risk_score": risk, "policy_hash": "0" * 64, "expires": self.now + 600}
         att["signature"] = self.k[evaluator].sign(
-            "eoct", rules.attestation_body(self.ledger.state.chain, intent, att))
-        return {**intent, "eoct": att}
+            "eoct", rules.attestation_body(self.ledger.state.chain, body, att))
+        return {**body, "eoct": att}
 
-    def pay(self, who="alice", **kw):
-        return self.do("intent", self.pay_payload(**kw), who)
+    def pay(self, who="settler-1", **kw):
+        return self.do("settlement", self.pay_payload(**kw), who)
 
-    def balance(self, cell):
-        return self.ledger.state.tables["cells"][cell]["balance"]
+    def pos(self, cell, currency="MXN"):
+        return self.ledger.state.tables["cells"][cell]["position"].get(currency, 0)
 
     def genesis(self):
         return loads((Path(self.path) / "genesis.json").read_bytes())
@@ -65,6 +66,5 @@ def world(tmp_path):
     w = World(tmp_path / "net")
     w.user("alice", "a")
     w.user("bob", "b")
-    w.do("mint", {"cell_id": "a", "amount": 10_000, "reason": "t"}, "treasury-1 treasury-2")
     yield w
     w.ledger.close()
