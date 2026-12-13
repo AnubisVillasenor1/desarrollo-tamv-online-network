@@ -374,5 +374,13 @@
     "Distinguir texto de la resolución, interpretación del analista e hipótesis generada por IA.",
     "No generar argumentos jurídicos ni jurisprudencia para uso real sin verificación de fuentes oficiales y revisión profesional.",
     "No inferir culpabilidad, inocencia ni hechos a partir de centralidad, conteo de aristas o visualización."
+  ],
+  "methodologicalRulesEn": [
+    "Circular position organizes reading; it does not represent chronology or causality.",
+    "Node size or degree measures connectivity, not probative force or legal correctness.",
+    "Every relationship describing a real judgment must link to a locatable passage.",
+    "Distinguish the judgment text, analyst interpretation and AI-generated hypothesis.",
+    "Do not generate legal arguments or case law for real use without official-source verification and professional review.",
+    "Do not infer guilt, innocence or facts from centrality, edge count or visualization."
   ]
 }
