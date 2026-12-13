@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth"
 import { pool } from "@/lib/db"
 import { assertAuthRuntimeConfig, createAuthRuntimeConfig } from "@/lib/auth-runtime-config"
+import { sendAuthMail } from "@/lib/email/auth-mail"
 
 const isDevelopment = process.env.NODE_ENV === "development"
 const isProduction = process.env.NODE_ENV === "production"
@@ -73,7 +74,18 @@ export const auth = withRuntimeGuard(betterAuth({
   baseURL: authRuntime.baseURL,
   emailAndPassword: {
     enabled: true,
-    autoSignIn: true,
+    autoSignIn: false,
+    requireEmailVerification: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendAuthMail({ kind: "reset-password", to: user.email, actionUrl: url })
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+  },
+  sendVerificationEmail: async ({ user, url }) => {
+    await sendAuthMail({ kind: "verify-email", to: user.email, actionUrl: url })
   },
   trustedOrigins,
   session: {
