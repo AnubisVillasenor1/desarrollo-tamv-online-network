@@ -14,7 +14,7 @@ type HcuGraphInput = HcuGraphData
 
 const HCU_CHIP_COLORS = ["#6fe0d3", "#86baff", "#edca79", "#e68eac", "#b5a0f0", "#8bd1a6", "#f0b18d"]
 
-export function HcuExperience({ graph, federationGraph, loggedIn, locale, simulationAtoms }: { graph: HcuGraphInput; federationGraph: HcuGraphInput; loggedIn: boolean; locale: Locale; simulationAtoms?: Array<Pick<HcuGraphData["atoms"][number], "id" | "nameEs" | "nameEn" | "isQuarantined">> }) {
+export function HcuExperience({ graph, federationGraph, loggedIn, locale, simulationAtoms }: { graph: HcuGraphInput; federationGraph: HcuGraphInput; loggedIn: boolean; locale: Locale; simulationAtoms?: Array<Pick<HcuGraphData["atoms"][number], "id" | "nameEs" | "nameEn" | "isQuarantined" | "riskY" | "isProvisional">> }) {
   const english = locale === "en"
   const [simulationProfile, setSimulationProfile] = useState<ModelProfile>("federations-v1")
   const [shockAtomId, setShockAtomId] = useState(() => federationGraph.atoms.find((atom) => !atom.isQuarantined)?.id ?? federationGraph.atoms[0]?.id ?? graph.atoms[0]?.id ?? "")
@@ -99,7 +99,7 @@ export function HcuExperience({ graph, federationGraph, loggedIn, locale, simula
     <section className="section hcu-simulation-section" id="simulador" aria-labelledby="hcu-simulation-heading">
       <div className="container">
         <div className="section-heading-row"><div><p className="eyebrow">{english ? "REPRODUCIBLE EXPLORATION" : "EXPLORACIÓN REPRODUCIBLE"}</p><h2 id="hcu-simulation-heading">{english ? "Test assumptions, not outcomes." : "Explora supuestos, no resultados."}</h2></div><p>{english ? "Each run stores its model version, seed, input digest, output digest, and annual percentile range in your private portal." : "Cada ejecución conserva versión del modelo, semilla, resumen de entrada, resumen de salida y rango anual en tu portal privado."}</p></div>
-        <HcuSimulator key={simulationProfile} atoms={publicSimulationAtoms.map(({ id, nameEs, nameEn, isQuarantined }) => ({ id, nameEs, nameEn, isQuarantined }))} federationAtoms={federationGraph.atoms.map(({ id, nameEs, nameEn, isQuarantined }) => ({ id, nameEs, nameEn, isQuarantined }))} modelProfile={simulationProfile} onModelProfileChange={changeSimulationProfile} loggedIn={loggedIn} locale={locale} shockAtomId={shockAtomId} onShockAtomChange={setShockAtomId} />
+        <HcuSimulator key={simulationProfile} atoms={publicSimulationAtoms.map(({ id, nameEs, nameEn, isQuarantined, riskY, isProvisional }) => ({ id, nameEs, nameEn, isQuarantined, riskY, isProvisional }))} federationAtoms={federationGraph.atoms.map(({ id, nameEs, nameEn, isQuarantined, riskY, isProvisional }) => ({ id, nameEs, nameEn, isQuarantined, riskY, isProvisional }))} modelProfile={simulationProfile} onModelProfileChange={changeSimulationProfile} loggedIn={loggedIn} locale={locale} shockAtomId={shockAtomId} onShockAtomChange={setShockAtomId} />
       </div>
     </section>
   </>

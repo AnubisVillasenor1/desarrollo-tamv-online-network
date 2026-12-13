@@ -53,11 +53,22 @@ export interface CorpusDocument {
   path: string;
   text: string;
   tags?: string[];
+  sectionLevel?: number;
+  sha256?: string;
   verified: boolean;
+}
+
+export interface CorpusSourceManifestEntry {
+  path: string;
+  sha256: string;
+  byteLength: number;
+  tags: string[];
 }
 
 export interface Corpus {
   schemaVersion: number;
+  semantics?: string;
+  sourceManifest?: CorpusSourceManifestEntry[];
   generatedAt?: string;
   documents: CorpusDocument[];
 }

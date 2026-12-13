@@ -1,13 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import { Input } from "@/components/ui/input"
 import type { HcuSimulationOutput } from "@/lib/hcu/model"
 import { PortalCheckboxField, PortalField, PortalFieldGroup } from "@/components/shared/portal-form-fields"
+import { getHcuGateStatus, getHcuSecurityLevel, HCU_SECURITY_LEVELS } from "@/lib/hcu/security-state"
 
 type SimulationResult = { id: string; modelVersion: string; inputHash: string; outputHash: string; output: HcuSimulationOutput }
-type AtomOption = { id: string; nameEs: string; nameEn: string; isQuarantined: boolean }
+type AtomOption = { id: string; nameEs: string; nameEn: string; isQuarantined: boolean; riskY: number; isProvisional: boolean }
 type ModelProfile = "federations-v1" | "public-graph-v1"
 type ShockDraft = { atomId: string; year: number; intensity: number }
 
@@ -24,6 +25,11 @@ export function HcuSimulator({ atoms, federationAtoms, modelProfile, onModelProf
   const [result, setResult] = useState<SimulationResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const activeAtom = scenarioAtoms.find((atom) => atom.id === shockAtomId) ?? scenarioAtoms[0]
+  const activeShock = shocks.find((shock) => shock.atomId === activeAtom?.id)
+  const quarantined = Boolean(activeAtom?.isQuarantined || (activeAtom && quarantine.includes(activeAtom.id)))
+  const securityLevel = activeAtom ? getHcuSecurityLevel({ riskY: activeAtom.riskY, isProvisional: activeAtom.isProvisional, isQuarantined: quarantined, shockIntensity: activeShock?.intensity }) : "N1"
+  const securityState = HCU_SECURITY_LEVELS[securityLevel]
 
   // Keep the first scenario shock aligned with the atom selected on the graph.
   useEffect(() => {
@@ -123,6 +129,11 @@ export function HcuSimulator({ atoms, federationAtoms, modelProfile, onModelProf
     </form>
     <section className="hcu-results" aria-live="polite" aria-labelledby="hcu-results-title">
       <div className="hcu-results-header"><p className="eyebrow">{english ? "ANNUAL OUTPUT" : "SALIDA ANUAL"}</p><h2 id="hcu-results-title">{english ? "A range, not a forecast." : "Un rango, no un pronóstico."}</h2></div>
+      <section className="hcu-security-card" style={{ "--hcu-state-color": securityState.color } as CSSProperties} aria-live="polite" aria-label={english ? "Current simulated gate state" : "Estado simulado actual de la compuerta"}>
+        <div className="hcu-security-card-heading"><span className="hcu-security-level">{securityLevel}</span><div><p>{english ? "ISABELLA GATE · SCENARIO PREVIEW" : "COMPUERTA ISABELLA · VISTA DEL ESCENARIO"}</p><strong>{english ? securityState.labelEn : securityState.labelEs}</strong></div><span className="hcu-security-pulse" aria-hidden="true" /></div>
+        <dl className="hcu-security-details"><div><dt>{english ? "Selected atom" : "Átomo seleccionado"}</dt><dd>{activeAtom ? (english ? activeAtom.nameEn : activeAtom.nameEs) : "—"}</dd></div><div><dt>{english ? "Risk Y" : "Riesgo Y"}</dt><dd>{activeAtom ? Math.round(activeAtom.riskY + Math.max(0, -(activeShock?.intensity ?? 0)) * 30) : "—"}</dd></div><div><dt>{english ? "Gate" : "Compuerta"}</dt><dd>{getHcuGateStatus(securityLevel, english)}</dd></div></dl>
+        <p className="hcu-security-caveat">{activeAtom?.isProvisional ? (english ? "Provisional model input · not verified evidence" : "Entrada provisional del modelo · no es evidencia verificada") : (english ? "Declared input · not an authorization or production signal" : "Entrada declarada · no es una señal de autorización ni producción")}{quarantined ? (english ? " · Quarantined nodes do not transmit." : " · Los nodos en cuarentena no transmiten.") : ""}</p>
+      </section>
       {!result ? <div className="hcu-results-empty"><span>HCU / 02</span><p>{english ? "Run a scenario to view tension, uncertainty, and its reproducible input digest." : "Ejecuta un escenario para ver tensión, incertidumbre y la huella reproducible de sus entradas."}</p></div> : <>
         <div className="hcu-run-metadata"><span>{result.modelVersion} · {result.output.input?.modelProfile ?? "public-graph-v1"}</span><span>SHA-256 {result.outputHash.slice(0, 14)}…</span><Link href={`/api/v1/hcu/runs/${result.id}/export`} target="_blank" rel="noopener noreferrer">{english ? "Export JSON-LD" : "Exportar JSON-LD"}</Link></div>
         <p className="hcu-source-digest">SHA3-512 {result.output.sourceGraphHash?.slice(0, 32) ?? "—"}…</p>

@@ -28,6 +28,13 @@ test("3D field binds to the current graph, selected record and active filters", 
   assert.match(canvas, /requestAnimationFrame\(render\)/)
   assert.match(canvas, /document\.visibilityState/)
   assert.match(canvas, /IntersectionObserver/)
+  assert.match(canvas, /hcu-3d-record-index/)
+  assert.match(canvas, /Browse records without the canvas/)
+  assert.match(canvas, /aria-pressed=\{selection\?\.kind === "atom"/)
+  assert.match(canvas, /hcu-3d-relation-index/)
+  assert.match(canvas, /onNavigateRecord\(\{ kind: "atom"/)
+  assert.match(graph, /onNavigateRecord=\{selectAccessibleRecord\}/)
+  assert.match(graph, /function selectAccessibleRecord[\s\S]*?resetFilters\(\)[\s\S]*?setView\("3d"\)/)
 })
 
 test("spatial interactions and layers remain wired to executable controls", () => {

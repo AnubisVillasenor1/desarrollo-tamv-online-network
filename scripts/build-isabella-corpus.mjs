@@ -26,10 +26,31 @@ const SOURCES = [
   { path: "CITATION.cff", tags: ["cita", "academia"] },
   { path: "docs/production/readiness-scorecard.md", tags: ["preparacion", "evidencia"] },
   { path: "docs/production/deployment-verification.md", tags: ["despliegue", "smoke"] },
-  { path: "docs/production/adopted-capabilities.md", tags: ["skills", "adopcion"] },
+  { path: "docs/production/adopted-capabilities.md", tags: ["skills", "adopcion", "isabella"] },
   { path: "docs/security/release-readiness.md", tags: ["release", "limites"] },
-  { path: "docs/governance/agent-governance-notebook.md", tags: ["gobernanza", "agentes"] },
-  { path: "docs/governance/operational-unification.md", tags: ["operacion", "incidentes"] },
+  { path: "docs/governance/agent-governance-notebook.md", tags: ["gobernanza", "agentes", "riesgo"] },
+  { path: "docs/governance/operational-unification.md", tags: ["operacion", "incidentes", "evidencia"] },
+  { path: "docs/governance/evolution-program.md", tags: ["evolucion", "gobernanza", "roadmap"] },
+  { path: "docs/governance/manual-integridad-editorial.md", tags: ["integridad", "evidencia", "publicacion"] },
+  { path: "docs/governance/latamv-v2-specification.md", tags: ["latamv", "politicas", "autorizacion"] },
+  { path: "docs/architecture/isabella-governance-core.md", tags: ["isabella", "gobernanza", "politicas"] },
+  { path: "docs/architecture/isabella-native-ml-runtime.md", tags: ["isabella", "ml", "privacidad"] },
+  { path: "docs/architecture/isabella-unified-model.md", tags: ["isabella", "runtime", "arquitectura"] },
+  { path: "docs/architecture/tamv-isabella-integration-contract.md", tags: ["isabella", "integracion", "api"] },
+  { path: "docs/architecture/tamv-production-integration-v1.md", tags: ["integracion", "produccion", "contratos"] },
+  { path: "docs/architecture/tamv-unified-stack-functional-roadmap-2026-11-28.md", tags: ["roadmap", "integracion", "arquitectura"] },
+  { path: "docs/encyclopedia/00-prefacio-metodologia.md", tags: ["enciclopedia", "metodologia", "evidencia"] },
+  { path: "docs/encyclopedia/01-taxonomia-del-ecosistema.md", tags: ["enciclopedia", "taxonomia", "ecosistema"] },
+  { path: "docs/encyclopedia/03-proyectos-y-subproyectos.md", tags: ["enciclopedia", "proyectos", "ecosistema"] },
+  { path: "docs/encyclopedia/04-modulos-tecnicos.md", tags: ["enciclopedia", "modulos", "arquitectura"] },
+  { path: "docs/encyclopedia/05-gobernanza-identidad-seguridad.md", tags: ["enciclopedia", "gobernanza", "seguridad"] },
+  { path: "docs/encyclopedia/06-ciencia-abierta-evidencia.md", tags: ["enciclopedia", "ciencia", "evidencia"] },
+  { path: "docs/encyclopedia/09-matriz-trazabilidad.md", tags: ["enciclopedia", "trazabilidad", "evidencia"] },
+  { path: "docs/encyclopedia/11-inventario-y-mantenimiento.md", tags: ["enciclopedia", "inventario", "mantenimiento"] },
+  { path: "docs/encyclopedia/13-investigacion-y-protocolo-de-consolidacion.md", tags: ["enciclopedia", "investigacion", "protocolo"] },
+  { path: "docs/encyclopedia/18-registro-de-integracion-y-reconciliacion.md", tags: ["enciclopedia", "integracion", "reconciliacion"] },
+  { path: "docs/encyclopedia/19-secciones-pendientes-de-integracion.md", tags: ["enciclopedia", "brechas", "pendientes"] },
+  { path: "docs/encyclopedia/21-sintesis-critica-literatura-y-requisitos.md", tags: ["enciclopedia", "investigacion", "requisitos"] },
   { path: "docs/presentation/tamv-executive-brief.md", tags: ["presentacion", "consejo"] },
   { path: "data/isabella/capabilities.json", tags: ["isabella", "capacidades", "heptafederacion", "estado"], render: renderCapabilities },
   { path: "docs/isabella/heptafederacion.md", tags: ["isabella", "heptafederacion", "arquitectura"] },
@@ -75,17 +96,38 @@ function sectionSlug(value) {
     .toLowerCase() || "seccion";
 }
 
+function chunkSection(section) {
+  if (section.text.length <= MAX_CHARS) return [section];
+  const chunks = [];
+  let start = 0;
+  while (start < section.text.length) {
+    const hardEnd = Math.min(start + MAX_CHARS, section.text.length);
+    let end = hardEnd;
+    if (hardEnd < section.text.length) {
+      const paragraphEnd = section.text.lastIndexOf("\n\n", hardEnd);
+      const lineEnd = section.text.lastIndexOf("\n", hardEnd);
+      const boundary = paragraphEnd > start + MAX_CHARS * 0.6 ? paragraphEnd : lineEnd;
+      if (boundary > start + MAX_CHARS * 0.6) end = boundary;
+    }
+    const text = section.text.slice(start, end);
+    if (!text) break;
+    chunks.push({ ...section, text });
+    start = end;
+  }
+  return chunks;
+}
+
 export function splitDocumentSections(text, fallbackTitle) {
   const normalized = text.replace(/\r\n/gu, "\n");
   const headings = [...normalized.matchAll(/^(#{1,4})\s+(.+)\s*$/gmu)];
   if (headings.length === 0) {
-    return [{ title: titleOf(normalized, fallbackTitle), text: normalized.trim(), level: 0, slug: "documento" }];
+    return chunkSection({ title: titleOf(normalized, fallbackTitle), text: normalized.trim(), level: 0, slug: "documento" });
   }
 
   const sections = [];
   const preamble = normalized.slice(0, headings[0].index).trim();
   if (preamble.length >= 80) {
-    sections.push({ title: fallbackTitle, text: preamble, level: 0, slug: "introduccion" });
+    sections.push(...chunkSection({ title: fallbackTitle, text: preamble, level: 0, slug: "introduccion" }));
   }
 
   const occurrences = new Map();
@@ -97,18 +139,19 @@ export function splitDocumentSections(text, fallbackTitle) {
     const baseSlug = sectionSlug(title);
     const occurrence = (occurrences.get(baseSlug) ?? 0) + 1;
     occurrences.set(baseSlug, occurrence);
-    sections.push({
+    sections.push(...chunkSection({
       title,
       text: sectionText,
       level: heading[1].length,
       slug: occurrence === 1 ? baseSlug : `${baseSlug}-${occurrence}`,
-    });
+    }));
   });
   return sections;
 }
 
 export function buildCorpus(projectRoot = root) {
   const documents = [];
+  const sourceManifest = [];
   for (const source of SOURCES) {
     const absolute = join(projectRoot, source.path);
     if (!existsSync(absolute)) continue;
@@ -127,7 +170,13 @@ export function buildCorpus(projectRoot = root) {
     });
   }
   documents.sort((left, right) => left.id.localeCompare(right.id));
-  return { schemaVersion: 1, semantics: "Índice reproducible de secciones de documentos versionados; sus hashes verifican el texto local, no son evidencia de producción.", documents };
+  sourceManifest.sort((left, right) => left.path.localeCompare(right.path));
+  return {
+    schemaVersion: 2,
+    semantics: "Índice reproducible de secciones de documentos versionados. verified y sha256 sólo acreditan integridad respecto del archivo local; no verifican la verdad de sus afirmaciones ni evidencia de producción.",
+    sourceManifest,
+    documents,
+  };
 }
 
 function main() {

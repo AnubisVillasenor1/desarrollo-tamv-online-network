@@ -1,14 +1,23 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import test from "node:test";
 
 import { buildCorpus, splitDocumentSections } from "../scripts/build-isabella-corpus.mjs";
+import { searchCorpus } from "../lib/isabella/orion.ts";
 
-test("el corpus se indexa por secciones reales y supera el mínimo de 100 entradas", () => {
+test("el corpus contiene fuentes canónicas, manifiesto íntegro y secciones con hashes reproducibles", () => {
   const corpus = buildCorpus();
-  assert.ok(corpus.documents.length >= 100, `Se esperaban al menos 100 secciones y se encontraron ${corpus.documents.length}`);
+  assert.ok(corpus.documents.length >= 200, `Se esperaban al menos 200 secciones y se encontraron ${corpus.documents.length}`);
+  assert.ok(corpus.sourceManifest.length >= 25);
   assert.equal(new Set(corpus.documents.map((document) => document.id)).size, corpus.documents.length);
-  assert.ok(corpus.documents.every((document) => document.path && document.text && /^[a-f0-9]{64}$/u.test(document.sha256)));
-  assert.match(corpus.semantics, /no son evidencia de producción/u);
+  assert.ok(corpus.documents.every((document) =>
+    document.path && document.text && /^[a-f0-9]{64}$/u.test(document.sha256) &&
+    createHash("sha256").update(document.text, "utf8").digest("hex") === document.sha256,
+  ));
+  assert.ok(corpus.sourceManifest.every((source) => /^[a-f0-9]{64}$/u.test(source.sha256) && source.byteLength > 0));
+  assert.ok(corpus.sourceManifest.some((source) => source.path === "docs/architecture/isabella-governance-core.md"));
+  assert.ok(corpus.sourceManifest.some((source) => source.path === "docs/encyclopedia/05-gobernanza-identidad-seguridad.md"));
+  assert.match(corpus.semantics, /no verifican la verdad/u);
 });
 
 test("el índice conserva secciones repetidas con identificadores estables y únicos", () => {
@@ -16,4 +25,27 @@ test("el índice conserva secciones repetidas con identificadores estables y ún
   assert.deepEqual(sections.map(({ slug }) => slug), ["inicio", "marco", "marco-2"]);
   assert.equal(sections[1].level, 2);
   assert.match(sections[2].text, /Contenido B/u);
+});
+
+test("la fragmentación conserva documentos largos completos sin superar el límite por sección", () => {
+  const paragraphs = Array.from({ length: 900 }, (_, index) => `Párrafo ${index}: ${"contenido verificable ".repeat(8)}`);
+  const source = `# Documento extenso\n\n${paragraphs.join("\n\n")}`;
+  const sections = splitDocumentSections(source, "Documento");
+  assert.ok(sections.length > 1);
+  assert.ok(sections.every((section) => section.text.length <= 24_000));
+  assert.equal(sections.map((section) => section.text).join(""), source.trim());
+  assert.ok(sections.every((section) => section.slug === "documento-extenso"));
+});
+
+test("ORION aplica el filtro de etiquetas y reporta el tamaño real del conjunto buscado", () => {
+  const corpus = {
+    schemaVersion: 2,
+    documents: [
+      { id: "doc:security", title: "seguridad", path: "docs/security.md", text: "Gobernanza y seguridad", tags: ["seguridad"], verified: true },
+      { id: "doc:ethics", title: "ética", path: "docs/ethics.md", text: "Gobernanza y ética", tags: ["etica"], verified: true },
+    ],
+  };
+  const result = searchCorpus(corpus, { query: "gobernanza", tags: ["seguridad"] });
+  assert.equal(result.searchedDocuments, 1);
+  assert.deepEqual(result.artifacts.map((artifact) => artifact.artifactId), ["doc:security"]);
 });

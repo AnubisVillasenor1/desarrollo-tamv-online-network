@@ -3244,7 +3244,7 @@ body:has(.sovereign-hero) summary:focus-visible { outline: 3px solid var(--tamv-
 
 body:has(.sovereign-hero) .hero-section,
 body:has(.sovereign-hero) .facts-section { display: none !important; }
-body:has(.sovereign-hero) main#contenido > :not(.sovereign-hero):not(.sovereign-workspace):not(.tamv-hero-banner):not(.home-extras-disclosure):not([data-tamv-mind-map="governance"]):not([data-media-area="home"]):not(.tamv-briefing):not(.tamv-mcp-spotlight):not(.tamv-vertical-selector):not(.hcu-launch-section):not(.tamv-sandbox):not([aria-labelledby="tamv-visual-systems-title"]) { display: none !important; }
+body:has(.sovereign-hero) main#contenido > :not(.sovereign-hero):not(.sovereign-workspace):not(.tamv-hero-banner):not(.home-extras-disclosure):not([data-tamv-mind-map="governance"]):not([data-media-area="home"]):not(.tamv-briefing):not(.tamv-principles):not(.tamv-mcp-spotlight):not(.tamv-vertical-selector):not(.hcu-launch-section):not(.tamv-sandbox):not([aria-labelledby="tamv-visual-systems-title"]) { display: none !important; }
 body:has(.sovereign-hero) .section,
 body:has(.sovereign-hero) .facts-section,
 body:has(.sovereign-hero) .institutional-section,

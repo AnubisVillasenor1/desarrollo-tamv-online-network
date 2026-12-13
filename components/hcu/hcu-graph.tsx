@@ -5,6 +5,7 @@ import { useMemo, useState, type CSSProperties, type KeyboardEvent } from "react
 import type { Locale } from "@/lib/i18n"
 import { Hcu3DCanvas } from "@/components/hcu/hcu-3d-canvas"
 import { HcuAnalyticsOverview } from "@/components/hcu/hcu-analytics-overview"
+import { getHcuGateStatus, getHcuSecurityLevel, HCU_SECURITY_LEVELS } from "@/lib/hcu/security-state"
 
 type HcuDomain = { id: string; nameEs: string; nameEn: string; descriptionEs: string; descriptionEn: string; sortOrder: number }
 type HcuAtom = { id: string; domainId: string; nameEs: string; nameEn: string; descriptionEs: string; descriptionEn: string; influenceX: number; riskY: number; evidenceZ: number; isProvisional: boolean; isQuarantined: boolean }
@@ -139,6 +140,12 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
     setEvidenceFilter("all")
   }
 
+  function selectAccessibleRecord(nextSelection: Selection) {
+    resetFilters()
+    setView("3d")
+    setSelection(nextSelection)
+  }
+
   function relationshipName(edge: HcuEdge) {
     const sources = edge.sourceAtomIds.map((id) => atomNames.get(id) ?? id).join(" + ")
     const targets = edge.targetAtomIds.map((id) => atomNames.get(id) ?? id).join(" + ")
@@ -187,7 +194,7 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
 
     <div className="hcu-explorer-grid">
       <div className="hcu-map-column">
-        {view === "3d" ? <Hcu3DCanvas graph={graph} visibleAtomIds={[...visibleAtomIds]} visibleEdgeIds={[...visibleEdgeIds]} domainFilter={domainFilter === "all" ? "" : domainFilter} selection={selection} locale={locale} onSelect={setSelection} /> : view === "map" ? <div className="hcu-map-panel">
+        {view === "3d" ? <Hcu3DCanvas graph={graph} visibleAtomIds={[...visibleAtomIds]} visibleEdgeIds={[...visibleEdgeIds]} domainFilter={domainFilter === "all" ? "" : domainFilter} selection={selection} locale={locale} onSelect={setSelection} onNavigateRecord={selectAccessibleRecord} /> : view === "map" ? <div className="hcu-map-panel">
           <p className="hcu-map-scroll-hint">{english ? "Swipe horizontally to explore every domain and relationship." : "Desliza horizontalmente para recorrer todos los dominios y relaciones."}</p>
           <div className="hcu-canvas-scroll" role="region" aria-label={english ? "Interactive HCU knowledge map; scroll horizontally on small screens" : "Mapa interactivo de conocimiento HCU; desplázate horizontalmente en pantallas pequeñas"} tabIndex={0}>
             <svg className="hcu-canvas" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-labelledby="hcu-canvas-title hcu-canvas-description">
@@ -300,6 +307,7 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
           <p className="hcu-selection-kicker">{english ? "NODE · DECLARED INPUT" : "NODO · ENTRADA DECLARADA"}</p>
           <h3 className="hcu-inspector-title">{localized(selectedAtom.nameEs, selectedAtom.nameEn, english)}</h3>
           <p className="hcu-inspector-copy">{localized(selectedAtom.descriptionEs, selectedAtom.descriptionEn, english)}</p>
+          {(() => { const level = getHcuSecurityLevel(selectedAtom); const state = HCU_SECURITY_LEVELS[level]; return <section className="hcu-inspector-security" style={{ "--hcu-state-color": state.color } as CSSProperties} aria-label={english ? "Security and gate status" : "Estado de seguridad y compuerta"}><div><span className="hcu-security-level">{level}</span><strong>{english ? state.labelEn : state.labelEs}</strong></div><p>{english ? "Isabella gate" : "Compuerta Isabella"}: {getHcuGateStatus(level, english)}</p><small>{selectedAtom.isProvisional ? (english ? "Provisional input · no verified source" : "Entrada provisional · sin fuente verificada") : (english ? "Declared record · provenance is not validation" : "Registro declarado · procedencia no equivale a validación")}</small></section> })()}
           <div className="hcu-status-row">
             <span className="hcu-status-tag">{selectedAtom.isProvisional ? english ? "Provisional" : "Provisional" : english ? "Declared" : "Declarado"}</span>
             {selectedAtom.isQuarantined && <span className="hcu-status-tag is-quarantined">{english ? "Quarantined" : "En cuarentena"}</span>}

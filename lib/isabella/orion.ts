@@ -82,7 +82,10 @@ export function searchCorpus(corpus: Corpus, input: OrionInput): OrionOutput {
         ),
       )
     : corpus.documents;
-  const pool: Corpus = { ...corpus, documents: scoped };
+  const tagFiltered = input.tags?.length
+    ? scoped.filter((document) => input.tags?.some((tag) => document.tags?.includes(tag)))
+    : scoped;
+  const pool: Corpus = { ...corpus, documents: tagFiltered };
   const scored = scoreDocuments(pool, query);
   const best = scored[0]?.score ?? 0;
   const selected = scored.slice(0, limit);
@@ -143,7 +146,7 @@ export function searchCorpus(corpus: Corpus, input: OrionInput): OrionOutput {
     artifacts,
     relations,
     gaps,
-    searchedDocuments: scoped.length,
+    searchedDocuments: pool.documents.length,
   };
 }
 

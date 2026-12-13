@@ -13,8 +13,8 @@ test("homepage progressive-reveal allowlist preserves the contextual media secti
 
   assert.match(
     css,
-    /main#contenido\s*>\s*:not\(\.sovereign-hero\):not\(\.sovereign-workspace\):not\(\.tamv-hero-banner\):not\(\.home-extras-disclosure\):not\(\[data-tamv-mind-map="governance"\]\):not\(\[data-media-area="home"\]\):not\(\.tamv-briefing\):not\(\.tamv-mcp-spotlight\):not\(\.tamv-vertical-selector\):not\(\.hcu-launch-section\):not\(\.tamv-sandbox\):not\(\[aria-labelledby="tamv-visual-systems-title"\]\)\s*\{\s*display:\s*none\s*!important;\s*\}/,
-    "the homepage visibility selector must preserve the hero, opt-in disclosure, governance map, contextual media section and the explicit entry sections",
+    /main#contenido\s*>\s*:not\(\.sovereign-hero\):not\(\.sovereign-workspace\):not\(\.tamv-hero-banner\):not\(\.home-extras-disclosure\):not\(\[data-tamv-mind-map="governance"\]\):not\(\[data-media-area="home"\]\):not\(\.tamv-briefing\):not\(\.tamv-principles\):not\(\.tamv-mcp-spotlight\):not\(\.tamv-vertical-selector\):not\(\.hcu-launch-section\):not\(\.tamv-sandbox\):not\(\[aria-labelledby="tamv-visual-systems-title"\]\)\s*\{\s*display:\s*none\s*!important;\s*\}/,
+    "the homepage visibility selector must preserve the hero, manifesto bridge, opt-in disclosure, governance map, contextual media section and explicit entry sections",
   )
   assert.match(
     site,

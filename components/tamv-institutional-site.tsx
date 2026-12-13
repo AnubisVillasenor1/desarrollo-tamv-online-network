@@ -9,6 +9,7 @@ import { localizedPath, type Locale } from "@/lib/i18n"
 import { TamvLatinAmericanPride } from "@/components/shared/tamv-latin-american-pride"
 import { ListenButton } from "@/components/shared/listen-button"
 import { TamvHomeBriefing, TamvHomePillars } from "./tamv-home-briefing"
+import { TamvPrinciplesBridge } from "./tamv-principles-bridge"
 import { TamvMcpSpotlight } from "./tamv-mcp-spotlight"
 import { TamvTerritorialSandbox } from "./tamv-territorial-sandbox"
 
@@ -45,6 +46,7 @@ export function TamvInstitutionalSite({ locale = "es" }: { locale?: Locale }) {
           </picture>
         </section>
         <TamvHomeBriefing locale={locale} />
+        <TamvPrinciplesBridge locale={locale} />
         <TamvMcpSpotlight locale={locale} />
         <section className="tamv-vertical-selector" aria-labelledby="tamv-vertical-title" lang={locale}>
           <div className="container">
