@@ -49,6 +49,23 @@ test("auth mail origin precedence matches the canonical auth runtime", async () 
   assert.equal(requested, true);
 });
 
+test("auth mail falls back to the next valid canonical origin when APP_URL is invalid", async () => {
+  let requested = false;
+  await sendAuthMail({
+    kind: "verify-email",
+    to: "user@example.com",
+    actionUrl: "https://tamv.online/verify",
+  }, {
+    ...env,
+    APP_URL: "://invalid",
+    BETTER_AUTH_URL: "https://tamv.online",
+  }, async () => {
+    requested = true;
+    return new Response("{}", { status: 200 });
+  });
+  assert.equal(requested, true);
+});
+
 test("auth email sends a bounded server-side request without exposing provider details", async () => {
   let request;
   const fetcher = async (url, options) => {
