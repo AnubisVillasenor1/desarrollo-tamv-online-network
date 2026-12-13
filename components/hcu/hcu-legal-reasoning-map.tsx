@@ -118,7 +118,7 @@ export function HcuLegalReasoningMap({ locale = "es" }: { locale?: "es" | "en" }
           </> : null}
         </aside>
       </div>
-      <div className="detail-note hcu-gap-note"><strong>{english ? "Methodological safeguards" : "Salvaguardas metodológicas"}</strong><span>{(english ? model.methodologicalRules : model.methodologicalRules).join(" ")}</span></div>
+      <div className="detail-note hcu-gap-note"><strong>{english ? "Methodological safeguards" : "Salvaguardas metodológicas"}</strong><span>{(english ? model.methodologicalRulesEn : model.methodologicalRules).join(" ")}</span></div>
     </div>
     <style jsx>{`
       .hcu-legal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:24px}
