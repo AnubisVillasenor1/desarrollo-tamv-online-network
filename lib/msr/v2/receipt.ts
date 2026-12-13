@@ -86,14 +86,19 @@ function validPublicKeyHex(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{64}$/u.test(value);
 }
 
-function sigOk(alg: SigAlg, pubHex: string, message: Buffer, sigHex: string): boolean {
-  if (alg !== "ed25519" || !validPublicKeyHex(pubHex) || !HEX_SIGNATURE.test(sigHex)) return false;
+/** Verifica una firma Ed25519 codificada en hex sobre los bytes exactos indicados. */
+export function verifyEd25519Hex(publicKeyHex: string, message: Buffer, signatureHex: string): boolean {
+  if (!validPublicKeyHex(publicKeyHex) || !HEX_SIGNATURE.test(signatureHex)) return false;
   try {
-    const key = createPublicKey({ key: Buffer.concat([SPKI_ED25519, Buffer.from(pubHex, "hex")]), format: "der", type: "spki" });
-    return edVerify(null, message, key, Buffer.from(sigHex, "hex"));
+    const key = createPublicKey({ key: Buffer.concat([SPKI_ED25519, Buffer.from(publicKeyHex, "hex")]), format: "der", type: "spki" });
+    return edVerify(null, message, key, Buffer.from(signatureHex, "hex"));
   } catch {
     return false;
   }
+}
+
+function sigOk(alg: SigAlg, pubHex: string, message: Buffer, sigHex: string): boolean {
+  return alg === "ed25519" && verifyEd25519Hex(pubHex, message, sigHex);
 }
 
 export function verifyQuorumCert(cert: QuorumCert, membership: Membership): VerifyResult {

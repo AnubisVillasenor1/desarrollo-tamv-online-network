@@ -11,6 +11,9 @@
 # production
 /build
 
+# C host build output (edge/msr-f)
+/edge/msr-f/build/
+
 # debug
 npm-debug.log*
 yarn-debug.log*

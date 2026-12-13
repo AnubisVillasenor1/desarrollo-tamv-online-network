@@ -224,6 +224,6 @@ test("repository gap audit warns about documented legacy collisions instead of f
   const legacy = findings.filter(({ code }) => code === "documented-legacy-migration-sequence");
 
   assert.deepEqual(migrationHigh, []);
-  assert.equal(legacy.length, 2);
+  assert.equal(legacy.length, 3);
   assert.ok(legacy.every(({ severity }) => severity === "medium"));
 });

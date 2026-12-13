@@ -5,13 +5,14 @@ import path from "node:path";
 const MIGRATION_PATTERN = /^\d{4}_[a-z0-9_-]+\.sql$/i;
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 
-// Immutable historical migrations entered main with these two sequence collisions.
+// Immutable historical migrations entered main with these sequence collisions.
 // Keep their exact filenames for already-applied database ledgers; all new migrations
 // must use a unique sequence. Remove this compatibility exception only after a
 // separately planned ledger-baseline migration, never by renaming applied files.
 export const LEGACY_SEQUENCE_COLLISIONS = new Map([
   ["0016", new Set(["0016_community_forum_moderation.sql", "0016_orcid_oauth.sql"])],
   ["0017", new Set(["0017_encyclopedia_private_content.sql", "0017_forum_moderation_audit.sql"])],
+  ["0031", new Set(["0031_forum_community_features.sql", "0031_isabella_ml_training_consents.sql"])],
 ]);
 
 function compareNames(left, right) {
@@ -25,6 +26,7 @@ function compareNames(left, right) {
 export const DOCUMENTED_LEGACY_COLLISIONS = Object.freeze([
   Object.freeze({ sequence: "0016", names: Object.freeze(["0016_community_forum_moderation.sql", "0016_orcid_oauth.sql"]) }),
   Object.freeze({ sequence: "0017", names: Object.freeze(["0017_encyclopedia_private_content.sql", "0017_forum_moderation_audit.sql"]) }),
+  Object.freeze({ sequence: "0031", names: Object.freeze(["0031_forum_community_features.sql", "0031_isabella_ml_training_consents.sql"]) }),
 ]);
 
 export function isDocumentedLegacyCollision(sequence, names) {

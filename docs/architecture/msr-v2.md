@@ -19,6 +19,9 @@ mantiene como dirección; aquí sólo se declara lo que tiene código y prueba.
 | Recibos verificables `MSR-RECEIPT-V2` | `lib/msr/v2/receipts.ts` | `tests/msr-v2-receipts.test.mjs` | Implementado y probado |
 | Verificador determinista | `lib/msr/v2/verifier.ts` | `tests/msr-v2-receipts.test.mjs` | Implementado y probado |
 | Certificados federados, HLC y prueba Merkle federada | `lib/msr/v2/receipt.ts` | `tests/msr-v2-federated.test.mjs` y vectores Python | Implementado; suite enfocada pasa |
+| Oráculo local de tokens y reservas de fork | `lib/msr/v2/token-oracle.ts`, migración 0033 | `tests/msr-v2-token-oracle.test.mjs` | Lógica probada en memoria; adaptador PostgreSQL sin ejecutar |
+| Marcas de agua atestiguadas (anti-rollback) | `lib/msr/v2/watermark.ts`, tabla de 0032 | `tests/msr-v2-watermark.test.mjs` | Verificación probada; persistencia real sin ejecutar |
+| Diario del borde con CRC y cadena SHA-256 | `edge/msr-f/` | Prueba de host C ejecutada con Zig 0.14.1 y `-Werror` | Host probado; Zephyr y hardware pendientes |
 | Políticas versionadas y firmadas | `lib/msr/v2/policy.ts` | `tests/msr-v2-governance.test.mjs` | Implementado y probado |
 | Motor de reglas determinista | `lib/msr/v2/policy.ts` | `tests/msr-v2-governance.test.mjs` | Implementado y probado |
 | Máquina de estados con evidencia por transición | `lib/msr/v2/state.ts` | `tests/msr-v2-governance.test.mjs` | Implementado y probado |

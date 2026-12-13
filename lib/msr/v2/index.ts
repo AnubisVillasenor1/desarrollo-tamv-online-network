@@ -116,10 +116,43 @@ export {
   hlcCompare,
   hlcReceive,
   hlcSend,
+  verifyEd25519Hex,
   verifyMerkleProof as verifyFederatedMerkleProof,
   verifyQuorumCert,
 } from "./receipt.ts";
 export type { Hlc, Membership, ProofStep, QuorumCert, ReceiptBody, SigAlg, SigEntry, VerifyResult } from "./receipt.ts";
+export {
+  MemoryOracleStore,
+  PostgresOracleStore,
+  TokenOracle,
+  computeChildReceiptHash,
+} from "./token-oracle.ts";
+export type {
+  ConsumeResult,
+  Lane,
+  NewToken,
+  OracleStore,
+  OracleTransaction,
+  PolicyInput,
+  ReservationInput,
+  Token,
+  TokenOracleOptions,
+  TokenRow,
+} from "./token-oracle.ts";
+export {
+  MSR_F_WATERMARK_DOMAIN,
+  assessWatermark,
+  verifyWatermarkAttestation,
+  watermarkSignableBytes,
+} from "./watermark.ts";
+export type {
+  WatermarkAssessment,
+  WatermarkAttestation,
+  WatermarkBody,
+  WatermarkMembership,
+  WatermarkPoint,
+  WatermarkStatus,
+} from "./watermark.ts";
 export type {
   ReceiptVerificationReport,
   VerificationCheck,
