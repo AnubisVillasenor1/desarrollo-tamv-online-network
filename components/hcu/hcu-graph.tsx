@@ -169,8 +169,7 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
         </select>
       </label>
       <div className="hcu-view-toggle" role="group" aria-label={english ? "Visualization mode" : "Modo de visualización"}>
-        <button type="button" className={view === "3d" ? "is-active" : ""} aria-pressed={view === "3d"} onClick={() => setView("3d")}>{english ? "3D field" : "Campo 3D"}</button>
-        <button type="button" className={view === "map" ? "is-active" : ""} aria-pressed={view === "map"} onClick={() => setView("map")}>{english ? "2D scheme" : "Esquema 2D"}</button>
+        <button type="button" className={view === "3d" ? "is-active" : ""} aria-pressed={view === "3d"} onClick={() => setView("3d")}>{english ? "Unified 3D field" : "Campo 3D unificado"}</button>
         <button type="button" className={view === "records" ? "is-active" : ""} aria-pressed={view === "records"} onClick={() => setView("records")}>{english ? "Records" : "Registros"}</button>
       </div>
     </div>
