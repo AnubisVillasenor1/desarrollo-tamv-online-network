@@ -38,6 +38,8 @@ export interface CapabilityEvaluationContext {
   readonly purpose: string;
   readonly environment: CapabilityEnvironment;
   readonly approvalGranted?: boolean;
+  /** Server-controlled rollout list; never populate this from user input. */
+  readonly enabledCapabilities?: readonly CapabilityId[];
 }
 
 export type CapabilityDenialCode =
@@ -189,19 +191,20 @@ export function evaluateCapability(
     return deny(definition.id, "PURPOSE_REQUIRED", "A meaningful, explicit purpose is required.");
   }
 
-  if (!definition.enabledByDefault) {
-    return deny(
-      definition.id,
-      "DISABLED_BY_DEFAULT",
-      "Capability remains disabled until an explicit governed rollout enables it.",
-    );
-  }
-
   if (!definition.allowedEnvironments.includes(context.environment)) {
     return deny(
       definition.id,
       "ENVIRONMENT_NOT_ALLOWED",
       "Capability is not permitted in this environment.",
+    );
+  }
+
+  const rolloutEnabled = Array.isArray(context.enabledCapabilities) && context.enabledCapabilities.includes(definition.id);
+  if (!definition.enabledByDefault && !rolloutEnabled) {
+    return deny(
+      definition.id,
+      "DISABLED_BY_DEFAULT",
+      "Capability remains disabled until an explicit server-controlled rollout enables it.",
     );
   }
 
