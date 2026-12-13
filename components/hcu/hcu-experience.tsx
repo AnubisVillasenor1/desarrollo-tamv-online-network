@@ -137,7 +137,7 @@ export function HcuExperience({ graph, federationGraph, loggedIn, locale, simula
             <div className="hcu-telemetry-chips">
               <span className="hcu-telemetry-chip is-risk"><i /> {highRiskAtoms} {english ? "high risk" : "riesgo alto"}</span>
               <span className="hcu-telemetry-chip is-quarantine"><i /> {quarantinedAtoms} {english ? "quarantined" : "en cuarentena"}</span>
-              {unifiedGraph.domains.slice(0, 7).map((domain, index) => (
+              {unifiedGraph.domains.map((domain, index) => (
                 <span
                   key={domain.id}
                   className="hcu-telemetry-chip"
