@@ -20,6 +20,7 @@ The active explorer now combines the PostgreSQL public graph and the `federation
 - The two domain lists are shown in the same 3D field but are **not** collapsed into a guessed one-to-one correspondence. The historical six-domain model is not assumed to equal the seven-federation profile.
 - Clicking a public atom sends its original ID to the public-graph simulator profile; clicking a federation atom sends its original ID to the federation simulator profile.
 - When the database-backed public graph is unavailable, the fallback federation profile is included only once. The page does not duplicate it by treating the same fallback data as both the public and federation source.
+- Descriptive means for X/Y/Z are calculated separately within each namespaced profile; the interface does not average public-graph values together with synthetic federation values as if they shared a calibration.
 - No database rows are changed by the visualization merge. No migration is required.
 
 ## What this does not claim
