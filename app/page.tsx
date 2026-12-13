@@ -10,8 +10,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const locale = resolveLocale((await searchParams).lang)
   const english = locale === "en"
   return localizedMetadata("/", locale, english
-    ? { title: "TAMV Living Atlas — Sovereign digital infrastructure", description: "Explore the seven documented domains, public evidence tools, open research records, and governance boundaries of TAMV Online Network.", openGraph: { locale: "en_US", title: "TAMV Living Atlas — Sovereign digital infrastructure" } }
-    : { title: "TAMV Living Atlas — Infraestructura digital soberana", description: "Explora los siete ámbitos documentados, las herramientas públicas de evidencia, los registros científicos y los límites de gobernanza de TAMV Online Network.", openGraph: { locale: "es_MX", title: "TAMV Living Atlas — Infraestructura digital soberana" } })
+    ? { title: "TAMV — Learn, research and create together", description: "Discover TAMV, create your profile, join community conversations and explore open research and technology at your own pace.", openGraph: { locale: "en_US", title: "TAMV — Learn, research and create together" } }
+    : { title: "TAMV — Aprende, investiga y crea en comunidad", description: "Conoce TAMV, crea tu perfil, participa en conversaciones de la comunidad y explora investigación y tecnología abierta a tu ritmo.", openGraph: { locale: "es_MX", title: "TAMV — Aprende, investiga y crea en comunidad" } })
 }
 
 export default async function HomePage({ searchParams }: { searchParams: SearchParams }) {
