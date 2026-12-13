@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { pool } from "@/lib/db";
-import { trainBinaryClassifier } from "@/lib/isabella/native-ml";
+import { hashNativeMLDataset, trainBinaryClassifier } from "@/lib/isabella/native-ml";
 import { authorizeMLRequest, mlJson, readMLJson } from "@/lib/isabella/ml-http";
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +24,12 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  const rateLimitResponse = await enforcePublicRateLimit(request, {
+    scope: "isabella-ml-train",
+    limit: 6,
+    windowMs: 60_000,
+  });
+  if (rateLimitResponse) return rateLimitResponse;
   const auth = authorizeMLRequest(request, "ISABELLA_ML_TRAIN_TOKEN");
   if (auth === "not_configured") return mlJson(503, { error: "ML_TRAINING_NOT_CONFIGURED" });
   if (auth !== "ok") return mlJson(401, { error: "UNAUTHORIZED" });
@@ -37,6 +44,26 @@ export async function POST(request: Request) {
   if (new Set(parsed.data.featureNames).size !== parsed.data.featureNames.length) return mlJson(400, { error: "ML_FEATURE_NAMES_DUPLICATE" });
 
   try {
+    const datasetHash = hashNativeMLDataset(parsed.data);
+    const consent = await pool.query(
+      `SELECT consent_ref
+       FROM public.isabella_ml_training_consents
+       WHERE consent_ref = $1
+         AND territory_id = $2
+         AND dataset_id = $3
+         AND dataset_sha256 = $4
+         AND purpose = 'model_training'
+         AND status = 'granted'
+         AND granted_at <= now()
+         AND (expires_at IS NULL OR expires_at > now())
+         AND revoked_at IS NULL
+       LIMIT 1`,
+      [parsed.data.consentRef, parsed.data.territoryId, parsed.data.datasetId, datasetHash],
+    );
+    if (consent.rowCount !== 1) {
+      return mlJson(403, { error: "TRAINING_CONSENT_NOT_VERIFIED" });
+    }
+
     const { config, ...trainingInput } = parsed.data;
     const result = trainBinaryClassifier({
       ...trainingInput,
@@ -57,7 +84,7 @@ export async function POST(request: Request) {
       modelId: result.model.modelId, modelHash: result.model.modelHash, datasetHash: result.datasetHash,
       status: result.model.status, trainingRows: result.trainingRows, validationRows: result.validationRows,
       metrics: result.validation, deploymentEligible: false, reason: result.reason,
-      consentReferenceRecorded: true, consentReferenceVerified: false,
+      consentReferenceRecorded: true, consentReferenceVerified: true,
     });
   } catch (error) {
     if (error instanceof Error && "code" in error && typeof error.code === "string" &&

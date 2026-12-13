@@ -5,6 +5,7 @@ import {
   NativeMLValidationError,
   approveNativeMLModel,
   assessFeatureDrift,
+  hashNativeMLDataset,
   predictBinaryClassifier,
   trainBinaryClassifier,
 } from "../lib/isabella/native-ml.ts";
@@ -88,4 +89,19 @@ test("tampered model artifacts fail hash verification", () => {
   });
   const tampered = { ...approved, weights: approved.weights.map((weight) => weight + 1) };
   assert.throws(() => predictBinaryClassifier(tampered, [[0]]), (error) => error instanceof NativeMLValidationError && error.code === "MODEL_HASH_MISMATCH");
+});
+
+test("canonical consent dataset hash is stable and bound to territory, dataset, features, values and labels", () => {
+  const input = dataset();
+  const hash = hashNativeMLDataset(input);
+  assert.match(hash, /^[0-9a-f]{64}$/);
+  assert.equal(hashNativeMLDataset(dataset()), hash);
+
+  const changedLabel = dataset();
+  changedLabel.y[0] = changedLabel.y[0] === 0 ? 1 : 0;
+  assert.notEqual(hashNativeMLDataset(changedLabel), hash);
+
+  const changedTerritory = dataset();
+  changedTerritory.territoryId = "tamv-other";
+  assert.notEqual(hashNativeMLDataset(changedTerritory), hash);
 });
