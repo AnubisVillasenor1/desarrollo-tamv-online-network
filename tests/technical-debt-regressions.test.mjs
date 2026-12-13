@@ -7,6 +7,8 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 test("password auth requires email verification and configures reset delivery", () => {
   const auth = read("../lib/auth.ts");
   assert.match(auth, /requireEmailVerification:\s*true/);
+  assert.match(auth, /from "next\\/server"/);
+  assert.match(auth, /after\\(async/);
   assert.match(auth, /sendResetPassword:\s*async/);
   assert.match(auth, /emailVerification:\s*\{[\s\S]*sendVerificationEmail:\s*async/);
   assert.match(auth, /scheduleAuthMail\(\{ kind: "verify-email"/);
