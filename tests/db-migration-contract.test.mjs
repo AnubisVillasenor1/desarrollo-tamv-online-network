@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { auditRepositoryGaps } from "../scripts/audit-repository-gaps.mjs";
-import { classifyMigrationBaseline, createMigrationPlan, DOCUMENTED_LEGACY_COLLISIONS, loadMigrationFiles } from "../scripts/db-migration-contract.mjs";
+import { classifyMigrationBaseline, createMigrationPlan, DOCUMENTED_LEGACY_COLLISIONS, LEGACY_SEQUENCE_COLLISIONS, loadMigrationFiles } from "../scripts/db-migration-contract.mjs";
 
 const identity = {
   database: "tamv_test",
@@ -15,6 +15,13 @@ const migrations = [
   { name: "0002_public_indexes.sql", sha256: "b".repeat(64), sql: "SELECT 2;" },
   { name: "0001_integrity_indexes.sql", sha256: "a".repeat(64), sql: "SELECT 1;" },
 ];
+
+test("migration collision lookup is derived from the canonical registry", () => {
+  for (const { sequence, names } of DOCUMENTED_LEGACY_COLLISIONS) {
+    assert.deepEqual([...LEGACY_SEQUENCE_COLLISIONS.get(sequence)].sort(), [...names].sort());
+  }
+  assert.equal(LEGACY_SEQUENCE_COLLISIONS.size, DOCUMENTED_LEGACY_COLLISIONS.length);
+});
 
 test("migration plans sort files, mark applied state, and remain deterministic", () => {
   const first = createMigrationPlan({
