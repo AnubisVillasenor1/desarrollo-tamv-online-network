@@ -40,6 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Python packaging output (services/isabella/latam-aegis-x)
+/services/isabella/latam-aegis-x/build/
+/services/isabella/latam-aegis-x/src/latam_aegis_x.egg-info/
+
 # Python caches (services/latido-g)
 __pycache__/
 .pytest_cache/

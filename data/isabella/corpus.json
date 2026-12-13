@@ -362,7 +362,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "0cdadb30f5730c703c2dbeb6fd96995256bceea336e32622dfd22854b4262325",
+      "sha256": "a9bc8329ef147bc5b3609e95dec3e41d27f290e79b5001211f628f818160c8df",
       "byteLength": 1582,
       "tags": [
         "presentacion",
@@ -416,8 +416,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "ba749663c9ec50a2321679c05fcc18ae82abee3abe9988884ae95464b2ba09b6",
-      "byteLength": 66363,
+      "sha256": "06d0724f42024efa3fca461f2a4a93a1a3411740314f6b80ed3793a16eccf595",
+      "byteLength": 23629,
       "tags": [
         "institucional",
         "vision",
@@ -6839,12 +6839,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 194 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- GitHub Actions no ejecuta trabajos por un bloqueo de facturación de la cuenta.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 197 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- GitHub Actions no ejecuta trabajos por un bloqueo de facturación de la cuenta.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "d89d91e4b69aecd32d8e5eeae6f191cc0101d0b4032640d0e9a266c02a8bcf0e",
+      "sha256": "44bd00944c37bbc128d82dbbabd8ab743b341dc5a341f5810525dca3198c0512",
       "verified": true
     },
     {
@@ -7564,633 +7564,123 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:1-donde-nace",
-      "title": "1. Dónde nace",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 1. Dónde nace\n\nTAMV nace en **Real del Monte (Mineral del Monte), Hidalgo, México**, un pueblo minero de larga tradición técnica y comunitaria. Desde ahí se diseña y se documenta el proyecto, y ahí se usa como primer territorio de validación: el nodo cero que da nombre a la etapa inicial de su infraestructura.\n\nSu fundador y arquitecto principal es **Edwin Oswaldo Castillo Trejo**, que firma sus trabajos creativos como **Anubis Villaseñor**. Sus publicaciones declaran un ORCID público (`0009-0008-5050-1539`), y su biografía técnica se describe en el propio perfil.\n\nEl diagnóstico que motiva el proyecto es concreto:\n\n- Buena parte de la tecnología que se produce en América Latina se diseña, financia y evalúa fuera de los territorios que la usan.\n- La innovación local suele medirse con métricas importadas que no capturan memoria, procedencia, lengua ni capacidad comunitaria.\n- Las instituciones públicas y los equipos pequeños necesitan infraestructura accesible para gobernar datos, demostrar integridad y publicar evidencia sin depender de un proveedor opaco.\n- Gran parte de la conversación sobre IA, evidencia y soberanía digital se queda en declaraciones. Falta infraestructura que separe lo declarado de lo probado.\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "83bba6f9adfc5eeb56d978af8e787dad7c49f428c6386b3747157fef4f4f1638",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:10-para-quien-es",
-      "title": "10. Para quién es",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 10. Para quién es\n\n- **Investigadoras e investigadores** que necesitan publicar resultados con procedencia, licencia y estado de verificación.\n- **Comunidades y territorios** que quieren preservar memoria y datos sin cederlos a una plataforma opaca.\n- **Desarrolladores** que buscan contratos de API, vectores de prueba y patrones de gobernanza reutilizables.\n- **Instituciones públicas y organizaciones pequeñas** que necesitan infraestructura de evidencia sin montar un equipo completo.\n- **Auditores y críticos** que quieren inspeccionar qué está implementado, qué está probado y qué sigue siendo una promesa.\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "9b3f52aec608e4ae67f9d569a514cd06eeacb5384463484c83083f273f3180ae",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:11-mapa-del-repositorio",
-      "title": "11. Mapa del repositorio",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 11. Mapa del repositorio\n\n| Ruta | Responsabilidad |\n|---|---|\n| `app/` | Páginas y Route Handlers del App Router. |\n| `components/` | Shell institucional, navegación, visualizaciones, portal y evidencia. |\n| `lib/` | Dominio, autenticación, gobernanza, persistencia, verificación, IA local y servicios. |\n| `lib/msr/v2/` | Recibos, Merkle, checkpoints y firmas Ed25519 de MSR v2. |\n| `migrations/` | Migraciones PostgreSQL versionadas e inmutables una vez aplicadas. |\n| `scripts/` | Validación, auditoría, generación de evidencia y operaciones controladas. |\n| `tests/` | Contratos, unidad, integración local y regresión. |\n| `docs/` | Especificaciones, arquitectura, auditoría, operación, legal, gobernanza y enciclopedia. |\n| `docs/governance/` | Gobernanza, evolución y el manual de integridad editorial. |\n| `WEBINSTITUCIONAL-TAMVONLINE/` | Sitio estático institucional con activos y pipeline propio. |\n| `govcard_unified/` | Arnés Python de gobernanza, separado del runtime Next.js. |\n| `tamv-msr/` | Implementación auxiliar del nodo MSR piloto. |\n| `tamv-msr/tts/` | Ledger híbrido de evidencia TTS: referencia local en Python, sin consenso ni texto en claro. |\n| `lib/tts-ledger/` | Port TypeScript byte-compatible y API interna verify-only. |\n| `public/` | OpenAPI, bibliografía, evidencia de build y activos públicos. |\n| `data/` | Corpus y capacidades de Isabella, semillas HCU, memoria operativa y bibliografía. |\n| `lib/forum/` | Reglas, permisos y funciones del foro. |\n| `lib/nanolize/` | Arnés de verificación de reducciones de código. |\n| `database/` | Línea base SQL para bases vacías. |",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "7afc0808fcf483e1a0a98635c21166c39c2293da38898659938aca034a9db64b",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:12-documentacion-canonica",
-      "title": "12. Documentación canónica",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 12. Documentación canónica\n\n- [Índice de documentación](docs/README.md).\n- [Runbook de diagnóstico nativo de GitHub Actions](docs/operations/github-actions-troubleshooting.md) y workflow [TAMV Actions Doctor](.github/workflows/actions-doctor.yml). La acción compuesta de toolchain está en [.github/actions/setup-tamv-toolchain](.github/actions/setup-tamv-toolchain/action.yml).\n- [Manual de integridad editorial](docs/governance/manual-integridad-editorial.md).\n- [Referencia técnica detallada](docs/overview/technical-reference.md).\n- [Estado integral del repositorio — corte 2026-12-03](docs/audits/repository-state-2026-12-03.md).\n- [Auditoría de repositorio — corte 2026-12-01](docs/audits/repository-audit-2026-12-01.md).\n- [Marcador de preparación](docs/production/readiness-scorecard.md).\n- [Gates vivos pendientes](docs/production/live-gates-runbook.md).\n- [Verificación de despliegue](docs/production/deployment-verification.md).\n- [Puertas de liberación de seguridad](docs/security/release-gates.md).\n- [Contrato OpenAPI](public/openapi.yaml) y [guía de API](docs/api/public-api-quickstart.md).\n- [Ledger híbrido de evidencia TTS](docs/specs/tts-hybrid-ledger/README.md).\n- [MSR v2](docs/architecture/msr-v2.md) y [API transaccional](docs/architecture/msr-v2-transactional-api.md).\n- [Contrato TPVA Receipt v1](docs/specs/tpva-receipt-v1.md) y [vectores](docs/specs/tpva-test-vectors/README.md).\n- [Enciclopedia de Conocimiento Nativo](docs/encyclopedia/README.md).\n- [Migraciones de base de datos](docs/database/migrations.md).\n- [Licenciamiento](LICENSES.md).\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "0408cbd716edcde14be31a1b8606fdc6a05df1ca597153b9c69436288be5f4f1",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:13-estado-del-release",
-      "title": "13. Estado del release",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 13. Estado del release\n\nNo hay release de producción. El estado vigente está en [Estado real](#estado-real-qué-funciona-y-qué-no) y en el [marcador](docs/production/readiness-scorecard.md); los bloqueos externos, en la sección 8. Cobros desactivados, ORCID sin retorno real, sin auditoría externa, sin PQC ni consenso distribuido.\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "6aa3589df565166a74b39e56a999a852b0c60fea9dc6f823a0348a91e0c5725a",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:14-seguridad-licencias-y-contribucion",
-      "title": "14. Seguridad, licencias y contribución",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 14. Seguridad, licencias y contribución",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "9aa15fd1c34449a4cdd488864fc6115811101cc0f74c5a559da7527254051e6a",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:15-una-nota-final",
-      "title": "15. Una nota final",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 15. Una nota final\n\nTAMV no pide que se crea en su narrativa. Pide que se inspeccione su evidencia.\n\nLa ambición es global: demostrar que una iniciativa latinoamericana puede construir infraestructura de investigación, gobernanza y evidencia con estándares comparables a los mejores proyectos internacionales. La disciplina es local: cada afirmación debe poder ejecutarse, rastrearse o corregirse.\n\n**Proyecto impulsado con colaboración de tecnología latinoamericana TAMV ONLINE NETWORK. Orgullosamente Realmontenses.**\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "0a64009864240bec1459ca73d212a243e0ea0f7f5666dd5506ba10472be792d8",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:16-tamv-pat-puente-de-anclas-tamv",
-      "title": "16. TAMV PAT — Puente de Anclas TAMV",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 16. TAMV PAT — Puente de Anclas TAMV\n\n**TAMV PAT** es el subsistema de alineación y lectura multimodal gobernada del repositorio. Su objetivo es permitir que una representación de una modalidad —por ejemplo imagen, audio, grafo o señal— pueda proyectarse hacia un espacio textual mediante un mapa reproducible y después recuperar hipótesis textuales sin confundir similitud matemática con verificación factual.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "4f16db026c9e5d3f61977057ba622201f25d2b753fb82e557394f03cfdbac2d8",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:17-leyes-estandares-y-obligaciones-globales",
-      "title": "17. Leyes, estándares y obligaciones globales",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 17. Leyes, estándares y obligaciones globales\n\nTAMV trata la privacidad, seguridad, propiedad intelectual y transparencia de IA como controles dependientes del contexto. El repositorio no promete cumplimiento universal automático.\n\nLa matriz PAT toma como referencias técnicas el GDPR de la UE, el EU AI Act cuando sea aplicable, la LFPDPPP de México, la LGPD de Brasil, CCPA/CPRA en California, PIPEDA en Canadá, UK GDPR/Data Protection Act 2018 en Reino Unido y revised FADP en Suiza. Para cada nuevo país deben añadirse jurisdicción, finalidad, base jurídica, retención, derechos, transferencias y avisos correspondientes.\n\nEl principio operativo es más estricto que el mínimo documental: **cuando el sistema no conoce la jurisdicción o la base jurídica configurada, debe bloquear el tratamiento que requiera ese dato**.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "8f2a357644319690485ee20ad7c1d01521d5ad7de7ecd9e01541eecbba2c8dab",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:18-evidencia-y-auditoria-de-esta-evolucion",
-      "title": "18. Evidencia y auditoría de esta evolución",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 18. Evidencia y auditoría de esta evolución\n\nLa evolución PAT se documenta mediante:\n\n- commits Git versionados;\n- migraciones numeradas;\n- vectores reproducibles;\n- pruebas Node;\n- OpenAPI 3.1;\n- auditoría hash-chain persistente;\n- política jurisdiccional;\n- procedimientos de importación;\n- NOTICE.md;\n- dossier técnico.\n\nNo se declara CI verde, despliegue PAT en producción ni aplicación de las migraciones 0027/0028 en producción hasta contar con evidencia del entorno correspondiente.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "3a13b62314867f8b9911d17164724bd3b6e64c4ea13d2afa87f7b922e8677c1a",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:2-el-sueno-de-su-creador",
-      "title": "2. El sueño de su creador",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 2. El sueño de su creador\n\nLo que sigue es la visión que el fundador ha expresado para el proyecto, transcrita en lo esencial. Es una aspiración, no un estado alcanzado.\n\nTAMV debe ser **dos cosas a la vez**:\n\n1. **Una plataforma latinoamericana de código abierto y ciencia abierta, independiente**, donde cada publicación de usuarios tenga excelencia académica verificable: que sea trazable hasta su origen, fiel a su primera versión y de valor real para la comunidad mundial. El objetivo es ofrecer lo que hoy no ofrecen los repositorios que aceptan miles de depósitos sin filtro de calidad: certeza sobre el origen, sobre la integridad y sobre la seriedad del trabajo.\n2. **Un espacio de estudio e investigación mundial, documentado**, que demuestre que Latinoamérica tiene capacidad para innovar, y que ayude a romper la imagen de la región como seguidora, consumidora o mano de obra barata.\n\nNinguna de las dos cosas se declara cumplida en este README. Lo que sí existe hoy es el diseño de los mecanismos que las harían posibles, y su estado se detalla en las secciones 5 a 7.\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "d6d617018dad9714ace68b6cf8f1ae2763745c36a84c59979d33bac88e091993",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:3-que-es-hoy",
-      "title": "3. Qué es hoy",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 3. Qué es hoy\n\nTAMV es una plataforma en evolución para **investigar, colaborar, gobernar y preservar evidencia digital** sin separar el conocimiento de su procedencia. Hoy es, en la práctica:\n\n- Una **aplicación institucional bilingüe** (español e inglés) con navegación por audiencias: público general, investigadores, desarrolladores, instituciones y empresas.\n- Una **capa de gobernanza ejecutable** que convierte reglas en compuertas que pueden bloquear una acción.\n- Un **módulo de recibos verificables** (MSR v2) con firmas Ed25519, canonicalización JCS, árboles de Merkle y verificación sin base de datos.\n- Un **asistente local y acotado** (Isabella) que recupera, sintetiza y decide sin depender de un modelo de lenguaje externo para su lógica central.\n- Una **enciclopedia de conocimiento nativo** y una **base de conocimiento** con procedencia de fuentes públicas.\n- Un **manual de integridad editorial** en diseño (sección 4.4), que define cómo se probará la procedencia de las publicaciones.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "2f60bc6c217accda378495ab65dfd3389a34ce0d41a8b93d7852b361a8b3aa16",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-1-mision",
-      "title": "4.1 Misión",
+      "id": "doc:readme-md:base-de-datos-y-migraciones",
+      "title": "Base de datos y migraciones",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### 4.1 Misión\n\nConvertir conocimiento, tecnología e identidad territorial en herramientas **examinables, mantenibles y útiles** para las personas a las que sirven.",
+      "text": "### Base de datos y migraciones\n\nAntes de aplicar migraciones:\n\n```bash\npnpm db:preflight\npnpm db:migrate:plan\n```\n\nRevisa el plan, el digest, la base de destino, el respaldo y el procedimiento de recuperación. Aplica únicamente desde un entorno operador autorizado y con el digest revisado, siguiendo [docs/database/migrations.md](docs/database/migrations.md). No ejecutes migraciones contra producción como parte de una auditoría documental.\n\n**Atención:** el directorio contiene colisiones históricas en los prefijos `0016`, `0017` y `0031`, registradas como excepciones explícitas en `scripts/db-migration-contract.mjs`. No renombres, edites ni omitas esos archivos para hacer pasar el preflight. Las excepciones no deben extenderse a nuevas migraciones; antes de promover cambios, revisa el plan real contra una base desechable/staging y reconcilia la documentación canónica.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "998072eaaf07b1402fa19163dbe014f5280408907eb18a0bdbf24a41269e43fc",
+      "sha256": "45dd8317d2c95b12310ad6f7af92defd23fe67dec0fe7bab4ef87f82e3b63dc5",
       "verified": true
     },
     {
-      "id": "doc:readme-md:4-10-api-publica-y-federacion",
-      "title": "4.10 API pública y federación",
+      "id": "doc:readme-md:comprobaciones-principales",
+      "title": "Comprobaciones principales",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### 4.10 API pública y federación\n\nUn contrato OpenAPI documenta 38 rutas: salud, investigación, HCU, exportaciones, ecosistema, procedencia, evidencia, estándar, logros, observabilidad, TAMV Pass, foro, catálogo público de celdas y grafo público de conocimiento. El contrato no cubre todas las rutas, entre ellas las de escritura y el motor de evolución. El catálogo de ecosistema distingue `catalogued`, `contracted`, `adapter_implemented`, `contract_tested` y `verified`.\n\nUn endpoint documentado no es un endpoint desplegado. La federación se activa sólo con URL HTTPS verificada y contratos explícitos.",
+      "text": "### Comprobaciones principales\n\n```bash\npnpm env:check\npnpm typecheck\npnpm test\npnpm build\npnpm msr:v2:vectors:check\npnpm readiness:scorecard:check\n```\n\nEstas son instrucciones de validación, no resultados de ejecución. Deben ejecutarse en el checkout exacto que se quiere evaluar; no se afirma aquí que hayan pasado en este corte.\n\nPara comprobar el foro y páginas en un servidor local, revisa también `pnpm smoke:forum` y `pnpm smoke:pages`, según sus precondiciones documentadas. Los tests de contrato no sustituyen pruebas end-to-end contra PostgreSQL ni validación en navegador.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "66ed2ce3806a55e3fa63ef37bab50e5e23972040b808b6318de0e05763f67412",
+      "sha256": "01680b5750b6727187f1037febd5708f8dc6ba0e1c5e9750a9c60efb2a477931",
       "verified": true
     },
     {
-      "id": "doc:readme-md:4-11-colaboracion-gobernada",
-      "title": "4.11 Colaboración gobernada",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.11 Colaboración gobernada\n\nIdentidad interna, CLA versionado, concesiones por rutas y vigencia, revisiones, escaneo heurístico, webhook de GitHub y evidencia de migración y promoción. Foro comunitario y social relay.\n\nLas APIs de migración y promoción **sólo registran evidencia**; no ejecutan SQL ni despliegues. La migración `0008_collaboration_governance.sql` existe y se aplicó sin errores en una base nueva desechable el 2026-12-08; **no hay evidencia de que esté aplicada en producción**. El webhook de GitHub está implementado con verificación de firma, pero no consta instalado en el repositorio, y no hay aceptaciones CLA autenticadas de personas reales.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "5caee73f16ed432ea35fc32669ae3f6ab62dfdc958851fec84e5df151814a17f",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-12-hcu-y-visualizacion-territorial",
-      "title": "4.12 HCU y visualización territorial",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.12 HCU y visualización territorial\n\nEl Observatorio HCU ofrece un grafo público declarativo con visualización interactiva, simulador y lectura alternativa. El `graph.js` del sitio estático es documental y **no se sincroniza automáticamente** con la aplicación. Las posiciones y métricas son codificaciones descriptivas: no son predicciones causales ni validación científica independiente. La persistencia PostgreSQL del grafo no está verificada en el despliegue observado.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "c7985e847b3a605a692ea5c62546ec0819bbe865096a720db89d495684dcd999",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-13-membresias-y-pagos",
-      "title": "4.13 Membresías y pagos",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.13 Membresías y pagos\n\nLos planes están documentados: **MXN 229/mes individual** y **MXN 699/mes empresarial**. La página [`/apoyar`](https://desarrollo-tamv-online-network.vercel.app/apoyar) muestra un estado transparente cuando no hay proveedor de pagos y no simula transacciones ni solicita datos bancarios. El apoyo institucional se documenta por separado del billing.\n\nEl cobro permanece **desactivado** hasta cumplir las compuertas legales, fiscales, de reembolso y técnicas. La existencia de rutas de checkout no demuestra que Stripe esté configurado ni que se hayan completado pagos reales.\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "45079d2879d3289563e381cf67d8a952a427685d845a786dee57b4b9d0f31feb",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-2-vision",
-      "title": "4.2 Visión",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.2 Visión\n\nUna red digital soberana e interoperable en la que las personas puedan descubrir conocimiento, colaborar en tecnología e inspeccionar la evidencia detrás de las afirmaciones operativas, **sin sustituir pruebas por promesas**.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "0162e370f347ff7cf7a0e39480bfd3dea48599db3f78df216765abdff834b531",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-3-principios-operativos",
-      "title": "4.3 Principios operativos",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.3 Principios operativos\n\n1. **Territorio antes que espectáculo.** La tecnología debe producir capacidad útil en las comunidades que la inspiran.\n2. **Evidencia antes que afirmación.** Se separan los estados declarado, especificado, implementado, probado, desplegado y revisado externamente.\n3. **La autoridad tiene límites.** Las acciones privilegiadas requieren autorización del servidor, política aplicable y supervisión humana.\n4. **Apertura responsable.** Se publica cuando hay derechos y condiciones adecuadas; privacidad, seguridad y protocolos culturales pueden exigir acceso limitado.\n5. **Interoperabilidad por contrato.** Compartir nombre o enlazar dominios no crea integración; cada puente requiere contrato, autorización, procedencia, idempotencia y pruebas.\n6. **Mejora basada en evidencia.** Una falla repetida debe terminar en causa raíz, corrección verificable y prueba de regresión.\n7. **Sostenibilidad transparente.** Las cuotas no se presentan como inversión, empleo, acreditación ni financiamiento garantizado.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "0c1ab06567a8d77a9374b798b0dcd55225311cb175d335f40788e83aa6d06c56",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-4-integridad-editorial-el-manual",
-      "title": "4.4 Integridad editorial: el manual",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.4 Integridad editorial: el manual\n\nEl [manual de integridad editorial](docs/governance/manual-integridad-editorial.md) define cómo TAMV podrá demostrar, para cualquier publicación:\n\n- **De dónde viene:** hash SHA-256 por archivo, manifiesto canónico JCS y firma Ed25519 vinculada a un ORCID verificado.\n- **Cuándo existió:** raíz de Merkle diaria anclada a tres testigos independientes (RFC 3161, OpenTimestamps y un depósito público en Zenodo).\n- **Qué decisiones la respaldaron:** un libro editorial encadenado (BookPI), con cada envío, revisión, decisión y corrección registrados.\n- **Cómo se custodian sus claves:** en HSM certificado, con un comité de custodia que actúa por quórum solo en casos excepcionales.\n- **Qué pasa si algo falla:** planes de emergencia con responsables y plazos, y una regla única: nunca se borra un registro publicado; se corrige o se retracta.\n\n**Estado:** diseño documentado. La parte criptográfica ya existe en MSR v2; el anclaje externo, el HSM, el comité y la API editorial están pendientes de decisiones y de proveedores. El manual lista esas decisiones.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "81e88277ffc4344939cb4a6865284b8e8a3489f8231bf5ee8f7a51d7b9611a2f",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-5-experiencia-institucional-bilingue",
-      "title": "4.5 Experiencia institucional bilingüe",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.5 Experiencia institucional bilingüe\n\nUna aplicación Next.js con navegación por audiencias, en español e inglés. Incluye portada, guía práctica, atlas territorial, HCU, investigación, gobernanza, formación, membresías, comunidad, foro y hub de soberanía digital. Cada sección declara qué muestra, qué no prueba y qué depende de un sistema vivo.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "bf1f013c7f5e6d61c4fa80de4e6ca8cf284398d2510aee683b0789dd6ce6d7c1",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-6-investigacion-y-participacion",
-      "title": "4.6 Investigación y participación",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.6 Investigación y participación\n\nProyectos, publicaciones, perfiles opt-in, propuestas, consentimiento, evidencias, reenvío, apelación y moderación con controles de servidor. La investigación se publica con fuente, fecha, licencia y método. Un registro es un puntero a evidencia, **no una prueba de revisión por pares**.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "d85fe663a43ccdd951bcc31af03dde664e26176df08308ddd0392b733eb10746",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-7-gobernanza-ejecutable",
-      "title": "4.7 Gobernanza ejecutable",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.7 Gobernanza ejecutable\n\nLa gobernanza no vive sólo en un PDF. `lib/governance/` implementa:\n\n- **LATAMV 2.0**, un evaluador local determinista con suelo *default-deny*.\n- **ClaimGuard**, que bloquea afirmaciones prematuras de verificación, certificación o cumplimiento.\n- **LGS**, una cadena de auditoría con hash encadenado y compuertas de ciclo de vida.\n- **Runtime de agentes gobernados**, con contratos de capacidad, router de intención, kill switch, broker de credenciales, medidor de presupuesto y ejecutor que sólo actúa con veredicto `ALLOW`.\n\nLa compuerta nunca convierte un `DENY` en `ALLOW`. La capa no firma, no persiste, no llama a red ni concede autorización productiva.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "6d781521d9a1cd7b64c9982ff8714b5b3cd8adb4135a8b709d9b96e1c795e203",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-8-evidencia-verificable-msr-v2",
-      "title": "4.8 Evidencia verificable (MSR v2)",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.8 Evidencia verificable (MSR v2)\n\nMSR v2 es una biblioteca y una superficie HTTP para emitir y verificar recibos:\n\n- Canonicalización JCS y separación de dominio.\n- Firmas Ed25519 y conjuntos de firmas.\n- Merkle, checkpoints locales y pruebas de inclusión.\n- Recibos `MSR-RECEIPT-V2` verificables sin consultar la base de datos.\n- Políticas versionadas, máquina de estados con evidencia, idempotencia y errores RFC 9457.\n- Vectores reproducibles en `docs/specs/msr-v2-test-vectors/`.\n\nNo es una blockchain. Los checkpoints son locales; no hay anclaje EVM, testigos independientes, RFC 3161, ML-DSA/SLH-DSA ni consenso distribuido.\n\nEl **ledger híbrido de evidencia TTS** es un piloto local separado de MSR v2 y de Isabella: dos ramas (evidencia y política), árbol Merkle SHA-256, compromiso híbrido y umbral de firmas Ed25519. No guarda texto en claro, no tiene consenso ni persistencia durable y no cambia el marcador de readiness. La referencia está en `tamv-msr/tts/` (Python) y el port ejecutable del sitio en `lib/tts-ledger/` (TypeScript), con paridad byte a byte comprobada por vectores de conformidad. La ruta interna `/api/v1/tts-ledger/*` es fail-closed, requiere `TAMV_INTERNAL_API_TOKEN` y solo valida, verifica y prueba inclusión; no firma ni persiste. Contrato, métricas y límites en [`docs/specs/tts-hybrid-ledger/README.md`](docs/specs/tts-hybrid-ledger/README.md).",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "a87a336cb0d39fdaf2ee6007aa0c20794e2918afa373b6aa322021c05614f1f4",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-9-ia-local-y-acotada",
-      "title": "4.9 IA local y acotada",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### 4.9 IA local y acotada\n\n`lib/isabella/` implementa módulos deterministas, sin LLM externo y sin red. `answer.ts` los hace conversables: recupera secciones, cita frases y se niega sin evidencia (`/api/isabella/ask`).\n\n| Módulo | Función |\n|---|---|\n| **ORION** | Recuperación sobre corpus versionado, con sección citada y vacíos declarados. |\n| **SOPHIA** | Síntesis extractiva que separa hechos, interpretaciones y especulación. |\n| **ARGUS** | Simulación heurística de impacto; no predicción. |\n| **MNEMOS** | Memoria canónica con hash; efímera en proceso. |\n| **LUMEN** | Gobernanza fail-closed sobre datos, riesgo y consentimiento. |\n| **Razón de Estado Digital** | Dictamen previo de una operación (impacto, riesgo, seguridad, política) con huellas encadenadas; nunca ejecuta. |\n| **Nanolize** | Análisis estático de reducciones de código; la verificación de conducta se corre por línea de órdenes. |\n\nEl corpus pasó de 12 a **25 documentos versionados**: se sumaron el registro de capacidades, la arquitectura heptafederada, Nanolize, el foro, la gobernanza comunitaria y la arquitectura de Isabella. Se regenera con `pnpm isabella:corpus` y se valida con `pnpm isabella:corpus:check`.\n\nEl [registro de capacidades](data/isabella/capabilities.json) contrasta veinte capacidades propuestas con el código: **3 implementadas, 13 parciales y 4 no implementadas**. Kubernetes, Kafka, criptografía poscuántica y malla de servicios son objetivo, no estado ([detalle](docs/isabella/heptafederacion.md)).\n\n```bash\npnpm nanolize examples/nanolize/forum-offset   # ejecuta código: sólo sobre archivos revisados\n```\n\nLa guía generativa de la web es un componente separado, con herramientas de solo lectura y dependencia de configuración de modelo y credenciales. Más sobre [Nanolize](docs/isabella/nanolize.md).",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "46ce84d99b9c04695f56c6ef0facbc9d77fb00ab48aae2095c36be1ca31058b0",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:4-que-busca-y-como-lo-intenta",
-      "title": "4. Qué busca y cómo lo intenta",
+      "id": "doc:readme-md:documentacion-canonica",
+      "title": "Documentación canónica",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## 4. Qué busca y cómo lo intenta",
+      "text": "## Documentación canónica\n\n- [Índice general de documentación](docs/README.md)\n- [Índice canónico de la enciclopedia de conocimiento](docs/encyclopedia/README.md)\n- [Referencia técnica detallada](docs/overview/technical-reference.md)\n- [Registro priorizado de deuda técnica](docs/architecture/technical-debt-register.md)\n- [OpenAPI de búsqueda léxica de Isabella](docs/api/openapi-isabella-search-v1.yaml)\n- [Contrato de migraciones](docs/database/migrations.md)\n- [Marcador de preparación para producción](docs/production/readiness-scorecard.md)\n- [Seguridad y preparación del release](docs/security/release-readiness.md)\n- [Estado y límites de MSR v2](docs/architecture/msr-v2.md)\n- [API transaccional MSR v2](docs/architecture/msr-v2-transactional-api.md)\n- [Estado de evidencia MSR-F v2, corte 2026-12-12](docs/architecture/msr-f-v2-estado-2026-12-12.md)\n- [Auditoría MSR y repositorio, corte 2026-12-13](docs/audit/2026-12-13-msr-repository-audit.md)\n- [Runtime nativo de ML de Isabella](docs/architecture/isabella-native-ml-runtime.md)\n- [Gobernanza de Isabella](docs/architecture/isabella-governance-core.md)\n- [Comunidad y foro](docs/community/foro-tamv.md)\n- [Licencias y atribución](LICENSES.md)\n- [Contribución](CONTRIBUTING.md)\n- [Política de seguridad](SECURITY.md)",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "26c898ad9bc45039021ca3ff8365193771d27df8a0dfadcde5741a3f867db2eb",
+      "sha256": "c6d3e637c378850d16d1186944076cbdf4db8e39bfcbfb9d4c2ecaf49013a6e6",
       "verified": true
     },
     {
-      "id": "doc:readme-md:5-evolucion",
-      "title": "5. Evolución",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 5. Evolución\n\n| Periodo | Hito | Evidencia |\n|---|---|---|\n| 2025 | Primeros textos públicos sobre la arquitectura MD-X4 y el ecosistema TAMV, en blog y redes del fundador. | Publicaciones de blog con fecha de 2025; no revisadas por terceros. |\n| Marzo–abril 2026 | Manifiesto de soberanía tecnológica, compendio del kernel heptafederado y registro de la comunidad DEVHUBS. | Registros en Zenodo y Figshare con DOI. |\n| Abril–junio 2026 | Arquitectura de UTAMV, tesis sobre soberanía digital, memoria fundacional, informe de auditoría de RDM·X e Isabella. | Registros en Zenodo, Figshare y OSF. |\n| Junio–octubre 2026 | Presentación técnica de Isabella (v4.3.3), Génesis v6 y la arquitectura de gobernanza GAME OVER (UAGP-1). | Registros en Zenodo. |\n| Noviembre 2026 | Publicación de TAMV Creator Intelligence, con DOI propio. | Registro en Zenodo. |\n| Diciembre 2026 | Integración del repositorio: enciclopedia unificada, base de conocimiento, manual de integridad editorial y este README. | Historial de commits del repositorio. |\n\nLas cifras de horas de desarrollo que aparecen en publicaciones del autor son **cortes de un contador acumulado en fechas distintas** y se leen siempre con su fecha de corte. El criterio está documentado en el manual y en el registro de revisión de DOI.\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "cf13806179dc7005b545385e430bc226827989b9335d38ceaf8f75bed3194dad",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:6-que-esta-implementado-y-es-reproducible",
-      "title": "6. Qué está implementado y es reproducible",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 6. Qué está implementado y es reproducible\n\nEl detalle por función está en [Estado real](#estado-real-qué-funciona-y-qué-no). Conteos del 2026-12-11: 75 páginas, 142 Route Handlers, 236 archivos TypeScript en `lib/`, 134 componentes, 33 migraciones, 187 archivos de prueba, 39 rutas en OpenAPI, 25 documentos en el corpus de Isabella y 56 scripts npm.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "4046ba229e86749b35ff28a6db3bb3b536689d35def9cf0660004e695df3f6b1",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:7-1-infraestructura-e-integraciones-que-existe-y-que-falta",
-      "title": "7.1 Infraestructura e integraciones: qué existe y qué falta",
+      "id": "doc:readme-md:estado-de-la-evidencia",
+      "title": "Estado de la evidencia",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### 7.1 Infraestructura e integraciones: qué existe y qué falta\n\n| Área | Implementado en el repositorio | Estado operativo | Qué falta |\n|---|---|---|---|\n| Buckets / almacenamiento de objetos | No hay cliente S3, GCS ni Blob. Los adjuntos del foro se guardan como `bytea` en PostgreSQL (migración `0021`) y se sirven por `/api/forum/attachments/{id}`. | No requiere bucket para el alcance actual. | Sólo si se migra a almacenamiento externo: proveedor, credenciales, retención, URLs firmadas y pruebas de acceso. |\n| Kubernetes | No hay manifiestos. El objetivo de despliegue es Vercel (`vercel.json` con servicios `app`, `isabella`, `latam-aegis-x` y `latido-g`). Existen `docker-compose.yml`, `Dockerfile` y Dockerfiles auxiliares. | No aplica al despliegue actual. | Si se exige Kubernetes: clúster, manifiestos, ingress, secrets, probes, HPA y pipeline. Hoy no hay clúster ni credenciales. |\n| Feature flags | `evo_flags` para el motor de evolución; el resto se controla por entorno (`TAMV_RATE_LIMIT_ENABLED`, `EVOLUTION_*`). | Flags en base de datos y variables de entorno; sin proveedor externo. | Catálogo único, auditoría de cambios y despliegue gradual si se adopta un proveedor. |\n| Webhooks | Stripe (`/api/webhooks/stripe`), GitHub (`/api/v1/collaboration/webhooks/github`) y motor de evolución (`/api/evolution-engine/webhook`), con verificación de firma y ledger idempotente. | Implementados y cubiertos por pruebas locales. No hay endpoints registrados ni secretos de producción observados. | Registrar endpoints, secretos, reintentos, alertas y evidencia de entregas reales. |\n| Base de datos | Drizzle ORM sobre PostgreSQL; 33 migraciones con plan/apply por digest; `db:bootstrap` para bases vacías. | Verificado en una base local nueva; producción no verificada. | `DATABASE_URL` de producción, aplicación de migraciones y backup restaurable. |\n| APIs | 142 Route Handlers; OpenAPI documenta 39 rutas. | Contrato versionado; no todas las rutas están documentadas ni desplegadas. | Documentar las rutas restantes y publicar una base URL verificada. |\n| Scripts | 56 scripts npm: pruebas, compuertas, migraciones, evidencia, presentación, conocimiento y verificación de despliegue. | Ejecutables en local; la CI no corre por el bloqueo de facturación. | Ejecución en CI y publicación de resultados por commit. |\n\nNinguna de estas filas se convierte en \"listo\" por existir el archivo: la columna de estado separa lo implementado de lo operativo.\n\n---",
+      "text": "### Estado de la evidencia\n\nUsamos estas distinciones en todo el proyecto:\n\n1. **Especificado:** existe una propuesta, diseño o contrato documental.\n2. **Implementado:** el código o el esquema existe.\n3. **Probado localmente:** una prueba reproducible cubre el comportamiento en el entorno indicado.\n4. **Integrado:** se comprobó la interacción entre componentes, incluida la persistencia real cuando corresponde.\n5. **Desplegado y verificado:** se probó un SHA identificado en un entorno identificado.\n6. **Verificado externamente:** existe evidencia de un tercero independiente.\n\nNo se debe ascender una capacidad de nivel solo porque exista una ruta, migración, prueba de contrato o documento. Los informes fechados son snapshots históricos, no evidencia automática del estado actual.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "8d5cabaec4199d40034f6293b0c620e69fb459b0602e40e467ff01798cae4421",
+      "sha256": "ad56bdd97ae8fd4ebda8696ae72576ad28bbcda38bfc36731d83b53a6df5188d",
       "verified": true
     },
     {
-      "id": "doc:readme-md:7-que-esta-desplegado-y-verificado",
-      "title": "7. Qué está desplegado y verificado",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 7. Qué está desplegado y verificado\n\n`docs/production/deployment-verification.json` registra una **observación puntual**:\n\n| Campo | Valor |\n|---|---|\n| URL | `https://desarrollo-tamv-online-network.vercel.app` |\n| Commit observado | `b062e18e1091569a1b304b2c75ef524f0dd1c752` |\n| Fecha | `2026-12-04T03:14:48.510Z` |\n| Comprobaciones | 11 de 11 aprobadas, 1 aviso |\n| Resultado | `ok: true` |\n\nComprobado:\n\n- Evidencia de build servida y commit confirmado.\n- `GET /api/health` → HTTP 200, `status=ok`.\n- `GET /api/health/ready` → HTTP 503, `not_ready` (base de datos no configurada; aviso).\n- `GET /`, `/gobernanza`, `/arquitectura`, `/arquitectura/cuantica`, `/isabella`, `/estandar`, `/auditoria-creator` y `/soberania-digital` → HTTP 200.\n\nLo desplegado y observado es una **superficie HTTP pública**. No se observó base de datos conectada, readiness 200, escritura, autenticación real, pagos, ORCID, foro o social relay contra PostgreSQL.\n\nLa evidencia se refiere a `b062e18` y no cubre cambios posteriores. La observación del 2026-12-11 (arriba) muestra `/foro` con error. Los cambios de la rama `claude/foro-tamv-comunidad-nanolize` **no están desplegados**.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "c940364a3fca5b34fcf9e40429c79fd569f467412aa0819a752f8d40d1a4c707",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:8-que-no-esta-verificado-o-sigue-bloqueado",
-      "title": "8. Qué no está verificado o sigue bloqueado",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 8. Qué no está verificado o sigue bloqueado\n\n| Elemento | Estado | Qué falta |\n|---|---|---|\n| CI verde sobre el SHA candidato | **Bloqueado** | GitHub Actions no inicia trabajos: «The job was not started because your account is locked due to a billing issue». No se puede afirmar CI verde. |\n| Migraciones aplicadas en producción | **No verificadas** | Falta acceso a la base de producción, plan fresco con digest revisado y backup restaurable. No aplicar por inferencia. |\n| Bootstrap de una base nueva | **Verificado en local** | `database/base-schema.sql` y `pnpm db:bootstrap`. Falta ensayarlo en staging. |\n| Readiness 200 | **No verificado en el commit actual** | La última evidencia corresponde a `b062e18`. |\n| Restauración de backup | **Desconocido** | Simulacro con fechas, tamaños y conteos. |\n| Alertas en producción | **Desconocido** | Alerta de prueba recibida por una persona de guardia. |\n| Smoke test en staging | **Desconocido** | Salida JSON contra un staging identificado. |\n| Aprobaciones legales de cobro | **Desconocido** | Revisión jurídica, fiscal y de reembolsos firmada. |\n| Rollback e incidentes | **Declarado** | Simulacro medido y contactos publicados. |\n| ORCID operativo | **Bloqueado** | Retorno real, callback registrado y persistencia. |\n| Colaboración gobernada operativa | **Bloqueado en producción** | 0008 aplicada en producción, webhook instalado y CLA aceptados. La migración se verificó en una base local desechable. |\n| MSR v2 en producción | **No verificado** | Migraciones 0013 y 0015 aplicadas en producción y pruebas contra esa base. Ambas se aplicaron en la base local desechable. |\n| Anclaje externo del manual de integridad | **Pendiente** | Proveedores RFC 3161 y OpenTimestamps, depósito de raíces en Zenodo y decisiones del comité. |\n| HSM y comité de custodia | **Pendiente** | Proveedor de HSM, integrantes del comité y procedimiento de quórum. |\n| Verificación externa | **Ausente** | Dictamen o certificación de un tercero. |",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "9283aecfd20f1608b62391f8df20ecdadfc3236cfb06613fef10f44b2a9835e4",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:9-por-que-importa",
-      "title": "9. Por qué importa",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## 9. Por qué importa\n\nTAMV no afirma que la industria ya haya adoptado su modelo. Afirma que el repositorio implementa y expone a revisión un conjunto de mecanismos poco frecuentes en proyectos de su escala:\n\n- **Trazabilidad de estados de evidencia.** Separa explícitamente declarado, especificado, implementado, probado, desplegado y revisado externamente.\n- **Gobernanza ejecutable.** LATAMV 2.0, ClaimGuard, LGS y el runtime de agentes convierten reglas en compuertas que pueden bloquear una acción.\n- **Recibos verificables sin blockchain.** MSR v2 ofrece verificabilidad criptográfica (Ed25519, JCS, Merkle, verificación offline) sin prometer consenso ni anclaje que no existen.\n- **IA local acotada.** Isabella separa recuperación, síntesis, simulación, memoria y gobernanza, con citas y vacíos declarados.\n- **Memoria territorial como dato estructurado.** El HCU y el atlas conectan conocimiento, proyectos, fuentes y territorio en un grafo exploratorio.\n- **Contratos abiertos y reproducibilidad.** OpenAPI, vectores de prueba, scripts deterministas, lockfile y evidencia de build con SHA-512.\n- **Diseño bilingüe desde el territorio.** La plataforma se construye en español e inglés sin depender de una traducción posterior.\n- **Sostenibilidad con compuertas legales.** Los planes existen, pero el cobro está desactivado hasta poder rendir cuentas.\n\n> **Alcance de esta sección:** son aportes de diseño verificables en el repositorio. No son una medición de impacto, una adopción sectorial ni una certificación. Su valor depende de que terceros los revisen, los critiquen y los reutilicen.\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "d9f9013a336d4aaa429dd90ecc56b0478376685a25895e37da77f350f96dbf88",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:accesibilidad-de-audio",
-      "title": "Accesibilidad de audio",
+      "id": "doc:readme-md:estado-funcional-por-capacidad",
+      "title": "Estado funcional por capacidad",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Accesibilidad de audio\n\nLas secciones que utilizan `components/shared/page-intro.tsx` incorporan un control de narración local mediante la síntesis de voz del navegador. El foro y su página de reglas tienen orientación de audio específica. La voz se genera en el dispositivo: el texto no se envía a un proveedor de audio. La disponibilidad, las voces instaladas y la pronunciación dependen del navegador y sistema operativo; el contenido textual sigue siendo la fuente accesible principal. Esto no equivale a archivos de audio pregrabados ni garantiza narración automática de cada componente de cada ruta.",
+      "text": "### Estado funcional por capacidad\n\n<!-- functional-status:start -->\nRevisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.\n\n| Estado | Funciones | % |\n|---|---:|---:|\n| Comprobada en un servidor local | 8 | 23 % |\n| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |\n| Implementada, requiere configurar un servicio externo | 7 | 20 % |\n| Parcial | 2 | 6 % |\n| No implementada | 8 | 23 % |\n\n| Área | Función | Estado | Evidencia |\n|---|---|---|---|\n| Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |\n| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |\n| Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |\n| Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |\n| Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |\n| Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |\n| Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |\n| Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |\n| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |\n| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |\n| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |\n| Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |\n| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |\n| Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |\n| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |\n| Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |\n| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |\n| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |\n| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |\n| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |\n| Plataforma | Social Relay | Parcial | `app/api/social-relay` |\n| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |\n| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |\n| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |\n| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |\n<!-- functional-status:end -->\n\n**Vigencia del registro siguiente:** es una auditoría histórica del SHA que identifica; no representa el estado actual del checkout ni del despliegue. Para decidir un release, consulta los checks del SHA exacto que se publicará.\n\n**Corte de referencia:** rama `main`, commit `f35f3f6320aa797a3f0de55c2ee513b5db7d64e2` (13 de diciembre de 2026; incorpora la unificación HCU). Los checks consultados para este SHA muestran fallos en CI, CodeQL, escaneo de secretos, SBOM/licencias y estado de Vercel. Por tanto, este corte **no se declara aprobado para producción**. La revisión detallada de MSR inspeccionó también el commit inmediatamente anterior `030d4c593737c47c7a5201809c75c228c4be96f8`; los mismos grupos de checks aparecían fallidos. Consulta los checks del SHA que pretendas liberar y vuelve a ejecutar los controles.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "27c49f16e08f9bfa7b953270fbf9d384e19a0beae21b1eedaf8071956edf28d5",
+      "sha256": "aa3f6b3723ff7b28af928d97630e83cec8d96bf898c289376977de9255b3b290",
       "verified": true
     },
     {
-      "id": "doc:readme-md:acciones-personalizadas-y-gobernanza-de-ejecucion",
-      "title": "Acciones personalizadas y gobernanza de ejecución",
+      "id": "doc:readme-md:estado-tecnico-y-limites",
+      "title": "Estado técnico y límites",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Acciones personalizadas y gobernanza de ejecución\n\nEl repositorio incluye una acción local reutilizable para evaluar capacidades antes de permitir que un flujo continúe. Está diseñada siguiendo tres principios útiles para operaciones de agentes y automatización: capacidades explícitas, aprobación humana para acciones sensibles y recibos de auditoría.\n\n- Acción: [TAMV Governance Gate](.github/actions/tamv-governance-gate/README.md)\n- Implementación: [.github/actions/tamv-governance-gate/index.js](.github/actions/tamv-governance-gate/index.js)\n- Contrato de entradas y salidas: [.github/actions/tamv-governance-gate/action.yml](.github/actions/tamv-governance-gate/action.yml)\n- Pruebas unitarias: [.github/actions/tamv-governance-gate/test/index.test.js](.github/actions/tamv-governance-gate/test/index.test.js)\n- Flujo de pruebas multiplataforma: [.github/workflows/tamv-governance-gate-test.yml](.github/workflows/tamv-governance-gate-test.yml)\n\nLa acción aplica denegación por defecto, no ejecuta comandos ni despliega por sí misma, y genera un recibo JSON con resumen SHA-256. El resumen permite detectar cambios respecto del digest registrado, pero no equivale a una firma digital ni a un registro inmutable. La aprobación debe proceder de un entorno protegido de GitHub; un input proporcionado por un pull request no es una fuente de autorización confiable.\n\nLa acción es una implementación propia de TAMV inspirada en patrones generales de gobernanza presentes en proyectos como [EDDI](https://github.com/labsai/EDDI). No incorpora ni copia su código fuente. Antes de publicarla para consumo externo, sus pruebas multiplataforma deben completarse y la distribución debe fijarse a un SHA completo de una versión revisada.",
+      "text": "## Estado técnico y límites",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "0997fcf44fa41df78a813b9d51e4c7fe33b054a1657143ff0d127336fa167405",
+      "sha256": "1a249b02e52765e83ff965523991716c03daaf59f67b55d03cefcfcd614d3c3b",
       "verified": true
     },
     {
-      "id": "doc:readme-md:comandos",
-      "title": "Comandos",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Comandos\n\n```bash\npnpm install --frozen-lockfile\npnpm typecheck && pnpm test && pnpm build\npnpm db:bootstrap          # SOLO base vacía: línea base + migraciones\npnpm db:preflight          # lectura, sin aplicar cambios\npnpm db:migrate:plan\npnpm smoke:forum           # SOLO servidor y base locales\npnpm smoke:pages           # ninguna página con error de servidor\npnpm isabella:corpus       # regenera el corpus de Isabella\npnpm status:functions      # regenera la tabla de funciones\npnpm readiness:scorecard\npnpm deploy:verify\npnpm security:secrets && pnpm env:check && pnpm audit\n```\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "c50432e5ed101cb3d3967213c5a74afd34177d9a9b13d7113bbb1d69c2c243d4",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:contribuir",
-      "title": "Contribuir",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Contribuir\n\nLee [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) y el [índice documental](docs/README.md). Explica el problema, la reproducción y el criterio de aceptación; añade pruebas; documenta cambios de API, migraciones, variables de entorno y riesgos; identifica origen, licencia y versión de materiales externos. No afirmes certificación, afiliación, titularidad ni cumplimiento sin evidencia.\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "9c127f1285805c19a0c675cf22e346d3e87c6ddc00a3315623c224ef3926e213",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:deuda-tecnica-conocida",
-      "title": "Deuda técnica conocida",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Deuda técnica conocida\n\n| Deuda | Por qué sigue |\n|---|---|\n| Sin recuperación de contraseña ni verificación de correo | Falta elegir proveedor de correo. |\n| No hay borrado de cuenta; las bitácoras impiden borrar usuarios con actividad auditada | Requiere decidir la política de anonimización. |\n| La búsqueda léxica de `/isabella` deja de responder sin base de datos (las preguntas no) | Su límite de tasa es estricto por diseño. |\n| Dos pares de migraciones comparten número (0016, 0017) | Renombrarlas rompería bases ya migradas. |\n| OpenAPI no cubre todas las rutas | Documentación incremental. |\n| CI remoto bloqueado | Facturación de GitHub, según la documentación del repositorio. |\n| `services/isabella` es un segundo proyecto con dependencias propias | Unificarlo es una migración aparte. |\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "a36698dbecccf841a893c19b9d93ba809b83babbb4f38344967cdb0c70faa6de",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:dossier-tecnico",
-      "title": "Dossier técnico",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Dossier técnico\n\nLa documentación de implementación está en docs/PAT-production-v1.md, el contrato OpenAPI en docs/api/openapi-pat-v1.yaml y la atribución/licenciamiento específico en NOTICE.md.\n\n> **Estado de release:** esta sección describe la rama feat/pat-production-v1. La implementación queda versionada en Git; su promoción a producción exige ejecutar y registrar pnpm pat:test, pnpm typecheck, pnpm build, migraciones en staging y pruebas end-to-end contra PostgreSQL real. La existencia del código no sustituye esa evidencia.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "28e6775e5419ec6b43468934db35db7edd85e06a84910021709834684d60079d",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:ejecucion-autonoma-de-pruebas-y-evidencia-local",
-      "title": "Ejecución autónoma de pruebas y evidencia local",
+      "id": "doc:readme-md:inicio-rapido",
+      "title": "Inicio rápido",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Ejecución autónoma de pruebas y evidencia local\n\nTAMV incorpora un runner nativo alternativo para ejecutar verificaciones cuando GitHub Actions no asigna runners o no entrega logs útiles. Consulte [la guía del runner nativo](docs/ci/TAMV-NATIVE-TEST-RUNNER.md) y ejecute `node tools/tamv-native-runner.mjs quick` tras instalar las dependencias bloqueadas. Genera logs, códigos de salida, informes y hashes SHA-256 en `.tamv/evidence/`. La evidencia local no se presenta como un check de GitHub ni como certificación de producción. El workflow self-hosted es manual y exige registrar una máquina confiable; nunca ejecuta código de PR no confiable.",
+      "text": "## Inicio rápido",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "bee8f23fdd2fbba16571f0c86e608ddae5355db4e31ad040b46a7725af23a17c",
+      "sha256": "8b7950bb427097b8061bbd93f2723c6738f11cf348bf6a15a3f912cbdbd2382d",
       "verified": true
     },
     {
-      "id": "doc:readme-md:el-marcador-de-preparacion",
-      "title": "El marcador de preparación",
+      "id": "doc:readme-md:instalar-y-ejecutar",
+      "title": "Instalar y ejecutar",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### El marcador de preparación\n\nEl marcador reproducible publica:\n\n- **65 % verificado** en el repositorio.\n- **15 % declarado**, sin ejecución comprobable.\n- **20 % desconocido**, dependiente de sistemas vivos.\n- **0 % ausente**.\n- **Techo condicional:** 80 % si cada elemento declarado se confirma con evidencia de ejecución.\n- **Estimación heurística:** 72,5 % (convención del proyecto, no una medición).\n\nEl 100 % exigiría CI verde, migraciones aplicadas, restauración de backup probada, alertas probadas, smoke tests en staging y producción, y aprobaciones legales firmadas. **No se edita el marcador para convertir documentación en verificación.**\n\n---",
+      "text": "### Instalar y ejecutar\n\n```bash\npnpm install --frozen-lockfile\npnpm dev\n```\n\nLa aplicación local se sirve normalmente en `http://localhost:3000`. La disponibilidad de rutas dependientes de base de datos o servicios externos depende de la configuración del entorno.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "6bb3e0e60d4d7f32442b4dcec1884d18bb09fc2c3fb0aa57243e9aa55108f483",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:estado-operativo-de-la-comunidad-corte-2026-12-11",
-      "title": "Estado operativo de la comunidad (corte 2026-12-11)",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Estado operativo de la comunidad (corte 2026-12-11)\n\nEl foro TAMV (`/foro`, reglas en `/foro/reglas`) está implementado y se probó de extremo a extremo contra un servidor y una base PostgreSQL **locales** (`pnpm smoke:forum`). Detalle completo en [docs/community/foro-tamv.md](docs/community/foro-tamv.md).\n\n| Área | Qué ofrece |\n|---|---|\n| Publicar | Conversación, pregunta, proyecto, publicación citable, anuncio y evento; cuatro categorías; hasta cinco etiquetas; encuestas; adjuntos. |\n| Participar | Respuestas con cita, respuesta aceptada, reacciones, voto, asistencia a eventos, guardar, seguir y notificaciones internas. |\n| Ciencia abierta | Licencia declarada, historial de versiones, huella SHA-256 y cita en texto, BibTeX o CSL-JSON. No se acuñan DOI. |\n| Moderación | Reportes con cola privada, ocultar, restaurar, cerrar, fijar, silencio temporal y registro de acciones. |\n| Datos propios | Edición y eliminación de lo propio y exportación en JSON. |\n\n**No confundir implementación con producción:** falta aplicar las migraciones (incluida `0031_forum_community_features.sql`) y comprobar variables, despliegue y navegadores en el entorno de destino.\n\nLa incorporación de miembros e investigación (`community_applications`, migración `0030`) es un flujo aparte del foro, con decisión humana; no equivale a verificación académica.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "8c2123b36d0539540c2b76b75572c5f5423cf4b01ef683c41eee6547ba7db3ed",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:estado-real-que-funciona-y-que-no",
-      "title": "Estado real: qué funciona y qué no",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Estado real: qué funciona y qué no\n\n**En una línea:** la plataforma, el foro e Isabella funcionan en un servidor local con PostgreSQL; **producción no está lista**.\n\n| Medida | Valor | Qué significa |\n|---|---:|---|\n| Preparación para producción verificada | **65 %** | Controles presentes y conectados en el repositorio ([marcador](docs/production/readiness-scorecard.md)). |\n| Techo condicional | **80 %** | Si lo declarado se confirma ejecutándolo. |\n| Funciones construidas | ver tabla | Conteo de funciones, no de producción. |\n\n**Producción observada el 2026-12-11** (`https://desarrollo-tamv-online-network.vercel.app`, sin que estuvieran desplegados los cambios de esta revisión): `/api/health` respondió `ok` y `/isabella` cargó; `/foro` y `/api/health/ready` respondieron con error del servidor. La causa no se pudo comprobar desde fuera.\n\n<!-- functional-status:start -->\nRevisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.\n\n| Estado | Funciones | % |\n|---|---:|---:|\n| Comprobada en un servidor local | 8 | 23 % |\n| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |\n| Implementada, requiere configurar un servicio externo | 7 | 20 % |\n| Parcial | 2 | 6 % |\n| No implementada | 8 | 23 % |\n\n| Área | Función | Estado | Evidencia |\n|---|---|---|---|\n| Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |\n| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |\n| Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |\n| Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |\n| Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |\n| Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |\n| Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |\n| Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |\n| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |\n| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |\n| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |\n| Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |\n| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |\n| Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |\n| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |\n| Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |\n| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |\n| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |\n| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |\n| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |\n| Plataforma | Social Relay | Parcial | `app/api/social-relay` |\n| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |\n| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |\n| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |\n| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |\n<!-- functional-status:end -->\n\nSe edita en `data/production/functional-status.json` y se regenera con `pnpm status:functions`.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "ab0ad84693530ca47f4f73f9aae7bc16676ce087b95d58025d24e20d306b7209",
+      "sha256": "8f8a5a153e7f0c4a55bb98dcb5243b8cd2dc1af7c8271f3f7975006f4ead1496",
       "verified": true
     },
     {
@@ -8199,328 +7689,148 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 0,
-      "text": "<div align=\"center\">\n\n<img src=\"./public/tamv-official.jpg\" alt=\"Logotipo de TAMV Online Network\" width=\"240\" />\n\n<h1>TAMV ONLINE NETWORK</h1>\n\n<p><strong>Tecnología Avanzada Mexicana Versátil · Infraestructura Digital Soberana y Ciencia Abierta</strong></p>\n\n<p><code>Arquitectura de 7 Federaciones (F1–F7; modelo documentado)</code> · <code>Gobernanza Isabella con políticas fail-closed</code> · <code>Trazabilidad criptográfica MSR / BookPI</code></p>\n\n</div>\n\n| Identidad científica y persistencia | Repositorios e indexación abierta | Ecosistema, herramientas y licencias |\n| :--- | :--- | :--- |\n| [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5050--1539-0B0D11?style=flat-square&logo=orcid&logoColor=38B7A6)](https://orcid.org/0009-0008-5050-1539) <br> [![ISNI](https://img.shields.io/badge/ISNI-0000000531699229-0B0D11?style=flat-square&logoColor=D6A54A)](https://isni.org/isni/0000000531699229) <br> [![Frontiers Loop](https://img.shields.io/badge/Frontiers_Loop_ID-3117809-0B0D11?style=flat-square&logoColor=38B7A6)](https://loop.frontiersin.org/people/3117809) <br> [![DataCite](https://img.shields.io/badge/DataCite-DOI_Metadata_Registry-161B22?style=flat-square&logoColor=D6A54A)](https://datacite.org) | [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.19411506-0B0D11?style=flat-square&logo=zenodo&logoColor=38B7A6)](https://doi.org/10.5281/zenodo.19411506) <br> [![Zenodo DOI](https://img.shields.io/badge/Zenodo_DOI-10.5281%2Fzenodo.23034325-161B22?style=flat-square&logo=zenodo&logoColor=D6A54A)](https://doi.org/10.5281/zenodo.23034325) <br> [![OpenAIRE link](https://img.shields.io/badge/DOI_referenciado-10.5281%2Fzenodo.19564367-161B22?style=flat-square&logoColor=38B7A6)](https://doi.org/10.5281/zenodo.19564367) <br> [![OSF](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2FT3WMY-0B0D11?style=flat-square&logo=osf&logoColor=D6A54A)](https://doi.org/10.17605/OSF.IO/T3WMY) <br> [![OSF](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2FP68BC-161B22?style=flat-square&logo=osf&logoColor=38B7A6)](https://doi.org/10.17605/OSF.IO/P68BC) <br> [![Figshare](https://img.shields.io/badge/Figshare-32098846-0B0D11?style=flat-square&logo=figshare&logoColor=38B7A6)](https://doi.org/10.6084/m9.figshare.32098846) <br> [![Figshare](https://img.shields.io/badge/Figshare-33029609-161B22?style=flat-square&logo=figshare&logoColor=D6A54A)](https://doi.org/10.6084/m9.figshare.33029609) <br> [![alphaXiv](https://img.shields.io/badge/alphaXiv-Research_Corpus-0B0D11?style=flat-square&logoColor=D6A54A)](https://alphaxiv.org) | [![Portal TAMV](https://img.shields.io/badge/Portal-TAMV_Online_Network-0B0D11?style=flat-square&logo=vercel&logoColor=38B7A6)](https://desarrollo-tamv-online-network.vercel.app) <br> [![AI Lounge](https://img.shields.io/badge/AI_Lounge-TAMV_Profile-161B22?style=flat-square&logoColor=D6A54A)](https://lounge.ai/@tamvonline) <br> [![AI Lounge Invite](https://img.shields.io/badge/AI_Lounge-Invite_TAMVONLINE-0B0D11?style=flat-square&logoColor=38B7A6)](https://lounge.ai/join/TAMVONLINE) <br> [![Red Hat](https://img.shields.io/badge/Red_Hat-Developer_Sandbox_Reference-0B0D11?style=flat-square&logo=redhat&logoColor=EE0000)](https://developers.redhat.com) <br> [![Skills.sh](https://img.shields.io/badge/TAMV_Creator_Intelligence-41_skills_declared-161B22?style=flat-square&logoColor=38B7A6)](https://skills.sh) <br> [![Licensing](https://img.shields.io/badge/Licensing-Apache_2.0_%7C_CC_BY_4.0_%7C_scoped_data-0B0D11?style=flat-square&logoColor=D6A54A)](./LICENSES.md) |\n\n> **Límite de estado y afiliación.** Los perfiles, DOI, enlaces de catálogo, insignias y referencias de plataformas facilitan la consulta; no constituyen por sí solos revisión por pares, certificación, acreditación, respaldo institucional, alianza comercial ni prueba de despliegue activo. Los DOI y registros que se enumeran abajo son referencias declaradas por el proyecto y sus metadatos deben comprobarse en sus páginas de destino antes de atribuirles un alcance específico. La disponibilidad del portal se debe verificar por separado. La integración no implica respaldo oficial de Frontiers, OpenAIRE, CERN, Red Hat, AI Lounge, Vercel, Supabase ni alphaXiv.\n\n---",
+      "text": "<div align=\"center\">\n\n<img src=\"./public/tamv-official.jpg\" alt=\"Logotipo de TAMV Online Network\" width=\"240\" />\n\n<h1>TAMV ONLINE NETWORK</h1>\n\n<p><strong>Tecnología Avanzada Mexicana Versátil · Infraestructura Digital Soberana y Ciencia Abierta</strong></p>\n\n<p><code>Arquitectura de 7 Federaciones (F1–F7; modelo documentado)</code> · <code>Gobernanza Isabella con políticas fail-closed</code> · <code>Trazabilidad criptográfica MSR / BookPI</code></p>\n\n</div>\n\n| Identidad científica y persistencia | Repositorios e indexación abierta | Ecosistema, herramientas y licencias |\n| :--- | :--- | :--- |\n| [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5050--1539-0B0D11?style=flat-square&logo=orcid&logoColor=38B7A6)](https://orcid.org/0009-0008-5050-1539) <br> [![ISNI](https://img.shields.io/badge/ISNI-0000000531699229-0B0D11?style=flat-square&logoColor=D6A54A)](https://isni.org/isni/0000000531699229) <br> [![Frontiers Loop](https://img.shields.io/badge/Frontiers_Loop_ID-3117809-0B0D11?style=flat-square&logoColor=38B7A6)](https://loop.frontiersin.org/people/3117809) <br> [![DataCite](https://img.shields.io/badge/DataCite-DOI_Metadata_Registry-161B22?style=flat-square&logoColor=D6A54A)](https://datacite.org) | [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.19411506-0B0D11?style=flat-square&logo=zenodo&logoColor=38B7A6)](https://doi.org/10.5281/zenodo.19411506) <br> [![Zenodo DOI](https://img.shields.io/badge/Zenodo_DOI-10.5281%2Fzenodo.23034325-161B22?style=flat-square&logo=zenodo&logoColor=D6A54A)](https://doi.org/10.5281/zenodo.23034325) <br> [![OpenAIRE link](https://img.shields.io/badge/DOI_referenciado-10.5281%2Fzenodo.19564367-161B22?style=flat-square&logoColor=38B7A6)](https://doi.org/10.5281/zenodo.19564367) <br> [![OSF](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2FT3WMY-0B0D11?style=flat-square&logo=osf&logoColor=D6A54A)](https://doi.org/10.17605/OSF.IO/T3WMY) <br> [![OSF](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2FP68BC-161B22?style=flat-square&logo=osf&logoColor=38B7A6)](https://doi.org/10.17605/OSF.IO/P68BC) <br> [![Figshare](https://img.shields.io/badge/Figshare-32098846-0B0D11?style=flat-square&logo=figshare&logoColor=38B7A6)](https://doi.org/10.6084/m9.figshare.32098846) <br> [![Figshare](https://img.shields.io/badge/Figshare-33029609-161B22?style=flat-square&logo=figshare&logoColor=D6A54A)](https://doi.org/10.6084/m9.figshare.33029609) <br> [![alphaXiv](https://img.shields.io/badge/alphaXiv-Research_Corpus-0B0D11?style=flat-square&logoColor=D6A54A)](https://alphaxiv.org) | [![Portal TAMV](https://img.shields.io/badge/Portal-TAMV_Online_Network-0B0D11?style=flat-square&logo=vercel&logoColor=38B7A6)](https://desarrollo-tamv-online-network.vercel.app) <br> [![AI Lounge](https://img.shields.io/badge/AI_Lounge-TAMV_Profile-161B22?style=flat-square&logoColor=D6A54A)](https://lounge.ai/@tamvonline) <br> [![AI Lounge Invite](https://img.shields.io/badge/AI_Lounge-Invite_TAMVONLINE-0B0D11?style=flat-square&logoColor=38B7A6)](https://lounge.ai/join/TAMVONLINE) <br> [![Red Hat](https://img.shields.io/badge/Red_Hat-Developer_Sandbox_Reference-0B0D11?style=flat-square&logo=redhat&logoColor=EE0000)](https://developers.redhat.com) <br> [![Skills.sh](https://img.shields.io/badge/TAMV_Creator_Intelligence-41_skills_declared-161B22?style=flat-square&logoColor=38B7A6)](https://skills.sh) <br> [![Licensing](https://img.shields.io/badge/Licensing-Apache_2.0_%7C_CC_BY_4.0_%7C_scoped_data-0B0D11?style=flat-square&logoColor=D6A54A)](./LICENSES.md) |\n\n> **Límite de estado y afiliación.** Los perfiles, DOI, enlaces de catálogo, insignias y referencias de plataformas facilitan la consulta; no constituyen por sí solos revisión por pares, certificación, acreditación, respaldo institucional, alianza comercial ni prueba de despliegue activo. Los DOI y registros que se enumeran abajo son referencias declaradas por el proyecto y sus metadatos deben comprobarse en sus páginas de destino antes de atribuirles un alcance específico. La disponibilidad del portal se debe verificar por separado. La integración no implica respaldo oficial de Frontiers, OpenAIRE, CERN, Red Hat, AI Lounge, Vercel, Supabase ni alphaXiv.\n\n\n---",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "158332fd46b3ae0285695eea8f14894b8b522d081075fb9ad3a3511fc0143fed",
+      "sha256": "567bc55a9d397bc64fdcbc26c27c731364a664ae70a5b362f19f3be8146ff059",
       "verified": true
     },
     {
-      "id": "doc:readme-md:isabella-en-dos-minutos",
-      "title": "Isabella en dos minutos",
+      "id": "doc:readme-md:inventario-funcional",
+      "title": "Inventario funcional",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Isabella en dos minutos\n\nAbre `/isabella` y pregunta, o llama a la API local (mismo origen):\n\n```bash\ncurl -X POST http://localhost:3000/api/isabella/ask \\\n  -H 'Origin: http://localhost:3000' -H 'Content-Type: application/json' \\\n  -d '{\"question\":\"¿Quién puede silenciar en el foro?\"}'\n```\n\nResponde con frases literales de la documentación, numera sus fuentes, declara los términos que no encuentra y se niega si no hay evidencia. No es un modelo generativo: no razona sobre lo que no está escrito, entiende sobre todo español y puede elegir un extracto poco relevante. No requiere cuenta, no guarda la conversación y funciona aunque falle la base de datos.",
+      "text": "### Inventario funcional\n\n<!-- functional-status:start -->\n<!-- functional-status:end -->",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "e65125df7eb25f6d7a85bbc10ad1f51a2ece6f590c1e027f1e662513687070b4",
+      "sha256": "07c67b17bcfca8ab556f9ee120ecfd59a82d7b8847773cd13c7d8a5a6a1f5a0a",
       "verified": true
     },
     {
-      "id": "doc:readme-md:knowledge-base-and-public-source-provenance",
-      "title": "Knowledge base and public-source provenance",
+      "id": "doc:readme-md:licencias-uso-y-contribucion",
+      "title": "Licencias, uso y contribución",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Knowledge base and public-source provenance\n\nThe repository includes a governed knowledge base for public information about TAMV: [source registry](docs/knowledge-base/source-registry.json), [coverage ledger](docs/knowledge-base/coverage-ledger.json), [ingestion policy](docs/knowledge-base/ingestion-policy.md), [project encyclopedia](docs/knowledge-base/tamv-project-encyclopedia.md), [initial public-web reconnaissance](docs/knowledge-base/initial-reconnaissance-2026-12-04.md), [canonical entity registry](docs/knowledge-base/entity-registry.json), and [conflict register](docs/knowledge-base/conflict-register.json).\n\nThe first registry baseline contains 27 discovered source entries spanning project websites and blogs, GitHub repositories, public profiles, research identifiers and public distribution listings. **Registered does not mean captured, rights-cleared, reviewed or indexed.** The coverage ledger intentionally records those gaps. Full-content snapshots are stored only where licensing, permission and security checks permit them.\n\nValidate the machine-readable registry and coverage ledger, then preview the source list without network access:\n\n```bash\npnpm knowledge:validate\npnpm knowledge:ingest -- --dry-run\n```\n\nThe metadata collector uses the checked-in source allowlist, checks each site's `robots.txt`, limits response sizes and timeouts, keeps requests sequential, and writes item-level metadata with an observed-response SHA-256 fingerprint. Its default mode does **not** retain page bodies. Full-content retention requires an explicit flag and a source whose license state and capture mode have been approved.\n\nThe policy explicitly rejects the claim that every byte on the public internet has been archived. Instead, it requires measurable coverage, item-level provenance, SHA-256 hashes, rights review, conflict tracking and explicit reporting of inaccessible or unreviewed sources.\n---",
+      "text": "## Licencias, uso y contribución\n\nEl software original se ofrece bajo Apache-2.0 (consulta [LICENSE](LICENSE)); la documentación propia usa CC BY 4.0 (consulta [LICENSE-DOCS](LICENSE-DOCS)). ODbL-1.0 solo aplica a datasets identificados expresamente, y los activos de terceros conservan sus avisos y condiciones. Revisa [LICENSES.md](LICENSES.md), [LICENSES/README.md](LICENSES/README.md) y los avisos de cada archivo antes de reutilizar o redistribuir contenido. Esta política por tipo de activo no concede licencias sobre materiales de terceros ni implica derechos sobre datos no identificados.\n\nLos perfiles, DOI y referencias de indexación no se interpretan como certificación de OpenAIRE ni como aval institucional. La referencia al Servidor MCP de investigación alphaXiv describe una superficie técnica documentada; por sí sola no acredita credenciales, conexión activa ni despliegue.\n\nLas contribuciones deben seguir [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) y [GOVERNANCE.md](GOVERNANCE.md). Para vulnerabilidades, sigue [SECURITY.md](SECURITY.md) y evita publicar secretos, datos personales o detalles explotables antes de coordinar su corrección.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "08af2d4f5c3d734d67122127fedb570ef9618a54ee86a6e8b63bfb2ca930baf4",
+      "sha256": "8c6fc19c0ed44f2fd7363b5090fc6465841532ff7723d8a5baad7f322b43fd39",
       "verified": true
     },
     {
-      "id": "doc:readme-md:licenciamiento-y-atribucion",
-      "title": "Licenciamiento y atribución",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Licenciamiento y atribución\n\nEl código original se rige por la licencia de software del repositorio. La atribución metodológica a Balestriero y LeCun se conserva en NOTICE.md; los activos de terceros conservan sus licencias.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "8f193bd095f19284487de7abc1e77e72d922bf93b1e301135e0338be7e38496b",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:licencias",
-      "title": "Licencias",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Licencias\n\n- **Licencia del código:** Apache-2.0 en `LICENSE`, aplicable al software original.\n- **Documentación narrativa original:** CC BY 4.0 en `LICENSE-DOCS`.\n- **Licenciamiento híbrido por activo:** Apache-2.0 para el software, CC BY 4.0 para la documentación narrativa original, ODbL 1.0 sólo para bases de datos públicas aprobadas con manifiesto individual, y licencia privada TAMV únicamente para los activos enumerados. No existe una licencia universal que cubra todo el repositorio.\n- **Activos de terceros, marca, afiliación e identidad, y datos personales:** conservan sus propios términos y requieren instrumentos separados y revisión específica.\n\nLa separación de licencias no constituye una auditoría jurídica de cada archivo ni autoriza material de terceros. Consulta [LICENSES.md](LICENSES.md), el [estado de licenciamiento](docs/governance/licensing-status.md) y el [plan jurídico](docs/legal/LICENSING-IMPLEMENTATION-PLAN.md). Las notas de trabajo no equivalen a una opinión legal.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "75b1c97f6517e02b0553a3810d62cf5821a8a80f080a26c3db4c0829faad28ab",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:lo-que-tamv-no-es",
-      "title": "Lo que TAMV no es",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Lo que TAMV no es\n\n- **No es una blockchain descentralizada.** MSR v2 implementa recibos y checkpoints locales; no hay consenso distribuido, testigos independientes ni anclaje externo.\n- **No es una inteligencia artificial consciente.** Isabella es una capa determinista de recuperación, síntesis y decisión acotada; la guía generativa es un componente separado y dependiente de configuración.\n- **No es una certificación ni una acreditación.** El marcador interno mide lo que el repositorio puede probar de sí mismo; no sustituye una auditoría externa.\n- **No es una plataforma de cobro activa.** Los planes están documentados, pero el cobro permanece desactivado.\n- **No es un proyecto terminado.** Tiene capacidades implementadas, capacidades probadas en local y capacidades bloqueadas por infraestructura, CI o aprobaciones.\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "59b2fa3685789e9ed049109af368f89f6f12c9206addf7a6d63aaeb025834b03",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:marco-global-de-privacidad-y-uso",
-      "title": "Marco global de privacidad y uso",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Marco global de privacidad y uso\n\nLa matriz técnica está en docs/legal/PAT-GLOBAL-COMPLIANCE-MATRIX.md. El principio es: el software implementa controles; la legalidad depende de la jurisdicción, entidad, finalidad, datos, contratos y operación real.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "3873029e78e28873561a3aff3160df16f26392fa118d82e3356832a9ca27f090",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:modelo-de-participacion-y-permisos",
-      "title": "Modelo de participación y permisos",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Modelo de participación y permisos\n\n| Nivel | Cómo se obtiene | Puede |\n|---|---|---|\n| Visitante | Sin cuenta | Leer, buscar, ver historial y exportar citas. |\n| Cuenta nueva | Registro | Publicar, responder, reaccionar, reportar y editar lo propio; 5 enlaces por mensaje. |\n| Miembro | 1 día y 3 publicaciones visibles | Además, publicaciones citables y eventos; 20 enlaces. |\n| Confianza | 14 días, 15 publicaciones, 10 reacciones y sin moderación en 30 días | Doble ritmo; 50 enlaces. |\n| Moderación | Rol `admin`, `editor` o `reviewer` | Anuncios y moderación; silenciar requiere `admin` o `editor`. |\n\nLas rutas del servidor validan origen, sesión, cuerpo, límites por hora, sanciones y visibilidad. Las reglas y límites viven en `lib/forum/policy.ts` y la matriz en `lib/forum/trust.ts`.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "b741a3d582c6af50e4bb462bd12a933651dceda142fb472feb1609c37239d8ec",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:modelo-epistemico",
-      "title": "Modelo epistémico",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Modelo epistémico\n\nPAT puede devolver una hipótesis con score y procedencia. No afirma:\n\n- que el score sea probabilidad;\n- que el texto recuperado sea verdadero;\n- que la modalidad haya sido observada por un humano;\n- que una firma de integridad equivalga a identidad;\n- que el sistema esté certificado o compliant por tener una política.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "ced19a03f23144915a64f9ab722b075fcaa40a5c2259017eac2e07b00892f88f",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:operacion",
-      "title": "Operación",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Operación\n\n```bash\npnpm pat:check\npnpm pat:test\npnpm pat:import ./bundle.json\npnpm db:migrate:plan\npnpm typecheck\npnpm build\n```\n\nEl importador exige hashes coherentes y rightsRef por texto. Los estados contract_tested y verified requieren evidencia de evaluación; el software no los otorga por inferencia.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "baf508986d40e0bce7a3e36b64cbb8c2981c30e80d7d8ab1b4317f8ef2ddfacd",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:persistencia-y-cifrado",
-      "title": "Persistencia y cifrado",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Persistencia y cifrado\n\nLa migración 0027_pat_anchor_bridge.sql almacena matrices, embeddings y texto en forma cifrada. La migración 0028_pat_compliance.sql añade políticas por jurisdicción, solicitudes de derechos y eventos de tratamiento.\n\nLa configuración server-only es:\n\n```env\nPAT_STORAGE_ENCRYPTION_KEY=\nTAMV_PRIMARY_JURISDICTION=\n```\n\nLa clave debe tener exactamente 32 bytes y almacenarse sólo en el gestor de secretos del entorno. No debe aparecer bajo NEXT_PUBLIC_*.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "4e56c1be5afaa0008e7af5718a0caf8f0f6907b243ee7c4087915a0aa4818675",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:puesta-en-produccion-pasos-pendientes",
-      "title": "Puesta en producción: pasos pendientes",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Puesta en producción: pasos pendientes\n\n1. Configurar en el entorno `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `APP_URL` y `TAMV_RATE_LIMIT_SALT` (los dos secretos, de 32 caracteres o más).\n2. Hacer copia de la base y aplicar migraciones: `pnpm db:preflight`, `pnpm db:migrate:plan`, `pnpm db:migrate:apply --plan-digest …` (base vacía: `pnpm db:bootstrap`).\n3. Desplegar y exigir `200` en `/api/health/ready`; después `pnpm deploy:verify`.\n4. Asignar el primer rol de moderación y recorrer el foro en el entorno real.\n5. Antes de abrir al público: recuperación de contraseña, borrado de cuenta, copias restaurables, alertas y revisión legal.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "35430661dc3883e630173dfc242ee39502aad70375a6ca0475790029ecffbbe4",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:que-hace",
-      "title": "Qué hace",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Qué hace\n\n1. **Ancla:** codificador congelado cuya definición registra nombre, revisión, hash de pesos, dimensión y la invariante saw_text = false.\n2. **Corpus:** textos con procedencia, licencia, referencia de derechos y hash por elemento.\n3. **Embedding:** representación vectorial almacenada cifrada y serializada como float32 little-endian.\n4. **Mapa:** ridge regression o rotación ortogonal de Procrustes/Higham, serializada como float64 little-endian.\n5. **Retrieval:** similitud coseno y ranking determinista.\n6. **Lector:** recuperación de hipótesis y, opcionalmente, síntesis mediante el gateway gobernado de Isabella.\n7. **Evidencia:** hash de artefactos, ledger append-only PAT y trazabilidad con la canonicalización MSR.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "53e839f25c4a4664521a76d1f4a1f670fa4be065e292114eb3caec012bb2c819",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:que-ya-esta-cableado-en-esta-rama",
-      "title": "Qué ya está cableado en esta rama",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Qué ya está cableado en esta rama\n\n| Capa | Estado |\n|---|---|\n| Matemática NumPy-conforme | Implementada |\n| AES-256-GCM de artefactos | Implementada |\n| PostgreSQL 0027 | Implementada |\n| Política jurisdiccional 0028 | Implementada |\n| Better Auth | Conectada |\n| LATAMV signed governance gate | Conectada |\n| Isabella model gateway | Conectado para síntesis opcional |\n| ClaimGuard | Conectado |\n| Auditoría durable | Conectada |\n| OpenAPI | Versionado |\n| Importador de artefactos | Ejecutable |\n| DSR / derechos del titular | API y persistencia implementadas |\n| Router PAT | Implementado |",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "308370320bebf7f52580c6a984b42921171d530be36fc630c3822286e374c048",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:registro-consolidado-de-identificadores-y-publicaciones",
-      "title": "Registro consolidado de identificadores y publicaciones",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Registro consolidado de identificadores y publicaciones\n\n| Plataforma / registro | Identificador o enlace persistente | Qué permite consultar / límite de interpretación |\n| :--- | :--- | :--- |\n| **ORCID** | [0009-0008-5050-1539](https://orcid.org/0009-0008-5050-1539) | Perfil público de autor e identificador de investigador; no equivale a título académico ni a revisión por pares. |\n| **ISNI** | [0000000531699229](https://isni.org/isni/0000000531699229) | Registro numérico enlazado; la correspondencia y los metadatos vigentes deben comprobarse en ISNI. |\n| **Etiqueta de ecosistema declarada** | <code>TAMVONLINE-ECOSISTEM-LATAM</code> | Cadena descriptiva del proyecto; aquí no se presenta como identificador numérico ISNI registrado. |\n| **Zenodo** | [10.5281/zenodo.19411506](https://doi.org/10.5281/zenodo.19411506) · [10.5281/zenodo.23034325](https://doi.org/10.5281/zenodo.23034325) | Registros citados por el proyecto. Verificar título, autores, fecha, versión, licencia y contenido en la página de cada DOI. |\n| **Zenodo / DOI citado junto a OpenAIRE** | [10.5281/zenodo.19564367](https://doi.org/10.5281/zenodo.19564367) | Referencia bibliográfica declarada; no se interpreta como certificación de OpenAIRE. |\n| **OSF** | [10.17605/OSF.IO/T3WMY](https://doi.org/10.17605/OSF.IO/T3WMY) · [10.17605/OSF.IO/P68BC](https://doi.org/10.17605/OSF.IO/P68BC) | Registros indicados por el proyecto; revisar visibilidad, metadatos y estado de cada registro. |\n| **Figshare** | [10.6084/m9.figshare.32098846](https://doi.org/10.6084/m9.figshare.32098846) · [10.6084/m9.figshare.33029609](https://doi.org/10.6084/m9.figshare.33029609) | Referencias a artefactos o publicaciones; confirmar el contenido en el registro de origen. |\n| **Frontiers / Loop** | [Loop ID 3117809](https://loop.frontiersin.org/people/3117809) | Enlace a perfil de Loop, no afirmación de afiliación laboral, aval editorial ni aceptación de un manuscrito. |\n| **alphaXiv** | [alphaxiv.org](https://alphaxiv.org) | Plataforma externa de investigación; la integración MCP y sus permisos se describen en [Servidor MCP alphaXiv](#servidor-mcp-de-investigación-alphaxiv). |\n| **AI Lounge** | [Perfil TAMV](https://lounge.ai/@tamvonline) · [enlace de invitación declarado](https://lounge.ai/join/TAMVONLINE) | Perfil y enlace de comunidad; no se declara embajada oficial ni aval de la plataforma. |\n| **Red Hat / OpenShift** | [Developer Sandbox](https://developers.redhat.com) | Enlace a recursos del proveedor; no demuestra que TAMV tenga un clúster desplegado, crédito aprobado o alianza formal. |\n| **Portal TAMV** | [URL de portal indicada](https://desarrollo-tamv-online-network.vercel.app) | Dirección de referencia; estado HTTP, despliegue por SHA y variables de entorno deben verificarse en el momento de uso. |\n\n<div align=\"center\">\n<sub>Proyecto independiente impulsado desde Real del Monte, Hidalgo, México · Investigación, tecnología y memoria viva · Orgullosamente Latinoamericanos</sub>\n</div>\n\n---",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "c57e78b7fcd83e3f5916b3adcd88a72a0e21156a448eadd99539518dea5b2ce7",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:resumen-institucional-y-arquitectura",
-      "title": "Resumen institucional y arquitectura",
+      "id": "doc:readme-md:mapa-del-repositorio",
+      "title": "Mapa del repositorio",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Resumen institucional y arquitectura\n\n**TAMV Online Network** es una iniciativa tecnológica independiente nacida en Real del Monte (Mineral del Monte), Hidalgo, México. Conecta software, investigación, ciencia abierta, gobernanza de IA y memoria territorial. La arquitectura de siete federaciones (F1–F7) se presenta aquí como un **modelo de referencia documentado**; no equivale a demostrar que existen siete redes federadas independientes desplegadas en producción.\n\n- **Gobernanza Isabella / LATAMV.** El repositorio incorpora compuertas de autorización, políticas *fail-closed*, validación de afirmaciones y límites entre capacidad, autoridad, ejecución, evidencia y producción. La existencia de esos componentes no certifica el sistema completo ni reemplaza una auditoría externa.\n- **Integridad y trazabilidad (MSR / BookPI).** El código documenta canonicalización, huellas criptográficas, firmas Ed25519, árboles de Merkle y recibos verificables. Los checkpoints descritos son locales; no se afirma que el proyecto sea una blockchain, que tenga consenso distribuido ni que todos los registros dispongan de anclaje temporal externo.\n- **Economía de creadores.** El modelo documentado contempla una participación del 75 % para el creador sobre el neto definido por la política y el resto para la plataforma. Es un modelo normativo del proyecto, no una prueba de pagos, liquidaciones o checkout productivo activos.\n- **Infraestructura e interoperabilidad.** La base incluye la aplicación web, herramientas de gobernanza y una integración MCP de alphaXiv en el servicio Isabella. Vercel, Supabase/PostGIS, OpenShift y otras plataformas son referencias de infraestructura o integración: su mención no implica que todas estén activas en producción ni que exista una alianza o aval de sus proveedores.\n- **Licenciamiento por alcance.** El software original se ofrece bajo Apache-2.0 cuando proceda; la documentación narrativa original, bajo CC BY 4.0; ODbL-1.0 solo para datasets identificados y autorizados de forma explícita; y la licencia privada TAMV sigue siendo un borrador para activos concretos. Los avisos por archivo y los derechos de terceros prevalecen. Véase [LICENSES.md](LICENSES.md) y el [índice de licencias](LICENSES/README.md).",
+      "text": "## Mapa del repositorio\n\n| Ruta | Responsabilidad |\n|---|---|\n| `app/` | Páginas y Route Handlers de Next.js |\n| `components/` | Componentes de interfaz y visualización |\n| `lib/` | Lógica de dominio, seguridad, acceso a datos y servicios |\n| `lib/msr/` | Nodo piloto, biblioteca MSR y contratos de recibos |\n| `lib/msr/v2/` | Canonicalización, criptografía, Merkle, recibos, políticas y verificador |\n| `lib/db/` | Esquema de persistencia |\n| `migrations/` | Migraciones SQL versionadas |\n| `scripts/` | Validación, migraciones, evidencia, mantenimiento y herramientas operativas |\n| `tests/` | Pruebas automatizadas y contratos |\n| `data/` | Corpus y registros declarativos del proyecto |\n| `services/isabella/` | Servicio Isabella con dependencias y ciclo propios |\n| `tamv-msr/` | Piloto MSR auxiliar y componentes relacionados |\n| `edge/msr-f/` | Diario de borde en C y pruebas de host |\n| `docs/` | Especificaciones, arquitectura, auditorías, contratos y procedimientos |\n| `WEBINSTITUCIONAL-TAMVONLINE/` | Activos y sitio institucional estático; sus fuentes no se sincronizan automáticamente con la aplicación Next.js |",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "f63a32a2f989b28a466faf43a919ea648796562937e1b073723839d46f6cd475",
+      "sha256": "b6646f41f28858dbafcb448509f62fb0a5870903c88985f1aa083b3f28ec85dc",
       "verified": true
     },
     {
-      "id": "doc:readme-md:rutas-reales",
-      "title": "Rutas reales",
+      "id": "doc:readme-md:msr-y-bookpi",
+      "title": "MSR y BookPI",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Rutas reales\n\n```text\nGET  /api/v1/pat/maps\nPOST /api/v1/pat/read\nGET  /api/v1/pat/privacy/requests\nPOST /api/v1/pat/privacy/requests\nPATCH /api/v1/pat/privacy/requests\n```\n\nLas rutas requieren Better Auth y, para PAT maps/read, el policy gate firmado de Isabella. Sin política vigente, el comportamiento es fail-closed.",
+      "text": "### MSR y BookPI\n\nMSR es una arquitectura de evidencia y recibos verificables, no una afirmación de blockchain descentralizada.\n\n| Componente | Presente en el repositorio | Límite que debe respetarse |\n|---|---|---|\n| MSR v2: canonicalización, digests y recibos | Implementación TypeScript y pruebas unitarias/contrato | La canonicalización declara un subconjunto de JCS; la conformidad formal con RFC 8785 no está certificada |\n| Firma y verificación | Ed25519 y verificador determinista | ML-DSA/SLH-DSA aparecen como algoritmos no soportados; no declarar criptografía poscuántica operativa |\n| Merkle y checkpoints | Pruebas de inclusión y esquema de checkpoints locales | `PREPARED` o `LOCAL_DURABLE` no implica anclaje externo, testigos independientes ni finalidad blockchain |\n| API de emisión transaccional | Rutas y migración para recibos, idempotencia y outbox | La existencia de código/SQL no demuestra que la migración esté aplicada ni que la concurrencia se haya validado contra PostgreSQL |\n| Idempotencia | Helper en memoria y frontera UNIQUE prevista en la API transaccional | El helper en memoria no garantiza idempotencia entre procesos; faltan pruebas de integración de concurrencia y recuperación de fallos |\n| Outbox | Encolado transaccional previsto por la ruta de emisión | No se declara un dispatcher/worker durable ni entrega externa completada |\n| MSR-F: certificados y HLC | Verificación offline y vectores de conformidad | No demuestra transporte entre nodos, votación operativa ni red de validadores activa |\n| Oráculo y marcas anti-rollback | Lógica y pruebas con almacén en memoria; esquema SQL presente | El adaptador/persistencia real requieren pruebas contra PostgreSQL |\n| Nodo piloto `tamv-msr/` | Servidor local y almacenamiento de snapshot de archivo | Es un piloto de un solo nodo, no consenso distribuido ni almacén multiescritor |\n| Anclaje externo y testigos | Especificaciones/campos de preparación | No declarar RFC 3161, anclaje on-chain, testigos independientes o consenso como implementados |\n\nDocumentación de autoridad: [MSR v2](docs/architecture/msr-v2.md), [API transaccional](docs/architecture/msr-v2-transactional-api.md) y [estado MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md). Para resolver diferencias entre documentos y código, prevalecen el código del commit auditado, las migraciones realmente aplicadas y las pruebas ejecutadas contra el entorno correspondiente.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "bc71a92a0ba4609afe7a1bc03ed54ae25899cee802d3169ceaa4356c6d43e5b1",
+      "sha256": "7137d0b9fa3b6e8bae9cd3f36222dc4be2da3ad51681b8587413986e0802ab23",
       "verified": true
     },
     {
-      "id": "doc:readme-md:seguridad",
-      "title": "Seguridad",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Seguridad\n\nNunca se comprometen secretos ni claves privadas. Consulta [SECURITY.md](SECURITY.md) y ejecuta:\n\n```bash\npnpm security:secrets\n```\n\nSi una credencial pudo exponerse, rótala en el proveedor, revoca la anterior, actualiza consumidores y revisa actividad. No publiques vulnerabilidades explotables, tokens, datos personales ni registros privados en issues públicos.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "f675ad403a992842c6945fd252ea9a30149dadaf11bf491df60fa4ec0dd02945",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:servidor-mcp-de-investigacion-alphaxiv",
-      "title": "Servidor MCP de investigación alphaXiv",
+      "id": "doc:readme-md:navegacion-rapida",
+      "title": "Navegación rápida",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Servidor MCP de investigación alphaXiv\n\nTAMV integra un puente de Model Context Protocol (MCP) en el servicio Isabella para conectar clientes autorizados con el corpus de investigación de alphaXiv. La página de producto y el diagrama de arquitectura están disponibles en [`/mcp`](app/mcp/page.tsx), y la guía operativa detallada está en [`docs/mcp/alphaxiv-mcp-bridge.md`](docs/mcp/alphaxiv-mcp-bridge.md).\n\n- **Endpoint alphaXiv:** `https://api.alphaxiv.org/mcp/v1`.\n- **Entrada TAMV:** `POST /api/mcp`; requiere el `MCP_SERVER_TOKEN` existente y autenticación Bearer antes de ejecutar herramientas.\n- **Secreto upstream:** `ALPHAXIV_MCP_API_KEY`, solo en el gestor de secretos/runtime de Isabella. No usar `NEXT_PUBLIC_`, no añadirlo al código del navegador ni guardarlo en Git.\n- **Catálogo dinámico:** los nombres de herramientas alphaXiv se exponen con el prefijo `alphaxiv__` para separarlos de las herramientas nativas de Isabella.\n- **Protocolo:** la entrada TAMV admite MCP moderno `2026-07-28` (stateless `server/discover` y `_meta`) y el modo heredado `2025-11-25`/revisiones anteriores. La conexión saliente con alphaXiv usa `2025-11-25`, que es la revisión que el proveedor anuncia.\n- **Transporte:** HTTP POST con JSON-RPC 2.0; el cliente alphaXiv hace `initialize`/`notifications/initialized` por intercambio independiente, acepta JSON y Server-Sent Events (SSE), y no persiste ni reenvía `Mcp-Session-Id`. Limita el tiempo de espera y el tamaño de respuesta.\n- **Familias de herramientas:** feeds y descubrimiento de artículos, lectura de papers y PDF, exploración de repositorios, descubrimiento de investigadores, biblioteca/notas y otras herramientas que la cuenta upstream permita.\n- **Escrituras upstream:** seguir investigadores, alterar carpetas/metadatos y publicar documentos quedan ocultos y bloqueados por defecto. Solo se habilitan mediante `ALPHAXIV_MCP_ALLOW_MUTATIONS=true`, tras revisar la cuenta alphaXiv y limitar los clientes MCP entrantes.\n- **Datos personales y cuota:** feeds personalizados, biblioteca/notas y listas de seguimiento requieren `ALPHAXIV_MCP_ALLOW_PRIVATE_LIBRARY=true`. `discover_papers` queda deshabilitado hasta `ALPHAXIV_MCP_ALLOW_MODEL_DISCOVERY=true` porque consume cuota del asistente.\n\n**Límite de evidencia:** el código y la documentación no prueban por sí solos que las credenciales estén configuradas, que el endpoint público esté desplegado o que exista una conexión alphaXiv funcional en producción. Esta integración utiliza una clave API de servidor; no afirma implementar el flujo interactivo OAuth 2.1.\n\n\n---",
+      "text": "## Navegación rápida\n\n| Necesito… | Empieza aquí |\n|---|---|\n| Entender el código y la arquitectura completa | [Referencia técnica detallada](docs/overview/technical-reference.md) |\n| Encontrar la documentación canónica | [Índice de documentación](docs/README.md) |\n| Instalar, ejecutar y validar localmente | [Inicio rápido](#inicio-rápido) |\n| Revisar MSR, recibos y evidencia criptográfica | [MSR: estado y límites](#msr-y-bookpi) · [Arquitectura MSR v2](docs/architecture/msr-v2.md) |\n| Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |\n| Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |\n| Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |\n| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |\n| Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |\n| Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |\n| Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |\n| Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |\n| Reportar una vulnerabilidad | [Política de seguridad](SECURITY.md) |",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "b802e840a9c7c3630c0fcfb4edf97d3ae89a690e86c84f9e638e08b57c47a8b2",
+      "sha256": "5b15c37ae73cace33dbffde74dcada519b355be38c07ba051644b47bb9dd2202",
       "verified": true
     },
     {
-      "id": "doc:readme-md:stack-declarado",
-      "title": "Stack declarado",
+      "id": "doc:readme-md:principio-de-publicacion",
+      "title": "Principio de publicación",
       "documentTitle": "README.md",
       "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Stack declarado\n\n- **Runtime:** Node.js 22 o superior; `pnpm@12.16.1` como gestor fijado.\n- **Aplicación:** Next.js 16.4.6 (App Router), React 19.3.1 y TypeScript 7.0.2.\n- **Datos:** PostgreSQL con Drizzle ORM; migraciones SQL versionadas.\n- **Identidad y validación:** Better Auth, Zod, `jose` y `node:crypto`.\n- **IA:** AI SDK 7 para la guía generativa; Isabella local no depende de un LLM externo.\n\nLas versiones exactas se leen de `package.json` y del lockfile; esta lista no implica que cada integración esté activa en el despliegue.\n\n---",
+      "sectionLevel": 2,
+      "text": "## Principio de publicación\n\nTAMV distingue explícitamente entre intención, código, pruebas, integración, despliegue y validación independiente. No se presentan como hechos las capacidades que solo están descritas; no se afirma producción a partir de una prueba local; y no se atribuye a un proveedor respaldo, certificación o alianza sin evidencia.\n\n<div align=\"center\">\n\n**TAMV ONLINE NETWORK**  \n*Tecnología, investigación, gobernanza y memoria viva*  \n**Orgullosamente Latinoamericanos**\n\n</div>",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "12aaa8bb5f2c6fa0eba3a2e9598cce7755ffd97c40139dcc2830de90d3387a80",
+      "sha256": "998d86ef49c3d27db0c0a7931aa8a7669ec7762395759e2d9a8a256897e809fc",
       "verified": true
     },
     {
-      "id": "doc:readme-md:validacion-minima-antes-de-liberar",
-      "title": "Validación mínima antes de liberar",
+      "id": "doc:readme-md:que-contiene-el-repositorio",
+      "title": "Qué contiene el repositorio",
       "documentTitle": "README.md",
       "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Validación mínima antes de liberar\n\n1. Instalar dependencias usando el lockfile y ejecutar `pnpm typecheck`, `pnpm test` y `pnpm build`.\n2. Ejecutar el preflight de base de datos y revisar el plan de migraciones antes de aplicarlas; no ejecutar cambios destructivos automáticamente.\n3. En staging con PostgreSQL, verificar alta/inicio de sesión, lectura anónima, creación, respuestas, reacciones, adjuntos, límites por hora, bloqueo, reportes, moderación y aislamiento de roles.\n4. Ejecutar pruebas de navegador en escritorio y móvil, incluyendo síntesis de voz disponible/no disponible, foco de teclado, lector de pantalla y preferencia de movimiento/reducción de audio.\n5. Verificar el despliegue por SHA, variables de entorno, conexión PostgreSQL, logs y endpoints reales. Si falta una dependencia externa, documentar el bloqueo en lugar de simular éxito.\n\n---",
+      "sectionLevel": 2,
+      "text": "## Qué contiene el repositorio\n\n- **Aplicación web:** Next.js App Router, React y TypeScript; interfaz institucional bilingüe y módulos de comunidad, investigación y conocimiento.\n- **Datos y persistencia:** PostgreSQL, Drizzle ORM y migraciones versionadas. La presencia de esquemas no significa que estén aplicados a una base remota.\n- **Identidad y acceso:** Better Auth, autorización por sesión y controles de API. Cada flujo debe validarse por ruta y entorno.\n- **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza, controles de afirmaciones y superficies de integración con servicios opcionales.\n- **MSR / BookPI:** recibos verificables, firma Ed25519, canonicalización, árboles Merkle, checkpoints y componentes de gobernanza con distintos niveles de madurez.\n- **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada. La referencia técnica documenta que `WEBINSTITUCIONAL-TAMVONLINE/.../graph.js` es una fuente separada y no se sincroniza automáticamente con la aplicación.\n- **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.\n- **Documentación y pruebas:** contratos, vectores, pruebas unitarias/de estructura, procedimientos operativos y auditorías fechadas.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "cbd1f7741082e1dfd120826488d625de1a16e3a69f073195dfa83f893a3633c5",
+      "sha256": "64d81ba166fd254710793555c2152942adbfb0d28ecdfc319309221d95fa9aa3",
       "verified": true
     },
     {
-      "id": "doc:readme-md:verificacion-local-2026-12-11",
-      "title": "Verificación local — 2026-12-11",
+      "id": "doc:readme-md:requisitos",
+      "title": "Requisitos",
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Verificación local — 2026-12-11\n\n| Comprobación | Resultado |\n|---|---|\n| `pnpm test` | 1237 pruebas, 1237 aprobadas |\n| `pnpm typecheck` y `pnpm build` | Correctos, sin acceso a Google Fonts |\n| `pnpm db:bootstrap` | Base vacía creada: línea base y 33 migraciones |\n| `pnpm smoke:forum` | 18 escenarios correctos, 0 fallidos |\n| `pnpm smoke:pages` | 65/65 páginas sin parámetros, con y sin base de datos |\n| `pnpm env:check` y `pnpm security:secrets` | Sin variables sin documentar ni credenciales detectadas |\n| `pnpm audit` (raíz y `services/isabella`) | Sin vulnerabilidades conocidas |\n| `services/isabella` | Typecheck correcto y 2971 pruebas aprobadas |\n| `pnpm audit:gaps -- --strict` | 0 hallazgos altos; 2 avisos de numeración histórica |\n\nEstos resultados son **locales**. No equivalen a CI remoto verde ni a producción verificada.",
+      "text": "### Requisitos\n\n- Node.js **24.x**.\n- pnpm **12.16.1**, indicado en `package.json`.\n- PostgreSQL para probar las funciones que requieren persistencia.\n- Variables de entorno configuradas de acuerdo con [`.env.example`](.env.example). No uses secretos reales en el repositorio ni en logs.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "9b816aac5e33b517c86831e36a0c9868edad94ef9ef246e7109982a2941a79fa",
+      "sha256": "b7fc4aca0bf47cf529fd90d4701983cc8076bccd217fbc6e8bbe78b5943328d0",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:tamv-online-network",
+      "title": "TAMV Online Network",
+      "documentTitle": "README.md",
+      "path": "README.md",
+      "sectionLevel": 2,
+      "text": "## TAMV Online Network\n\nTAMV Online Network es una iniciativa tecnológica independiente nacida en Real del Monte (Mineral del Monte), Hidalgo, México. Este repositorio reúne la aplicación web, APIs, herramientas de gobernanza, sistemas de evidencia, datos de conocimiento, migraciones y documentación técnica de TAMV.\n\nLa expresión **F1–F7** identifica un modelo federativo documentado; no demuestra siete redes independientes operando en producción. Del mismo modo, una ruta, una prueba estática, una insignia, un DOI o una configuración no prueban por sí solos que un servicio externo esté conectado, que una función esté desplegada o que exista certificación independiente.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "4f3ce79272e8282a86b5b11eca2c8d7041505935f6c81fe0c4166ffd47656a23",
       "verified": true
     },
     {

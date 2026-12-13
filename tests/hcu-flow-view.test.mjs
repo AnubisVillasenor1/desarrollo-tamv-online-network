@@ -1,33 +1,37 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { readFileSync, existsSync } from "node:fs"
+import { readFileSync } from "node:fs"
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8")
 
-test("flow view component exists and is wired into the HCU experience", () => {
-  assert.ok(existsSync(new URL("../components/hcu/hcu-flow-view.tsx", import.meta.url)))
-  assert.match(read("components/hcu/hcu-experience.tsx"), /HcuFlowView graph=\{federationGraph\}/)
+test("public and federation profiles share one namespaced HCU field", () => {
+  const experience = read("components/hcu/hcu-experience.tsx")
+  assert.match(experience, /function mergeHcuGraphs\(/)
+  assert.match(experience, /id: publicAtomId\(atom\.id\)/)
+  assert.match(experience, /id: federationAtomId\(atom\.id\)/)
+  assert.match(experience, /<HcuGraph graph=\{unifiedGraph\}/)
+  assert.match(experience, /synthetic federation profile \(provisional hypothesis\)/)
 })
 
-test("motion respects reduced-motion preferences in JS and CSS", () => {
-  const view = read("components/hcu/hcu-flow-view.tsx")
-  assert.match(view, /prefers-reduced-motion: reduce/)
-  assert.match(view, /!reducedMotion && visibleLinks/)
-  assert.match(read("components/hcu/hcu-flow-view.module.css"), /prefers-reduced-motion: reduce/)
+test("the active 3D canvas respects reduced-motion preferences", () => {
+  const canvas = read("components/hcu/hcu-3d-canvas.tsx")
+  assert.match(canvas, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/)
+  assert.match(canvas, /setMotion\(!preference\.matches\)/)
+  assert.match(canvas, /syncMotionPreference/)
+  assert.match(canvas, /addEventListener\("change", syncMotionPreference\)/)
 })
 
-test("conflicts and favorable links are distinguished by more than color", () => {
-  const css = read("components/hcu/hcu-flow-view.module.css")
-  assert.match(css, /linkConflict[^}]*stroke-dasharray/)
-  const view = read("components/hcu/hcu-flow-view.tsx")
-  assert.match(view, /inhibe \(conflicto\)/)
-  assert.match(view, /inhibits \(conflict\)/)
+test("the canvas provides a DOM-readable record alternative", () => {
+  const canvas = read("components/hcu/hcu-3d-canvas.tsx")
+  assert.match(canvas, /Browse records without the canvas/)
+  assert.match(canvas, /hcu-3d-record-index/)
+  assert.match(canvas, /aria-label=/)
 })
 
-test("view states that the data are synthetic hypotheses, not observations", () => {
-  const view = read("components/hcu/hcu-flow-view.tsx")
-  assert.match(view, /Supuestos sintéticos; no son datos observados/)
-  assert.match(view, /Synthetic hypothesis inputs; not observed data/)
+test("the active canvas distinguishes hypothesis and conflict links beyond color", () => {
+  const canvas = read("components/hcu/hcu-3d-canvas.tsx")
+  assert.match(canvas, /relationshipIsHypothesis\(edge\)/)
+  assert.match(canvas, /ctx\.setLineDash\(relationshipIsHypothesis\(edge\)/)
 })
 
 test("listen control is only offered where speech synthesis exists and never ships audio files", () => {
@@ -35,10 +39,4 @@ test("listen control is only offered where speech synthesis exists and never shi
   assert.match(button, /"speechSynthesis" in window/)
   assert.match(button, /if \(!supported\) return null/)
   assert.doesNotMatch(button, /\.mp3|\.wav|\.ogg/)
-})
-
-test("svg has accessible name and text alternative", () => {
-  const view = read("components/hcu/hcu-flow-view.tsx")
-  assert.match(view, /aria-labelledby="hcu-flow-title hcu-flow-desc"/)
-  assert.match(view, /<details className=\{styles.table\}>/)
 })

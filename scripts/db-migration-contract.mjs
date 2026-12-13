@@ -4,6 +4,7 @@ import path from "node:path";
 
 const MIGRATION_PATTERN = /^\d{4}_[a-z0-9_-]+\.sql$/i;
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
+const compareNames = (left, right) => left.localeCompare(right, "en");
 
 // Canonical, immutable registry for historical sequence collisions. Keep filenames
 // unchanged because applied migration ledgers bind each migration by name and SHA-256.

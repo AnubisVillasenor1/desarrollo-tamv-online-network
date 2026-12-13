@@ -10,7 +10,7 @@ test("active HCU explorer defaults to the interactive 3D field and preserves ana
   assert.match(graph, /useState<GraphView>\("3d"\)/)
   assert.match(graph, /<Hcu3DCanvas/)
   assert.match(graph, /<HcuAnalyticsOverview/)
-  assert.match(graph, /view === "map"/)
+  assert.match(graph, /view === "3d"/)
   assert.match(graph, /view === "records"/)
 })
 
