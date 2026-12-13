@@ -83,7 +83,7 @@ La existencia de una máquina de estados o una migración de recuperación no ba
 ### Riesgos observados
 
 - Existen colisiones históricas de prefijo en `0016`, `0017` y `0031`. El contrato del migrador las enumera como excepciones legadas explícitas. No deben renombrarse ni editarse para resolver el conflicto, porque los historiales guardan nombre y SHA-256.
-- Hay migraciones MSR posteriores, incluidas `0032_msr_federated_quorum.sql` y `0033_msr_v2_token_oracle.sql`; el inventario visible en `docs/database/migrations.md` debe mantenerse sincronizado con el árbol real.
+- Hay migraciones MSR posteriores, incluidas `0032_msr_federated_quorum.sql` y `0033_msr_v2_token_oracle.sql`. El inventario previo de `docs/database/migrations.md` listaba solo 16 entradas frente a 37 archivos en el árbol; esta rama lo actualiza para enumerar los 37 archivos y conservar explícitamente las colisiones legadas.
 - La presencia de archivos SQL no indica cuáles están aplicados en una base concreta.
 - El runner de migraciones exige `DATABASE_URL`, plan vinculado a identidad de base/rol/esquema, digest explícito para aplicar, lock asesor y preflight. Esos controles son valiosos, pero deben verificarse en un entorno desechable/staging.
 - No se aplicó ni se recomienda aplicar una migración a producción durante esta auditoría.
@@ -109,7 +109,7 @@ La inspección estática del árbol de referencia mostró 4.319 entradas en el �
 
 ## 9. Reescritura del README
 
-La portada original debe conservarse literalmente: imagen `./public/tamv-official.jpg`, nombre institucional y cuadro de tres columnas con insignias e iconos. La reestructuración debe comenzar después de ese bloque.
+La portada original se conserva literalmente en la reescritura de esta rama: imagen `./public/tamv-official.jpg`, nombre institucional y cuadro de tres columnas con insignias e iconos. El README pasa de 65.518 a 16.698 caracteres, y la reestructuración comienza después del bloque visual. La comprobación de enlaces locales del README nuevo no encontró rutas locales inexistentes.
 
 El nuevo README debe limitarse a:
 
