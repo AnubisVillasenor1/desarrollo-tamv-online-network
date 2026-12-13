@@ -49,6 +49,23 @@ test("auth mail origin precedence matches the canonical auth runtime", async () 
   assert.equal(requested, true);
 });
 
+test("auth mail falls back to the next valid canonical origin when APP_URL is invalid", async () => {
+  let requested = false;
+  await sendAuthMail({
+    kind: "verify-email",
+    to: "user@example.com",
+    actionUrl: "https://tamv.online/verify",
+  }, {
+    ...env,
+    APP_URL: "://invalid",
+    BETTER_AUTH_URL: "https://tamv.online",
+  }, async () => {
+    requested = true;
+    return new Response("{}", { status: 200 });
+  });
+  assert.equal(requested, true);
+});
+
 test("auth email sends a bounded server-side request without exposing provider details", async () => {
   let request;
   const fetcher = async (url, options) => {
@@ -58,7 +75,7 @@ test("auth email sends a bounded server-side request without exposing provider d
   await sendAuthMail({
     kind: "reset-password",
     to: "user@example.com",
-    actionUrl: "https://tamv.online/reset?token=opaque",
+    actionUrl: "https://tamv.online/reset?token=opaque&source=mail",
   }, env, fetcher);
 
   assert.equal(request.url, "https://api.resend.com/emails");
@@ -68,7 +85,9 @@ test("auth email sends a bounded server-side request without exposing provider d
   const payload = JSON.parse(request.options.body);
   assert.equal(payload.to[0], "user@example.com");
   assert.match(payload.subject, /Restablece tu contraseña/);
-  assert.match(payload.text, /https:\/\/tamv\.online\/reset\?token=opaque/);
+  assert.ok(payload.text.includes("https://tamv.online/reset?token=opaque&source=mail"));
+  assert.ok(payload.html.includes('href="https://tamv.online/reset?token=opaque&amp;source=mail"'));
+  assert.ok(!payload.html.includes('href="https://tamv.online/reset?token=opaque&source=mail"'));
 });
 
 test("provider errors expose status only, not upstream response bodies", async () => {
