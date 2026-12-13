@@ -71,7 +71,7 @@ A timeout or ambiguous external result must not be interpreted as success. For w
 
 ### P0 — before exposing tool execution
 
-- [ ] Wire the policy evaluator into every remaining Isabella skill/tool/connector dispatch path; enumerate all execution entry points first. Current integration is limited to `POST orion/search` and `POST mnemos/verify`.
+- [ ] Wire the policy evaluator into every remaining Isabella skill/tool/connector dispatch path; enumerate all execution entry points first. Current integration covers `POST orion/search`, `POST mnemos/verify`, and `GET mnemos/record/:id`; remaining routes and tool/connector dispatch paths still require inventory and integration.
 - [x] Add route-level tests proving read-only internal routes pass the capability gate after internal authentication.
 - [ ] Add route-level tests proving a denied decision prevents adapter invocation for any future effectful adapter.
 - [ ] Add authenticated principal, tenant and purpose to the evaluation context from trusted server-side sources only.
