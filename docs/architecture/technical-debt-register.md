@@ -1,0 +1,69 @@
+# Registro de deuda técnica — TAMV Online Network
+
+**Corte:** 13 de diciembre de 2026  
+**Propósito:** registrar deuda comprobada y separar correcciones de código, configuración de entorno y decisiones que requieren revisión de producto/privacidad.
+
+## Estado ejecutivo
+
+| Área | Estado revisado | Acción realizada en esta rama | Lo que aún no puede afirmarse |
+|---|---|---|---|
+| Verificación de correo y recuperación de contraseña | Se añadieron callbacks de Better Auth y transporte transaccional Resend | lib/email/auth-mail.ts, configuración de lib/auth.ts, variables documentadas y pruebas unitarias | No funciona en un entorno hasta configurar una clave Resend y un remitente verificado; falta probar el flujo E2E con correo real y ejecutar CI |
+| Borrado de cuenta y bitácoras auditadas | Abierto; la eliminación física no es segura sin política de retención, anonimización y obligaciones de conservación | No se ejecuta borrado ni se altera la retención de auditoría | Falta decisión de producto/privacidad, modelo de solicitud, exportación, periodo de gracia, pseudonimización y pruebas de irreversibilidad |
+| Búsqueda léxica Isabella | La ruta actual POST /api/isabella/search usa loadCorpus() desde el corpus versionado local y no consulta la base de datos | Se corrige la descripción de deuda obsoleta: no es una dependencia de PostgreSQL según el código inspeccionado | Si se observa un fallo, revisar empaquetado/lectura de data/isabella/corpus.json, despliegue y límite compartido de tasa; el límite actual es 30 solicitudes/minuto por identidad agrupada |
+| Colisiones de prefijo de migraciones | Legado en 0016, 0017 y 0031 | Se conserva la protección de historial y se documenta como deuda de compatibilidad | No renombrar ni editar migraciones ya potencialmente aplicadas. La resolución exige una estrategia de identidad estable y reconciliación aprobada del historial en cada entorno |
+| Cobertura OpenAPI | Parcial: existen especificaciones por superficie, incluida API de ecosistema y PAT | Se define como tarea incremental verificable, no como “documentación” genérica | Inventariar Route Handlers, métodos, auth, errores y esquemas; añadir comprobación automática de rutas nuevas sin contrato |
+| CI remoto | Fallos observados en checks de GitHub/Vercel; la documentación previa atribuye el bloqueo a facturación, pero no se ha verificado desde este cambio | No se modifica el proveedor ni se simula un check verde | Requiere acceso administrativo/facturación y logs de ejecución. Hasta entonces, los checks remotos son bloqueantes y la validación local debe adjuntarse como evidencia separada |
+| services/isabella con dependencias propias | Servicio Node independiente con scripts de build/test/deploy y ciclo de ejecución propio | Se clasifica como límite arquitectónico intencional mientras no exista un plan de migración | No fusionar dependencias a ciegas: primero inventariar imports, runtime, lockfile, secretos, Docker/Kubernetes, despliegue y contratos. La unificación debe tener PR y plan de rollback propios |
+
+## Cambio de autenticación
+
+La configuración ahora requiere verificación de correo antes del acceso mediante contraseña y registra callbacks de envío de verificación y recuperación. El transporte usa la API HTTPS de Resend desde el servidor; no expone la clave al navegador, no imprime el cuerpo de error del proveedor y rechaza URLs de acción HTTP fuera de localhost en desarrollo.
+
+Variables necesarias:
+
+- RESEND_API_KEY: secreto de servidor.
+- AUTH_EMAIL_FROM: remitente verificado en Resend.
+- AUTH_EMAIL_REPLY_TO: opcional.
+- BETTER_AUTH_SECRET y BETTER_AUTH_URL: configuración existente de Better Auth.
+
+### Puerta de activación
+
+1. Configurar el secreto y un remitente verificado en un entorno no productivo.
+2. Ejecutar pnpm test, pnpm typecheck y pnpm build.
+3. Probar alta, verificación, expiración/reuso del token, recuperación, token inválido, rate limiting y errores del proveedor con una cuenta de prueba.
+4. Confirmar que el acceso con contraseña no verificada queda bloqueado y que el correo no contiene datos personales innecesarios.
+5. Repetir en staging antes de promover a producción.
+
+La implementación de callbacks no es prueba de entrega de correo ni de configuración del proveedor. No se ha enviado correo real desde esta auditoría.
+
+## Política pendiente de eliminación de cuenta
+
+No se añadirá un DELETE user directo mientras los recibos, la facturación, las obligaciones legales y las bitácoras dependan de identificadores del usuario. La propuesta de política debe distinguir:
+
+1. Solicitud autenticada y confirmada por el titular.
+2. Periodo de gracia y posibilidad de cancelar.
+3. Desvinculación de sesiones, credenciales, proveedores y contenido que pueda borrarse.
+4. Anonimización/pseudonimización de referencias que deban conservarse por auditoría, fraude o deber legal.
+5. Retención con caducidad para datos que deban conservarse, con acceso limitado.
+6. Recibo de ejecución que no revele datos del titular y permita auditar el proceso.
+7. Revisión legal por jurisdicción antes de convertir el flujo en política pública.
+
+Hasta aprobar y probar esa política, la deuda se considera abierta y no se afirma que exista borrado integral de cuenta.
+
+## Migraciones legadas
+
+Las colisiones conocidas de prefijo (0016, 0017, 0031) se mantienen sin renombrar. Para nuevas migraciones, el proceso debe rechazar colisiones y registrar digest del archivo. La corrección futura debe introducir una identidad de migración no ambigua sin reescribir el historial ya aplicado; se requiere compatibilidad explícita con public.tamv_schema_migrations, preflight y ensayo en una copia restaurable.
+
+## Plan de reducción priorizado
+
+- **P0 — Autenticación:** configurar Resend y pasar pruebas E2E de verificación/recuperación antes de activar el cambio en producción.
+- **P0 — CI:** obtener logs y resolver permisos/facturación del proveedor; no aceptar merges con checks requeridos fallidos.
+- **P1 — Cuenta:** aprobar política de borrado/anonimización, retención y confirmación; después implementar solicitud durable.
+- **P1 — Migraciones:** diseñar identidad estable para nuevas migraciones y pruebas del contrato del migrador.
+- **P1 — OpenAPI:** generar inventario de métodos y rutas, comparar con contratos y añadir un gate que impida nuevas rutas sin documentación o excepción justificada.
+- **P2 — Isabella:** mantener el servicio independiente hasta completar mapa de dependencias y un plan de integración/rollback aprobado.
+- **P2 — Búsqueda léxica:** añadir smoke de corpus empaquetado al build/deploy para detectar archivos ausentes sin convertir la búsqueda en dependiente de PostgreSQL.
+
+## Evidencia y límites
+
+Los cambios de autenticación y las pruebas se versionan en esta rama. La suite, el typecheck, el build, los flujos E2E con proveedor de correo, la configuración de staging y los checks remotos deben ejecutarse en el entorno autorizado antes de afirmar que la deuda está cerrada.
