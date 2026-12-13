@@ -6,32 +6,70 @@ This index organizes repository sources. Documentation describes contracts, deci
 
 1. **Current behavior:** code under `app/`, `components/`, `lib/`, `scripts/`, `migrations/`, and executable tests under `tests/`.
 2. **Technical contracts:** versioned specifications, schemas, OpenAPI, and architecture documents tied to code/tests.
-3. **Operational evidence:** dated CI, deployment, database, and external-provider records tied to an exact commit and environment.
-4. **Roadmaps and proposals:** future intent only; not proof of implementation.
+3. **Operations and release:** `docs/production/`, `docs/database/`, and `docs/security/`; outcomes depend on SHA/environment and require actual evidence.
+4. **Dated audits:** point-in-time records, not current state unless independently rechecked.
+5. **Roadmaps, research, community proposals:** intent, not implementation or ratified policy unless approval and evidence are recorded.
 
-## Architecture and runtime
+## Community and research integrity
 
-- [TAMV Governed Agent Runtime — evolution design](architecture/tamv-agent-runtime-evolution.md) — TAMV-native capability policy, bounded agent/skill patterns, research-derived model evaluation guidance, and phased integration gates.
-- [Isabella governance core](architecture/isabella-governance-core.md)
-- [Isabella native ML runtime](architecture/isabella-native-ml-runtime.md)
-- [Technical debt register](architecture/technical-debt-register.md)
-- [MSR v2 architecture](architecture/msr-v2.md)
-- [Transactional MSR v2 API](architecture/msr-v2-transactional-api.md)
+- [Community entry point](community/README.md): participation pathways, current limits, and maintainer checklist.
+- [Community governance charter](community/governance-charter.md): proposed roles, RFCs, conflicts, appeals, and conditions for any future cooperative structure.
+- [Research integrity protocol](community/research-integrity.md): provenance, methods, ethics, review, authorship, and correction.
+- [OsoPanda1 portfolio and reuse triage](community/repository-portfolio.md): initial license-aware assessment; not a full portfolio or legal audit.
+- [Community decision record template](community/decision-record-template.json): machine-readable proposal template, not approval.
+- [Community module map](community/modules.md): declared vs verified modules, upstream licenses and explicit blockers.
+- [Collaboration framework](collaboration/README.md): existing implementation and its actual activation blockers.
+- [Licensing status](governance/licensing-status.md) and [asset/licensing map](../LICENSES/README.md): scope, exclusions, and review requirements.
+- [Production integration knowledge v1](architecture/tamv-production-integration-v1.md): layers, module inventory with verified status, endpoint mapping, algorithm specs marked as spec, security and SLO targets.
+- [Isabella unified model v1](architecture/isabella-unified-model.md): one runtime (ISA-API), LATIDO-G as internal sidecar, Terminus kept as reference, and what remains unverified.
+- [Docker operations v1](operations/docker.md): app and sidecar images, compose stack, secrets, local start and limits.
+- [Production runbooks and checklist v1](operations/production-runbooks-v1.md): incident, audit, canary/rollback, and a script index that separates existing scripts from missing ones.
+- [MSR Blockchain whitepaper v1 (draft)](institutional/msr-whitepaper-v1.md): vision draft, not approved, with open placeholders and guarantees pending evidence.
 
-## Operations, security and evidence
+## Main entries
 
-- [Production readiness scorecard](production/readiness-scorecard.md)
-- [Release readiness and security](security/release-readiness.md)
-- [Database migration contract](database/migrations.md)
-- [MSR repository audit — 2026-12-13](audit/2026-12-13-msr-repository-audit.md)
+- [TAMV Governed Agent Runtime — evolution design](architecture/tamv-agent-runtime-evolution.md): capability policy primitive, Hermes-derived capability patterns, DeepSeek-derived model evaluation lessons, and explicit integration gates.
+- [Repository README and quick start](../README.md).
+- [Technical reference](overview/technical-reference.md).
+- [Historical hub unification report](history/unificacion-hub-2026-11-23.md): historical, not current deployment proof.
+- [Repository audit — 2026-12-01](audits/repository-audit-2026-12-01.md).
+- [Repository state — 2026-12-03](audits/repository-state-2026-12-03.md).
+- [Production readiness scorecard](production/readiness-scorecard.md), [live gates](production/live-gates-runbook.md), and [deployment verification](production/deployment-verification.md).
+- [Security release gates](security/release-gates.md).
+- [TPVA Receipt v1](specs/tpva-receipt-v1.md) and [test vectors](specs/tpva-test-vectors/README.md).
+- [TTS hybrid evidence ledger](specs/tts-hybrid-ledger/README.md): Python reference and byte-compatible TypeScript port, conformance vectors, Merkle, Ed25519 threshold, internal verify-only API, measurements, and limits.
+- [MSR v2](architecture/msr-v2.md), [transaction API](architecture/msr-v2-transactional-api.md), and [HTTP verification](architecture/msr-v2-http-verification.md).
+- [Public OpenAPI contract](api/openapi-v1-ecosystem.yaml) and [API quickstart](api/public-api-quickstart.md).
+- [Database migrations](database/migrations.md).
+- [Native Knowledge Encyclopedia](encyclopedia/README.md).
 
-## API and product surfaces
+## Map by area
 
-- [OpenAPI: Isabella lexical search](api/openapi-isabella-search-v1.yaml)
-- [Community and forum](community/foro-tamv.md)
+| Area | Canonical entry point | Scope |
+|---|---|---|
+| Architecture/contracts | `architecture/` | Modules, boundaries, federation, HCU, Isabella, MSR. |
+| Public API | `api/` | OpenAPI and consumer guidance. |
+| Identity/collaboration | `collaboration/` | APIs, architecture, security, operation, pilot. |
+| Community/research | `community/` and `research/` | Participation, governance proposals, reproducibility and research records. |
+| Governance | `governance/` | Policies, evolution, decisions and limits. |
+| Database | `database/migrations.md` + `migrations/` | Immutable sequence and preflight. |
+| Security | `security/` + `../SECURITY.md` | Controls and release gates. |
+| Production/operations | `production/` and `operations/` | Readiness, verification, memberships, secrets, costs. |
+| Evidence/standards | `evidence/`, `specs/`, `standards/` | Receipts, schemas, vectors and contracts. |
+| Licensing | `legal/`, `governance/licensing-status.md`, `../LICENSES/README.md` | Proposed layers and review state; not legal advice. |
 
-## Contribution and licensing
+## Maintenance conventions
 
-- [Licenses by scope](../LICENSES.md)
-- [Security policy](../SECURITY.md)
-- [Contribution guide](../CONTRIBUTING.md)
+- New dated audits go in `docs/audits/`; preserve historical snapshots and their provenance.
+- A dated report states cutoff, branch/SHA, scope, commands actually run, results, and limits.
+- Keep one canonical source per contract; document any intentionally synchronized mirror and its test.
+- Never describe a capability as implemented, verified, safe, externally reviewed, or production solely because a document, template, API route, or source file exists.
+- Do not edit applied migration contents or reuse sequence numbers; add a migration and verify against the intended database before applying.
+- Before removing a file, inspect imports, dynamic references, routes, generators, tests, and production use.
+- Public repositories and assets are not automatically reusable; track license and provenance per file/dataset.
+
+## Intentional duplicates
+
+- `.mcp.json` and `.cursor/mcp.json` are equivalent configuration for different consumers.
+- `examples/standard-declaration.json` and `public/standards/example-declaration.json` are editable source and published copy; tests should detect drift.
+- Historical audits preserve different states and must not be collapsed by deleting dates.
