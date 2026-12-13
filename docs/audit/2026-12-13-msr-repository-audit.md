@@ -12,7 +12,7 @@ MSR ha evolucionado más allá del nodo de archivo local: el repositorio contien
 
 Sin embargo, el nivel de evidencia no es uniforme. Las pruebas unitarias, vectores y contratos de código no prueban por sí solos la integración real con PostgreSQL, la concurrencia entre procesos, el funcionamiento de un worker, la recuperación después de un resultado ambiguo ni la existencia de una red federada operativa.
 
-En el commit de referencia, los checks consultados de GitHub Actions (**CI, CodeQL, Secret scanning y License/SBOM/release evidence**) fallaban; el estado de Vercel también era failure. No se deben declarar los cambios aprobados ni producción verificada hasta resolver y volver a ejecutar los checks sobre el SHA candidato.
+En el commit de referencia, los checks consultados de GitHub Actions (**CI, CodeQL, Secret scanning y License/SBOM/release evidence**) fallaban; el estado de Vercel también era failure. Durante esta revisión, `main` avanzó a `f35f3f6320aa797a3f0de55c2ee513b5db7d64e2` al fusionarse el PR HCU; los mismos grupos de checks y Vercel continuaban en fallo en ese SHA más reciente. Los logs de los jobs no estuvieron disponibles (GitHub devolvió `BlobNotFound`), por lo que no se atribuye la causa a un cambio específico. No se deben declarar los cambios aprobados ni producción verificada hasta resolver y volver a ejecutar los checks sobre el SHA candidato.
 
 ## 2. Etiquetas de evidencia
 
