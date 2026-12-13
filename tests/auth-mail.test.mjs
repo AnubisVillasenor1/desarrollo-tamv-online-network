@@ -5,6 +5,8 @@ import { sendAuthMail, AuthMailConfigurationError } from "../lib/email/auth-mail
 const env = {
   RESEND_API_KEY: "re_test_key",
   AUTH_EMAIL_FROM: "TAMV <auth@example.com>",
+  BETTER_AUTH_URL: "https://tamv.online",
+  NODE_ENV: "test",
 };
 
 test("auth email fails closed when provider configuration is missing", async () => {
@@ -14,7 +16,7 @@ test("auth email fails closed when provider configuration is missing", async () 
   );
 });
 
-test("auth email rejects malformed recipients and insecure external action URLs", async () => {
+test("auth email rejects malformed recipients, insecure URLs, and foreign origins", async () => {
   await assert.rejects(
     sendAuthMail({ kind: "verify-email", to: "not-an-email", actionUrl: "https://tamv.online/verify" }, env, async () => new Response("{}", { status: 200 })),
     TypeError,
@@ -22,6 +24,10 @@ test("auth email rejects malformed recipients and insecure external action URLs"
   await assert.rejects(
     sendAuthMail({ kind: "reset-password", to: "user@example.com", actionUrl: "http://attacker.example/reset" }, env, async () => new Response("{}", { status: 200 })),
     /HTTPS/,
+  );
+  await assert.rejects(
+    sendAuthMail({ kind: "reset-password", to: "user@example.com", actionUrl: "https://attacker.example/reset" }, env, async () => new Response("{}", { status: 200 })),
+    /configured authentication origin/,
   );
 });
 
