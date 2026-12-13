@@ -1,0 +1,105 @@
+openapi: 3.1.0
+info:
+  title: TAMV Isabella Lexical Search API
+  version: 1.0.0
+  description: >-
+    Deterministic lexical retrieval over the versioned local Isabella corpus.
+    This endpoint does not call a generative model and does not require PostgreSQL
+    for corpus retrieval. Rate limiting may depend on the shared database-backed
+    limiter configured for the deployment.
+servers:
+  - url: /
+paths:
+  /api/isabella/search:
+    post:
+      operationId: searchIsabellaLocalCorpus
+      summary: Search the local curated Isabella corpus
+      tags: [Isabella]
+      security: []
+      description: >-
+        Browser requests must pass same-origin validation. Requests are limited
+        to 30 per minute by the configured shared rate limiter. Query length is
+        2–200 characters; limit is 1–8 and defaults to 5. The response preserves
+        source metadata and reports lexical coverage gaps. A missing corpus
+        returns 503. This is retrieval, not model-generated advice or verification.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [query]
+              properties:
+                query:
+                  type: string
+                  minLength: 2
+                  maxLength: 200
+                limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 8
+      responses:
+        "200":
+          description: Lexical results and explicit coverage gaps.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "400":
+          description: Malformed or unreadable request body.
+        "403":
+          description: Origin validation failed.
+        "413":
+          description: Request body exceeds the bounded JSON body limit.
+        "422":
+          description: Query does not match the request schema.
+        "429":
+          description: Shared rate limit exceeded.
+        "503":
+          description: Versioned local corpus is unavailable.
+components:
+  schemas:
+    SearchResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+          required: [query, searched_documents, artifacts, gaps, limits]
+          properties:
+            query:
+              type: string
+            searched_documents:
+              type: integer
+              minimum: 0
+            artifacts:
+              type: array
+              items:
+                type: object
+                required: [id, title, summary, source, score, verified]
+                properties:
+                  id: { type: string }
+                  title: { type: string }
+                  summary: { type: string }
+                  section: { type: [string, "null"] }
+                  source: { type: string }
+                  score: { type: number }
+                  verified: { type: boolean }
+            gaps:
+              type: array
+              items:
+                type: object
+                required: [kind, detail, terms]
+                properties:
+                  kind: { type: string }
+                  detail: { type: string }
+                  terms:
+                    type: array
+                    items: { type: string }
+            limits:
+              type: array
+              items: { type: string }
