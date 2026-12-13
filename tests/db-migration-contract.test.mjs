@@ -195,6 +195,21 @@ test("duplicate numeric migration sequence numbers are rejected even when filena
   );
 });
 
+test("documented legacy migration pairs reject a third file sharing the same sequence", () => {
+  assert.throws(
+    () => createMigrationPlan({
+      migrations: [
+        { name: "0016_community_forum_moderation.sql", sha256: "a".repeat(64), sql: "SELECT 1;" },
+        { name: "0016_orcid_oauth.sql", sha256: "b".repeat(64), sql: "SELECT 2;" },
+        { name: "0016_future_collision.sql", sha256: "c".repeat(64), sql: "SELECT 3;" },
+      ],
+      trackingTableExists: true,
+      databaseIdentity: identity,
+    }),
+    /Duplicate migration sequence number: 0016/,
+  );
+});
+
 test("bootstrap migration precedes additive migrations and contains no destructive schema drops", async () => {
   const directory = fileURLToPath(new URL("../migrations/", import.meta.url));
   const files = await loadMigrationFiles(directory);
