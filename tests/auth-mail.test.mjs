@@ -58,7 +58,7 @@ test("auth email sends a bounded server-side request without exposing provider d
   await sendAuthMail({
     kind: "reset-password",
     to: "user@example.com",
-    actionUrl: "https://tamv.online/reset?token=opaque",
+    actionUrl: "https://tamv.online/reset?token=opaque&source=mail",
   }, env, fetcher);
 
   assert.equal(request.url, "https://api.resend.com/emails");
