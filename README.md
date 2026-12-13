@@ -55,7 +55,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 
 ## Estado técnico y límites
 
-**Corte de referencia:** rama `main`, commit `030d4c593737c47c7a5201809c75c228c4be96f8` (13 de diciembre de 2026). El estado de CI consultado para ese commit mostró fallos en CI, CodeQL, escaneo de secretos, SBOM/licencias y estado de Vercel. Por tanto, este corte **no se declara aprobado para producción**. Consulta los checks del commit y vuelve a ejecutar los controles para el SHA que pretendas liberar.
+**Corte de referencia:** rama `main`, commit `f35f3f6320aa797a3f0de55c2ee513b5db7d64e2` (13 de diciembre de 2026; incorpora la unificación HCU). Los checks consultados para este SHA muestran fallos en CI, CodeQL, escaneo de secretos, SBOM/licencias y estado de Vercel. Por tanto, este corte **no se declara aprobado para producción**. La revisión detallada de MSR inspeccionó también el commit inmediatamente anterior `030d4c593737c47c7a5201809c75c228c4be96f8`; los mismos grupos de checks aparecían fallidos. Consulta los checks del SHA que pretendas liberar y vuelve a ejecutar los controles.
 
 ### MSR y BookPI
 
