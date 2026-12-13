@@ -27,6 +27,7 @@ test("HCU fallback does not duplicate the federation profile as public data", ()
 test("the 3D explorer no longer offers a competing 2D map toggle", () => {
   assert.match(graph, /Unified 3D field|Campo 3D unificado/);
   assert.doesNotMatch(graph, /english \? "2D scheme" : "Esquema 2D"/);
+  assert.doesNotMatch(graph, /hcu-map-panel|view === "map"/);
   assert.match(graph, /view === "3d" \? <Hcu3DCanvas/);
 });
 
