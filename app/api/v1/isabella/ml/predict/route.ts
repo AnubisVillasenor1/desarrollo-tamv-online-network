@@ -2,6 +2,7 @@ import { z } from "zod";
 import { pool } from "@/lib/db";
 import { predictBinaryClassifier, type NativeMLModel } from "@/lib/isabella/native-ml";
 import { authorizeMLRequest, mlJson, readMLJson } from "@/lib/isabella/ml-http";
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,6 +12,12 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  const rateLimitResponse = await enforcePublicRateLimit(request, {
+    scope: "isabella-ml-inference",
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (rateLimitResponse) return rateLimitResponse;
   const auth = authorizeMLRequest(request, "ISABELLA_ML_INFERENCE_TOKEN");
   if (auth === "not_configured") return mlJson(503, { error: "ML_INFERENCE_NOT_CONFIGURED" });
   if (auth !== "ok") return mlJson(401, { error: "UNAUTHORIZED" });
