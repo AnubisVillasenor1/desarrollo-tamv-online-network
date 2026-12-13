@@ -81,3 +81,9 @@ The ML runtime guide and database migration guide document the new consent contr
 ## Decision
 
 The code now has stronger request-size handling, an enforceable consent lookup and shared rate limits for privileged ML routes. This is an implementation improvement, not a production certification. The migration is not confirmed applied, no new suite execution has been evidenced, and production deployment remains blocked pending green CI and staging validation.
+
+## CI snapshot after opening the focused PR
+
+GitHub Actions was triggered for the focused branch, but several checks reported `failure` while the connector returned no step summaries and the job-log downloads returned `BlobNotFound`. A rerun of failed jobs reproduced the reported failure state without actionable logs. `Meticulous Tests` reported success; the Vercel status remained pending at the last check. The base commit also has failed diagnostic checks, so current evidence does not establish whether the failures are caused by these code changes, the runner/workflow setup, or pre-existing repository conditions.
+
+Treat CI as **unverified/blocked**, not passed. Obtain usable logs from GitHub Actions, run the relevant commands on the exact PR head, and only then classify the failures. No production deployment or database migration was performed.
