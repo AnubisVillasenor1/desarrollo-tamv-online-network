@@ -32,8 +32,8 @@ function assertActionUrl(value: string, env: AuthMailEnvironment): URL {
   }
 
   const configuredBase =
-    env.BETTER_AUTH_URL ??
     env.APP_URL ??
+    env.BETTER_AUTH_URL ??
     (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined) ??
     (env.VERCEL_URL ? `https://${env.VERCEL_URL}` : undefined);
   if (!configuredBase) {
