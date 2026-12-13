@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { authorizeEvolutionApi } from "../governance/evolution-api-auth.ts";
+import { evaluateCapability, type CapabilityEnvironment } from "./agent-capability-policy.ts";
 import { authorizeIsabellaCapability, type IsabellaGovernanceContext, type IsabellaGovernanceResult } from "../governance/isabella-policy-gate.ts";
 import {
   MEMORY_KINDS,
@@ -245,6 +246,34 @@ export async function handleIsabellaRequest(
     : authorizeIsabellaCapability(method, path, env, now(), options.governanceContext);
   if (governance && !governance.ok) {
     return error(governance.status, governance.code, governance.reason);
+  }
+
+  // Apply the TAMV capability policy at internal read-only dispatch boundaries
+  // not covered by the signed LATAMV effectful-route map. The internal bearer
+  // token is verified above; scope and purpose are assigned server-side.
+  const guardedCapability =
+    method === "POST" && route === "orion/search"
+      ? { id: "knowledge.search" as const, scope: "knowledge:read", purpose: "isabella-orion-search" }
+      : method === "POST" && route === "mnemos/verify"
+        ? { id: "evidence.verify" as const, scope: "evidence:verify", purpose: "isabella-mnemos-verify" }
+        : null;
+  if (guardedCapability) {
+    const configuredEnvironment = env.NODE_ENV;
+    const environment: CapabilityEnvironment =
+      configuredEnvironment === "production"
+        ? "production"
+        : configuredEnvironment === "test"
+          ? "test"
+          : "development";
+    const capabilityDecision = evaluateCapability(guardedCapability.id, {
+      authenticated: true,
+      grantedScopes: [guardedCapability.scope],
+      purpose: guardedCapability.purpose,
+      environment,
+    });
+    if (!capabilityDecision.allowed) {
+      return error(403, `CAPABILITY_POLICY_${capabilityDecision.reasonCode}`, capabilityDecision.reason);
+    }
   }
 
   try {

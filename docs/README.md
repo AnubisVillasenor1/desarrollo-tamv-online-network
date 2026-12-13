@@ -28,6 +28,7 @@ This index organizes repository sources. Documentation describes contracts, deci
 
 ## Main entries
 
+- [TAMV Governed Agent Runtime — evolution design](architecture/tamv-agent-runtime-evolution.md): capability policy primitive, Hermes-derived capability patterns, DeepSeek-derived model evaluation lessons, and explicit integration gates.
 - [Repository README and quick start](../README.md).
 - [Technical reference](overview/technical-reference.md).
 - [Historical hub unification report](history/unificacion-hub-2026-11-23.md): historical, not current deployment proof.
