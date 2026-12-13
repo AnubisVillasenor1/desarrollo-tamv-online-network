@@ -22,16 +22,12 @@ export class AuthMailConfigurationError extends Error {
 }
 
 function escapeHtmlAttribute(value: string): string {
-  return value.replace(/[&<>"\']/g, (character) => {
-    const entities: Record<string, string> = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"' : "&quot;",
-      "\'": "&#39;",
-    };
-    return entities[character] ?? character;
-  });
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function assertActionUrl(value: string, env: AuthMailEnvironment): URL {
