@@ -8,7 +8,7 @@ test("password auth requires email verification and configures reset delivery", 
   const auth = read("../lib/auth.ts");
   assert.match(auth, /requireEmailVerification:\s*true/);
   assert.match(auth, /sendResetPassword:\s*async/);
-  assert.match(auth, /sendVerificationEmail:\s*async/);
+  assert.match(auth, /emailVerification:\s*\{[\s\S]*sendVerificationEmail:\s*async/);
   assert.match(auth, /sendAuthMail\(\{ kind: "verify-email"/);
   assert.match(auth, /sendAuthMail\(\{ kind: "reset-password"/);
 });
