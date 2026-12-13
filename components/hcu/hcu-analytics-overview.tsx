@@ -83,14 +83,14 @@ export function HcuAnalyticsOverview({ graph, locale, onSelectDomain }: Props) {
         <p className="eyebrow">{english ? "HCU OBSERVATORY / DESCRIPTIVE LAYER" : "OBSERVATORIO HCU / CAPA DESCRIPTIVA"}</p>
         <h3 id="hcu-analytics-title">{english ? "Structure, risk and traceability" : "Estructura, riesgo y trazabilidad"}</h3>
         <p>{english
-          ? "Computed from the current public graph snapshot. Metrics summarize declared records and structure; they are not independent validation, causal findings, or measured social impact."
-          : "Calculado desde la instantánea actual del grafo público. Las métricas resumen registros y estructura declarados; no son validación independiente, hallazgos causales ni impacto social medido."}</p>
+          ? "Computed from the unified graph snapshot. Metrics summarize source-separated declared records and structure; they are not independent validation, causal findings, or measured social impact."
+          : "Calculado desde la instantánea del grafo unificado. Las métricas resumen registros y estructura declarados con procedencia separada; no son validación independiente, hallazgos causales ni impacto social medido."}</p>
       </div>
       <span className="hcu-analytics-scope">{english ? "EXPLORATORY · NON-CAUSAL" : "EXPLORATORIO · NO CAUSAL"}</span>
     </header>
 
     <div className="hcu-analytics-kpis">
-      <article><span>{english ? "Public domains" : "Dominios públicos"}</span><strong>{graph.domains.length}</strong><small>{english ? "classification groups" : "grupos de clasificación"}</small></article>
+      <article><span>{english ? "Source domains" : "Dominios de origen"}</span><strong>{graph.domains.length}</strong><small>{english ? "classification groups" : "grupos de clasificación"}</small></article>
       <article><span>{english ? "Modeled atoms" : "Átomos modelados"}</span><strong>{graph.atoms.length}</strong><small>{stats.connected} {english ? "connected" : "conectados"} · {stats.isolated} {english ? "isolated" : "aislados"}</small></article>
       <article><span>{english ? "Declared hyperedges" : "Hiperaristas declaradas"}</span><strong>{graph.edges.length}</strong><small>{stats.crossDomainEdges} {english ? "cross-domain" : "entre dominios"}</small></article>
       <article className="is-risk"><span>{english ? "Declared risk ≥ 65" : "Riesgo declarado ≥ 65"}</span><strong>{stats.highRisk}</strong><small>{english ? "display threshold, not a validated standard" : "umbral visual, no estándar validado"}</small></article>
