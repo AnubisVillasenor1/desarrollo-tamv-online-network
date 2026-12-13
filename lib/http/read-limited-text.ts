@@ -20,7 +20,11 @@ export async function readLimitedText(request: Request, maxBytes: number): Promi
       if (done) break;
       totalBytes += value.byteLength;
       if (totalBytes > maxBytes) {
-        await reader.cancel();
+        try {
+          await reader.cancel();
+        } catch {
+          // Do not downgrade an established size violation if cancellation fails.
+        }
         return { ok: false, reason: "too_large" };
       }
       chunks.push(value);
@@ -35,6 +39,10 @@ export async function readLimitedText(request: Request, maxBytes: number): Promi
   } catch {
     return { ok: false, reason: "unreadable" };
   } finally {
-    reader.releaseLock();
+    try {
+      reader.releaseLock();
+    } catch {
+      // A broken stream must not mask the established result.
+    }
   }
 }
