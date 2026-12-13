@@ -5,7 +5,8 @@ import { join, extname } from "node:path";
 
 // Every runtime dependency must be imported somewhere in the tracked source.
 // `react-dom` is required implicitly by Next.js and is never imported by name.
-const IMPLICIT = new Set(["react-dom"]);
+// next/font/local carga las fuentes por ruta de archivo desde app/layout.tsx.
+const IMPLICIT = new Set(["react-dom", "@fontsource-variable/dm-sans", "@fontsource/instrument-serif"]);
 
 function collectFiles(dir, files = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

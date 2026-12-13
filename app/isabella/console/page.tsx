@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { IsabellaChat } from "@/components/isabella/isabella-chat";
 import { IsabellaConsole } from "@/components/isabella/isabella-console";
 import { PageIntro } from "@/components/shared/page-intro";
 import { TamvAppShell } from "@/components/tamv-app-shell";
@@ -35,7 +36,8 @@ export default async function IsabellaConsolePage({ searchParams }: { searchPara
         actions={<Link href={`/isabella?lang=${locale}`} className="text-link">{english ? "Technical record" : "Ficha técnica"}</Link>}
       />
       <section className="section">
-        <div className="container">
+        <div className="container space-y-8">
+          <IsabellaChat locale={locale} />
           <IsabellaConsole />
         </div>
       </section>

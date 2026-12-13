@@ -57,6 +57,7 @@ export async function POST(request: Request) {
         id: artifact.artifactId,
         title: artifact.title,
         summary: artifact.summary,
+        section: artifact.section ?? null,
         source: artifact.source,
         score: artifact.score,
         verified: artifact.verified,

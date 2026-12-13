@@ -95,7 +95,7 @@ import { config } from './lib/lib/config';
 import { verifyBearerToken } from './security/api-token';
 import { FixedWindowRateLimiter } from './security/rate-limit';
 import { createDefaultApiKeyStore } from './security/isabella-api-keys';
-import { createOutputGuardMiddleware } from './security/output-guard-http';
+import { createOutputGuardMiddleware, guardSerializedOutput } from './security/output-guard-http';
 import { createOptionalApiKeyAuthenticator, registerApiKeyRoutes } from './routes/api-keys';
 import { appDb } from './database/app-db';
 import { resolvePostgresConnectTimeoutMs } from './database/postgres-client';
@@ -241,6 +241,9 @@ import { registerYunEventRoutes } from './routes/yun-events';
 import { registerEconomyRoutes } from './routes/economy';
 import { registerNativeEnginesRoutes } from './routes/native-engines';
 import { registerSkillCatalogRoutes, SKILL_CATALOG_PUBLIC_SURFACE } from './routes/skill-catalog';
+import { registerGiftCatalogRoutes, GIFT_CATALOG_PUBLIC_SURFACE } from './routes/gift-catalog';
+import { registerCodexCapabilityRoutes } from './routes/codex-capabilities';
+import { registerHeptafederatedPreflightRoutes } from './routes/heptafederated-preflight';
 import { registerTreasuryRoutes } from './routes/treasury';
 import { registerOmegaRoutes } from './routes/omega';
 import { registerRevenueFabricRoutes } from './routes/revenue-fabric';
@@ -1580,6 +1583,7 @@ const federationLimiter = new FixedWindowRateLimiter(30, 60_000);
 // Programmatic clients may present a scoped key; anonymous traffic keeps the
 // stricter public quota. An invalid key never silently downgrades to public.
 app.use('/api/v1/cognition', createOptionalApiKeyAuthenticator(apiKeyStore));
+app.use('/api/v1/cognitive/request', createOptionalApiKeyAuthenticator(apiKeyStore));
 const publicProposalLimiter = new FixedWindowRateLimiter(10, 60_000);
 const publicScanLimiter = new FixedWindowRateLimiter(30, 60_000);
 const publicEconomyLimiter = new FixedWindowRateLimiter(20, 60_000);
@@ -2540,8 +2544,7 @@ app.post('/api/v1/cognition/route', async (req, res) => {
     const modelEngine = ['auto', 'sovereign', 'open-science', 'gemini'].includes(body.modelEngine)
       ? body.modelEngine
       : 'auto';
-    const gatewayAutoRoute = modelEngine === 'auto';
-    if (!gatewayAutoRoute && modelEngine !== 'sovereign' && !authorizeProviderRoute(req, res))
+    if (modelEngine !== 'auto' && modelEngine !== 'sovereign' && !authorizeProviderRoute(req, res))
       return;
     const history = sanitizePublicHistory(body.history);
     const input = typeof body.input === 'string' ? body.input.trim() : '';
@@ -2817,7 +2820,12 @@ app.post('/api/v1/cognition/route', async (req, res) => {
         }
         if (!enforceRateLimit(req, res, apiKeyCognitionLimiter, `api-key:${apiKeyRecord.id}`))
           return;
-      } else if (!enforceRateLimit(req, res, publicModelLimiter, 'public-model')) return;
+      } else {
+        // Auto may use external providers. Require operator/provider credentials
+        // before any prompt leaves the process; public local fast lanes remain available.
+        if (!authorizeProviderRoute(req, res)) return;
+        if (!enforceRateLimit(req, res, publicModelLimiter, 'public-model')) return;
+      }
       // Free/open inference is the default. Paid or billing-enabled providers are never
       // silently selected by Auto/Open Science; they require an explicit operator opt-in.
       if (modelEngine === 'auto') {
@@ -3239,10 +3247,21 @@ app.post('/api/v1/cognition/stream', async (req, res) => {
     modelEngine !== 'sovereign' &&
     !isConversationalIntent(localIntent) &&
     !isAgentableIntent(localIntent);
+  const apiKeyRecord = res.locals.isabellaApiKey as
+    { id: string; scopes: readonly string[] } | undefined;
+  if (willUseProvider && apiKeyRecord && !apiKeyRecord.scopes.includes('cognition:write')) {
+    res.status(403).json({ success: false, error: 'API_KEY_SCOPE_REQUIRED' });
+    return;
+  }
+  if (willUseProvider && !apiKeyRecord && !authorizeProviderRoute(req, res)) return;
   // Enforce the provider quota before SSE headers so a 429 remains a clean JSON
   // response. Deterministic local answers only consume the cognition bucket.
-  if (willUseProvider && !enforceRateLimit(req, res, publicModelLimiter, 'public-model-stream'))
-    return;
+  if (willUseProvider) {
+    const allowed = apiKeyRecord
+      ? enforceRateLimit(req, res, apiKeyCognitionLimiter, `api-key:${apiKeyRecord.id}`)
+      : enforceRateLimit(req, res, publicModelLimiter, 'public-model-stream');
+    if (!allowed) return;
+  }
   bookPiLedger.append({
     id: `evt-${randomUUID()}`,
     timestamp: new Date().toISOString(),
@@ -3429,6 +3448,17 @@ app.post('/api/v1/cognition/stream', async (req, res) => {
       }
     }
 
+    const outputCheck = guardSerializedOutput(JSON.stringify(answer) ?? '');
+    if (!outputCheck.allowed) {
+      sendEvent('error', {
+        success: false,
+        error: 'OUTPUT_GUARD_BLOCKED',
+        code: 'OG-DENY',
+        reasons: outputCheck.reasons,
+      });
+      if (!res.writableEnded) res.end();
+      return;
+    }
     const chunks = splitStreamChunks(answer, 180);
     turboMetrics.increment('stream.responses');
     for (let index = 0; index < chunks.length; index += 1) {
@@ -3694,15 +3724,20 @@ app.post('/api/v1/cognition/transcribe', async (req, res) => {
 app.post('/api/v1/cognitive/request', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const startedAt = new Date().toISOString();
+  const apiKeyRecord = res.locals.isabellaApiKey as
+    { id: string; scopes: readonly string[] } | undefined;
+  if (apiKeyRecord) {
+    if (!apiKeyRecord.scopes.includes('cognition:write')) {
+      res.status(403).json({ success: false, error: 'API_KEY_SCOPE_REQUIRED' });
+      return;
+    }
+  } else if (!authorizeProviderRoute(req, res)) return;
   if (!enforceRateLimit(req, res, publicCognitionLimiter, 'cognitive-request')) return;
   try {
     const body = req.body ?? {};
     const wantsGemini = body.modelEngine === 'gemini';
     if (wantsGemini) {
       if (!enforceRateLimit(req, res, publicModelLimiter, 'public-model')) return;
-      // Paid providers stay behind the same double gate as /cognition/route:
-      // authenticated public caller (in production) and explicit operator opt-in.
-      if (!authorizeProviderRoute(req, res)) return;
     }
     const input = typeof body.input === 'string' ? body.input.trim() : '';
     if (input.length > 20_000) {
@@ -3727,9 +3762,11 @@ app.post('/api/v1/cognitive/request', async (req, res) => {
     const resource = 'memory';
     const riskTier = 'LOW' as const;
 
-    // Session continuity: derive or accept a caller-supplied session id and persist
-    // the user turn before any model call so failures remain auditable.
-    const sessionId = deriveSessionId(req.get('x-session-id'));
+    // Only a verified per-client key may select a reusable session. The shared
+    // provider token and anonymous development requests receive an ephemeral id.
+    const sessionId = apiKeyRecord
+      ? deriveSessionId(req.get('x-session-id'), apiKeyRecord.id)
+      : deriveSessionId(null);
     sessionMemory.addToSession(sessionId, { role: 'user', content: input, timestamp: startedAt });
 
     // Verified knowledge retrieval happens before answering; failures degrade
@@ -4396,7 +4433,7 @@ app.post('/api/isabella/chat', async (req, res) => {
       systemPrompt:
         'Eres Isabella Villaseñor AI, LLM fundacional soberano de TAMV. Responde en español latinoamericano mexicano.',
       maxTokens: Math.min(512, typeof body.maxTokens === 'number' ? body.maxTokens : 256),
-      sessionId: deriveSessionId(req.get('x-session-id')),
+      sessionId: deriveSessionId(null),
     });
     res.json({
       success: true,
@@ -4604,7 +4641,7 @@ app.post('/api/v1/isabella/foundational', async (req, res) => {
       systemPrompt:
         'Eres Isabella Villaseñor AI, LLM fundacional soberano de TAMV. Responde en español latinoamericano mexicano.',
       maxTokens: Math.min(512, typeof body.maxTokens === 'number' ? body.maxTokens : 256),
-      sessionId: deriveSessionId(req.get('x-session-id')),
+      sessionId: deriveSessionId(null),
     });
     res.json({ success: true, ...result, timestamp: new Date().toISOString() });
   } catch (error) {
@@ -5530,6 +5567,21 @@ app.get('/api/v1/integrations/graph', async (req, res) => {
         role: 'Canonical composition, tools, skills, protocols and capability registries',
       },
       {
+        id: 'codex-capability-catalog',
+        state: 'WIRED',
+        role: 'Admin-only crosswalk API for the twenty Codex capability families',
+      },
+      {
+        id: 'ikes-release-preview',
+        state: 'WIRED',
+        role: 'Ephemeral IKES readiness evaluation; no persistence, index write or release',
+      },
+      {
+        id: 'heptafederated-preflight',
+        state: 'WIRED',
+        role: 'Admin-only advisory evaluator; client federation reports remain unverified',
+      },
+      {
         id: 'crown-aegis',
         state: 'WIRED',
         role: 'Governance, risk evaluation and fail-closed authorization',
@@ -5622,6 +5674,14 @@ app.get('/api/v1/integrations/graph', async (req, res) => {
     ],
     edges: [
       { from: 'http-ingress', to: 'genesis-runtime', state: 'WIRED' },
+      { from: 'http-ingress', to: 'codex-capability-catalog', state: 'WIRED' },
+      { from: 'codex-capability-catalog', to: 'ikes-release-preview', state: 'WIRED' },
+      { from: 'http-ingress', to: 'heptafederated-preflight', state: 'WIRED' },
+      {
+        from: 'heptafederated-preflight',
+        to: 'bookpi-legacy',
+        state: legacyBookpiEvidence?.status?.toUpperCase() ?? 'UNKNOWN',
+      },
       { from: 'genesis-runtime', to: 'crown-aegis', state: 'WIRED' },
       { from: 'genesis-runtime', to: 'ikes-memory', state: ikesEvidence?.status ?? 'UNKNOWN' },
       { from: 'genesis-runtime', to: 'atlas-store', state: atlasEvidence?.status ?? 'UNKNOWN' },
@@ -6940,6 +7000,35 @@ registerSkillCatalogRoutes({
   enforceRateLimit,
   rateLimiter: publicCognitionLimiter,
   publicSurface: SKILL_CATALOG_PUBLIC_SURFACE,
+});
+
+// CGIFTS: catálogo de regalos digitales y cotización determinista (state: draft |
+// engine-generated). Calcula repartos exactos; no cobra, no persiste pujas y no
+// promete WebXR productivo. La subasta ejecutable queda en `commerce/dream-auction`.
+registerGiftCatalogRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  publicSurface: GIFT_CATALOG_PUBLIC_SURFACE,
+});
+
+// Codex crosswalk: admin-only read access to the 20-family architecture catalog.
+// Catalog status describes source evidence and never enables or executes a capability.
+registerCodexCapabilityRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
+// Heptafederated advisory preflight. External federation reports remain untrusted
+// until an attestation verifier is configured; this route never authorizes execution.
+registerHeptafederatedPreflightRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: isaEvaluatorLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+  appendAudit: (event) => bookPiLedger.append(event),
 });
 
 // ── SCER Economy API v3 (state: draft | engine-generated) ─ núcleo económico aditivo:

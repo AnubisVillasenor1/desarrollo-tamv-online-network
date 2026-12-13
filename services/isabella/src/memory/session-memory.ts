@@ -105,9 +105,14 @@ export class SessionMemory {
   }
 }
 
-export function deriveSessionId(raw: string | undefined | null): string {
+export function deriveSessionId(raw: string | undefined | null, owner = 'public'): string {
   if (typeof raw === 'string' && raw.trim().length > 0) {
-    return createHash('sha256').update(raw.trim()).digest('hex').slice(0, 32);
+    return createHash('sha256')
+      .update(owner)
+      .update('\u0000')
+      .update(raw.trim())
+      .digest('hex')
+      .slice(0, 32);
   }
   // CSPRNG: un id de sesión anónimo no debe ser predecible (Math.random + Date.now son adivinables).
   return randomBytes(16).toString('hex');

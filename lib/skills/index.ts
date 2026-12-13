@@ -11,6 +11,7 @@ import { evidenceGateSkill } from "./packs/evidence.ts";
 import { secretBoundarySkill } from "./packs/secret-boundary.ts";
 import { presentationOutlineSkill } from "./packs/presentation.ts";
 import { argusSkill, lumenSkill, mnemosSkill, orionSkill, sophiaSkill } from "./packs/isabella.ts";
+import { nanolizeSkill } from "./packs/nanolize.ts";
 
 export * from "./contracts.ts";
 export { SkillRegistry, runSkill, runFederation } from "./registry.ts";
@@ -39,6 +40,8 @@ export {
   lumenSkill,
 } from "./packs/isabella.ts";
 export type { OrionSkillInput, LumenSkillInput } from "./packs/isabella.ts";
+export { nanolizeSkill } from "./packs/nanolize.ts";
+export type { NanolizeSkillInput, NanolizeSkillOutput } from "./packs/nanolize.ts";
 
 export const DEFAULT_SKILL_IDS = [
   "communication.presentation-outline",
@@ -48,6 +51,7 @@ export const DEFAULT_SKILL_IDS = [
   "skill.argus",
   "skill.lumen",
   "skill.mnemos",
+  "skill.nanolize",
   "skill.orion",
   "skill.sophia",
 ] as const;
@@ -62,5 +66,6 @@ export function createDefaultRegistry(): SkillRegistry {
     .register(sophiaSkill)
     .register(argusSkill)
     .register(mnemosSkill)
-    .register(lumenSkill);
+    .register(lumenSkill)
+    .register(nanolizeSkill);
 }

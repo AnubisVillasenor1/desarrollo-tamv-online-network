@@ -1,0 +1,287 @@
+{
+  "schema": "tamv-isabella-capabilities/v1",
+  "reviewedAt": "2026-12-10",
+  "semantics": "Estado declarado por revisión del código; implemented significa que existe y tiene pruebas en el repositorio, no que esté desplegado ni certificado.",
+  "federations": [
+    {
+      "id": "F1",
+      "name": "Cognitiva"
+    },
+    {
+      "id": "F2",
+      "name": "Memoria"
+    },
+    {
+      "id": "F3",
+      "name": "Gobernanza"
+    },
+    {
+      "id": "F4",
+      "name": "Seguridad"
+    },
+    {
+      "id": "F5",
+      "name": "Operaciones"
+    },
+    {
+      "id": "F6",
+      "name": "Infraestructura"
+    },
+    {
+      "id": "F7",
+      "name": "Evolución"
+    }
+  ],
+  "relations": [
+    "F1-F2",
+    "F1-F3",
+    "F1-F4",
+    "F2-F3",
+    "F3-F4",
+    "F3-F5",
+    "F5-F6",
+    "F6-F7"
+  ],
+  "capabilities": [
+    {
+      "id": "cap:01",
+      "name": "Meta-orquestador heptafederado",
+      "federation": "F1",
+      "status": "partial",
+      "exists": "Enrutado de intención y planificación de dependencias entre pasos, sin ejecutar nada.",
+      "gap": "No hay orquestador que coordine servicios ni agentes en ejecución.",
+      "evidence": [
+        "lib/isabella/lumen.ts",
+        "lib/isabella/kernel.ts"
+      ]
+    },
+    {
+      "id": "cap:02",
+      "name": "Gobernanza constitucional",
+      "federation": "F3",
+      "status": "implemented",
+      "exists": "LUMEN evalúa cada acción contra una lista permitida y falla cerrado; las integraciones con efectos exigen una política firmada con quórum Ed25519.",
+      "gap": "No usa OPA ni Kyverno; la política firmada debe configurarse en cada despliegue.",
+      "evidence": [
+        "lib/isabella/lumen.ts",
+        "lib/governance/isabella-policy-gate.ts"
+      ]
+    },
+    {
+      "id": "cap:03",
+      "name": "Identidad universal (DID, SSI, credenciales verificables)",
+      "federation": "F4",
+      "status": "partial",
+      "exists": "Cuentas con Better Auth, tokens TAMV Pass firmados e identificadores did:tamv en el registro MSR.",
+      "gap": "No implementa el modelo de datos W3C de DID ni de credenciales verificables.",
+      "evidence": [
+        "lib/auth.ts",
+        "lib/tamv-pass/tokens.ts",
+        "lib/msr/codec.ts"
+      ]
+    },
+    {
+      "id": "cap:04",
+      "name": "Zero Trust",
+      "federation": "F4",
+      "status": "partial",
+      "exists": "Sesión y rol verificados en servidor, comprobación de origen, límites de tasa y compuerta de política.",
+      "gap": "No hay mTLS entre servicios ni evaluación continua de dispositivo.",
+      "evidence": [
+        "lib/auth-helpers.ts",
+        "lib/http.ts",
+        "lib/rate-limit/server.ts"
+      ]
+    },
+    {
+      "id": "cap:05",
+      "name": "Criptografía poscuántica",
+      "federation": "F4",
+      "status": "not_implemented",
+      "exists": "Sólo Ed25519 y SHA-256. ML-DSA y SLH-DSA se reconocen como esquemas no soportados y se rechazan.",
+      "gap": "No hay Kyber, Dilithium, Falcon ni SPHINCS+, ni rotación automática de claves.",
+      "evidence": [
+        "lib/msr/v2/crypto.ts",
+        "lib/architecture/quantum-readiness.ts"
+      ]
+    },
+    {
+      "id": "cap:06",
+      "name": "Observabilidad total",
+      "federation": "F5",
+      "status": "partial",
+      "exists": "Sondas de salud y disponibilidad y métricas web vitales.",
+      "gap": "No hay trazas ni métricas OpenTelemetry de extremo a extremo.",
+      "evidence": [
+        "app/api/health/route.ts",
+        "lib/observability/web-vitals.ts"
+      ]
+    },
+    {
+      "id": "cap:07",
+      "name": "Auditoría cognitiva",
+      "federation": "F3",
+      "status": "partial",
+      "exists": "Registros de decisión con huella, recibos y bitácora LUMEN.",
+      "gap": "El registro de las decisiones de Isabella no es durable por sí mismo ni está firmado.",
+      "evidence": [
+        "lib/governance/decision-log.ts",
+        "lib/governance/decision-receipt.ts",
+        "lib/isabella/lumen.ts"
+      ]
+    },
+    {
+      "id": "cap:08",
+      "name": "Memoria multidimensional",
+      "federation": "F2",
+      "status": "partial",
+      "exists": "Memoria canónica con evidencia y hash (en proceso), memoria operativa versionada y corpus documental.",
+      "gap": "No hay memoria episódica ni estratégica persistente, ni base vectorial o de grafos.",
+      "evidence": [
+        "lib/isabella/mnemos.ts",
+        "lib/operations/memory.ts",
+        "lib/isabella/orion.ts"
+      ]
+    },
+    {
+      "id": "cap:09",
+      "name": "Resiliencia antifrágil",
+      "federation": "F5",
+      "status": "not_implemented",
+      "exists": "Existe un cálculo heurístico de antifragilidad; no actúa sobre ningún sistema.",
+      "gap": "No hay recuperación automática, conmutación ni pruebas de caos.",
+      "evidence": [
+        "lib/isabella/kernel.ts"
+      ]
+    },
+    {
+      "id": "cap:10",
+      "name": "Autoevaluación continua",
+      "federation": "F7",
+      "status": "partial",
+      "exists": "Pruebas automatizadas, puerta de evidencia, cuadro de preparación y arnés Nanolize para cambios de código.",
+      "gap": "Se ejecuta a demanda; no es continua en producción.",
+      "evidence": [
+        "lib/skills/packs/readiness.ts",
+        "lib/skills/packs/evidence.ts",
+        "lib/nanolize/harness.ts"
+      ]
+    },
+    {
+      "id": "cap:11",
+      "name": "Razón de Estado Digital (evaluación previa de cada operación)",
+      "federation": "F3",
+      "status": "implemented",
+      "exists": "Calcula impacto, riesgo, costo, beneficio y prioridad, y pasa la operación por política y seguridad antes de planificarla.",
+      "gap": "Es consultiva: las entradas las declara quien pregunta y no se aplica sola a todas las rutas del sitio.",
+      "evidence": [
+        "lib/isabella/federation.ts"
+      ]
+    },
+    {
+      "id": "cap:12",
+      "name": "OPSEC autónoma",
+      "federation": "F4",
+      "status": "partial",
+      "exists": "Detección de secretos en el repositorio, redacción antes de salir a un modelo externo y señales anti-abuso.",
+      "gap": "No hay respuesta autónoma ante incidentes.",
+      "evidence": [
+        "scripts/check-secret-boundary.mjs",
+        "lib/security/anubis-policy.ts",
+        "lib/skills/packs/secret-boundary.ts"
+      ]
+    },
+    {
+      "id": "cap:13",
+      "name": "Federaciones de infraestructura (nube pública, privada, edge, móvil, centro soberano)",
+      "federation": "F6",
+      "status": "not_implemented",
+      "exists": "La aplicación corre como un solo despliegue web con PostgreSQL.",
+      "gap": "No hay clústeres, malla de servicios ni replicación entre regiones.",
+      "evidence": [
+        "docker-compose.yml"
+      ]
+    },
+    {
+      "id": "cap:14",
+      "name": "Continuidad operativa",
+      "federation": "F5",
+      "status": "not_implemented",
+      "exists": "Hay guías operativas y comprobación de migraciones.",
+      "gap": "No hay objetivos RTO/RPO probados ni restauración ensayada.",
+      "evidence": [
+        "scripts/db-preflight.mjs"
+      ]
+    },
+    {
+      "id": "cap:15",
+      "name": "Gestión de capacidades con permisos",
+      "federation": "F3",
+      "status": "implemented",
+      "exists": "Lista permitida de skills, tokens personales con alcances y niveles de confianza en el foro.",
+      "gap": "Cada subsistema mantiene su propia matriz; no hay un catálogo único de permisos.",
+      "evidence": [
+        "lib/isabella/lumen.ts",
+        "lib/pat/http.ts",
+        "lib/forum/trust.ts"
+      ]
+    },
+    {
+      "id": "cap:16",
+      "name": "Economía computacional",
+      "federation": "F5",
+      "status": "partial",
+      "exists": "Cálculo de costo y créditos por uso de modelo.",
+      "gap": "No optimiza ni reparte recursos de cómputo.",
+      "evidence": [
+        "lib/usage-billing/ai-usage.ts"
+      ]
+    },
+    {
+      "id": "cap:17",
+      "name": "Planificación estratégica",
+      "federation": "F1",
+      "status": "partial",
+      "exists": "Simulación heurística de impacto (ARGUS) y plan por capas de un flujo.",
+      "gap": "No fija objetivos ni los sigue en el tiempo.",
+      "evidence": [
+        "lib/isabella/argus.ts",
+        "lib/isabella/kernel.ts"
+      ]
+    },
+    {
+      "id": "cap:18",
+      "name": "Metaaprendizaje",
+      "federation": "F7",
+      "status": "not_implemented",
+      "exists": "El motor de evolución puntúa repositorios con señales estáticas.",
+      "gap": "Isabella no aprende de sus respuestas ni ajusta sus reglas.",
+      "evidence": [
+        "lib/evolution-engine/cycle.ts"
+      ]
+    },
+    {
+      "id": "cap:19",
+      "name": "Interoperabilidad",
+      "federation": "F6",
+      "status": "partial",
+      "exists": "API REST documentada con OpenAPI.",
+      "gap": "No hay GraphQL, gRPC, MCP, MQTT ni AMQP.",
+      "evidence": [
+        "public/openapi.yaml"
+      ]
+    },
+    {
+      "id": "cap:20",
+      "name": "Núcleo de soberanía operacional",
+      "federation": "F3",
+      "status": "partial",
+      "exists": "Isabella funciona sin proveedor de modelo: recuperación y reglas locales y deterministas.",
+      "gap": "La aplicación sigue dependiendo de un proveedor de alojamiento y de una base de datos.",
+      "evidence": [
+        "lib/isabella/api.ts",
+        "lib/governance/digital-sovereignty.ts"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { TamvAppShell } from "@/components/tamv-app-shell";
 import { SectionAudioGuide } from "@/components/shared/section-audio-guide";
-import { FORUM_CATEGORY_POLICY, FORUM_LIMITS, FORUM_REPORT_REASONS, FORUM_RULES } from "@/lib/forum/policy";
+import { FORUM_CATEGORY_POLICY, FORUM_KINDS, FORUM_LIMITS, FORUM_REPORT_REASONS, FORUM_RULES } from "@/lib/forum/policy";
+import { FORUM_LEVELS } from "@/lib/forum/trust";
 
 export const metadata: Metadata = {
   title: "Reglas del foro comunitario TAMV",
@@ -30,6 +31,26 @@ export default function ForumRulesPage() {
             <p className="mt-1 text-sm leading-6 text-muted-foreground">{rule.text}</p>
           </li>)}
         </ol>
+      </section>
+
+      <section className="mt-10" aria-labelledby="levels-title">
+        <h2 id="levels-title" className="text-2xl font-semibold">Quién puede hacer qué</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Los permisos crecen con la participación real. Ningún nivel se compra.</p>
+        <dl className="mt-4 grid gap-3">
+          {FORUM_LEVELS.map((level) => <div className="rounded-xl border border-border bg-card p-4" key={level.id}>
+            <dt className="font-semibold">{level.title}</dt>
+            <dd className="mt-1 text-sm text-muted-foreground">{level.how}</dd>
+            <dd className="mt-1 text-sm">{level.can}</dd>
+          </div>)}
+        </dl>
+      </section>
+
+      <section className="mt-10" aria-labelledby="kinds-title">
+        <h2 id="kinds-title" className="text-2xl font-semibold">Tipos de publicación</h2>
+        <ul className="mt-4 grid list-disc gap-2 pl-5 text-sm leading-6">
+          {FORUM_KINDS.map((kind) => <li key={kind.id}><strong>{kind.label}:</strong> {kind.description}</li>)}
+        </ul>
+        <p className="mt-3 text-sm text-muted-foreground">Cada edición conserva la versión anterior con su huella SHA-256, visible públicamente. TAMV no asigna DOI: solo muestra el que la persona autora declare. La huella prueba que un texto no cambió, no que sea cierto.</p>
       </section>
 
       <section className="mt-10" aria-labelledby="topics-title">

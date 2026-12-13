@@ -174,6 +174,11 @@ export class IsabellaApiKeyStore {
     return this.degradation;
   }
 
+  /** A hydrated snapshot is required before persistent keys can be verified. */
+  get readyForVerification(): boolean {
+    return !this.persistence?.hydrate || this.hydrationSucceeded;
+  }
+
   /**
    * Async hydration for backends without a synchronous read path. A failure no
    * longer abandons the backend: a cold-start timeout must not disable

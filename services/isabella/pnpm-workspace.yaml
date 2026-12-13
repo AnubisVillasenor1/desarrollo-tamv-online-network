@@ -24,7 +24,9 @@ overrides:
   # GHSA-g3hv-75wg-m249 — DoS por amplificación de globparts. Acotado a la línea 10.x
   # que usa braintrust; subir también el minimatch de eslint cambiaría el instrumento
   # con el que se verifica todo lo demás.
-  "minimatch@>=10.0.0 <11.0.1": 11.0.1
+  "minimatch@>=10.0.0 <11.0.10": 11.0.10
+  # GHSA-qm7q-q8h9-jg8q y aviso hermano de SAFE_FOR_TEMPLATES (vía jspdf).
+  "dompurify@<3.5.0": 3.5.0
   "lodash@<4.18.1": 4.18.1
   "valibot@>=1.0.0 <1.4.2": 1.4.2
   "body-parser@>=2.0.0 <2.4.0": 2.4.0

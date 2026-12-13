@@ -1,0 +1,17 @@
+import { getRequestSession } from "@/lib/auth-helpers";
+import { forumRead } from "@/lib/forum/route";
+import { getMemberStanding } from "@/lib/forum/standing";
+import { apiError, apiJson } from "@/lib/http";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/** Nivel, permisos y actividad propios, para explicar por qué algo está o no permitido. */
+export async function GET(request: Request) {
+  return forumRead("standing", async () => {
+    const session = await getRequestSession(request.headers);
+    if (!session?.user) return apiError("Inicia sesión para ver tu nivel en el foro.", 401);
+    const { level, capabilities, activity } = await getMemberStanding(session.user.id);
+    return apiJson({ level, capabilities, activity });
+  });
+}

@@ -1,0 +1,13 @@
+{
+  "task": "Normalizar el parámetro offset de la paginación del foro.",
+  "exportName": "parseOffset",
+  "cases": [
+    { "id": "nulo", "args": [null] },
+    { "id": "normal", "args": ["50"] },
+    { "id": "negativo", "args": ["-1"] },
+    { "id": "decimal", "args": ["1.5"] },
+    { "id": "texto", "args": ["abc"] },
+    { "id": "enorme", "args": ["999999999"] },
+    { "id": "vacio", "args": [""] }
+  ]
+}

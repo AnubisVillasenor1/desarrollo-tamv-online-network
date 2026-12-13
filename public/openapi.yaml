@@ -767,6 +767,39 @@ paths:
           description: Missing, malformed or invalid token.
         "503":
           description: TAMV Pass or its offline JWKS is not configured.
+  /api/isabella/ask:
+    post:
+      operationId: askIsabella
+      tags: [Research]
+      summary: Ask Isabella a question answered with quoted sources
+      description: Local extractive answer over the versioned corpus. Same-origin, rate limited, no session, no external model; conversations are not stored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [question]
+              properties:
+                question: { type: string, minLength: 2, maxLength: 500 }
+                previous_question: { type: string, maxLength: 500 }
+      responses:
+        "200":
+          description: Answer, numbered sources, coverage and declared gaps.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "403":
+          description: Cross-origin request.
+        "422":
+          description: Invalid question.
+        "429":
+          description: Rate limit exceeded.
+        "503":
+          description: Local corpus unavailable.
   /api/health:
     get:
       operationId: getApplicationHealth
@@ -948,6 +981,76 @@ paths:
                     nullable: true
         "404":
           description: Topic not found or identifier malformed.
+        "503":
+          description: The forum database is temporarily unavailable.
+  /api/forum/tags:
+    get:
+      operationId: listCommunityForumTags
+      tags: [Community]
+      summary: List the most used tags of visible forum topics
+      responses:
+        "200":
+          description: Tag names with usage counts.
+          content:
+            application/json:
+              schema: {type: object}
+        "503":
+          description: The forum database is temporarily unavailable.
+  /api/forum/contributors:
+    get:
+      operationId: listCommunityForumContributors
+      tags: [Community]
+      summary: Top contributors of the last 30 days
+      responses:
+        "200":
+          description: Public names with reactions received and accepted answers. No account identifiers.
+          content:
+            application/json:
+              schema: {type: object}
+        "503":
+          description: The forum database is temporarily unavailable.
+  /api/forum/topics/{id}/revisions:
+    get:
+      operationId: listCommunityForumRevisions
+      tags: [Community]
+      summary: Version history of a visible topic or reply
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: replyId
+          in: query
+          required: false
+          schema: {type: string, format: uuid}
+      responses:
+        "200":
+          description: Versions with their SHA-256 content hash.
+          content:
+            application/json:
+              schema: {type: object}
+        "503":
+          description: The forum database is temporarily unavailable.
+  /api/forum/topics/{id}/citation:
+    get:
+      operationId: exportCommunityForumCitation
+      tags: [Community]
+      summary: Export a citation for a visible topic
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: format
+          in: query
+          required: false
+          schema: {type: string, enum: [text, bibtex, csl]}
+      responses:
+        "200":
+          description: Citation of the current version. A DOI appears only if the author declared one.
+          content:
+            text/plain:
+              schema: {type: string}
         "503":
           description: The forum database is temporarily unavailable.
   /api/forum/attachments/{id}:

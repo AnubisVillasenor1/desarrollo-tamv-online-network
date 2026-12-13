@@ -1,3 +1,4 @@
+import { DataUnavailable } from "@/components/shared/data-unavailable"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
@@ -21,11 +22,13 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function ProjectsPage({ searchParams }: { searchParams: SearchParams }) {
   const locale = resolveLocale((await searchParams).lang)
   const english = locale === "en"
-  const projects = await getPublicProjects()
+  const projectsResult = await getPublicProjects().catch(() => null)
+  const projects = projectsResult ?? []
   return <TamvAppShell locale={locale}>
     <PageIntro number="02" eyebrow={english ? "PROJECTS & MODULES" : "PROYECTOS Y MÓDULOS"} title={english ? "Ideas with" : "Ideas con"} accent={english ? "traceable boundaries." : "límites trazables."} description={english ? "Each project record separates its purpose, maturity, source, license, and limitations. A public listing does not imply a deployed service or independent audit." : "Cada registro separa propósito, madurez, fuente, licencia y límites. Aparecer en el catálogo no implica un servicio desplegado ni una auditoría independiente."} locale={locale} actions={<LanguageSwitch pathname="/proyectos" locale={locale} />} />
     <section className="section public-list-section"><div className="container">
       <div className="public-list-heading"><div><p className="eyebrow">{english ? "CATALOG" : "CATÁLOGO"}</p><h2>{english ? "The ecosystem, one record at a time." : "El ecosistema, registro por registro."}</h2></div><p>{english ? "The catalog currently includes {n} public project records.".replace("{n}", String(projects.length)) : `El catálogo contiene ${projects.length} registros públicos de proyecto.`}</p></div>
+      {!projectsResult && <DataUnavailable english={english} />}
       <div className="project-directory-grid">{projects.map((project) => <article className="project-directory-card" key={project.id}>
         <div className="directory-card-top"><span>{projectCategoryLabel(project.category, locale)}</span><span className="status-pill">{project.maturity}</span></div>
         <p className="project-subtitle">{english ? project.subtitleEn : project.subtitleEs}</p>
@@ -35,7 +38,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
         <Link className="text-link" href={`/proyectos/${project.slug}?lang=${locale}`}>{english ? "View record" : "Ver ficha"} <ArrowUpRight aria-hidden="true" /></Link>
       </article>)}</div>
       <p className="editorial-caveat">{english ? "Maturity terms are descriptive labels from project documentation, not a standardized readiness score." : "Las etiquetas de madurez describen el material del proyecto; no constituyen una escala estandarizada de preparación."}</p>
-      <p><Link className="text-link" href={`/isabella?lang=${locale}`}>{english ? "Isabella AI / TINA — governed federated intelligence, 54% overall progress, not certified for production" : "Isabella AI / TINA — inteligencia federada gobernada, 54% de avance global, no certificada para producción"} <ArrowUpRight aria-hidden="true" /></Link></p>
+      <p><Link className="text-link" href={`/isabella?lang=${locale}`}>{english ? "Isabella — ask her about TAMV: local answers with sources, not certified for production" : "Isabella — pregúntale sobre TAMV: respuestas locales con fuentes, no certificada para producción"} <ArrowUpRight aria-hidden="true" /></Link></p>
     </div></section>
   <TamvSectionMedia area="projects" locale={locale} />
       </TamvAppShell>

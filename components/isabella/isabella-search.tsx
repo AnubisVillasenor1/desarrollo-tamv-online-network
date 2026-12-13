@@ -11,6 +11,7 @@ type Artifact = {
   title: string;
   summary: string;
   source: string;
+  section?: string | null;
   score: number;
   verified: boolean;
 };
@@ -171,7 +172,7 @@ export function IsabellaSearch({ locale }: { locale: Locale }) {
               </span>
             </div>
             <p className="mt-2 text-sm leading-6 text-slate-700">{artifact.summary}</p>
-            <p className="mt-2 break-all font-mono text-[11px] text-slate-500">{artifact.source}</p>
+            <p className="mt-2 break-all font-mono text-[11px] text-slate-500">{artifact.source}{artifact.section ? ` · § ${artifact.section}` : ""}</p>
             <ListenButton
               text={`${artifact.title}. ${artifact.summary}`}
               label={english ? "Listen to excerpt" : "Escuchar extracto"}

@@ -387,6 +387,166 @@ components:
           type: number
           format: float
 
+    CodexCapability:
+      type: object
+      required: [id, name, masterFederation, status, sourcePaths, apiSurfaces, boundary, buildEvidence]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        masterFederation:
+          type: string
+          enum: [COGNITIVE, GOVERNANCE, SECURITY, MEMORY, OPERATIONAL, INFRASTRUCTURAL, STRATEGIC]
+        status:
+          type: string
+          enum: [code-present, partial, provider-dependent, design-only]
+        sourcePaths:
+          type: array
+          items: { type: string }
+        apiSurfaces:
+          type: array
+          description: Rutas relacionadas que existen en el código; no implican cobertura completa ni salud del runtime.
+          items: { type: string }
+        boundary: { type: string }
+        buildEvidence:
+          type: object
+          required: [state]
+          properties:
+            state:
+              type: string
+              enum: [source-snapshot, stale-catalog, capability-missing, unavailable]
+            reason: { type: string }
+            generatedAt: { type: string, format: date-time }
+            catalogSha256: { type: string }
+            sourceRevision:
+              type: object
+              properties:
+                commit: { type: [string, 'null'] }
+                dirty: { type: [boolean, 'null'] }
+            sourcePaths:
+              type: array
+              items:
+                type: object
+                required: [path, kind, fileCount, sha256]
+                properties:
+                  path: { type: string }
+                  kind: { type: string, enum: [file, directory] }
+                  fileCount: { type: integer }
+                  sha256: { type: string }
+            apiSurfaces:
+              type: array
+              items:
+                type: object
+                required: [route, sourceFiles]
+                properties:
+                  route: { type: string }
+                  sourceFiles:
+                    type: array
+                    items:
+                      type: object
+                      required: [path, sha256]
+                      properties:
+                        path: { type: string }
+                        sha256: { type: string }
+
+    CodexCapabilityCatalogResponse:
+      type: object
+      required: [success, version, disclosure, summary, count, capabilities]
+      properties:
+        success: { type: boolean, const: true }
+        version: { type: string }
+        disclosure: { type: string }
+        summary:
+          type: object
+          required: [total, byStatus, byFederation]
+          properties:
+            total: { type: integer }
+            byStatus:
+              type: object
+              additionalProperties: { type: integer }
+            byFederation:
+              type: object
+              additionalProperties: { type: integer }
+        count: { type: integer }
+        capabilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/CodexCapability'
+
+    CodexCapabilityDetailResponse:
+      type: object
+      required: [success, disclosure, capability]
+      properties:
+        success: { type: boolean, const: true }
+        disclosure: { type: string }
+        capability:
+          $ref: '#/components/schemas/CodexCapability'
+
+    CodexCapabilityKnowledgePreviewResponse:
+      type: object
+      required: [success, disclosure, capability, previewOnly, evaluation, note]
+      properties:
+        success: { type: boolean, const: true }
+        disclosure: { type: string }
+        capability:
+          type: object
+          required: [id, status, sourcePaths, apiSurfaces, buildEvidence]
+          properties:
+            id: { type: string }
+            status: { type: string }
+            sourcePaths:
+              type: array
+              items: { type: string }
+            apiSurfaces:
+              type: array
+              items: { type: string }
+            buildEvidence:
+              $ref: '#/components/schemas/CodexCapability/properties/buildEvidence'
+        previewOnly: { type: boolean, const: true }
+        evaluation:
+          type: object
+          required: [entry, stages, released]
+          properties:
+            entry: { type: object }
+            stages:
+              type: array
+              items:
+                type: object
+                required: [stage, ok, detail]
+                properties:
+                  stage: { type: string }
+                  ok: { type: boolean }
+                  detail: { type: string }
+            released: { type: boolean, const: false }
+        note: { type: string }
+
+    HeptafederatedPreflightResponse:
+      type: object
+      required: [success, result, scope, limitations]
+      properties:
+        success: { type: boolean, const: true }
+        scope: { type: string, const: advisory-preflight }
+        result:
+          type: object
+          required: [operationId, decision, reasons, consensus, executed]
+          properties:
+            operationId: { type: string }
+            decision: { type: string, enum: [ALLOW, REVIEW, DENY] }
+            reasons:
+              type: array
+              items: { type: string }
+            consensus:
+              type: object
+              properties:
+                approvals: { type: integer }
+                abstentions: { type: integer }
+                rejections: { type: integer }
+                quorum: { type: integer }
+                received: { type: integer }
+            executed: { type: boolean, const: false }
+        limitations:
+          type: array
+          items: { type: string }
+
 paths:
   /health:
     get:
@@ -1653,6 +1813,162 @@ paths:
           description: SKILL_ID_INVALID
         "404":
           description: SKILL_NOT_FOUND
+  /api/v1/codex/capabilities:
+    get:
+      summary: Inventario administrativo de familias de capacidad del Codex TAMV
+      description: Catálogo reconciliado de capacidades y evidencia de código. Solo lectura, requiere GENESIS_ADMIN_API_TOKEN y nunca concede autoridad, ejecuta herramientas ni acredita estado productivo. Admite filtro exacto por status.
+      operationId: listCodexCapabilities
+      security:
+        - AdminBearer: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [code-present, partial, provider-dependent, design-only]
+      responses:
+        "200":
+          description: Familias del catálogo, conteos por estado y límites declarados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodexCapabilityCatalogResponse'
+        "400":
+          description: CAPABILITY_STATUS_INVALID
+        "401":
+          description: No autorizado
+        "503":
+          description: Token administrativo no configurado
+  /api/v1/integrations/graph:
+    get:
+      summary: Grafo de integraciones y evidencia de readiness del runtime
+      description: Requiere GENESIS_ADMIN_API_TOKEN. Distingue nodos de código cableados, dependencias evaluadas y evidencia de disponibilidad. WIRED indica una ruta de código, no salud productiva; consulte el descargo incluido en la respuesta.
+      operationId: getRuntimeIntegrationGraph
+      security:
+        - AdminBearer: []
+      responses:
+        "200":
+          description: Grafo de módulos, aristas, readiness y evidencia disponible
+        "401":
+          description: No autorizado
+        "503":
+          description: Token administrativo no configurado
+  /api/v1/codex/capabilities/{id}:
+    get:
+      summary: Obtener una familia de capacidad del Codex por id
+      description: Vista administrativa con estado de evidencia, rutas fuente y límites declarados. La presencia de código relacionado no prueba su cableado integral o disponibilidad productiva.
+      operationId: getCodexCapability
+      security:
+        - AdminBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Capacidad solicitada y descargo epistemológico
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodexCapabilityDetailResponse'
+        "400":
+          description: CAPABILITY_ID_INVALID
+        "401":
+          description: No autorizado
+        "404":
+          description: CAPABILITY_NOT_FOUND
+        "503":
+          description: Token administrativo no configurado
+  /api/v1/codex/capabilities/{id}/knowledge-preview:
+    get:
+      summary: Previsualizar la admisión IKES de una familia Codex
+      description: Construye una entrada efímera E0_UNVERIFIED y ejecuta el pipeline IKES sin persistirla ni liberarla. Las rutas de código son candidatas y no cuentan como evidencia validada. Requiere GENESIS_ADMIN_API_TOKEN.
+      operationId: previewCodexCapabilityKnowledgeAdmission
+      security:
+        - AdminBearer: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Resultado efímero del pipeline con etapas bloqueantes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodexCapabilityKnowledgePreviewResponse'
+        "400":
+          description: CAPABILITY_ID_INVALID
+        "401":
+          description: No autorizado
+        "404":
+          description: CAPABILITY_NOT_FOUND
+        "503":
+          description: Token administrativo no configurado
+  /api/v1/governance/heptafederated/preflight:
+    post:
+      summary: Evaluar una precondición federada de forma consultiva
+      description: Ejecuta el evaluador determinista sobre reportes aportados por el cliente. Los reportes se fuerzan a no verificados, por lo que la API nunca devuelve autorización ALLOW. Registra la evaluación en BookPI antes de responder; no aprueba ni ejecuta operaciones.
+      operationId: evaluateHeptafederatedPreflight
+      security:
+        - AdminBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [operation, assessments]
+              properties:
+                operation:
+                  type: object
+                  additionalProperties: false
+                  required: [operationId, actorId, action, resource, policyAllowed, identityVerified, zeroTrustVerified, impactScore, riskScore, expectedBenefit, estimatedCost, costLimit]
+                  properties:
+                    operationId: { type: string, minLength: 1, maxLength: 128, pattern: '\S' }
+                    actorId: { type: string, minLength: 1, maxLength: 256, pattern: '\S' }
+                    action: { type: string, minLength: 1, maxLength: 256, pattern: '\S' }
+                    resource: { type: string, minLength: 1, maxLength: 512, pattern: '\S' }
+                    policyAllowed: { type: boolean }
+                    identityVerified: { type: boolean }
+                    zeroTrustVerified: { type: boolean }
+                    impactScore: { type: number, minimum: 0, maximum: 1 }
+                    riskScore: { type: number, minimum: 0, maximum: 1 }
+                    expectedBenefit: { type: number, minimum: 0 }
+                    estimatedCost: { type: number, minimum: 0 }
+                    costLimit: { type: number, minimum: 0 }
+                assessments:
+                  type: array
+                  maxItems: 7
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [federation, health, vote, riskScore, assessedAt]
+                    properties:
+                      federation: { type: string, enum: [COGNITIVE, GOVERNANCE, SECURITY, MEMORY, OPERATIONAL, INFRASTRUCTURAL, STRATEGIC] }
+                      health: { type: string, enum: [READY, DEGRADED, UNAVAILABLE] }
+                      vote: { type: string, enum: [APPROVE, ABSTAIN, REJECT] }
+                      riskScore: { type: number, minimum: 0, maximum: 1 }
+                      assessedAt: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Resultado consultivo y limitaciones epistemológicas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HeptafederatedPreflightResponse'
+        "400":
+          description: PREFLIGHT_REQUEST_INVALID
+        "401":
+          description: No autorizado
+        "503":
+          description: Token administrativo no configurado o evidencia no registrable
   /api/v1/tamv/status:
     get:
       summary: Estado del motor TAMV Kaos Audio System
@@ -1741,3 +2057,83 @@ paths:
           description: Límite de CPU por cliente alcanzado
         "503":
           description: Token de administración no configurado
+
+  /api/v1/gifts/catalog:
+    get:
+      summary: Catálogo determinista de regalos digitales (CGIFTS)
+      description: Catálogo de solo lectura con precios en centavos enteros de USD, categorías y descriptores de efecto. No cobra ni mueve fondos; los efectos XR son descriptores y no acreditan un renderer productivo.
+      operationId: listGiftCatalog
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [light, epic, legendary, ultra]
+        - name: renderTier
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [webxr, webgl3d, 2d]
+        - name: maxPriceMinor
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "200":
+          description: Catálogo filtrado, resumen por categoría y fundsMoved=false
+        "400":
+          description: GIFT_CATEGORY_INVALID, GIFT_RENDER_TIER_INVALID o GIFT_MAX_PRICE_INVALID
+        "429":
+          description: Límite de peticiones alcanzado
+
+  /api/v1/gifts/catalog/{id}:
+    get:
+      summary: Detalle de un regalo del catálogo CGIFTS
+      operationId: getGiftById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Regalo encontrado; fundsMoved=false
+        "404":
+          description: GIFT_NOT_FOUND
+        "429":
+          description: Límite de peticiones alcanzado
+
+  /api/v1/gifts/quote:
+    post:
+      summary: Cotización exacta de un regalo (sin mover fondos)
+      description: Calcula comisión de plataforma, parte del creador y reparto 20/30/50 de la comisión. Todos los importes son centavos enteros; creatorMinor + platformFeeMinor === priceMinor. No cobra, no debita y no liquida.
+      operationId: quoteGift
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [giftId]
+              properties:
+                giftId:
+                  type: string
+                platformFeeBps:
+                  type: integer
+                  minimum: 1000
+                  maximum: 3000
+                  default: 1500
+      responses:
+        "200":
+          description: Cotización con reparto exacto y fundsMoved=false
+        "400":
+          description: GIFT_ID_REQUIRED, GIFT_COMMISSION_INVALID o GIFT_COMMISSION_OUT_OF_RANGE
+        "404":
+          description: GIFT_NOT_FOUND
+        "429":
+          description: Límite de peticiones alcanzado

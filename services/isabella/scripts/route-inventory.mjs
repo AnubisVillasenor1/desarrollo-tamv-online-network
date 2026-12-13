@@ -1,7 +1,7 @@
 /**
  * route-inventory.mjs — Inventario estático de rutas HTTP (ISA-482 / ISA-451..458).
  *
- * Parsea `src/server.ts` (sin ejecutarlo), extrae cada `app.<method>(<path>, ...)`,
+ * Parsea los módulos TypeScript de `src/` (sin ejecutarlos), extrae cada `app.<method>(<path>, ...)`,
  * resume los controles observados (auth / rate-limit / validación) y cruza cada
  * ruta contra los contratos de tipo (`src/inference/types.ts`), la documentación
  * (`docs/spec/BLUEPRINT-API-v4.2.0.md`) y las pruebas que citan la ruta.
@@ -20,6 +20,7 @@ const REPO_ROOT = process.cwd();
 const SRC_DIR = path.join(REPO_ROOT, "src");
 const TYPES_FILE = path.join(REPO_ROOT, "src", "inference", "types.ts");
 const API_BLUEPRINT = path.join(REPO_ROOT, "docs", "spec", "BLUEPRINT-API-v4.2.0.md");
+const OPENAPI_FILE = path.join(REPO_ROOT, "docs", "api", "openapi.yaml");
 const TEST_DIR = path.join(REPO_ROOT, "test");
 const OUT_DIR = path.join(REPO_ROOT, "docs", "api");
 const OUT_JSON = path.join(OUT_DIR, "route-inventory.json");
@@ -150,6 +151,40 @@ function collectRouteReferences() {
     }
   }
 
+  // OpenAPI paths are a machine-readable method/route contract. The parser is
+  // intentionally limited to the top-level `paths` section and common verbs.
+  if (fs.existsSync(OPENAPI_FILE)) {
+    const lines = readText(OPENAPI_FILE).split(/\r?\n/);
+    let inPaths = false;
+    let currentPath = null;
+    for (const line of lines) {
+      if (/^paths:\s*$/.test(line)) {
+        inPaths = true;
+        currentPath = null;
+        continue;
+      }
+      if (inPaths && /^[A-Za-z][A-Za-z0-9_-]*:\s*$/.test(line)) {
+        inPaths = false;
+        currentPath = null;
+        continue;
+      }
+      if (!inPaths) continue;
+
+      const pathMatch = line.match(/^  (\/[^:]+):\s*$/);
+      if (pathMatch) {
+        currentPath = pathMatch[1].replace(/\{([^}]+)\}/g, ":$1");
+        continue;
+      }
+      const methodMatch = line.match(/^    (get|post|put|patch|delete):\s*$/i);
+      if (currentPath && methodMatch) {
+        record(
+          currentPath,
+          `openapi:${methodMatch[1].toUpperCase()}:${path.relative(REPO_ROOT, OPENAPI_FILE).replace(/\\/g, "/")}`,
+        );
+      }
+    }
+  }
+
   return references;
 }
 
@@ -200,7 +235,9 @@ function main() {
         refPath === entry.route ||
         (refPath.includes(":") && entry.route.startsWith(refPath.split(":")[0]))
       ) {
-        bases.push(...why);
+        bases.push(...why.filter((basis) =>
+          !basis.startsWith("openapi:") || basis.startsWith(`openapi:${entry.method}:`),
+        ));
       }
     }
     const token = domainToken(entry.route).toLowerCase();
@@ -265,7 +302,7 @@ function renderMarkdown(routes, typeContracts) {
 > evidencia (*CAPABILITY ≠ AUTHORITY ≠ EVIDENCE*, AGENTS.md).
 
 - **Generado:** ${generatedAt}
-- **Fuente:** \`src/server.ts\` (parseo estático, sin ejecutar el servidor)
+- **Fuente:** \`src/**/*.ts\` (parseo estático, sin ejecutar el servidor)
 - **Rutas totales:** ${routes.length} · **Sensibles:** ${sensitiveCount} · **Con contrato verificado:** ${verifiedCount}
 - **Contratos de tipo considerados:** ${typeContracts.map((c) => `\`${c}\``).join(", ") || "ninguno"}
 
@@ -288,7 +325,7 @@ node scripts/route-inventory.mjs
 \`\`\`
 
 El script reescribe por completo \`docs/api/route-inventory.json\` y este README.
-No requiere dependencias ni red. Si \`src/server.ts\` no tiene rutas parseables,
+No requiere dependencias ni red. Si \`src/**/*.ts\` no tiene rutas parseables,
 reporta la verdad: lista vacía + aviso en consola.
 
 ## Semántica de \`verified\`
@@ -298,7 +335,9 @@ una referencia externa al contrato de la ruta:
 
 1. una **prueba** que cita la ruta (\`test:...\`), o
 2. la **documentación** canónica (\`docs:docs/spec/BLUEPRINT-API-v4.2.0.md\`), o
-3. un **contrato de tipo** cuyo nombre comparte el dominio de la ruta
+3. un **contrato OpenAPI** que declara el método y la ruta
+   (\`openapi:GET:docs/api/openapi.yaml\`), o
+4. un **contrato de tipo** cuyo nombre comparte el dominio de la ruta
    (\`types:src/inference/types.ts:...\`).
 
 Ser simplemente un handler de Express tipado por inferencia **no** cuenta como

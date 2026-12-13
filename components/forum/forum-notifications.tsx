@@ -6,7 +6,7 @@ import { Bell, CheckCheck } from "lucide-react";
 
 type Notification = {
   id: string;
-  type: "reply" | "report_resolved" | "moderation";
+  type: "reply" | "report_resolved" | "moderation" | "accepted";
   title: string;
   body: string;
   topicId: string | null;

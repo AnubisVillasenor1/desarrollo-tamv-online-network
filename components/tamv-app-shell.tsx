@@ -23,8 +23,8 @@ export function TamvAppShell({ children, locale = "es", vertical }: { children: 
           <Link href={localizedPath("/estudio", locale)}>{english ? "Study & research" : "Estudio e investigación"}</Link>
           <Link href={localizedPath("/comunidad", locale)}>{english ? "Community Devs" : "Community Devs"}</Link>
           <Link href={localizedPath("/foro", locale)}>{english ? "Community forum" : "Foro comunitario"}</Link>
-          <Link href={`${localizedPath("/sign-up", locale)}?lang=${locale}`}>{english ? "Create account" : "Crear cuenta"}</Link>
-          <Link href={`${localizedPath("/sign-in", locale)}?lang=${locale}`}>{english ? "Sign in" : "Iniciar sesión"}</Link>
+          <Link href={localizedPath("/sign-up", locale)}>{english ? "Create account" : "Crear cuenta"}</Link>
+          <Link href={localizedPath("/sign-in", locale)}>{english ? "Sign in" : "Iniciar sesión"}</Link>
           <Link href={localizedPath("/origenes", locale)}>{english ? "Origins" : "Orígenes"}</Link>
           <Link href={localizedPath("/quienes-somos", locale)}>{english ? "Institutional identity" : "Identidad institucional"}</Link>
           <Link href={localizedPath("/investigacion", locale)}>{english ? "Research" : "Investigación"}</Link>

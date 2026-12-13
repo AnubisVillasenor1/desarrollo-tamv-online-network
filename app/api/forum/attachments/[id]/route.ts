@@ -1,10 +1,9 @@
 import { getPublicAttachment } from "@/lib/forum/attachments";
 import { apiError } from "@/lib/http";
+import { UUID_PATTERN } from "@/lib/validation/uuid";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /** Builds a Content-Disposition header that is safe for any filename (RFC 5987). */
 function attachmentDisposition(filename: string): string {
@@ -16,7 +15,13 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const { id } = await context.params;
   if (!UUID_PATTERN.test(id)) return apiError("Archivo no encontrado.", 404);
 
-  const file = await getPublicAttachment(id);
+  let file: Awaited<ReturnType<typeof getPublicAttachment>>;
+  try {
+    file = await getPublicAttachment(id);
+  } catch (error) {
+    console.error("Community forum attachment read failed", error instanceof Error ? error.message : "unknown error");
+    return apiError("El archivo no está disponible temporalmente.", 503);
+  }
   if (!file) return apiError("Archivo no encontrado.", 404);
 
   return new Response(new Uint8Array(file.content), {

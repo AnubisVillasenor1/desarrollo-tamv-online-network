@@ -42,7 +42,7 @@ export default async function MemberProfilePage({ params }: { params: Params }) 
               : <ol className="community-forum-recent">
                 {profile.recentTopics.map((topic) => <li key={topic.id}>
                   <Link href={`/foro/${topic.id}`}>{topic.title}</Link>
-                  <span> · {topic.replyCount} respuestas · {new Date(topic.createdAt).toLocaleDateString("es-MX", { dateStyle: "medium" })}</span>
+                  <span> · {topic.replyCount} {topic.replyCount === 1 ? "respuesta" : "respuestas"} · {new Date(topic.createdAt).toLocaleDateString("es-MX", { dateStyle: "medium" })}</span>
                 </li>)}
               </ol>}
           </div>

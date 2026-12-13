@@ -50,6 +50,10 @@ Migration `0021_forum_attachments.sql` adds `public.forum_attachments`, with the
 - `GET /api/forum/attachments/:id` serves the bytes only while the topic, and the reply if there is one, are visible. It forces a download (`Content-Disposition: attachment`), sends `nosniff`, and sets a sandbox CSP. Responses are cached for 5 minutes, so a file hidden by a moderator may remain cached for up to that time.
 - Public listings return metadata only, never the bytes.
 
+## Community features (migration 0031)
+
+Trust levels, post kinds, edit history, polls, events, follows, bookmarks and temporary silences are described in `docs/community/foro-tamv.md`. Migration `0031_forum_community_features.sql` must be applied before deploying that code.
+
 ## Migration state
 
 Migrations `0020` and `0021` are prepared in the repository and **not applied** to any database. Apply them with the same procedure as migration 0016 above.

@@ -20,6 +20,8 @@ import {
 } from "../operations/memory.ts";
 import type { MemoryKind, MemoryStatus } from "../operations/memory.ts";
 import { buildMemoryEntry, MemoryStore, verifyMemoryEntry } from "./mnemos.ts";
+import { assessOperation, federationMap } from "./federation.ts";
+import { analyzeCandidate } from "../nanolize/harness.ts";
 import { findArtifact, searchCorpus } from "./orion.ts";
 import { synthesize } from "./sophia.ts";
 import { simulate, validateArgusInput } from "./argus.ts";
@@ -183,6 +185,7 @@ export function isabellaManifest() {
       { id: "skill.mnemos", name: "MNEMOS", purpose: "Memoria canónica con evidencia y hash." },
       { id: "skill.lumen", name: "LUMEN", purpose: "Gobernanza constitucional fail-closed." },
       { id: "skill.deepseek", name: "DeepSeek", purpose: "Modelo externo opcional, gobernado y sin herramientas." },
+      { id: "skill.nanolize", name: "Nanolize", purpose: "Análisis estático de reducciones de código; no ejecuta código." },
       { id: "skill.latido", name: "LATIDO-G", purpose: "Sidecar de simulación zero-order y gobernanza criptográfica; desactivado sin configuración." },
     ],
     endpoints: [
@@ -207,6 +210,9 @@ export function isabellaManifest() {
       "POST kernel/mesh",
       "GET latido/status",
       "POST latido/toy-run",
+      "GET federation/map",
+      "POST federation/assess",
+      "POST nanolize/analyze",
     ],
     limits: [
       "El modo por defecto es determinista y local: no usa red ni modelos generativos.",
@@ -395,6 +401,33 @@ export async function handleIsabellaRequest(
 
     if (method === "GET" && route === "manifest") {
       return json(200, { success: true, traceId, data: isabellaManifest() });
+    }
+
+    if (method === "GET" && route === "federation/map") {
+      return json(200, { success: true, traceId, data: federationMap() });
+    }
+
+    if (method === "POST" && route === "federation/assess") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      return json(200, { success: true, traceId, data: assessOperation(body.value, now()) });
+    }
+
+    if (method === "POST" && route === "nanolize/analyze") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (!isRecord(body.value) || typeof body.value.baselineSource !== "string" || typeof body.value.candidateSource !== "string"
+        || !body.value.baselineSource.trim() || !body.value.candidateSource.trim()) {
+        return error(422, "INVALID_SOURCES");
+      }
+      return json(200, {
+        success: true,
+        traceId,
+        data: {
+          ...analyzeCandidate(body.value.baselineSource, body.value.candidateSource),
+          limits: ["Análisis estático: no ejecuta código ni demuestra que la conducta se conserve (usa pnpm nanolize)."],
+        },
+      });
     }
 
     if (method === "POST" && route === "orion/search") {

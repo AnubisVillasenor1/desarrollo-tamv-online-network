@@ -1,3 +1,4 @@
+import { DataUnavailable } from "@/components/shared/data-unavailable"
 import type { Metadata } from "next"
 import { ArrowUpRight, FileSearch, GitBranch } from "lucide-react"
 import { TamvAppShell } from "@/components/tamv-app-shell"
@@ -61,7 +62,8 @@ export default async function SourcesPage({ searchParams }: { searchParams: Sear
   const locale = resolveLocale((await searchParams).lang)
   const english = locale === "en"
   const sourceCount = Object.keys(sourceRepositories).length
-  const projects = await getPublicProjects()
+  const projectsResult = await getPublicProjects().catch(() => null)
+  const projects = projectsResult ?? []
   const linkedProjects = projects.filter((project) => project.sourceUrl)
   return <TamvAppShell locale={locale}>
     <PageIntro number="05" eyebrow={english ? "SOURCE REGISTER & PROVENANCE" : "REGISTRO DE FUENTES Y PROCEDENCIA"} title={english ? "Unify through" : "Unificar mediante"} accent={english ? "traceable contracts." : "contratos trazables."} description={english ? "Source repositories are connected as references, not blindly merged. Each integration must preserve purpose, license, maturity, commit, and independent review." : "Los repositorios fuente se conectan como referencias, no se fusionan a ciegas. Cada integración debe conservar propósito, licencia, madurez, commit y revisión independiente."} locale={locale} actions={<LanguageSwitch pathname="/fuentes" locale={locale} />} />
@@ -79,7 +81,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Sear
         })}</ul>
         <p className="source-status">{english ? family.stateEn : family.stateEs}</p>
       </article>)}</div>
-      <div className="source-records"><div><p className="eyebrow">{english ? "PINNED PROJECT RECORDS" : "FICHAS DE PROYECTO ANCLADAS"}</p><h2>{english ? "Commits and licenses, per record." : "Commits y licencias, por registro."}</h2></div>{linkedProjects.map((project) => <article className="source-record" key={project.id}><div><strong>{english ? project.titleEn : project.titleEs}</strong><span>{project.verificationStatus.replaceAll("_", " ")}</span></div><p>{project.sourceCommit ? `Commit ${project.sourceCommit}` : (english ? "Commit not recorded" : "Commit no registrado")} · {project.license ?? (english ? "License undeclared" : "Licencia no declarada")}</p><a href={project.sourceUrl!} target="_blank" rel="noopener noreferrer">{english ? "Open source snapshot" : "Abrir snapshot de fuente"} <ArrowUpRight aria-hidden="true" /></a></article>)}</div>
+      <div className="source-records"><div><p className="eyebrow">{english ? "PINNED PROJECT RECORDS" : "FICHAS DE PROYECTO ANCLADAS"}</p><h2>{english ? "Commits and licenses, per record." : "Commits y licencias, por registro."}</h2></div>{!projectsResult && <DataUnavailable english={english} />}{linkedProjects.map((project) => <article className="source-record" key={project.id}><div><strong>{english ? project.titleEn : project.titleEs}</strong><span>{project.verificationStatus.replaceAll("_", " ")}</span></div><p>{project.sourceCommit ? `Commit ${project.sourceCommit}` : (english ? "Commit not recorded" : "Commit no registrado")} · {project.license ?? (english ? "License undeclared" : "Licencia no declarada")}</p><a href={project.sourceUrl!} target="_blank" rel="noopener noreferrer">{english ? "Open source snapshot" : "Abrir snapshot de fuente"} <ArrowUpRight aria-hidden="true" /></a></article>)}</div>
       <p className="editorial-caveat">{english ? "Repositories remain under their own licenses. Only public links are listed; private repositories are not exposed. A missing license means reuse is not authorized by this register. Records without pinned commits refer to the repository's current default branch, not a reproducible snapshot." : "Cada repositorio conserva su licencia. Solo se listan enlaces públicos; los repositorios privados no se exponen. La falta de licencia significa que este registro no autoriza la reutilización. Las fichas sin commit fijado remiten a la rama predeterminada actual, no a un snapshot reproducible."}</p>
     </div></section>
   <TamvResearchCitations locale={locale} />

@@ -137,16 +137,16 @@ node scripts/repository-assurance.mjs  # 44/44 gates
 
 Un solo porcentaje, calculado por `scripts/production-progress.mjs` sobre cuatro ejes con peso declarado y evidencia sellada en `docs/status/production-progress-evidence.json`. Para reproducirlo: `node scripts/production-progress.mjs`; `--check` falla si la evidencia no corresponde al árbol actual.
 
-- **62,6 % es avance ponderado, no aptitud.** Con `health_readiness` en `failed` el sistema **no es desplegable hoy**, y el número no afirma lo contrario.
+- **21,6 % es avance ponderado, no aptitud.** Con las diez puertas de despliegue sin evidencia sellada el sistema **no es desplegable hoy**, y el número no afirma lo contrario.
 
 ## Evidencia actual
 
-AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=19.7%
+AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=21.6%
 
-> Nota: esta cifra es la que calcula `scripts/production-progress.mjs` en este árbol (19.8 %). El avance ponderado global declarado es 62,6 % (ver §Avance medido). Ambas cifras son válidas en su contexto; la primera es el output del instrumento, la segunda es la estimación ponderada de producción. Ninguna es aptitud: con `health_readiness` en `failed` el sistema no es desplegable hoy.
+> Nota: esta cifra es la que calcula `scripts/production-progress.mjs` en este árbol. Es el output del instrumento (avance ponderado, no aptitud): con `health_readiness` sin evidencia y 0/10 puertas de despliegue cerradas, el sistema no es desplegable hoy.
 Mientras no exista un denominador de requisitos ponderados y reproducible, una cifra agregada sería especulación y no se presenta como hecho.
 
-- **397 archivos de prueba / 2843 pruebas verdes**.
+- **414 archivos de prueba / 2971 pruebas verdes**.
 - `tsc --noEmit` = 0, `tsc -p tsconfig.layers.json` = 0.
 - ESLint 0 warnings, Prettier limpio en archivos nuevos.
 - Build: 2.6 MB, `node --check` OK.

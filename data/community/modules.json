@@ -9,26 +9,126 @@
   "noteEs": "Este registro describe módulos del ecosistema comunitario y la evidencia que los respalda. Un estado 'implemented-local' o 'partial-local' significa que los archivos y pruebas citados existen en este árbol; sólo es 'probado localmente' cuando una prueba citada se ejecutó en la fecha indicada. Ningún estado de este archivo significa despliegue, certificación, SLA ni autorización de producción. Los repositorios upstream se citan como referencia de diseño: ninguno está incorporado al código.",
   "noteEn": "This registry describes community modules and the evidence behind them. A state of 'implemented-local' or 'partial-local' means the cited files and tests exist in this tree; it is only 'tested locally' when a cited test was executed on the stated date. No state in this file means deployment, certification, SLA or production authorization. Upstream repositories are cited as design references: none is incorporated into the code.",
   "upstream": [
-    { "repo": "kubernetes/community", "license": "Apache-2.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "istio/community", "license": "Apache-2.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "open-telemetry/community", "license": "Apache-2.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "tensorflow/community", "license": "Apache-2.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "GoogleCloudPlatform/community", "license": "NOASSERTION", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "documize/community", "license": "AGPL-3.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "codedrinker/community", "license": "MIT", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "uvdesk/community-skeleton", "license": "OSL-3.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "github/community", "license": "unverified", "licenseSource": "github-license-api-404", "integration": "none" },
-    { "repo": "ONLYOFFICE/CommunityServer", "license": "Apache-2.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "malgamves/CommunityWriterPrograms", "license": "MIT", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "JetBrains/intellij-community", "license": "NOASSERTION", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "tidbyt/community", "license": "Apache-2.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "talonhub/community", "license": "MIT", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "ansible-collections/community.general", "license": "GPL-3.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "stashapp/CommunityScrapers", "license": "AGPL-3.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "jetlinks/jetlinks-community", "license": "Apache-2.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "zabbix/community-templates", "license": "MIT", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "aws-controllers-k8s/community", "license": "Apache-2.0", "licenseSource": "github-license-api", "integration": "none" },
-    { "repo": "v2fly/domain-list-community", "license": "MIT", "licenseSource": "github-license-api", "integration": "none" }
+    {
+      "repo": "kubernetes/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "istio/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "open-telemetry/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "tensorflow/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "GoogleCloudPlatform/community",
+      "license": "NOASSERTION",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "documize/community",
+      "license": "AGPL-3.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "codedrinker/community",
+      "license": "MIT",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "uvdesk/community-skeleton",
+      "license": "OSL-3.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "github/community",
+      "license": "unverified",
+      "licenseSource": "github-license-api-404",
+      "integration": "none"
+    },
+    {
+      "repo": "ONLYOFFICE/CommunityServer",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "malgamves/CommunityWriterPrograms",
+      "license": "MIT",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "JetBrains/intellij-community",
+      "license": "NOASSERTION",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "tidbyt/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "talonhub/community",
+      "license": "MIT",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "ansible-collections/community.general",
+      "license": "GPL-3.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "stashapp/CommunityScrapers",
+      "license": "AGPL-3.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "jetlinks/jetlinks-community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "zabbix/community-templates",
+      "license": "MIT",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "aws-controllers-k8s/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "v2fly/domain-list-community",
+      "license": "MIT",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    }
   ],
   "modules": [
     {
@@ -36,7 +136,10 @@
       "specArea": "governance-docs",
       "nameEs": "Gobernanza, documentación viva y estado verificable",
       "nameEn": "Governance, living documentation and verifiable status",
-      "federationCodes": ["F3", "F2"],
+      "federationCodes": [
+        "F3",
+        "F2"
+      ],
       "state": "implemented-local",
       "evidence": [
         "GOVERNANCE.md",
@@ -50,7 +153,9 @@
         "app/api/v1/community/status/route.ts",
         "app/comunidad/estado/page.tsx"
       ],
-      "tests": ["tests/community-status.test.mjs"],
+      "tests": [
+        "tests/community-status.test.mjs"
+      ],
       "testedAt": "2026-12-09",
       "upstream": [
         "kubernetes/community",
@@ -77,17 +182,30 @@
       "specArea": "forum-helpdesk",
       "nameEs": "Foro, mesa de ayuda y alertas de cero respuestas",
       "nameEn": "Forum, help desk and zero-unanswered alerts",
-      "federationCodes": ["F7", "F3"],
+      "federationCodes": [
+        "F7",
+        "F3"
+      ],
       "state": "partial-local",
       "evidence": [
         "lib/forum/policy.ts",
         "lib/forum/read.ts",
         "lib/forum/reports.ts",
         "app/foro/page.tsx",
-        "lib/community/zero-unanswered.ts"
+        "lib/community/zero-unanswered.ts",
+        "lib/forum/trust.ts",
+        "lib/forum/content.ts",
+        "lib/forum/community.ts",
+        "lib/forum/standing.ts",
+        "migrations/0031_forum_community_features.sql",
+        "scripts/smoke-forum.mjs"
       ],
-      "tests": ["tests/forum-policy.test.mjs", "tests/community-zero-unanswered.test.mjs"],
-      "testedAt": "2026-12-09",
+      "tests": [
+        "tests/forum-policy.test.mjs",
+        "tests/community-zero-unanswered.test.mjs",
+        "tests/forum-community.test.mjs"
+      ],
+      "testedAt": "2026-12-10",
       "upstream": [
         "codedrinker/community",
         "uvdesk/community-skeleton",
@@ -100,11 +218,15 @@
       ],
       "notIncludedEs": [
         "No es UVdesk ni CodeDrinker: no se incorporó su código, su esquema ni su licencia.",
-        "La alerta calcula vencimientos sobre instantáneas de hilos; no envía correo, notificación ni ticket."
+        "La alerta de hilos sin respuesta calcula vencimientos sobre instantáneas; no envía correo ni ticket. Las notificaciones del foro son sólo internas.",
+        "El foro no acuña DOI ni oculta contenido automáticamente por reportes.",
+        "La prueba de extremo a extremo se ejecutó contra una base local; no verifica el despliegue de producción."
       ],
       "notIncludedEn": [
-        "It is not UVdesk or CodeDrinker: neither code, schema nor license was incorporated.",
-        "The alert computes deadlines over thread snapshots; it does not send email, notifications or tickets."
+        "It is not UVdesk or CodeDrinker: none of their code, schema or licence was incorporated.",
+        "The unanswered-thread alert computes due dates over snapshots; it sends no email or ticket. Forum notifications are in-app only.",
+        "The forum does not mint DOIs and does not auto-hide content based on reports.",
+        "The end-to-end run used a local database; it does not verify the production deployment."
       ]
     },
     {
@@ -112,14 +234,20 @@
       "specArea": "workspace-creators",
       "nameEs": "Espacio de creadores, reparto contractual y programa de autores",
       "nameEn": "Creator workspace, contractual revenue split and writer program",
-      "federationCodes": ["F6", "F5"],
+      "federationCodes": [
+        "F6",
+        "F5"
+      ],
       "state": "partial-local",
       "evidence": [
         "lib/licensing/monetization.ts",
         "lib/licensing/settlement-record.ts",
         "docs/legal/MONETIZATION-MODEL.md"
       ],
-      "tests": ["tests/licensing-monetization.test.mjs", "tests/community-settlement-record.test.mjs"],
+      "tests": [
+        "tests/licensing-monetization.test.mjs",
+        "tests/community-settlement-record.test.mjs"
+      ],
       "testedAt": "2026-12-09",
       "upstream": [
         "ONLYOFFICE/CommunityServer",
@@ -144,7 +272,10 @@
       "specArea": "sdk-voice-automation",
       "nameEs": "SDK de plugins, mini-apps y accesibilidad por voz",
       "nameEn": "Plugin SDK, mini-apps and voice accessibility",
-      "federationCodes": ["F4", "F5"],
+      "federationCodes": [
+        "F4",
+        "F5"
+      ],
       "state": "declared",
       "evidence": [],
       "tests": [],
@@ -174,7 +305,10 @@
       "specArea": "iot-infra-network",
       "nameEs": "IoT territorial, monitoreo y enrutamiento soberano",
       "nameEn": "Territorial IoT, monitoring and sovereign routing",
-      "federationCodes": ["F1", "F7"],
+      "federationCodes": [
+        "F1",
+        "F7"
+      ],
       "state": "declared",
       "evidence": [],
       "tests": [],
@@ -203,7 +337,10 @@
       "specArea": "isabella-runtime",
       "nameEs": "HyperCore: aceleración local y runtime de skills",
       "nameEn": "HyperCore: local acceleration and skill runtime",
-      "federationCodes": ["F4", "F1"],
+      "federationCodes": [
+        "F4",
+        "F1"
+      ],
       "state": "partial-local",
       "evidence": [
         "services/isabella/src/performance/hypercore-turbo.ts",

@@ -4,7 +4,7 @@
  * No server-only import here, so the rules can be tested directly.
  */
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+import { UUID_PATTERN } from "../validation/uuid.ts";
 
 export type ReactionInputResult =
   | { ok: true; replyId: string | null }

@@ -1,12 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { headers } from "next/headers"
 import { TamvAppShell } from "@/components/tamv-app-shell"
 import { PageIntro } from "@/components/shared/page-intro"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { AchievementGallery } from "@/components/achievements/achievement-gallery"
 import { AchievementSummary } from "@/components/achievements/achievement-summary"
-import { auth } from "@/lib/auth"
+import { getServerSession } from "@/lib/auth-helpers"
 import { getAchievementView } from "@/lib/achievements/view"
 import { resolveLocale } from "@/lib/i18n"
 
@@ -30,7 +29,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function AchievementsPage({ searchParams }: { searchParams: SearchParams }) {
   const locale = resolveLocale((await searchParams).lang)
   const es = locale === "es"
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getServerSession()
   const view = await getAchievementView(session?.user?.id ?? null)
 
   return (

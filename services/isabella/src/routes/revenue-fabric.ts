@@ -384,9 +384,7 @@ export function registerRevenueFabricRoutes(deps: RevenueFabricDeps): void {
     const targetUserId = req.params.userId;
 
     // Authorization: admin/provider can query any user, user can only query self
-    if (!authorizeProviderRoute(req, res)) {
-      if (!(await authorizeUserRoute(req, res, req.params.userId))) return;
-    }
+    if (!(await authorizeUserRoute(req, res, req.params.userId)) && !authorizeProviderRoute(req, res)) return;
 
     if (!enforceRateLimit(req, res, rateLimiter, 'usage-get')) return;
 
@@ -399,9 +397,7 @@ export function registerRevenueFabricRoutes(deps: RevenueFabricDeps): void {
   app.get('/api/v1/revenue/usage/:userId/invoice', async (req, res) => {
     const targetUserId = req.params.userId;
 
-    if (!authorizeProviderRoute(req, res)) {
-      if (!(await authorizeUserRoute(req, res, req.params.userId))) return;
-    }
+    if (!(await authorizeUserRoute(req, res, req.params.userId)) && !authorizeProviderRoute(req, res)) return;
 
     if (!enforceRateLimit(req, res, rateLimiter, 'usage-invoice')) return;
 
@@ -451,9 +447,7 @@ export function registerRevenueFabricRoutes(deps: RevenueFabricDeps): void {
   app.get('/api/v1/revenue/wallet/:userId', async (req, res) => {
     const targetUserId = req.params.userId;
 
-    if (!authorizeProviderRoute(req, res)) {
-      if (!(await authorizeUserRoute(req, res, req.params.userId))) return;
-    }
+    if (!(await authorizeUserRoute(req, res, req.params.userId)) && !authorizeProviderRoute(req, res)) return;
 
     if (!enforceRateLimit(req, res, rateLimiter, 'wallet-get')) return;
 

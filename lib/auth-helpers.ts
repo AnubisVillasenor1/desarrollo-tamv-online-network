@@ -9,8 +9,18 @@ import { redirect } from "next/navigation"
 
 export type AppRole = "member" | "reviewer" | "editor" | "admin"
 
+/**
+ * Sesión para páginas. Si la autenticación o la base fallan, la visita se trata
+ * como anónima: lo público sigue visible y lo protegido sigue cerrado.
+ */
 export async function getServerSession() {
-  return auth.api.getSession({ headers: await headers() })
+  const requestHeaders = await headers()
+  try {
+    return await auth.api.getSession({ headers: requestHeaders })
+  } catch (error) {
+    console.error("[auth] sesión no disponible:", error instanceof Error ? error.name : "unknown")
+    return null
+  }
 }
 
 export async function getRequestSession(requestHeaders: Headers) {

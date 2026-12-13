@@ -21,8 +21,8 @@ export function TamvSiteHeader({ locale = "es" }: { locale?: Locale }) {
   const english = locale === "en"
   const homeHash = pathname === "/" ? "#inicio" : `${localizedPath("/", locale)}#inicio`
   const contactHash = pathname === "/" ? "#contacto" : `${localizedPath("/", locale)}#contacto`
-  const signInHref = `${localizedPath("/sign-in", locale)}?lang=${locale}&next=${encodeURIComponent(pathname || "/portal")}`
-  const signUpHref = `${localizedPath("/sign-up", locale)}?lang=${locale}&next=${encodeURIComponent(pathname || "/portal")}`
+  const signInHref = `${localizedPath("/sign-in", locale)}&next=${encodeURIComponent(pathname || "/portal")}`
+  const signUpHref = `${localizedPath("/sign-up", locale)}&next=${encodeURIComponent(pathname || "/portal")}`
 
   useEffect(() => { setMenuOpen(false) }, [pathname])
   function closeMenu() { setMenuOpen(false) }
