@@ -1,11 +1,9 @@
 "use client"
 
-import { useState, type CSSProperties } from "react"
+import { useMemo, useState, type CSSProperties } from "react"
 import { ArrowUpRight } from "lucide-react"
 import { HcuGraph, type HcuGraphData } from "@/components/hcu/hcu-graph"
 import { HcuSimulator } from "@/components/hcu/hcu-simulator"
-import { HcuFederationModel } from "@/components/hcu/hcu-federation-model"
-import { HcuFlowView } from "@/components/hcu/hcu-flow-view"
 import type { Locale } from "@/lib/i18n"
 
 type ModelProfile = "federations-v1" | "public-graph-v1"
@@ -14,16 +12,78 @@ type HcuGraphInput = HcuGraphData
 
 const HCU_CHIP_COLORS = ["#6fe0d3", "#86baff", "#edca79", "#e68eac", "#b5a0f0", "#8bd1a6", "#f0b18d"]
 
+
+function mergeHcuGraphs(publicGraph: HcuGraphInput, federationGraph: HcuGraphInput): HcuGraphInput {
+  // IDs are namespaced rather than semantically conflated: the historical/public
+  // corpus and the synthetic seven-federation profile remain distinguishable.
+  const publicDomainId = (id: string) => `public:${id}`
+  const publicAtomId = (id: string) => `public:${id}`
+  const federationDomainId = (id: string) => `federation:${id}`
+  const federationAtomId = (id: string) => `federation:${id}`
+  const domainOffset = Math.max(0, ...publicGraph.domains.map((domain) => domain.sortOrder))
+  return {
+    domains: [
+      ...publicGraph.domains.map((domain) => ({
+        ...domain,
+        id: publicDomainId(domain.id),
+        descriptionEs: `Fuente: grafo público. ${domain.descriptionEs}`,
+        descriptionEn: `Source: public graph. ${domain.descriptionEn}`,
+      })),
+      ...federationGraph.domains.map((domain) => ({
+        ...domain,
+        id: federationDomainId(domain.id),
+        sortOrder: domainOffset + domain.sortOrder,
+        descriptionEs: `Fuente: perfil federativo sintético (hipótesis provisional). ${domain.descriptionEs}`,
+        descriptionEn: `Source: synthetic federation profile (provisional hypothesis). ${domain.descriptionEn}`,
+      })),
+    ],
+    atoms: [
+      ...publicGraph.atoms.map((atom) => ({
+        ...atom,
+        id: publicAtomId(atom.id),
+        domainId: publicDomainId(atom.domainId),
+        descriptionEs: `Grafo público · ${atom.descriptionEs}`,
+        descriptionEn: `Public graph · ${atom.descriptionEn}`,
+      })),
+      ...federationGraph.atoms.map((atom) => ({
+        ...atom,
+        id: federationAtomId(atom.id),
+        domainId: federationDomainId(atom.domainId),
+        isProvisional: true,
+        descriptionEs: `Hipótesis sintética · ${atom.descriptionEs}`,
+        descriptionEn: `Synthetic hypothesis · ${atom.descriptionEn}`,
+      })),
+    ],
+    edges: [
+      ...publicGraph.edges.map((edge) => ({
+        ...edge,
+        id: `public:${edge.id}`,
+        sourceAtomIds: edge.sourceAtomIds.map(publicAtomId),
+        targetAtomIds: edge.targetAtomIds.map(publicAtomId),
+        evidenceStatus: `Grafo público · ${edge.evidenceStatus}`,
+      })),
+      ...federationGraph.edges.map((edge) => ({
+        ...edge,
+        id: `federation:${edge.id}`,
+        sourceAtomIds: edge.sourceAtomIds.map(federationAtomId),
+        targetAtomIds: edge.targetAtomIds.map(federationAtomId),
+        evidenceStatus: `Hipótesis sintética · ${edge.evidenceStatus}`,
+      })),
+    ],
+  }
+}
+
 export function HcuExperience({ graph, federationGraph, loggedIn, locale, simulationAtoms }: { graph: HcuGraphInput; federationGraph: HcuGraphInput; loggedIn: boolean; locale: Locale; simulationAtoms?: Array<Pick<HcuGraphData["atoms"][number], "id" | "nameEs" | "nameEn" | "isQuarantined" | "riskY" | "isProvisional">> }) {
   const english = locale === "en"
+  const unifiedGraph = useMemo(() => mergeHcuGraphs(graph, federationGraph), [graph, federationGraph])
   const [simulationProfile, setSimulationProfile] = useState<ModelProfile>("federations-v1")
   const [shockAtomId, setShockAtomId] = useState(() => federationGraph.atoms.find((atom) => !atom.isQuarantined)?.id ?? federationGraph.atoms[0]?.id ?? graph.atoms[0]?.id ?? "")
   const [selectionNotice, setSelectionNotice] = useState("")
   const publicSimulationAtoms = simulationAtoms ?? graph.atoms
-  const highRiskAtoms = graph.atoms.filter((atom) => atom.riskY >= 65).length
-  const quarantinedAtoms = graph.atoms.filter((atom) => atom.isQuarantined).length
-  const sourcedEdges = graph.edges.filter((edge) => Boolean(edge.sourceUrl && /^https?:\/\//i.test(edge.sourceUrl))).length
-  const sourceCoverage = graph.edges.length ? Math.round((sourcedEdges / graph.edges.length) * 100) : null
+  const highRiskAtoms = unifiedGraph.atoms.filter((atom) => atom.riskY >= 65).length
+  const quarantinedAtoms = unifiedGraph.atoms.filter((atom) => atom.isQuarantined).length
+  const sourcedEdges = unifiedGraph.edges.filter((edge) => Boolean(edge.sourceUrl && /^https?:\/\//i.test(edge.sourceUrl))).length
+  const sourceCoverage = unifiedGraph.edges.length ? Math.round((sourcedEdges / unifiedGraph.edges.length) * 100) : null
 
   function changeSimulationProfile(profile: ModelProfile) {
     setSimulationProfile(profile)
@@ -50,17 +110,17 @@ export function HcuExperience({ graph, federationGraph, loggedIn, locale, simula
         <div className="hcu-telemetry-rail">
           <div className="hcu-telemetry-item">
             <span>{english ? "DOMAINS" : "DOMINIOS"}</span>
-            <strong>{String(graph.domains.length).padStart(2, "0")}</strong>
+            <strong>{String(unifiedGraph.domains.length).padStart(2, "0")}</strong>
             <small>{english ? "declared constellations" : "constelaciones declaradas"}</small>
           </div>
           <div className="hcu-telemetry-item">
             <span>{english ? "ATOMS" : "ÁTOMOS"}</span>
-            <strong>{String(graph.atoms.length).padStart(2, "0")}</strong>
+            <strong>{String(unifiedGraph.atoms.length).padStart(2, "0")}</strong>
             <small>{english ? "model inputs" : "entradas del modelo"}</small>
           </div>
           <div className="hcu-telemetry-item">
             <span>{english ? "RELATIONS" : "RELACIONES"}</span>
-            <strong>{String(graph.edges.length).padStart(2, "0")}</strong>
+            <strong>{String(unifiedGraph.edges.length).padStart(2, "0")}</strong>
             <small>{english ? "hyperedge records" : "registros de hiperarista"}</small>
           </div>
           <div className="hcu-telemetry-item">
@@ -73,7 +133,7 @@ export function HcuExperience({ graph, federationGraph, loggedIn, locale, simula
             <div className="hcu-telemetry-chips">
               <span className="hcu-telemetry-chip is-risk"><i /> {highRiskAtoms} {english ? "high risk" : "riesgo alto"}</span>
               <span className="hcu-telemetry-chip is-quarantine"><i /> {quarantinedAtoms} {english ? "quarantined" : "en cuarentena"}</span>
-              {graph.domains.slice(0, 5).map((domain, index) => (
+              {unifiedGraph.domains.slice(0, 7).map((domain, index) => (
                 <span
                   key={domain.id}
                   className="hcu-telemetry-chip"
@@ -90,12 +150,10 @@ export function HcuExperience({ graph, federationGraph, loggedIn, locale, simula
     <section className="section hcu-map-section" aria-labelledby="hcu-map-heading">
       <div className="container">
         <div className="section-heading-row"><div><p className="eyebrow">{english ? "PUBLIC HYPERGRAPH" : "HIPERGRAFO PÚBLICO"}</p><h2 id="hcu-map-heading">{english ? "Visible inputs. Explicit gaps." : "Entradas visibles. Vacíos explícitos."}</h2></div><p>{english ? "Values are declared by the project, with provisional or quarantined status shown on each node. They are not independently measured." : "Los valores se declaran en el proyecto; cada nodo indica si es provisional o está en cuarentena. No son mediciones independientes."}</p></div>
-        <HcuGraph graph={graph} locale={locale} onUseAtom={(atomId) => useAtomInScenario(atomId, "public-graph-v1")} />
+        <HcuGraph graph={unifiedGraph} locale={locale} onUseAtom={(atomId) => atomId.startsWith("federation:") ? useAtomInScenario(atomId.slice("federation:".length), "federations-v1") : useAtomInScenario(atomId.slice("public:".length), "public-graph-v1")} />
         <p className="hcu-integrity-link">{english ? "Current public graph digest:" : "Huella del grafo público actual:"} <a href="/api/v1/hcu/graph" target="_blank" rel="noopener noreferrer">{english ? "Open snapshot and SHA3-512 metadata" : "Consultar snapshot y metadatos SHA3-512"} <ArrowUpRight aria-hidden="true" /></a></p>
       </div>
     </section>
-    <div className="container"><HcuFederationModel graph={federationGraph} locale={locale} selectedProfile={simulationProfile} onUseAtom={(atomId) => useAtomInScenario(atomId, "federations-v1")} /></div>
-    <div className="container"><HcuFlowView graph={federationGraph} locale={locale} /></div>
     <section className="section hcu-simulation-section" id="simulador" aria-labelledby="hcu-simulation-heading">
       <div className="container">
         <div className="section-heading-row"><div><p className="eyebrow">{english ? "REPRODUCIBLE EXPLORATION" : "EXPLORACIÓN REPRODUCIBLE"}</p><h2 id="hcu-simulation-heading">{english ? "Test assumptions, not outcomes." : "Explora supuestos, no resultados."}</h2></div><p>{english ? "Each run stores its model version, seed, input digest, output digest, and annual percentile range in your private portal." : "Cada ejecución conserva versión del modelo, semilla, resumen de entrada, resumen de salida y rango anual en tu portal privado."}</p></div>
