@@ -271,6 +271,7 @@ export function ForumTopicView({ topicId }: { topicId: string }) {
       <AttachmentList attachments={topic.attachments} />
       <div className="mt-4 flex flex-wrap gap-2">
         <LikeButton liked={Boolean(topic.likedByViewer)} count={topic.likeCount ?? 0} disabled={busy} onToggle={() => void toggleLike(null)} />
+        <ForumShareButton topicId={topic.id} title={topic.title} />
         {isAuthor && <button className="rounded-full border border-border px-4 py-2 text-sm" type="button" disabled={busy} onClick={() => void removeTopic()}>Eliminar mi conversación</button>}
         {authenticated && !isAuthor && <ReportButton targetType="topic" targetId={topic.id} />}
         {isAuthor && topic.status === "open" && <EditPost url={`/api/forum/topics/${topicId}`} initialTitle={topic.title} initialBody={topic.body} onSaved={() => void reloadTopic()} />}

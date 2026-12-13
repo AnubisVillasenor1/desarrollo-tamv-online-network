@@ -1,114 +1,18 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ChevronDown, PanelLeft, PanelRight, X } from "lucide-react"
+import { PanelLeft, PanelRight } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
-import { localizedPath, type Locale } from "@/lib/i18n"
+import { NavigationDrawer } from "@/components/navigation/navigation-drawer"
+import { type Locale } from "@/lib/i18n"
 import {
   isNavigationPathActive,
-  navigationLabel,
   organizationNavigation,
   userNavigation,
   type NavigationGroup,
 } from "@/lib/navigation"
 
 type DrawerSide = "left" | "right"
-
-type NavigationDrawerProps = {
-  side: DrawerSide
-  title: string
-  description: string
-  closeLabel: string
-  groups: NavigationGroup[]
-  locale: Locale
-  pathname: string
-  open: boolean
-  openGroups: string[]
-  onClose: () => void
-  onToggleGroup: (id: string) => void
-}
-
-function NavigationDrawer({
-  side,
-  title,
-  description,
-  closeLabel,
-  groups,
-  locale,
-  pathname,
-  open,
-  openGroups,
-  onClose,
-  onToggleGroup,
-}: NavigationDrawerProps) {
-  const english = locale === "en"
-  return (
-    <aside
-      id={`navigation-drawer-${side}`}
-      className={`navigation-drawer navigation-drawer-${side}${open ? " is-open" : ""}`}
-      role="dialog"
-      aria-modal={open ? true : undefined}
-      aria-hidden={!open}
-      inert={!open}
-      aria-labelledby={`navigation-drawer-${side}-title`}
-      lang={locale}
-    >
-      <div className="navigation-drawer-heading">
-        <div>
-          <p className="eyebrow">{english ? "TAMV NAVIGATION" : "NAVEGACIÓN TAMV"}</p>
-          <h2 id={`navigation-drawer-${side}-title`}>{title}</h2>
-          <p>{description}</p>
-        </div>
-        <button
-          id={`navigation-drawer-${side}-close`}
-          className="navigation-drawer-close"
-          type="button"
-          onClick={onClose}
-          aria-label={closeLabel}
-        >
-          <X aria-hidden="true" />
-        </button>
-      </div>
-      <nav className="navigation-accordions" aria-label={title}>
-        {groups.map((group) => {
-          const expanded = openGroups.includes(group.id)
-          const panelId = `navigation-group-${side}-${group.id}`
-          return (
-            <section className="navigation-accordion" key={group.id}>
-              <h3>
-                <button
-                  type="button"
-                  aria-expanded={expanded}
-                  aria-controls={panelId}
-                  onClick={() => onToggleGroup(group.id)}
-                >
-                  <span>{locale === "en" ? group.labelEn : group.labelEs}</span>
-                  <ChevronDown aria-hidden="true" />
-                </button>
-              </h3>
-              <div id={panelId} hidden={!expanded}>
-                {group.links.map((link) => {
-                  const active = isNavigationPathActive(pathname, link.href)
-                  return (
-                    <Link
-                      key={link.href}
-                      href={localizedPath(link.href, locale)}
-                      aria-current={active ? "page" : undefined}
-                      onClick={onClose}
-                    >
-                      {navigationLabel(link, locale)}
-                    </Link>
-                  )
-                })}
-              </div>
-            </section>
-          )
-        })}
-      </nav>
-    </aside>
-  )
-}
 
 export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
   const pathname = usePathname()
@@ -129,13 +33,11 @@ export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
   )
 
   useEffect(() => {
-    if (!activeLeftGroup) return
-    setLeftGroups((current) => current.includes(activeLeftGroup) ? current : [...current, activeLeftGroup])
+    if (activeLeftGroup) setLeftGroups((current) => current.includes(activeLeftGroup) ? current : [...current, activeLeftGroup])
   }, [activeLeftGroup])
 
   useEffect(() => {
-    if (!activeRightGroup) return
-    setRightGroups((current) => current.includes(activeRightGroup) ? current : [...current, activeRightGroup])
+    if (activeRightGroup) setRightGroups((current) => current.includes(activeRightGroup) ? current : [...current, activeRightGroup])
   }, [activeRightGroup])
 
   useEffect(() => {
@@ -149,6 +51,7 @@ export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
         && element !== drawer
         && !element.classList.contains("navigation-backdrop"))
       .map((element) => ({ element, inert: element.inert }))
+
     document.body.style.overflow = "hidden"
     for (const { element } of inertElements) element.inert = true
 
@@ -195,13 +98,8 @@ export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
   }, [activeSide])
 
   function openDrawer(side: DrawerSide) {
-    if (side === "left") {
-      setRightOpen(false)
-      setLeftOpen(true)
-    } else {
-      setLeftOpen(false)
-      setRightOpen(true)
-    }
+    setLeftOpen(side === "left")
+    setRightOpen(side === "right")
   }
 
   function closeDrawer(side: DrawerSide, restoreFocus = false) {
@@ -215,6 +113,29 @@ export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
     update((current) => current.includes(id) ? current.filter((groupId) => groupId !== id) : [...current, id])
   }
 
+  function drawerProps(side: DrawerSide, groups: NavigationGroup[], open: boolean, openGroups: string[]) {
+    const isLeft = side === "left"
+    return {
+      side,
+      title: isLeft
+        ? english ? "People and independent users" : "Personas y usuarios independientes"
+        : english ? "Companies, institutions and academies" : "Empresas, instituciones y academias",
+      description: isLeft
+        ? english ? "Learn, research, publish and manage your participation." : "Aprende, investiga, publica y gestiona tu participación."
+        : english ? "Cooperation, governance, research and technical integration." : "Cooperación, gobernanza, investigación e integración técnica.",
+      closeLabel: isLeft
+        ? english ? "Close user navigation" : "Cerrar navegación de usuarios"
+        : english ? "Close organization navigation" : "Cerrar navegación organizacional",
+      groups,
+      locale,
+      pathname,
+      open,
+      openGroups,
+      onClose: () => closeDrawer(side, true),
+      onToggleGroup: (id: string) => toggleGroup(side, id),
+    }
+  }
+
   return (
     <>
       <button
@@ -223,7 +144,9 @@ export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
         type="button"
         aria-expanded={leftOpen}
         aria-controls="navigation-drawer-left"
-        aria-label={leftOpen ? (english ? "Close user navigation" : "Cerrar navegación de usuarios") : (english ? "Open user navigation" : "Abrir navegación de usuarios")}
+        aria-label={leftOpen
+          ? english ? "Close user navigation" : "Cerrar navegación de usuarios"
+          : english ? "Open user navigation" : "Abrir navegación de usuarios"}
         onClick={() => openDrawer("left")}
       >
         <PanelLeft aria-hidden="true" />
@@ -235,7 +158,9 @@ export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
         type="button"
         aria-expanded={rightOpen}
         aria-controls="navigation-drawer-right"
-        aria-label={rightOpen ? (english ? "Close organization navigation" : "Cerrar navegación organizacional") : (english ? "Open organization navigation" : "Abrir navegación organizacional")}
+        aria-label={rightOpen
+          ? english ? "Close organization navigation" : "Cerrar navegación organizacional"
+          : english ? "Open organization navigation" : "Abrir navegación organizacional"}
         onClick={() => openDrawer("right")}
       >
         <PanelRight aria-hidden="true" />
@@ -250,32 +175,8 @@ export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
           onClick={() => closeDrawer(activeSide, true)}
         />
       ) : null}
-      <NavigationDrawer
-        side="left"
-        title={english ? "People and independent users" : "Personas y usuarios independientes"}
-        description={english ? "Learn, research, publish and manage your participation." : "Aprende, investiga, publica y gestiona tu participación."}
-        closeLabel={english ? "Close user navigation" : "Cerrar navegación de usuarios"}
-        groups={userNavigation}
-        locale={locale}
-        pathname={pathname}
-        open={leftOpen}
-        openGroups={leftGroups}
-        onClose={() => closeDrawer("left", true)}
-        onToggleGroup={(id) => toggleGroup("left", id)}
-      />
-      <NavigationDrawer
-        side="right"
-        title={english ? "Companies, institutions and academies" : "Empresas, instituciones y academias"}
-        description={english ? "Cooperation, governance, research and technical integration." : "Cooperación, gobernanza, investigación e integración técnica."}
-        closeLabel={english ? "Close organization navigation" : "Cerrar navegación organizacional"}
-        groups={organizationNavigation}
-        locale={locale}
-        pathname={pathname}
-        open={rightOpen}
-        openGroups={rightGroups}
-        onClose={() => closeDrawer("right", true)}
-        onToggleGroup={(id) => toggleGroup("right", id)}
-      />
+      <NavigationDrawer {...drawerProps("left", userNavigation, leftOpen, leftGroups)} />
+      <NavigationDrawer {...drawerProps("right", organizationNavigation, rightOpen, rightGroups)} />
     </>
   )
 }

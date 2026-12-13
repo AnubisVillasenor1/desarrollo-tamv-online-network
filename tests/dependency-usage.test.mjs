@@ -28,7 +28,7 @@ test("every runtime dependency is imported by tracked source", () => {
     if (IMPLICIT.has(dependency)) return false;
     const name = escape(dependency);
     const pattern = new RegExp(
-      `(from\\s*['"]${name}(['"/])|require\\(['"]${name}(['"/])|@import\\s+['"]${name}|url\\(['"]?${name})`,
+      `(from\\s*['"]${name}(['"/])|import\\s*\\(\\s*['"]${name}(['"/])|require\\(['"]${name}(['"/])|@import\\s+['"]${name}|url\\(['"]?${name})`,
     );
     return !pattern.test(source);
   });

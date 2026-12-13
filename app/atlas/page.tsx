@@ -10,6 +10,8 @@ import { VisualGraph } from "@/components/visuals/graphs"
 import { MindMap } from "@/components/visuals/mind-map"
 import { TelemetryDeck } from "@/components/visuals/telemetry"
 import { WebVitalsDeck } from "@/components/visuals/web-vitals-deck"
+import { MermaidDiagram } from "@/components/visuals/mermaid-diagram"
+import { SectionAudioGuide } from "@/components/shared/section-audio-guide"
 import { graphs, mindMaps, plates, videos } from "@/lib/visuals/catalog"
 import { resolveLocale } from "@/lib/i18n"
 
@@ -21,12 +23,12 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     ? {
         title: "Visual atlas",
         description:
-          "Eight locally generated capsules, twenty editorial plates, twelve graphs, eight mind maps, and a live observability deck.",
+          "Locally generated capsules, editorial plates, accessible data graphs, eight mind maps, Mermaid flow diagrams, narrated sections, and live observability.",
       }
     : {
         title: "Atlas visual",
         description:
-          "Ocho cápsulas generadas localmente, veinte placas editoriales, doce grafos, ocho mapas mentales y un panel de observabilidad en vivo.",
+          "Cápsulas generadas localmente, placas editoriales, gráficas accesibles, ocho mapas mentales, diagramas Mermaid, secciones narradas y observabilidad en vivo.",
       }
 }
 
@@ -109,6 +111,11 @@ export default async function AtlasPage({ searchParams }: { searchParams: Search
                 : "Ten declared graphs and two live telemetry charts. Anything that is not a measurement says so in its source line and data table."}
             </p>
           </header>
+          <SectionAudioGuide
+            title={es ? "Gráficas del atlas visual" : "Visual atlas graphs"}
+            description={es ? "Doce visualizaciones declaradas o medidas: responsabilidades, madurez, capacidades, investigación, propuestas, HCU, formación, membresías, telemetría, federación y procedencia. Cada gráfica distingue esquema de medición y declara su fuente." : "Twelve declared or measured visualizations: responsibilities, maturity, capabilities, research, proposals, HCU, learning, memberships, telemetry, federation, and provenance. Every graph distinguishes schematic from measurement and names its source."}
+            locale={locale}
+          />
           <div className="graph-grid graph-grid-atlas">
             {declaredGraphs.map((graph) => (
               <VisualGraph key={graph.id} spec={graph} locale={locale} />
@@ -119,6 +126,22 @@ export default async function AtlasPage({ searchParams }: { searchParams: Search
               ? "Los grafos 09 y 10 viven en el panel de observabilidad de arriba: son mediciones de esta instancia, no ilustraciones."
               : "Graphs 09 and 10 live in the observability deck above: they are measurements from this instance, not illustrations."}
           </p>
+        </div>
+      </section>
+
+      <section className="section atlas-section" id="mermaid">
+        <div className="container">
+          <header className="atlas-head">
+            <p className="eyebrow">{es ? "FLUJO MERMAID" : "MERMAID FLOW"}</p>
+            <h2>{es ? "De la pregunta a una decisión examinable" : "From question to an inspectable decision"}</h2>
+            <p>{es ? "Un diagrama renderizado desde su definición Mermaid. El flujo conserva una ruta textual y un código fuente visible para lectura, exportación y verificación." : "A diagram rendered from its Mermaid definition. The flow includes a text alternative and visible source for reading, export, and verification."}</p>
+          </header>
+          <SectionAudioGuide
+            title={es ? "Flujo Mermaid de evidencia y decisión" : "Mermaid evidence and decision flow"}
+            description={es ? "La pregunta se vincula con una fuente versionada y un registro de evidencia. La verificación técnica conduce a interpretación humana y límites visibles antes de una decisión responsable." : "A question connects to a versioned source and evidence record. Technical verification leads to human interpretation and visible limits before a responsible decision."}
+            locale={locale}
+          />
+          <MermaidDiagram locale={locale} />
         </div>
       </section>
 
@@ -133,6 +156,11 @@ export default async function AtlasPage({ searchParams }: { searchParams: Search
                 : "Each map summarises a domain and its limits. The text list under each map is the accessible, complete version."}
             </p>
           </header>
+          <SectionAudioGuide
+            title={es ? "Mapas mentales del atlas" : "Atlas mind maps"}
+            description={es ? "Ocho mapas organizan investigación, arquitectura, gobernanza, HCU, ecosistema, formación, excelencia y comunidad. Cada rama tiene una explicación textual completa debajo de su representación visual." : "Eight maps organise research, architecture, governance, HCU, ecosystem, learning, excellence, and community. Each branch has a full text explanation below its visual representation."}
+            locale={locale}
+          />
           <div className="mindmap-grid">
             {mindMaps.map((mindMap) => (
               <MindMap key={mindMap.id} mindMap={mindMap} locale={locale} />

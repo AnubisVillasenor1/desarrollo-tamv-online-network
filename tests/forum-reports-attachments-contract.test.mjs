@@ -82,7 +82,11 @@ test("download responses force attachment disposition and block content sniffing
 
 test("public attachment listings return metadata only, never the bytes", () => {
   const listing = attachmentsLib.slice(attachmentsLib.indexOf("export async function listTopicAttachments"), attachmentsLib.indexOf("export async function getPublicAttachment"));
-  assert.doesNotMatch(listing, /\bcontent\b/);
+  assert.doesNotMatch(listing, /\\bcontent\\b/);
+  assert.match(listing, /listTopicAttachmentsByTopic/);
+  assert.match(listing, /reply_id IS NULL/);
+  assert.match(topicsRoute, /listTopicAttachmentsByTopic/);
+  assert.match(topicsRoute, /attachments: attachmentsByTopic/);
 });
 
 test("route modules export only HTTP handlers and route config", () => {

@@ -18,6 +18,7 @@ mantiene como dirección; aquí sólo se declara lo que tiene código y prueba.
 | Checkpoints firmados | `lib/msr/v2/merkle.ts` | `tests/msr-v2-receipts.test.mjs` | Implementado y probado |
 | Recibos verificables `MSR-RECEIPT-V2` | `lib/msr/v2/receipts.ts` | `tests/msr-v2-receipts.test.mjs` | Implementado y probado |
 | Verificador determinista | `lib/msr/v2/verifier.ts` | `tests/msr-v2-receipts.test.mjs` | Implementado y probado |
+| Certificados federados, HLC y prueba Merkle federada | `lib/msr/v2/receipt.ts` | `tests/msr-v2-federated.test.mjs` y vectores Python | Implementado; suite enfocada pasa |
 | Políticas versionadas y firmadas | `lib/msr/v2/policy.ts` | `tests/msr-v2-governance.test.mjs` | Implementado y probado |
 | Motor de reglas determinista | `lib/msr/v2/policy.ts` | `tests/msr-v2-governance.test.mjs` | Implementado y probado |
 | Máquina de estados con evidencia por transición | `lib/msr/v2/state.ts` | `tests/msr-v2-governance.test.mjs` | Implementado y probado |
@@ -221,11 +222,17 @@ ni credenciales. Códigos implementados: `IDEMPOTENCY_CONFLICT`,
 `POLICY_SUPERSEDED`, `GOVERNANCE_QUORUM_NOT_MET`, `EMERGENCY_EXPIRED`,
 `TENANT_ISOLATION_VIOLATION`, `PROVIDER_REFERENCE_UNKNOWN`, entre otros.
 
-## 8. Lo que no está implementado
+## 8. MSR-F v2 federado (incremento integrado)
 
-- Persistencia transaccional y restricción UNIQUE en PostgreSQL.
-- Outbox/inbox, worker, conciliación real y recuperación de ACK perdido.
-- Endpoints HTTP `/api/v2/msr/*` (la librería existe; la superficie HTTP no).
+`lib/msr/v2/receipt.ts` añade verificación offline de certificados Ed25519 con quórum de mayoría estricta, validación de miembros/época/algoritmos, prueba Merkle y HLC; se exporta desde `lib/msr/v2/index.ts`. Los siete vectores de referencia y las pruebas ejecutables están en `tests/msr/v2/conformance/` y `tests/msr-v2-federated.test.mjs`.
+
+La migración aditiva `migrations/0032_msr_federated_quorum.sql` define federaciones, épocas sellables, validadores, votos bloqueados, certificados, aristas, nonces y atestaciones de marca de agua. No se ejecutó contra PostgreSQL. Este incremento no añade transporte entre nodos, firma/votación, autoridad para configurar épocas, almacenamiento externo anti-rollback ni un servicio de consenso. Un certificado verificado offline no acredita que el estado local esté actualizado ni que haya una red de validadores operativa.
+
+## 9. Lo que no está implementado
+
+- Integración PostgreSQL de la migración federada `0032` y pruebas de concurrencia sobre la base real.
+- Outbox/inbox federado, worker, conciliación entre nodos y recuperación de ACK perdido.
+- API federada de propuesta/votación/commit: los endpoints de recibos y checkpoints existentes no implementan esta red.
 - Testigos independientes con firma, dominios de fallo y divergencia real.
 - Anclaje externo RFC 3161 y verificación del servicio.
 - ML-DSA, SLH-DSA y firmas híbridas reales.
@@ -236,7 +243,7 @@ ni credenciales. Códigos implementados: `IDEMPOTENCY_CONFLICT`,
 Ninguna de estas ausencias se compensa con documentación: quedan como gates
 abiertos.
 
-## 9. Gates de salida
+## 10. Gates de salida
 
 | Gate | Criterio | Estado |
 |---|---|---|
@@ -250,7 +257,7 @@ abiertos.
 | G7 | Producción controlada | No |
 | G8 | Soberanía institucional | No |
 
-## 10. Referencias
+## 11. Referencias
 
 - RFC 8785 — JSON Canonicalization Scheme.
 - RFC 9457 — Problem Details for HTTP APIs.

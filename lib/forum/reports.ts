@@ -32,7 +32,7 @@ export async function createForumReport(
     return { ok: false, status: 400, error: "Contenido a reportar no válido." }
   }
   if (!isForumReportReason(data.reason)) return { ok: false, status: 400, error: "Elige un motivo de reporte válido." }
-  const rawDetails = typeof data.details === "string" ? data.details.trim() : ""
+  const rawDetails = typeof data.details === "string" ? sanitizeForumText(data.details) : ""
   if (rawDetails.length > FORUM_LIMITS.reportDetailsMax) {
     return { ok: false, status: 400, error: `El detalle no puede superar ${FORUM_LIMITS.reportDetailsMax} caracteres.` }
   }
@@ -153,7 +153,7 @@ export async function resolveForumReport(
   const data = asRecord(input)
   const action = data?.action
   if (action !== "dismiss" && action !== "hide") return { ok: false, status: 400, error: "Acción no válida." }
-  const note = typeof data?.note === "string" ? data.note.trim() : ""
+  const note = typeof data?.note === "string" ? sanitizeForumText(data.note) : ""
   if (note.length > FORUM_LIMITS.moderationNoteMax) {
     return { ok: false, status: 400, error: `La nota no puede superar ${FORUM_LIMITS.moderationNoteMax} caracteres.` }
   }

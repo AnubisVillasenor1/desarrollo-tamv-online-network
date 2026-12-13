@@ -12,6 +12,8 @@ import {
 
 const chrome = await readFile(new URL("../components/tamv-navigation-chrome.tsx", import.meta.url), "utf8");
 const rails = await readFile(new URL("../components/tamv-navigation-rails.tsx", import.meta.url), "utf8");
+const drawer = await readFile(new URL("../components/navigation/navigation-drawer.tsx", import.meta.url), "utf8");
+const navigationComponents = `${rails}\n${drawer}`;
 const header = await readFile(new URL("../components/tamv-site-header.tsx", import.meta.url), "utf8");
 const appShell = await readFile(new URL("../components/tamv-app-shell.tsx", import.meta.url), "utf8");
 const home = await readFile(new URL("../components/tamv-institutional-site.tsx", import.meta.url), "utf8");
@@ -77,7 +79,7 @@ test("audience drawers provide accessible modal, accordion and keyboard behavior
     "navigation-toggle-${activeSide}",
     "closeDrawer(activeSide, true)",
     "aria-current={active ? \"page\" : undefined}",
-  ]) assert.ok(rails.includes(token), `missing navigation accessibility contract: ${token}`);
+  ]) assert.ok(navigationComponents.includes(token), `missing navigation accessibility contract: ${token}`);
   assert.match(rails, /userNavigation\.find/);
   assert.match(rails, /organizationNavigation\.find/);
   assert.match(rails, /const inertContainer = drawer\?\.parentElement \?\? document\.body/);

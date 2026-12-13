@@ -81,8 +81,10 @@ export async function GET(request: Request) {
         LIMIT 51 OFFSET $${values.length}`;
     const result = await pool.query(sql, values);
     const hasMore = result.rows.length > 50;
+    const page = result.rows.slice(0, 50);
+    const attachmentsByTopic = await listTopicAttachmentsByTopic(page.map((topic) => String(topic.id)));
     return apiJson({
-      topics: result.rows.slice(0, 50),
+      topics: page.map((topic) => ({ ...topic, attachments: attachmentsByTopic[String(topic.id)] ?? [] })),
       nextOffset: hasMore ? offset + 50 : null,
       filters: { category, q: query, kind, tag: tag || null, sort },
     });
@@ -105,8 +107,8 @@ export async function POST(request: Request) {
   }
   if (!input || typeof input !== "object" || Array.isArray(input)) return apiError("Contenido no válido.", 400);
   const data = input as Record<string, unknown>;
-  const title = typeof data.title === "string" ? data.title.trim() : "";
-  const body = typeof data.body === "string" ? data.body.trim() : "";
+  const title = typeof data.title === "string" ? sanitizeForumText(data.title) : "";
+  const body = typeof data.body === "string" ? sanitizeForumText(data.body) : "";
   const category = data.category;
   if (
     title.length < FORUM_LIMITS.topicTitleMin || title.length > FORUM_LIMITS.topicTitleMax ||
