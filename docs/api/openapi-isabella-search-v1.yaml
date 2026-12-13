@@ -47,11 +47,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/SearchResponse"
         "400":
-          description: Malformed or unreadable request body.
+          description: Malformed, unreadable, or oversized request body (the current route maps body-reader errors to 400).
         "403":
           description: Origin validation failed.
-        "413":
-          description: Request body exceeds the bounded JSON body limit.
         "422":
           description: Query does not match the request schema.
         "429":
