@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readLimitedText } from "../lib/http/read-limited-text.ts";
 
-function requestWithBody(chunks, headers = new Headers()) {
+function requestWithBody(chunks, headers = new Headers(), cancelReader = async () => {}) {
   let index = 0;
   return {
     headers,
@@ -13,7 +13,7 @@ function requestWithBody(chunks, headers = new Headers()) {
             if (index >= chunks.length) return { done: true, value: undefined };
             return { done: false, value: chunks[index++] };
           },
-          async cancel() {},
+          async cancel() { await cancelReader(); },
           releaseLock() {},
         };
       },
@@ -37,4 +37,27 @@ test("bounded reader rejects oversized and malformed declared lengths", async ()
 
   const invalid = await readLimitedText(requestWithBody([], new Headers({ "content-length": "-1" })), 10);
   assert.deepEqual(invalid, { ok: false, reason: "invalid_length" });
+});
+
+test("bounded reader preserves 413 classification when stream cancellation fails", async () => {
+  const rejected = await readLimitedText(
+    requestWithBody([bytes("123456"), bytes("7890")], new Headers(), async () => {
+      throw new Error("stream cancellation failed");
+    }),
+    8,
+  );
+  assert.deepEqual(rejected, { ok: false, reason: "too_large" });
+});
+
+test("bounded reader rejects unsafe declared lengths and invalid limits", async () => {
+  const unsafe = await readLimitedText(
+    requestWithBody([], new Headers({ "content-length": "9007199254740992" })),
+    10,
+  );
+  assert.deepEqual(unsafe, { ok: false, reason: "invalid_length" });
+
+  assert.deepEqual(await readLimitedText(requestWithBody([]), -1), {
+    ok: false,
+    reason: "unreadable",
+  });
 });
