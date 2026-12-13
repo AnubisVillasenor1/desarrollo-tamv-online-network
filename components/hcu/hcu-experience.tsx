@@ -26,12 +26,16 @@ function mergeHcuGraphs(publicGraph: HcuGraphInput, federationGraph: HcuGraphInp
       ...(publicGraphAvailable ? publicGraph.domains.map((domain) => ({
         ...domain,
         id: publicDomainId(domain.id),
+        nameEs: `PÚBLICO · ${domain.nameEs}`,
+        nameEn: `PUBLIC · ${domain.nameEn}`,
         descriptionEs: `Fuente: grafo público. ${domain.descriptionEs}`,
         descriptionEn: `Source: public graph. ${domain.descriptionEn}`,
       })) : []),
       ...federationGraph.domains.map((domain) => ({
         ...domain,
         id: federationDomainId(domain.id),
+        nameEs: `FEDERACIÓN · ${domain.nameEs}`,
+        nameEn: `FEDERATION · ${domain.nameEn}`,
         sortOrder: domainOffset + domain.sortOrder,
         descriptionEs: `Fuente: perfil federativo sintético (hipótesis provisional). ${domain.descriptionEs}`,
         descriptionEn: `Source: synthetic federation profile (provisional hypothesis). ${domain.descriptionEn}`,
