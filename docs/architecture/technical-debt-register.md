@@ -7,7 +7,7 @@
 
 | Área | Estado revisado | Acción realizada en esta rama | Lo que aún no puede afirmarse |
 |---|---|---|---|
-| Verificación de correo y recuperación de contraseña | Se añadieron callbacks de Better Auth y transporte transaccional Resend | lib/email/auth-mail.ts, configuración de lib/auth.ts, variables documentadas y pruebas unitarias | No funciona en un entorno hasta configurar una clave Resend y un remitente verificado; falta probar el flujo E2E con correo real y ejecutar CI |
+| Verificación de correo y recuperación de contraseña | Se añadieron callbacks de Better Auth y transporte transaccional Resend; el callback de verificación está dentro de emailVerification y el envío se agenda con Next.js after() | lib/email/auth-mail.ts, configuración de lib/auth.ts, variables documentadas y pruebas unitarias | No funciona en un entorno hasta configurar una clave Resend y un remitente verificado; falta probar el flujo E2E con correo real y ejecutar CI |
 | Borrado de cuenta y bitácoras auditadas | Abierto; la eliminación física no es segura sin política de retención, anonimización y obligaciones de conservación | No se ejecuta borrado ni se altera la retención de auditoría | Falta decisión de producto/privacidad, modelo de solicitud, exportación, periodo de gracia, pseudonimización y pruebas de irreversibilidad |
 | Búsqueda léxica Isabella | La ruta actual POST /api/isabella/search usa loadCorpus() desde el corpus versionado local y no consulta la base de datos | Se corrige la descripción de deuda obsoleta: no es una dependencia de PostgreSQL según el código inspeccionado | Si se observa un fallo, revisar empaquetado/lectura de data/isabella/corpus.json, despliegue y límite compartido de tasa; el límite actual es 30 solicitudes/minuto por identidad agrupada |
 | Colisiones de prefijo de migraciones | Legado en 0016, 0017 y 0031 | Se conserva la protección de historial y se documenta como deuda de compatibilidad | No renombrar ni editar migraciones ya potencialmente aplicadas. La resolución exige una estrategia de identidad estable y reconciliación aprobada del historial en cada entorno |
@@ -17,7 +17,7 @@
 
 ## Cambio de autenticación
 
-La configuración ahora requiere verificación de correo antes del acceso mediante contraseña y registra callbacks de envío de verificación y recuperación. El transporte usa la API HTTPS de Resend desde el servidor; no expone la clave al navegador, no imprime el cuerpo de error del proveedor y rechaza URLs de acción HTTP fuera de localhost en desarrollo.
+La configuración requiere verificación de correo antes del acceso mediante contraseña y registra los callbacks de verificación y recuperación en los bloques correctos de Better Auth. El envío se agenda con Next.js after() para no hacer que la latencia del proveedor controle la respuesta de autenticación. El transporte usa la API HTTPS de Resend desde el servidor; no expone la clave al navegador, no registra direcciones, tokens, enlaces ni cuerpos de error, y rechaza enlaces HTTP fuera de localhost en desarrollo y enlaces cuyo origen no coincide con el origen canónico configurado.
 
 Variables necesarias:
 
