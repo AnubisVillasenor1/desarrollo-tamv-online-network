@@ -68,7 +68,9 @@ test("auth email sends a bounded server-side request without exposing provider d
   const payload = JSON.parse(request.options.body);
   assert.equal(payload.to[0], "user@example.com");
   assert.match(payload.subject, /Restablece tu contraseña/);
-  assert.match(payload.text, /https:\/\/tamv\.online\/reset\?token=opaque/);
+  assert.match(payload.text, /https:\\/\\/tamv\\.online\\/reset\\?token=opaque&source=mail/);
+  assert.match(payload.html, /href="https:\\/\\/tamv\\.online\\/reset\\?token=opaque&amp;source=mail"/);
+  assert.doesNotMatch(payload.html, /href="https:\\/\\/tamv\\.online\\/reset\\?token=opaque&source=mail"/);
 });
 
 test("provider errors expose status only, not upstream response bodies", async () => {
