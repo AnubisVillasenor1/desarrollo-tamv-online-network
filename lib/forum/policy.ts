@@ -87,6 +87,19 @@ export const FORUM_ATTACHMENT_MIME_TYPES = [
 
 export type ForumAttachmentMimeType = (typeof FORUM_ATTACHMENT_MIME_TYPES)[number];
 
+/**
+ * Normalizes user-authored plain text at the forum boundary. Markup remains text
+ * and is rendered by React as text; this intentionally does not reinterpret or
+ * strip HTML-like content, which could destroy legitimate discussion.
+ */
+export function sanitizeForumText(value: string): string {
+  return value
+    .normalize("NFC")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
+    .trim();
+}
+
 export function isForumCategory(value: unknown): value is ForumCategoryId {
   return typeof value === "string" && (FORUM_CATEGORY_IDS as readonly string[]).includes(value);
 }

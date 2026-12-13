@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
-import { FORUM_LIMITS } from "@/lib/forum/policy";
+import { FORUM_LIMITS, sanitizeForumText } from "@/lib/forum/policy";
 import { insertPendingAttachments, listReplyAttachments, parsePendingAttachments } from "@/lib/forum/attachments";
 
 export const dynamic = "force-dynamic";
@@ -77,7 +77,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!input || typeof input !== "object" || Array.isArray(input) || typeof (input as Record<string, unknown>).body !== "string") {
     return apiError("El texto de la respuesta es obligatorio.", 400);
   }
-  const body = ((input as { body: string }).body).trim();
+  const body = sanitizeForumText((input as { body: string }).body);
   if (body.length < FORUM_LIMITS.replyMin || body.length > FORUM_LIMITS.replyMax) {
     return apiError(`La respuesta debe tener entre ${FORUM_LIMITS.replyMin} y ${FORUM_LIMITS.replyMax} caracteres.`, 400);
   }

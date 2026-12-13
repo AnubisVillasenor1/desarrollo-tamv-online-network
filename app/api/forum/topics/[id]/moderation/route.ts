@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
 import { getAppRole, getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
+import { sanitizeForumText } from "@/lib/forum/policy";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -62,7 +63,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   const data = input as Record<string, unknown>;
   const status = data.status;
-  const reason = typeof data.reason === "string" ? data.reason.trim() : "";
+  const reason = typeof data.reason === "string" ? sanitizeForumText(data.reason) : "";
   if ((status !== "open" && status !== "locked") || reason.length < 10 || reason.length > 1000) {
     return apiError("Indica el estado permitido y una justificación de 10 a 1000 caracteres.", 400);
   }

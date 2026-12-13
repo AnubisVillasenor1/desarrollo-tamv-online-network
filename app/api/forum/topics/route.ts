@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
-import { FORUM_CATEGORY_IDS, FORUM_LIMITS, isForumCategory } from "@/lib/forum/policy";
+import { FORUM_CATEGORY_IDS, FORUM_LIMITS, isForumCategory, sanitizeForumText } from "@/lib/forum/policy";
 import { insertPendingAttachments, parsePendingAttachments } from "@/lib/forum/attachments";
 
 export const dynamic = "force-dynamic";
@@ -73,8 +73,8 @@ export async function POST(request: Request) {
   }
   if (!input || typeof input !== "object" || Array.isArray(input)) return apiError("Contenido no válido.", 400);
   const data = input as Record<string, unknown>;
-  const title = typeof data.title === "string" ? data.title.trim() : "";
-  const body = typeof data.body === "string" ? data.body.trim() : "";
+  const title = typeof data.title === "string" ? sanitizeForumText(data.title) : "";
+  const body = typeof data.body === "string" ? sanitizeForumText(data.body) : "";
   const category = data.category;
   if (
     title.length < FORUM_LIMITS.topicTitleMin || title.length > FORUM_LIMITS.topicTitleMax ||

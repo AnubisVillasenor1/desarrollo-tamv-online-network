@@ -12,6 +12,7 @@ import {
   isForumCategory,
   isForumReportReason,
   sanitizeAttachmentFilename,
+  sanitizeForumText,
 } from "../lib/forum/policy.ts";
 
 const bytes = (...values) => new Uint8Array(values);
@@ -87,6 +88,11 @@ test("strict base64 accepts canonical input and rejects malformed input", () => 
   assert.equal(decodeStrictBase64("aGVs bG8="), null, "whitespace");
   assert.equal(decodeStrictBase64("bB=="), null, "non-canonical trailing bits (re-encodes as bA==)");
   assert.equal(decodeStrictBase64(""), null);
+});
+
+test("forum text is normalized and stripped of unsafe control characters", () => {
+  assert.equal(sanitizeForumText("  Cafe\u0301\r\ncomentario\u0000\u0007\u007f  "), "Café\ncomentario");
+  assert.equal(sanitizeForumText("<script>alert(1)</script>"), "<script>alert(1)</script>");
 });
 
 test("file names are stripped of path segments, control characters and reserved symbols", () => {

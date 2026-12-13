@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
 import { requireModeratorRequest } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
+import { sanitizeForumText } from "@/lib/forum/policy";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
   const data = input as Record<string, unknown>;
   const entityType = data.entityType;
   const entityId = typeof data.entityId === "string" ? data.entityId : "";
-  const reason = typeof data.reason === "string" ? data.reason.trim() : "";
+  const reason = typeof data.reason === "string" ? sanitizeForumText(data.reason) : "";
   const visibility = data.visibility;
   const lockStatus = data.lockStatus;
   if ((entityType !== "topic" && entityType !== "reply") || !UUID_PATTERN.test(entityId)) return apiError("El tipo o identificador del elemento no es válido.", 400);
