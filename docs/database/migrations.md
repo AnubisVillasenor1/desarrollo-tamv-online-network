@@ -9,12 +9,13 @@
 - The runner uses a PostgreSQL advisory lock and a transaction per migration. It logs filenames and safe status only; it does not print DATABASE_URL.
 - Keep a tested backup and a reviewed rollback/recovery plan before any production migration.
 
-## Inventario canónico de secuencias
+## Inventario del directorio de migraciones
 
-La secuencia actual del repositorio debe permanecer única y ordenada:
+Este inventario se contrasta con los archivos versionados del directorio `migrations/`. El prefijo numérico no es una clave única perfecta en el historial legado: las colisiones enumeradas abajo son excepciones conocidas, no un patrón permitido para archivos nuevos.
 
-| Secuencia | Archivo |
+| Prefijo | Archivo |
 |---|---|
+| 0000 | `0000_familiar_speedball.sql` |
 | 0001 | `0001_integrity_indexes.sql` |
 | 0002 | `0002_public_query_indexes.sql` |
 | 0003 | `0003_memberships_billing.sql` |
@@ -31,8 +32,26 @@ La secuencia actual del repositorio debe permanecer única y ordenada:
 | 0014 | `0014_isabella_native_ml_registry.sql` |
 | 0015 | `0015_msr_gasless_checkpoints.sql` |
 | 0016 | `0016_community_forum_moderation.sql` |
-
-El contrato del migrador rechaza dos nombres con el mismo prefijo de cuatro cifras. Una colisión detectada en revisión se resolvió asignando la secuencia `0015` al archivo de checkpoints MSR antes de validación en esta rama; el archivo de Isabella conserva `0014`.
+| 0016 | `0016_orcid_oauth.sql` |
+| 0017 | `0017_encyclopedia_private_content.sql` |
+| 0017 | `0017_forum_moderation_audit.sql` |
+| 0018 | `0018_forum_moderation_audit_compatibility.sql` |
+| 0019 | `0019_ai_usage_billing_controls.sql` |
+| 0020 | `0020_forum_reports.sql` |
+| 0021 | `0021_forum_attachments.sql` |
+| 0022 | `0022_web_vitals.sql` |
+| 0023 | `0023_orcid_repository.sql` |
+| 0024 | `0024_forum_reactions.sql` |
+| 0025 | `0025_evolution_engine.sql` |
+| 0026 | `0026_forum_notifications.sql` |
+| 0027 | `0027_pat_anchor_bridge.sql` |
+| 0028 | `0028_pat_compliance.sql` |
+| 0029 | `0029_pat_map_corpus_binding.sql` |
+| 0030 | `0030_community_membership.sql` |
+| 0031 | `0031_forum_community_features.sql` |
+| 0031 | `0031_isabella_ml_training_consents.sql` |
+| 0032 | `0032_msr_federated_quorum.sql` |
+| 0033 | `0033_msr_v2_token_oracle.sql` |
 
 **Precaución de compatibilidad:** antes de aplicar cualquier plan a una base compartida, inspecciona `public.tamv_schema_migrations`. Si un entorno externo registró manualmente el antiguo nombre `0014_msr_gasless_checkpoints.sql`, no elimines ni edites su registro para forzar una ejecución. Detén el despliegue y realiza una reconciliación de historial aprobada, respaldada y comprobada. No se ejecuta ni se recomienda ejecutar ninguna migración contra producción como parte de la sanitización documental.
 
