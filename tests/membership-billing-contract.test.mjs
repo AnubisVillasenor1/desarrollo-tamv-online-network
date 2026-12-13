@@ -66,7 +66,7 @@ test("checkout requires an explicit current terms version and never accepts clie
   assert.match(checkout, /acceptedTerms: z\.literal\(true\)/);
   assert.match(checkout, /termsVersion: z\.literal\(MEMBERSHIP_TERMS_VERSION\)/);
   assert.match(checkout, /termsAcceptedAt: now/);
-  assert.match(checkout, /plan\.amountMxn \* 100/);
+  assert.match(checkout, /String\(plan\.amountMinor\)/);
   assert.doesNotMatch(checkout, /body\.amount|input\.amount|clientPrice/i);
   assert.match(schema, /termsVersion: text\("terms_version"\)\.notNull\(\)/);
   assert.match(migration, /terms_version text NOT NULL/);
@@ -143,7 +143,8 @@ test("billing status is scoped to the authenticated user and never exposes the s
   assert.match(status, /eq\(membershipSubscriptions\.userId, session\.user\.id\)/);
   assert.match(status, /const \{ stripeCheckoutUrl, \.\.\.safeRecord \} = record/);
   assert.match(status, /candidate\.hostname === "checkout\.stripe\.com"/);
-  assert.match(status, /return \{ \.\.\.safeRecord, checkoutUrl, entitled: isMembershipEntitled\(/);
+  assert.match(status, /isMembershipEntitled\(record\.status, record\.currentPeriodEnd, now\)/);
+  assert.match(status, /return \{ \.\.\.safeRecord, checkoutUrl, entitled, capabilities \}/);
 });
 
 test("company membership is explicitly per organization and current seat limitations are documented", () => {

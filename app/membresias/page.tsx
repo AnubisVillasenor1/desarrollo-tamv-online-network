@@ -7,6 +7,7 @@ import { LanguageSwitch } from "@/components/shared/language-switch"
 import { MembershipCheckout } from "@/components/membership-checkout"
 import { MembershipStatus } from "@/components/membership-status"
 import { isLiveMembershipCheckoutReady } from "@/lib/billing/checkout-readiness"
+import { formatUsd, isTierOperatorEnabled, isTierSellable, TIERS } from "@/lib/billing/catalog"
 import { isMembershipCheckoutAvailable } from "@/lib/billing/plans"
 import { resolveLocale } from "@/lib/i18n"
 
@@ -90,6 +91,30 @@ export default async function MembershipsPage({ searchParams }: { searchParams: 
       <div className="governance-notice membership-governance"><ShieldCheck aria-hidden="true" /><p>{english
         ? "Recurring billing: subscriptions renew monthly until cancelled in Stripe's customer portal. Project participation is not automatic and depends on each project's review and capacity. Membership does not guarantee investment, investor introductions, grants, credits, or acceptance by an external accelerator."
         : "Cobro recurrente: la suscripción se renueva mensualmente hasta cancelarla desde el portal de clientes de Stripe. La membresía no incorpora automáticamente a un proyecto; la participación depende de la revisión y capacidad de cada equipo. Tampoco garantiza inversión, presentaciones con inversionistas, subvenciones, créditos o aceptación en aceleradoras externas."}</p></div>
+    </div></section>
+
+    <section className="section"><div className="container">
+      <div className="section-heading-row">
+        <div><p className="eyebrow">{english ? "PRICE LADDER · USD" : "ESCALERA DE NIVELES · USD"}</p><h2>{english ? "Tiers grow only as the product does." : "Los niveles crecen solo cuando crece el producto."}</h2></div>
+        <p>{english ? "Prices are in US dollars; yearly billing equals ten months. A tier opens for purchase only when every capability that justifies its price is delivered. Capabilities marked “In development” are not included today." : "Los precios son en dólares estadounidenses; el cobro anual equivale a diez meses. Un nivel se abre a la contratación solo cuando se entregan todas las capacidades que justifican su precio. Las capacidades marcadas «En desarrollo» no están incluidas hoy."}</p>
+      </div>
+      <div className="membership-grid">
+        {TIERS.map((tier) => {
+          const sellable = isTierSellable(tier.id, isTierOperatorEnabled(tier.id))
+          const quoteOnly = tier.monthlyUsdCents === null
+          return <article className="membership-card" key={tier.id}>
+            <p className="eyebrow">{english ? tier.audience.en : tier.audience.es}</p>
+            <h3>{tier.name}</h3>
+            {quoteOnly && tier.quoteRangeUsdCents
+              ? <p className="membership-price"><strong>{formatUsd(tier.quoteRangeUsdCents[0], locale)}–{formatUsd(tier.quoteRangeUsdCents[1], locale)}</strong><span>USD / {english ? "month, by quote" : "mes, por cotización"}</span></p>
+              : <p className="membership-price"><strong>{formatUsd(tier.monthlyUsdCents ?? 0, locale)}</strong><span>USD / {english ? "month" : "mes"} · {formatUsd(tier.yearlyUsdCents ?? 0, locale)} / {english ? "year" : "año"}</span></p>}
+            <ul className="membership-benefits">{tier.capabilities.map((capability) => <li key={capability.key}><ShieldCheck aria-hidden="true" /><span>{english ? capability.en : capability.es}{capability.status === "planned" ? (english ? " — In development" : " — En desarrollo") : ""}</span></li>)}</ul>
+            {quoteOnly
+              ? <p className="membership-scope-note" role="note">{english ? "Custom plans are quoted individually and are not purchasable online." : "Los planes a medida se cotizan de forma individual y no se contratan en línea."}</p>
+              : <MembershipCheckout planId={tier.id as "plus"} locale={locale} enabled={liveCheckoutReady} available={sellable} intervals={["month", "year"]} />}
+          </article>
+        })}
+      </div>
     </div></section>
 
     <section className="section"><div className="container">

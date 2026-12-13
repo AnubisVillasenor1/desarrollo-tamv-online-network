@@ -1,6 +1,6 @@
 import "server-only"
 
-import { and, eq } from "drizzle-orm"
+import { and, eq, or } from "drizzle-orm"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { encyclopediaPrivateContent, membershipSubscriptions } from "@/lib/db/schema"
@@ -15,7 +15,8 @@ export async function getIndividualEncyclopediaEntitlement(request: Request) {
     .from(membershipSubscriptions)
     .where(and(
       membershipEntitlementCondition(session.user.id),
-      eq(membershipSubscriptions.planId, "individual"),
+      // Plus incluye los capítulos privados (capacidad "encyclopedia_private" del catálogo).
+      or(eq(membershipSubscriptions.planId, "individual"), eq(membershipSubscriptions.planId, "plus")),
     ))
     .limit(1)
 

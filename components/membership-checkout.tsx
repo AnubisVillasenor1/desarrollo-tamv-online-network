@@ -6,7 +6,8 @@ import { ArrowUpRight, CreditCard, LoaderCircle } from "lucide-react"
 import { MEMBERSHIP_TERMS_VERSION } from "@/lib/billing/plans"
 import type { Locale } from "@/lib/i18n"
 
-type PlanId = "individual" | "business"
+type PlanId = "individual" | "business" | "plus" | "creator" | "creator_pro" | "enterprise" | "enterprise_plus"
+type Interval = "month" | "year"
 
 function statusMessage(status: number, english: boolean) {
   if (status === 401) return english ? "Sign in to continue." : "Inicia sesión para continuar."
@@ -34,13 +35,17 @@ export function MembershipCheckout({
   locale = "es",
   enabled = false,
   available = true,
+  intervals,
 }: {
   planId: PlanId
   locale?: Locale
   enabled?: boolean
   available?: boolean
+  /** Intervalos que el usuario puede elegir (niveles USD). El importe lo fija el servidor. */
+  intervals?: Interval[]
 }) {
   const english = locale === "en"
+  const [interval, setInterval] = useState<Interval>("month")
   const [businessName, setBusinessName] = useState("")
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -57,6 +62,7 @@ export function MembershipCheckout({
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           planId,
+          ...(intervals ? { interval } : {}),
           acceptedTerms: termsAccepted,
           termsVersion: MEMBERSHIP_TERMS_VERSION,
           ...(planId === "business" ? { businessName: businessName.trim() } : {}),
@@ -95,6 +101,14 @@ export function MembershipCheckout({
           />
         </label>
       )}
+      {intervals && intervals.length > 1 && (
+        <label className="billing-field">
+          <span>{english ? "Billing period" : "Periodo de cobro"}</span>
+          <select value={interval} onChange={(event) => setInterval(event.target.value as Interval)}>
+            {intervals.map((value) => <option key={value} value={value}>{value === "year" ? (english ? "Yearly (2 months free)" : "Anual (2 meses gratis)") : (english ? "Monthly" : "Mensual")}</option>)}
+          </select>
+        </label>
+      )}
       <label className="billing-terms-check">
         <input
           type="checkbox"
@@ -117,7 +131,7 @@ export function MembershipCheckout({
         disabled={!available || !enabled || busy || !termsAccepted || (planId === "business" && businessName.trim().length < 2)}
       >
         {busy ? <LoaderCircle className="billing-spinner" aria-hidden="true" /> : <CreditCard aria-hidden="true" />}
-        {!available ? (english ? "Business plan not available yet" : "Plan empresarial aún no disponible") : !enabled ? (english ? "Live checkout unavailable" : "Cobro live no habilitado") : busy ? (english ? "Connecting to secure checkout…" : "Conectando con el checkout seguro…") : (english ? "Subscribe with Stripe" : "Contratar con Stripe")}
+        {!available ? (planId === "business" ? (english ? "Business plan not available yet" : "Plan empresarial aún no disponible") : (english ? "Not available yet" : "Aún no disponible")) : !enabled ? (english ? "Live checkout unavailable" : "Cobro live no habilitado") : busy ? (english ? "Connecting to secure checkout…" : "Conectando con el checkout seguro…") : (english ? "Subscribe with Stripe" : "Contratar con Stripe")}
         {!busy && <ArrowUpRight aria-hidden="true" />}
       </button>
       <p className="billing-hint">

@@ -4,14 +4,18 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowUpRight, CheckCircle2, Clock3, RefreshCw, ShieldAlert } from "lucide-react"
 import { MembershipPortalButton } from "@/components/membership-checkout"
+import { getTier } from "@/lib/billing/catalog"
 import type { Locale } from "@/lib/i18n"
 
 type Membership = {
   id: string
-  planId: "individual" | "business"
+  planId: string
   status: string
-  amountMxn: number
-  currency: "mxn"
+  amountMxn: number | null
+  amountMinor: number
+  billingInterval: "month" | "year"
+  currency: "mxn" | "usd"
+  capabilities?: string[]
   businessName: string | null
   currentPeriodStart: string | null
   currentPeriodEnd: string | null
@@ -22,6 +26,12 @@ type Membership = {
 }
 
 type StatusState = "loading" | "anonymous" | "available" | "unavailable"
+
+function planTitle(planId: string, english: boolean) {
+  if (planId === "business") return english ? "Business membership" : "Membresía empresarial"
+  if (planId === "individual") return english ? "Individual membership" : "Membresía individual"
+  return getTier(planId)?.name ?? planId
+}
 
 function statusLabel(status: string, english: boolean) {
   const values: Record<string, { es: string; en: string }> = {
@@ -128,8 +138,8 @@ export function MembershipStatus({ locale = "es" }: { locale?: Locale }) {
             <article className="membership-status-card" key={membership.id}>
               <div className="membership-status-card-heading">
                 <div>
-                  <h3>{membership.planId === "business" ? (english ? "Business membership" : "Membresía empresarial") : (english ? "Individual membership" : "Membresía individual")}</h3>
-                  <p className="membership-status-amount">${membership.amountMxn.toLocaleString(english ? "en-US" : "es-MX")} MXN / {english ? "month" : "mes"}</p>
+                  <h3>{planTitle(membership.planId, english)}</h3>
+                  <p className="membership-status-amount">${(membership.amountMinor / 100).toLocaleString(english ? "en-US" : "es-MX", { minimumFractionDigits: membership.amountMinor % 100 === 0 ? 0 : 2 })} {membership.currency.toUpperCase()} / {membership.billingInterval === "year" ? (english ? "year" : "año") : (english ? "month" : "mes")}</p>
                 </div>
                 <span className={`membership-status-badge ${entitled ? "is-active" : "is-pending"}`}>
                   {entitled ? <CheckCircle2 aria-hidden="true" /> : <Clock3 aria-hidden="true" />}
