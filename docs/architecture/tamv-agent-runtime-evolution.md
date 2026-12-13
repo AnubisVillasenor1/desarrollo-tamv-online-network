@@ -8,7 +8,7 @@
 
 Adopt selected patterns from the supplied Hermes Agent source archive and DeepSeek LLM paper as design inputs, not as claims that TAMV can reproduce their training scale or complete runtime. Keep the existing Next.js/TypeScript/PostgreSQL/Drizzle architecture and extend the Isabella governance boundary in small, testable increments.
 
-The first increment adds a typed capability registry and a fail-closed policy evaluator at `lib/isabella/agent-capability-policy.ts`. It is now enforced at two internal read-only dispatch boundaries in `lib/isabella/api.ts`: `POST orion/search` and `POST mnemos/verify`. It does not execute tools, and it is not yet wired into every route/skill/connector execution path. The next increment must inventory all effectful entry points, integrate the policy at each real execution boundary, and record decision evidence.
+The first increment adds a typed capability registry and a fail-closed policy evaluator at `lib/isabella/agent-capability-policy.ts`. It is now enforced at three internal read-only dispatch boundaries in `lib/isabella/api.ts`: `POST orion/search`, `POST mnemos/verify`, and `GET mnemos/record/:id`. It does not execute tools, and it is not yet wired into every route/skill/connector execution path. The next increment must inventory all effectful entry points, integrate the policy at each real execution boundary, and record decision evidence.
 
 ## What to adopt from Hermes — and what not to copy
 
@@ -46,7 +46,7 @@ The initial registry is intentionally conservative:
 - Writes, connector invocation, publication and deployment promotion are disabled by default.
 - Shell execution is intentionally unavailable through this policy surface.
 - Unknown capability IDs, missing authentication, missing purpose, missing scopes, disallowed environments and missing approval all fail closed.
-- The returned `allowed` decision only means the policy checks passed. The two current call sites run after the internal bearer token check and assign scope/purpose server-side; this is service-level authorization, not a replacement for end-user/tenant authorization. Every future caller must enforce the decision before execution and record the result.
+- The returned `allowed` decision only means the policy checks passed. The three current call sites run after the internal bearer token check and assign scope/purpose server-side; this is service-level authorization, not a replacement for end-user/tenant authorization. Every future caller must enforce the decision before execution and record the result.
 
 This is not a complete policy administration system. There is no remote policy store, approval UI, connector dispatcher, tool sandbox or durable audit integration in this increment. The hard-coded registry is a safe starting contract, not a claim that all TAMV agent actions are already governed.
 
