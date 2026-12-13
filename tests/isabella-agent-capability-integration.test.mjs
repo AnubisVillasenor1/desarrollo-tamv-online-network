@@ -51,3 +51,20 @@ test("MNEMOS verification is guarded as evidence verification, not a write", asy
   assert.equal(payload.success, false);
   assert.equal(payload.data.ok, false);
 });
+
+test("MNEMOS record reads pass the explicit memory.read capability gate", async () => {
+  const request = new Request("http://localhost/api/v1/isabella/mnemos/record/mnemos:missing", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const response = await handleIsabellaRequest(request, ["mnemos", "record", "mnemos:missing"], {
+    env,
+    corpus,
+    now: () => new Date("2026-12-13T00:00:00.000Z"),
+  });
+  const payload = await response.json();
+  // A 404 proves the authenticated request passed the capability gate and
+  // reached storage lookup; it does not imply that a record exists.
+  assert.equal(response.status, 404);
+  assert.equal(payload.error, "RECORD_NOT_FOUND");
+});
