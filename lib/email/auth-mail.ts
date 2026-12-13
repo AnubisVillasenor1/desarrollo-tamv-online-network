@@ -1,0 +1,103 @@
+export type AuthMailKind = "verify-email" | "reset-password";
+
+export type AuthMailInput = Readonly<{
+  kind: AuthMailKind;
+  to: string;
+  actionUrl: string;
+}>;
+
+export type AuthMailEnvironment = Readonly<{
+  RESEND_API_KEY?: string;
+  AUTH_EMAIL_FROM?: string;
+  AUTH_EMAIL_REPLY_TO?: string;
+  BETTER_AUTH_URL?: string;
+  APP_URL?: string;
+  VERCEL_PROJECT_PRODUCTION_URL?: string;
+  VERCEL_URL?: string;
+  NODE_ENV?: string;
+}>;
+
+export class AuthMailConfigurationError extends Error {
+  override readonly name = "AuthMailConfigurationError";
+}
+
+function assertActionUrl(value: string, env: AuthMailEnvironment): URL {
+  const url = new URL(value);
+  const isLocalDevelopment =
+    env.NODE_ENV === "development" &&
+    url.protocol === "http:" &&
+    ["localhost", "127.0.0.1"].includes(url.hostname);
+  if (url.protocol !== "https:" && !isLocalDevelopment) {
+    throw new Error("Auth action URL must use HTTPS outside local development.");
+  }
+
+  const configuredBase =
+    env.APP_URL ??
+    env.BETTER_AUTH_URL ??
+    (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined) ??
+    (env.VERCEL_URL ? `https://${env.VERCEL_URL}` : undefined);
+  if (!configuredBase) {
+    if (isLocalDevelopment) return url;
+    throw new AuthMailConfigurationError("A canonical authentication origin is required before sending action links.");
+  }
+
+  const base = new URL(configuredBase.includes("://") ? configuredBase : `https://${configuredBase}`);
+  if (url.origin !== base.origin) {
+    throw new Error("Auth action URL origin does not match the configured authentication origin.");
+  }
+  return url;
+}
+
+export async function sendAuthMail(
+  input: AuthMailInput,
+  env: AuthMailEnvironment = process.env,
+  fetcher: typeof fetch = fetch,
+): Promise<void> {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  const from = env.AUTH_EMAIL_FROM?.trim();
+  if (!apiKey || !from) {
+    throw new AuthMailConfigurationError(
+      "Email delivery is not configured. Set RESEND_API_KEY and AUTH_EMAIL_FROM before enabling email verification or password recovery.",
+    );
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.to)) {
+    throw new TypeError("Recipient email address is invalid.");
+  }
+
+  const actionUrl = assertActionUrl(input.actionUrl, env);
+  const verification = input.kind === "verify-email";
+  const subject = verification ? "Verifica tu correo de TAMV" : "Restablece tu contraseña de TAMV";
+  const heading = verification ? "Verifica tu dirección de correo" : "Restablece tu contraseña";
+  const action = verification ? "Verificar correo" : "Crear nueva contraseña";
+  const text = verification
+    ? "Confirma que esta dirección de correo te pertenece para activar las funciones protegidas de tu cuenta."
+    : "Solicitaste restablecer la contraseña de tu cuenta TAMV. Si no realizaste esta solicitud, ignora este mensaje.";
+  const html = `<!doctype html><html lang="es"><body style="font-family:Arial,sans-serif;color:#172033;line-height:1.6"><main style="max-width:560px;margin:24px auto;padding:28px;border:1px solid #d9e1eb;border-radius:16px"><h1>${heading}</h1><p>${text}</p><p><a href="${actionUrl.toString()}" style="display:inline-block;padding:12px 18px;background:#174ea6;color:#fff;text-decoration:none;border-radius:8px">${action}</a></p><p>Si el botón no funciona, abre este enlace:</p><p><a href="${actionUrl.toString()}">${actionUrl.toString()}</a></p><hr><small>TAMV Online Network · Si no reconoces esta solicitud, puedes ignorar este correo.</small></main></body></html>`;
+
+  const payload: Record<string, unknown> = {
+    from,
+    to: [input.to],
+    subject,
+    html,
+    text: `${heading}\n\n${text}\n\n${actionUrl.toString()}\n\nTAMV Online Network`,
+  };
+  const replyTo = env.AUTH_EMAIL_REPLY_TO?.trim();
+  if (replyTo) payload.reply_to = replyTo;
+
+  const response = await fetcher("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(8_000),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    // Do not include provider response bodies, which may contain PII or internal diagnostics.
+    throw new Error(`Auth email delivery failed with provider status ${response.status}.`);
+  }
+}

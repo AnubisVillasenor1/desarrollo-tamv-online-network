@@ -1,10 +1,26 @@
 import { betterAuth } from "better-auth"
+import { after } from "next/server"
 import { pool } from "@/lib/db"
 import { assertAuthRuntimeConfig, createAuthRuntimeConfig } from "@/lib/auth-runtime-config"
+import { sendAuthMail } from "@/lib/email/auth-mail"
 
 const isDevelopment = process.env.NODE_ENV === "development"
 const isProduction = process.env.NODE_ENV === "production"
 const authRuntime = createAuthRuntimeConfig()
+
+function scheduleAuthMail(input: Parameters<typeof sendAuthMail>[0]): void {
+  after(async () => {
+    try {
+      await sendAuthMail(input)
+    } catch (error) {
+      // Never log recipient addresses, action URLs, tokens, or provider response bodies.
+      console.error("TAMV auth email delivery failed", {
+        kind: input.kind,
+        error: error instanceof Error ? error.name : "UnknownError",
+      })
+    }
+  })
+}
 
 function trustedOrigin(value?: string): string | null {
   if (!value) return null
@@ -73,7 +89,19 @@ export const auth = withRuntimeGuard(betterAuth({
   baseURL: authRuntime.baseURL,
   emailAndPassword: {
     enabled: true,
-    autoSignIn: true,
+    autoSignIn: false,
+    requireEmailVerification: true,
+    sendResetPassword: async ({ user, url }) => {
+      scheduleAuthMail({ kind: "reset-password", to: user.email, actionUrl: url })
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    expiresIn: 60 * 60,
+    sendVerificationEmail: async ({ user, url }) => {
+      scheduleAuthMail({ kind: "verify-email", to: user.email, actionUrl: url })
+    },
   },
   trustedOrigins,
   session: {
