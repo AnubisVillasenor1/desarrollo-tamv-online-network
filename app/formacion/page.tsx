@@ -1,13 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { headers } from "next/headers"
 import { ArrowLeft, ArrowUpRight, BookOpenCheck, CheckCircle2, FileText, Lightbulb, ShieldAlert, ShieldCheck, Target } from "lucide-react"
 import { TamvAppShell } from "@/components/tamv-app-shell"
 import { TamvSectionMedia } from "@/components/tamv-section-media"
 import { PageIntro } from "@/components/shared/page-intro"
 import { MembershipCheckout } from "@/components/membership-checkout"
 import { MemberCourseProgress } from "@/components/member-course-progress"
-import { auth } from "@/lib/auth"
+import { getServerSession } from "@/lib/auth-helpers"
 import { db } from "@/lib/db"
 import { memberCourseProgress, membershipSubscriptions } from "@/lib/db/schema"
 import { and, eq, inArray } from "drizzle-orm"
@@ -143,7 +142,7 @@ export default async function MemberFormationPage({ searchParams }: { searchPara
   const locale = resolveLocale((await searchParams).lang)
   const english = locale === "en"
   const liveCheckoutReady = isLiveMembershipCheckoutReady()
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getServerSession()
   let activeMembership = false
   let completed: string[] = []
   let progressAvailable = true

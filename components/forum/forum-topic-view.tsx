@@ -6,8 +6,9 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { AttachmentList, AttachmentPicker, type PendingFile, type PublicAttachment } from "@/components/forum/forum-attachments";
 import { ReportButton } from "@/components/forum/forum-report-button";
+import { EditPost, forumRequest, TopicTools, type CommunityTopic } from "@/components/forum/forum-topic-tools";
 
-type Topic = {
+type Topic = CommunityTopic & {
   id: string;
   title: string;
   body: string;
@@ -29,6 +30,9 @@ type Reply = {
   authorName: string;
   authorProfileId?: string | null;
   isOwn?: boolean;
+  version?: number;
+  editedAt?: string | null;
+  parentReplyId?: string | null;
   likeCount?: number;
   likedByViewer?: boolean;
   attachments?: PublicAttachment[];
@@ -76,6 +80,32 @@ export function ForumTopicView({ topicId }: { topicId: string }) {
   const [notice, setNotice] = useState("");
   const [isAuthor, setIsAuthor] = useState(false);
   const [files, setFiles] = useState<PendingFile[]>([]);
+  const [canModerate, setCanModerate] = useState(false);
+  const [quoted, setQuoted] = useState<Reply | null>(null);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    void fetch("/api/forum/me", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() as Promise<{ capabilities?: { moderate?: boolean } }> : null)
+      .then((payload) => setCanModerate(Boolean(payload?.capabilities?.moderate)))
+      .catch(() => undefined);
+  }, [authenticated]);
+
+  const reloadTopic = useCallback(async () => {
+    const response = await fetch(`/api/forum/topics/${topicId}`, { cache: "no-store" });
+    const payload = await response.json() as TopicResponse;
+    if (response.ok && payload.topic) setTopic(payload.topic);
+  }, [topicId]);
+
+  async function acceptAnswer(replyId: string | null) {
+    setError("");
+    try {
+      await forumRequest(`/api/forum/topics/${topicId}/accept`, "POST", { replyId });
+      await reloadTopic();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No fue posible marcar la respuesta.");
+    }
+  }
 
   const loadReplies = useCallback(async (offset = 0) => {
     setLoadingReplies(true);
@@ -202,12 +232,13 @@ export function ForumTopicView({ topicId }: { topicId: string }) {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(attachments.length > 0 ? { body, attachments } : { body }),
+        body: JSON.stringify({ body, ...(attachments.length > 0 ? { attachments } : {}), ...(quoted ? { parentReplyId: quoted.id } : {}) }),
       });
       const payload = await response.json() as { reply?: Reply; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Inicia sesión para responder.");
       setDraft("");
       setFiles([]);
+      setQuoted(null);
       // A reply with files is reloaded so the stored attachments get their download ids.
       if (attachments.length > 0) await loadReplies(0);
       else if (payload.reply) setReplies((current) => [...current, payload.reply!]);
@@ -236,13 +267,15 @@ export function ForumTopicView({ topicId }: { topicId: string }) {
       </div>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">{topic.title}</h1>
       <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{topic.body}</p>
-      <p className="mt-4 text-xs text-muted-foreground">Por <AuthorName name={topic.authorName} profileId={topic.authorProfileId} /> · {readableDate(topic.createdAt)} · {topic.replyCount} respuestas</p>
+      <p className="mt-4 text-xs text-muted-foreground">Por <AuthorName name={topic.authorName} profileId={topic.authorProfileId} /> · {readableDate(topic.createdAt)} · {topic.replyCount} {topic.replyCount === 1 ? "respuesta" : "respuestas"}</p>
       <AttachmentList attachments={topic.attachments} />
       <div className="mt-4 flex flex-wrap gap-2">
         <LikeButton liked={Boolean(topic.likedByViewer)} count={topic.likeCount ?? 0} disabled={busy} onToggle={() => void toggleLike(null)} />
         {isAuthor && <button className="rounded-full border border-border px-4 py-2 text-sm" type="button" disabled={busy} onClick={() => void removeTopic()}>Eliminar mi conversación</button>}
         {authenticated && !isAuthor && <ReportButton targetType="topic" targetId={topic.id} />}
+        {isAuthor && topic.status === "open" && <EditPost url={`/api/forum/topics/${topicId}`} initialTitle={topic.title} initialBody={topic.body} onSaved={() => void reloadTopic()} />}
       </div>
+      <TopicTools topic={topic} authenticated={authenticated} canModerate={canModerate} onChanged={() => void reloadTopic()} onError={setError} />
     </header>
 
     {error && <p className="mt-5 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert">{error}</p>}
@@ -251,14 +284,19 @@ export function ForumTopicView({ topicId }: { topicId: string }) {
     <section className="mt-8" aria-labelledby="forum-thread-title">
       <h2 id="forum-thread-title" className="text-2xl font-semibold">Respuestas</h2>
       {replies.length === 0 ? <p className="mt-4 rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">Todavía no hay respuestas.</p> : <ol className="mt-4 grid gap-3">
-        {replies.map((reply) => <li className="rounded-xl border border-border bg-card p-4" key={reply.id}>
+        {replies.map((reply) => <li id={`respuesta-${reply.id}`} className={`rounded-xl border bg-card p-4 ${topic.acceptedReplyId === reply.id ? "border-primary" : "border-border"}`} key={reply.id}>
+          {topic.acceptedReplyId === reply.id && <p className="mb-2 text-xs font-semibold">Respuesta aceptada</p>}
+          {reply.parentReplyId && <a className="mb-2 block border-l-2 border-border pl-3 text-xs text-muted-foreground" href={`#respuesta-${reply.parentReplyId}`}>En respuesta a {replies.find((item) => item.id === reply.parentReplyId)?.authorName ?? "un mensaje anterior"}</a>}
           <p className="whitespace-pre-wrap text-sm leading-6">{reply.body}</p>
-          <p className="mt-2 text-xs text-muted-foreground"><AuthorName name={reply.authorName} profileId={reply.authorProfileId} /> · {readableDate(reply.createdAt)}</p>
+          <p className="mt-2 text-xs text-muted-foreground"><AuthorName name={reply.authorName} profileId={reply.authorProfileId} /> · {readableDate(reply.createdAt)}{(reply.version ?? 1) > 1 ? ` · editada (versión ${reply.version})` : ""}</p>
           <AttachmentList attachments={reply.attachments} />
           <div className="mt-2 flex flex-wrap gap-2">
             <LikeButton liked={Boolean(reply.likedByViewer)} count={reply.likeCount ?? 0} disabled={busy} onToggle={() => void toggleLike(reply.id)} />
             {reply.isOwn && <button className="rounded-full border border-border px-3 py-1 text-xs" type="button" disabled={busy} onClick={() => void removeReply(reply)}>Eliminar mi respuesta</button>}
             {authenticated && !reply.isOwn && <ReportButton targetType="reply" targetId={reply.id} />}
+            {authenticated && topic.status === "open" && <button className="rounded-full border border-border px-3 py-1 text-xs" type="button" onClick={() => { setQuoted(reply); document.getElementById("forum-reply-title")?.scrollIntoView(); }}>Responder a este mensaje</button>}
+            {topic.kind === "question" && (isAuthor || canModerate) && <button className="rounded-full border border-border px-3 py-1 text-xs" type="button" onClick={() => void acceptAnswer(topic.acceptedReplyId === reply.id ? null : reply.id)}>{topic.acceptedReplyId === reply.id ? "Quitar aceptación" : "Aceptar respuesta"}</button>}
+            {reply.isOwn && topic.status === "open" && <EditPost url={`/api/forum/topics/${topicId}/replies/${reply.id}`} initialBody={reply.body} onSaved={() => void loadReplies(0)} />}
           </div>
         </li>)}
       </ol>}
@@ -274,11 +312,12 @@ export function ForumTopicView({ topicId }: { topicId: string }) {
           <Link className="rounded-full border border-border px-5 py-3 text-sm font-semibold" href={`/sign-up?next=${encodeURIComponent(`/foro/${topicId}`)}`}>Crear cuenta</Link>
         </div>
       </div> : topic.status !== "open" ? <p className="mt-3 text-sm text-muted-foreground">Esta conversación está cerrada.</p> : <form className="mt-4 grid gap-3" onSubmit={submitReply}>
+        {quoted && <p className="text-xs text-muted-foreground">Respondiendo a {quoted.authorName} · <button className="underline" type="button" onClick={() => setQuoted(null)}>quitar</button></p>}
         <label className="grid gap-2 text-sm font-medium">Tu respuesta
           <textarea className="min-h-28 rounded-lg border border-border bg-background px-3 py-2" value={draft} onChange={(event) => setDraft(event.target.value)} minLength={2} maxLength={4000} required />
         </label>
         <AttachmentPicker value={files} onChange={setFiles} disabled={busy} />
-        <p className="text-xs text-muted-foreground">{draft.length}/4000 · Máximo veinte respuestas por cuenta cada hora.</p>
+        <p className="text-xs text-muted-foreground">{draft.length}/4000 · Máximo veinte respuestas por hora para cuentas nuevas; el límite crece con tu nivel.</p>
         <button className="w-fit rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60" type="submit" disabled={busy}>{busy ? "Guardando…" : "Publicar respuesta"}</button>
       </form>}
     </section>

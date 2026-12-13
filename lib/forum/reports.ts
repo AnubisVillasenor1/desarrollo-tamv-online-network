@@ -2,14 +2,14 @@ import "server-only"
 
 import { randomUUID } from "node:crypto"
 import { pool } from "@/lib/db"
+import { notifyForumMember } from "@/lib/forum/notify"
 import { isForumModeratorRole } from "@/lib/forum/permissions"
 import { FORUM_LIMITS, isForumReportReason } from "@/lib/forum/policy"
+import { UUID_PATTERN } from "../validation/uuid.ts"
 
 export type ForumReportError = { ok: false; status: 400 | 401 | 403 | 404 | 409 | 429 | 503; error: string }
 
 type Actor = { id: string; role: string }
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null
@@ -208,6 +208,24 @@ export async function resolveForumReport(
           note,
         ],
       )
+      const author = await client.query(`SELECT user_id AS "userId" FROM ${table} WHERE id = $1`, [targetId])
+      const reporters = await client.query(
+        `SELECT reporter_user_id AS "userId" FROM public.forum_reports WHERE target_type = $1 AND target_id = $2 AND status = 'open'`,
+        [targetType, targetId],
+      )
+      const replyId = targetType === "reply" ? targetId : null
+      if (author.rows[0]) {
+        await notifyForumMember(client, {
+          recipientId: author.rows[0].userId, actorId: actor.id, type: "moderation", topicId, replyId,
+          title: "Moderación ocultó un mensaje tuyo", body: `Motivo: ${note}`,
+        })
+      }
+      for (const reporter of reporters.rows) {
+        await notifyForumMember(client, {
+          recipientId: reporter.userId, actorId: actor.id, type: "report_resolved", topicId, replyId,
+          title: "Tu reporte fue atendido", body: "Moderación revisó el contenido que reportaste y lo ocultó.",
+        })
+      }
       await client.query(
         `UPDATE public.forum_reports
             SET status = 'actioned', resolved_by = $1, resolved_at = now(), resolution_note = $2
@@ -224,6 +242,13 @@ export async function resolveForumReport(
         WHERE id = $3`,
       [actor.id, note.length > 0 ? note : null, reportId],
     )
+    const dismissed = await client.query(`SELECT reporter_user_id AS "userId" FROM public.forum_reports WHERE id = $1`, [reportId])
+    if (dismissed.rows[0]) {
+      await notifyForumMember(client, {
+        recipientId: dismissed.rows[0].userId, actorId: actor.id, type: "report_resolved", topicId,
+        title: "Tu reporte fue revisado", body: "Moderación revisó el contenido y decidió mantenerlo visible.",
+      })
+    }
     await client.query("COMMIT")
     return { ok: true, status: "dismissed" }
   } catch (error) {

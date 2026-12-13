@@ -2,6 +2,7 @@
   "name": "tamv-online-network",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.16.1",
   "engines": {
     "node": "24.x"
@@ -11,6 +12,7 @@
     "build": "node scripts/write-build-evidence.mjs --clear && next build && node scripts/write-build-evidence.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "db:bootstrap": "node scripts/db-bootstrap.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:migrate:plan": "node scripts/db-migrate.mjs",
     "db:migrate:apply": "node scripts/db-migrate.mjs --apply",
@@ -32,6 +34,10 @@
     "readiness:scorecard": "node scripts/production-readiness-report.mjs --write",
     "readiness:scorecard:check": "node scripts/production-readiness-report.mjs --check",
     "readiness:scorecard:json": "node scripts/production-readiness-report.mjs --json",
+    "smoke:forum": "node scripts/smoke-forum.mjs",
+    "smoke:pages": "node scripts/smoke-pages.mjs",
+    "status:functions": "node scripts/functional-status.mjs --write",
+    "nanolize": "node scripts/nanolize.mjs",
     "isabella:corpus": "node scripts/build-isabella-corpus.mjs",
     "isabella:corpus:check": "node scripts/build-isabella-corpus.mjs --check",
     "msr:node": "node --experimental-strip-types scripts/msr-node.mjs",
@@ -62,6 +68,8 @@
   "dependencies": {
     "@ai-sdk/react": "^4.0.192",
     "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
     "@shadcn/react": "^0.3.1",
     "@vercel/analytics": "2.0.1",
     "@vercel/speed-insights": "^2.1.1",

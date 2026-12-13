@@ -65,7 +65,8 @@ body {
   text-rendering: optimizeLegibility;
 }
 button, input { font: inherit; }
-a { color: inherit; }
+/* En capa base: sin ella esta regla anulaba las utilidades de color de Tailwind en los enlaces (botones oscuros ilegibles). */
+@layer base { a { color: inherit; } }
 button, a { -webkit-tap-highlight-color: transparent; }
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
   outline: 3px solid var(--copper);

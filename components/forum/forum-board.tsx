@@ -5,7 +5,9 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import { AttachmentList, AttachmentPicker, type PendingFile, type PublicAttachment } from "@/components/forum/forum-attachments";
 import { ReportButton } from "@/components/forum/forum-report-button";
-import { FORUM_CATEGORY_POLICY } from "@/lib/forum/policy";
+import { FORUM_CATEGORY_POLICY, FORUM_KINDS, FORUM_LICENSES, FORUM_SORTS } from "@/lib/forum/policy";
+import { FORUM_LEVELS, type ForumCapabilities, type ForumLevel } from "@/lib/forum/trust";
+import { kindLabel } from "@/components/forum/forum-topic-tools";
 import { SectionAudioGuide } from "@/components/shared/section-audio-guide";
 import { ForumNotifications } from "@/components/forum/forum-notifications";
 
@@ -13,7 +15,9 @@ type Topic = {
   id: string; title: string; body: string; category: "general" | "research" | "projects" | "community";
   status: "open" | "locked"; createdAt: string; lastActivityAt: string; authorName: string; replyCount: number; isOwn?: boolean;
   attachments?: PublicAttachment[];
+  kind?: string; tags?: string[]; pinned?: boolean; solved?: boolean; likeCount?: number;
 };
+type Standing = { level: ForumLevel; capabilities: ForumCapabilities };
 type Reply = { id: string; body: string; createdAt: string; authorName: string; isOwn?: boolean; attachments?: PublicAttachment[] };
 type Category = Topic["category"];
 type ListResponse = { topics?: Topic[]; nextOffset?: number | null; error?: string };
@@ -53,6 +57,29 @@ export function ForumBoard({ canModerate = false }: { canModerate?: boolean }) {
   const [loadingReplies, setLoadingReplies] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [kind, setKind] = useState("discussion");
+  const [tags, setTags] = useState("");
+  const [license, setLicense] = useState("");
+  const [externalDoi, setExternalDoi] = useState("");
+  const [eventStartsAt, setEventStartsAt] = useState("");
+  const [eventUrl, setEventUrl] = useState("");
+  const [pollText, setPollText] = useState("");
+  const [kindFilter, setKindFilter] = useState("");
+  const [tagFilter, setTagFilter] = useState("");
+  const [sort, setSort] = useState("activity");
+  const [mine, setMine] = useState("");
+  const [standing, setStanding] = useState<Standing | null>(null);
+  const [popularTags, setPopularTags] = useState<{ tag: string; total: number }[]>([]);
+  const [contributors, setContributors] = useState<{ name: string; score: number }[]>([]);
+
+  useEffect(() => { setTagFilter(new URLSearchParams(window.location.search).get("tag") ?? ""); }, []);
+  useEffect(() => {
+    const load = <T,>(url: string, apply: (payload: T) => void) =>
+      void fetch(url, { cache: "no-store" }).then(async (response) => { if (response.ok) apply(await response.json() as T); }).catch(() => undefined);
+    load<{ tags: { tag: string; total: number }[] }>("/api/forum/tags", (payload) => setPopularTags(payload.tags));
+    load<{ contributors: { name: string; score: number }[] }>("/api/forum/contributors", (payload) => setContributors(payload.contributors));
+    if (authenticated) load<Standing>("/api/forum/me", setStanding);
+  }, [authenticated]);
 
   const loadTopics = useCallback(async (offset = 0, append = false) => {
     setLoading(true);
@@ -61,6 +88,10 @@ export function ForumBoard({ canModerate = false }: { canModerate?: boolean }) {
       const params = new URLSearchParams({ offset: String(offset) });
       if (categoryFilter !== "all") params.set("category", categoryFilter);
       if (searchQuery.length >= 2) params.set("q", searchQuery);
+      if (kindFilter) params.set("kind", kindFilter);
+      if (tagFilter) params.set("tag", tagFilter);
+      if (sort !== "activity") params.set("sort", sort);
+      if (mine) params.set("mine", mine);
       const response = await fetch(`/api/forum/topics?${params.toString()}`, { cache: "no-store" });
       const payload = await response.json() as ListResponse;
       if (!response.ok) throw new Error(payload.error ?? "No fue posible cargar el foro.");
@@ -72,7 +103,7 @@ export function ForumBoard({ canModerate = false }: { canModerate?: boolean }) {
     } finally {
       setLoading(false);
     }
-  }, [categoryFilter, searchQuery]);
+  }, [categoryFilter, searchQuery, kindFilter, tagFilter, sort, mine]);
 
   useEffect(() => { void loadTopics(); }, [loadTopics]);
 
@@ -108,11 +139,20 @@ export function ForumBoard({ canModerate = false }: { canModerate?: boolean }) {
       const attachments = topicFiles.map(({ filename, mimeType, dataBase64 }) => ({ filename, mimeType, dataBase64 }));
       const response = await fetch("/api/forum/topics", {
         method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(attachments.length > 0 ? { title, body, category, attachments } : { title, body, category }),
+        body: JSON.stringify({
+          title, body, category, kind,
+          tags: tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+          ...(license ? { license } : {}),
+          ...(externalDoi ? { externalDoi } : {}),
+          ...(kind === "event" ? { eventStartsAt: eventStartsAt ? new Date(eventStartsAt).toISOString() : "", eventUrl } : {}),
+          ...(pollText.trim() ? { pollOptions: pollText.split("\n") } : {}),
+          ...(attachments.length > 0 ? { attachments } : {}),
+        }),
       });
       const payload = await response.json() as { topic?: Topic; error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Inicia sesión para participar en el foro.");
       setTitle(""); setBody(""); setCategory("general"); setTopicFiles([]);
+      setKind("discussion"); setTags(""); setLicense(""); setExternalDoi(""); setEventStartsAt(""); setEventUrl(""); setPollText("");
       setNotice("Conversación publicada.");
       await loadTopics();
     } catch (cause) {
@@ -231,8 +271,40 @@ export function ForumBoard({ canModerate = false }: { canModerate?: boolean }) {
           <label className="grid gap-2 text-sm font-medium">Mensaje
             <textarea className="min-h-32 rounded-lg border border-border bg-background px-3 py-2" value={body} onChange={(event) => setBody(event.target.value)} minLength={10} maxLength={6000} required />
           </label>
+          <label className="grid gap-2 text-sm font-medium">Tipo de publicación
+            <select className="rounded-lg border border-border bg-background px-3 py-2" value={kind} onChange={(event) => setKind(event.target.value)}>
+              {FORUM_KINDS.map((item) => {
+                const allowed = item.id === "publication" ? standing?.capabilities.publishPublication
+                  : item.id === "event" ? standing?.capabilities.publishEvent
+                  : item.id === "announcement" ? standing?.capabilities.publishAnnouncement : true;
+                return <option key={item.id} value={item.id} disabled={!allowed}>{item.label}{allowed ? "" : " (requiere más nivel)"}</option>;
+              })}
+            </select>
+            <span className="text-xs font-normal text-muted-foreground">{FORUM_KINDS.find((item) => item.id === kind)?.description}</span>
+          </label>
+          <label className="grid gap-2 text-sm font-medium">Etiquetas (hasta 5, separadas por comas)
+            <input className="rounded-lg border border-border bg-background px-3 py-2" value={tags} onChange={(event) => setTags(event.target.value)} maxLength={200} placeholder="ciencia-abierta, real-del-monte" />
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-2 text-sm font-medium">Licencia {kind === "publication" ? "(obligatoria)" : "(opcional)"}
+              <select className="rounded-lg border border-border bg-background px-3 py-2" value={license} onChange={(event) => setLicense(event.target.value)} required={kind === "publication"}>
+                <option value="">Sin declarar</option>
+                {FORUM_LICENSES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </select>
+            </label>
+            <label className="grid gap-2 text-sm font-medium">DOI externo (si ya existe)
+              <input className="rounded-lg border border-border bg-background px-3 py-2" value={externalDoi} onChange={(event) => setExternalDoi(event.target.value)} maxLength={200} placeholder="10.5281/zenodo.0000000" />
+            </label>
+          </div>
+          {kind === "event" && <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-2 text-sm font-medium">Fecha y hora<input className="rounded-lg border border-border bg-background px-3 py-2" type="datetime-local" value={eventStartsAt} onChange={(event) => setEventStartsAt(event.target.value)} required /></label>
+            <label className="grid gap-2 text-sm font-medium">Enlace https<input className="rounded-lg border border-border bg-background px-3 py-2" type="url" value={eventUrl} onChange={(event) => setEventUrl(event.target.value)} maxLength={500} /></label>
+          </div>}
+          <label className="grid gap-2 text-sm font-medium">Encuesta opcional (una opción por línea, de 2 a 6)
+            <textarea className="min-h-16 rounded-lg border border-border bg-background px-3 py-2" value={pollText} onChange={(event) => setPollText(event.target.value)} maxLength={800} />
+          </label>
           <AttachmentPicker value={topicFiles} onChange={setTopicFiles} disabled={busy} />
-          <p className="text-xs text-muted-foreground">{body.length}/6000 · Máximo cinco conversaciones nuevas por cuenta cada hora. Antes de publicar, revisa las <Link className="underline underline-offset-4" href="/foro/reglas">reglas del foro</Link>.</p>
+          <p className="text-xs text-muted-foreground">{body.length}/6000 · Máximo cinco conversaciones nuevas por hora para cuentas nuevas{standing ? ` · tu nivel: ${FORUM_LEVELS.find((item) => item.id === standing.level)?.title}` : ""}. Antes de publicar, revisa las <Link className="underline underline-offset-4" href="/foro/reglas">reglas del foro</Link>.</p>
           <button className="w-fit rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60" type="submit" disabled={busy}>{busy ? "Guardando…" : "Publicar conversación"}</button>
         </form>
       </>}
@@ -255,13 +327,37 @@ export function ForumBoard({ canModerate = false }: { canModerate?: boolean }) {
           </select>
         </label>
       </div>
-      {loading && topics.length === 0 ? <p className="mt-5 text-sm text-muted-foreground">Cargando conversaciones…</p> : topics.length === 0 ? <p className="mt-5 rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">{searchQuery || categoryFilter !== "all" ? "No hay conversaciones que coincidan con el filtro." : "Todavía no hay conversaciones. Puedes abrir la primera arriba."}</p> : <div className="mt-5 grid gap-4">
+      <div className="mt-3 flex flex-wrap items-end gap-3">
+        <label className="grid gap-1 text-sm font-medium">Tipo
+          <select className="rounded-lg border border-border bg-background px-3 py-2" value={kindFilter} onChange={(event) => setKindFilter(event.target.value)}>
+            <option value="">Todos</option>
+            {FORUM_KINDS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm font-medium">Orden
+          <select className="rounded-lg border border-border bg-background px-3 py-2" value={sort} onChange={(event) => setSort(event.target.value)}>
+            {FORUM_SORTS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </label>
+        {authenticated && <label className="grid gap-1 text-sm font-medium">Mi vista
+          <select className="rounded-lg border border-border bg-background px-3 py-2" value={mine} onChange={(event) => setMine(event.target.value)}>
+            <option value="">Todo el foro</option><option value="bookmarks">Guardadas</option><option value="following">Seguidas</option>
+          </select>
+        </label>}
+        {authenticated && <a className="rounded-full border border-border px-4 py-2 text-sm" href="/api/forum/me/export">Descargar mis datos</a>}
+      </div>
+      {popularTags.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 text-xs">Etiquetas:
+        {popularTags.slice(0, 12).map((item) => <button className="rounded-full border border-border px-3 py-1 aria-pressed:bg-primary aria-pressed:text-primary-foreground" key={item.tag} type="button" aria-pressed={tagFilter === item.tag} onClick={() => setTagFilter(tagFilter === item.tag ? "" : item.tag)}>#{item.tag} · {item.total}</button>)}
+      </p>}
+      {contributors.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Aportaciones destacadas (30 días): {contributors.slice(0, 5).map((item) => `${item.name} (${item.score})`).join(", ")}</p>}
+      {loading && topics.length === 0 ? <p className="mt-5 text-sm text-muted-foreground">Cargando conversaciones…</p> : topics.length === 0 ? <p className="mt-5 rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">{searchQuery || categoryFilter !== "all" || kindFilter || tagFilter || sort === "unanswered" || mine ? "No hay conversaciones que coincidan con el filtro." : "Todavía no hay conversaciones. Puedes abrir la primera arriba."}</p> : <div className="mt-5 grid gap-4">
         {topics.map((topic) => <article className="rounded-2xl border border-border bg-card p-5 sm:p-7" key={topic.id}>
           <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full border border-border px-3 py-1 text-xs">{labels[topic.category]}</span><span className="text-xs text-muted-foreground">{topic.status === "open" ? "Abierta" : "Cerrada"}</span></div>
-          <h3 className="mt-4 text-xl font-semibold"><Link className="underline-offset-4 hover:underline" href={`/foro/${topic.id}`}>{topic.title}</Link></h3>
+          <p className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground"><span>{kindLabel(topic.kind)}</span>{topic.pinned && <span>· Fijada</span>}{topic.solved && <span>· Resuelta</span>}<span>· {topic.likeCount ?? 0} me gusta</span>{(topic.tags ?? []).map((tag) => <span key={tag}>#{tag}</span>)}</p>
+          <h3 className="mt-2 text-xl font-semibold"><Link className="underline-offset-4 hover:underline" href={`/foro/${topic.id}`}>{topic.title}</Link></h3>
           <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{topic.body}</p>
           <AttachmentList attachments={topic.attachments} />
-          <p className="mt-4 text-xs text-muted-foreground">Por {topic.authorName} · {readableDate(topic.createdAt)} · {topic.replyCount} respuestas</p>
+          <p className="mt-4 text-xs text-muted-foreground">Por {topic.authorName} · {readableDate(topic.createdAt)} · {topic.replyCount} {topic.replyCount === 1 ? "respuesta" : "respuestas"}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button className="rounded-full border border-border px-4 py-2 text-sm" type="button" disabled={loadingReplies !== null} onClick={() => expanded === topic.id ? setExpanded(null) : void loadReplies(topic.id)}>{expanded === topic.id ? "Ocultar respuestas" : "Ver / responder"}</button>
             <Link className="rounded-full border border-border px-4 py-2 text-sm" href={`/foro/${topic.id}`}>Conversación completa</Link>{topic.isOwn && <button className="rounded-full border border-border px-4 py-2 text-sm" type="button" disabled={busy} onClick={() => void removeTopic(topic)}>Eliminar mi conversación</button>}

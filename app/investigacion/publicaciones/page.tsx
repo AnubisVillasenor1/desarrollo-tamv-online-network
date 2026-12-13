@@ -1,3 +1,4 @@
+import { DataUnavailable } from "@/components/shared/data-unavailable"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowUpRight, Download } from "lucide-react"
@@ -21,11 +22,12 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function PublicationsPage({ searchParams }: { searchParams: SearchParams }) {
   const locale = resolveLocale((await searchParams).lang)
   const english = locale === "en"
-  const records = await getPublishedProposals()
+  const recordsResult = await getPublishedProposals().catch(() => null)
+  const records = recordsResult ?? []
   return <TamvAppShell locale={locale}>
     <PageIntro number="08" eyebrow={english ? "PUBLICATIONS & RESEARCH" : "PUBLICACIONES E INVESTIGACIÓN"} title={english ? "Work made" : "Trabajo hecho"} accent={english ? "visible by consent." : "visible con consentimiento."} description={english ? "Only records marked published, public, and shared with author consent appear here. The list is an editorial shelf, not a peer-reviewed journal." : "Aquí solo aparecen registros publicados, públicos y compartidos con consentimiento de autoría. Es una estantería editorial, no una revista con revisión por pares."} locale={locale} actions={<LanguageSwitch pathname="/investigacion/publicaciones" locale={locale} />} />
     <section className="section public-list-section"><div className="container"><div className="publication-toolbar"><p>{records.length} {english ? "public records" : "registros públicos"}</p><Link className="text-link" href="/api/v1/exports/research?format=csv">{english ? "Download metadata CSV" : "Descargar metadatos CSV"} <Download aria-hidden="true" /></Link></div>
-      {records.length ? <div className="publication-list">{records.map((record) => {
+      {!recordsResult ? <DataUnavailable english={english} /> : records.length ? <div className="publication-list">{records.map((record) => {
         const orcid = record.authorAuthenticatedOrcid ?? record.authorOrcid
         const orcidAuthenticated = Boolean(record.authorAuthenticatedOrcid) && (record.authorOrcid === null || record.authorOrcid === record.authorAuthenticatedOrcid)
         return <article className="publication-card" key={record.id}><div className="directory-card-top"><span>{record.proposalType}</span><span className="status-pill">{english ? "Published" : "Publicado"}</span></div><h2>{record.title}</h2><p>{record.abstract}</p><dl className="proposal-record-data"><div><dt>{english ? "Publication date" : "Fecha de publicación"}</dt><dd>{record.publishedAt?.toLocaleDateString(english ? "en-US" : "es-MX") ?? "—"}</dd></div><div><dt>{english ? "License" : "Licencia"}</dt><dd>{record.license ?? (english ? "Not declared; reuse is not implied." : "No declarada; no se presumen derechos de reutilización.")}</dd></div>{orcid && <div><dt>{english ? "Author ORCID" : "ORCID de autoría"}</dt><dd><OrcidIdBadge orcid={orcid} authenticated={orcidAuthenticated} locale={locale} /></dd></div>}</dl>{record.sourceUrl && <a className="text-link" href={record.sourceUrl} target="_blank" rel="noopener noreferrer">{english ? "Open source material" : "Abrir material fuente"} <ArrowUpRight aria-hidden="true" /></a>}</article>

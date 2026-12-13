@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import type { Metadata, Viewport } from 'next'
-import { DM_Sans, Instrument_Serif } from 'next/font/google'
+import localFont from 'next/font/local'
 import { DocumentLanguage } from '@/components/shared/document-language'
 import { AnalyticsConsent } from '@/components/privacy/analytics-consent'
 import { getSiteOrigin } from '@/lib/seo'
@@ -13,18 +13,20 @@ import './pearl.css'
 import './navigation.css'
 import './portal/integraciones/integration-hub.css'
 
-// Self-hosted by next/font: removes the render-blocking request to Google Fonts
-// and gives the browser a metric-compatible fallback, reducing CLS.
-const sans = DM_Sans({
-  subsets: ['latin'],
+// Fuentes servidas desde el propio paquete (OFL-1.1): la compilación y la
+// visita no dependen de Google Fonts.
+const sans = localFont({
+  src: '../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2',
+  weight: '100 1000',
   display: 'swap',
   variable: '--font-dm-sans',
 })
 
-const serif = Instrument_Serif({
-  weight: '400',
-  style: ['normal', 'italic'],
-  subsets: ['latin'],
+const serif = localFont({
+  src: [
+    { path: '../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2', weight: '400', style: 'italic' },
+  ],
   display: 'swap',
   variable: '--font-instrument-serif',
 })

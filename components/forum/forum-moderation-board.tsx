@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { FORUM_REPORT_REASONS } from "@/lib/forum/policy";
+import { ForumSanctionForm } from "@/components/forum/forum-sanction-form";
 
 type OpenReport = {
   id: string; targetType: "topic" | "reply"; targetId: string; topicId: string; reason: string;
@@ -95,7 +96,7 @@ export function ForumModerationBoard() {
 
   async function moderate(topic: Topic) {
     const reason = (reasons[topic.id] ?? "").trim();
-    if (reason.length < 3) { setError("Escribe una justificación de al menos tres caracteres."); return; }
+    if (reason.length < 10) { setError("Escribe una justificación de al menos diez caracteres."); return; }
     setBusyId(topic.id); setError(""); setNotice("");
     try {
       const response = await fetch("/api/forum/moderation", {
@@ -117,7 +118,7 @@ export function ForumModerationBoard() {
 
   async function moderateReply(topic: Topic, reply: Reply) {
     const reason = (replyReasons[reply.id] ?? "").trim();
-    if (reason.length < 3) { setError("Escribe una justificación de al menos tres caracteres."); return; }
+    if (reason.length < 10) { setError("Escribe una justificación de al menos diez caracteres."); return; }
     setBusyId(reply.id); setError(""); setNotice("");
     try {
       const response = await fetch("/api/forum/moderation", {
@@ -148,6 +149,7 @@ export function ForumModerationBoard() {
     </div>
     {error && <p className="mt-4 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900" role="alert">{error}</p>}
     {notice && <p className="mt-4 rounded-xl border border-green-300 bg-green-50 p-4 text-sm text-green-900" role="status">{notice}</p>}
+    <ForumSanctionForm />
     <section className="mt-6" aria-labelledby="forum-reports-title">
       <h2 id="forum-reports-title" className="text-xl font-semibold">Reportes abiertos ({reports.length})</h2>
       <p className="mt-1 text-sm text-muted-foreground">Un reporte no oculta contenido por sí solo. Ocultar exige una justificación y queda en la auditoría.</p>
@@ -172,7 +174,7 @@ export function ForumModerationBoard() {
     {loading ? <p className="mt-6">Cargando cola de moderación…</p> : topics.length === 0 ? <p className="mt-6 rounded-xl border border-dashed border-border p-8">No hay conversaciones registradas.</p> : <div className="mt-6 grid gap-4">
       {topics.map((topic) => <article className="rounded-2xl border border-border bg-card p-5 sm:p-7" key={topic.id}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs uppercase tracking-wide text-muted-foreground">{topic.category} · {topic.authorName} · {topic.replyCount} respuestas</span>
+          <span className="text-xs uppercase tracking-wide text-muted-foreground">{topic.category} · {topic.authorName} · {topic.replyCount} {topic.replyCount === 1 ? "respuesta" : "respuestas"}</span>
           <span className="rounded-full border border-border px-3 py-1 text-xs">{topic.moderationStatus} / {topic.status}</span>
         </div>
         <h2 className="mt-3 text-xl font-semibold">{topic.title}</h2>
@@ -190,7 +192,7 @@ export function ForumModerationBoard() {
             </select>
           </label>
           <label className="grid gap-1 text-sm">Motivo obligatorio
-            <input className="rounded-lg border border-border bg-background px-3 py-2" value={reasons[topic.id] ?? ""} onChange={(event) => setReasons((state) => ({ ...state, [topic.id]: event.target.value }))} minLength={3} maxLength={1000} placeholder="Justificación auditable" />
+            <input className="rounded-lg border border-border bg-background px-3 py-2" value={reasons[topic.id] ?? ""} onChange={(event) => setReasons((state) => ({ ...state, [topic.id]: event.target.value }))} minLength={10} maxLength={1000} placeholder="Justificación auditable" />
           </label>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -211,7 +213,7 @@ export function ForumModerationBoard() {
                   </select>
                 </label>
                 <label className="grid gap-1 text-xs font-medium">Motivo
-                  <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" value={replyReasons[reply.id] ?? ""} onChange={(event) => setReplyReasons((state) => ({ ...state, [reply.id]: event.target.value }))} minLength={3} maxLength={1000} placeholder="Justificación auditable" />
+                  <input className="rounded-lg border border-border bg-background px-3 py-2 text-sm" value={replyReasons[reply.id] ?? ""} onChange={(event) => setReplyReasons((state) => ({ ...state, [reply.id]: event.target.value }))} minLength={10} maxLength={1000} placeholder="Justificación auditable" />
                 </label>
                 <button className="rounded-full border border-border px-4 py-2 text-sm disabled:opacity-60" type="button" disabled={busyId !== null} onClick={() => void moderateReply(topic, reply)}>{busyId === reply.id ? "Guardando…" : "Moderar respuesta"}</button>
               </div>

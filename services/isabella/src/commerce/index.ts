@@ -14,3 +14,5 @@ export * from './metering';
 export * from './provider-events';
 export * from './pricing';
 export * from './revenue-share';
+export * from './gift-catalog';
+export * from './dream-auction';

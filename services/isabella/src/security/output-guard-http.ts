@@ -30,6 +30,8 @@ export const GUARDED_OUTPUT_PREFIXES: readonly string[] = [
   '/api/v1/mcp',
   '/api/mcp',
   '/api/v1/tools',
+  '/api/v1/cognitive/request',
+  '/api/v1/cognition/route',
   '/api/v1/hypercore/skills',
   '/api/isabella/chat',
   '/v1/chat/completions',

@@ -3,12 +3,13 @@ import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 import { FORUM_LIMITS } from "@/lib/forum/policy";
+import { notifyForumMember } from "@/lib/forum/notify";
+import { getMemberStanding, writeDenial } from "@/lib/forum/standing";
 import { insertPendingAttachments, listReplyAttachments, parsePendingAttachments } from "@/lib/forum/attachments";
+import { UUID_PATTERN } from "@/lib/validation/uuid";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
 function parseOffset(value: string | null): number {
   const offset = Number(value ?? 0);
   return Number.isSafeInteger(offset) && offset >= 0 ? Math.min(offset, 100_000) : 0;
@@ -34,6 +35,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     const session = await getRequestSession(request.headers);
     const result = await pool.query(
       `SELECT r.id, r.body, r.created_at AS "createdAt", u.name AS "authorName",
+              r.version, r.edited_at AS "editedAt", r.parent_reply_id AS "parentReplyId",
               COALESCE(r.user_id = $4::text, false) AS "isOwn",
               (SELECT rp.id FROM public.researcher_profiles rp
                 WHERE rp.user_id = r.user_id AND rp.is_public = true
@@ -83,19 +85,29 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
   const attachments = parsePendingAttachments((input as Record<string, unknown>).attachments);
   if (!attachments.ok) return apiError(attachments.error, 400);
+  const parentReplyId = (input as Record<string, unknown>).parentReplyId ?? null;
+  if (parentReplyId !== null && (typeof parentReplyId !== "string" || !UUID_PATTERN.test(parentReplyId))) {
+    return apiError("La respuesta citada no existe.", 404);
+  }
   const replyId = randomUUID();
 
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
     await client.query('SELECT id FROM public."user" WHERE id=$1 FOR UPDATE', [session.user.id]);
+    const standing = await getMemberStanding(session.user.id, client);
+    const denial = writeDenial(standing, body);
+    if (denial) {
+      await client.query("ROLLBACK");
+      return apiError(denial, 403);
+    }
     const recent = await client.query(
       "SELECT count(*)::int AS total FROM public.forum_replies WHERE user_id=$1 AND created_at >= now() - interval '1 hour'",
       [session.user.id],
     );
-    if (Number(recent.rows[0]?.total ?? 0) >= FORUM_LIMITS.repliesPerHour) {
+    if (Number(recent.rows[0]?.total ?? 0) >= standing.capabilities.repliesPerHour) {
       await client.query("ROLLBACK");
-      return apiError("Alcanzaste el límite de veinte respuestas por hora.", 429);
+      return apiError(`Alcanzaste el límite de ${standing.capabilities.repliesPerHour} respuestas por hora.`, 429);
     }
     const topic = await client.query(
       `SELECT id, status, user_id AS "ownerId", title FROM public.forum_topics WHERE id=$1 AND moderation_status='visible' FOR UPDATE`,
@@ -109,30 +121,48 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       await client.query("ROLLBACK");
       return apiError("Esta conversación está cerrada para nuevas respuestas.", 409);
     }
-    const inserted = await client.query(
-      `INSERT INTO public.forum_replies (id, topic_id, user_id, body)
-       VALUES ($1,$2,$3,$4)
-       RETURNING id, body, created_at AS "createdAt"`,
-      [replyId, id, session.user.id, body],
-    );
-    // Notify the topic owner inside the same transaction; never notify the actor
-    // about their own reply. The inbox is private and scoped to recipient_user_id.
-    const topicOwnerId = topic.rows[0].ownerId as string;
-    if (topicOwnerId !== session.user.id) {
-      const topicTitle = String(topic.rows[0].title ?? "tu conversación").slice(0, 155);
-      await client.query(
-        `INSERT INTO public.forum_notifications
-          (id, recipient_user_id, actor_user_id, notification_type, topic_id, reply_id, title, body)
-         VALUES ($1,$2,$3,'reply',$4,$5,$6,$7)
-         ON CONFLICT DO NOTHING`,
-        [randomUUID(), topicOwnerId, session.user.id, id, replyId, `Nueva respuesta: ${topicTitle}`, "Alguien respondió a una conversación que iniciaste."],
+    if (parentReplyId !== null) {
+      const parent = await client.query(
+        "SELECT 1 FROM public.forum_replies WHERE id=$1 AND topic_id=$2 AND moderation_status='visible'",
+        [parentReplyId, id],
       );
+      if (!parent.rowCount) {
+        await client.query("ROLLBACK");
+        return apiError("La respuesta citada no existe.", 404);
+      }
     }
+    const inserted = await client.query(
+      `INSERT INTO public.forum_replies (id, topic_id, user_id, body, parent_reply_id)
+       VALUES ($1,$2,$3,$4,$5)
+       RETURNING id, body, created_at AS "createdAt", parent_reply_id AS "parentReplyId", version`,
+      [replyId, id, session.user.id, body, parentReplyId],
+    );
+    // Notify, inside the same transaction, the topic owner, the followers and the
+    // author of the quoted reply. The inbox is private and never notifies the actor.
+    const recipients = await client.query(
+      `SELECT user_id AS "userId" FROM public.forum_follows WHERE topic_id=$1
+       UNION SELECT user_id FROM public.forum_topics WHERE id=$1
+       UNION SELECT user_id FROM public.forum_replies WHERE id=$2`,
+      [id, parentReplyId],
+    );
+    const topicTitle = String(topic.rows[0].title ?? "tu conversación").slice(0, 155);
+    for (const recipient of recipients.rows) {
+      await notifyForumMember(client, {
+        recipientId: recipient.userId,
+        actorId: session.user.id,
+        type: "reply",
+        topicId: id,
+        replyId,
+        title: `Nueva respuesta: ${topicTitle}`,
+        body: "Hay una respuesta nueva en una conversación que sigues.",
+      });
+    }
+    await client.query("INSERT INTO public.forum_follows (user_id, topic_id) VALUES ($1,$2) ON CONFLICT DO NOTHING", [session.user.id, id]);
     await insertPendingAttachments(client, { topicId: id, replyId, userId: session.user.id }, attachments.files);
     await client.query("UPDATE public.forum_topics SET last_activity_at=now() WHERE id=$1", [id]);
     await client.query("COMMIT");
     const stored = attachments.files.map((file) => ({ filename: file.filename, mimeType: file.mimeType, byteSize: file.bytes.length }));
-    return apiJson({ reply: { ...inserted.rows[0], authorName: session.user.name, attachments: stored } }, 201);
+    return apiJson({ reply: { ...inserted.rows[0], authorName: session.user.name, isOwn: true, likeCount: 0, likedByViewer: false, attachments: stored } }, 201);
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
     console.error("Community forum reply create failed", error instanceof Error ? error.message : "unknown error");

@@ -3,6 +3,7 @@ import "server-only"
 import { randomUUID } from "node:crypto"
 import type { PoolClient } from "pg"
 import { pool } from "@/lib/db"
+import { notifyForumMember } from "@/lib/forum/notify"
 import { canRemoveForumContent, isForumModeratorRole, resolveRemovalReason } from "@/lib/forum/permissions"
 
 export type ForumRemovalResult =
@@ -59,6 +60,10 @@ export async function removeForumTopic(actor: Actor, topicId: string, reasonInpu
       topicId,
       previousStatus: moderationStatus,
       reason,
+    })
+    await notifyForumMember(client, {
+      recipientId: ownerId, actorId: actor.id, type: "moderation", topicId: topicId, replyId: null,
+      title: "Moderación retiró un mensaje tuyo", body: `Motivo: ${reason}`,
     })
     await client.query("COMMIT")
     return { ok: true }
@@ -120,6 +125,10 @@ export async function removeForumReply(
       topicId,
       previousStatus: moderationStatus,
       reason,
+    })
+    await notifyForumMember(client, {
+      recipientId: ownerId, actorId: actor.id, type: "moderation", topicId: topicId, replyId: replyId,
+      title: "Moderación retiró un mensaje tuyo", body: `Motivo: ${reason}`,
     })
     await client.query("COMMIT")
     return { ok: true }

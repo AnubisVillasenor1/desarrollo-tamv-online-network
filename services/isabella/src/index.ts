@@ -88,6 +88,8 @@ export * from './cognition/contradiction';
 export * from './cognition/experts';
 export * from './cognition/moe';
 export * from './cognition/orchestrator';
+export * from './cognition/heptafederated-meta-orchestrator';
+export * from './cognition/codex-capability-catalog';
 export * from './cognition/sophia';
 
 // ============================================================================

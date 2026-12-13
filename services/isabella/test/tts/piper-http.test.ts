@@ -69,7 +69,7 @@ describe('synthesizeWithPiper', () => {
     let called = false;
     const fetchImpl = (async () => {
       called = true;
-      return new Response(wav());
+      return new Response(wav() as BodyInit);
     }) as unknown as typeof fetch;
     expect(await synthesizeWithPiper(config, '   ', { fetchImpl })).toBeNull();
     expect(called).toBe(false);

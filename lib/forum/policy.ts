@@ -33,6 +33,34 @@ export const FORUM_CATEGORY_POLICY = [
 export type ForumCategoryId = (typeof FORUM_CATEGORY_POLICY)[number]["id"];
 export const FORUM_CATEGORY_IDS: readonly ForumCategoryId[] = FORUM_CATEGORY_POLICY.map((category) => category.id);
 
+export const FORUM_KINDS = [
+  { id: "discussion", label: "Conversación", description: "Debate abierto sobre un tema." },
+  { id: "question", label: "Pregunta", description: "Busca una respuesta; puedes marcar la que resuelve tu duda." },
+  { id: "project", label: "Proyecto", description: "Muestra lo que construyes y pide pruebas, revisión o colaboración." },
+  { id: "publication", label: "Publicación citable", description: "Trabajo con licencia, versiones, huella SHA-256 y cita exportable." },
+  { id: "announcement", label: "Anuncio", description: "Avisos oficiales de moderación." },
+  { id: "event", label: "Evento", description: "Encuentro o sesión con fecha y confirmación de asistencia." },
+] as const;
+
+export type ForumKindId = (typeof FORUM_KINDS)[number]["id"];
+export const FORUM_KIND_IDS: readonly ForumKindId[] = FORUM_KINDS.map((kind) => kind.id);
+
+export const FORUM_LICENSES = [
+  { id: "CC-BY-4.0", label: "Creative Commons Atribución 4.0" },
+  { id: "CC-BY-SA-4.0", label: "Creative Commons Atribución-CompartirIgual 4.0" },
+  { id: "CC0-1.0", label: "CC0 1.0 (dominio público)" },
+  { id: "Apache-2.0", label: "Apache License 2.0" },
+  { id: "MIT", label: "MIT" },
+  { id: "all-rights-reserved", label: "Todos los derechos reservados" },
+] as const;
+
+export const FORUM_SORTS = [
+  { id: "activity", label: "Actividad reciente" },
+  { id: "newest", label: "Más nuevas" },
+  { id: "top", label: "Más valoradas" },
+  { id: "unanswered", label: "Sin respuesta" },
+] as const;
+
 export const FORUM_RULES = [
   { id: "respect", title: "Respeto", text: "Sin acoso, insultos, amenazas ni discriminación por origen, género, creencias o condición." },
   { id: "no-spam", title: "Sin spam", text: "Nada de publicidad no solicitada, cadenas ni publicaciones repetidas." },
@@ -40,6 +68,7 @@ export const FORUM_RULES = [
   { id: "sources", title: "Fuentes", text: "En investigación, cita fuentes verificables y distingue hechos de opiniones e hipótesis." },
   { id: "legal", title: "Contenido legal", text: "No compartas contenido ilegal, software malicioso ni credenciales de acceso." },
   { id: "files", title: "Archivos", text: "Solo los tipos permitidos, hasta dos archivos por publicación y 1,5 MB por archivo. No subas documentos con datos sensibles." },
+  { id: "integrity", title: "Autoría e integridad", text: "Publica solo trabajo propio o con permiso, declara la licencia correcta y no manipules votos ni reacciones." },
 ] as const;
 
 export const FORUM_REPORT_REASONS = [
@@ -67,6 +96,11 @@ export const FORUM_LIMITS = {
   reportDetailsMax: 500,
   moderationNoteMin: 10,
   moderationNoteMax: 1000,
+  tagsPerTopic: 5,
+  tagMaxLength: 32,
+  pollOptionsMax: 6,
+  editsPerHour: 30,
+  sanctionMaxDays: 90,
   attachmentsPerPost: 2,
   attachmentMaxBytes: 1_572_864, // 1.5 MiB per file
   attachmentsTotalMaxBytes: 3_145_728, // 3 MiB per post

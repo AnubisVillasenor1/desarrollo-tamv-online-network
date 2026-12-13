@@ -59,7 +59,7 @@ test("attachments are validated on the client with the same limits as the server
 });
 
 test("uploads are sent as JSON with base64 content and downloads use the server route", () => {
-  assert.match(board, /attachments\.length > 0 \? \{ title, body, category, attachments \}/);
-  assert.match(topicView, /attachments\.length > 0 \? \{ body, attachments \}/);
+  assert.match(board, /body: JSON\.stringify\(\{[\s\S]*?\.\.\.\(attachments\.length > 0 \? \{ attachments \} : \{\}\)/);
+  assert.match(topicView, /JSON\.stringify\(\{ body, \.\.\.\(attachments\.length > 0 \? \{ attachments \} : \{\}\)/);
   assert.match(attachments, /href=\{`\/api\/forum\/attachments\/\$\{file\.id\}`\}/);
 });

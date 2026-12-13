@@ -25,8 +25,10 @@ test("reply notifications are created transactionally and the forum UI exposes t
   const route = read("../app/api/forum/topics/[id]/replies/route.ts");
   const board = read("../components/forum/forum-board.tsx");
   const inbox = read("../components/forum/forum-notifications.tsx");
-  assert.match(route, /INSERT INTO public\.forum_notifications/);
-  assert.match(route, /topicOwnerId !== session\.user\.id/);
+  const notify = read("../lib/forum/notify.ts");
+  assert.match(route, /await notifyForumMember\(client,/);
+  assert.match(notify, /INSERT INTO public\.forum_notifications/);
+  assert.match(notify, /input\.recipientId === input\.actorId\) return/);
   assert.match(route, /await client\.query\("COMMIT"\)/);
   assert.match(board, /authenticated && <ForumNotifications \/>/);
   assert.match(inbox, /method: "PATCH"/);

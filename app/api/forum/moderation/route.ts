@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
 import { requireModeratorRequest } from "@/lib/auth-helpers";
+import { notifyForumMember } from "@/lib/forum/notify";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
+import { UUID_PATTERN } from "@/lib/validation/uuid";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const VISIBILITY = ["visible", "hidden", "removed"] as const;
 const LOCK_STATES = ["open", "locked"] as const;
 type EntityType = "topic" | "reply";
@@ -85,11 +86,17 @@ export async function POST(request: Request) {
   try {
     await client.query("BEGIN");
     const found = entityType === "topic"
-      ? await client.query("SELECT id, status, moderation_status, id AS topic_id FROM public.forum_topics WHERE id=$1 FOR UPDATE", [entityId])
-      : await client.query("SELECT id, moderation_status, topic_id FROM public.forum_replies WHERE id=$1 FOR UPDATE", [entityId]);
+      ? await client.query("SELECT id, status, moderation_status, user_id, moderated_by, id AS topic_id FROM public.forum_topics WHERE id=$1 FOR UPDATE", [entityId])
+      : await client.query("SELECT id, moderation_status, user_id, moderated_by, topic_id FROM public.forum_replies WHERE id=$1 FOR UPDATE", [entityId]);
     if (!found.rowCount) { await client.query("ROLLBACK"); return apiError("El elemento del foro no existe.", 404); }
 
-    const current = found.rows[0] as { id: string; status?: string; moderation_status: string; topic_id: string };
+    const current = found.rows[0] as { id: string; status?: string; moderation_status: string; topic_id: string; user_id: string; moderated_by: string | null };
+    // Si la propia persona autora retiró su contenido, moderación no puede volver a publicarlo.
+    if (current.moderation_status === "removed" && current.moderated_by === current.user_id
+      && visibility !== undefined && visibility !== "removed") {
+      await client.query("ROLLBACK");
+      return apiError("La persona autora retiró este contenido; no puede restaurarse.", 409);
+    }
     const previousState = { ...(current.status ? { lockStatus: current.status } : {}), visibility: current.moderation_status };
     const nextLockStatus = lockStatus === undefined ? current.status : lockStatus as string;
     const nextVisibility = visibility === undefined ? current.moderation_status : visibility as string;
@@ -128,6 +135,17 @@ export async function POST(request: Request) {
         changedLock ? current.status ?? null : null,
         changedLock ? nextLockStatus ?? null : null,
       ]);
+    const author = await client.query(
+      entityType === "topic" ? "SELECT user_id FROM public.forum_topics WHERE id=$1" : "SELECT user_id FROM public.forum_replies WHERE id=$1",
+      [entityId],
+    );
+    if (author.rows[0]) {
+      await notifyForumMember(client, {
+        recipientId: author.rows[0].user_id, actorId: moderator.user.id, type: "moderation",
+        topicId: current.topic_id, replyId: entityType === "reply" ? entityId : null,
+        title: "Decisión de moderación sobre tu publicación", body: `Motivo: ${reason}`,
+      });
+    }
     await client.query("COMMIT");
     return apiJson({ ok: true, entityType, entityId, state: nextState, action });
   } catch (error) {

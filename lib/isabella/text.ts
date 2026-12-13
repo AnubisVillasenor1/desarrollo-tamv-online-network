@@ -43,19 +43,45 @@ export function splitSentences(value: string): string[] {
     .filter((sentence) => sentence.length >= 40);
 }
 
+/** Minúsculas sin acentos conservando la longitud, para que los índices coincidan. */
+function foldPreservingLength(value: string): string {
+  let folded = "";
+  for (let index = 0; index < value.length; index += 1) {
+    folded += (value[index].normalize("NFD")[0] ?? value[index]).toLowerCase()[0] ?? value[index];
+  }
+  return folded;
+}
+
 export function excerptAround(text: string, query: string, max = 280): string {
   if (text.length <= max) return text.trim();
   const terms = tokenize(query);
-  const normalized = normalizeText(text);
+  const folded = foldPreservingLength(text);
   let index = -1;
   for (const term of terms) {
-    const found = normalized.indexOf(term);
+    const found = folded.indexOf(term);
     if (found >= 0 && (index < 0 || found < index)) index = found;
   }
   if (index < 0) return `${text.slice(0, max).trim()}…`;
   const start = Math.max(0, index - Math.floor(max / 3));
   const slice = text.slice(start, start + max).trim();
   return `${start > 0 ? "…" : ""}${slice}${start + max < text.length ? "…" : ""}`;
+}
+
+/** Sección de Markdown que mejor cubre la consulta (la primera, si empatan). */
+export function bestPassage(text: string, query: string): { section: string | null; excerpt: string } {
+  const terms = [...new Set(tokenize(query))];
+  const sections = text.split(/(?=^#{1,4}\s)/mu).filter((part) => part.trim().length > 0);
+  let best = sections[0] ?? text;
+  let bestScore = -1;
+  for (const part of sections) {
+    const score = coverage(terms, part);
+    if (score > bestScore) {
+      best = part;
+      bestScore = score;
+    }
+  }
+  const heading = /^#{1,4}\s+(.+)$/mu.exec(best);
+  return { section: heading ? heading[1].trim() : null, excerpt: excerptAround(best, query) };
 }
 
 export function coverage(queryTerms: string[], text: string): number {

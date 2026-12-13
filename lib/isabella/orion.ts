@@ -4,7 +4,7 @@
  * Recupera únicamente documentos que existen en el corpus local. No inventa
  * artefactos: si no hay coincidencia, devuelve un vacío explícito.
  */
-import { excerptAround, normalizeText, round, tokenize } from "./text.ts";
+import { bestPassage, normalizeText, round, tokenize } from "./text.ts";
 import type {
   Corpus,
   CorpusDocument,
@@ -92,14 +92,18 @@ export function searchCorpus(corpus: Corpus, input: OrionInput): OrionOutput {
   const queryTerms = [...new Set(tokenize(query))];
   const matchedTerms = new Set(scored.flatMap((item) => item.matched));
 
-  const artifacts: OrionArtifact[] = selected.map((item) => ({
-    artifactId: item.document.id,
-    title: item.document.title,
-    summary: excerptAround(item.document.text, query),
-    source: item.document.path,
-    score: round(best > 0 ? item.score / best : 0),
-    verified: item.document.verified,
-  }));
+  const artifacts: OrionArtifact[] = selected.map((item) => {
+    const passage = bestPassage(item.document.text, query);
+    return {
+      artifactId: item.document.id,
+      title: item.document.title,
+      summary: passage.excerpt,
+      section: passage.section,
+      source: item.document.path,
+      score: round(best > 0 ? item.score / best : 0),
+      verified: item.document.verified,
+    };
+  });
 
   const relations: OrionRelation[] = [];
   for (let left = 0; left < selected.length; left += 1) {

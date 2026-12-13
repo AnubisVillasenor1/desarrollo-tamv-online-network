@@ -9,4 +9,6 @@ export * from './emotional-trace';
 export * from './experts';
 export * from './explainability';
 export * from './orchestrator';
+export * from './heptafederated-meta-orchestrator';
+export * from './codex-capability-catalog';
 export * from './sophia';

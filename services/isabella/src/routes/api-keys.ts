@@ -90,10 +90,15 @@ export function createApiKeyAuthenticator(
   store: IsabellaApiKeyStore,
   requiredScope?: ApiKeyScope
 ): RequestHandler {
-  return (req: Request, res: Response, next: NextFunction): void => {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const secret = keyHeader(req);
     if (!secret) {
       res.status(401).json({ success: false, error: 'API_KEY_REQUIRED' });
+      return;
+    }
+    await store.hydrate();
+    if (!store.readyForVerification) {
+      res.status(503).json({ success: false, error: 'AUTH_STORE_NOT_READY' });
       return;
     }
     const verdict = store.verify(secret, requiredScope);
@@ -114,10 +119,15 @@ export function createApiKeyAuthenticator(
  * a present-but-invalid key fails closed instead of silently downgrading.
  */
 export function createOptionalApiKeyAuthenticator(store: IsabellaApiKeyStore): RequestHandler {
-  return (req: Request, res: Response, next: NextFunction): void => {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const secret = keyHeader(req);
     if (!secret) {
       next();
+      return;
+    }
+    await store.hydrate();
+    if (!store.readyForVerification) {
+      res.status(503).json({ success: false, error: 'AUTH_STORE_NOT_READY' });
       return;
     }
     const verdict = store.verify(secret);

@@ -77,6 +77,8 @@ export interface OrionArtifact {
   artifactId: string;
   title: string;
   summary: string;
+  /** Encabezado de la sección citada, si el documento los tiene. */
+  section?: string | null;
   source: string;
   score: number;
   verified: boolean;

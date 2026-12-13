@@ -1,8 +1,10 @@
 import { getAppRole, getRequestSession } from "@/lib/auth-helpers"
 import { isValidForumId, getVisibleTopic, toPublicTopic } from "@/lib/forum/read"
 import { removeForumTopic } from "@/lib/forum/removal"
+import { editForumPost } from "@/lib/forum/community"
+import { FORUM_LIMITS } from "@/lib/forum/policy"
 import { listTopicAttachments } from "@/lib/forum/attachments"
-import { apiError, apiJson, isSameOriginRequest, readOptionalJsonBody, RequestBodyError } from "@/lib/http"
+import { apiError, apiJson, isSameOriginRequest, readJsonBody, readOptionalJsonBody, RequestBodyError } from "@/lib/http"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -49,4 +51,21 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     console.error("Community forum topic read failed", error instanceof Error ? error.message : "unknown error")
     return apiError("La conversación no está disponible temporalmente.", 503)
   }
+}
+
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
+  const session = await getRequestSession(request.headers)
+  if (!session?.user) return apiError("Inicia sesión para editar.", 401)
+  const { id } = await context.params
+  if (!isValidForumId(id)) return apiError("Conversación no encontrada.", 404)
+  let input: unknown
+  try {
+    input = await readJsonBody(request, FORUM_LIMITS.topicBodyMax * 4 + 2_048)
+  } catch (error) {
+    return apiError(error instanceof RequestBodyError ? error.message : "Solicitud no válida.", 400)
+  }
+  const result = await editForumPost(session.user.id, id, null, input)
+  if (!result.ok) return apiError(result.error, result.status)
+  return apiJson({ version: result.version, contentSha256: result.contentSha256 })
 }
