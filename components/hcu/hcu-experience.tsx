@@ -13,22 +13,22 @@ type HcuGraphInput = HcuGraphData
 const HCU_CHIP_COLORS = ["#6fe0d3", "#86baff", "#edca79", "#e68eac", "#b5a0f0", "#8bd1a6", "#f0b18d"]
 
 
-function mergeHcuGraphs(publicGraph: HcuGraphInput, federationGraph: HcuGraphInput): HcuGraphInput {
+function mergeHcuGraphs(publicGraph: HcuGraphInput, federationGraph: HcuGraphInput, publicGraphAvailable: boolean): HcuGraphInput {
   // IDs are namespaced rather than semantically conflated: the historical/public
   // corpus and the synthetic seven-federation profile remain distinguishable.
   const publicDomainId = (id: string) => `public:${id}`
   const publicAtomId = (id: string) => `public:${id}`
   const federationDomainId = (id: string) => `federation:${id}`
   const federationAtomId = (id: string) => `federation:${id}`
-  const domainOffset = Math.max(0, ...publicGraph.domains.map((domain) => domain.sortOrder))
+  const domainOffset = Math.max(0, ...(publicGraphAvailable ? publicGraph.domains.map((domain) => domain.sortOrder) : []))
   return {
     domains: [
-      ...publicGraph.domains.map((domain) => ({
+      ...(publicGraphAvailable ? publicGraph.domains.map((domain) => ({
         ...domain,
         id: publicDomainId(domain.id),
         descriptionEs: `Fuente: grafo público. ${domain.descriptionEs}`,
         descriptionEn: `Source: public graph. ${domain.descriptionEn}`,
-      })),
+      })) : []),
       ...federationGraph.domains.map((domain) => ({
         ...domain,
         id: federationDomainId(domain.id),
@@ -38,13 +38,13 @@ function mergeHcuGraphs(publicGraph: HcuGraphInput, federationGraph: HcuGraphInp
       })),
     ],
     atoms: [
-      ...publicGraph.atoms.map((atom) => ({
+      ...(publicGraphAvailable ? publicGraph.atoms.map((atom) => ({
         ...atom,
         id: publicAtomId(atom.id),
         domainId: publicDomainId(atom.domainId),
         descriptionEs: `Grafo público · ${atom.descriptionEs}`,
         descriptionEn: `Public graph · ${atom.descriptionEn}`,
-      })),
+      })) : []),
       ...federationGraph.atoms.map((atom) => ({
         ...atom,
         id: federationAtomId(atom.id),
@@ -55,13 +55,13 @@ function mergeHcuGraphs(publicGraph: HcuGraphInput, federationGraph: HcuGraphInp
       })),
     ],
     edges: [
-      ...publicGraph.edges.map((edge) => ({
+      ...(publicGraphAvailable ? publicGraph.edges.map((edge) => ({
         ...edge,
         id: `public:${edge.id}`,
         sourceAtomIds: edge.sourceAtomIds.map(publicAtomId),
         targetAtomIds: edge.targetAtomIds.map(publicAtomId),
         evidenceStatus: `Grafo público · ${edge.evidenceStatus}`,
-      })),
+      })) : []),
       ...federationGraph.edges.map((edge) => ({
         ...edge,
         id: `federation:${edge.id}`,
@@ -73,9 +73,9 @@ function mergeHcuGraphs(publicGraph: HcuGraphInput, federationGraph: HcuGraphInp
   }
 }
 
-export function HcuExperience({ graph, federationGraph, loggedIn, locale, simulationAtoms }: { graph: HcuGraphInput; federationGraph: HcuGraphInput; loggedIn: boolean; locale: Locale; simulationAtoms?: Array<Pick<HcuGraphData["atoms"][number], "id" | "nameEs" | "nameEn" | "isQuarantined" | "riskY" | "isProvisional">> }) {
+export function HcuExperience({ graph, federationGraph, loggedIn, locale, simulationAtoms, publicGraphAvailable = true }: { graph: HcuGraphInput; federationGraph: HcuGraphInput; loggedIn: boolean; locale: Locale; publicGraphAvailable?: boolean; simulationAtoms?: Array<Pick<HcuGraphData["atoms"][number], "id" | "nameEs" | "nameEn" | "isQuarantined" | "riskY" | "isProvisional">> }) {
   const english = locale === "en"
-  const unifiedGraph = useMemo(() => mergeHcuGraphs(graph, federationGraph), [graph, federationGraph])
+  const unifiedGraph = useMemo(() => mergeHcuGraphs(graph, federationGraph, publicGraphAvailable), [graph, federationGraph, publicGraphAvailable])
   const [simulationProfile, setSimulationProfile] = useState<ModelProfile>("federations-v1")
   const [shockAtomId, setShockAtomId] = useState(() => federationGraph.atoms.find((atom) => !atom.isQuarantined)?.id ?? federationGraph.atoms[0]?.id ?? graph.atoms[0]?.id ?? "")
   const [selectionNotice, setSelectionNotice] = useState("")
