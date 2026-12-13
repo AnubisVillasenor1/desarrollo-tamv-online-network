@@ -12,10 +12,16 @@ const docs = await readFile(new URL("../docs/architecture/isabella-native-ml-run
 
 test("ML operations use separate fail-closed training, review and inference credentials", () => {
   assert.match(train, /ISABELLA_ML_TRAIN_TOKEN/);
+  assert.match(train, /enforcePublicRateLimit/);
+  assert.match(train, /scope: "isabella-ml-train"/);
   assert.match(approve, /ISABELLA_ML_REVIEW_TOKEN/);
+  assert.match(approve, /enforcePublicRateLimit/);
+  assert.match(approve, /scope: "isabella-ml-review"/);
   assert.match(approve, /ISABELLA_ML_REVIEWER_ID/);
   assert.doesNotMatch(approve, /reviewerId: z\.string/);
   assert.match(predict, /ISABELLA_ML_INFERENCE_TOKEN/);
+  assert.match(predict, /enforcePublicRateLimit/);
+  assert.match(predict, /scope: "isabella-ml-inference"/);
   assert.match(auth, /timingSafeEqual/);
   assert.match(auth, /expected\.length < 32/);
   assert.match(train, /consentReferenceVerified: true/);
