@@ -33,12 +33,21 @@ test("MNEMOS verification is guarded as evidence verification, not a write", asy
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ entry: {} }),
+    body: JSON.stringify({
+      entry: {
+        category: "patrimonio", who: "test", what: "test", when: "2026-12-13",
+        where: "test", why: "test", retention: "permanent", evidence: [], relatedIds: [],
+        hash: "sha256:invalid", recordId: "mnemos:invalid",
+      },
+    }),
   });
   const response = await handleIsabellaRequest(request, ["mnemos", "verify"], {
     env,
     corpus,
     now: () => new Date("2026-12-13T00:00:00.000Z"),
   });
-  assert.notEqual(response.status, 403);
+  const payload = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(payload.success, true);
+  assert.equal(payload.data.ok, false);
 });
