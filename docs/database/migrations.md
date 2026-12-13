@@ -153,3 +153,11 @@ Resultado de la corrida del 2026-12-08 sobre `tamv_fresh` (base local desechable
 **Por qué no basta con sembrar el tracker.** En una prueba previa se marcaron `0001`–`0021` como aplicadas sobre una base que no contenía `forum_topics`; `0024_forum_reactions.sql` falló con `relation "public.forum_topics" does not exist` y su transacción se revirtió. Marcar una migración como aplicada sin que el esquema real la contenga produce un historial falso. La reconciliación de línea base debe demostrar que el esquema base contiene el efecto de cada migración registrada.
 
 **Límite de la receta.** Funciona hoy porque el esquema Drizzle es un superconjunto idempotente de varias migraciones. Cualquier migración futura con DDL no idempotente puede romper el replay. Un bootstrap versionado y revisado sigue siendo trabajo pendiente; no se declara resuelto por esta prueba.
+
+## Isabella ML training consent authority — migration 0031
+
+Migration `0031_isabella_ml_training_consents.sql` adds a server-side grant registry bound to the consent reference, territory, dataset ID, purpose and canonical SHA-256 of the exact training payload. A grant also records the SHA-256 of the retained consent evidence, verifier identity, grant time, optional expiry and revocation state.
+
+The training endpoint checks for a matching active grant **before** invoking the training algorithm. Missing, expired, revoked, out-of-scope or hash-mismatched grants are rejected. The table has no public write endpoint; records must be provisioned by an authorized, audited operator process. A string supplied by the client is not itself proof of consent.
+
+The migration has been committed to the working branch but has **not** been confirmed applied to any shared or production database. Use the normal read-only migration plan, inspect database identity and digest, confirm a restorable backup, apply only with the exact reviewed digest, and verify the post-apply plan. Do not enable ML training in production until the grant-provisioning workflow and its access controls are reviewed.
