@@ -9,8 +9,8 @@ test("password auth requires email verification and configures reset delivery", 
   assert.match(auth, /requireEmailVerification:\s*true/);
   assert.match(auth, /sendResetPassword:\s*async/);
   assert.match(auth, /emailVerification:\s*\{[\s\S]*sendVerificationEmail:\s*async/);
-  assert.match(auth, /sendAuthMail\(\{ kind: "verify-email"/);
-  assert.match(auth, /sendAuthMail\(\{ kind: "reset-password"/);
+  assert.match(auth, /scheduleAuthMail\(\{ kind: "verify-email"/);
+  assert.match(auth, /scheduleAuthMail\(\{ kind: "reset-password"/);
 });
 
 test("Isabella lexical search uses the versioned local corpus without a database lookup", () => {
