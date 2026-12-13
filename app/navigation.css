@@ -208,3 +208,123 @@
 
 /* The left tab is rotated for reading direction; keep its icon upright. */
 .navigation-rail-toggle-left svg { transform: rotate(180deg); }
+
+/* Navigation chrome: restrained glass surfaces with a clear active route. */
+.site-header {
+  border-bottom: 1px solid color-mix(in srgb, var(--navy) 12%, transparent);
+  background: color-mix(in srgb, var(--white) 92%, transparent);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--navy-deep) 8%, transparent);
+}
+
+.site-header .utility-bar {
+  background: var(--navy-deep);
+  color: #c3d0d9;
+}
+
+.site-header .nav-links > a,
+.site-header .nav-discovery > summary {
+  position: relative;
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding-inline: 10px;
+  border-radius: 999px;
+  color: var(--navy);
+  transition: color .18s ease, background .18s ease;
+}
+
+.site-header .nav-links > a:hover,
+.site-header .nav-discovery > summary:hover {
+  background: color-mix(in srgb, var(--blue-soft) 75%, var(--white));
+  color: var(--navy-deep);
+}
+
+.site-header .nav-links > a[aria-current="page"] {
+  background: color-mix(in srgb, var(--blue-soft) 72%, var(--white));
+  color: var(--navy-deep);
+}
+
+.site-header .nav-links > a[aria-current="page"]::after {
+  position: absolute;
+  right: 12px;
+  bottom: 3px;
+  left: 12px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--copper);
+  content: "";
+}
+
+.navigation-rail-toggle {
+  border-color: color-mix(in srgb, var(--blue) 32%, transparent);
+  background: color-mix(in srgb, var(--navy-deep) 94%, transparent);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--navy-deep) 24%, transparent);
+  color: var(--white);
+  backdrop-filter: blur(14px);
+}
+
+.navigation-rail-toggle:hover,
+.navigation-rail-toggle[aria-expanded="true"] {
+  border-color: var(--copper);
+  background: var(--navy);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--navy-deep) 32%, transparent);
+}
+
+.navigation-drawer {
+  border-color: color-mix(in srgb, var(--blue) 28%, var(--rule));
+  background: color-mix(in srgb, var(--white) 96%, var(--blue-soft));
+  box-shadow: 0 28px 80px color-mix(in srgb, var(--navy-deep) 32%, transparent);
+}
+
+.navigation-drawer-heading {
+  border-bottom-color: color-mix(in srgb, var(--blue) 18%, var(--rule));
+}
+
+.navigation-accordion {
+  border-color: color-mix(in srgb, var(--blue) 18%, var(--rule));
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.navigation-accordion h3 button {
+  background: color-mix(in srgb, var(--blue-soft) 44%, var(--white));
+  color: var(--navy);
+}
+
+.navigation-accordion a[aria-current="page"] {
+  background: color-mix(in srgb, var(--blue-soft) 74%, var(--white));
+  box-shadow: inset 3px 0 var(--copper);
+  color: var(--navy-deep);
+}
+
+.site-header .header-search {
+  border-color: color-mix(in srgb, var(--blue) 25%, var(--rule));
+  background: color-mix(in srgb, var(--white) 95%, var(--blue-soft));
+}
+
+.site-header .header-search button {
+  background: var(--navy);
+}
+
+.site-header .header-search button:hover {
+  background: var(--navy-deep);
+}
+
+@media (min-width: 761px) {
+  .app-main .container {
+    width: min(var(--container), calc(100% - 112px));
+  }
+}
+
+@media (max-width: 760px) {
+  .app-main .container {
+    width: min(var(--container), calc(100% - 72px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .nav-links > a,
+  .site-header .nav-discovery > summary {
+    transition: none;
+  }
+}
