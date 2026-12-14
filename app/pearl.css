@@ -4513,3 +4513,19 @@ body:has(.tamv-origins-page) .isabella-launcher > svg {
 @media (max-width: 460px) {
   .tamv-principles__map-flow { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* HCU 3D · escudo del usuario: leyenda y guía de flujo */
+.hcu-3d-legend .is-governance { background: #edca79; border-radius: 2px; }
+.hcu-3d-legend .is-isabella { background: #8ee8ff; border-radius: 50%; }
+.hcu-3d-flowkey {
+  position: absolute; top: 172px; left: 17px; z-index: 2; max-width: 232px; margin: 0; padding: 10px 12px 10px 12px;
+  list-style: none; display: grid; gap: 6px;
+  border: 1px solid rgba(137, 194, 208, .16); border-radius: 10px; background: rgba(3, 17, 30, .78);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #d0e1e8; font-size: 10px; line-height: 1.35;
+}
+.hcu-3d-flowkey b { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-right: 4px; border-radius: 50%; background: #8ee8ff; color: #04202c; font-size: 9px; }
+.hcu-3d-flowkey-note { color: #9fb9c6; font-style: italic; }
+@media (max-width: 900px) { .hcu-3d-flowkey { display: none; } }
+/* La guía de gestos no debe cubrir al usuario, que ahora ocupa el centro del mapa. */
+.hcu-3d-stage .hcu-3d-instructions { top: 17px; bottom: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 460px); }
+@media (max-width: 900px) { .hcu-3d-stage .hcu-3d-instructions { top: auto; bottom: 10px; left: 10px; right: 10px; transform: none; width: auto; max-width: none; } }
