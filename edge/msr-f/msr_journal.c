@@ -112,10 +112,11 @@ int msr_j_open(msr_j_t *j, msr_j_io_t io, msr_sha256_fn sha, msr_j_spent_t *tabl
 static int commit(msr_j_t *j, rec_t *r)
 {
     uint8_t raw[MSR_J_REC_SIZE];
+    if (j->failed) return MSR_J_E_IO;     /* tras un fallo el archivo puede tener cola parcial o un registro no confirmado */
     r->seq = j->next_seq; memcpy(r->prev, j->last_sha, 32);
     encode(r, raw);
-    if (j->io.append(j->io.ctx, raw, MSR_J_REC_SIZE)) return MSR_J_E_IO;
-    if (j->io.sync(j->io.ctx)) return MSR_J_E_IO;            /* durable ANTES de devolver éxito */
+    if (j->io.append(j->io.ctx, raw, MSR_J_REC_SIZE)) { j->failed = 1; return MSR_J_E_IO; }
+    if (j->io.sync(j->io.ctx)) { j->failed = 1; return MSR_J_E_IO; }  /* durable ANTES de devolver éxito */
     j->sha256(raw, MSR_J_REC_SIZE, j->last_sha); j->next_seq++; j->last_epoch = r->epoch;
     return MSR_J_OK;
 }

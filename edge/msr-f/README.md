@@ -54,3 +54,7 @@ defecto se corrigió al vendorizar el paquete.
 - La tabla de padres gastados es de tamaño fijo (`msr_j_spent_t *`). Al llenarse,
   `msr_j_reserve()` devuelve `MSR_J_E_FULL` y el nodo no firma; no hay compactación.
 - No hay pruebas de partición, reinicio con corte de energía real ni hardware.
+
+## Endurecimiento: diario cerrado tras fallo de escritura
+
+Si `append` o `sync` fallan, el diario queda marcado `failed` y rechaza nuevas reservas (`MSR_J_E_IO`) hasta reabrir con `msr_j_open()`. Sin esto, un registro no confirmado y el siguiente comparten número de secuencia y el arranque posterior lo trata como cadena rota (N5). Un último registro de tamaño completo pero ilegible se descarta como escritura interrumpida (`truncated_bytes` lo informa); el llamador decide si eso es aceptable sin marca de agua de pares.
