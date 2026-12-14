@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Pool } from "pg"
 import { getPoolMax } from "./pool-config"
+import { resolveDatabaseUrl } from "./database-url"
 import * as schema from "./schema"
 import * as msrV2Schema from "./schema/msr-v2"
 
@@ -9,7 +10,7 @@ const globalForPool = globalThis as typeof globalThis & { tamvPool?: Pool }
 export const pool =
   globalForPool.tamvPool ??
   new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: resolveDatabaseUrl(),
     max: getPoolMax(process.env.PG_POOL_MAX),
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,

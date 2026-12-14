@@ -4,6 +4,7 @@ import { ArrowUpRight, ShieldAlert } from "lucide-react"
 import { TamvAppShell } from "@/components/tamv-app-shell"
 import { TamvSectionMedia } from "@/components/tamv-section-media"
 import { IsabellaChat } from "@/components/isabella/isabella-chat"
+import { IsabellaCeroWorkbench } from "@/components/isabella/isabella-cero-workbench"
 import { IsabellaSearch } from "@/components/isabella/isabella-search"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { PageIntro } from "@/components/shared/page-intro"
@@ -164,6 +165,10 @@ export default async function IsabellaPage({ searchParams }: { searchParams: Sea
       </div>
 
       <p><Link className="text-link" href={`/isabella/console?lang=${locale}`}>{english ? "Open authenticated Isabella console" : "Abrir consola autenticada de Isabella"} <ArrowUpRight aria-hidden="true" /></Link></p>
+
+      <div className="not-prose mt-6">
+        <IsabellaCeroWorkbench locale={locale} />
+      </div>
 
       <div className="not-prose mt-6">
         <IsabellaChat locale={locale} />
