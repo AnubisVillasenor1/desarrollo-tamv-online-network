@@ -886,9 +886,11 @@ svg { flex-shrink: 0; }
 .content-card-heading > span { color: #77838b; font: 8px var(--mono); }
 .profile-editor, .proposal-editor { display: grid; grid-template-columns: minmax(190px, .6fr) minmax(0, 1.4fr); align-items: start; gap: clamp(25px, 5vw, 65px); }
 .profile-editor-main { display: grid; min-width: 0; gap: 26px; }
-.orcid-connection-panel { display: grid; gap: 10px; border-top: 1px solid #e8e3da; padding-top: 24px; }
-.orcid-connection-panel h3 { margin: 0; color: var(--navy); font: 22px/1.1 var(--serif); }
-.orcid-connection-panel .button { justify-self: start; }
+  .orcid-connection-panel, .zenodo-connection-panel { display: grid; gap: 10px; border-top: 1px solid #e8e3da; padding-top: 24px; }
+  .zenodo-connection-panel { grid-column: 1 / -1; }
+  .orcid-connection-panel h3, .zenodo-connection-panel h2 { margin: 0; color: var(--navy); font: 22px/1.1 var(--serif); }
+  .orcid-connection-panel .button, .zenodo-connection-panel .button { justify-self: start; }
+
 .profile-editor > div > p:last-child, .proposal-editor > div > p:last-child { max-width: 290px; }
 .portal-form { display: flex; flex-direction: column; gap: 15px; width: 100%; }
 .portal-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; color: #364d5d; font-size: 10px; font-weight: 700; }
