@@ -56,6 +56,7 @@ typedef struct {
     uint64_t wm_epoch, wm_height;  /* mayor marca de agua atestiguada por pares */
     uint32_t allowed_algs;     /* máscara de bits: 1<<alg */
     uint64_t truncated_bytes;  /* cola parcial descartada en el arranque */
+    uint8_t  failed;           /* un append/sync falló: el diario queda cerrado hasta reabrir con msr_j_open() */
 } msr_j_t;
 
 /* Reproduce el diario, trunca una cola parcial y reconstruye el conjunto de padres gastados. */

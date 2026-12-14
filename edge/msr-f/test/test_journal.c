@@ -64,6 +64,7 @@ int main(void){
   /* sync que falla: NO debe devolver éxito */
   m.fail_sync=1; uint8_t p5[32],c5[32]; H(5,p5);H(15,c5); uint64_t before=m.len;
   CHECK(RES(j,p5,c5,5,5)==MSR_J_E_IO); m.fail_sync=0;
+  CHECK(RES(j,p5,c5,5,5)==MSR_J_E_IO);                                  /* cerrado: sin reabrir no se escribe tras un fallo (evita seq duplicada) */
   CHECK(!msr_j_is_spent(&j,3,1,0,5,p5,NULL));                           /* sin éxito => no se firma y no queda marcado en memoria */
   m.len=before;                                                          /* el dato no sincronizado se pierde en un corte de energía */
 
