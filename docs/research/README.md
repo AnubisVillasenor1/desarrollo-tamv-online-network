@@ -17,7 +17,7 @@ Every imported artifact records its originating Undermind workspace and source p
 | [TAMV literature roadmap](./undermind/TAMV-literature-roadmap-v1.md) | Undermind workspace `35383148-1cf7-4662-8e78-a2ce27051a53` | Research synthesis; includes explicit evidence and coverage limitations |
 | [Frontiers Vol. II manuscript — English v0.1.1](./undermind/TAMV_Frontiers_Vol_II_Manuscript_EN_v0.1.1.md) | Undermind workspace `5a993225-4386-4dcd-918d-518f6c8ad5e4` | Structured draft; not submission-ready or accepted |
 | [Frontiers Vol. II manuscript — Spanish v0.1.0](./undermind/TAMV_Frontiers_Vol_II_Manuscrito_ES_v0.1.0.md) | Same workspace | Structured draft; author and editorial fields require confirmation |
-| [Sovereign dossier — Frontiers Vol. II v0.2](./undermind/TAMV-Dossier-Soberano-Unificado-Frontiers-Vol-II-v0.2.md) | Same workspace | Research/design dossier; not legal advice or an independent audit |
+| [Sovereign dossier — Frontiers Vol. II v0.2](./undermind/TAMV-Dossier-Soberano-Unificado-Frontiers-Vol-II-v0.2.md) | Same workspace | Research/design dossier; not legal advice or an independent audit |\n| [TAMV Frontiers Vol. II public-evidence dossier](./undermind/TAMV-Frontiers-Vol-II-public-evidence-dossier.md) | Same workspace | Public-footprint review; not independent corroboration |\n| [Ethics Web3 and TAMV literature review](./undermind/Etica-Web3-y-TAMV-literature-review.md) | Same workspace | Literature review; source and editorial claims require current verification |\n| [ADR-0006 Quantum Provider Boundary](./undermind/ADR-0006-Quantum-Provider-Boundary.md) | Same workspace | Architecture decision record; does not itself prove provider deployment |
 | [Academic Writing Toolkit citation audit](./reviews/academic-writing-toolkit-citation-audit-2026-12-13.md) | Academic Writing Toolkit | Machine-assisted triage; source-matching limitations documented |
 
 ## External source workspaces
@@ -25,7 +25,7 @@ Every imported artifact records its originating Undermind workspace and source p
 - [Undermind — TAMV research and production evolution](https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53)
 - [Undermind — TAMV licensing, IP and governance research](https://app.undermind.ai/projects/5a993225-4386-4dcd-918d-518f6c8ad5e4)
 
-The workspaces remain the upstream research record. The four artifacts above are a curated, versioned import, not a claim that every file, search, paper, or private note in both workspaces has been exported. Personal CVs, private correspondence, unreviewed legal material, and unrelated notes must not be copied into this public repository without a separate rights/privacy review.
+The workspaces remain the upstream research record. The seven research artifacts above are a curated, versioned import, not a claim that every file, search, paper, or private note in both workspaces has been exported. Additional legacy files were screened and withheld where they contained credential-shaped examples, private-key fields, personal data, or potentially sensitive material. Those sources require redaction, license review, and provenance checks before any public import. Personal CVs, private correspondence, unreviewed legal material, and unrelated notes must not be copied into this public repository without a separate rights/privacy review.
 
 ## Research-to-code protocol
 
