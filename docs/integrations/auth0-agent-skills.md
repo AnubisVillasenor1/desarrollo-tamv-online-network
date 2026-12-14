@@ -1,14 +1,14 @@
 # Auth0 Agent Skills — TAMV integration record
 
 **Requested command:** `npx skills add auth0/agent-skills --skill auth0`  
-**Upstream:** https://github.com/auth0/agent-skills  
+**Upstream:** https://github.com/auth0/agent-skills  \n**Inspected upstream commit:** `adac23a644848d902d3d40e38a9ed0e6ac0beb8d` (verified GitHub commit, 11 December 2026)  \n**Inspected skill metadata:** version `2.10.0`, license `Apache-2.0`, source path `plugins/auth0/skills/auth0/SKILL.md`.  
 **Skill catalogue:** https://www.skills.sh/auth0/agent-skills/auth0  
 **Repository framework:** Next.js App Router, React, TypeScript.  
 **Current authentication dependency observed in package.json:** `better-auth`.
 
 ## Safety boundary
 
-This task installs Auth0's agent guidance; it does **not** authorize an authentication-provider migration. Do not add Auth0 SDKs, tenant settings, callback URLs, secrets, middleware, or replace Better Auth until a separate architecture decision approves the migration and the current auth routes, session model, database schema, and tests have been audited.
+This change requests installation of Auth0's agent guidance; the CLI installation has **not yet been executed or verified** because the authorized execution environment is not available. It does **not** authorize an authentication-provider migration. Do not add Auth0 SDKs, tenant settings, callback URLs, secrets, middleware, or replace Better Auth until a separate architecture decision approves the migration and the current auth routes, session model, database schema, and tests have been audited.
 
 The skill is untrusted third-party instruction content until reviewed. Pin the upstream source to a commit or release, record the upstream revision and license, and review its file list before copying it into the public TAMV repository. Do not execute postinstall scripts or import configuration from a third party without inspection.
 
