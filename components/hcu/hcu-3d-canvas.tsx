@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { Locale } from "@/lib/i18n"
 import { getHcuSecurityLevel, HCU_SECURITY_LEVELS } from "@/lib/hcu/security-state"
+import { pointOnRoute, ringPoint, routeForDomain, satellitePosition, SHELL_RINGS, SHELL_SATELLITES, type ShellRingId, type ShellSatellite } from "@/lib/hcu/user-shell"
 
 type Domain = {
   id: string
@@ -196,7 +197,7 @@ export function Hcu3DCanvas({
   const [showLabels, setShowLabels] = useState(false)
   const [speechAvailable, setSpeechAvailable] = useState(false)
   const [speaking, setSpeaking] = useState(false)
-  const [layers, setLayers] = useState({ orbits: true, flows: true, density: true, risk: false, evidence: true })
+  const [layers, setLayers] = useState({ orbits: true, flows: true, density: true, risk: false, evidence: true, shell: true, routes: true })
   const playingRef = useRef(false)
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null)
   const layersRef = useRef(layers)
@@ -206,6 +207,7 @@ export function Hcu3DCanvas({
   const focusDomainRef = useRef("")
   const requestRenderRef = useRef<(() => void) | null>(null)
   const hoverIdRef = useRef<string | null>(null)
+  const hoverShellRef = useRef<ShellSatellite | "user" | null>(null)
   playingRef.current = playing
   layersRef.current = layers
   showLabelsRef.current = showLabels
@@ -273,6 +275,7 @@ export function Hcu3DCanvas({
     let drag: { x: number; y: number; distance: number; pointerId: number } | null = null
     let screenNodes: WorldNode[] = []
     let screenEdges: ScreenEdge[] = []
+    let screenSatellites: Array<{ satellite: ShellSatellite; x: number; y: number; r: number }> = []
     let stars: Array<{ x: number; y: number; radius: number; alpha: number; speed: number }> = []
     let ripples: Array<{ x: number; y: number; color: string; born: number }> = []
     let lastSelectionKey = ""
@@ -412,6 +415,165 @@ export function Hcu3DCanvas({
       ctx.setLineDash([])
     }
 
+    const STAGE_COLOR = { "federation-governance": "", "governance-isabella": SHELL_RINGS.governance.color, "isabella-user": SHELL_RINGS.isabella.color } as const
+
+    function drawShellRings(dim: boolean) {
+      const locale = propsRef.current.locale
+      ;(Object.keys(SHELL_RINGS) as ShellRingId[]).forEach((ringId) => {
+        const ring = SHELL_RINGS[ringId]
+        ctx.save()
+        ctx.beginPath()
+        for (let step = 0; step <= 120; step += 1) {
+          const world = ringPoint(ring, (step / 120) * Math.PI * 2)
+          const point = projectWorld(world.x, world.y, world.z)
+          if (step === 0) ctx.moveTo(point.x, point.y)
+          else ctx.lineTo(point.x, point.y)
+        }
+        ctx.strokeStyle = rgba(ring.color, dim ? 0.07 : 0.18)
+        ctx.lineWidth = 12
+        ctx.stroke()
+        ctx.strokeStyle = rgba(ring.color, dim ? 0.3 : 0.9)
+        ctx.lineWidth = 2
+        ctx.setLineDash(ringId === "governance" ? [10, 6] : [])
+        ctx.lineDashOffset = playingRef.current ? -tick * 0.5 * Math.sign(ring.speed) : 0
+        ctx.stroke()
+        ctx.setLineDash([])
+        const titleAnchor = ringPoint(ring, -Math.PI / 2)
+        const title = projectWorld(titleAnchor.x, titleAnchor.y, titleAnchor.z)
+        ctx.font = '700 9px "IBM Plex Mono", ui-monospace, monospace'
+        ctx.textAlign = "center"
+        ctx.textBaseline = "bottom"
+        ctx.lineWidth = 3
+        ctx.strokeStyle = "rgba(3,11,20,.85)"
+        const label = locale === "en" ? ring.en : ring.es
+        ctx.strokeText(label, title.x, title.y - 7)
+        ctx.fillStyle = rgba(ring.color, dim ? 0.55 : 1)
+        ctx.fillText(label, title.x, title.y - 7)
+        ctx.restore()
+      })
+    }
+
+    function drawShellRoutes(focusDomain: string, filterDomain: string) {
+      const currentLayout = layoutRef.current
+      currentLayout.domains.forEach((node, domainIndex) => {
+        if (filterDomain && node.id !== filterDomain) return
+        const route = routeForDomain({ x: node.x, y: node.y, z: node.z }, tick)
+        const emphasis = focusDomain ? (focusDomain === node.id ? 1 : 0.22) : 1
+        const screenHops = route.hops.map((hop) => ({
+          stage: hop.stage,
+          a: projectWorld(hop.from.x, hop.from.y, hop.from.z),
+          b: projectWorld(hop.to.x, hop.to.y, hop.to.z),
+        }))
+        screenHops.forEach((hop) => {
+          const color = STAGE_COLOR[hop.stage] || node.color
+          ctx.save()
+          ctx.strokeStyle = rgba(color, 0.2 * emphasis + (focusDomain === node.id ? 0.25 : 0))
+          ctx.lineWidth = hop.stage === "isabella-user" ? 1.8 : 1.1
+          ctx.setLineDash(hop.stage === "federation-governance" ? [] : [5, 4])
+          ctx.beginPath(); ctx.moveTo(hop.a.x, hop.a.y); ctx.lineTo(hop.b.x, hop.b.y); ctx.stroke()
+          ctx.setLineDash([])
+          const mx = hop.a.x + (hop.b.x - hop.a.x) * 0.58
+          const my = hop.a.y + (hop.b.y - hop.a.y) * 0.58
+          const angle = Math.atan2(hop.b.y - hop.a.y, hop.b.x - hop.a.x)
+          ctx.fillStyle = rgba(color, 0.55 * emphasis)
+          ctx.translate(mx, my); ctx.rotate(angle)
+          ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-4, -3.4); ctx.lineTo(-4, 3.4); ctx.closePath(); ctx.fill()
+          ctx.restore()
+        })
+        if (!playingRef.current) return
+        const speed = immersiveRef.current ? 0.0042 : 0.0021
+        for (let packet = 0; packet < 2; packet += 1) {
+          const u = (tick * speed + domainIndex * 0.137 + packet * 0.5) % 1
+          for (let trail = 5; trail >= 0; trail -= 1) {
+            const { point, hop } = pointOnRoute(route.hops, Math.max(0, u - trail * 0.012))
+            const screen = projectWorld(point.x, point.y, point.z)
+            const color = STAGE_COLOR[route.hops[hop].stage] || node.color
+            ctx.save()
+            ctx.globalCompositeOperation = "lighter"
+            ctx.fillStyle = rgba(color, (trail === 0 ? 0.95 : 0.5 * (1 - trail / 6)) * emphasis)
+            ctx.beginPath(); ctx.arc(screen.x, screen.y, trail === 0 ? 3.2 : 2.4 - trail * 0.25, 0, Math.PI * 2); ctx.fill()
+            if (trail === 0) {
+              ctx.fillStyle = "rgba(244,255,255," + (0.9 * emphasis).toFixed(3) + ")"
+              ctx.beginPath(); ctx.arc(screen.x, screen.y, 1.4, 0, Math.PI * 2); ctx.fill()
+            }
+            ctx.restore()
+          }
+        }
+      })
+    }
+
+    function drawShellSatellites() {
+      const locale = propsRef.current.locale
+      screenSatellites = SHELL_SATELLITES.map((satellite) => {
+        const world = satellitePosition(satellite, tick)
+        const point = projectWorld(world.x, world.y, world.z, satellite.ring === "governance" ? 7 : 6)
+        return { satellite, x: point.x, y: point.y, r: Math.max(4, point.radius) }
+      })
+      screenSatellites.forEach(({ satellite, x, y, r }) => {
+        const color = SHELL_RINGS[satellite.ring].color
+        const hovered = hoverShellRef.current !== "user" && hoverShellRef.current?.id === satellite.id
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, r * 3.4)
+        glow.addColorStop(0, rgba(color, 0.75)); glow.addColorStop(1, rgba(color, 0))
+        ctx.fillStyle = glow
+        ctx.beginPath(); ctx.arc(x, y, r * 3.4, 0, Math.PI * 2); ctx.fill()
+        ctx.fillStyle = "#0a1824"
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
+        ctx.strokeStyle = color; ctx.lineWidth = hovered ? 2.4 : 1.5
+        if (satellite.ring === "governance") {
+          ctx.beginPath(); ctx.rect(x - r, y - r, r * 2, r * 2); ctx.stroke() // gobernanza: sello cuadrado
+        } else {
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke()
+          ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r * 0.38, 0, Math.PI * 2); ctx.fill()
+        }
+        if (showLabelsRef.current || camera.zoom > 1.1 || hovered) {
+          const text = locale === "en" ? satellite.en : satellite.es
+          ctx.font = '600 9px "IBM Plex Sans", Inter, system-ui, sans-serif'
+          ctx.textAlign = "left"; ctx.textBaseline = "middle"
+          ctx.lineWidth = 3; ctx.strokeStyle = "rgba(3,11,20,.85)"
+          ctx.strokeText(text, x + r + 6, y)
+          ctx.fillStyle = color
+          ctx.fillText(text, x + r + 6, y)
+        }
+      })
+    }
+
+    function drawUserAvatar(cx: number, cy: number, radius: number) {
+      const locale = propsRef.current.locale
+      const pulse = playingRef.current ? 0.5 + 0.5 * Math.sin(tick * 0.03) : 0.3
+      const aura = ctx.createRadialGradient(cx, cy, radius * 0.4, cx, cy, radius * 3)
+      aura.addColorStop(0, "rgba(120,235,255," + (0.30 + pulse * 0.12) + ")")
+      aura.addColorStop(1, "rgba(120,235,255,0)")
+      ctx.fillStyle = aura
+      ctx.beginPath(); ctx.arc(cx, cy, radius * 3, 0, Math.PI * 2); ctx.fill()
+      ctx.save()
+      ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.clip()
+      const body = ctx.createLinearGradient(cx, cy - radius, cx, cy + radius)
+      body.addColorStop(0, "#12384f"); body.addColorStop(1, "#061522")
+      ctx.fillStyle = body
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
+      const skin = ctx.createLinearGradient(cx, cy - radius, cx, cy + radius)
+      skin.addColorStop(0, "#f2fdff"); skin.addColorStop(1, "#7fd6e6")
+      ctx.fillStyle = skin
+      ctx.beginPath(); ctx.arc(cx, cy - radius * 0.2, radius * 0.31, 0, Math.PI * 2); ctx.fill() // cabeza
+      ctx.beginPath(); ctx.ellipse(cx, cy + radius * 0.82, radius * 0.7, radius * 0.56, 0, Math.PI, Math.PI * 2); ctx.fill() // hombros
+      ctx.restore()
+      ctx.strokeStyle = "#e9fcff"; ctx.lineWidth = 2
+      ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke()
+      ctx.strokeStyle = "rgba(111,224,211," + (0.45 + pulse * 0.3) + ")"
+      ctx.lineWidth = 1.3
+      ctx.setLineDash([8, 5]); ctx.lineDashOffset = playingRef.current ? -tick * 0.4 : 0
+      ctx.beginPath(); ctx.arc(cx, cy, radius + 9, 0, Math.PI * 2); ctx.stroke()
+      ctx.setLineDash([]); ctx.lineDashOffset = 0
+      ctx.textAlign = "center"; ctx.textBaseline = "top"
+      ctx.font = '700 11px "IBM Plex Sans", Inter, system-ui, sans-serif'
+      ctx.lineWidth = 3.4; ctx.strokeStyle = "rgba(3,11,20,.9)"
+      const name = locale === "en" ? "YOU · USER" : "TÚ · USUARIO"
+      ctx.strokeText(name, cx, cy + radius + 13); ctx.fillStyle = "#eefbff"; ctx.fillText(name, cx, cy + radius + 13)
+      ctx.font = '600 7.5px "IBM Plex Mono", ui-monospace, monospace'
+      const sub = locale === "en" ? "RECEIVES ONLY FILTERED INFORMATION" : "RECIBE SOLO INFORMACIÓN FILTRADA"
+      ctx.strokeText(sub, cx, cy + radius + 28); ctx.fillStyle = "rgba(164,222,232,.92)"; ctx.fillText(sub, cx, cy + radius + 28)
+    }
+
     const drawScene = () => {
       const current = propsRef.current
       const currentGraph = current.graph
@@ -484,6 +646,10 @@ export function Hcu3DCanvas({
         })
       }
 
+      const shellDim = Boolean(focusDomain)
+      if (currentLayers.shell) drawShellRings(shellDim)
+      if (currentLayers.shell && currentLayers.routes) drawShellRoutes(focusDomain, selectedFilterDomain)
+
       screenEdges = []
       if (currentLayers.flows) {
         currentGraph.edges.forEach((edge, index) => {
@@ -553,8 +719,8 @@ export function Hcu3DCanvas({
 
       const coreX = width / 2
       const coreY = height / 2
-      const coreRadius = 45 * Math.max(0.75, Math.min(width / 1000, height / 600)) * camera.zoom
-      const membraneRadius = coreRadius + 17
+      const coreRadius = 44 * Math.max(0.75, Math.min(width / 1000, height / 600)) * camera.zoom
+      const membraneRadius = coreRadius + 12
       const focusedAtom = currentSelection?.kind === "atom" ? atomById.get(currentSelection.id) : undefined
       const focusedNode = focusedAtom ? screenNodes.find((node) => node.id === focusedAtom.id) : undefined
       if (focusedAtom && focusedNode) {
@@ -718,35 +884,9 @@ export function Hcu3DCanvas({
         ctx.restore()
       }
 
-      const coreGlow = ctx.createRadialGradient(coreX, coreY, 1, coreX, coreY, coreRadius * 2.2)
-      coreGlow.addColorStop(0, "rgba(67,151,179,.12)")
-      coreGlow.addColorStop(1, "rgba(4,10,18,0)")
-      ctx.fillStyle = coreGlow
-      ctx.beginPath(); ctx.arc(coreX, coreY, coreRadius * 2.2, 0, Math.PI * 2); ctx.fill()
-      const shieldPulse = playingRef.current ? 0.5 + 0.5 * Math.sin(tick * (immersiveRef.current ? 0.055 : 0.028)) : 0.25
-      ctx.strokeStyle = "rgba(111,224,211," + (0.38 + shieldPulse * 0.28) + ")"
-      ctx.lineWidth = 1.2 + shieldPulse * 0.6
-      ctx.setLineDash([immersiveRef.current ? 12 : 8, 5])
-      ctx.lineDashOffset = playingRef.current ? -tick * (immersiveRef.current ? 0.8 : 0.35) : 0
-      ctx.beginPath(); ctx.arc(coreX, coreY, membraneRadius, 0, Math.PI * 2); ctx.stroke()
-      ctx.setLineDash([])
-      ctx.lineDashOffset = 0
-      ctx.strokeStyle = "rgba(126,205,217,.34)"
-      ctx.lineWidth = 1
-      ctx.setLineDash([2, 7])
-      ctx.beginPath(); ctx.arc(coreX, coreY, coreRadius, 0, Math.PI * 2); ctx.stroke()
-      ctx.setLineDash([])
-      ctx.fillStyle = "#eefbff"
-      ctx.font = '600 11px "IBM Plex Sans", Inter, system-ui, sans-serif'
-      ctx.textAlign = "center"
-      ctx.textBaseline = "middle"
-      ctx.fillText(current.locale === "en" ? "USER" : "USUARIO", coreX, coreY - 3)
-      ctx.fillStyle = "rgba(164,210,223,.8)"
-      ctx.font = '600 7px "IBM Plex Mono", ui-monospace, monospace'
-      ctx.fillText(current.locale === "en" ? "SOVEREIGN CORE" : "NÚCLEO SOBERANO", coreX, coreY + 11)
-      ctx.fillStyle = "rgba(138,222,212,.88)"
-      ctx.font = '600 6px "IBM Plex Mono", ui-monospace, monospace'
-      ctx.fillText("ISABELLA · GATE", coreX, coreY + membraneRadius + 12)
+      if (currentLayers.shell) drawShellSatellites()
+      else screenSatellites = []
+      drawUserAvatar(coreX, coreY, coreRadius * 0.8)
 
       const selected = currentSelection
       const activeLabel = selected
@@ -757,7 +897,13 @@ export function Hcu3DCanvas({
             : localized(atomById.get(selected.id)?.nameEs ?? selected.id, atomById.get(selected.id)?.nameEn ?? selected.id, current.locale)
         : localized("Sin selección", "No selection", current.locale)
       const status = shell.querySelector<HTMLElement>("[data-hcu-3d-selection]")
-      if (status) status.textContent = activeLabel
+      const hoverShell = hoverShellRef.current
+      const shellText = hoverShell === "user"
+        ? localized("Tú: el usuario recibe la información solo después de pasar por Gobernanza e Isabella.", "You: the user receives information only after it passes Governance and Isabella.", current.locale)
+        : hoverShell
+          ? localized(hoverShell.es + " · " + (hoverShell.ring === "governance" ? "Gobernanza" : "Isabella") + ": " + hoverShell.descEs, hoverShell.en + " · " + (hoverShell.ring === "governance" ? "Governance" : "Isabella") + ": " + hoverShell.descEn, current.locale)
+          : ""
+      if (status) status.textContent = shellText || activeLabel
     }
 
     function render() {
@@ -837,7 +983,15 @@ export function Hcu3DCanvas({
         return
       }
       const point = pointFromEvent(event)
-      const selection = pick(point)
+      const satHit = screenSatellites.find((item) => Math.hypot(item.x - point.x, item.y - point.y) <= Math.max(12, item.r + 6))
+      const userHit = Math.hypot(point.x - width / 2, point.y - height / 2) <= 36 * Math.max(0.75, Math.min(width / 1000, height / 600)) * camera.zoom * 0.8 + 6
+      const nextShell: ShellSatellite | "user" | null = satHit ? satHit.satellite : userHit ? "user" : null
+      if (hoverShellRef.current !== nextShell) {
+        hoverShellRef.current = nextShell
+        canvas.style.cursor = nextShell ? "help" : "grab"
+        requestRender()
+      }
+      const selection = nextShell ? null : pick(point)
       const hoverId = selection?.id ?? null
       if (hoverIdRef.current !== hoverId) {
         hoverIdRef.current = hoverId
@@ -1046,7 +1200,16 @@ export function Hcu3DCanvas({
         <span><i className="is-quarantined" />{english ? "Quarantined" : "En cuarentena"}</span>
         <span><i className="is-flow" />{english ? "Positive sign" : "Signo positivo"}</span>
         <span><i className="is-negative" />{english ? "Negative / hypothesis" : "Negativo / hipótesis"}</span>
+        <span><i className="is-governance" />{english ? "Governance ring" : "Anillo de gobernanza"}</span>
+        <span><i className="is-isabella" />{english ? "Isabella ring" : "Anillo de Isabella"}</span>
       </div>
+      <ol className="hcu-3d-flowkey" aria-label={english ? "How information reaches the user" : "Cómo llega la información al usuario"}>
+        <li><b>1</b> {english ? "A federation emits information" : "Una federación emite información"}</li>
+        <li><b>2</b> {english ? "Governance applies policies, consents, audit and quarantine" : "Gobernanza aplica políticas, consentimientos, auditoría y cuarentena"}</li>
+        <li><b>3</b> {english ? "Isabella filters, checks provenance and summarizes" : "Isabella filtra, contrasta procedencia y resume"}</li>
+        <li><b>4</b> {english ? "The user receives only what passed" : "El usuario recibe solo lo que pasó"}</li>
+        <li className="hcu-3d-flowkey-note">{english ? "Conceptual model of the flow, not live traffic." : "Modelo conceptual del flujo, no tráfico en vivo."}</li>
+      </ol>
       <p className="hcu-3d-instructions">{english ? "Drag · orbit 3D | Wheel / + − · zoom | Arrow keys · rotate | Select · inspect" : "Arrastra · orbita 3D | Rueda / + − · zoom | Flechas · rota | Selecciona · inspecciona"}</p>
     </div>
 
@@ -1057,6 +1220,8 @@ export function Hcu3DCanvas({
         <button type="button" className={layers.density ? "is-active" : ""} aria-pressed={layers.density} onClick={() => toggleLayer("density")}>{english ? "Density" : "Densidad"}</button>
         <button type="button" className={layers.risk ? "is-active" : ""} aria-pressed={layers.risk} onClick={() => toggleLayer("risk")}>{english ? "Risk halo" : "Halo de riesgo"}</button>
         <button type="button" className={layers.evidence ? "is-active" : ""} aria-pressed={layers.evidence} onClick={() => toggleLayer("evidence")}>{english ? "Evidence state" : "Estado de evidencia"}</button>
+        <button type="button" className={layers.shell ? "is-active" : ""} aria-pressed={layers.shell} onClick={() => toggleLayer("shell")}>{english ? "Governance + Isabella rings" : "Anillos Gobernanza + Isabella"}</button>
+        <button type="button" className={layers.routes ? "is-active" : ""} aria-pressed={layers.routes} onClick={() => toggleLayer("routes")}>{english ? "Data routes to user" : "Rutas de datos al usuario"}</button>
       </div>
       <div className="hcu-3d-camera-controls" role="group" aria-label={english ? "Camera controls" : "Controles de cámara"}>
         <button type="button" aria-pressed={playing} onClick={() => setMotion(!playing)}>{playing ? (english ? "Pause field" : "Pausar campo") : (english ? "Resume motion" : "Reanudar movimiento")}</button>
