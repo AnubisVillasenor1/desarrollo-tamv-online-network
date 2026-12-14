@@ -144,6 +144,26 @@ Usamos estas distinciones en todo el proyecto:
 
 No se debe ascender una capacidad de nivel solo porque exista una ruta, migración, prueba de contrato o documento. Los informes fechados son snapshots históricos, no evidencia automática del estado actual.
 
+### Avance real de esta iteración — 2026-12-13
+
+Este registro describe solo el trabajo y las comprobaciones de esta rama; no es un porcentaje de producción ni sustituye el inventario histórico anterior.
+
+| Frente | Avance observado | Evidencia y límite |
+|---|---|---|
+| Isabella Cero v3 | Implementado como evaluación local de TypeScript AST (`typescript-ast@5.9.3`), DIKW declarado, explicación XAI y clasificación DIGITAL / PAI integrada / PAI distribuida. | `lib/isabella/cero-v3-evaluator.ts`, `app/api/isabella/cero-v3/evaluate/route.ts` y mesa bilingüe en `app/isabella`. El alias usa la API AST estable de TypeScript 5.9; el compilador raíz sigue en TypeScript 7. La salida permanece `REVIEW` o `DENY`, `ALLOW=0`; nunca concede autoridad, ejecuta, persiste ni acciona hardware. |
+| Tiempo de contención | TIME UP local en hallazgos bloqueantes. | No envía correo ni webhook; no se conectó un canal externo. |
+| Revisión estática | 10 pruebas específicas de Cero v3 y 4 del resolver de DB: **14/14 aprobadas** en la ejecución del 2026-12-13. | `tests/isabella-cero-v3.test.mjs`, `tests/database-url.test.mjs`; cubren bloqueo de `eval`, mutación económica, egress, audio sintético, PAI sin interlock, entradas inválidas y determinismo del digest. |
+| TypeScript del checkout raíz | `pnpm exec tsc --noEmit`: **0 errores** en la ejecución del 2026-12-13. | No se declara build de producción ni certificación. El lint no se ejecutó: ESLint no está instalado en el paquete raíz. |
+| PostgreSQL / autenticación | El resolver ahora prioriza `DATABASE_URL` y usa `POSTGRES_URL`, `POSTGRES_PRISMA_URL` y `POSTGRES_URL_NON_POOLING` como alternativas. | `DATABASE_URL` no estaba presente. Supabase reporta `ACTIVE_HEALTHY` y `SELECT 1` vía MCP funciona; la conexión Node del preview sigue fallando con `SELF_SIGNED_CERT_IN_CHAIN`, y `GET /api/auth/get-session` sigue en HTTP 500. No se desactivó la validación TLS ni se afirma que el login esté reparado. |
+| MSR-F | Se reutilizó el diario WAL C ya presente en `edge/msr-f/`, sin duplicar los archivos adjuntos. | Sus pruebas y el límite anti-rollback ya están en el repositorio; el adaptador Zephyr sigue requiriendo SDK/placa para validación de hardware. |
+| SQL adjunto 0029 | **No aplicado**. | El propio archivo lo declara no verificado; no se ejecutó DDL ni se cambió el esquema remoto. |
+| Riesgo cuántico | Tratado solo como preparación defensiva y estado PQC honesto. | No se implementan recuperación de claves ni procedimientos de ataque. El runtime sigue declarando PQC no disponible / solo algoritmos clásicos. |
+| ProgramGen | Se adoptó su disciplina de construcción y aceptación verificable para la revisión estática. | No se creó un pipeline de generación de corpus, entrenamiento ni ejecución autónoma de agentes. |
+
+**Comprobación amplia:** `pnpm test` ejecutó la suite del repositorio y dejó 4 fallos en expectativas antiguas de la portada (`tests/home-media-visibility.test.mjs`, `tests/navigation.test.mjs` y dos casos de `tests/tamv-living-atlas-home.test.mjs`). No corresponden al evaluador Cero v3; permanecen pendientes de reconciliar con la portada actual. `pnpm env:check` y `pnpm presentation:check` pasan.
+
+**Madurez de esta entrega:** código `draft`; pruebas unitarias locales aprobadas; integración PostgreSQL desde el proceso web y autenticación **pendientes por la cadena TLS**; producción y revisión humana **no verificadas**.
+
 ### Inventario funcional
 
 <!-- functional-status:start -->

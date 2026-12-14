@@ -362,7 +362,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "a9bc8329ef147bc5b3609e95dec3e41d27f290e79b5001211f628f818160c8df",
+      "sha256": "b21d8549e259e8ead43521ad5a4247d30402894ddc756c759d76baf81df62294",
       "byteLength": 1582,
       "tags": [
         "presentacion",
@@ -416,8 +416,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "06d0724f42024efa3fca461f2a4a93a1a3411740314f6b80ed3793a16eccf595",
-      "byteLength": 23629,
+      "sha256": "65ab4768d4471569dba0e8bb96a5d9e84d4a449dc06b4e10ce2691c84e5145e5",
+      "byteLength": 27099,
       "tags": [
         "institucional",
         "vision",
@@ -6839,12 +6839,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 197 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- GitHub Actions no ejecuta trabajos por un bloqueo de facturación de la cuenta.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 199 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- GitHub Actions no ejecuta trabajos por un bloqueo de facturación de la cuenta.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "44bd00944c37bbc128d82dbbabd8ab743b341dc5a341f5810525dca3198c0512",
+      "sha256": "435a4959a8651c8d2cc74da27f44b583760569415ad9779b5fe3bc7bce68a329",
       "verified": true
     },
     {
@@ -7561,6 +7561,21 @@
         "gobernanza"
       ],
       "sha256": "96743417af29f4330879611a21d73308010102d01af26d628fbbe39d3a1f294d",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:avance-real-de-esta-iteracion-2026-12-13",
+      "title": "Avance real de esta iteración — 2026-12-13",
+      "documentTitle": "README.md",
+      "path": "README.md",
+      "sectionLevel": 3,
+      "text": "### Avance real de esta iteración — 2026-12-13\n\nEste registro describe solo el trabajo y las comprobaciones de esta rama; no es un porcentaje de producción ni sustituye el inventario histórico anterior.\n\n| Frente | Avance observado | Evidencia y límite |\n|---|---|---|\n| Isabella Cero v3 | Implementado como evaluación local de TypeScript AST (`typescript-ast@5.9.3`), DIKW declarado, explicación XAI y clasificación DIGITAL / PAI integrada / PAI distribuida. | `lib/isabella/cero-v3-evaluator.ts`, `app/api/isabella/cero-v3/evaluate/route.ts` y mesa bilingüe en `app/isabella`. El alias usa la API AST estable de TypeScript 5.9; el compilador raíz sigue en TypeScript 7. La salida permanece `REVIEW` o `DENY`, `ALLOW=0`; nunca concede autoridad, ejecuta, persiste ni acciona hardware. |\n| Tiempo de contención | TIME UP local en hallazgos bloqueantes. | No envía correo ni webhook; no se conectó un canal externo. |\n| Revisión estática | 10 pruebas específicas de Cero v3 y 4 del resolver de DB: **14/14 aprobadas** en la ejecución del 2026-12-13. | `tests/isabella-cero-v3.test.mjs`, `tests/database-url.test.mjs`; cubren bloqueo de `eval`, mutación económica, egress, audio sintético, PAI sin interlock, entradas inválidas y determinismo del digest. |\n| TypeScript del checkout raíz | `pnpm exec tsc --noEmit`: **0 errores** en la ejecución del 2026-12-13. | No se declara build de producción ni certificación. El lint no se ejecutó: ESLint no está instalado en el paquete raíz. |\n| PostgreSQL / autenticación | El resolver ahora prioriza `DATABASE_URL` y usa `POSTGRES_URL`, `POSTGRES_PRISMA_URL` y `POSTGRES_URL_NON_POOLING` como alternativas. | `DATABASE_URL` no estaba presente. Supabase reporta `ACTIVE_HEALTHY` y `SELECT 1` vía MCP funciona; la conexión Node del preview sigue fallando con `SELF_SIGNED_CERT_IN_CHAIN`, y `GET /api/auth/get-session` sigue en HTTP 500. No se desactivó la validación TLS ni se afirma que el login esté reparado. |\n| MSR-F | Se reutilizó el diario WAL C ya presente en `edge/msr-f/`, sin duplicar los archivos adjuntos. | Sus pruebas y el límite anti-rollback ya están en el repositorio; el adaptador Zephyr sigue requiriendo SDK/placa para validación de hardware. |\n| SQL adjunto 0029 | **No aplicado**. | El propio archivo lo declara no verificado; no se ejecutó DDL ni se cambió el esquema remoto. |\n| Riesgo cuántico | Tratado solo como preparación defensiva y estado PQC honesto. | No se implementan recuperación de claves ni procedimientos de ataque. El runtime sigue declarando PQC no disponible / solo algoritmos clásicos. |\n| ProgramGen | Se adoptó su disciplina de construcción y aceptación verificable para la revisión estática. | No se creó un pipeline de generación de corpus, entrenamiento ni ejecución autónoma de agentes. |\n\n**Comprobación amplia:** `pnpm test` ejecutó la suite del repositorio y dejó 4 fallos en expectativas antiguas de la portada (`tests/home-media-visibility.test.mjs`, `tests/navigation.test.mjs` y dos casos de `tests/tamv-living-atlas-home.test.mjs`). No corresponden al evaluador Cero v3; permanecen pendientes de reconciliar con la portada actual. `pnpm env:check` y `pnpm presentation:check` pasan.\n\n**Madurez de esta entrega:** código `draft`; pruebas unitarias locales aprobadas; integración PostgreSQL desde el proceso web y autenticación **pendientes por la cadena TLS**; producción y revisión humana **no verificadas**.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "d4aa8f44fd8b68af8bed938705c34c1245ac9199afa5898d1fcc2d6ffcee117e",
       "verified": true
     },
     {
