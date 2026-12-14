@@ -362,7 +362,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "0cdadb30f5730c703c2dbeb6fd96995256bceea336e32622dfd22854b4262325",
+      "sha256": "22c9e754bd44aca115ea131274c0d15a63544808f08d51017aced96d0beec68c",
       "byteLength": 1582,
       "tags": [
         "presentacion",
@@ -416,8 +416,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "ba749663c9ec50a2321679c05fcc18ae82abee3abe9988884ae95464b2ba09b6",
-      "byteLength": 66363,
+      "sha256": "b010a3a1355969e929a78e5da300928a445e5ae23f0fa44d45870424492b2bd0",
+      "byteLength": 67774,
       "tags": [
         "institucional",
         "vision",
@@ -6839,12 +6839,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 194 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- GitHub Actions no ejecuta trabajos por un bloqueo de facturación de la cuenta.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 198 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- GitHub Actions no ejecuta trabajos por un bloqueo de facturación de la cuenta.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "d89d91e4b69aecd32d8e5eeae6f191cc0101d0b4032640d0e9a266c02a8bcf0e",
+      "sha256": "9c1fe8ffc323735234592b2be9f0b03eeedfd264e9fa64be85f5e65373265e2a",
       "verified": true
     },
     {
@@ -7929,13 +7929,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### 4.9 IA local y acotada\n\n`lib/isabella/` implementa módulos deterministas, sin LLM externo y sin red. `answer.ts` los hace conversables: recupera secciones, cita frases y se niega sin evidencia (`/api/isabella/ask`).\n\n| Módulo | Función |\n|---|---|\n| **ORION** | Recuperación sobre corpus versionado, con sección citada y vacíos declarados. |\n| **SOPHIA** | Síntesis extractiva que separa hechos, interpretaciones y especulación. |\n| **ARGUS** | Simulación heurística de impacto; no predicción. |\n| **MNEMOS** | Memoria canónica con hash; efímera en proceso. |\n| **LUMEN** | Gobernanza fail-closed sobre datos, riesgo y consentimiento. |\n| **Razón de Estado Digital** | Dictamen previo de una operación (impacto, riesgo, seguridad, política) con huellas encadenadas; nunca ejecuta. |\n| **Nanolize** | Análisis estático de reducciones de código; la verificación de conducta se corre por línea de órdenes. |\n\nEl corpus pasó de 12 a **25 documentos versionados**: se sumaron el registro de capacidades, la arquitectura heptafederada, Nanolize, el foro, la gobernanza comunitaria y la arquitectura de Isabella. Se regenera con `pnpm isabella:corpus` y se valida con `pnpm isabella:corpus:check`.\n\nEl [registro de capacidades](data/isabella/capabilities.json) contrasta veinte capacidades propuestas con el código: **3 implementadas, 13 parciales y 4 no implementadas**. Kubernetes, Kafka, criptografía poscuántica y malla de servicios son objetivo, no estado ([detalle](docs/isabella/heptafederacion.md)).\n\n```bash\npnpm nanolize examples/nanolize/forum-offset   # ejecuta código: sólo sobre archivos revisados\n```\n\nLa guía generativa de la web es un componente separado, con herramientas de solo lectura y dependencia de configuración de modelo y credenciales. Más sobre [Nanolize](docs/isabella/nanolize.md).",
+      "text": "### 4.9 IA local y acotada\n\n`lib/isabella/` implementa módulos deterministas, sin LLM externo y sin red. `answer.ts` los hace conversables: recupera secciones, cita frases y se niega sin evidencia (`/api/isabella/ask`).\n\n| Módulo | Función |\n|---|---|\n| **ORION** | Recuperación sobre corpus versionado, con sección citada y vacíos declarados. |\n| **SOPHIA** | Síntesis extractiva que separa hechos, interpretaciones y especulación. |\n| **ARGUS** | Simulación heurística de impacto; no predicción. |\n| **MNEMOS** | Memoria canónica con hash; efímera en proceso. |\n| **LUMEN** | Gobernanza fail-closed sobre datos, riesgo y consentimiento. |\n| **Razón de Estado Digital** | Dictamen previo de una operación (impacto, riesgo, seguridad, política) con huellas encadenadas; nunca ejecuta. |\n| **SVP gate** | Compuerta pre-emisión `ISABELLA-SVP-v2`: cinco factores binarios (`IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY`). Un `0` bloquea con un registro local `TIME_UP`, sin ejecutar ni persistir la salida. |\n| **tamv-static-audit** | Inspección del AST de TypeScript sin ejecutar el código: `eval`/`Function`, audio falso con `Math.random()` y bloqueo económico. |\n| **Nanolize** | Análisis estático de reducciones de código; la verificación de conducta se corre por línea de órdenes. |\n\nLa compuerta SVP recibe identidad y autoridad como contexto; no las verifica por sí misma. Su reporte incluye hash SHA-256 del scratchpad y de cada candidato de código. La auditoría estática no certifica seguridad: un `PASS` sólo indica que las reglas no coincidieron. No hay firmas, anclaje, IPFS ni notificación externa. Detalle en [`docs/architecture/isabella-svp-static-audit.md`](docs/architecture/isabella-svp-static-audit.md).\n\n```bash\npnpm isabella:static-audit lib              # PASS/REJECT por archivo; no ejecuta el código\npnpm isabella:static-audit lib --json       # integración con otros scripts\n```\n\nLa ruta `POST /api/isabella/svp/audit` aplica el mismo validador con mismo origen, cuerpo máximo de 70 000 B y 20 solicitudes por minuto por IP; devuelve el reporte y no importa, ejecuta ni guarda el código recibido.\n\nEl corpus pasó de 12 a **25 documentos versionados**: se sumaron el registro de capacidades, la arquitectura heptafederada, Nanolize, el foro, la gobernanza comunitaria y la arquitectura de Isabella. Se regenera con `pnpm isabella:corpus` y se valida con `pnpm isabella:corpus:check`.\n\nEl [registro de capacidades](data/isabella/capabilities.json) contrasta veinte capacidades propuestas con el código: **3 implementadas, 12 parciales y 5 no implementadas** (revisión 2026-12-10). Kubernetes, Kafka, criptografía poscuántica y malla de servicios son objetivo, no estado ([detalle](docs/isabella/heptafederacion.md)).\n\n```bash\npnpm nanolize examples/nanolize/forum-offset   # ejecuta código: sólo sobre archivos revisados\n```\n\nLa guía generativa de la web es un componente separado, con herramientas de solo lectura y dependencia de configuración de modelo y credenciales. Más sobre [Nanolize](docs/isabella/nanolize.md).",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "46ce84d99b9c04695f56c6ef0facbc9d77fb00ab48aae2095c36be1ca31058b0",
+      "sha256": "9380285d03e9dd226f7beb32d939a21a47e613d613512a2b1fe48ac89c5e4752",
       "verified": true
     },
     {
@@ -8079,13 +8079,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Comandos\n\n```bash\npnpm install --frozen-lockfile\npnpm typecheck && pnpm test && pnpm build\npnpm db:bootstrap          # SOLO base vacía: línea base + migraciones\npnpm db:preflight          # lectura, sin aplicar cambios\npnpm db:migrate:plan\npnpm smoke:forum           # SOLO servidor y base locales\npnpm smoke:pages           # ninguna página con error de servidor\npnpm isabella:corpus       # regenera el corpus de Isabella\npnpm status:functions      # regenera la tabla de funciones\npnpm readiness:scorecard\npnpm deploy:verify\npnpm security:secrets && pnpm env:check && pnpm audit\n```\n\n---",
+      "text": "### Comandos\n\n```bash\npnpm install --frozen-lockfile\npnpm typecheck && pnpm test && pnpm build\npnpm db:bootstrap          # SOLO base vacía: línea base + migraciones\npnpm db:preflight          # lectura, sin aplicar cambios\npnpm db:migrate:plan\npnpm smoke:forum           # SOLO servidor y base locales\npnpm smoke:pages           # ninguna página con error de servidor\npnpm isabella:corpus       # regenera el corpus de Isabella\npnpm isabella:static-audit lib   # auditoría AST; no ejecuta el código\npnpm corpus:inventory \"C:\\ruta\\externa\" --exclude \"repo\" --markdown inventario.md\npnpm status:functions      # regenera la tabla de funciones\npnpm readiness:scorecard\npnpm deploy:verify\npnpm security:secrets && pnpm env:check && pnpm audit\n```\n\n---",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "c50432e5ed101cb3d3967213c5a74afd34177d9a9b13d7113bbb1d69c2c243d4",
+      "sha256": "ec80af9338480f05d1e4757a1187188f2a60668922100f5ccdfdcc838f6c1b6f",
       "verified": true
     },
     {

@@ -36,6 +36,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 | Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |
 | Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |
 | Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |
+| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |
 | Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) |
 | Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |
 | Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |
@@ -47,7 +48,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 - **Aplicación web:** Next.js App Router, React y TypeScript; interfaz institucional bilingüe y módulos de comunidad, investigación y conocimiento.
 - **Datos y persistencia:** PostgreSQL, Drizzle ORM y migraciones versionadas. La presencia de esquemas no significa que estén aplicados a una base remota.
 - **Identidad y acceso:** Better Auth, autorización por sesión y controles de API. Cada flujo debe validarse por ruta y entorno.
-- **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza, controles de afirmaciones y superficies de integración con servicios opcionales.
+- **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza, controles de afirmaciones y superficies de integración con servicios opcionales. La compuerta SVP (`ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY`) y la auditoría estática AST (`eval`/`Function`, audio simulado y bloqueo económico) revisan sin ejecutar ni persistir el código candidato.
 - **MSR / BookPI:** recibos verificables, firma Ed25519, canonicalización, árboles Merkle, checkpoints y componentes de gobernanza con distintos niveles de madurez.
 - **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada.
 - **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.
@@ -114,9 +115,12 @@ pnpm env:check
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm isabella:static-audit lib
 pnpm msr:v2:vectors:check
 pnpm readiness:scorecard:check
 ```
+
+`pnpm isabella:static-audit` inspecciona el AST de TypeScript y no ejecuta el código auditado; un `PASS` sólo indica que sus reglas (`eval`/`Function`, audio falso y bloqueo económico) no coincidieron, no una certificación de seguridad. `pnpm routes:inventory` y `pnpm progress:report` producen conteos verificables del repositorio sin ejecutar la aplicación.
 
 Estas son instrucciones de validación, no resultados de ejecución. Deben ejecutarse en el checkout exacto que se quiere evaluar; no se afirma aquí que hayan pasado en este corte.
 
