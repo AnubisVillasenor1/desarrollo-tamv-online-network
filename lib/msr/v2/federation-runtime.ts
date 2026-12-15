@@ -491,7 +491,6 @@ export async function recordWatermarkHead(
 export interface FederationWatermarkAssessmentInput {
   federation: number;
   validatorId: string;
-  membershipEpoch: number;
 }
 
 export interface FederationWatermarkAssessmentResult {
@@ -512,8 +511,7 @@ export async function assessFederationWatermark(
   input: FederationWatermarkAssessmentInput,
 ): Promise<FederationWatermarkAssessmentResult> {
   if (!integer(input.federation, 1, 32_767) ||
-      typeof input.validatorId !== "string" || input.validatorId.length < 1 || input.validatorId.length > 128 ||
-      !integer(input.membershipEpoch)) {
+      typeof input.validatorId !== "string" || input.validatorId.length < 1 || input.validatorId.length > 128) {
     throw new FederationRuntimeError("MSR_F_INVALID_WATERMARK_ASSESSMENT", "Watermark assessment request is malformed.", 422);
   }
 
@@ -524,7 +522,18 @@ export async function assessFederationWatermark(
     began = true;
     await client.query("SET LOCAL statement_timeout = '10000ms'");
 
-    const { membership, watermarkMembership } = await loadMembership(client, input.federation, input.membershipEpoch);
+    const epochResult = await client.query(
+      `SELECT epoch FROM public.msr_v2_epochs
+        WHERE federation_id=$1 AND sealed=true
+        ORDER BY epoch DESC
+        LIMIT 1`,
+      [input.federation],
+    );
+    const latestEpoch = epochResult.rows[0] ? Number(epochResult.rows[0].epoch) : NaN;
+    if (!integer(latestEpoch)) {
+      throw new FederationRuntimeError("MSR_F_EPOCH_NOT_SEALED", "No sealed membership epoch is available for this federation.", 409);
+    }
+    const { membership, watermarkMembership } = await loadMembership(client, input.federation, latestEpoch);
     if (!membership.validators[input.validatorId]) {
       throw new FederationRuntimeError("MSR_F_VALIDATOR_NOT_ELIGIBLE", "The local validator is not a member of the selected sealed epoch.", 403);
     }
@@ -551,7 +560,7 @@ export async function assessFederationWatermark(
         WHERE federation_id=$1 AND epoch=$2
         ORDER BY height DESC, attester_id ASC
         LIMIT 2048`,
-      [input.federation, input.membershipEpoch],
+      [input.federation, latestEpoch],
     );
     const attestations: WatermarkAttestation[] = peerResult.rows.map((row) => {
       if (!Buffer.isBuffer(row.signature) && !(row.signature instanceof Uint8Array)) {
@@ -590,7 +599,7 @@ export async function assessFederationWatermark(
       assessment,
       watermarkClear,
       n5Required: !watermarkClear,
-      membershipEpoch: input.membershipEpoch,
+      membershipEpoch: latestEpoch,
       localHead,
     };
   } catch (error) {
