@@ -42,5 +42,27 @@ export function federationRuntimeError(error: unknown): Response {
   const status = typeof candidate?.status === "number" ? candidate.status : 503;
   const code = typeof candidate?.code === "string" ? candidate.code : "MSR_F_RUNTIME_ERROR";
   const detail = typeof candidate?.message === "string" ? candidate.message : "No fue posible completar la operación federada.";
-  return federationProblem(status, code, detail);
+  // A conflict or rollback on a strong lane is an operator/security state,
+  // not an ordinary validation error. Return machine-readable fail-closed
+  // guidance so API consumers cannot mistake a rejected write for safe signing.
+  const n5Required = /^MSR_F_N5_/u.test(code) ||
+    code === "MSR_F_EQUIVOCATION" ||
+    code === "MSR_F_VOTE_CONFLICT" ||
+    code === "MSR_F_STRONG_LANE_CONFLICT" ||
+    code === "MSR_F_EDGE_CONFLICT";
+  return NextResponse.json({
+    type: "about:blank",
+    title: code,
+    status,
+    detail,
+    code,
+    ...(n5Required ? {
+      n5Required: true,
+      signingMustRemainBlocked: true,
+      operatorReviewRequired: true,
+    } : {}),
+  }, {
+    status,
+    headers: { ...FEDERATION_NO_STORE, "Content-Type": "application/problem+json" },
+  });
 }
