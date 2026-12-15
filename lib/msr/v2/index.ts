@@ -5,9 +5,11 @@
  *  - Implementado y probado: canonicalización, Merkle con separación de
  *    dominio, checkpoints firmados, recibos, verificador determinista, motor
  *    de políticas, máquina de estados e idempotencia en un proceso.
- *  - No implementado aquí: persistencia transaccional con restricción UNIQUE,
- *    outbox/inbox, testigos reales, anclaje externo, ML-DSA/SLH-DSA,
- *    consenso distribuido y verificación de firmas de testigos.
+ *  - MSR-F runtime implementado: persistencia PostgreSQL SERIALIZABLE,
+ *    votos Ed25519, certificados de quórum, aristas y HWM monotónico mediante
+ *    lib/msr/v2/federation-runtime.ts y /api/v2/msr/federation/*.
+ *  - Pendiente de infraestructura: gossip entre nodos, anclaje monotónico
+ *    externo/hardware, ML-DSA/SLH-DSA y consenso entre procesos independientes.
  */
 export {
   MSR_CANONICALIZATION,
@@ -117,6 +119,8 @@ export {
   hlcReceive,
   hlcSend,
   verifyEd25519Hex,
+  quorumCertSignableBytes,
+  verifyValidatorVote,
   verifyMerkleProof as verifyFederatedMerkleProof,
   verifyQuorumCert,
 } from "./receipt.ts";
@@ -196,3 +200,45 @@ export {
   toProblemDetails,
 } from "./errors.ts";
 export type { MsrErrorCode, ProblemDetails } from "./errors.ts";
+
+
+/** PostgreSQL-backed MSR-F runtime and peer anti-rollback assessment. */
+export {
+  FederationRuntimeError,
+  recordFederatedVote,
+  certifyFederatedVotes,
+  recordWatermarkHead,
+  assessFederationWatermark,
+  readFederationRuntimeStatus,
+} from "./federation-runtime.ts";
+export type {
+  FederatedVoteInput,
+  FederatedWriteResult,
+  WatermarkWriteResult,
+  FederationWatermarkAssessmentInput,
+  FederationWatermarkAssessmentResult,
+} from "./federation-runtime.ts";
+
+/** Durable BookPI transactional outbox worker contract. */
+export {
+  BookPiOutboxError,
+  leaseBookPiOutbox,
+  ackBookPiOutbox,
+  failBookPiOutbox,
+} from "./bookpi-outbox.ts";
+export type {
+  BookPiOutboxEvent,
+  BookPiOutboxEventType,
+  BookPiOutboxFailureStatus,
+} from "./bookpi-outbox.ts";
+
+/** Compatible BookPI ledger sink and atomic outbox dispatcher. */
+export {
+  BookPiSinkError,
+  dispatchBookPiOutboxBatch,
+} from "./bookpi-sink.ts";
+export type {
+  BookPiDispatchInput,
+  BookPiDispatchItem,
+  BookPiDispatchResult,
+} from "./bookpi-sink.ts";

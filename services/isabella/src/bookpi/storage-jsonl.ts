@@ -1,6 +1,6 @@
 import { mkdir, readFile, appendFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { verifyChainLink, ZERO_HASH } from './crypto';
+import { eventCore, verifyChainLink, ZERO_HASH } from './crypto';
 import { buildBookPiEvent } from './emitter';
 import type {
   BookPiEventContext,
@@ -37,7 +37,31 @@ export function createJsonlStorage(filePath: string): BookPiStorage {
         'createJsonlStorage: sequence/prevHash/timestamp are derived and cannot be supplied.'
       );
     }
-    const last = await getLastEvent();
+    const events = await readAll();
+    const sourceEventId = seed.meta?.source_event_id;
+    if (sourceEventId !== undefined && (typeof sourceEventId !== 'string' || sourceEventId.trim() === '' || sourceEventId.length > 256)) {
+      throw new Error('BOOKPI_SOURCE_EVENT_ID_INVALID');
+    }
+    if (typeof sourceEventId === 'string') {
+      const existing = events.find((event) => event.meta.source_event_id === sourceEventId);
+      if (existing) {
+        const expectedCanonical = eventCore({
+          type: seed.header.type,
+          id: existing.id,
+          sequence: existing.sequence,
+          prevHash: existing.prevHash,
+          timestamp: existing.timestamp,
+          ...(ctx.actorId ? { actorId: ctx.actorId } : {}),
+          header: seed.header,
+          payload: seed.payload,
+          schemaVersion: seed.schemaVersion,
+          meta: seed.meta ?? {},
+        });
+        if (expectedCanonical !== existing.canonical) throw new Error('BOOKPI_SOURCE_EVENT_ID_REUSED');
+        return existing;
+      }
+    }
+    const last = events.at(-1) ?? null;
     const record = buildBookPiEvent(seed, {
       sequence: last ? last.sequence + 1 : 1,
       prevHash: last ? last.hash : ZERO_HASH,

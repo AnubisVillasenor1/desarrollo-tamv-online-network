@@ -80,15 +80,15 @@ Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo]
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-15. **38 funciones**: 25 construidas (**66 %**), de ellas 8 comprobadas en un servidor local (**21 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
-| Comprobada en un servidor local | 8 | 23 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |
-| Implementada, requiere configurar un servicio externo | 7 | 20 % |
-| Parcial | 2 | 6 % |
-| No implementada | 8 | 23 % |
+| Comprobada en un servidor local | 8 | 21 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 26 % |
+| Implementada, requiere configurar un servicio externo | 7 | 18 % |
+| Parcial | 5 | 13 % |
+| No implementada | 8 | 21 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -116,7 +116,7 @@ Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 
 | Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |
 | Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |
-| Plataforma | Bootstrap de base nueva con migrador canónico y guardas fail-closed | Implementado; validación reproducible PostgreSQL en CI pendiente | `pnpm db:bootstrap` |
+| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |
 | Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |
@@ -127,61 +127,14 @@ Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 
 | Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |
 | Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |
 | Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |
+| Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Parcial | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates` |
+| Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Parcial | `migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks` |
+| Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
 <!-- functional-status:end -->
 
 ## Estado técnico y límites
 
-### Estado funcional por capacidad
 
-<!-- functional-status:start -->
-Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
-
-| Estado | Funciones | % |
-|---|---:|---:|
-| Comprobada en un servidor local | 8 | 23 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |
-| Implementada, requiere configurar un servicio externo | 7 | 20 % |
-| Parcial | 2 | 6 % |
-| No implementada | 8 | 23 % |
-
-| Área | Función | Estado | Evidencia |
-|---|---|---|---|
-| Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |
-| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
-| Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
-| Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
-| Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |
-| Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |
-| Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |
-| Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |
-| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |
-| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |
-| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |
-| Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |
-| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |
-| Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |
-| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |
-| Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |
-| Plataforma | Bootstrap de base nueva con migrador canónico y guardas fail-closed | Implementado; validación reproducible PostgreSQL en CI pendiente | `pnpm db:bootstrap` |
-| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |
-| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |
-| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |
-| Plataforma | Social Relay | Parcial | `app/api/social-relay` |
-| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |
-| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |
-| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |
-| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |
-<!-- functional-status:end -->
 
 **Vigencia del registro siguiente:** es una auditoría histórica del SHA que identifica; no representa el estado actual del checkout ni del despliegue. Para decidir un release, consulta los checks del SHA exacto que se publicará.
 
@@ -241,8 +194,7 @@ Este registro describe solo el trabajo y las comprobaciones de esta rama; no es 
 
 ### Inventario funcional
 
-<!-- functional-status:start -->
-<!-- functional-status:end -->
+
 
 ## Inicio rápido
 
