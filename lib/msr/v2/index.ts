@@ -216,3 +216,20 @@ export type {
   FederationWatermarkAssessmentInput,
   FederationWatermarkAssessmentResult,
 } from "./federation-runtime.ts";
+
+/** PostgreSQL-backed MSR-F runtime and peer anti-rollback assessment. */
+export {
+  FederationRuntimeError,
+  recordFederatedVote,
+  certifyFederatedVotes,
+  recordWatermarkHead,
+  assessFederationWatermark,
+  readFederationRuntimeStatus,
+} from "./federation-runtime.ts";
+export type {
+  FederatedVoteInput,
+  FederatedWriteResult,
+  WatermarkWriteResult,
+  FederationWatermarkAssessmentInput,
+  FederationWatermarkAssessmentResult,
+} from "./federation-runtime.ts";
