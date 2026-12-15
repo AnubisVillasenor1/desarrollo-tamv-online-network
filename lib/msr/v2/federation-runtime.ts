@@ -220,26 +220,38 @@ export async function recordFederatedVote(pool: Pool, input: FederatedVoteInput)
     verifyVote(input.body, input.signature, membership);
     const inserted = await client.query(
       `INSERT INTO public.msr_v2_votes
-        (federation_id, epoch, parent_hash, slot, validator_id, child_hash, alg, signature, hlc_p, hlc_l)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-       ON CONFLICT (federation_id, epoch, parent_hash, slot, validator_id) DO NOTHING
+        (federation_id, epoch, parent_hash, slot, validator_id, lane, child_hash, alg, signature, hlc_p, hlc_l)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+       ON CONFLICT DO NOTHING
        RETURNING validator_id`,
       [input.body.federation, input.body.epoch, input.body.parent, input.body.slot,
-       input.signature.validator, input.body.child, input.signature.alg, Buffer.from(input.signature.sig, "hex"),
-       input.body.hlc.p, input.body.hlc.l],
+       input.signature.validator, input.body.lane, input.body.child, input.signature.alg,
+       Buffer.from(input.signature.sig, "hex"), input.body.hlc.p, input.body.hlc.l],
     );
     if (inserted.rows.length === 0) {
       const existing = await client.query(
-        `SELECT child_hash, alg, signature FROM public.msr_v2_votes
-          WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND validator_id=$5
+        `SELECT child_hash, lane, alg, signature FROM public.msr_v2_votes
+          WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4
+            AND validator_id=$5 AND lane=$6
           FOR KEY SHARE`,
-        [input.body.federation, input.body.epoch, input.body.parent, input.body.slot, input.signature.validator],
+        [input.body.federation, input.body.epoch, input.body.parent, input.body.slot,
+         input.signature.validator, input.body.lane],
       );
-      const row = existing.rows[0];
-      const same = row && row.child_hash === input.body.child && row.alg === input.signature.alg &&
-        Buffer.from(row.signature as Uint8Array).equals(Buffer.from(input.signature.sig, "hex"));
+      const signatureBytesExpected = Buffer.from(input.signature.sig, "hex");
+      const same = existing.rows.some((row) =>
+        row.child_hash === input.body.child &&
+        row.lane === input.body.lane &&
+        row.alg === input.signature.alg &&
+        Buffer.from(row.signature as Uint8Array).equals(signatureBytesExpected),
+      );
       if (!same) {
-        throw new FederationRuntimeError("MSR_F_EQUIVOCATION", "Validator already locked a different child or signature for this parent and slot; N5 review is required.", 409);
+        throw new FederationRuntimeError(
+          input.body.lane === "strong_k1" ? "MSR_F_EQUIVOCATION" : "MSR_F_VOTE_CONFLICT",
+          input.body.lane === "strong_k1"
+            ? "Validator already locked a different strong_k1 child for this parent and slot; N5 review is required."
+            : "An eventual_kn vote with the same child key exists but its signature does not match the canonical body.",
+          409,
+        );
       }
     }
     return {
@@ -277,10 +289,11 @@ export async function certifyFederatedVotes(pool: Pool, body: ReceiptBody): Prom
     // votes for this exact canonical body before acknowledging an idempotent replay.
     const voteResult = await client.query(
       `SELECT validator_id, alg, signature FROM public.msr_v2_votes
-        WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND child_hash=$5
+        WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4
+          AND child_hash=$5 AND lane=$6
         ORDER BY validator_id ASC
         FOR KEY SHARE`,
-      [body.federation, body.epoch, body.parent, body.slot, body.child],
+      [body.federation, body.epoch, body.parent, body.slot, body.child, body.lane],
     );
     const signatures = voteResult.rows.map(signatureEntryFromRow);
     const cert: QuorumCert = { body, sigs: signatures };
