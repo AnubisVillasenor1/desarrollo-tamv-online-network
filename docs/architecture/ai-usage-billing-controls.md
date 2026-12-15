@@ -16,7 +16,7 @@ It is **not GitHub Copilot billing**, does not read GitHub invoices, does not al
 
 ## Required configuration
 
-Set rates for the actual provider/model pricing, in USD per one million tokens, and define the internal credit conversion:
+Set rates for the exact model selected by `TAMV_ISABELLA_MODEL`, in USD per one million tokens, and define the internal credit conversion. Isabella routes through Vercel AI Gateway, but the configured rates must match the underlying model's current input/output prices; the app does not infer or verify a provider's invoice:
 
 - TAMV_AI_INPUT_USD_PER_MILLION_TOKENS
 - TAMV_AI_OUTPUT_USD_PER_MILLION_TOKENS

@@ -6,25 +6,27 @@
  * el prompt → calcular digests de auditoría → llamar al proveedor → devolver
  * auditoría. Nunca se envía una clave, un token ni una clave privada.
  */
+import { generateText, gateway } from "ai";
 import { canonicalJson, sha256Hex } from "../mnemos.ts";
 import { evaluateAction } from "../lumen.ts";
 import { redactSecrets, scanForSecrets } from "../../skills/output-gate.ts";
 import type { DataClass, RiskLevel } from "../types.ts";
-import { DEFAULT_ALLOWED_MODELS } from "./config.ts";
-import { callDeepSeek } from "./deepseek.ts";
+import { isGatewayModelId } from "./config.ts";
 import type {
-  DeepSeekConfig,
-  DeepSeekModel,
   ModelAudit,
   ModelChatInput,
   ModelChatResult,
+  ModelConfig,
   ModelContextItem,
+  ModelGenerationRequest,
+  ModelGenerationResponse,
+  ModelGenerator,
   ModelGovernance,
   ModelUsage,
   RedactionSummary,
 } from "./types.ts";
 
-const SYSTEM_PROMPT_VERSION = "isabella-deepseek-v1.1";
+const SYSTEM_PROMPT_VERSION = "isabella-foundation-model-v2";
 const MAX_MESSAGE_CHARS = 8_000;
 const MAX_PURPOSE_CHARS = 160;
 const MAX_CONTEXT_ITEMS = 8;
@@ -178,12 +180,11 @@ function parseRisk(value: unknown): RiskLevel | null {
   return value as RiskLevel;
 }
 
-function parseModel(value: unknown, fallback: DeepSeekModel, allowed: readonly DeepSeekModel[]): DeepSeekModel | null {
-  if (value === undefined) return fallback;
+function parseModel(value: unknown, configuredModel: string): string | null {
+  if (value === undefined) return configuredModel;
   if (typeof value !== "string") return null;
-  const normalized = value.trim().toLowerCase() as DeepSeekModel;
-  if (!allowed.includes(normalized)) return null;
-  return normalized;
+  const requested = value.trim();
+  return isGatewayModelId(requested) && requested === configuredModel ? requested : null;
 }
 
 function governanceOf(result: ReturnType<typeof evaluateAction>): ModelGovernance {
@@ -215,13 +216,101 @@ ${blocks.join("\n\n")}`);
   return sections.join("\n\n");
 }
 
+function tokenCount(value: unknown): number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+
+function normalizeUsage(usage: ModelGenerationResponse["usage"] | undefined, estimatedPromptTokens: number): ModelUsage {
+  const promptTokens = usage && typeof usage.inputTokens === "number" ? tokenCount(usage.inputTokens) : estimatedPromptTokens;
+  const completionTokens = usage && typeof usage.outputTokens === "number" ? tokenCount(usage.outputTokens) : 0;
+  return {
+    prompt_tokens: promptTokens,
+    completion_tokens: completionTokens,
+    total_tokens: Math.max(tokenCount(usage?.totalTokens), promptTokens + completionTokens),
+  };
+}
+
+function statusCodeFromError(error: unknown): number | undefined {
+  if (error === null || typeof error !== "object") return undefined;
+  const candidate = error as { statusCode?: unknown; status?: unknown };
+  if (typeof candidate.statusCode === "number") return candidate.statusCode;
+  return typeof candidate.status === "number" ? candidate.status : undefined;
+}
+
+async function generateWithGateway(request: ModelGenerationRequest): Promise<ModelGenerationResponse> {
+  const result = await generateText({
+    model: gateway(request.model),
+    messages: request.messages,
+    maxOutputTokens: request.maxOutputTokens,
+    temperature: 0.2,
+    ...(request.reasoning ? { reasoning: request.reasoning } : {}),
+    abortSignal: request.signal,
+    maxRetries: 0,
+  });
+  return {
+    text: result.text,
+    ...(result.reasoningText ? { reasoningText: result.reasoningText } : {}),
+    usage: {
+      inputTokens: result.usage.inputTokens,
+      outputTokens: result.usage.outputTokens,
+      totalTokens: result.usage.totalTokens,
+    },
+  };
+}
+
+async function invokeModel(
+  request: Omit<ModelGenerationRequest, "signal">,
+  options: ChatGatewayOptions,
+  externalSignal: AbortSignal | undefined,
+  estimatedPromptTokens: number,
+): Promise<
+  | { ok: true; content: string; usage: ModelUsage; hasReasoning: boolean }
+  | { ok: false; status: number; code: "MODEL_TIMEOUT" | "MODEL_AUTH_FAILED" | "MODEL_RATE_LIMITED" | "MODEL_UPSTREAM_ERROR" | "MODEL_INVALID_RESPONSE" }
+> {
+  if (externalSignal?.aborted) return { ok: false, status: 499, code: "MODEL_UPSTREAM_ERROR" };
+
+  const controller = new AbortController();
+  let timedOut = false;
+  const abortFromCaller = () => controller.abort(externalSignal?.reason);
+  externalSignal?.addEventListener("abort", abortFromCaller, { once: true });
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new Error("Model request timed out"));
+  }, options.config.timeoutMs);
+
+  try {
+    const generator = options.generate ?? generateWithGateway;
+    const response = await generator({ ...request, signal: controller.signal });
+    if (!response || typeof response.text !== "string" || response.text.trim().length === 0) {
+      return { ok: false, status: 502, code: "MODEL_INVALID_RESPONSE" };
+    }
+    return {
+      ok: true,
+      content: response.text,
+      usage: normalizeUsage(response.usage, estimatedPromptTokens),
+      hasReasoning: typeof response.reasoningText === "string" && response.reasoningText.length > 0,
+    };
+  } catch (error) {
+    if (timedOut) return { ok: false, status: 504, code: "MODEL_TIMEOUT" };
+    if (externalSignal?.aborted) return { ok: false, status: 499, code: "MODEL_UPSTREAM_ERROR" };
+    const status = statusCodeFromError(error);
+    if (status === 401 || status === 403) return { ok: false, status: 502, code: "MODEL_AUTH_FAILED" };
+    if (status === 429) return { ok: false, status: 429, code: "MODEL_RATE_LIMITED" };
+    if (status === 408 || status === 504) return { ok: false, status: 504, code: "MODEL_TIMEOUT" };
+    return { ok: false, status: 502, code: "MODEL_UPSTREAM_ERROR" };
+  } finally {
+    clearTimeout(timeout);
+    externalSignal?.removeEventListener("abort", abortFromCaller);
+  }
+}
+
 export interface ChatGatewayOptions {
-  config: DeepSeekConfig;
-  fetchImpl?: typeof fetch;
+  config: ModelConfig;
+  generate?: ModelGenerator;
   now?: () => Date;
 }
 
-export async function chatWithDeepSeek(
+export async function chatWithModel(
   input: ModelChatInput,
   options: ChatGatewayOptions,
 ): Promise<ModelChatResult> {
@@ -263,8 +352,7 @@ export async function chatWithDeepSeek(
   if (!riskLevel) {
     return { ok: false, status: 422, code: "INVALID_MODEL_REQUEST", detail: "risk_level no es válido." };
   }
-  const allowedModels = options.config.allowedModels ?? DEFAULT_ALLOWED_MODELS;
-  const model = parseModel(input.model, options.config.model, allowedModels);
+  const model = parseModel(input.model, options.config.model);
   if (!model) {
     return { ok: false, status: 422, code: "INVALID_MODEL_REQUEST", detail: "model no es válido." };
   }
@@ -274,9 +362,9 @@ export async function chatWithDeepSeek(
   const governance = governanceOf(
     evaluateAction(
       {
-        skillId: "skill.deepseek",
+        skillId: "skill.foundation-model",
         action: "inference",
-        target: "api.deepseek.com",
+        target: "vercel-ai-gateway",
         dataClasses,
         reversible: true,
         humanApproved,
@@ -382,11 +470,11 @@ export async function chatWithDeepSeek(
   const timestamp = now().toISOString();
   const requestDigest = `sha256:${sha256Hex(
     canonicalJson({
-      provider: "deepseek",
+      provider: "vercel-ai-gateway",
       system: SYSTEM_PROMPT_VERSION,
       model,
       reasoning: options.config.reasoning,
-      max_tokens: options.config.maxTokens,
+      max_output_tokens: options.config.maxOutputTokens,
       purpose,
       messages,
       data_classes: dataClasses,
@@ -398,10 +486,10 @@ export async function chatWithDeepSeek(
 
   const estimatedPromptTokens = Math.ceil(messages.reduce((total, item) => total + item.content.length, 0) / 4);
   const usageInput = {
-    provider: "deepseek",
+    provider: "vercel-ai-gateway",
     model,
     promptTokens: estimatedPromptTokens,
-    completionTokens: options.config.maxTokens,
+    completionTokens: options.config.maxOutputTokens,
   };
   type BillingModule = typeof import("@/lib/usage-billing/ai-usage");
   const billingEnabled = process.env.TAMV_AI_BILLING_ENFORCEMENT === "true";
@@ -442,15 +530,16 @@ export async function chatWithDeepSeek(
     };
   }
 
-  const result = await callDeepSeek(
+  const result = await invokeModel(
     {
       model,
       messages,
-      maxTokens: options.config.maxTokens,
-      reasoning: options.config.reasoning,
-      signal: input.signal,
+      maxOutputTokens: options.config.maxOutputTokens,
+      ...(options.config.reasoning !== "off" ? { reasoning: options.config.reasoning } : {}),
     },
-    { config: options.config, fetchImpl: options.fetchImpl },
+    options,
+    input.signal,
+    estimatedPromptTokens,
   );
 
   try {
@@ -458,10 +547,10 @@ export async function chatWithDeepSeek(
       await billing.completeAiUsage(
         reservation.reservationId,
         {
-          provider: "deepseek",
+          provider: "vercel-ai-gateway",
           model,
-          promptTokens: result.ok && result.usage ? result.usage.prompt_tokens : estimatedPromptTokens,
-          completionTokens: result.ok && result.usage ? result.usage.completion_tokens : 0,
+          promptTokens: result.ok ? result.usage.prompt_tokens : estimatedPromptTokens,
+          completionTokens: result.ok ? result.usage.completion_tokens : 0,
         },
         result.ok ? "succeeded" : "failed",
       );
@@ -480,15 +569,28 @@ export async function chatWithDeepSeek(
     }
   }
 
-  if (!result.ok || result.content === undefined) {
+  if (!result.ok) {
     return {
       ok: false,
-      status: result.status ?? 502,
-      code: result.code ?? "MODEL_UPSTREAM_ERROR",
-      detail: result.detail,
+      status: result.status,
+      code: result.code,
       governance,
     };
   }
+
+  const sanitizedOutput = sanitizeText(result.content);
+  if (sanitizedOutput.blocked) {
+    return {
+      ok: false,
+      status: 502,
+      code: "SECRET_MATERIAL",
+      detail: "La respuesta del proveedor contenía material sensible y fue descartada.",
+      governance,
+    };
+  }
+  for (const redaction of sanitizedOutput.redactions) redactionCategories.add(redaction);
+  totalMatches += sanitizedOutput.matchCount;
+  const safeContent = sanitizedOutput.text;
 
   const sortedRedactions = [...redactionCategories].sort();
   const redactionSummary: RedactionSummary = {
@@ -499,20 +601,20 @@ export async function chatWithDeepSeek(
 
   const responseDigest = `sha256:${sha256Hex(
     canonicalJson({
-      provider: "deepseek",
+      provider: "vercel-ai-gateway",
       model,
       request_digest: requestDigest,
-      content: result.content,
-      has_reasoning_content: Boolean(result.reasoningContent),
+      content: safeContent,
+      has_reasoning_content: result.hasReasoning,
       timestamp,
     }),
   )}`;
 
   const audit: ModelAudit = {
-    provider: "deepseek",
+    provider: "vercel-ai-gateway",
     model,
     reasoning: options.config.reasoning,
-    max_tokens: options.config.maxTokens,
+    max_tokens: options.config.maxOutputTokens,
     purpose,
     request_digest: requestDigest,
     response_digest: responseDigest,
@@ -521,16 +623,15 @@ export async function chatWithDeepSeek(
     context_items: context.length,
     redactions: sortedRedactions,
     redaction_summary: redactionSummary,
-    has_reasoning_content: Boolean(result.reasoningContent),
+    has_reasoning_content: result.hasReasoning,
     untrusted_context: context.length > 0,
     timestamp,
   };
-  const usage: ModelUsage = result.usage ?? { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
+  const usage: ModelUsage = result.usage;
 
   return {
     ok: true,
-    content: result.content,
-    ...(result.reasoningContent ? { reasoningContent: result.reasoningContent } : {}),
+    content: safeContent,
     usage,
     audit,
     governance,

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { auth } from "@/lib/auth";
 import { handleIsabellaRequest } from "@/lib/isabella/api";
+import { isGatewayModelId } from "@/lib/isabella/model/config";
 import { apiError, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 
@@ -18,7 +19,7 @@ const chatSchema = z.object({
   message: z.string().trim().min(1).max(8_000),
   consent_granted: z.literal(true),
   purpose: z.string().trim().min(1).max(160).regex(/^[a-zA-Z0-9._:-]+$/u).optional(),
-  model: z.enum(["deepseek-flash", "deepseek-v4-pro", "deepseek-chat", "deepseek-reasoner"]).optional(),
+  model: z.string().trim().max(200).refine(isGatewayModelId, "Se requiere un ID provider/model válido.").optional(),
   context: z.array(contextItemSchema).max(8).optional(),
 }).strict();
 
@@ -94,8 +95,7 @@ export async function POST(request: Request) {
       ? (upstreamPayload as { error?: unknown }).error
       : undefined;
     const allowedCodes = new Set([
-      "ISABELLA_API_NOT_CONFIGURED", "UNAUTHORIZED", "MODEL_NOT_CONFIGURED",
-      "MODEL_INVALID_CONFIG", "INVALID_MODEL_REQUEST", "GOVERNANCE_BLOCKED",
+      "ISABELLA_API_NOT_CONFIGURED", "UNAUTHORIZED", "MODEL_INVALID_CONFIG", "INVALID_MODEL_REQUEST", "GOVERNANCE_BLOCKED",
       "CONSENT_REQUIRED", "HUMAN_APPROVAL_REQUIRED", "SECRET_MATERIAL",
       "MODEL_TIMEOUT", "MODEL_AUTH_FAILED", "MODEL_RATE_LIMITED",
       "MODEL_UPSTREAM_ERROR", "MODEL_INVALID_RESPONSE", "AI_BUDGET_EXCEEDED",
