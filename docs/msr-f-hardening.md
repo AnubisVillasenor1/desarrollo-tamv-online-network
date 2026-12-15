@@ -1,32 +1,42 @@
-# MSR-F v2 hardening: persistence, edge WAL, governance and crypto agility
+# MSR-F v2 — hardening e runtime consolidado
 
-## Migration history
+## Alcance implementado
 
-The requested names `0029` and `0030` are already assigned to PAT map-corpus binding and community membership. Do not overwrite deployed migration history. MSR-F v2 starts in `0032_msr_federated_quorum.sql`; these changes use additive migrations `0035` and `0036`.
+Se conservó el historial de migraciones: los números históricos 0029 y 0030 ya estaban ocupados. La ampliación usa 0035 (cabezas HWM) y 0036 (semántica de carriles). La migración 0032 ya definía épocas, validadores, votos, certificados, aristas y atestaciones.
 
-## Atomic vote lock and certificates
+El runtime incorporado en `lib/msr/v2/federation-runtime.ts` conecta ese esquema con PostgreSQL mediante transacciones SERIALIZABLE, consultas parametrizadas y comprobación criptográfica en aplicación:
 
-- `msr_v2_votes` already has a PostgreSQL primary key on `(federation_id, epoch, parent_hash, slot, validator_id)`. Concurrent conflicting votes by one validator for the same slot conflict at the database boundary.
-- A uniqueness constraint is not signature verification. The application must verify Ed25519 signatures against the validator key registered for the sealed epoch.
-- The original certificate primary key restricted both `strong_k1` and `eventual_kn` to one certificate per parent/slot, and `slot = 0` checks prohibited normal slots. Migration 0036 changes certificate identity to `cert_sha256` and applies partial uniqueness only to `strong_k1` per parent/slot.
-- Vote and certificate/receipt-edge persistence must be transactional. A conflicting vote must be denied, not retried with a different child.
+- `recordFederatedVote`: exige época sellada, validador registrado, Ed25519 permitido y firma válida del cuerpo canónico. La clave primaria del voto bloquea un segundo hijo del mismo validador para la misma federación/época/padre/slot. Un voto contradictorio produce `MSR_F_EQUIVOCATION`.
+- `certifyFederatedVotes`: recupera votos persistidos, verifica el quórum estricto de la membresía sellada, usa bloqueo asesor por carril/padre/slot y escribe certificado y arista dentro de la misma transacción.
+- `recordWatermarkHead`: comprueba la firma de atestación y la existencia del certificado apuntado; deriva el `state_hash` del cuerpo firmado (no acepta un hash arbitrario del cliente), aplica monotonicidad y rechaza retroceso o conflicto en igual altura con códigos N5.
+- `readFederationRuntimeStatus`: agrega recuentos por federación y última época sellada. La respuesta no se debe interpretar como prueba de disponibilidad de nodos externos.
 
-## Anti-rollback and N5
+## Endpoints
 
-Migration 0035 adds a monotonic per-validator HWM head. PostgreSQL rejects decreases in `(epoch,height)`, conflicting state at equal height, and deletion. Signature verification and quorum/majority validation must happen before updating it. A local row is not an external rollback anchor: a restored database can restore that row too. Production anti-rollback requires authenticated peer attestations or a separately protected monotonic store. A stale node must enter N5 and fail closed.
+Todos los endpoints de escritura requieren sesión autenticada, mismo origen, JSON acotado, rate limit y respuestas `no-store`. La sesión protege la superficie HTTP; **la autoridad del validador procede de la firma Ed25519**, no de un ID enviado por el navegador.
 
-## Edge WAL
+| Método y ruta | Función |
+|---|---|
+| `POST /api/v2/msr/federation/votes` | Registrar un voto firmado. |
+| `POST /api/v2/msr/federation/certificates` | Certificar el conjunto de votos persistidos al alcanzar quórum. |
+| `POST /api/v2/msr/federation/watermarks` | Registrar una cabeza HWM atestiguada. |
+| `GET /api/v2/msr/federation/status` | Estado agregado autenticado de F1–F7. |
 
-The C implementation uses a fixed 156-byte wire record with explicit little-endian integer serialization, CRC-32/IEEE over bytes 0–151, and SHA-256 chaining. It loops over partial reads/writes, uses `pread` for recovery, enforces nondecreasing epoch/slot, and calls `fsync` before success. A torn final record is truncated; corruption in a complete record locks N5. This is a POSIX host implementation; MCU/flash deployments must validate platform flush semantics, flash atomicity/wear, secure-element APIs and power-loss behavior. Callers must not sign or transmit unless append returns zero.
+## Semántica y límites de confianza
 
-## SVP, HAIG and ML utilities
+- `strong_k1`: una sola cabeza certificada por `(federación, época, padre, slot)`; un slot distinto es válido.
+- `eventual_kn`: conserva la posibilidad de certificados alternativos; el índice de la arista sigue impidiendo reutilizar el mismo hash de hijo con otra arista.
+- PostgreSQL aporta atomicidad, restricciones únicas y bloqueos. No demuestra firmas por sí solo; el runtime verifica Ed25519 antes de escribir.
+- Las firmas ML-DSA/SLH-DSA no están operativas. La agilidad declarada no equivale a implementación poscuántica.
+- La cabeza HWM en la misma base no basta para detectar la restauración completa de esa misma base. N5 fuerte requiere comparar contra quorum autenticado o anclaje monotónico fuera del almacén restaurable.
+- El runtime no implementa gossip, descubrimiento de pares ni consenso distribuido en red. F1–F7 en este corte son identidades federativas persistidas y políticas de carril, no siete clústeres independientes demostrados.
+- El WAL C de borde es POSIX/host-oriented. El comportamiento de flash, cortes de alimentación y wear leveling debe verificarse en cada MCU antes de certificar durabilidad de hardware.
 
-`lib/tamv/unified-core.ts` provides deterministic SVP factors, HAIG validation, monotonic HLC, explicit JEPA activation masks, vector validation, and signature-frame policy. Static source inspection must use the repository's TypeScript AST auditor; regex scanning is not an AST and cannot prove runtime safety. A caller-supplied JEPA mask replaces hidden `Math.random()` in loss evaluation. The utility does not implement model training or prove performance gains. Mean cosine similarity is not orthogonal Procrustes; true Procrustes requires validated numerical SVD/eigendecomposition.
+## Validación requerida antes de producción
 
-## Quantum and post-quantum claims
-
-No evidence is supplied for a 13-machine entangled attack, “cloned priming”, one-WPA private-key recovery, 21-second Shor execution, or the quoted QEC latency/threshold values. These are not treated as established engineering facts. Shor threatens ECC on sufficiently large fault-tolerant quantum computers, but practical capability and resource estimates must be sourced and dated. ML-DSA signatures exceed a 64-byte frame; fragmentation or a separate federation certificate channel is required. Do not claim quantum hardware, surface-code QEC, DQLR, or third-generation quantum repeaters are deployed in TAMV.
-
-## Verification status
-
-This commit creates source and migration artifacts through GitHub. It does not run PostgreSQL migrations, compile C, run ASan/UBSan, run TypeScript tests, or prove deployment. Before production: (1) apply 0035/0036 to disposable PostgreSQL after 0032/0033 and test rollback; (2) run concurrent duplicate-vote and competing-certificate tests; (3) compile C with strict warnings, ASan and UBSan and test torn writes, CRC corruption, broken chains and power loss; (4) verify HWM signatures and peer quorum and N5 after stale restore; (5) run typecheck, unit tests and E2E. ML-DSA, F1–F7 production federation, BookPI anchoring and production N5 remain unverified until integration evidence exists.
+1. Ejecutar migraciones 0032, 0035 y 0036 en PostgreSQL desechable y validar replay/idempotencia.
+2. Probar concurrencia con votos dobles, dos hijos strong_k1 simultáneos, certificados eventual_kn alternativos y reintentos idempotentes.
+3. Ejecutar pruebas de rollback HWM, firma inválida, epoch no sellada y certificado sin votos.
+4. Compilar el WAL con `-Wall -Wextra -Werror`, ASan y UBSan, e inyectar corrupción, truncamiento y power loss.
+5. Conectar un almacén de HWM remoto/aislado y una capa de gossip autenticado antes de declarar N5 distribuido.
+6. Completar CI, typecheck, build y pruebas E2E contra un PostgreSQL real. La creación de archivos o la presencia de endpoints no equivale a una validación de producción.
