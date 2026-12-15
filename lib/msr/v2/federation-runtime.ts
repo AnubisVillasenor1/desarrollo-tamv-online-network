@@ -592,7 +592,7 @@ export interface FederationWatermarkAssessmentResult {
   watermarkClear: boolean;
   n5Required: boolean;
   membershipEpoch: number;
-  localHead: { epoch: number; height: number } | null;
+  localHead: { epoch: number; height: number; headCertSha256: string } | null;
   peerEvidence: {
     received: number;
     validSignatures: number;
@@ -638,7 +638,7 @@ export async function assessFederationWatermark(
     }
 
     const localResult = await client.query(
-      `SELECT epoch, height
+      `SELECT epoch, height, head_cert_sha256
          FROM public.msr_v2_hwm_heads
         WHERE federation_id=$1 AND validator_id=$2
         LIMIT 1`,
@@ -648,9 +648,11 @@ export async function assessFederationWatermark(
     const localHead = localRow ? {
       epoch: Number(localRow.epoch),
       height: Number(localRow.height),
+      headCertSha256: asText(localRow.head_cert_sha256, "local head_cert_sha256"),
     } : null;
-    if (localHead && (!integer(localHead.epoch) || !integer(localHead.height))) {
-      throw new FederationRuntimeError("MSR_F_CORRUPT_LOCAL_HWM", "Persisted local HWM coordinates are invalid.", 503);
+    if (localHead && (!integer(localHead.epoch) || !integer(localHead.height) ||
+        !HEX_64.test(localHead.headCertSha256))) {
+      throw new FederationRuntimeError("MSR_F_CORRUPT_LOCAL_HWM", "Persisted local HWM coordinates or head hash are invalid.", 503);
     }
 
     const peerResult = await client.query(
