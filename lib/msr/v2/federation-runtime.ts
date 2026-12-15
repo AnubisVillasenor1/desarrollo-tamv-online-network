@@ -212,6 +212,49 @@ function verifyVote(body: ReceiptBody, signature: SigEntry, membership: Membersh
   }
 }
 
+
+interface BookPiOutboxInput {
+  eventId: string;
+  eventType: "MSR_F_CERTIFIED" | "MSR_F_HWM_ADVANCED";
+  federation: number;
+  epoch: number;
+  aggregateSha256: string;
+  payload: Record<string, unknown>;
+}
+
+/** Persist BookPI evidence hand-off in the same transaction as the MSR-F event. */
+async function enqueueBookPiOutbox(client: PoolClient, input: BookPiOutboxInput): Promise<void> {
+  const canonicalPayload = canonicalJson(input.payload);
+  const payloadSha256 = sha256Hex(canonicalPayload);
+  const inserted = await client.query(
+    `INSERT INTO public.msr_v2_bookpi_outbox
+      (event_id, event_type, federation_id, epoch, aggregate_sha256, payload, payload_sha256)
+     VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7)
+     ON CONFLICT (event_id) DO NOTHING
+     RETURNING event_id`,
+    [input.eventId, input.eventType, input.federation, input.epoch,
+      input.aggregateSha256, canonicalPayload, payloadSha256],
+  );
+  if (inserted.rows.length > 0) return;
+
+  const existing = await client.query(
+    `SELECT payload_sha256, event_type, federation_id, epoch, aggregate_sha256
+       FROM public.msr_v2_bookpi_outbox
+      WHERE event_id=$1 FOR KEY SHARE`,
+    [input.eventId],
+  );
+  const row = existing.rows[0];
+  if (!row || row.payload_sha256 !== payloadSha256 || row.event_type !== input.eventType ||
+      Number(row.federation_id) !== input.federation || Number(row.epoch) !== input.epoch ||
+      row.aggregate_sha256 !== input.aggregateSha256) {
+    throw new FederationRuntimeError(
+      "MSR_F_BOOKPI_OUTBOX_CONFLICT",
+      "An existing BookPI outbox event has a different immutable payload.",
+      503,
+    );
+  }
+}
+
 export async function recordFederatedVote(pool: Pool, input: FederatedVoteInput): Promise<FederatedWriteResult> {
   assertReceiptBody(input.body);
   signatureBytes(input.signature.sig);
@@ -357,6 +400,28 @@ export async function certifyFederatedVotes(pool: Pool, body: ReceiptBody): Prom
         throw new FederationRuntimeError("MSR_F_EDGE_CONFLICT", "Receipt child is already linked to a different certificate or parent.", 409);
       }
     }
+    const outboxEventId = `msr-f/certificate/${certificateHash}`;
+    await enqueueBookPiOutbox(client, {
+      eventId: outboxEventId,
+      eventType: "MSR_F_CERTIFIED",
+      federation: body.federation,
+      epoch: body.epoch,
+      aggregateSha256: certificateHash,
+      payload: {
+        schema: "tamv.msr-f-certificate/v1",
+        eventId: outboxEventId,
+        federation: body.federation,
+        epoch: body.epoch,
+        lane: body.lane,
+        parent: body.parent,
+        child: body.child,
+        slot: body.slot,
+        certificateHash,
+        body,
+        signers,
+        signatures,
+      },
+    });
     return {
       status: inserted.rows.length === 0 ? "duplicate" : "inserted",
       federation: body.federation,
@@ -489,6 +554,21 @@ export async function recordWatermarkHead(
       }
       throw new FederationRuntimeError("MSR_F_N5_EQUIVOCATION", "Different HWM state was submitted at the same epoch and height; N5 review is required.", 409);
     }
+    const outboxEventId = `msr-f/hwm/${attestation.federation}/${attestation.attester}/${attestation.epoch}/${attestation.height}`;
+    await enqueueBookPiOutbox(client, {
+      eventId: outboxEventId,
+      eventType: "MSR_F_HWM_ADVANCED",
+      federation: attestation.federation,
+      epoch: attestation.epoch,
+      aggregateSha256: stateHash,
+      payload: {
+        schema: "tamv.msr-f-hwm/v1",
+        eventId: outboxEventId,
+        attestation,
+        stateHash,
+        certificateHash: attestation.headCertSha256,
+      },
+    });
     return {
       status: upsert.rows.length === 0 ? "duplicate" : "inserted",
       federation: attestation.federation,
