@@ -144,6 +144,20 @@ async function main() {
   assert.equal(strongCertificate.signers, 2);
   assert.match(strongCertificate.certificateHash, /^[a-f0-9]{64}$/u);
 
+  // A later valid vote for the same child must not rewrite the already-issued
+  // certificate hash; replay returns that same immutable decision.
+  const additionalStrongVote = await recordFederatedVote(pool, signedVote(members[2], strongBody));
+  assert.equal(additionalStrongVote.status, "inserted");
+  const replayedStrongCertificate = await certifyFederatedVotes(pool, strongBody);
+  assert.equal(replayedStrongCertificate.status, "duplicate");
+  assert.equal(replayedStrongCertificate.certificateHash, strongCertificate.certificateHash);
+  assert.equal(replayedStrongCertificate.signers, 2);
+  await assert.rejects(
+    recordFederatedVote(pool, signedVote(members[2], bodyFor("strong_k1", otherStrongChild, 4))),
+    (error) => error.code === "MSR_F_STRONG_LANE_CONFLICT",
+    "a validator cannot vote for a competing strong child after certificate finality",
+  );
+
   const eventualChildA = "c".repeat(64);
   const eventualChildB = "d".repeat(64);
   const eventualA = bodyFor("eventual_kn", eventualChildA, 4);
@@ -333,7 +347,7 @@ async function main() {
     [federation, epoch],
   );
   const counts = Object.fromEntries(storedVotes.rows.map((row) => [row.lane, Number(row.count)]));
-  assert.equal(counts.strong_k1, 2);
+  assert.equal(counts.strong_k1, 3);
   assert.equal(counts.eventual_kn, 3);
 
   process.stdout.write(JSON.stringify({
@@ -341,6 +355,7 @@ async function main() {
     federation,
     epoch,
     strongCertificate: strongCertificate.certificateHash,
+    strongCertificateReplayStable: replayedStrongCertificate.certificateHash === strongCertificate.certificateHash,
     eventualCertificate: eventualCertificate.certificateHash,
     voteCounts: counts,
     hwmStatus: assessment.assessment.status,
