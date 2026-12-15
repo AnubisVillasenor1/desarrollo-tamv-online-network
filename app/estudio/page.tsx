@@ -60,6 +60,7 @@ export default async function StudyPage({ searchParams }: { searchParams: Search
           <h2 id="study-reference-title">{english ? "Sources you can cite and inspect." : "Fuentes que puedes citar y examinar."}</h2>
           <p>{english ? "External records are linked directly so readers can check the deposited version, metadata and source terms." : "Los registros externos se enlazan directamente para que cada lector pueda comprobar la versión depositada, los metadatos y las condiciones de la fuente."}</p>
           <div className="study-reference-links">
+            <Link href={localizedPath("/estudio/biblioteca", locale)}>{english ? "Undermind research library · searchable bibliography" : "Biblioteca científica importada desde Undermind · catálogo consultable"} <ArrowUpRight aria-hidden="true" /></Link>
             <a href="https://doi.org/10.5281/zenodo.19436662" target="_blank" rel="noopener noreferrer">Zenodo · 19436662 <ArrowUpRight aria-hidden="true" /></a>
             <a href="https://doi.org/10.5281/zenodo.20606361" target="_blank" rel="noopener noreferrer">Zenodo · 20606361 <ArrowUpRight aria-hidden="true" /></a>
             <a href="https://doi.org/10.17605/OSF.IO/T3WMY" target="_blank" rel="noopener noreferrer">OSF · T3WMY <ArrowUpRight aria-hidden="true" /></a>
