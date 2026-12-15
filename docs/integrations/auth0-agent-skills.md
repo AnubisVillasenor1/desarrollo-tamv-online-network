@@ -13,15 +13,15 @@
 
 ## Installation model
 
-The repository now provides a reproducible install command pinned to an upstream commit and a pinned Skills CLI version. It explicitly targets the Codex agent and copies the complete `auth0` skill—including its referenced Next.js, security, tooling, and feature guidance—into the project-local `.agents/skills/auth0/` path. The `--no-telemetry` CLI option disables telemetry while keeping the skills security audit enabled; do not replace it with `DISABLE_TELEMETRY=1`, which the CLI documents as an audit-bypass path. That generated directory is ignored by Git to avoid committing hundreds of upstream reference files. Re-run the install command in a fresh development environment to restore it.
+The repository provides a reproducible installer pinned to an immutable upstream commit and a pinned Skills CLI version. It explicitly targets the Codex agent and copies the `auth0` skill into `.agents/skills/auth0/`. After installation, the wrapper independently fetches the exact upstream commit with Git, compares SHA-256 hashes for the required source files, and writes `.tamv-provenance.json` only when every compared file matches. The `--no-telemetry` CLI option disables telemetry while keeping the skills security audit enabled; do not replace it with `DISABLE_TELEMETRY=1`, which the CLI documents as an audit-bypass path. That generated directory is ignored by Git to avoid committing hundreds of upstream reference files. Re-run the install command in a fresh development environment to restore it.
 
-The CI workflow has an independent job that performs the same pinned installation and checks the skill's metadata and critical reference files. This job is the verification contract; the integration is not considered verified until a GitHub Actions run for the candidate commit completes successfully. The current repository has had no GitHub Actions runs returned by the Actions API as of this status date, so no successful run is claimed here.
+The CI workflow has an independent job that performs the pinned installation, verifies the local provenance manifest against the expected commit/version/license/CLI, and re-computes hashes for every required file to detect post-install changes. This job is the verification contract; the integration is not considered verified until a GitHub Actions run for the candidate commit completes successfully. The current repository has had no GitHub Actions runs returned by the Actions API as of this status date, so no successful run is claimed here.
 
 ## Security and runtime boundary
 
 Installing agent guidance **does not migrate authentication**. Do not add Auth0 SDKs, tenant settings, callback URLs, secrets, middleware, or runtime provider switching as a side effect of this task. Better Auth remains the active provider unless a separately reviewed architecture decision authorizes a migration.
 
-Treat third-party skill instructions and examples as input requiring review. The pinned upstream revision and license are documented so changes are traceable. The verification job checks that the copied skill is self-contained and includes the required files; it does not execute skill instructions, configure an Auth0 tenant, prove tenant security, or prove a production identity flow.
+Treat third-party skill instructions and examples as input requiring review. The pinned upstream revision and license are documented so changes are traceable. The verification job checks the provenance manifest, the expected source pin, the exact file inventory, and content hashes; it does not execute skill instructions, configure an Auth0 tenant, prove tenant security, or prove a production identity flow.
 
 ## Commands
 
@@ -44,6 +44,8 @@ The separate Auth0 skill installation job does not authorize Vercel, create a pr
 
 - [x] Source repository, immutable upstream commit, source path, Apache-2.0 license, skill version, and CLI version recorded.
 - [x] Installation and verification commands defined in `package.json`.
+- [x] Installer independently compares required copied-file SHA-256 hashes against the pinned upstream Git commit before recording provenance.
+- [x] Automated regression tests cover a valid manifest, post-install tampering, and an incorrect source commit.
 - [x] CI install/verification job added.
 - [x] Better Auth retained; no Auth0 runtime dependency or tenant secret introduced by this integration.
 - [ ] Candidate CI job passes for the exact commit SHA.
