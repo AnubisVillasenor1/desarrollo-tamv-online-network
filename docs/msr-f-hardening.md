@@ -33,7 +33,7 @@ Las rutas mutables requieren sesión, mismo origen, JSON limitado, rate limit y 
 | `POST /api/v2/msr/federation/votes` | Registrar voto firmado con carril. |
 | `POST /api/v2/msr/federation/certificates` | Certificar votos persistidos al alcanzar quórum. |
 | `POST /api/v2/msr/federation/watermarks` | Registrar atestación HWM firmada. |
-| `POST /api/v2/msr/federation/n5/assess` | Evaluar N5 contra cabeza local y atestaciones persistidas. |
+| `POST /api/v2/msr/federation/watermarks/assess` | Evaluar N5 contra cabeza local y atestaciones persistidas. |
 | `GET /api/v2/msr/federation/status` | Estado agregado autenticado de F1–F7. |
 
 ## Semántica de los carriles y límites
