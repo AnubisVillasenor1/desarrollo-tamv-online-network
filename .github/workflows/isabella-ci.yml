@@ -38,6 +38,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.28.0
+          package_json_file: services/isabella/package.json
           run_install: false
 
       - name: Set up Node.js
