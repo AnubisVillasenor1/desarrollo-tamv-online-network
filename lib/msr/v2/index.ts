@@ -117,6 +117,8 @@ export {
   hlcReceive,
   hlcSend,
   verifyEd25519Hex,
+  quorumCertSignableBytes,
+  verifyValidatorVote,
   verifyMerkleProof as verifyFederatedMerkleProof,
   verifyQuorumCert,
 } from "./receipt.ts";
