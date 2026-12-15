@@ -16,7 +16,7 @@ import {
   recordWatermarkHead,
 } from "../lib/msr/v2/federation-runtime.ts";
 import { quorumCertSignableBytes } from "../lib/msr/v2/receipt.ts";
-import { verifyWatermarkAttestation, watermarkSignableBytes } from "../lib/msr/v2/watermark.ts";
+import { assessWatermark, verifyWatermarkAttestation, watermarkSignableBytes } from "../lib/msr/v2/watermark.ts";
 
 test("SVP is fail-closed and trace hash is deterministic", () => {
   const base = {
@@ -84,8 +84,10 @@ function fakeFederationPool({
 } = {}) {
   const calls = [];
   const hwmAttestations = [];
+  let peerRowsReturned = 0;
   return {
     calls,
+    get peerRowsReturned() { return peerRowsReturned; },
     async connect() {
       return {
         async query(sql, values = []) {
@@ -121,6 +123,7 @@ function fakeFederationPool({
           }
           if (sql.includes("SELECT attester_id, epoch, height, head_cert_sha256, signature") &&
               sql.includes("FROM public.msr_v2_hwm_attestations")) {
+            peerRowsReturned = peerAttestations.length;
             return { rows: peerAttestations };
           }
           if (sql.includes("INSERT INTO public.msr_v2_hwm_attestations")) {
@@ -275,6 +278,13 @@ test("peer watermark quorum assessment uses latest sealed epoch and persisted lo
     validators: Object.fromEntries(keys.map((key) => [key.id, { alg: "ed25519", pub: key.publicHex }])),
   };
   assert.equal(attestations.filter((attestation) => verifyWatermarkAttestation(attestation, directMembership)).length, 2);
+  const directAssessment = assessWatermark({
+    local: { epoch: 2, height: 8 },
+    attestations,
+    membership: directMembership,
+  });
+  assert.equal(directAssessment.validAttestations, 2);
+  assert.equal(directAssessment.status, "ROLLBACK_DETECTED");
   const peerRows = attestations.map((attestation) => ({
     attester_id: attestation.attester,
     epoch: attestation.epoch,
@@ -291,6 +301,7 @@ test("peer watermark quorum assessment uses latest sealed epoch and persisted lo
     federation: 1,
     validatorId: keys[0].id,
   });
+  assert.equal(behindPool.peerRowsReturned, 2);
   assert.equal(behind.assessment.validAttestations, 2);
   assert.equal(behind.assessment.status, "ROLLBACK_DETECTED");
   assert.equal(behind.n5Required, true);
