@@ -72,7 +72,9 @@
     "orcid:csp:preflight:strict": "node --experimental-strip-types scripts/orcid-csp-preflight.mjs --strict",
     "skills:auth0:install": "node scripts/install-auth0-agent-skill.mjs",
     "skills:auth0:verify": "node scripts/check-auth0-agent-skill.mjs",
-    "msr-f:postgres:integration": "node --experimental-strip-types scripts/msr-f-postgres-integration.mjs"
+    "msr-f:postgres:integration": "node --experimental-strip-types scripts/msr-f-postgres-integration.mjs",
+    "derived:build": "pnpm presentation:build && pnpm isabella:corpus",
+    "derived:check": "pnpm presentation:check && pnpm isabella:corpus:check"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.198",
