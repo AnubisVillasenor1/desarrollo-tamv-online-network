@@ -1,0 +1,5 @@
+<!-- Imported from Undermind workspace 5a993225-4386-4dcd-918d-518f6c8ad5e4; original path: /requirements-quantum (3).txt; imported 2026-12-15. -->
+
+# Optional quantum bridge dependencies for Isabella GenesisAI
+pennylane>=0.45,<0.47
+pennylane-catalyst>=0.15,<0.17
