@@ -689,6 +689,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RuntimeProvenanceStatus"
+  /api/v1/hcu/spec:
+    get:
+      operationId: getHcuGovernanceSpec
+      tags: [HCU]
+      summary: Proposed HCU governance/pipeline specification
+      description: >-
+        Read-only compute snapshot of the proposed L01-L14 pipeline, request-state
+        machine and registered contradictions. Proposal-to-ratify only; not a
+        deployed runtime, not certification and not external compliance.
+      responses:
+        "200":
+          description: Proposed HCU specification snapshot.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "503":
+          description: The specification could not be produced.
   /api/v1/hcu/seed:
     get:
       operationId: getDeclaredHcuSeedSummary

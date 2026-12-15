@@ -52,10 +52,21 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 - **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza, controles de afirmaciones y superficies de integración con servicios opcionales.
 - **Isabella / SVP (real, local):** `lib/isabella/svp-gate.ts` y `lib/isabella/static-audit.ts` implementan la compuerta `ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY` y auditoría AST sin ejecutar código candidato (reglas: `eval/Function/exec` dinámico, audio FFT simulado con `Math.random()`, bloqueo económico). CLI: `pnpm isabella:static-audit`; endpoint: `POST /api/isabella/svp/audit` (same-origin, rate-limit, body cap). No verifica identidad externa ni sustituye auditoría humana/externa.
 - **MSR / BookPI:** recibos verificables, firma Ed25519, canonicalización, árboles Merkle, checkpoints y componentes de gobernanza con distintos niveles de madurez.
-- **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada.
+- **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada. Incluye además endpoints compute-only de gobernanza/especificación HCU (sin DB ni efectos externos): GET /api/v1/hcu/spec, POST /api/v1/hcu/lint, POST /api/v1/hcu/replay (same-origin, rate-limit, body cap). Implementan una especificación propuesta L01-L14, linter determinista de afirmaciones y replay de estados/evidencia-antes-del-efecto; no certifican cumplimiento ni runtime desplegado.
 - **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.
 - **Documentación y pruebas:** contratos, vectores, pruebas unitarias/de estructura, procedimientos operativos y auditorías fechadas.
 
+
+## Avance real para producción y despliegue
+
+**Porcentaje real (evidencia local, no certificación):**
+
+- **Código/funciones construidas:** 71 % (25/35 funciones con implementación en repo; conteo sin ponderar por tamaño/importancia). Fuente: bloque `functional-status`.
+- **Comprobación local (servidor local/pruebas de recorrido):** 23 % (8/35). No equivale a producción.
+- **Preparación declarada de release (conteo mixto):** 65 % verificado + 15 % declarado + 20 % desconocido. Fuente: `docs/production/readiness-scorecard.md` / `npm run progress:report`.
+- **Despliegue/producción confirmado desde este entorno:** 0 % verificable. No hay evidencia en este repo/entorno de despliegue activo verificado; el corte previo documentado en README registró checks CI/Vercel/seguridad en fallo o sin confirmación para el SHA citado; no hay `DATABASE_URL`/acceso operador para validar migraciones ni aplicación real.
+
+**Lectura práctica:** hay base de código y pruebas locales sustanciales (typecheck/tests/presentation/build ejecutables localmente), pero el proyecto **no se declara listo para producción** hasta pasar CI/seguridad en el SHA candidato, verificar despliegue real, variables/servicios externos y migraciones con backup/plan aprobados.
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
