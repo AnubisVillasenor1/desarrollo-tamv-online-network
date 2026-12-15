@@ -59,7 +59,7 @@ test("la migración 0031 es aditiva", () => {
 test("el bootstrap delega al migrador canónico que inspecciona la base y revierte transacciones fallidas", () => {
   const bootstrap = read("scripts/db-bootstrap.mjs");
   const runner = read("scripts/db-migrate.mjs");
-  assert.match(bootstrap, /db-migrate\\.mjs/u);
+  assert.match(bootstrap, /db-migrate\.mjs/u);
   assert.match(bootstrap, /--bootstrap-only/u);
   assert.match(bootstrap, /Plan digest/u);
   assert.match(runner, /to_regclass/u);
