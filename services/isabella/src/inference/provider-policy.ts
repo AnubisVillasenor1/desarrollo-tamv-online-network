@@ -17,42 +17,6 @@ export function boundedMilliseconds(
   return Math.min(maximum, Math.max(minimum, candidate));
 }
 
-export const DEFAULT_FREE_AI_GATEWAY_MODEL = 'nvidia/nemotron-3.5-lightning-free';
-
-export function resolveAiGatewayModel(
-  env: Readonly<Record<string, string | undefined>>
-): string | null {
-  const model = env.ISABELLA_GATEWAY_MODEL?.trim() || DEFAULT_FREE_AI_GATEWAY_MODEL;
-  return model.toLowerCase() === 'off' ? null : model;
-}
-
-/**
- * Only the explicitly reviewed free model is permitted without paid opt-in.
- * A model name is not proof of price; recheck the provider catalog before
- * changing this allowlist.
- */
-export function isAiGatewayModelAllowed(modelId: string, paidRoutesEnabled: boolean): boolean {
-  const model = modelId.trim();
-  if (!model || model.toLowerCase() === 'off') return false;
-  return paidRoutesEnabled || model === DEFAULT_FREE_AI_GATEWAY_MODEL;
-}
-
-export function isAiGatewayConfigured(
-  env: Readonly<Record<string, string | undefined>>,
-  paidRoutesEnabled = env.ALLOW_PAID_PROVIDER_FALLBACK === 'true'
-): boolean {
-  const model = resolveAiGatewayModel(env);
-  const vercelRuntime = ['1', 'true'].includes(env.VERCEL?.trim().toLowerCase() ?? '');
-  const credentialsConfigured = Boolean(
-    env.AI_GATEWAY_API_KEY?.trim() ||
-      env.VERCEL_OIDC_TOKEN?.trim() ||
-      vercelRuntime
-  );
-  return Boolean(
-    model && credentialsConfigured && isAiGatewayModelAllowed(model, paidRoutesEnabled)
-  );
-}
-
 /**
  * The OpenRouter free router and model IDs ending in :free are permitted when
  * paid routes are disabled. This is a conservative configuration guard, not a

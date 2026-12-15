@@ -57,16 +57,15 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 - **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.
 - **Documentación y pruebas:** contratos, vectores, pruebas unitarias/de estructura, procedimientos operativos y auditorías fechadas.
 
-## IA generativa y Gateway gratuito
+## Acceso remoto de desarrollo con TryGateway
 
-La aplicación web y `services/isabella` usan el adaptador **Vercel AI SDK Gateway**; el panel `https://trygateway.sh/app` no está conectado como API de inferencia en este repositorio. No se debe reutilizar una clave de TryGateway como `AI_GATEWAY_API_KEY` hasta confirmar que su documentación declara compatibilidad con el endpoint y la autenticación de Vercel AI Gateway.
+El proyecto incluye una configuración MCP opcional para TryGateway en `.mcp.json` (Claude Code) y `.cursor/mcp.json` (Cursor). TryGateway proporciona acceso remoto a servidores mediante SSH/MCP; **no es un proveedor de inferencia ni reemplaza Vercel AI Gateway**, que se documenta por separado en [AI Gateway para Isabella y agentes de código](docs/development/ai-gateway-coding-agents.md).
 
-Ambos runtimes usan por defecto el modelo `nvidia/nemotron-3.5-lightning-free`. Isabella permite ese identificador sin habilitar rutas de pago; un modelo distinto o no verificado requiere una autorización de pago explícita. En el sitio web se controla con `TAMV_ISABELLA_ALLOW_PAID_MODEL=true`; en el servicio, `ALLOW_PAID_PROVIDER_FALLBACK=true` habilita también otros proveedores de pago configurados, por lo que no debe activarse solo para probar un modelo. `ISABELLA_GATEWAY_MODEL=off` desactiva la ruta Gateway del servicio.
+La configuración solo registra el endpoint `https://trygateway.sh/mcp`: no inicia sesiones SSH, no contiene credenciales y no demuestra que exista un servidor conectado. Al habilitar el servidor MCP, revisa las herramientas solicitadas por el cliente y autentícate únicamente mediante el flujo oficial de TryGateway. Limita la conexión al servidor y a los permisos necesarios. No guardes contraseñas, claves privadas, tokens ni datos de conexión en el repositorio; administra secretos desde el almacén seguro del proveedor.
 
-Configura `AI_GATEWAY_API_KEY` únicamente en el gestor de secretos del entorno o usa OIDC de Vercel si está disponible. Nunca publiques la clave ni la expongas al navegador. El modo gratuito sigue sujeto a disponibilidad, límites y términos del proveedor: verifica el catálogo y las condiciones vigentes antes de cada cambio. Las solicitudes envían el contenido necesario para inferencia al proveedor; no envíes datos sensibles. Si el proveedor no está configurado, rechaza la solicitud o agota su cuota, Isabella puede usar su fallback local, que se identifica como `sovereign-fallback` y no se presenta como respuesta generada por un LLM.
+Según la documentación de TryGateway compartida para esta integración, el plan gratuito ofrece hasta 3 servidores, 4 trabajos simultáneos de hasta 1 hora, 25 GiB de almacenamiento, 5 análisis bajo demanda al día y 3 programaciones (máximo una ejecución por hora). También indica retención de archivos por 24 horas y análisis automático de malware. Estos límites pueden cambiar; confirma los vigentes en tu cuenta antes de planificar tareas.
 
-Guía de configuración y verificación: [`docs/development/ai-gateway-coding-agents.md`](docs/development/ai-gateway-coding-agents.md). Para cablear TryGateway se requiere su contrato de API (base URL, protocolo compatible, identificadores gratuitos y esquema de autenticación); no se inventa una integración a partir de la URL del panel.
-
+Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo](docs/development/trygateway-remote-server.md). La configuración MCP del repositorio no acredita conexión, pruebas remotas ni despliegue; cada operador debe autenticar su propia cuenta y comprobar explícitamente el servidor de destino.
 
 ## Avance real para producción y despliegue
 

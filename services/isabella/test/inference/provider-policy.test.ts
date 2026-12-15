@@ -1,49 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildOpenAICompatibleCandidates,
-  DEFAULT_FREE_AI_GATEWAY_MODEL,
-  isAiGatewayConfigured,
-  isAiGatewayModelAllowed,
-  isOpenRouterModelAllowed,
-  resolveAiGatewayModel,
-} from "../../src/inference/provider-policy";
-
-describe("AI Gateway free-model policy", () => {
-  it("uses the reviewed free model by default and allows it without paid opt-in", () => {
-    expect(resolveAiGatewayModel({})).toBe(DEFAULT_FREE_AI_GATEWAY_MODEL);
-    expect(isAiGatewayModelAllowed(DEFAULT_FREE_AI_GATEWAY_MODEL, false)).toBe(true);
-    expect(
-      isAiGatewayConfigured({
-        AI_GATEWAY_API_KEY: "gateway-key",
-      })
-    ).toBe(true);
-  });
-
-  it("fails closed for disabled or unknown models unless paid routes are explicitly enabled", () => {
-    expect(resolveAiGatewayModel({ ISABELLA_GATEWAY_MODEL: "off" })).toBeNull();
-    expect(isAiGatewayModelAllowed("provider/unknown-model", false)).toBe(false);
-    expect(isAiGatewayModelAllowed("provider/unknown-model", true)).toBe(true);
-    expect(isAiGatewayConfigured({ AI_GATEWAY_API_KEY: "gateway-key", ISABELLA_GATEWAY_MODEL: "off" })).toBe(false);
-    expect(
-      isAiGatewayConfigured({
-        AI_GATEWAY_API_KEY: "gateway-key",
-        ISABELLA_GATEWAY_MODEL: "provider/unknown-model",
-      })
-    ).toBe(false);
-    expect(
-      isAiGatewayConfigured({
-        AI_GATEWAY_API_KEY: "gateway-key",
-        ISABELLA_GATEWAY_MODEL: "provider/unknown-model",
-        ALLOW_PAID_PROVIDER_FALLBACK: "true",
-      })
-    ).toBe(true);
-  });
-
-  it("does not report a model as configured without a supported credential source", () => {
-    expect(isAiGatewayConfigured({})).toBe(false);
-    expect(isAiGatewayConfigured({ VERCEL: "1" })).toBe(true);
-  });
-});
+import { buildOpenAICompatibleCandidates, isOpenRouterModelAllowed } from "../../src/inference/provider-policy";
 
 describe("OpenAI-compatible candidate builder", () => {
   it("fails closed without paid-provider opt-in, even when credentials exist", () => {

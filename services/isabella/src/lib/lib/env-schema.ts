@@ -139,9 +139,6 @@ export const envSchema = z
     // --- AI GATEWAY ---
     GEMINI_API_KEY: optionalString(),
     AI_GATEWAY_API_KEY: optionalString(),
-    VERCEL_OIDC_TOKEN: optionalString(),
-    ISABELLA_GATEWAY_MODEL: optionalString(),
-    ALLOW_PAID_PROVIDER_FALLBACK: bool(false),
     LLM_DEFAULT_MODEL: z.string().default('google/gemini-3.1-flash'),
     VOICE_API_URL: optionalUrl(),
     GROQ_API_KEY: optionalString(),

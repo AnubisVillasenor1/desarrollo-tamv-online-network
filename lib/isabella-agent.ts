@@ -6,17 +6,7 @@ const configuredModel = process.env.TAMV_ISABELLA_MODEL?.trim()
 if (configuredModel && (configuredModel.length > 200 || /[\u0000-\u001f\u007f]/u.test(configuredModel))) {
   throw new Error("TAMV_ISABELLA_MODEL must be a valid, single-line AI Gateway model ID.")
 }
-const DEFAULT_FREE_MODEL = "nvidia/nemotron-3.5-lightning-free"
-if (
-  configuredModel &&
-  configuredModel !== DEFAULT_FREE_MODEL &&
-  process.env.TAMV_ISABELLA_ALLOW_PAID_MODEL !== "true"
-) {
-  throw new Error(
-    "A non-default Isabella model requires TAMV_ISABELLA_ALLOW_PAID_MODEL=true after reviewing its current pricing."
-  )
-}
-export const ISABELLA_MODEL_ID = configuredModel || DEFAULT_FREE_MODEL
+export const ISABELLA_MODEL_ID = configuredModel || "openai/gpt-5-mini"
 
 const instructions = `You are Isabella, TAMV Online Network's AI guide on this website. Speak in the same language as the latest user message (Spanish or English), warmly and concisely. You are an AI system, not a human, official representative, independent researcher, lawyer, or autonomous authority.
 

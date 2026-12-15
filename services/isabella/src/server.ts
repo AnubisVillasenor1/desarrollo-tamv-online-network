@@ -51,11 +51,7 @@ import {
   classifyKeylessFreeHttpFailure,
   extractAssistantText,
   extractKeylessFreeText,
-  DEFAULT_FREE_AI_GATEWAY_MODEL,
-  isAiGatewayConfigured,
-  isAiGatewayModelAllowed,
   isOpenRouterModelAllowed,
-  resolveAiGatewayModel,
   resolveKeylessFreeProvider,
   resolveKeylessFreeProviders,
   resolveLocalOllamaProvider,
@@ -865,14 +861,7 @@ function describeProviderReadiness(env: NodeJS.ProcessEnv): {
   const openRouterFreeConfigured = Boolean(
     env.OPENROUTER_API_KEY && isOpenRouterModelAllowed(openRouterModel, false)
   );
-  const gatewayModel = resolveAiGatewayModel(env);
-  const gatewayFreeConfigured = isAiGatewayConfigured(env, false);
-  const paidOptIn = env.ALLOW_PAID_PROVIDER_FALLBACK === 'true';
-  const gatewayPaidModelConfigured = Boolean(
-    gatewayModel &&
-      gatewayModel !== DEFAULT_FREE_AI_GATEWAY_MODEL &&
-      isAiGatewayConfigured(env, paidOptIn)
-  );
+  const gatewayFreeConfigured = Boolean(env.AI_GATEWAY_API_KEY || env.VERCEL_OIDC_TOKEN);
   const openModelConfigured =
     gatewayFreeConfigured ||
     openRouterFreeConfigured ||
@@ -897,10 +886,10 @@ function describeProviderReadiness(env: NodeJS.ProcessEnv): {
     env.DEEPINFRA_API_KEY ||
     env.FIREWORKS_API_KEY
   );
+  const paidOptIn = env.ALLOW_PAID_PROVIDER_FALLBACK === 'true';
   const paidModelConfigured = Boolean(
     (paidOptIn && genAi) ||
     (paidOptIn && env.HF_TOKEN && env.HF_FREE_MODELS?.trim()) ||
-    gatewayPaidModelConfigured ||
     buildOpenAICompatibleCandidates(env).length > 0 ||
     resolvePerplexityGenerationConfig(env) !== null
   );
@@ -1523,18 +1512,9 @@ async function generateGatewayNarrative(
 ): Promise<string | null> {
   if (budget?.expired()) return null;
   if (Date.now() < gatewayCooldownUntil) return null;
-  const model = resolveAiGatewayModel(process.env);
-  const paidRoutesEnabled = process.env.ALLOW_PAID_PROVIDER_FALLBACK === 'true';
-  if (
-    !model ||
-    !isAiGatewayConfigured(process.env, paidRoutesEnabled) ||
-    !isAiGatewayModelAllowed(model, paidRoutesEnabled)
-  ) {
-    return null;
-  }
   try {
     const result = await generateText({
-      model: gateway(model),
+      model: gateway('nvidia/nemotron-3.5-lightning-free'),
       abortSignal: budget
         ? budget.signal(providerTimeoutMs)
         : AbortSignal.timeout(providerTimeoutMs),
