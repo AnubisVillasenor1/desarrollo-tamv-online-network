@@ -1,8 +1,8 @@
 name: CI
 
 on:
+  # Run CI for every branch, including v0/, evolution/, audit/, and temporary hardening branches.
   push:
-    branches: [main, "feat/**", "fix/**", "security/**"]
   pull_request:
     branches: [main, "feat/**", "fix/**", "security/**"]
   workflow_dispatch:
@@ -145,6 +145,43 @@ jobs:
           cd tamv-msr/tts
           python -m tts_ledger stress --blocks 2 --items 5 --validators 3 --threshold 2 --tamper 5 --json > /tmp/tts-stress.json
           python -c "import json; d=json.load(open('/tmp/tts-stress.json')); assert d['results']['chain_valid']; assert d['results']['tamper_all_detected']; assert d['results']['threshold_rejected_below_t']"
+
+  postgres-migration-integration:
+    name: PostgreSQL migration bootstrap and replay safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: tamv_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tamv_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/tamv_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up TAMV toolchain
+        uses: ./.github/actions/setup-tamv-toolchain
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Bootstrap an empty disposable PostgreSQL database
+        run: pnpm db:bootstrap
+      - name: Verify second migration plan has no pending migrations
+        run: |
+          pnpm db:migrate | tee /tmp/tamv-db-migration-verification.log
+          grep -Eq 'Migrations: [0-9]+ already applied; 0 pending' /tmp/tamv-db-migration-verification.log
+          grep -q 'PLAN ONLY: no schema or application data was changed.' /tmp/tamv-db-migration-verification.log
 
   auth0-agent-skill:
     name: Pinned Auth0 Agent Skill install contract
