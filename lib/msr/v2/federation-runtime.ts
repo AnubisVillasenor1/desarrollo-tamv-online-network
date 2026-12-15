@@ -1,0 +1,487 @@
+/**
+ * MSR-F v2 PostgreSQL runtime.
+ *
+ * Implements the persistence boundary for signed validator votes, quorum
+ * certificates, receipt edges and externally attestable HWM heads. Every write
+ * is transactional; membership is loaded from a sealed epoch and signatures
+ * are verified in-process before SQL is allowed to mutate state.
+ *
+ * This module does not implement a network gossip layer or an external
+ * monotonic hardware anchor. Those remain explicit deployment requirements.
+ */
+import { createHash } from "node:crypto";
+import type { Pool, PoolClient } from "pg";
+
+import { canonicalJson, sha256Hex } from "./canonical.ts";
+import {
+  quorumCertSignableBytes,
+  verifyEd25519Hex,
+  verifyQuorumCert,
+  type Membership,
+  type QuorumCert,
+  type ReceiptBody,
+  type SigEntry,
+} from "./receipt.ts";
+import {
+  verifyWatermarkAttestation,
+  type WatermarkAttestation,
+  type WatermarkMembership,
+} from "./watermark.ts";
+
+export class FederationRuntimeError extends Error {
+  readonly code: string;
+  readonly status: number;
+
+  constructor(code: string, message: string, status = 409) {
+    super(message);
+    this.name = "FederationRuntimeError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+interface QueryResult {
+  rows: Array<Record<string, unknown>>;
+  rowCount?: number | null;
+}
+interface TransactionClient {
+  query(text: string, values?: unknown[]): Promise<QueryResult>;
+  release(): void;
+}
+interface TransactionPool {
+  connect(): Promise<TransactionClient>;
+}
+
+export interface FederatedVoteInput {
+  body: ReceiptBody;
+  signature: SigEntry;
+}
+export interface FederatedWriteResult {
+  status: "inserted" | "duplicate";
+  federation: number;
+  epoch: number;
+  validator?: string;
+  certificateHash?: string;
+  signers?: number;
+  lane?: ReceiptBody["lane"];
+}
+export interface WatermarkWriteResult {
+  status: "inserted" | "duplicate";
+  federation: number;
+  validator: string;
+  epoch: number;
+  height: number;
+  headCertSha256: string;
+}
+
+const HEX_64 = /^[a-f0-9]{64}$/u;
+const HEX_128 = /^[a-f0-9]{128}$/u;
+const MAX_SLOT = 32_767;
+
+function integer(value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value is number {
+  return Number.isSafeInteger(value) && Number(value) >= min && Number(value) <= max;
+}
+
+function asText(value: unknown, field: string): string {
+  if (typeof value !== "string" || value.length === 0) {
+    throw new FederationRuntimeError("MSR_F_INVALID_ROW", `Invalid database field: ${field}`, 503);
+  }
+  return value;
+}
+
+function publicKeyHex(value: unknown): string {
+  if (Buffer.isBuffer(value) || value instanceof Uint8Array) {
+    const hex = Buffer.from(value).toString("hex");
+    if (hex.length === 64) return hex;
+  }
+  if (typeof value === "string") {
+    const hex = value.startsWith("\\x") ? value.slice(2) : value;
+    if (/^[a-f0-9]{64}$/u.test(hex)) return hex;
+  }
+  throw new FederationRuntimeError("MSR_F_INVALID_MEMBERSHIP_KEY", "Validator public key is not a 32-byte Ed25519 key.", 503);
+}
+
+function signatureBytes(value: string): Buffer {
+  if (!HEX_128.test(value)) {
+    throw new FederationRuntimeError("MSR_F_INVALID_SIGNATURE", "Signature must be a 64-byte hexadecimal Ed25519 value.", 422);
+  }
+  return Buffer.from(value, "hex");
+}
+
+function assertReceiptBody(body: ReceiptBody): void {
+  if (!body || body.v !== 2 || !integer(body.federation, 1, 32_767) ||
+      !integer(body.epoch) || !integer(body.slot, 0, MAX_SLOT) ||
+      (body.parent !== "genesis" && (typeof body.parent !== "string" || !HEX_64.test(body.parent))) ||
+      typeof body.child !== "string" || !HEX_64.test(body.child) ||
+      !body.hlc || !integer(body.hlc.p) || !integer(body.hlc.l) ||
+      typeof body.hlc.node !== "string" || body.hlc.node.length < 1 || body.hlc.node.length > 128 ||
+      (body.lane !== "strong_k1" && body.lane !== "eventual_kn")) {
+    throw new FederationRuntimeError("MSR_F_INVALID_BODY", "MSR-F receipt body is malformed.", 422);
+  }
+  try {
+    quorumCertSignableBytes(body);
+  } catch {
+    throw new FederationRuntimeError("MSR_F_INVALID_BODY", "MSR-F receipt body is not canonically signable.", 422);
+  }
+}
+
+async function inTransaction<T>(pool: TransactionPool, work: (client: TransactionClient) => Promise<T>): Promise<T> {
+  const client = await pool.connect();
+  let began = false;
+  try {
+    await client.query("BEGIN ISOLATION LEVEL SERIALIZABLE");
+    began = true;
+    await client.query("SET LOCAL lock_timeout = '5000ms'");
+    await client.query("SET LOCAL statement_timeout = '15000ms'");
+    const result = await work(client);
+    await client.query("COMMIT");
+    began = false;
+    return result;
+  } catch (error) {
+    if (began) {
+      try { await client.query("ROLLBACK"); } catch { /* preserve the original failure */ }
+    }
+    if (error instanceof FederationRuntimeError) throw error;
+    const message = error instanceof Error ? error.message : "unknown database error";
+    if (/serialization|deadlock detected|could not serialize/i.test(message)) {
+      throw new FederationRuntimeError("MSR_F_RETRY_TRANSACTION", "Concurrent federation write; retry the exact request.", 409);
+    }
+    throw new FederationRuntimeError("MSR_F_PERSISTENCE_UNAVAILABLE", "Federation transaction failed and was rolled back.", 503);
+  } finally {
+    client.release();
+  }
+}
+
+async function loadMembership(
+  client: TransactionClient,
+  federation: number,
+  epoch: number,
+): Promise<{ membership: Membership; watermarkMembership: WatermarkMembership }> {
+  const result = await client.query(
+    `SELECT e.federation_id, e.epoch, e.quorum, e.allowed_algs, e.sealed,
+            v.validator_id, v.alg, v.public_key
+       FROM public.msr_v2_epochs e
+       LEFT JOIN public.msr_v2_validators v
+         ON v.federation_id = e.federation_id AND v.epoch = e.epoch
+      WHERE e.federation_id = $1 AND e.epoch = $2
+      ORDER BY v.validator_id ASC`,
+    [federation, epoch],
+  );
+  if (result.rows.length === 0 || result.rows[0].sealed !== true) {
+    throw new FederationRuntimeError("MSR_F_EPOCH_NOT_SEALED", "Federation epoch is absent or not sealed.", 409);
+  }
+
+  const first = result.rows[0];
+  const validators: Membership["validators"] = Object.create(null) as Membership["validators"];
+  for (const row of result.rows) {
+    if (row.validator_id === null || row.validator_id === undefined) continue;
+    const validatorId = asText(row.validator_id, "validator_id");
+    const algorithm = asText(row.alg, "alg");
+    if (algorithm !== "ed25519") {
+      throw new FederationRuntimeError("MSR_F_UNSUPPORTED_ALGORITHM", "This runtime verifies Ed25519 only; the epoch must not advertise another algorithm as operational.", 422);
+    }
+    validators[validatorId] = { alg: "ed25519", pub: publicKeyHex(row.public_key) };
+  }
+  const allowed = Array.isArray(first.allowed_algs) ? first.allowed_algs.filter((v): v is string => typeof v === "string") : [];
+  const membership: Membership = {
+    federation: Number(first.federation_id),
+    epoch: Number(first.epoch),
+    quorum: Number(first.quorum),
+    allowedAlgs: allowed as Membership["allowedAlgs"],
+    validators,
+  };
+  const watermarkMembership: WatermarkMembership = {
+    federation: membership.federation,
+    epoch: membership.epoch,
+    quorum: membership.quorum,
+    validators,
+  };
+  if (!integer(membership.quorum, 1) || Object.keys(validators).length === 0 ||
+      membership.quorum > Object.keys(validators).length || membership.quorum * 2 <= Object.keys(validators).length) {
+    throw new FederationRuntimeError("MSR_F_INVALID_QUORUM", "Sealed epoch has no valid strict-majority validator quorum.", 503);
+  }
+  return { membership, watermarkMembership };
+}
+
+function verifyVote(body: ReceiptBody, signature: SigEntry, membership: Membership): void {
+  if (body.federation !== membership.federation || body.epoch !== membership.epoch) {
+    throw new FederationRuntimeError("MSR_F_EPOCH_MISMATCH", "Vote does not match the sealed federation epoch.", 409);
+  }
+  if (!signature || typeof signature.validator !== "string" || signature.validator.length < 1 ||
+      signature.validator.length > 128 || signature.alg !== "ed25519") {
+    throw new FederationRuntimeError("MSR_F_INVALID_SIGNATURE", "Vote signature metadata is invalid.", 422);
+  }
+  const validator = membership.validators[signature.validator];
+  if (!validator || validator.alg !== signature.alg ||
+      !(membership.allowedAlgs ?? []).includes(signature.alg)) {
+    throw new FederationRuntimeError("MSR_F_VALIDATOR_NOT_ELIGIBLE", "Validator is not an eligible member of the sealed epoch.", 403);
+  }
+  if (!verifyEd25519Hex(validator.pub, quorumCertSignableBytes(body), signature.sig)) {
+    throw new FederationRuntimeError("MSR_F_SIGNATURE_INVALID", "Validator signature does not authenticate the canonical MSR-F body.", 422);
+  }
+}
+
+export async function recordFederatedVote(pool: Pool | TransactionPool, input: FederatedVoteInput): Promise<FederatedWriteResult> {
+  assertReceiptBody(input.body);
+  signatureBytes(input.signature.sig);
+  return inTransaction(pool, async (client) => {
+    const { membership } = await loadMembership(client, input.body.federation, input.body.epoch);
+    verifyVote(input.body, input.signature, membership);
+    const inserted = await client.query(
+      `INSERT INTO public.msr_v2_votes
+        (federation_id, epoch, parent_hash, slot, validator_id, child_hash, alg, signature, hlc_p, hlc_l)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+       ON CONFLICT (federation_id, epoch, parent_hash, slot, validator_id) DO NOTHING
+       RETURNING validator_id`,
+      [input.body.federation, input.body.epoch, input.body.parent, input.body.slot,
+       input.signature.validator, input.body.child, input.signature.alg, Buffer.from(input.signature.sig, "hex"),
+       input.body.hlc.p, input.body.hlc.l],
+    );
+    if (inserted.rows.length === 0) {
+      const existing = await client.query(
+        `SELECT child_hash, alg, signature FROM public.msr_v2_votes
+          WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND validator_id=$5
+          FOR KEY SHARE`,
+        [input.body.federation, input.body.epoch, input.body.parent, input.body.slot, input.signature.validator],
+      );
+      const row = existing.rows[0];
+      const same = row && row.child_hash === input.body.child && row.alg === input.signature.alg &&
+        Buffer.from(row.signature as Uint8Array).equals(Buffer.from(input.signature.sig, "hex"));
+      if (!same) {
+        throw new FederationRuntimeError("MSR_F_EQUIVOCATION", "Validator already locked a different child or signature for this parent and slot; N5 review is required.", 409);
+      }
+    }
+    return {
+      status: inserted.rows.length === 0 ? "duplicate" : "inserted",
+      federation: input.body.federation,
+      epoch: input.body.epoch,
+      validator: input.signature.validator,
+      lane: input.body.lane,
+    };
+  });
+}
+
+function signatureEntryFromRow(row: Record<string, unknown>): SigEntry {
+  const signature = row.signature;
+  if (!Buffer.isBuffer(signature) && !(signature instanceof Uint8Array)) {
+    throw new FederationRuntimeError("MSR_F_CORRUPT_VOTE", "Persisted validator signature is not binary.", 503);
+  }
+  return {
+    validator: asText(row.validator_id, "validator_id"),
+    alg: asText(row.alg, "alg") as SigEntry["alg"],
+    sig: Buffer.from(signature).toString("hex"),
+  };
+}
+
+export async function certifyFederatedVotes(pool: Pool | TransactionPool, body: ReceiptBody): Promise<FederatedWriteResult> {
+  assertReceiptBody(body);
+  return inTransaction(pool, async (client) => {
+    const { membership } = await loadMembership(client, body.federation, body.epoch);
+    const voteResult = await client.query(
+      `SELECT validator_id, alg, signature FROM public.msr_v2_votes
+        WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND child_hash=$5
+        ORDER BY validator_id ASC
+        FOR KEY SHARE`,
+      [body.federation, body.epoch, body.parent, body.slot, body.child],
+    );
+    const signatures = voteResult.rows.map(signatureEntryFromRow);
+    const cert: QuorumCert = { body, sigs: signatures };
+    const verification = verifyQuorumCert(cert, membership);
+    if (!verification.ok) {
+      throw new FederationRuntimeError(
+        verification.reason === "QUORUM_NOT_REACHED" ? "MSR_F_QUORUM_NOT_REACHED" : "MSR_F_CERTIFICATE_INVALID",
+        verification.reason === "QUORUM_NOT_REACHED"
+          ? "The persisted votes do not yet reach the sealed epoch quorum."
+          : "Persisted votes do not form a valid certificate for this epoch.",
+        409,
+      );
+    }
+    const signers = signatures.map((entry) => entry.validator);
+    const certificateHash = sha256Hex(canonicalJson({ body, sigs: signatures }));
+    const inserted = await client.query(
+      `INSERT INTO public.msr_v2_quorum_certs
+        (federation_id, epoch, parent_hash, slot, child_hash, lane, signers, signatures, cert_sha256)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)
+       ON CONFLICT DO NOTHING
+       RETURNING cert_sha256`,
+      [body.federation, body.epoch, body.parent, body.slot, body.child, body.lane,
+       signers, JSON.stringify(signatures), certificateHash],
+    );
+    if (inserted.rows.length === 0) {
+      const existing = await client.query(
+        `SELECT cert_sha256, child_hash, lane FROM public.msr_v2_quorum_certs
+          WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND lane='strong_k1'
+          LIMIT 1 FOR KEY SHARE`,
+        [body.federation, body.epoch, body.parent, body.slot],
+      );
+      if (body.lane === "strong_k1" && existing.rows[0] && existing.rows[0].child_hash !== body.child) {
+        throw new FederationRuntimeError("MSR_F_STRONG_LANE_CONFLICT", "A strong_k1 certificate already fixed a different child for this parent and slot.", 409);
+      }
+      const same = await client.query(
+        `SELECT cert_sha256 FROM public.msr_v2_quorum_certs WHERE cert_sha256=$1`,
+        [certificateHash],
+      );
+      if (same.rows.length === 0) {
+        throw new FederationRuntimeError("MSR_F_CERTIFICATE_CONFLICT", "Certificate conflicts with an existing unique lane or edge constraint.", 409);
+      }
+    }
+
+    const edge = await client.query(
+      `INSERT INTO public.msr_v2_receipt_edges
+        (federation_id, epoch, parent_hash, child_hash, slot, lane, cert_sha256)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)
+       ON CONFLICT (federation_id, child_hash) DO NOTHING
+       RETURNING child_hash`,
+      [body.federation, body.epoch, body.parent, body.child, body.slot, body.lane, certificateHash],
+    );
+    if (edge.rows.length === 0) {
+      const existingEdge = await client.query(
+        `SELECT cert_sha256, parent_hash, slot, lane FROM public.msr_v2_receipt_edges
+          WHERE federation_id=$1 AND child_hash=$2 FOR KEY SHARE`,
+        [body.federation, body.child],
+      );
+      const row = existingEdge.rows[0];
+      if (!row || row.cert_sha256 !== certificateHash || row.parent_hash !== body.parent ||
+          Number(row.slot) !== body.slot || row.lane !== body.lane) {
+        throw new FederationRuntimeError("MSR_F_EDGE_CONFLICT", "Receipt child is already linked to a different certificate or parent.", 409);
+      }
+    }
+    return {
+      status: inserted.rows.length === 0 ? "duplicate" : "inserted",
+      federation: body.federation,
+      epoch: body.epoch,
+      certificateHash,
+      signers: verification.validSigners,
+      lane: body.lane,
+    };
+  });
+}
+
+export async function recordWatermarkHead(
+  pool: Pool | TransactionPool,
+  attestation: WatermarkAttestation,
+  stateHash: string,
+): Promise<WatermarkWriteResult> {
+  if (!attestation || attestation.v !== 2 || !integer(attestation.federation, 1, 32_767) ||
+      typeof attestation.attester !== "string" || attestation.attester.length < 1 || attestation.attester.length > 128 ||
+      !integer(attestation.epoch) || !integer(attestation.height) ||
+      !HEX_64.test(attestation.headCertSha256) || !HEX_64.test(stateHash)) {
+    throw new FederationRuntimeError("MSR_F_INVALID_WATERMARK", "Watermark body or state hash is malformed.", 422);
+  }
+  signatureBytes(attestation.signature);
+  return inTransaction(pool, async (client) => {
+    const { watermarkMembership } = await loadMembership(client, attestation.federation, attestation.epoch);
+    if (!verifyWatermarkAttestation(attestation, watermarkMembership)) {
+      throw new FederationRuntimeError("MSR_F_WATERMARK_SIGNATURE_INVALID", "Watermark signature is invalid for the sealed epoch membership.", 422);
+    }
+    const certificate = await client.query(
+      `SELECT 1 FROM public.msr_v2_quorum_certs
+        WHERE federation_id=$1 AND epoch=$2 AND cert_sha256=$3 LIMIT 1`,
+      [attestation.federation, attestation.epoch, attestation.headCertSha256],
+    );
+    if (certificate.rows.length === 0) {
+      throw new FederationRuntimeError("MSR_F_WATERMARK_HEAD_UNKNOWN", "Watermark must point to an existing quorum certificate.", 422);
+    }
+    const upsert = await client.query(
+      `INSERT INTO public.msr_v2_hwm_heads
+        (federation_id, validator_id, epoch, height, head_cert_sha256, state_hash, signature)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)
+       ON CONFLICT (federation_id, validator_id) DO UPDATE
+         SET epoch=EXCLUDED.epoch, height=EXCLUDED.height,
+             head_cert_sha256=EXCLUDED.head_cert_sha256,
+             state_hash=EXCLUDED.state_hash, signature=EXCLUDED.signature
+       WHERE (public.msr_v2_hwm_heads.epoch, public.msr_v2_hwm_heads.height)
+               < (EXCLUDED.epoch, EXCLUDED.height)
+          OR ((public.msr_v2_hwm_heads.epoch, public.msr_v2_hwm_heads.height)
+               = (EXCLUDED.epoch, EXCLUDED.height)
+              AND public.msr_v2_hwm_heads.head_cert_sha256 = EXCLUDED.head_cert_sha256
+              AND public.msr_v2_hwm_heads.state_hash = EXCLUDED.state_hash
+              AND public.msr_v2_hwm_heads.signature = EXCLUDED.signature)
+       RETURNING federation_id`,
+      [attestation.federation, attestation.attester, attestation.epoch, attestation.height,
+       attestation.headCertSha256, stateHash, Buffer.from(attestation.signature, "hex")],
+    );
+    if (upsert.rows.length === 0) {
+      const current = await client.query(
+        `SELECT epoch, height, head_cert_sha256, state_hash FROM public.msr_v2_hwm_heads
+          WHERE federation_id=$1 AND validator_id=$2 FOR KEY SHARE`,
+        [attestation.federation, attestation.attester],
+      );
+      const row = current.rows[0];
+      if (row && (Number(row.epoch) > attestation.epoch ||
+          (Number(row.epoch) === attestation.epoch && Number(row.height) > attestation.height))) {
+        throw new FederationRuntimeError("MSR_F_N5_ROLLBACK", "HWM rollback rejected; validator must enter N5 and resynchronize.", 409);
+      }
+      throw new FederationRuntimeError("MSR_F_N5_EQUIVOCATION", "Different HWM state was submitted at the same epoch and height; N5 review is required.", 409);
+    }
+    return {
+      status: upsert.rows.length === 0 ? "duplicate" : "inserted",
+      federation: attestation.federation,
+      validator: attestation.attester,
+      epoch: attestation.epoch,
+      height: attestation.height,
+      headCertSha256: attestation.headCertSha256,
+    };
+  });
+}
+
+export async function readFederationRuntimeStatus(pool: Pool): Promise<{
+  schema: "msr-f-runtime-status/v1";
+  federations: Array<{
+    federation: number;
+    name: string;
+    active: boolean;
+    latestSealedEpoch: number | null;
+    validators: number;
+    quorum: number | null;
+    certificates: number;
+    votes: number;
+    watermarks: number;
+  }>;
+}> {
+  const result = await pool.query(
+    `SELECT f.federation_id, f.name, f.active,
+            e.epoch, e.quorum,
+            COALESCE(v.validator_count,0)::int AS validators,
+            COALESCE(c.certificate_count,0)::int AS certificates,
+            COALESCE(x.vote_count,0)::int AS votes,
+            COALESCE(h.watermark_count,0)::int AS watermarks
+       FROM public.msr_v2_federations f
+       LEFT JOIN LATERAL (
+         SELECT epoch, quorum FROM public.msr_v2_epochs
+          WHERE federation_id=f.federation_id AND sealed=true
+          ORDER BY epoch DESC LIMIT 1
+       ) e ON true
+       LEFT JOIN LATERAL (
+         SELECT count(*)::int AS validator_count FROM public.msr_v2_validators
+          WHERE federation_id=f.federation_id AND epoch=e.epoch
+       ) v ON true
+       LEFT JOIN LATERAL (
+         SELECT count(*)::int AS certificate_count FROM public.msr_v2_quorum_certs
+          WHERE federation_id=f.federation_id AND epoch=e.epoch
+       ) c ON true
+       LEFT JOIN LATERAL (
+         SELECT count(*)::int AS vote_count FROM public.msr_v2_votes
+          WHERE federation_id=f.federation_id AND epoch=e.epoch
+       ) x ON true
+       LEFT JOIN LATERAL (
+         SELECT count(*)::int AS watermark_count FROM public.msr_v2_hwm_heads
+          WHERE federation_id=f.federation_id AND epoch=e.epoch
+       ) h ON true
+      ORDER BY f.federation_id ASC`,
+  );
+  return {
+    schema: "msr-f-runtime-status/v1",
+    federations: result.rows.map((row) => ({
+      federation: Number(row.federation_id),
+      name: asText(row.name, "name"),
+      active: row.active === true,
+      latestSealedEpoch: row.epoch === null || row.epoch === undefined ? null : Number(row.epoch),
+      validators: Number(row.validators),
+      quorum: row.quorum === null || row.quorum === undefined ? null : Number(row.quorum),
+      certificates: Number(row.certificates),
+      votes: Number(row.votes),
+      watermarks: Number(row.watermarks),
+    })),
+  };
+}
