@@ -116,7 +116,6 @@ BEGIN
   RETURNING outbox.*;
 END;
 $;
-
 -- Acknowledgement is conditional on the active lease owner. A stale worker
 -- cannot complete an event after its lease has expired and been reclaimed.
 CREATE OR REPLACE FUNCTION public.msr_v2_bookpi_outbox_ack(
@@ -143,7 +142,6 @@ BEGIN
   RETURN affected = 1;
 END;
 $;
-
 -- Failed deliveries retry with caller-bounded delay; after 12 leases the event
 -- moves to dead_letter and requires an explicit operator repair.
 CREATE OR REPLACE FUNCTION public.msr_v2_bookpi_outbox_fail(
@@ -183,5 +181,4 @@ BEGIN
   RETURN next_status;
 END;
 $;
-
 COMMIT;
