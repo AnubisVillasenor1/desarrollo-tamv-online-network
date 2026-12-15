@@ -320,17 +320,165 @@ function signatureEntryFromRow(row: Record<string, unknown>): SigEntry {
   };
 }
 
+function persistedCertificateSignatures(value: unknown): SigEntry[] {
+  let parsed = value;
+  if (typeof value === "string") {
+    try { parsed = JSON.parse(value) as unknown; }
+    catch { throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate signatures are not valid JSON.", 503); }
+  }
+  if (!Array.isArray(parsed) || parsed.length > 128) {
+    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate signature set is malformed.", 503);
+  }
+  const signatures: SigEntry[] = [];
+  const seen = new Set<string>();
+  for (const raw of parsed) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate contains a malformed signature entry.", 503);
+    }
+    const entry = raw as Record<string, unknown>;
+    if (typeof entry.validator !== "string" || entry.validator.length < 1 || entry.validator.length > 128 ||
+        entry.alg !== "ed25519" || typeof entry.sig !== "string" || !HEX_128.test(entry.sig) ||
+        seen.has(entry.validator)) {
+      throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate contains an invalid or duplicate validator signature.", 503);
+    }
+    seen.add(entry.validator);
+    signatures.push({ validator: entry.validator, alg: "ed25519", sig: entry.sig });
+  }
+  return signatures;
+}
+
+function validatePersistedCertificate(
+  row: Record<string, unknown>,
+  body: ReceiptBody,
+  membership: Membership,
+): { certificateHash: string; signatures: SigEntry[]; signers: string[]; validSigners: number } {
+  if (Number(row.federation_id) !== body.federation || Number(row.epoch) !== body.epoch ||
+      row.parent_hash !== body.parent || Number(row.slot) !== body.slot ||
+      row.child_hash !== body.child || row.lane !== body.lane) {
+    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate identity does not match its requested body.", 503);
+  }
+  const certificateHash = asText(row.cert_sha256, "cert_sha256");
+  if (!HEX_64.test(certificateHash) || !Array.isArray(row.signers) ||
+      !row.signers.every((value) => typeof value === "string")) {
+    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate hash or signer list is malformed.", 503);
+  }
+  const signatures = persistedCertificateSignatures(row.signatures);
+  const signers = signatures.map((entry) => entry.validator);
+  const storedSigners = row.signers as string[];
+  if (storedSigners.length !== signers.length || storedSigners.some((value, index) => value !== signers[index])) {
+    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted signer list does not match the immutable signature set.", 503);
+  }
+  if (sha256Hex(canonicalJson({ body, sigs: signatures })) !== certificateHash) {
+    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate digest does not match its canonical signed envelope.", 503);
+  }
+  const verification = verifyQuorumCert({ body, sigs: signatures }, membership);
+  if (!verification.ok) {
+    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate no longer verifies against the sealed epoch membership.", 503);
+  }
+  return { certificateHash, signatures, signers, validSigners: verification.validSigners };
+}
+
+async function ensureCertifiedEdge(client: PoolClient, body: ReceiptBody, certificateHash: string): Promise<void> {
+  const inserted = await client.query(
+    `INSERT INTO public.msr_v2_receipt_edges
+      (federation_id, epoch, parent_hash, child_hash, slot, lane, cert_sha256)
+     VALUES ($1,$2,$3,$4,$5,$6,$7)
+     ON CONFLICT (federation_id, child_hash) DO NOTHING
+     RETURNING child_hash`,
+    [body.federation, body.epoch, body.parent, body.child, body.slot, body.lane, certificateHash],
+  );
+  if (inserted.rows.length > 0) return;
+  const existing = await client.query(
+    `SELECT epoch, cert_sha256, parent_hash, slot, lane
+       FROM public.msr_v2_receipt_edges
+      WHERE federation_id=$1 AND child_hash=$2
+      LIMIT 1 FOR KEY SHARE`,
+    [body.federation, body.child],
+  );
+  const row = existing.rows[0];
+  if (!row || Number(row.epoch) !== body.epoch || row.cert_sha256 !== certificateHash ||
+      row.parent_hash !== body.parent || Number(row.slot) !== body.slot || row.lane !== body.lane) {
+    throw new FederationRuntimeError("MSR_F_EDGE_CONFLICT", "Receipt child is already linked to a different certificate or parent.", 409);
+  }
+}
+
+async function ensureCertificateOutbox(
+  client: PoolClient,
+  body: ReceiptBody,
+  certificateHash: string,
+  signers: string[],
+  signatures: SigEntry[],
+): Promise<void> {
+  const eventId = `msr-f/certificate/${certificateHash}`;
+  await enqueueBookPiOutbox(client, {
+    eventId,
+    eventType: "MSR_F_CERTIFIED",
+    federation: body.federation,
+    epoch: body.epoch,
+    aggregateSha256: certificateHash,
+    payload: {
+      schema: "tamv.msr-f-certificate/v1",
+      eventId,
+      federation: body.federation,
+      epoch: body.epoch,
+      lane: body.lane,
+      parent: body.parent,
+      child: body.child,
+      slot: body.slot,
+      certificateHash,
+      body,
+      signers,
+      signatures,
+    },
+  });
+}
+
 export async function certifyFederatedVotes(pool: Pool, body: ReceiptBody): Promise<FederatedWriteResult> {
   assertReceiptBody(body);
   return inTransaction(pool, async (client) => {
     const { membership } = await loadMembership(client, body.federation, body.epoch);
-    // Prevent concurrent strong-lane children from racing the partial UNIQUE index.
+    // Serialize certificate attempts for this lane/parent/slot before checking
+    // the existing head; unique indexes remain the final database safety net.
     await client.query(
       "SELECT pg_advisory_xact_lock($1::integer, hashtext($2))",
       [body.federation, `${body.epoch}:${body.parent}:${body.slot}:${body.lane}`],
     );
-    // Even when a certificate may already exist, re-read and verify the persisted
-    // votes for this exact canonical body before acknowledging an idempotent replay.
+
+    if (body.lane === "strong_k1") {
+      const strongHead = await client.query(
+        `SELECT child_hash FROM public.msr_v2_quorum_certs
+          WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND lane='strong_k1'
+          LIMIT 1 FOR KEY SHARE`,
+        [body.federation, body.epoch, body.parent, body.slot],
+      );
+      if (strongHead.rows[0] && strongHead.rows[0].child_hash !== body.child) {
+        throw new FederationRuntimeError("MSR_F_STRONG_LANE_CONFLICT", "A strong_k1 certificate already fixed a different child for this parent and slot.", 409);
+      }
+    }
+
+    // An already committed certificate is the durable decision. Later votes
+    // must not alter its hash or make a safe replay fail with a new signer set.
+    const existingCertificate = await client.query(
+      `SELECT cert_sha256, federation_id, epoch, parent_hash, slot, child_hash, lane, signers, signatures
+         FROM public.msr_v2_quorum_certs
+        WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND lane=$5 AND child_hash=$6
+        LIMIT 1 FOR KEY SHARE`,
+      [body.federation, body.epoch, body.parent, body.slot, body.lane, body.child],
+    );
+    if (existingCertificate.rows[0]) {
+      const verified = validatePersistedCertificate(existingCertificate.rows[0], body, membership);
+      await ensureCertifiedEdge(client, body, verified.certificateHash);
+      await ensureCertificateOutbox(client, body, verified.certificateHash, verified.signers, verified.signatures);
+      return {
+        status: "duplicate",
+        federation: body.federation,
+        epoch: body.epoch,
+        certificateHash: verified.certificateHash,
+        signers: verified.validSigners,
+        lane: body.lane,
+      };
+    }
+
     const voteResult = await client.query(
       `SELECT validator_id, alg, signature FROM public.msr_v2_votes
         WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4
@@ -340,8 +488,7 @@ export async function certifyFederatedVotes(pool: Pool, body: ReceiptBody): Prom
       [body.federation, body.epoch, body.parent, body.slot, body.child, body.lane],
     );
     const signatures = voteResult.rows.map(signatureEntryFromRow);
-    const cert: QuorumCert = { body, sigs: signatures };
-    const verification = verifyQuorumCert(cert, membership);
+    const verification = verifyQuorumCert({ body, sigs: signatures }, membership);
     if (!verification.ok) {
       throw new FederationRuntimeError(
         verification.reason === "QUORUM_NOT_REACHED" ? "MSR_F_QUORUM_NOT_REACHED" : "MSR_F_CERTIFICATE_INVALID",
@@ -363,68 +510,16 @@ export async function certifyFederatedVotes(pool: Pool, body: ReceiptBody): Prom
        signers, JSON.stringify(signatures), certificateHash],
     );
     if (inserted.rows.length === 0) {
-      const existing = await client.query(
-        `SELECT cert_sha256, child_hash, lane FROM public.msr_v2_quorum_certs
-          WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND lane='strong_k1'
-          LIMIT 1 FOR KEY SHARE`,
-        [body.federation, body.epoch, body.parent, body.slot],
+      throw new FederationRuntimeError(
+        body.lane === "strong_k1" ? "MSR_F_STRONG_LANE_CONFLICT" : "MSR_F_CERTIFICATE_CONFLICT",
+        "The certificate conflicts with an existing lane decision or unique certificate constraint; retry to resolve the committed decision.",
+        409,
       );
-      if (body.lane === "strong_k1" && existing.rows[0] && existing.rows[0].child_hash !== body.child) {
-        throw new FederationRuntimeError("MSR_F_STRONG_LANE_CONFLICT", "A strong_k1 certificate already fixed a different child for this parent and slot.", 409);
-      }
-      const same = await client.query(
-        `SELECT cert_sha256 FROM public.msr_v2_quorum_certs WHERE cert_sha256=$1`,
-        [certificateHash],
-      );
-      if (same.rows.length === 0) {
-        throw new FederationRuntimeError("MSR_F_CERTIFICATE_CONFLICT", "Certificate conflicts with an existing unique lane or edge constraint.", 409);
-      }
     }
-
-    const edge = await client.query(
-      `INSERT INTO public.msr_v2_receipt_edges
-        (federation_id, epoch, parent_hash, child_hash, slot, lane, cert_sha256)
-       VALUES ($1,$2,$3,$4,$5,$6,$7)
-       ON CONFLICT (federation_id, child_hash) DO NOTHING
-       RETURNING child_hash`,
-      [body.federation, body.epoch, body.parent, body.child, body.slot, body.lane, certificateHash],
-    );
-    if (edge.rows.length === 0) {
-      const existingEdge = await client.query(
-        `SELECT cert_sha256, parent_hash, slot, lane FROM public.msr_v2_receipt_edges
-          WHERE federation_id=$1 AND child_hash=$2 FOR KEY SHARE`,
-        [body.federation, body.child],
-      );
-      const row = existingEdge.rows[0];
-      if (!row || row.cert_sha256 !== certificateHash || row.parent_hash !== body.parent ||
-          Number(row.slot) !== body.slot || row.lane !== body.lane) {
-        throw new FederationRuntimeError("MSR_F_EDGE_CONFLICT", "Receipt child is already linked to a different certificate or parent.", 409);
-      }
-    }
-    const outboxEventId = `msr-f/certificate/${certificateHash}`;
-    await enqueueBookPiOutbox(client, {
-      eventId: outboxEventId,
-      eventType: "MSR_F_CERTIFIED",
-      federation: body.federation,
-      epoch: body.epoch,
-      aggregateSha256: certificateHash,
-      payload: {
-        schema: "tamv.msr-f-certificate/v1",
-        eventId: outboxEventId,
-        federation: body.federation,
-        epoch: body.epoch,
-        lane: body.lane,
-        parent: body.parent,
-        child: body.child,
-        slot: body.slot,
-        certificateHash,
-        body,
-        signers,
-        signatures,
-      },
-    });
+    await ensureCertifiedEdge(client, body, certificateHash);
+    await ensureCertificateOutbox(client, body, certificateHash, signers, signatures);
     return {
-      status: inserted.rows.length === 0 ? "duplicate" : "inserted",
+      status: "inserted",
       federation: body.federation,
       epoch: body.epoch,
       certificateHash,
