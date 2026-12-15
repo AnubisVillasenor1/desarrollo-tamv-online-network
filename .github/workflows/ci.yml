@@ -182,6 +182,11 @@ jobs:
           pnpm db:migrate | tee /tmp/tamv-db-migration-verification.log
           grep -Eq 'Migrations: [0-9]+ already applied; 0 pending' /tmp/tamv-db-migration-verification.log
           grep -q 'PLAN ONLY: no schema or application data was changed.' /tmp/tamv-db-migration-verification.log
+      - name: Exercise MSR-F quorum, HWM and BookPI against real PostgreSQL
+        env:
+          TAMV_MSR_F_INTEGRATION: "1"
+          BOOKPI_INTEGRITY_SECRET: "tamv-msr-f-ci-bookpi-integrity-secret-2026"
+        run: pnpm msr-f:postgres:integration
 
   edge-msr-f:
     name: MSR-F edge WAL C tests (strict warnings and sanitizers)
