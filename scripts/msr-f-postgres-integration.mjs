@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import pg from "pg";
+import { canonicalJson, sha256Hex } from "../lib/msr/v2/canonical.ts";
 
 import {
   assessFederationWatermark,
@@ -224,10 +225,70 @@ async function main() {
     typeof row.prev_hash === "string",
   ));
 
-  const fullChain = await pool.query(
-    "SELECT valid, checked_events FROM public.bookpi_validate_chain($1)",
-    [integritySecret],
-  );
+  // A privileged PostgreSQL role bypasses RLS. Prove the chain verifier still
+  // isolates the requested actor explicitly rather than relying on RLS alone.
+  const otherActor = `ci:unrelated-bookpi-actor-${randomUUID()}`;
+  const otherCore = {
+    type: "CI_ISOLATION_PROBE",
+    id: randomUUID(),
+    sequence: 1,
+    prevHash: "0".repeat(64),
+    timestamp: new Date().toISOString(),
+    actorId: otherActor,
+    header: {
+      type: "CI_ISOLATION_PROBE",
+      source: "TAMV_CI",
+      protocol: "bookpi-actor-isolation-test/v1",
+      hehepcontext: { hexagon: "F7", domain: "CI" },
+    },
+    payload: { purpose: "prove actor-scoped chain validation" },
+    schemaVersion: "tamv.ci-bookpi-isolation/v1",
+    meta: { fixture: "actor-isolation" },
+  };
+  const otherCanonical = canonicalJson(otherCore);
+  const otherHash = sha256Hex(otherCanonical);
+  const otherIntegrity = createHash("sha3-512")
+    .update(`${integritySecret}:${otherHash}`, "utf8")
+    .digest("hex");
+  const probeClient = await pool.connect();
+  try {
+    await probeClient.query("BEGIN");
+    await probeClient.query("SELECT set_config('app.actor_id', $1, true)", [otherActor]);
+    await probeClient.query(
+      `INSERT INTO public.bookpi_events
+        (id,type,sequence,prev_hash,timestamp,actor_id,payload,schema_version,meta,header,hash,integrity,canonical)
+       VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9::jsonb,$10::jsonb,$11,$12,$13)`,
+      [otherCore.id, otherCore.type, otherCore.sequence, otherCore.prevHash, otherCore.timestamp,
+       otherCore.actorId, JSON.stringify(otherCore.payload), otherCore.schemaVersion,
+       JSON.stringify(otherCore.meta), JSON.stringify(otherCore.header), otherHash, otherIntegrity, otherCanonical],
+    );
+    await probeClient.query("COMMIT");
+  } catch (error) {
+    try { await probeClient.query("ROLLBACK"); } catch { /* preserve original error */ }
+    throw error;
+  } finally {
+    probeClient.release();
+  }
+
+  const verifierClient = await pool.connect();
+  let fullChain;
+  try {
+    await verifierClient.query("BEGIN");
+    await verifierClient.query(
+      "SELECT set_config('app.actor_id', $1, true)",
+      ["system:msr-f-federation"],
+    );
+    fullChain = await verifierClient.query(
+      "SELECT valid, checked_events FROM public.bookpi_validate_actor_chain($1, $2)",
+      ["system:msr-f-federation", integritySecret],
+    );
+    await verifierClient.query("COMMIT");
+  } catch (error) {
+    try { await verifierClient.query("ROLLBACK"); } catch { /* preserve original error */ }
+    throw error;
+  } finally {
+    verifierClient.release();
+  }
   assert.equal(fullChain.rows[0]?.valid, true);
   assert.ok(Number(fullChain.rows[0]?.checked_events) >= expectedOutboxIds.length);
 
