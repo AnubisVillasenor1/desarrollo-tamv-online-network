@@ -145,3 +145,21 @@ jobs:
           cd tamv-msr/tts
           python -m tts_ledger stress --blocks 2 --items 5 --validators 3 --threshold 2 --tamper 5 --json > /tmp/tts-stress.json
           python -c "import json; d=json.load(open('/tmp/tts-stress.json')); assert d['results']['chain_valid']; assert d['results']['tamper_all_detected']; assert d['results']['threshold_rejected_below_t']"
+
+  auth0-agent-skill:
+    name: Pinned Auth0 Agent Skill install contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up TAMV toolchain
+        uses: ./.github/actions/setup-tamv-toolchain
+      - name: Install pinned Auth0 Agent Skill
+        env:
+          DISABLE_TELEMETRY: "1"
+        run: pnpm skills:auth0:install
+      - name: Verify copied skill metadata and references
+        run: pnpm skills:auth0:verify
