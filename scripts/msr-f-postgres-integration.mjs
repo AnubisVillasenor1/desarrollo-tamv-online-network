@@ -168,7 +168,11 @@ async function main() {
     validatorId: members[2].id,
   });
   assert.equal(assessment.membershipEpoch, epoch);
-  assert.deepEqual(assessment.localHead, { epoch, height: watermarkHeight });
+  assert.deepEqual(assessment.localHead, {
+    epoch,
+    height: watermarkHeight,
+    headCertSha256: strongCertificate.certificateHash,
+  });
   assert.equal(assessment.assessment.status, "OK");
   assert.equal(assessment.peerEvidence.validSignatures, 3);
   assert.equal(assessment.watermarkClear, true);
