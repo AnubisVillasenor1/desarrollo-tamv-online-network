@@ -241,6 +241,8 @@ test("MSR-F runtime uses serializable transactions and verifies signatures befor
   assert.match(runtime, /existingCertificate/u);
   assert.match(runtime, /post-finality|already certified/u);
   assert.match(runtime, /MSR_F_N5_ROLLBACK/u);
+  assert.match(runtime, /async function ensureWatermarkOutbox/u);
+  assert.match(runtime, /if \(same\) \{\s*await ensureWatermarkOutbox/u);
 
   const integration = await readFile(new URL("../scripts/msr-f-postgres-integration.mjs", import.meta.url), "utf8");
   assert.match(integration, /replayedStrongCertificate/u);
