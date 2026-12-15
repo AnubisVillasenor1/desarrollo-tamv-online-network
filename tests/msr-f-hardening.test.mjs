@@ -119,7 +119,8 @@ function fakeFederationPool({
           if (sql.includes("SELECT epoch, height FROM public.msr_v2_hwm_heads")) {
             return { rows: localHead ? [localHead] : [] };
           }
-          if (sql.includes("FROM public.msr_v2_hwm_attestations")) {
+          if (sql.includes("SELECT attester_id, epoch, height, head_cert_sha256, signature") &&
+              sql.includes("FROM public.msr_v2_hwm_attestations")) {
             return { rows: peerAttestations };
           }
           if (sql.includes("INSERT INTO public.msr_v2_hwm_attestations")) {
