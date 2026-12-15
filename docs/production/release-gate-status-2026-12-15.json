@@ -1,95 +1,119 @@
 {
   "schemaVersion": "tamv-release-gate-status/v1",
-  "observedAt": "2026-12-15T17:05:47Z",
-  "branch": "main",
-  "assessedCommit": "98c3d32849586131ce008a31a0a84100efb83839",
-  "assessmentScope": "Último estado observable del candidato main antes de las correcciones de esta rama. No se aplica automáticamente a commits posteriores.",
+  "observedAt": "2026-12-15T17:37:24.498Z",
+  "branch": "audit/production-hardening-2026-12-15",
+  "assessedCommit": "921ea9210f9cb58fe4e643688236568bc9fa9512",
+  "assessmentScope": "Resultado de CI de la rama de auditoría para el SHA ensayado indicado. Tests, TypeScript y build pasaron en GitHub Actions; la puerta de despliegue se mantiene bloqueada porque el segundo proyecto Vercel sigue devolviendo build-rate-limit. No implica que la rama esté fusionada en main ni que todos los servicios estén en producción.",
   "criticalGates": [
     {
       "id": "tests",
       "label": "Suite automatizada",
-      "state": "failed",
-      "evidence": "1 de 1.423 pruebas falló: tests/isabella-federation-nanolize.test.mjs:91. La igualdad del corpus generado y versionado falló por deriva en README.md y AGENTS.md.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49599927643"
+      "state": "passed",
+      "evidence": "CI #539 finalizó en éxito en el SHA ensayado: 1.427 pruebas aprobadas y 0 fallidas en la suite principal; las suites complementarias Python y C con sanitizadores también pasaron.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053"
     },
     {
       "id": "typecheck",
       "label": "TypeScript estricto",
-      "state": "not_run",
-      "evidence": "El job de calidad se detuvo en la etapa de tests; typecheck no se ejecutó en esta corrida.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49599927643"
+      "state": "passed",
+      "evidence": "El paso TypeScript validation (tsc --noEmit) finalizó en éxito en la misma corrida y SHA.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053"
     },
     {
       "id": "production-build",
       "label": "Build de producción",
-      "state": "not_run",
-      "evidence": "El job de calidad se detuvo en la etapa de tests; el build no se ejecutó en esta corrida.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49599927643"
+      "state": "passed",
+      "evidence": "El paso Production build finalizó en éxito en la misma corrida y SHA, después de pasar corpus, presentación, registro de puertas, tests y TypeScript.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053"
     },
     {
       "id": "vercel-deployment",
-      "label": "Despliegue Vercel del candidato",
+      "label": "Despliegue integral de las superficies Vercel",
       "state": "blocked",
-      "evidence": "Los checks de Vercel para desarrollo-tamv-online-network y tamv-online-open-science reportaron build-rate-limit. No existe evidencia de un despliegue verificado para este SHA.",
-      "sourceUrl": "https://vercel.com/tamv-ai?upgradeToPro=build-rate-limit"
+      "evidence": "GitHub reporta éxito para Vercel – desarrollo-tamv-online-network y para Vercel Deployments – Team Real del Monte/tamv-ai en este SHA. Sin embargo, Vercel – tamv-online-open-science continúa en failure con build-rate-limit. No se ha verificado la URL pública final del conjunto ni un despliegue de todos los proyectos enlazados; la salida integral a producción se mantiene bloqueada.",
+      "sourceUrl": "https://vercel.com/tamv-online-network?upgradeToPro=build-rate-limit"
     }
   ],
   "supplementalChecks": [
     {
       "id": "secret-scanning",
+      "label": "Escaneo de secretos",
       "state": "passed",
-      "evidence": "El workflow de secret scanning terminó correctamente en el mismo SHA.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643340",
-      "label": "Escaneo de secretos"
+      "evidence": "El workflow de secret scanning terminó correctamente para el SHA ensayado.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009031"
     },
     {
       "id": "codeql",
+      "label": "Análisis estático CodeQL",
+      "state": "unknown",
+      "evidence": "El run #367 seguía en progreso al registrar este corte; no se declara resultado hasta que termine.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009111"
+    },
+    {
+      "id": "license-sbom-release-evidence",
+      "label": "Licencias, SBOM y evidencia de release",
       "state": "passed",
-      "evidence": "El workflow CodeQL terminó correctamente en el mismo SHA.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643259",
-      "label": "Análisis estático CodeQL"
+      "evidence": "El workflow License, SBOM and release evidence finalizó en éxito para el SHA ensayado.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604008959"
     },
     {
       "id": "production-dependency-audit",
+      "label": "Auditoría de dependencias de producción",
       "state": "passed",
-      "evidence": "El job de auditoría de dependencias de producción terminó correctamente.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
-      "label": "Auditoría de dependencias de producción"
+      "evidence": "El job de auditoría de dependencias de producción terminó en éxito dentro de CI #539.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053"
     },
     {
       "id": "python-governance",
+      "label": "Pruebas Python de gobernanza",
       "state": "passed",
-      "evidence": "Las pruebas Python de gobernanza terminaron correctamente.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
-      "label": "Pruebas Python de gobernanza"
+      "evidence": "GovCard unificado y ledger híbrido TTS terminaron en éxito dentro de CI #539.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053"
     },
     {
       "id": "postgres-migration-integration",
+      "label": "Integración PostgreSQL de migraciones y replay safety",
       "state": "passed",
-      "evidence": "La integración de bootstrap de migraciones y replay safety PostgreSQL terminó correctamente en la base de datos de CI.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
-      "label": "Integración PostgreSQL de migraciones y replay safety"
-    },
-    {
-      "id": "tts-ledger",
-      "state": "passed",
-      "evidence": "La suite Python del ledger híbrido TTS terminó correctamente.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
-      "label": "Pruebas del ledger TTS"
+      "evidence": "El job terminó en éxito en una base PostgreSQL efímera de CI; no acredita que la base productiva esté migrada.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053"
     },
     {
       "id": "edge-msr-f-sanitizers",
+      "label": "Pruebas MSR-F edge con sanitizadores",
       "state": "passed",
-      "evidence": "Las pruebas C de edge MSR-F con advertencias estrictas y sanitizadores terminaron correctamente.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
-      "label": "Pruebas MSR-F edge con sanitizadores"
+      "evidence": "Compilación C con advertencias estrictas y ejecución ASan/UBSan finalizaron en éxito.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053"
     },
     {
       "id": "auth0-agent-skill",
+      "label": "Contrato de instalación de la skill Auth0",
       "state": "passed",
-      "evidence": "El contrato de instalación/verificación de la skill Auth0 terminó correctamente; no certifica la configuración real de Auth0 en producción.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
-      "label": "Contrato de instalación de la skill Auth0"
+      "evidence": "La instalación/verificación fijada de la skill pasó; esto no prueba credenciales ni el tenant Auth0 real de producción.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053"
+    },
+    {
+      "id": "repository-gap-audit",
+      "label": "Auditoría estricta de brechas del repositorio",
+      "state": "passed",
+      "evidence": "Inventario estático: 3.716 archivos, 78 páginas, 154 Route Handlers y 48 migraciones; 0 hallazgos altos, 3 medios documentados de colisiones legacy y 2 informativos.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053"
+    },
+    {
+      "id": "environment-contract",
+      "label": "Contrato de variables de entorno",
+      "state": "passed",
+      "evidence": "Se documentaron 116 variables; 112 usadas, cero sin documentar y cero documentadas sin uso.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053"
     }
-  ]
+  ],
+  "validationRun": {
+    "provider": "GitHub Actions",
+    "runId": 49604009053,
+    "runNumber": 539,
+    "conclusion": "success",
+    "url": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053",
+    "testedCommit": "921ea9210f9cb58fe4e643688236568bc9fa9512",
+    "primaryTestCount": 1427,
+    "primaryTestFailures": 0
+  }
 }
