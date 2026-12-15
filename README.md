@@ -61,7 +61,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 
 **Porcentaje real (evidencia local, no certificación):**
 
-- **Código/funciones construidas:** 69 % (25/36 funciones con implementación en repo; conteo sin ponderar por tamaño/importancia). Fuente: bloque `functional-status`.
+- **Código/funciones construidas:** 68 % (25/37 funciones con implementación en repo; conteo sin ponderar por tamaño/importancia). Fuente: bloque `functional-status`.
 - **Comprobación local (servidor local/pruebas de recorrido):** 23 % (8/35). No equivale a producción.
 - **Preparación declarada de release (conteo mixto):** 65 % verificado + 15 % declarado + 20 % desconocido. Fuente: `docs/production/readiness-scorecard.md` / `npm run progress:report`.
 - **Despliegue/producción confirmado desde este entorno:** 0 % verificable. No hay evidencia en este repo/entorno de despliegue activo verificado; el corte previo documentado en README registró checks CI/Vercel/seguridad en fallo o sin confirmación para el SHA citado; no hay `DATABASE_URL`/acceso operador para validar migraciones ni aplicación real.
@@ -70,14 +70,14 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-15. **36 funciones**: 25 construidas (**69 %**), de ellas 8 comprobadas en un servidor local (**22 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-15. **37 funciones**: 25 construidas (**68 %**), de ellas 8 comprobadas en un servidor local (**22 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
 | Comprobada en un servidor local | 8 | 22 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 28 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 27 % |
 | Implementada, requiere configurar un servicio externo | 7 | 19 % |
-| Parcial | 4 | 11 % |
+| Parcial | 5 | 14 % |
 | No implementada | 7 | 19 % |
 
 | Área | Función | Estado | Evidencia |
@@ -90,6 +90,7 @@ Revisado el 2026-12-15. **36 funciones**: 25 construidas (**69 %**), de ellas 8 
 | Cuentas | Recuperación de contraseña y verificación de correo | Parcial | `app/forgot-password, app/reset-password, lib/auth.ts, tests/account-settings-recovery-contract.test.mjs` |
 | Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
 | Cuentas | Ajustes autenticados del nombre visible del perfil | Parcial | `app/ajustes, components/account-settings-form.tsx, tests/account-settings-recovery-contract.test.mjs` |
+| Multimedia | Recursos contextuales: imágenes, videos y reproductor de audio | Parcial | `components/tamv-section-media.tsx, public/visuals, tests/media-publication-integrity.test.mjs` |
 | Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
 | Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
 | Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |
