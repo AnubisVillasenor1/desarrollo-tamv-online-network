@@ -83,7 +83,7 @@ CREATE OR REPLACE FUNCTION public.msr_v2_bookpi_outbox_lease(
 )
 RETURNS SETOF public.msr_v2_bookpi_outbox
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
   IF p_lease_owner IS NULL OR length(btrim(p_lease_owner)) NOT BETWEEN 1 AND 128 THEN
     RAISE EXCEPTION 'msr_v2_bookpi_outbox: lease owner must contain 1..128 characters';
@@ -115,7 +115,7 @@ BEGIN
    WHERE outbox.event_id = candidates.event_id
   RETURNING outbox.*;
 END;
-$;
+$$;
 -- Acknowledgement is conditional on the active lease owner. A stale worker
 -- cannot complete an event after its lease has expired and been reclaimed.
 CREATE OR REPLACE FUNCTION public.msr_v2_bookpi_outbox_ack(
@@ -124,7 +124,7 @@ CREATE OR REPLACE FUNCTION public.msr_v2_bookpi_outbox_ack(
 )
 RETURNS boolean
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   affected integer;
 BEGIN
@@ -141,7 +141,7 @@ BEGIN
   GET DIAGNOSTICS affected = ROW_COUNT;
   RETURN affected = 1;
 END;
-$;
+$$;
 -- Failed deliveries retry with caller-bounded delay; after 12 leases the event
 -- moves to dead_letter and requires an explicit operator repair.
 CREATE OR REPLACE FUNCTION public.msr_v2_bookpi_outbox_fail(
@@ -152,7 +152,7 @@ CREATE OR REPLACE FUNCTION public.msr_v2_bookpi_outbox_fail(
 )
 RETURNS text
 LANGUAGE plpgsql
-AS $
+AS $$
 DECLARE
   next_status text;
 BEGIN
@@ -180,5 +180,5 @@ BEGIN
   END IF;
   RETURN next_status;
 END;
-$;
+$$;
 COMMIT;
