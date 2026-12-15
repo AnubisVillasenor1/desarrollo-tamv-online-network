@@ -188,6 +188,7 @@ test("BookPI sink enforces a separate integrity secret and remains aligned with 
   const route = await readFile(new URL("../app/api/v2/msr/federation/bookpi/outbox/[action]/route.ts", import.meta.url), "utf8");
   const migration = await readFile(new URL("../migrations/0040_bookpi_actor_scoped_ledger.sql", import.meta.url), "utf8");
   const actorValidationMigration = await readFile(new URL("../migrations/0041_bookpi_actor_scoped_chain_validation.sql", import.meta.url), "utf8");
+  const outboxRecoveryMigration = await readFile(new URL("../migrations/0042_msr_f_bookpi_outbox_crash_recovery.sql", import.meta.url), "utf8");
 
   assert.match(serviceCrypto, /SHA3-512\(secret \|\| eventHash\)/u);
   assert.match(serviceCrypto, /eventCore/u);
@@ -200,4 +201,8 @@ test("BookPI sink enforces a separate integrity secret and remains aligned with 
   assert.match(actorValidationMigration, /bookpi_validate_actor_chain/u);
   assert.match(actorValidationMigration, /current_setting\('app\.actor_id', true\)/u);
   assert.match(actorValidationMigration, /WHERE actor_id = expected_actor_id/u);
+  assert.match(outboxRecoveryMigration, /attempts >= 12/u);
+  assert.match(outboxRecoveryMigration, /status = 'dead_letter'/u);
+  assert.match(outboxRecoveryMigration, /msr_v2_bookpi_outbox_lease_tuple_check/u);
+  assert.match(outboxRecoveryMigration, /attempts < 12/u);
 });
