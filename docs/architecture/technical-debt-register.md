@@ -126,3 +126,14 @@ La ejecución de GitHub Actions sobre `main` (commit `98c3d32849586131ce008a31a0
 6. **P1 — Operación:** falta evidencia de restauración de backups, alertas, aislamiento multi-tenant de ML y pruebas E2E con proveedores/secretos reales.
 
 La métrica existente de preparación de repositorio debe seguir separada del estado del release. El porcentaje de preparación sólo sube si cambia la rúbrica y su evidencia; un commit, un documento o un test escrito no es por sí mismo una prueba de producción.
+
+
+## Estado de CI actualizado — 2026-12-15, SHA `921ea92`
+
+CI #539 finalizó en éxito: **1.427 pruebas aprobadas, 0 fallidas; TypeScript estricto aprobado; build de producción aprobado**. Pasaron asimismo la comprobación del corpus reproducible, la presentación generada, el registro de puertas, PostgreSQL/replay safety, TTS, GovCard, Auth0 skill, auditoría de dependencias y MSR-F edge con sanitizadores.
+
+La deuda P0 inmediata del corpus y el import TS `QuorumCert` sin uso se cerraron en el candidato ensayado. Los artefactos de presentación y corpus ahora tienen una cadena explícita `pnpm derived:build` / `pnpm derived:check`; CI los valida en el orden correcto.
+
+**Avance registrado:** 75 % (3 de 4 puertas críticas) sobre el SHA ensayado; el cuarto control permanece bloqueado por el segundo proyecto Vercel `tamv-online-open-science` con `build-rate-limit`. El marcador independiente de preparación del repositorio sigue en 65 % verificado. No son métricas intercambiables, y el repositorio no se considera listo para producción integral hasta que el despliegue quede disponible y verificado.
+
+La auditoría sigue dejando como trabajo P1: pruebas E2E con proveedores/credenciales reales, backups restaurados y alertas ensayadas, aislamiento de ML multi-tenant, borrado/retención/anonimización de cuenta, y un contrato OpenAPI por método/ruta no GET. Las tres colisiones legacy de secuencias 0016, 0017 y 0031 continúan documentadas; no se deben reescribir migraciones históricas aplicadas.
