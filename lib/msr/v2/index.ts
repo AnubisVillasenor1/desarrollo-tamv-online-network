@@ -201,21 +201,6 @@ export {
 } from "./errors.ts";
 export type { MsrErrorCode, ProblemDetails } from "./errors.ts";
 
-export {
-  FederationRuntimeError,
-  recordFederatedVote,
-  certifyFederatedVotes,
-  recordWatermarkHead,
-  assessFederationWatermark,
-  readFederationRuntimeStatus,
-} from "./federation-runtime.ts";
-export type {
-  FederatedVoteInput,
-  FederatedWriteResult,
-  WatermarkWriteResult,
-  FederationWatermarkAssessmentInput,
-  FederationWatermarkAssessmentResult,
-} from "./federation-runtime.ts";
 
 /** PostgreSQL-backed MSR-F runtime and peer anti-rollback assessment. */
 export {
