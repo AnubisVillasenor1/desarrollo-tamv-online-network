@@ -36,6 +36,12 @@ export async function POST(request: Request): Promise<Response> {
     return NextResponse.json({
       success: true,
       data: result,
+      // Expose the safety decision at the response root for API consumers.
+      // This is a status signal only; it does not grant signing authority.
+      n5Required: result.n5Required,
+      watermarkClear: result.watermarkClear,
+      signingMustRemainBlocked: result.n5Required,
+      operatorReviewRequired: result.n5Required,
       note: "watermarkClear sólo confirma que la cabeza local no está por detrás de la evidencia HWM disponible; no concede autoridad ni habilita por sí sola una firma.",
     }, {
       headers: FEDERATION_NO_STORE,
