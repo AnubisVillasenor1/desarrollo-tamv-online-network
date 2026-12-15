@@ -55,3 +55,29 @@ Cambios implementados en esta rama:
 ## Regla de salida a producción
 
 No declarar el proyecto listo porque la compilación pase o porque el marcador de preparación sea 65 %. Deben converger: suite verde, TypeScript, build, revisión de secretos/licencias, migraciones del entorno objetivo, pruebas de staging, despliegue del SHA esperado y verificación posterior al despliegue. El estado observable y su commit quedan registrados en `docs/production/release-gate-status-2026-12-15.json`.
+
+
+## Actualización verificable del candidato — CI #539
+
+**SHA ensayado:** `921ea9210f9cb58fe4e643688236568bc9fa9512`  
+**GitHub Actions:** [CI #539 — resultado completo](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49604009053)  
+**Estado de CI:** éxito.
+
+La corrección del corpus de Isabella quedó validada por la cadena de pruebas: `Validate generated presentation`, `Validate reproducible Isabella corpus`, `Validate release-gate evidence snapshot`, la suite principal (**1.427 aprobadas, 0 fallidas**), TypeScript estricto y build de producción pasaron sobre el mismo SHA. También terminaron en éxito los jobs PostgreSQL/replay safety, TTS, GovCard, Auth0 Agent Skill, auditoría de dependencias y MSR-F C con sanitizadores. El escaneo de secretos y el paquete de licencia/SBOM/evidencia de release también terminaron correctamente. CodeQL seguía ejecutándose al cierre de este registro; su resultado queda como desconocido hasta completar el workflow.
+
+### Progreso del candidato
+
+- **Puertas críticas de release:** **3/4 = 75 %** para `921ea92`: pruebas, TypeScript y build aprobados; despliegue integral bloqueado.
+- **Preparación del repositorio:** sigue siendo **65 % verificado** según la rúbrica establecida en `docs/production/readiness-scorecard.md`. No se cambió esa puntuación porque mide otra cosa.
+- **Despliegue:** GitHub registra un estado Vercel satisfactorio para `desarrollo-tamv-online-network` y controles de despliegue positivos para el SHA, pero `tamv-online-open-science` sigue en `build-rate-limit`. No se declara producción integral ni se presenta un smoke test histórico como validación del candidato actual.
+
+### Corrección de deuda aplicada
+
+1. Se excluyó `AGENTS.md` generado por Next.js del corpus estable y se regeneró el corpus a partir de fuentes de producto versionadas.
+2. Se incorporó una prueba de regresión para evitar que ese archivo vuelva a entrar al corpus.
+3. Se ordenó CI para validar primero la presentación generada y después el corpus que la ingiere.
+4. Se añadieron `pnpm derived:build` y `pnpm derived:check` para expresar esa dependencia de forma reproducible.
+5. Se añadió un reporter de puertas críticas que no confunde el 65 % de preparación del repositorio con el avance real del release.
+6. Se retiró el import de tipo no utilizado `QuorumCert` de `lib/msr/v2/federation-runtime.ts`, que TypeScript reveló tras desbloquear las pruebas.
+
+La deuda P0 de reproducibilidad del corpus, el import TS sin uso y los artefactos derivados quedó corregida y comprobada en CI. Continúa abierto el bloqueo de despliegue multi-proyecto y la necesidad de una verificación HTTP del candidato desplegado.
