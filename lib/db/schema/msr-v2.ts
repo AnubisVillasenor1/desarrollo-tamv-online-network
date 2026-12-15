@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
-  bytea,
+  customType,
   check,
   foreignKey,
   index,
@@ -18,6 +18,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 /**
  * Transactional MSR v2 persistence.
