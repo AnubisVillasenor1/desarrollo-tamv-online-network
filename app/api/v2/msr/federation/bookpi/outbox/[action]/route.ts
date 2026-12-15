@@ -8,6 +8,7 @@ import {
   failBookPiOutbox,
   leaseBookPiOutbox,
 } from "@/lib/msr/v2/bookpi-outbox";
+import { dispatchBookPiOutboxBatch } from "@/lib/msr/v2/bookpi-sink";
 import { pool } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -44,7 +45,11 @@ const failSchema = z.object({
   retryDelaySeconds: z.number().int().min(1).max(3600).optional(),
 }).strict();
 
-const actionSchema = z.enum(["lease", "ack", "fail"]);
+const dispatchSchema = leaseSchema.extend({
+  retryDelaySeconds: z.number().int().min(1).max(3600).optional(),
+}).strict();
+
+const actionSchema = z.enum(["lease", "ack", "fail", "dispatch"]);
 
 export async function POST(
   request: Request,
@@ -82,6 +87,24 @@ export async function POST(
       if (!parsed.success) return problem(422, "BOOKPI_LEASE_SCHEMA_INVALID", "La solicitud de leasing no cumple el esquema.");
       const events = await leaseBookPiOutbox(pool, parsed.data);
       return NextResponse.json({ success: true, data: { count: events.length, events } }, { headers: NO_STORE });
+    }
+
+    if (action.data === "dispatch") {
+      const parsed = dispatchSchema.safeParse(body);
+      if (!parsed.success) return problem(422, "BOOKPI_DISPATCH_SCHEMA_INVALID", "La solicitud de despacho no cumple el esquema.");
+      if (!process.env.BOOKPI_INTEGRITY_SECRET || process.env.BOOKPI_INTEGRITY_SECRET.length < 32) {
+        return problem(503, "BOOKPI_INTEGRITY_SECRET_NOT_CONFIGURED", "El sello de integridad BookPI no está configurado.");
+      }
+      const result = await dispatchBookPiOutboxBatch(pool, parsed.data);
+      return NextResponse.json({
+        success: result.failed === 0,
+        data: result,
+        delivery: "POSTGRES_ATOMIC_BOOKPI_APPEND_AND_OUTBOX_ACK",
+        note: "El evento BookPI y la confirmación del outbox se confirman o revierten en la misma transacción PostgreSQL.",
+      }, {
+        status: result.failed === 0 ? 200 : 207,
+        headers: NO_STORE,
+      });
     }
 
     if (action.data === "ack") {
