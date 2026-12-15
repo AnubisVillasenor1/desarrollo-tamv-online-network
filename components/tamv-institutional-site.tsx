@@ -12,6 +12,7 @@ import { TamvHomeBriefing, TamvHomePillars } from "./tamv-home-briefing"
 import { TamvPrinciplesBridge } from "./tamv-principles-bridge"
 import { TamvMcpSpotlight } from "./tamv-mcp-spotlight"
 import { TamvTerritorialSandbox } from "./tamv-territorial-sandbox"
+import { TamvWelcomeJourney } from "@/components/tamv-welcome-journey"
 
 export function TamvInstitutionalSite({ locale = "es" }: { locale?: Locale }) {
   const english = locale === "en"
@@ -19,7 +20,10 @@ export function TamvInstitutionalSite({ locale = "es" }: { locale?: Locale }) {
     <>
       <TamvNavigationChrome locale={locale} />
       <main id="contenido" lang={locale}>
-        <section id="inicio" className="tamv-hero-banner" aria-label={english ? "TAMV Online Network institutional banner" : "Banner institucional de TAMV Online Network"}>
+        <TamvWelcomeJourney locale={locale} />
+        <details id="recorrido-avanzado" className="tamv-deep-dive">
+          <summary>{english ? "Explore the full atlas, research tools and technical foundations" : "Explorar el atlas completo, las herramientas de investigación y sus fundamentos técnicos"}</summary>
+        <section className="tamv-hero-banner" aria-label={english ? "TAMV Online Network institutional banner" : "Banner institucional de TAMV Online Network"}>
           <picture>
             <source
               type="image/avif"
@@ -120,6 +124,7 @@ export function TamvInstitutionalSite({ locale = "es" }: { locale?: Locale }) {
             <TamvMindMap mapId="governance" locale={locale} />
             <TamvSectionMedia area="home" locale={locale} />
           </div>
+        </details>
         </details>
       </main>
       <footer className="site-footer" lang={locale}>

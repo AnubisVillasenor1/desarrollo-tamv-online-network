@@ -58,12 +58,13 @@ Este inventario se contrasta con los archivos versionados del directorio `migrat
 
 Se añadió una prueba de regresión para cargar el directorio real `migrations/` y comprobar que los identificadores numéricos sean únicos, además de las pruebas unitarias del contrato del plan.
 
-## Colisiones legadas documentadas (0016 y 0017)
+## Colisiones legadas documentadas (0016, 0017 y 0031)
 
-Dos prefijos aparecen en dos archivos cada uno. Son inmutables: el migrador registra cada archivo por nombre y SHA-256, y renombrarlos haría que las migraciones ya registradas parezcan pendientes. La lista vive en `DOCUMENTED_LEGACY_COLLISIONS` (`scripts/db-migration-contract.mjs`) y la usan tanto la prueba de regresión como `pnpm audit:gaps`. Cualquier colisión fuera de esa lista sigue siendo de severidad alta y bloquea `--strict`.
+Tres prefijos aparecen en dos archivos cada uno. Estas colisiones son deuda histórica, no un patrón permitido para nuevas migraciones. Los nombres existentes se conservan porque el migrador registra cada archivo por nombre y SHA-256; renombrar una migración ya aplicada la haría parecer pendiente. La lista canónica vive en `DOCUMENTED_LEGACY_COLLISIONS` (`scripts/db-migration-contract.mjs`) y la comparten el migrador, la auditoría y las pruebas. Cualquier colisión no listada —incluida una tercera migración que reutilice uno de estos prefijos— sigue siendo de severidad alta y bloquea `--strict`. Las migraciones nuevas deben usar prefijos únicos posteriores al máximo existente.
 
 - `0016_community_forum_moderation.sql` y `0016_orcid_oauth.sql`
 - `0017_encyclopedia_private_content.sql` y `0017_forum_moderation_audit.sql`
+- `0031_forum_community_features.sql` y `0031_isabella_ml_training_consents.sql`
 
 Reconciliar la línea base de la base compartida (cuáles nombres están registrados) requiere inspeccionar `public.tamv_schema_migrations` en cada entorno. Hasta entonces, no se renombran ni se reordenan estos archivos.
 

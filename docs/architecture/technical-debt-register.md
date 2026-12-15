@@ -67,3 +67,21 @@ Las colisiones conocidas de prefijo (0016, 0017, 0031) se mantienen sin renombra
 ## Evidencia y límites
 
 Los cambios de autenticación y las pruebas se versionan en esta rama. La suite, el typecheck, el build, los flujos E2E con proveedor de correo, la configuración de staging y los checks remotos deben ejecutarse en el entorno autorizado antes de afirmar que la deuda está cerrada.
+
+
+## Isabella / agent runtime: capability policy increment (2026-12-13)
+
+**Implemented in this branch:** `lib/isabella/agent-capability-policy.ts` defines a versioned, immutable capability registry and a deterministic fail-closed evaluator. `tests/agent-capability-policy.test.mjs` covers unknown IDs, authentication, purpose, scope, default-off rollout, environment boundaries, explicit approval and the permanently unavailable shell capability.
+
+**Boundary:** this is a policy primitive with limited route integration, not a complete agent runtime. It is enforced on internal `POST orion/search`, `POST mnemos/verify`, and `GET mnemos/record/:id` after the internal bearer token check, with scopes/purpose assigned server-side. It does not execute tools, resolve end-user identity, load approvals from a trusted store, write BookPI events, sandbox code, or guarantee that all existing Isabella routes call it. The optional `enabledCapabilities` list is only safe when assembled server-side from a reviewed rollout configuration; never accept it from the client.
+
+| Gap | Priority | Closure evidence |
+|---|---|---|
+| Policy evaluator not yet wired into every tool/connector dispatch path (only internal ORION search, MNEMOS verify, and MNEMOS record reads are guarded) | P0 | Inventory dispatch entry points; integration tests prove denied requests never call an adapter |
+| Rollout and approval state not yet backed by trusted persistent policy/approval records | P0 | Authenticated approver identity, expiry/revocation, replay protection and durable decision evidence |
+| No isolated tool execution runtime added by this increment | P0 before arbitrary execution | Isolated worker/sandbox with network/filesystem policy, timeout, cancellation and resource quotas |
+| Decision events not yet connected to BookPI/MSR | P1 | Durable, redacted audit event with policy version, actor/tenant, capability, decision code and correlation ID |
+| Hermes patterns require selective, license-aware adaptation | P1 | Feature-by-feature design review; no wholesale runtime or UI replacement |
+| Model quality and scaling lack a TAMV benchmark manifest | P1 | Versioned held-out benchmark covering language, source grounding, citation quality, safety, latency and cost |
+
+The new policy tests are not evidence that the full repository suite, typecheck, production build, PostgreSQL integration, remote CI, security scans or Vercel deployment have passed. These remain release gates and must be run against the candidate SHA.
