@@ -302,6 +302,9 @@ test("peer watermark quorum assessment uses latest sealed epoch and persisted lo
     validatorId: keys[0].id,
   });
   assert.equal(behindPool.peerRowsReturned, 2);
+  assert.equal(behind.peerEvidence.received, 2);
+  assert.equal(behind.peerEvidence.validSignatures, 2);
+  assert.deepEqual(behind.peerEvidence.invalidAttesters, []);
   assert.equal(behind.assessment.validAttestations, 2);
   assert.equal(behind.assessment.status, "ROLLBACK_DETECTED");
   assert.equal(behind.n5Required, true);
