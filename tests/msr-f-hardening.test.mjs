@@ -355,6 +355,23 @@ test("peer watermark quorum assessment uses latest sealed epoch and persisted lo
   assert.equal(current.assessment.status, "OK");
   assert.equal(current.n5Required, false);
   assert.equal(current.watermarkClear, true);
+
+  const futureEpochPool = fakeFederationPool({
+    keys, quorum: 2,
+    // A persisted head beyond the latest sealed epoch is not a valid "ahead"
+    // state: it indicates restore/schema divergence and must require N5.
+    localHead: { epoch: 4, height: 1, head_cert_sha256: attestations[0].headCertSha256 },
+    peerAttestations: peerRows,
+  });
+  const futureEpoch = await assessFederationWatermark(futureEpochPool, {
+    federation: 1,
+    validatorId: keys[0].id,
+  });
+  assert.equal(futureEpoch.membershipEpoch, 3);
+  assert.equal(futureEpoch.localHead?.epoch, 4);
+  assert.equal(futureEpoch.assessment.status, "LOCAL_HEAD_MISMATCH");
+  assert.equal(futureEpoch.n5Required, true);
+  assert.equal(futureEpoch.watermarkClear, false);
 });
 
 test("MSR-F runtime route inventory includes the peer N5 assessment endpoint", async () => {
