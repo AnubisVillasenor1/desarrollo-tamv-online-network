@@ -261,7 +261,10 @@ test("N5 runtime failures are machine-readable and watermark ingestion does not 
   assert.match(http, /operatorReviewRequired: true/u);
   assert.match(watermarkRoute, /watermarks\/assess/u);
   assert.doesNotMatch(watermarkRoute, /n5:\s*false/u);
-  assert.match(assessmentRoute, /n5Required/u);
+  assert.match(assessmentRoute, /n5Required: result\.n5Required/u);
+  assert.match(assessmentRoute, /watermarkClear: result\.watermarkClear/u);
+  assert.match(assessmentRoute, /signingMustRemainBlocked: result\.n5Required/u);
+  assert.match(assessmentRoute, /operatorReviewRequired: result\.n5Required/u);
 });
 
 
