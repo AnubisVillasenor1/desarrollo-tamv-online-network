@@ -838,7 +838,7 @@ export async function assessFederationWatermark(
         .map((attestation) => attestation.attester),
       requiredQuorum: watermarkMembership.quorum,
     };
-    const assessment: WatermarkAssessment = localHead
+    const baselineAssessment: WatermarkAssessment = localHead
       ? assessWatermark({ local: localHead, attestations, membership: watermarkMembership })
       : {
           status: "NO_QUORUM_EVIDENCE",
@@ -846,6 +846,15 @@ export async function assessFederationWatermark(
           attestations: 0,
           validAttestations: 0,
         };
+
+    // A locally persisted head cannot be newer than the latest sealed epoch
+    // loaded from the same canonical runtime snapshot. Treat that impossible
+    // state as N5/integrity divergence rather than granting a false clearance
+    // merely because the local coordinates compare "ahead" of peer evidence.
+    const assessment: WatermarkAssessment =
+      localHead !== null && localHead.epoch > latestEpoch
+        ? { ...baselineAssessment, status: "LOCAL_HEAD_MISMATCH" }
+        : baselineAssessment;
 
     await client.query("COMMIT");
     began = false;
