@@ -306,6 +306,88 @@ async function main() {
   assert.equal(fullChain.rows[0]?.valid, true);
   assert.ok(Number(fullChain.rows[0]?.checked_events) >= expectedOutboxIds.length);
 
+  // Integrity must validate both chain continuity and the row-to-canonical
+  // binding, not only whether a stored canonical string hashes to its hash.
+  function makeIntegrityProbe(actualActorId, sequence, canonicalActorId = actualActorId) {
+    const id = randomUUID();
+    const type = "CI_BOOKPI_INTEGRITY_PROBE";
+    const timestamp = new Date().toISOString();
+    const prevHash = "0".repeat(64);
+    const header = {
+      type,
+      source: "TAMV_CI",
+      protocol: "tamv-federation-v1",
+      hehepcontext: { hexagon: "F7", domain: "MSR-F" },
+    };
+    const payload = { purpose: "validate BookPI sequence and canonical column binding" };
+    const schemaVersion = "tamv.ci-bookpi-integrity-probe/v1";
+    const meta = { fixture: "integrity-probe" };
+    const core = {
+      type, id, sequence, prevHash, timestamp, actorId: canonicalActorId,
+      header, payload, schemaVersion, meta,
+    };
+    const canonical = canonicalJson(core);
+    const hash = sha256Hex(canonical);
+    const integrity = createHash("sha3-512")
+      .update(`${integritySecret}:${hash}`, "utf8")
+      .digest("hex");
+    return {
+      id, type, sequence, prevHash, timestamp, canonicalActorId, actualActorId,
+      payload, schemaVersion, meta, header, hash, integrity, canonical,
+    };
+  }
+
+  async function insertIntegrityProbe(probe) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT set_config('app.actor_id', $1, true)", [probe.actualActorId]);
+      await client.query(
+        `INSERT INTO public.bookpi_events
+          (id,type,sequence,prev_hash,timestamp,actor_id,payload,schema_version,meta,header,hash,integrity,canonical)
+         VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9::jsonb,$10::jsonb,$11,$12,$13)`,
+        [probe.id, probe.type, probe.sequence, probe.prevHash, probe.timestamp, probe.actualActorId,
+         JSON.stringify(probe.payload), probe.schemaVersion, JSON.stringify(probe.meta),
+         JSON.stringify(probe.header), probe.hash, probe.integrity, probe.canonical],
+      );
+      await client.query("COMMIT");
+    } catch (error) {
+      try { await client.query("ROLLBACK"); } catch { /* preserve original failure */ }
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async function validateIntegrityProbe(actorId) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT set_config('app.actor_id', $1, true)", [actorId]);
+      const result = await client.query(
+        "SELECT valid, checked_events FROM public.bookpi_validate_actor_chain($1, $2)",
+        [actorId, integritySecret],
+      );
+      await client.query("COMMIT");
+      return result.rows[0];
+    } catch (error) {
+      try { await client.query("ROLLBACK"); } catch { /* preserve original failure */ }
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  const gapActor = `ci:bookpi-sequence-gap-${randomUUID()}`;
+  await insertIntegrityProbe(makeIntegrityProbe(gapActor, 2));
+  const gapAssessment = await validateIntegrityProbe(gapActor);
+  assert.equal(gapAssessment?.valid, false, "an actor chain beginning at sequence 2 must fail integrity validation");
+
+  const mismatchActor = `ci:bookpi-canonical-mismatch-${randomUUID()}`;
+  await insertIntegrityProbe(makeIntegrityProbe(mismatchActor, 1, "ci:forged-canonical-actor"));
+  const mismatchAssessment = await validateIntegrityProbe(mismatchActor);
+  assert.equal(mismatchAssessment?.valid, false, "canonical actorId must match the persisted actor_id column");
+
   // Simulate a worker that died after its twelfth lease and never called
   // the failure endpoint. Lease recovery must move it to dead_letter.
   const crashedEventId = `msr-f/ci/crashed-worker/${randomUUID()}`;
@@ -363,6 +445,8 @@ async function main() {
     outboxDispatched: outbox.rows.length,
     bookPiChainValid: fullChain.rows[0]?.valid === true,
     crashedLeaseDeadLettered: recoveredCrash.rows[0]?.status === "dead_letter",
+    bookPiSequenceGapRejected: gapAssessment?.valid === false,
+    bookPiCanonicalMismatchRejected: mismatchAssessment?.valid === false,
   }, null, 2) + "\n");
 }
 
