@@ -1,9 +1,16 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
+  bytea,
+  check,
+  foreignKey,
   index,
+  integer,
   jsonb,
   pgTable,
+  primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -93,3 +100,151 @@ export const msrOutbox = pgTable(
       .where(sql`${table.status} IN ('pending', 'failed')`),
   ],
 );
+
+
+/**
+ * MSR-F v2 federation persistence. These Drizzle declarations mirror
+ * migrations/0032, 0035 and 0036. The runtime still uses explicit parameterized
+ * SQL for SERIALIZABLE transactions and lane-specific advisory locking.
+ */
+export const msrV2Federations = pgTable("msr_v2_federations", {
+  federationId: smallint("federation_id").primaryKey(),
+  name: text("name").notNull(),
+  requireQuorum: boolean("require_quorum").notNull().default(true),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("msr_v2_federations_name_uq").on(table.name),
+]);
+
+export const msrV2Epochs = pgTable("msr_v2_epochs", {
+  federationId: smallint("federation_id").notNull().references(() => msrV2Federations.federationId, { onDelete: "restrict" }),
+  epoch: bigint("epoch", { mode: "number" }).notNull(),
+  quorum: integer("quorum").notNull(),
+  allowedAlgs: text("allowed_algs").array().notNull().default(sql`ARRAY['ed25519']::text[]`),
+  prevEpochCertSha256: text("prev_epoch_cert_sha256"),
+  sealed: boolean("sealed").notNull().default(false),
+  activatedAt: timestamptz("activated_at").notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ name: "msr_v2_epochs_pkey", columns: [table.federationId, table.epoch] }),
+  check("msr_v2_epochs_quorum_positive", sql`${table.quorum} >= 1`),
+]);
+
+export const msrV2Validators = pgTable("msr_v2_validators", {
+  federationId: smallint("federation_id").notNull(),
+  epoch: bigint("epoch", { mode: "number" }).notNull(),
+  validatorId: text("validator_id").notNull(),
+  alg: text("alg").notNull().default("ed25519"),
+  publicKey: bytea("public_key").notNull(),
+}, (table) => [
+  primaryKey({ name: "msr_v2_validators_pkey", columns: [table.federationId, table.epoch, table.validatorId] }),
+  foreignKey({
+    name: "msr_v2_validators_epoch_fkey",
+    columns: [table.federationId, table.epoch],
+    foreignColumns: [msrV2Epochs.federationId, msrV2Epochs.epoch],
+  }).onDelete("restrict"),
+]);
+
+export const msrV2Votes = pgTable("msr_v2_votes", {
+  federationId: smallint("federation_id").notNull(),
+  epoch: bigint("epoch", { mode: "number" }).notNull(),
+  parentHash: text("parent_hash").notNull(),
+  slot: smallint("slot").notNull(),
+  validatorId: text("validator_id").notNull(),
+  childHash: text("child_hash").notNull(),
+  alg: text("alg").notNull(),
+  signature: bytea("signature").notNull(),
+  hlcP: bigint("hlc_p", { mode: "number" }).notNull(),
+  hlcL: integer("hlc_l").notNull(),
+  receivedAt: timestamptz("received_at").notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ name: "msr_v2_votes_pkey", columns: [table.federationId, table.epoch, table.parentHash, table.slot, table.validatorId] }),
+  foreignKey({
+    name: "msr_v2_votes_validator_fkey",
+    columns: [table.federationId, table.epoch, table.validatorId],
+    foreignColumns: [msrV2Validators.federationId, msrV2Validators.epoch, msrV2Validators.validatorId],
+  }).onDelete("restrict"),
+  index("msr_v2_votes_child_idx").on(table.federationId, table.epoch, table.parentHash, table.slot, table.childHash),
+]);
+
+export const msrV2QuorumCerts = pgTable("msr_v2_quorum_certs", {
+  federationId: smallint("federation_id").notNull(),
+  epoch: bigint("epoch", { mode: "number" }).notNull(),
+  parentHash: text("parent_hash").notNull(),
+  slot: smallint("slot").notNull(),
+  childHash: text("child_hash").notNull(),
+  lane: text("lane").$type<"strong_k1" | "eventual_kn">().notNull(),
+  signers: text("signers").array().notNull(),
+  signatures: jsonb("signatures").$type<Array<{ validator: string; alg: string; sig: string }>>().notNull(),
+  certSha256: text("cert_sha256").primaryKey(),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+}, (table) => [
+  foreignKey({
+    name: "msr_v2_quorum_certs_epoch_fkey",
+    columns: [table.federationId, table.epoch],
+    foreignColumns: [msrV2Epochs.federationId, msrV2Epochs.epoch],
+  }).onDelete("restrict"),
+  uniqueIndex("msr_v2_quorum_certs_composite_uq").on(
+    table.certSha256, table.federationId, table.epoch, table.parentHash, table.childHash, table.lane, table.slot,
+  ),
+  uniqueIndex("idx_msr_v2_strong_cert_single_child_per_slot")
+    .on(table.federationId, table.epoch, table.parentHash, table.slot)
+    .where(sql`${table.lane} = 'strong_k1'`),
+]);
+
+export const msrV2ReceiptEdges = pgTable("msr_v2_receipt_edges", {
+  federationId: smallint("federation_id").notNull(),
+  epoch: bigint("epoch", { mode: "number" }).notNull(),
+  parentHash: text("parent_hash").notNull(),
+  childHash: text("child_hash").notNull(),
+  slot: smallint("slot").notNull(),
+  lane: text("lane").$type<"strong_k1" | "eventual_kn">().notNull(),
+  certSha256: text("cert_sha256").notNull(),
+  checkpointId: text("checkpoint_id"),
+  proofHash: text("proof_hash"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ name: "msr_v2_receipt_edges_pkey", columns: [table.federationId, table.childHash] }),
+  foreignKey({
+    name: "msr_v2_receipt_edges_epoch_fkey",
+    columns: [table.federationId, table.epoch],
+    foreignColumns: [msrV2Epochs.federationId, msrV2Epochs.epoch],
+  }).onDelete("restrict"),
+  foreignKey({
+    name: "msr_v2_receipt_edges_cert_fkey",
+    columns: [table.certSha256, table.federationId, table.epoch, table.parentHash, table.childHash, table.lane, table.slot],
+    foreignColumns: [
+      msrV2QuorumCerts.certSha256, msrV2QuorumCerts.federationId, msrV2QuorumCerts.epoch,
+      msrV2QuorumCerts.parentHash, msrV2QuorumCerts.childHash, msrV2QuorumCerts.lane, msrV2QuorumCerts.slot,
+    ],
+  }).onDelete("restrict"),
+  uniqueIndex("idx_msr_v2_strong_single_child")
+    .on(table.federationId, table.epoch, table.parentHash, table.slot)
+    .where(sql`${table.lane} = 'strong_k1'`),
+]);
+
+export const msrV2HwmAttestations = pgTable("msr_v2_hwm_attestations", {
+  federationId: smallint("federation_id").notNull().references(() => msrV2Federations.federationId, { onDelete: "restrict" }),
+  attesterId: text("attester_id").notNull(),
+  epoch: bigint("epoch", { mode: "number" }).notNull(),
+  height: bigint("height", { mode: "number" }).notNull(),
+  headCertSha256: text("head_cert_sha256").notNull(),
+  signature: bytea("signature").notNull(),
+  observedAt: timestamptz("observed_at").notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ name: "msr_v2_hwm_attestations_pkey", columns: [table.federationId, table.attesterId, table.epoch, table.height] }),
+]);
+
+export const msrV2HwmHeads = pgTable("msr_v2_hwm_heads", {
+  federationId: smallint("federation_id").notNull().references(() => msrV2Federations.federationId, { onDelete: "restrict" }),
+  validatorId: text("validator_id").notNull(),
+  epoch: bigint("epoch", { mode: "number" }).notNull(),
+  height: bigint("height", { mode: "number" }).notNull(),
+  headCertSha256: text("head_cert_sha256").notNull(),
+  stateHash: text("state_hash").notNull(),
+  signature: bytea("signature").notNull(),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ name: "msr_v2_hwm_heads_pkey", columns: [table.federationId, table.validatorId] }),
+  index("idx_msr_v2_hwm_heads_height").on(table.federationId, table.epoch, table.height),
+]);
