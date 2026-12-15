@@ -234,6 +234,7 @@ export const msrV2HwmAttestations = pgTable("msr_v2_hwm_attestations", {
   observedAt: timestamptz("observed_at").notNull().defaultNow(),
 }, (table) => [
   primaryKey({ name: "msr_v2_hwm_attestations_pkey", columns: [table.federationId, table.attesterId, table.epoch, table.height] }),
+  index("idx_msr_v2_hwm_attestations_epoch_height").on(table.federationId, table.epoch, table.height.desc(), table.attesterId),
 ]);
 
 export const msrV2HwmHeads = pgTable("msr_v2_hwm_heads", {
