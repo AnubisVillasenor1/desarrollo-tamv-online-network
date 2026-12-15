@@ -1,39 +1,60 @@
 # Vercel, Gateway and GitBook integration assessment
 
-**Assessment date:** 2026-12-13  
-**Repository:** `AnubisVillasenor1/desarrollo-tamv-online-network`
+**Assessment date:** 15 December 2026  
+**Canonical repository:** `AnubisVillasenor1/desarrollo-tamv-online-network`  
+**Evidence rule:** connector availability and configuration metadata are not proof of a working integration.
+
+## GitHub Actions / CI
+
+The repository's `.github/workflows/ci.yml` workflow is active. It defines quality/production-build, production dependency audit, Python governance, and TTS ledger jobs. The quality job includes repository governance, secret-boundary checks, dependency checks, readiness/environment/deployment evidence, presentation and localization validation, regression tests, TypeScript validation, and production build.
+
+The GitHub Actions workflow endpoint reports the workflow as `active`, but `GET /actions/runs?per_page=10` returned `total_count: 0`; commit/event-specific run queries also returned no runs. The workflow definition exists, but successful execution is **not evidenced**. A candidate run must be inspected by exact commit SHA, with all job results and relevant failure logs. Vercel checks are separate and cannot substitute for repository CI.
+
+A dedicated job is being added to install the pinned Auth0 agent skill from upstream commit `adac23a644848d902d3d40e38a9ed0e6ac0beb8d` using `skills@1.11.0`, then verify the copy's metadata and critical Next.js/security/Vercel reference files. It does not configure an Auth0 tenant or change the application's runtime identity provider.
 
 ## Vercel
 
-The Vercel API connection initially returned a team-scope authorization error. A one-time team-access consent link was generated for the Vercel team whose slug is `tamvonlinenetwork`. Until the user approves it, project inspection and sandbox execution are blocked. A project identifier remembered from a prior context returned “project not found” under the current tool scope, so it must not be treated as verified.
+The latest GitHub combined status for `main` commit `d362541855b75561ec48944f8a3a25bff631e4e6` reports two Vercel contexts in `failure`: [deployment status](https://vercel.com/tamv-ai/desarrollo-tamv-online-network/7j8H7bsLhZDVhnJ21iwVQdt5DnP6) and [deployments filtered to that SHA](https://vercel.com/tamv-ai/~/deployments?repo=github%2FAnubisVillasenor1%2Fdesarrollo-tamv-online-network&filterBranch=main&sha=d362541855b75561ec48944f8a3a25bff631e4e6&status=error%2Cblocked).
 
-**Required evidence after authorization:** project name and ID resolved under the correct team, connected Git repository and production branch, latest deployment metadata, deployment commit SHA, build/runtime logs where accessible, and whether the deployment is preview or production. A green deployment status is not a substitute for GitHub test, typecheck, build, runtime smoke, and domain checks.
+The currently accessible Vercel team is `TAMV Online Network` (`team_QbYxBq0wdGuWTaCKV6U5TL2N`, slug `tamvonlinenetwork`). Its Git deployment context returns `linkedProjects: []`, while the failing GitHub status URLs reference the `tamv-ai` scope. This is a scope discrepancy; the exact build/deployment root cause remains unknown because the tool connection cannot yet read the project that owns those checks.
+
+A fresh single-use team consent request is pending approval: https://vercel.com/sso/session-requests/Xzognb7o_2wnb5J8p_IBtK3kjy8jzJ1e . It expires after 10 minutes and works once. After approval, resolve the project under the authorized team, verify its repository and production branch, and retrieve the failed deployment's events/logs. Do not promote, roll back, reassign domains, or change production aliases until the correct project and failure cause are verified.
 
 ## Gateway for Agents
 
-Gateway exposes server/SSH administration, cloud execution, hosted browsers, files, Docker, secrets, and workflow operations. These are privileged capabilities, not automatically part of the TAMV runtime. No server, SSH target, token, or credential should be assumed to be connected merely because the Gateway connector is available.
+Gateway provides privileged capabilities such as disposable cloud execution, hosted browsers, SSH/server administration, file transfer, secrets, and operational workflows. Connector availability does not prove that a TAMV server, shell target, token, or deployment target is configured.
 
-Recommended integration boundary:
+The cloud-execution tool requires a cost quote and explicit confirmation before launch; no disposable environment has been launched in this assessment. No server-side mutation, secret rotation, deployment, or browser session is claimed.
 
-- Use a disposable cloud execution environment for repository validation where available.
+Operational boundary:
+- Use a disposable execution target for validation only after its cost has been explicitly approved.
 - Use least-privilege credentials and a restricted outbound network allowlist.
-- Never store GitHub/Vercel/Auth0 tokens in source, research documents, logs, BookPI payloads, or skill instructions.
-- Keep deployment promotion, DNS changes, server mutation, secret rotation, and production rollback behind explicit approval and an auditable change record.
-- Treat hosted-browser sessions and stored values as sensitive; avoid exporting cookies or authentication material into the repository.
-- If Gateway is later used for CI, preserve command, environment, target, actor, result, and commit SHA in the evidence record while redacting secret values.
+- Never place GitHub/Vercel/Auth0 tokens, browser cookies, `.env` values, or private-key material in source, research documents, logs, or BookPI events.
+- Keep deployments, alias/DNS changes, server mutation, secret rotation, and rollback behind explicit approval and an auditable change record.
 
 ## GitBook
 
-The connected GitBook organization is `TAMV ONLINE`. The private space `TAMV ONLINE` is accessible, but the space has no Git Sync configuration, and the organization has no published sites returned by the site listing. The current space revision contains only a generic page titled “Page”; it is not a verified mirror of the repository documentation.
+The connected GitBook organization is `TAMV ONLINE`, with private space `TAMV ONLINE` (`W6XIbExrClPBV8IEKJwq`). The draft change request `mdeOqMmltR1TZDDNihom` contains the integration/provenance page and will be maintained as a private review draft. It is not a published website.
 
-Recommended path:
+The GitBook API reports no Git Sync provider for the space, and the organization returned no published sites. Automatic GitHub-to-GitBook synchronization and publication are therefore **not configured**. A space editor must connect Git Sync in GitBook's UI (or complete a supported Git-provider authorization flow) before automatic synchronization can be tested.
 
-1. Keep the GitHub repository as the canonical versioned source.
-2. Decide which docs are safe for public publication versus private/internal review.
-3. Configure GitBook Git Sync explicitly for the intended GitHub repository and branch, or use a GitBook change request to publish a curated subset.
-4. Map repository paths to GitBook page paths and validate links, access policy, and revision SHA.
-5. Do not publish private research notes, personal correspondence, credentials, unverified legal claims, or raw internal audit data by default.
+Publication contract:
+1. Keep GitHub as the canonical, versioned source.
+2. Publish only reviewed, public-safe technical documentation; exclude private correspondence, credentials, sensitive personal data, unreviewed legal claims, and material not approved for publication.
+3. Confirm repository, branch, root path, visibility/access policy, and review rules before enabling sync.
+4. Verify the imported GitBook revision against the Git SHA, check relative links and page hierarchy, and preserve source/provenance metadata.
+5. Do not merge a documentation draft as a substitute for configuring and validating Git Sync.
 
-## Current conclusion
+## Academic Writing Toolkit
 
-The tools are available, but an operational integration is not proven by connector availability. Vercel remains blocked pending team authorization. Gateway has not been tied to a specific target server or runtime. GitBook Git Sync is absent. These are explicit integration gaps, not successful connection claims.
+The previous Harvard-style citation consistency triage returned 14 flags for the English manuscript and 14 for the Spanish manuscript. These are automated review flags, **not 28 confirmed citation defects**. The notes supplied to the prior audit were derived from the English manuscript's references and reused for the Spanish draft, which may cause false positives or missed matches.
+
+No citation should be edited from the aggregate counts alone. For each manuscript independently, retrieve item-level findings, normalize author/year/title/venue/DOI/URL, verify the source against the publisher/DOI record or full text, classify each item, correct only confirmed errors, then rerun the audit and record the disposition. If item-level results were not retained, rerun the audit to reconstruct them rather than inventing IDs or explanations.
+
+## Undermind research imports
+
+Seven selected research artifacts are versioned under `docs/research/undermind/`, with source/workspace provenance in their headers. This is a curated import, not a complete workspace export. Material screened for credential-shaped examples, private-key fields, personal data, or unclear rights remains excluded until redaction, licensing, privacy, and provenance review is recorded. An imported manuscript or architecture decision record does not prove implementation or production behavior.
+
+## Current release decision
+
+**Not verified as production-ready.** Vercel checks are failing and the relevant deployment logs are not accessible in the current scope; the GitHub Actions API returns no workflow runs; GitBook Git Sync is absent; and citation flags remain open for item-level adjudication. Reassess after exact-commit CI, Vercel build/runtime checks, GitBook sync/access verification, and academic citation review are complete.
