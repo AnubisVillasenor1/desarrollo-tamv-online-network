@@ -127,7 +127,7 @@ test("HWM assessment reads local and peer evidence from the database and resolve
   assert.match(runtime, /FROM public\.msr_v2_hwm_heads/u);
   assert.match(runtime, /ORDER BY epoch DESC/u);
   assert.match(runtime, /watermarkClear/u);
-  assert.doesNotMatch(runtime.slice(runtime.indexOf("export interface FederationWatermarkAssessmentInput"), runtime.indexOf("export async function readFederationRuntimeStatus")), /local:\s*\\{|attestations:\s*WatermarkAttestation|membershipEpoch:\s*number/u);
+  assert.doesNotMatch(runtime.slice(runtime.indexOf("export interface FederationWatermarkAssessmentInput"), runtime.indexOf("export async function readFederationRuntimeStatus")), /local:\s*\{|attestations:\s*WatermarkAttestation|membershipEpoch:\s*number/u);
 
   const migration = await readFile(new URL("../migrations/0037_msr_v2_hwm_attestation_index.sql", import.meta.url), "utf8");
   assert.match(migration, /idx_msr_v2_hwm_attestations_epoch_height/u);
