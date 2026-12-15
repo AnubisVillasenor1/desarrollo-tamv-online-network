@@ -17,7 +17,7 @@ The unified 3D field is the only map mode in the active explorer. A grouped reco
 | Institutional canvas engine | `WEBINSTITUCIONAL-TAMVONLINE/web/assets/mapa/map.js` | The single declared corpus in `graph.js` | Orbit controls, motion, focus expansion, filterable dossiers, corpus-derived analysis |
 | Corpus audit | `WEBINSTITUCIONAL-TAMVONLINE/tools/map-data-audit.mjs` | Institutional corpus and rendered pages | Existing E1–E12 checks plus E13 checks for the 3D observatory integration |
 
-The active PostgreSQL graph and `federations-v1` simulation profile are fused into the same client-side visualization, but remain separate source namespaces. The institutional `WEBINSTITUCIONAL-TAMVONLINE/web/assets/mapa/graph.js` corpus remains a distinct documentary source and is not silently imported or treated as synchronized with PostgreSQL. Its independent source schema and audit remain authoritative for the institutional site.
+The active PostgreSQL graph and `federations-v1` simulation profile are fused into the same client-side visualization, but remain separate source namespaces. The institutional `WEBINSTITUCIONAL-TAMVONLINE/web/assets/mapa/graph.js` corpus remains a distinct documentary source, is not automatically synchronized, and is not silently imported or treated as synchronized with PostgreSQL. Its independent source schema and audit remain authoritative for the institutional site.
 
 ## Interaction model
 

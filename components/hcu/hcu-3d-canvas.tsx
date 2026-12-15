@@ -260,8 +260,10 @@ export function Hcu3DCanvas({
     const shell = shellRef.current
     const stage = stageRef.current
     if (!canvas || !shell || !stage) return
-    const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true })
-    if (!ctx) return
+    const context = canvas.getContext("2d", { alpha: false, desynchronized: true })
+    if (!context) return
+    // Alias no anulable: las funciones anidadas conservan el tipo sin re-narrowing.
+    const ctx: CanvasRenderingContext2D = context
 
     let width = 0
     let height = 0

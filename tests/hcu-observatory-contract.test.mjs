@@ -10,8 +10,10 @@ test("active HCU explorer defaults to the interactive 3D field and preserves ana
   assert.match(graph, /useState<GraphView>\("3d"\)/)
   assert.match(graph, /<Hcu3DCanvas/)
   assert.match(graph, /<HcuAnalyticsOverview/)
-  assert.match(graph, /view === "map"/)
+  // Unified field is the only map mode; records remain as text/DOM alternative.
+  assert.match(graph, /view === "3d"/)
   assert.match(graph, /view === "records"/)
+  assert.doesNotMatch(graph, /view === "map"/)
 })
 
 test("3D field binds to the current graph, selected record and active filters", () => {

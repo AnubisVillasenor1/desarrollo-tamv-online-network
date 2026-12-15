@@ -3,6 +3,8 @@
 import { useMemo, useState, type CSSProperties } from "react"
 import { ArrowUpRight } from "lucide-react"
 import { HcuGraph, type HcuGraphData } from "@/components/hcu/hcu-graph"
+import { HcuFederationModel } from "@/components/hcu/hcu-federation-model"
+import { HcuFlowView } from "@/components/hcu/hcu-flow-view"
 import { HcuSimulator } from "@/components/hcu/hcu-simulator"
 import type { Locale } from "@/lib/i18n"
 
@@ -158,6 +160,8 @@ export function HcuExperience({ graph, federationGraph, loggedIn, locale, simula
         <p className="hcu-integrity-link">{english ? "Current public graph digest:" : "Huella del grafo público actual:"} <a href="/api/v1/hcu/graph" target="_blank" rel="noopener noreferrer">{english ? "Open snapshot and SHA3-512 metadata" : "Consultar snapshot y metadatos SHA3-512"} <ArrowUpRight aria-hidden="true" /></a></p>
       </div>
     </section>
+    <HcuFederationModel graph={federationGraph} locale={locale} selectedProfile={simulationProfile} onUseAtom={(atomId) => useAtomInScenario(atomId, "federations-v1")} />
+    <HcuFlowView graph={federationGraph} locale={locale} />
     <section className="section hcu-simulation-section" id="simulador" aria-labelledby="hcu-simulation-heading">
       <div className="container">
         <div className="section-heading-row"><div><p className="eyebrow">{english ? "REPRODUCIBLE EXPLORATION" : "EXPLORACIÓN REPRODUCIBLE"}</p><h2 id="hcu-simulation-heading">{english ? "Test assumptions, not outcomes." : "Explora supuestos, no resultados."}</h2></div><p>{english ? "Each run stores its model version, seed, input digest, output digest, and annual percentile range in your private portal." : "Cada ejecución conserva versión del modelo, semilla, resumen de entrada, resumen de salida y rango anual en tu portal privado."}</p></div>

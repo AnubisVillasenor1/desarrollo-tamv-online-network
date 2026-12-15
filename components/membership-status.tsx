@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowUpRight, CheckCircle2, Clock3, RefreshCw, ShieldAlert } from "lucide-react"
 import { MembershipPortalButton } from "@/components/membership-checkout"
 import { getTier } from "@/lib/billing/catalog"
+import { ALL_SUBSCRIPTION_PLAN_IDS, type SubscriptionPlanId } from "@/lib/billing/plans"
 import type { Locale } from "@/lib/i18n"
 
 type Membership = {
@@ -26,6 +27,10 @@ type Membership = {
 }
 
 type StatusState = "loading" | "anonymous" | "available" | "unavailable"
+
+function isPortalPlanId(value: string): value is SubscriptionPlanId {
+  return (ALL_SUBSCRIPTION_PLAN_IDS as readonly string[]).includes(value)
+}
 
 function planTitle(planId: string, english: boolean) {
   if (planId === "business") return english ? "Business membership" : "Membresía empresarial"
@@ -158,7 +163,7 @@ export function MembershipStatus({ locale = "es" }: { locale?: Locale }) {
                     {english ? "Resume secure checkout" : "Reanudar checkout seguro"} <ArrowUpRight aria-hidden="true" />
                   </a>
                 )}
-                {["active", "trialing", "past_due", "unpaid", "paused", "incomplete"].includes(membership.status) && <MembershipPortalButton planId={membership.planId} locale={locale} />}
+                {["active", "trialing", "past_due", "unpaid", "paused", "incomplete"].includes(membership.status) && isPortalPlanId(membership.planId) && <MembershipPortalButton planId={membership.planId} locale={locale} />}
               </div>
             </article>
           )

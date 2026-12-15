@@ -1,7 +1,7 @@
 "use client"
 
 import { Search, ArrowUpRight } from "lucide-react"
-import { useMemo, useState, type CSSProperties, type KeyboardEvent } from "react"
+import { useMemo, useState, type CSSProperties } from "react"
 import type { Locale } from "@/lib/i18n"
 import { Hcu3DCanvas } from "@/components/hcu/hcu-3d-canvas"
 import { HcuAnalyticsOverview } from "@/components/hcu/hcu-analytics-overview"
@@ -16,13 +16,6 @@ type EvidenceFilter = "all" | "hypothesis" | "other"
 type GraphView = "3d" | "records"
 
 const DOMAIN_COLORS = ["#a56848", "#4d756d", "#52718a", "#857254", "#777194"]
-
-function activateOnKeyboard(event: KeyboardEvent<SVGGElement>, activate: () => void) {
-  if (event.key === "Enter" || event.key === " ") {
-    event.preventDefault()
-    activate()
-  }
-}
 
 function safeExternalUrl(value: string | null) {
   if (!value) return null

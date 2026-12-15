@@ -42,8 +42,8 @@ test("HCU motion respects reduced-motion preferences and provides user-triggered
 });
 
 test("HCU scenario actions route selected public and federation atoms into the simulator", () => {
-  assert.match(experience, /onUseAtom=\{\(atomId\) => useAtomInScenario\(atomId, "public-graph-v1"\)\}/);
-  assert.match(experience, /onUseAtom=\{\(atomId\) => useAtomInScenario\(atomId, "federations-v1"\)\}/);
+  // The unified field namespaces IDs (public:/federation:); routing strips the prefix.
+  assert.match(experience, /onUseAtom=\{\(atomId\) => atomId\.startsWith\("federation:"\) \? useAtomInScenario\(atomId\.slice\("federation:"\.length\), "federations-v1"\) : useAtomInScenario\(atomId\.slice\("public:"\.length\), "public-graph-v1"\)\}/);
   assert.match(experience, /onShockAtomChange=\{setShockAtomId\}/);
   assert.match(experience, /id="simulador"/);
 });

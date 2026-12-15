@@ -3,10 +3,10 @@
 import { useState } from "react"
 import Link from "next/link"
 import { ArrowUpRight, CreditCard, LoaderCircle } from "lucide-react"
-import { MEMBERSHIP_TERMS_VERSION } from "@/lib/billing/plans"
+import { MEMBERSHIP_TERMS_VERSION, type SubscriptionPlanId } from "@/lib/billing/plans"
 import type { Locale } from "@/lib/i18n"
 
-type PlanId = "individual" | "business" | "plus" | "creator" | "creator_pro" | "enterprise" | "enterprise_plus"
+type PlanId = SubscriptionPlanId
 type Interval = "month" | "year"
 
 function statusMessage(status: number, english: boolean) {

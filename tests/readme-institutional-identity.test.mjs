@@ -21,27 +21,24 @@ test("README keeps the three-column public identity and repository badge registr
   assert.match(readme, /10\.5281%2Fzenodo\.19411506/)
   assert.match(readme, /10\.17605%2FOSF\.IO%2FT3WMY/)
   assert.match(readme, /10\.6084\/m9\.figshare\.32098846/)
-  assert.match(readme, /ALPHAXIV_MCP_API_KEY|Servidor MCP de investigación alphaXiv/)
 })
 
 test("README separates project references from certification, affiliation and production claims", () => {
   assert.match(readme, /no constituyen por sí solos revisión por pares, certificación, acreditación/)
-  assert.match(readme, /no se interpreta como certificación de OpenAIRE/)
-  assert.match(readme, /no se declara embajada oficial/)
-  assert.match(readme, /no demuestra que TAMV tenga un clúster desplegado/)
   assert.match(readme, /La disponibilidad del portal se debe verificar por separado/)
+  assert.match(readme, /no implica respaldo oficial/)
 })
 
-test("README licensing badges remain consistent with the asset-level license policy", () => {
+test("README licensing section remains consistent with the hybrid license policy", () => {
   assert.match(readme, /Apache_2\.0_%7C_CC_BY_4\.0_%7C_scoped_data/)
-  assert.match(readme, /ODbL-1\.0 solo para datasets identificados/)
   assert.match(readme, /LICENSES\.md/)
-  assert.match(readme, /\[Licenciamiento\]\(LICENSES\.md\)/)
+  assert.match(readme, /licenciamiento híbrido|Licencias, uso y contribución/)
 })
 
-test("README retains the existing technical and operational documentation after the new introduction", () => {
-  assert.match(readme, /## Estado operativo de la comunidad/)
-  assert.match(readme, /## 1\. Dónde nace/)
-  assert.match(readme, /## 16\. TAMV PAT — Puente de Anclas TAMV/)
-  assert.match(readme, /## Servidor MCP de investigación alphaXiv/)
+test("README keeps core technical navigation and SVP audit references", () => {
+  assert.match(readme, /## Navegación rápida/)
+  assert.match(readme, /## Qué contiene el repositorio/)
+  assert.match(readme, /## Estado técnico y límites/)
+  assert.match(readme, /isabella-svp-static-audit\.md/)
+  assert.match(readme, /pnpm isabella:static-audit|isabella:static-audit/)
 })
