@@ -66,7 +66,7 @@ TAMV puede contribuir a conversaciones de ciencia abierta si convierte sus dise�
 
 Los principios internacionales de ciencia abierta destacan el acceso al conocimiento, la infraestructura, la participación y la colaboración. Los principios FAIR ofrecen criterios para que los datos sean localizables, accesibles, interoperables y reutilizables; FAIR no significa automáticamente que todos los datos deban ser abiertos, pues privacidad, consentimiento, derechos y seguridad también importan. Los marcos de gestión de riesgos de IA, como el NIST AI Risk Management Framework, pueden servir como referencia para organizar riesgos, responsabilidades y evaluación, sin implicar que TAMV esté certificado por NIST.
 
-La contribución más valiosa no sería proclamar una arquitectura novedosa, sino demostrar con ejemplos reproducibles qué problema resuelve, qué evidencia genera, qué falla bajo prueba, cómo se recupera de un incidente y qué condiciones permiten a otras comunidades reutilizar sus resultados.
+La contribución más valiosa no sería proclamar una arquitectura novedosa, sino demostrar con ejemplos reproducibles qué problema resuelve, qué evidencia genera, qué falla bajo prueba, cómo se recupera de un incidente y qué condiciones permiten a otras comunidades reutilizar sus resultados. La búsqueda semántica inicial en Undermind también identificó literatura específica sobre FAIR para software de investigación, sostenibilidad del software científico abierto y prácticas de ingeniería de software de investigación. Estos trabajos sirven como criterios transferibles; no evalúan ni avalan directamente a TAMV.
 
 ## 8. Evaluación crítica: opinión razonada
 
@@ -109,7 +109,15 @@ Documentación y licencias: consultar docs/README.md, docs/production/readiness-
 - National Institute of Standards and Technology. *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (2023). https://doi.org/10.6028/NIST.AI.100-1
 - Documento primario del proyecto: repositorio TAMV Online Network y su historial versionado. Las afirmaciones sobre el estado técnico deben comprobarse contra el código, las pruebas y los despliegues del commit correspondiente.
 
-Estas referencias contextualizan el enfoque de ciencia abierta, gestión de datos y gobernanza de IA. No son avales de TAMV ni evidencia de que el proyecto cumpla automáticamente esos marcos. La investigación bibliográfica especializada de Undermind se encuentra en curso y sus resultados deberán incorporarse solo después de revisar los artículos y sus metadatos.
+### Literatura académica identificada mediante Undermind
+
+- Katz, D. S. et al. “A Fresh Look at FAIR for Research Software” (2021). arXiv. https://doi.org/10.48550/arXiv.2101.10883. Propone considerar la encontrabilidad, accesibilidad, interoperabilidad y reutilización en el contexto específico del software de investigación.
+- Strasser, C. et al. “Ten simple rules for funding scientific open source software” (2022). *PLOS Computational Biology*. https://doi.org/10.1371/journal.pcbi.1010627. Examina la sostenibilidad y financiación del software abierto del que depende la investigación.
+- Hasselbring, W. et al. “From FAIR research data toward FAIR and open research software” (2020). *it – Information Technology*. https://doi.org/10.1515/itit-2019-0040. Discute la extensión de los principios FAIR desde los datos hacia el software de investigación.
+- Martín del Pico, E. et al. “FAIRsoft—a practical implementation of FAIR principles for research software” (2022, preprint). https://doi.org/10.1101/2022.05.04.490563. Presenta una aproximación práctica para aplicar FAIR al software científico.
+- Eisty, N. U. et al. “Ten Essential Guidelines for Building High-Quality Research Software” (2025, preprint). https://doi.org/10.48550/arXiv.2507.16166. Resume prácticas de ingeniería orientadas a la calidad del software de investigación.
+
+La búsqueda profunda de Undermind titulada “Open Science governance and transparent AI infrastructure” sigue en curso al cierre de esta versión; por ello, la bibliografía anterior se describe como un conjunto inicial de resultados semánticos, no como una revisión sistemática completa. Las referencias contextúan la ciencia abierta y la sostenibilidad del software; no son avales de TAMV ni evidencia de que el proyecto cumpla automáticamente esos marcos.
 
 ## 12. Nota de transparencia sobre el uso de IA
 
