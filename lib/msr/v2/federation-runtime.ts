@@ -656,10 +656,18 @@ export async function assessFederationWatermark(
       throw new FederationRuntimeError("MSR_F_CORRUPT_LOCAL_HWM", "Persisted local HWM coordinates or head hash are invalid.", 503);
     }
 
+    // Only the latest statement per attester contributes to the current
+    // assessment. Without this reduction, one validator could fill the 2048-row
+    // cap with historical heights and crowd other members out of the quorum set.
     const peerResult = await client.query(
       `SELECT attester_id, epoch, height, head_cert_sha256, signature
-         FROM public.msr_v2_hwm_attestations
-        WHERE federation_id=$1 AND epoch=$2
+         FROM (
+           SELECT attester_id, epoch, height, head_cert_sha256, signature,
+                  row_number() OVER (PARTITION BY attester_id ORDER BY height DESC) AS latest_rank
+             FROM public.msr_v2_hwm_attestations
+            WHERE federation_id=$1 AND epoch=$2
+         ) AS latest_attestations
+        WHERE latest_rank=1
         ORDER BY height DESC, attester_id ASC
         LIMIT 2048`,
       [input.federation, latestEpoch],
