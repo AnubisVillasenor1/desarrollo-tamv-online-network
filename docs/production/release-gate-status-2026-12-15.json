@@ -39,49 +39,57 @@
       "id": "secret-scanning",
       "state": "passed",
       "evidence": "El workflow de secret scanning terminó correctamente en el mismo SHA.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643340"
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643340",
+      "label": "Escaneo de secretos"
     },
     {
       "id": "codeql",
       "state": "passed",
       "evidence": "El workflow CodeQL terminó correctamente en el mismo SHA.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643259"
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643259",
+      "label": "Análisis estático CodeQL"
     },
     {
       "id": "production-dependency-audit",
       "state": "passed",
       "evidence": "El job de auditoría de dependencias de producción terminó correctamente.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
+      "label": "Auditoría de dependencias de producción"
     },
     {
       "id": "python-governance",
       "state": "passed",
       "evidence": "Las pruebas Python de gobernanza terminaron correctamente.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
+      "label": "Pruebas Python de gobernanza"
     },
     {
       "id": "postgres-migration-integration",
       "state": "passed",
       "evidence": "La integración de bootstrap de migraciones y replay safety PostgreSQL terminó correctamente en la base de datos de CI.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
+      "label": "Integración PostgreSQL de migraciones y replay safety"
     },
     {
       "id": "tts-ledger",
       "state": "passed",
       "evidence": "La suite Python del ledger híbrido TTS terminó correctamente.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
+      "label": "Pruebas del ledger TTS"
     },
     {
       "id": "edge-msr-f-sanitizers",
       "state": "passed",
       "evidence": "Las pruebas C de edge MSR-F con advertencias estrictas y sanitizadores terminaron correctamente.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
+      "label": "Pruebas MSR-F edge con sanitizadores"
     },
     {
       "id": "auth0-agent-skill",
       "state": "passed",
       "evidence": "El contrato de instalación/verificación de la skill Auth0 terminó correctamente; no certifica la configuración real de Auth0 en producción.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477",
+      "label": "Contrato de instalación de la skill Auth0"
     }
   ]
 }
