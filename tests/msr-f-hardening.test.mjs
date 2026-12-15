@@ -261,5 +261,5 @@ test("MSR-F runtime route inventory includes the peer N5 assessment endpoint", a
   const route = await readFile(new URL("../app/api/v2/msr/federation/watermarks/assess/route.ts", import.meta.url), "utf8");
   assert.match(route, /assessFederationWatermark/u);
   assert.match(route, /readFederationWriteBody/u);
-  assert.match(route, /no-store/u);
+  assert.match(route, /FEDERATION_NO_STORE/u);
 });
