@@ -152,7 +152,7 @@ function fakeFederationPool({
             return { rows: [{ child_hash: values[3] }] };
           }
           if (sql.includes("INSERT INTO public.msr_v2_hwm_heads")) {
-            return { rows: [{ federation_id: values[0] }] };
+            return { rows: [{ federation_id: values[0], inserted: true }] };
           }
           if (sql.includes("INSERT INTO public.msr_v2_bookpi_outbox")) {
             return { rows: [{ event_id: values[0] }] };
