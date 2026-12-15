@@ -12,6 +12,7 @@ const expected = {
   license: "Apache-2.0",
   cliVersion: "1.11.0",
   installMode: "copy",
+  verifiedAgainstUpstream: true,
 };
 const requiredFiles = [
   "SKILL.md",
