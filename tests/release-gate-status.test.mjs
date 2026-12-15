@@ -32,7 +32,7 @@ test("blocked, failed, not-run and unknown gates are never counted as passed", (
     ],
   };
   assert.deepEqual(summarizeGateSnapshot(mixed), {
-    total: 5, passed: 1, failed: 1, blocked: 2, notRun: 1, unknown: 1, percent: 20, ready: false,
+    total: 5, passed: 1, failed: 1, blocked: 1, notRun: 1, unknown: 1, percent: 20, ready: false,
   });
 });
 
