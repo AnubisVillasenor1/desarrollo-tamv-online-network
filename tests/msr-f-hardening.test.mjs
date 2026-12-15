@@ -80,7 +80,7 @@ function makeValidatorKeys(count = 3) {
 
 function fakeFederationPool({
   keys, quorum = 2, votes = [], priorHead = null, certExists = true,
-  localHead = priorHead, peerAttestations = [],
+  active = true, requireQuorum = true, localHead = priorHead, peerAttestations = [],
 } = {}) {
   const calls = [];
   const hwmAttestations = [];
@@ -103,6 +103,8 @@ function fakeFederationPool({
                 quorum,
                 allowed_algs: ["ed25519"],
                 sealed: true,
+                active,
+                require_quorum: requireQuorum,
                 validator_id: key.id,
                 alg: "ed25519",
                 public_key: key.publicKey,
@@ -210,6 +212,26 @@ test("PostgreSQL federation runtime records only a vote signed by a sealed membe
   assert.equal(result.validator, keys[0].id);
   assert.ok(pool.calls.some((call) => call.sql.includes("INSERT INTO public.msr_v2_votes")));
   assert.ok(pool.calls.some((call) => call.sql === "COMMIT"));
+});
+
+test("inactive federations and quorum-free mode fail closed before a vote is persisted", async () => {
+  const keys = makeValidatorKeys();
+  const body = signedReceiptBody();
+  const signature = signedVote(body, keys[0]);
+
+  const inactive = fakeFederationPool({ keys, active: false });
+  await assert.rejects(
+    recordFederatedVote(inactive, { body, signature }),
+    (error) => error.code === "MSR_F_FEDERATION_DISABLED",
+  );
+  assert.equal(inactive.calls.some((call) => call.sql.includes("INSERT INTO public.msr_v2_votes")), false);
+
+  const quorumFree = fakeFederationPool({ keys, requireQuorum: false });
+  await assert.rejects(
+    recordFederatedVote(quorumFree, { body, signature }),
+    (error) => error.code === "MSR_F_QUORUM_REQUIRED",
+  );
+  assert.equal(quorumFree.calls.some((call) => call.sql.includes("INSERT INTO public.msr_v2_votes")), false);
 });
 
 test("PostgreSQL federation runtime rejects an invalid validator signature before INSERT", async () => {
