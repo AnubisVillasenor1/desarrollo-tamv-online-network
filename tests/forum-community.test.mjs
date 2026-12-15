@@ -56,11 +56,15 @@ test("la migración 0031 es aditiva", () => {
   assert.doesNotMatch(sql, /\bDROP\s+(TABLE|COLUMN)\b|\bTRUNCATE\b|\bDELETE\s+FROM\b/i);
 });
 
-test("el arranque de base nueva rechaza bases con datos", () => {
-  const script = read("scripts/db-bootstrap.mjs");
-  assert.match(script, /information_schema|pg_tables|to_regclass/);
-  assert.match(script, /BEGIN/);
-  assert.match(script, /ROLLBACK/);
+test("el arranque delega al migrador la comprobación transaccional de esquema vacío", () => {
+  const bootstrap = read("scripts/db-bootstrap.mjs");
+  const migrationRunner = read("scripts/db-migrate.mjs");
+  assert.match(bootstrap, /--bootstrap-only/);
+  assert.match(bootstrap, /--plan-digest/);
+  assert.match(migrationRunner, /information_schema\.tables/);
+  assert.match(migrationRunner, /bootstrapOnly && baselineMode !== "bootstrap"/);
+  assert.match(migrationRunner, /BEGIN/);
+  assert.match(migrationRunner, /ROLLBACK/);
 });
 
 test("la prueba de extremo a extremo sólo admite hosts locales", () => {

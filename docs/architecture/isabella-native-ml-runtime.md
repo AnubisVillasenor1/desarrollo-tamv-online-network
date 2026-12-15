@@ -50,3 +50,17 @@ Importar trainBinaryClassifier, approveNativeMLModel y predictBinaryClassifier d
 ## Política de evidencia
 
 Un archivo fuente o una prueba unitaria aprobada demuestra solo el comportamiento cubierto por esa prueba. No demuestra que haya un modelo entrenado con datos de producción, que exista una API accesible, que se haya aplicado una migración, que un proveedor esté configurado o que el despliegue esté activo.
+
+## Transición incremental a modelos propios
+
+La transición comienza con componentes pequeños, inspeccionables y reproducibles; no con la afirmación de que TAMV ya entrenó un modelo fundacional. Isabella incorpora ahora un vectorizador nativo TF-IDF de unigramas con normalización Unicode, límite de 64 características, ajuste exclusivo sobre el conjunto de entrenamiento, artefacto versionado con huella SHA-256 y transformación determinista a vectores L2. Su salida es compatible con `trainBinaryClassifier`; los artefactos entrenados siguen sujetos a consentimiento verificado, evaluación holdout y revisión humana independiente.
+
+Secuencia de madurez:
+
+1. **Corpus auditable:** ampliar fuentes versionadas, mantener hash por fuente/sección, etiquetas de estado canónico y no canónico, deduplicación por ruta y cobertura con `pnpm isabella:corpus:check`. Más bytes no equivalen a mayor verdad; cada resultado conserva procedencia y limitaciones.
+2. **Modelos pequeños por tarea:** usar vectorización nativa + regresión logística para clasificación acotada con dataset explícitamente autorizado; separar entrenamiento, validación y prueba, registrar métricas, tasa base y errores por clase.
+3. **Evaluación independiente:** añadir datasets versionados sin fuga de particiones, pruebas de sesgo y robustez, calibración y criterios de aceptación específicos al impacto. No desplegar por superar una única métrica agregada.
+4. **Registro y control:** asegurar aislamiento por tenant, autoridad de consentimiento y revisión criptográficamente verificable antes de habilitar entrenamiento/inferencia por API. La ausencia de configuración mantiene el sistema cerrado.
+5. **Decisión de modelo fundacional:** comparar datos/licencias, cómputo, privacidad, calidad multilingüe, costo de inferencia y capacidad operativa antes de decidir preentrenamiento o fine-tuning. Hasta entonces, la generación continúa usando el proveedor configurado; el ML nativo no se anuncia como reemplazo conversacional.
+
+La implementación actual de vectorización demuestra una librería de representación de texto local. No demuestra corpus triplicado, modelo productivo, entrenamiento con datos de usuarios ni independencia del proveedor generativo.

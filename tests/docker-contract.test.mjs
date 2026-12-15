@@ -10,8 +10,8 @@ const compose = await read("docker-compose.yml");
 const latidoDockerfile = await read("services/latido-g/Dockerfile");
 const latidoIgnore = await read("services/latido-g/.dockerignore");
 
-test("web image runs as a non-root user, pins Node 22 and never bakes secrets", () => {
-  assert.match(webDockerfile, /^FROM node:22-/m);
+test("web image runs as a non-root user, pins the declared Node 24 runtime and never bakes secrets", () => {
+  assert.match(webDockerfile, /^FROM node:24-/m);
   assert.match(webDockerfile, /^USER tamv$/m);
   assert.match(webDockerfile, /--frozen-lockfile/);
   assert.doesNotMatch(webDockerfile, /^(ARG|ENV)\s+.*(TOKEN|SECRET|PASSWORD|DATABASE_URL|API_KEY)/im);

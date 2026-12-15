@@ -8,7 +8,9 @@ import { searchCorpus } from "../lib/isabella/orion.ts";
 test("el corpus contiene fuentes canónicas, manifiesto íntegro y secciones con hashes reproducibles", () => {
   const corpus = buildCorpus();
   assert.ok(corpus.documents.length >= 200, `Se esperaban al menos 200 secciones y se encontraron ${corpus.documents.length}`);
-  assert.ok(corpus.sourceManifest.length >= 25);
+  assert.ok(corpus.sourceManifest.length >= 80);
+  assert.ok(corpus.documents.reduce((total, document) => total + document.text.length, 0) >= 1_300_000);
+  assert.equal(new Set(corpus.sourceManifest.map((source) => source.path)).size, corpus.sourceManifest.length);
   assert.equal(new Set(corpus.documents.map((document) => document.id)).size, corpus.documents.length);
   assert.ok(corpus.documents.every((document) =>
     document.path && document.text && /^[a-f0-9]{64}$/u.test(document.sha256) &&
