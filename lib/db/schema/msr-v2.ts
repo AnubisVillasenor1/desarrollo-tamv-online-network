@@ -152,6 +152,7 @@ export const msrV2Votes = pgTable("msr_v2_votes", {
   parentHash: text("parent_hash").notNull(),
   slot: smallint("slot").notNull(),
   validatorId: text("validator_id").notNull(),
+  lane: text("lane").$type<"strong_k1" | "eventual_kn">().notNull().default("strong_k1"),
   childHash: text("child_hash").notNull(),
   alg: text("alg").notNull(),
   signature: bytea("signature").notNull(),
@@ -159,13 +160,16 @@ export const msrV2Votes = pgTable("msr_v2_votes", {
   hlcL: integer("hlc_l").notNull(),
   receivedAt: timestamptz("received_at").notNull().defaultNow(),
 }, (table) => [
-  primaryKey({ name: "msr_v2_votes_pkey", columns: [table.federationId, table.epoch, table.parentHash, table.slot, table.validatorId] }),
+  primaryKey({ name: "msr_v2_votes_pkey", columns: [table.federationId, table.epoch, table.parentHash, table.slot, table.validatorId, table.childHash, table.lane] }),
+  uniqueIndex("idx_msr_v2_strong_validator_single_vote")
+    .on(table.federationId, table.epoch, table.parentHash, table.slot, table.validatorId)
+    .where(sql`${table.lane} = 'strong_k1'`),
   foreignKey({
     name: "msr_v2_votes_validator_fkey",
     columns: [table.federationId, table.epoch, table.validatorId],
     foreignColumns: [msrV2Validators.federationId, msrV2Validators.epoch, msrV2Validators.validatorId],
   }).onDelete("restrict"),
-  index("msr_v2_votes_child_idx").on(table.federationId, table.epoch, table.parentHash, table.slot, table.childHash),
+  index("idx_msr_v2_votes_child_lane").on(table.federationId, table.epoch, table.parentHash, table.slot, table.lane, table.childHash),
 ]);
 
 export const msrV2QuorumCerts = pgTable("msr_v2_quorum_certs", {
