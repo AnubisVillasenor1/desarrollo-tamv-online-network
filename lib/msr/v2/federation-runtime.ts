@@ -260,7 +260,7 @@ function signatureEntryFromRow(row: Record<string, unknown>): SigEntry {
   };
 }
 
-export async function certifyFederatedVotes(pool: Pool | TransactionPool, body: ReceiptBody): Promise<FederatedWriteResult> {
+export async function certifyFederatedVotes(pool: Pool, body: ReceiptBody): Promise<FederatedWriteResult> {
   assertReceiptBody(body);
   return inTransaction(pool, async (client) => {
     const { membership } = await loadMembership(client, body.federation, body.epoch);
@@ -369,26 +369,26 @@ export async function certifyFederatedVotes(pool: Pool | TransactionPool, body: 
 }
 
 export async function recordWatermarkHead(
-  pool: Pool | TransactionPool,
+  pool: Pool,
   attestation: WatermarkAttestation,
 ): Promise<WatermarkWriteResult> {
-  // state_hash is derived from the attested fields; it is never caller supplied.
-  const stateHash = sha256Hex(canonicalJson({
-    domain: "TAMV-MSR-F2-HWM-STATE",
-    v: attestation?.v,
-    federation: attestation?.federation,
-    attester: attestation?.attester,
-    epoch: attestation?.epoch,
-    height: attestation?.height,
-    headCertSha256: attestation?.headCertSha256,
-  }));
   if (!attestation || attestation.v !== 2 || !integer(attestation.federation, 1, 32_767) ||
       typeof attestation.attester !== "string" || attestation.attester.length < 1 || attestation.attester.length > 128 ||
       !integer(attestation.epoch) || !integer(attestation.height) ||
-      !HEX_64.test(attestation.headCertSha256) || !HEX_64.test(stateHash)) {
-    throw new FederationRuntimeError("MSR_F_INVALID_WATERMARK", "Watermark body or state hash is malformed.", 422);
+      typeof attestation.headCertSha256 !== "string" || !HEX_64.test(attestation.headCertSha256)) {
+    throw new FederationRuntimeError("MSR_F_INVALID_WATERMARK", "Watermark body is malformed.", 422);
   }
   signatureBytes(attestation.signature);
+  // state_hash is derived from the attested fields; it is never caller supplied.
+  const stateHash = sha256Hex(canonicalJson({
+    domain: "TAMV-MSR-F2-HWM-STATE",
+    v: attestation.v,
+    federation: attestation.federation,
+    attester: attestation.attester,
+    epoch: attestation.epoch,
+    height: attestation.height,
+    headCertSha256: attestation.headCertSha256,
+  }));
   return inTransaction(pool, async (client) => {
     const { watermarkMembership } = await loadMembership(client, attestation.federation, attestation.epoch);
     if (!verifyWatermarkAttestation(attestation, watermarkMembership)) {
