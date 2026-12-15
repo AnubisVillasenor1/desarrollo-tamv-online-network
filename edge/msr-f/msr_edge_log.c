@@ -5,6 +5,7 @@
 #include <fcntl.h>
 #include <openssl/sha.h>
 #include <string.h>
+#include <sys/file.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -92,6 +93,8 @@ int msr_edge_journal_init(msr_edge_journal_t *journal, const char *path) {
     int fd = open(path, O_RDWR | O_CREAT | O_APPEND, S_IRUSR | S_IWUSR);
     if (fd < 0) return -1;
     journal->fd = fd;
+    /* One process owns the journal for its lifetime; reject concurrent writers. */
+    if (flock(fd, LOCK_EX | LOCK_NB) < 0) { close(fd); journal->fd = -1; return -8; }
 
     struct stat st;
     if (fstat(fd, &st) < 0 || st.st_size < 0) { journal->is_locked_n5 = true; return -2; }
