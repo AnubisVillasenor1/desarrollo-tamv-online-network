@@ -107,6 +107,7 @@ export function AuthForm({ mode, locale = "es", redirectTo = "/portal" }: { mode
         <button className="button button-copper" type="submit" disabled={loading || (isSignUp && !acceptedPolicy)}>{loading ? (english ? "Processing…" : "Procesando…") : isSignUp ? (consentPending ? (english ? "Retry policy record" : "Reintentar registro de aceptación") : (english ? "Create account" : "Crear cuenta")) : (english ? "Sign in" : "Iniciar sesión")}</button>
       </form>
       <p className="auth-switch">{isSignUp ? (english ? "Already have an account? " : "¿Ya tienes cuenta? ") : (english ? "New to the portal? " : "¿Aún no tienes cuenta? ")}<Link href={(isSignUp ? "/sign-in" : "/sign-up") + (english ? "?lang=en&callbackURL=" : "?callbackURL=") + encodeURIComponent(redirectTo)}>{isSignUp ? (english ? "Sign in" : "Inicia sesión") : (english ? "Create an account" : "Crea una cuenta")}</Link></p>
+      {!isSignUp && <p className="auth-switch"><Link href={english ? "/forgot-password?lang=en" : "/forgot-password"}>{english ? "Forgot your password?" : "¿Olvidaste tu contraseña?"}</Link></p>}
       <p className="auth-privacy">{english ? "An account does not verify academic identity. Private data stays in your portal and authorized workflows." : "La cuenta no acredita identidad académica. Los datos privados solo aparecen en tu portal y en funciones autorizadas."}</p>
     </section>
   )
