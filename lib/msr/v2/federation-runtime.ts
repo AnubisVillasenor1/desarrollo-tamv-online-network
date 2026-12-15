@@ -24,6 +24,7 @@ import {
 import {
   assessWatermark,
   verifyWatermarkAttestation,
+  type WatermarkAssessment,
   type WatermarkAttestation,
   type WatermarkMembership,
 } from "./watermark.ts";
