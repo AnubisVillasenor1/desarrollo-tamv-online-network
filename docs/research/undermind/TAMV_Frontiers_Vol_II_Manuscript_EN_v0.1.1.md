@@ -195,7 +195,7 @@ NIST (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)*. h
 
 UNESCO (2021). *Recommendation on the Ethics of Artificial Intelligence*. https://www.unesco.org/en/legal-affairs/recommendation-ethics-artificial-intelligence
 
-European Union (2024). *Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence*. https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+European Union (2024). *Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence* (original act of 13 June 2024; consolidated text dated 27 July 2026). EUR-Lex. https://eur-lex.europa.eu/eli/reg/2024/1689 (accessed 15 December 2026).
 
 Mexico (2025). *Federal Law on the Protection of Personal Data Held by Private Parties*. Chamber of Deputies. https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf
 
