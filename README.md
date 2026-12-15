@@ -80,15 +80,15 @@ Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo]
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-15. **38 funciones**: 25 construidas (**66 %**), de ellas 8 comprobadas en un servidor local (**21 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
-| Comprobada en un servidor local | 8 | 23 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |
-| Implementada, requiere configurar un servicio externo | 7 | 20 % |
-| Parcial | 2 | 6 % |
-| No implementada | 8 | 23 % |
+| Comprobada en un servidor local | 8 | 21 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 26 % |
+| Implementada, requiere configurar un servicio externo | 7 | 18 % |
+| Parcial | 5 | 13 % |
+| No implementada | 8 | 21 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -116,7 +116,7 @@ Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 
 | Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |
 | Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |
-| Plataforma | Bootstrap de base nueva con migrador canónico y guardas fail-closed | Implementado; validación reproducible PostgreSQL en CI pendiente | `pnpm db:bootstrap` |
+| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |
 | Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |
@@ -127,6 +127,9 @@ Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 
 | Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |
 | Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |
 | Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |
+| Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Parcial | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates` |
+| Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Parcial | `migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks` |
+| Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
 <!-- functional-status:end -->
 
 ## Estado técnico y límites
