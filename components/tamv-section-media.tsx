@@ -1,4 +1,4 @@
-import { Film, Image as ImageIcon } from "lucide-react"
+import { Film, Headphones, Image as ImageIcon } from "lucide-react"
 import type { Locale } from "@/lib/i18n"
 import styles from "./tamv-section-media.module.css"
 
@@ -24,7 +24,7 @@ export type TamvMediaArea =
   | "developers"
   | "institutionalization"
 
-type MediaKind = "image" | "video"
+type MediaKind = "image" | "video" | "audio"
 type MediaSlot = {
   id: string
   kind: MediaKind
@@ -47,6 +47,7 @@ type PublishedAsset = {
   licenseLabelEs?: string
   licenseLabelEn?: string
   embedUrl?: string
+  audioSrc?: string
 }
 
 // Only assets with a traceable source are published. Unverified screenshots,
@@ -62,6 +63,15 @@ const publishedAssets: Record<string, PublishedAsset> = {
     sourceLabelEn: "Thelmadatter · Wikimedia Commons",
     licenseLabelEs: "Dominio público declarado por la autora",
     licenseLabelEn: "Public domain as declared by the author",
+  },
+  "IMG-03": {
+    kind: "image",
+    src: "/visuals/living-memory-atlas.svg",
+    altEs: "Ilustración editorial original de archivo cultural, mapas de memoria y registros conectados con procedencia; no representa personas ni una colección documental real.",
+    altEn: "Original editorial illustration of cultural archives, memory maps and connected records with provenance; it does not depict people or a real archival collection.",
+    sourceUrl: "https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/public/visuals/living-memory-atlas.svg",
+    sourceLabelEs: "Ilustración original TAMV · Atlas de memoria viva",
+    sourceLabelEn: "Original TAMV illustration · Living Memory Atlas",
   },
   "IMG-04": {
     kind: "image",
@@ -107,6 +117,15 @@ const publishedAssets: Record<string, PublishedAsset> = {
     sourceUrl: "https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/security/secret-boundary-and-visual-audit/public/visuals/open-science-lab.svg",
     sourceLabelEs: "Diagrama original TAMV · ciencia abierta",
     sourceLabelEn: "Original TAMV diagram · open science",
+  },
+  "IMG-09": {
+    kind: "image",
+    src: "/visuals/creator-community-network.svg",
+    altEs: "Ilustración conceptual original de colaboración entre creadores independientes con propósito compartido; no representa miembros reales ni afiliaciones verificadas.",
+    altEn: "Original conceptual illustration of independent creators collaborating around a shared purpose; it does not depict real members or verified affiliations.",
+    sourceUrl: "https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/public/visuals/creator-community-network.svg",
+    sourceLabelEs: "Ilustración original TAMV · Comunidad creadora",
+    sourceLabelEn: "Original TAMV illustration · Creator community",
   },
   "IMG-10": {
     kind: "image",
@@ -263,6 +282,8 @@ const slots: MediaSlot[] = [
   { id: "IMG-19", kind: "image", area: "developers", titleEs: "Arquitectura de conectores", titleEn: "Connector architecture", purposeEs: "Contrato tipado, compuerta de política, adaptadores, APIs y procedencia; no es una captura del repositorio.", purposeEn: "Typed contract, policy gate, adapters, APIs and provenance; not a repository screenshot.", ratio: "16 / 9" },
   { id: "IMG-20", kind: "image", area: "institutionalization", titleEs: "Hoja de ruta basada en evidencia", titleEn: "Evidence-gated roadmap", purposeEs: "Distingue propuesto, implementado, probado, desplegado y verificado; no se avanza de estado sin evidencia.", purposeEn: "Separates proposed, implemented, tested, deployed and verified; states do not advance without evidence.", ratio: "16 / 9" },
 
+  { id: "AUD-01", kind: "audio", area: "who-we-are", titleEs: "Ecos de Real del Monte · podcast comunitario", titleEn: "Echoes of Real del Monte · community podcast", purposeEs: "Reproductor de audio accesible para episodios publicados con autorización, créditos y transcripción; permanece pendiente hasta disponer de un archivo o feed oficial verificable.", purposeEn: "Accessible audio player for authorized episodes with credits and transcript; remains pending until a verifiable official file or feed is available.", ratio: "16 / 9" },
+
   { id: "VID-01", kind: "video", area: "home", titleEs: "Presentación institucional", titleEn: "Institutional introduction", purposeEs: "Video principal de 60–120 s; subtítulos ES/EN y transcripción.", purposeEn: "60–120 s main video; ES/EN captions and transcript.", ratio: "16 / 9" },
   { id: "VID-02", kind: "video", area: "origins", titleEs: "La historia de los orígenes", titleEn: "The origins story", purposeEs: "Relato de autoría y motivación, con fechas y contexto comprobables.", purposeEn: "Authorship and motivation story with checkable dates and context.", ratio: "16 / 9" },
   { id: "VID-03", kind: "video", area: "atlas", titleEs: "Recorrido por Living Atlas", titleEn: "Living Atlas walkthrough", purposeEs: "Demostración grabada de funciones realmente disponibles.", purposeEn: "Recorded demonstration of features that are actually available.", ratio: "16 / 9" },
@@ -305,10 +326,20 @@ export function TamvSectionMedia({ area, locale = "es" }: { area: TamvMediaArea;
             const purpose = en ? slot.purposeEn : slot.purposeEs
             const asset = publishedAssets[slot.id]
             const isVideo = slot.kind === "video"
-            const kindLabel = asset ? (isVideo ? (en ? "EXTERNAL VIDEO" : "VIDEO EXTERNO") : (en ? "PUBLISHED IMAGE" : "IMAGEN PUBLICADA")) : (isVideo ? (en ? "VIDEO · PENDING" : "VIDEO · PENDIENTE") : (en ? "IMAGE · PENDING" : "IMAGEN · PENDIENTE"))
+            const isAudio = slot.kind === "audio"
+            const kindLabel = asset ? (isVideo ? (en ? "EXTERNAL VIDEO" : "VIDEO EXTERNO") : isAudio ? (en ? "PUBLISHED AUDIO" : "AUDIO PUBLICADO") : (en ? "PUBLISHED IMAGE" : "IMAGEN PUBLICADA")) : (isVideo ? (en ? "VIDEO · PENDING" : "VIDEO · PENDIENTE") : isAudio ? (en ? "AUDIO · PENDING" : "AUDIO · PENDIENTE") : (en ? "IMAGE · PENDING" : "IMAGEN · PENDIENTE"))
             return (
               <article className={styles.card} key={slot.id} data-kind={slot.kind} data-published={asset ? "true" : "false"}>
-                {asset?.kind === "video" && asset.embedUrl ? (
+                {asset?.kind === "audio" && asset.audioSrc ? (
+                  <div className={styles.mediaFrame} style={{ aspectRatio: slot.ratio, display: "flex", alignItems: "center", justifyContent: "center", padding: "1.25rem" }}>
+                    <audio controls preload="none" aria-label={title} style={{ width: "100%" }}>
+                      <source src={asset.audioSrc} />
+                      {en ? "Your browser does not support audio playback." : "Tu navegador no admite la reproducción de audio."}
+                    </audio>
+                    <span className={styles.slotId}>{slot.id}</span>
+                    <span className={styles.slotStatus}>{kindLabel}</span>
+                  </div>
+                ) : asset?.kind === "video" && asset.embedUrl ? (
                   <div className={styles.videoFrame} style={{ aspectRatio: slot.ratio }}>
                     <iframe
                       src={asset.embedUrl}
@@ -351,9 +382,9 @@ export function TamvSectionMedia({ area, locale = "es" }: { area: TamvMediaArea;
                     <span className={styles.slotId}>{slot.id}</span>
                     <span className={styles.slotStatus}>{kindLabel}</span>
                     <span className={styles.iconFrame} aria-hidden="true">
-                      {isVideo ? <Film size={26} strokeWidth={1.45} /> : <ImageIcon size={26} strokeWidth={1.45} />}
+                      {isVideo ? <Film size={26} strokeWidth={1.45} /> : isAudio ? <Headphones size={26} strokeWidth={1.45} /> : <ImageIcon size={26} strokeWidth={1.45} />}
                     </span>
-                    <span className={styles.placeholderTitle}>{isVideo ? (en ? "Video not yet verified" : "Video aún no verificado") : (en ? "Image not yet verified" : "Imagen aún no verificada")}</span>
+                    <span className={styles.placeholderTitle}>{isVideo ? (en ? "Video not yet verified" : "Video aún no verificado") : isAudio ? (en ? "Audio not yet verified" : "Audio aún no verificado") : (en ? "Image not yet verified" : "Imagen aún no verificada")}</span>
                     <span className={styles.placeholderHint}>{en ? "Source, rights and accessibility review required" : "Requiere fuente, derechos y revisión de accesibilidad"}</span>
                   </div>
                 )}
@@ -366,7 +397,9 @@ export function TamvSectionMedia({ area, locale = "es" }: { area: TamvMediaArea;
                     </div>
                   </div>
                   <p className={styles.publicationNote}>
-                    {asset?.kind === "video" ? (
+                    {asset?.kind === "audio" ? (
+                      <>{en ? "Published audio · source:" : "Audio publicado · fuente:"} <a href={asset.sourceUrl} target="_blank" rel="noopener noreferrer">{en ? asset.sourceLabelEn : asset.sourceLabelEs}</a></>
+                    ) : asset?.kind === "video" ? (
                       <>{en ? "External video · source:" : "Video externo · fuente:"} <a href={asset.sourceUrl} target="_blank" rel="noopener noreferrer">{en ? asset.sourceLabelEn : asset.sourceLabelEs}</a></>
                     ) : asset ? (
                       en ? "Source linked · attribution shown above" : "Fuente enlazada · atribución visible arriba"
