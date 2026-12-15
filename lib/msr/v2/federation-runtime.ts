@@ -170,7 +170,10 @@ async function loadMembership(
     }
     validators[validatorId] = { alg: "ed25519", pub: publicKeyHex(row.public_key) };
   }
-  const allowed = Array.isArray(first.allowed_algs) ? first.allowed_algs.filter((v): v is string => typeof v === "string") : [];
+  const allowedValues: unknown = first.allowed_algs;
+  const allowed = Array.isArray(allowedValues)
+    ? allowedValues.filter((value: unknown): value is string => typeof value === "string")
+    : [];
   const membership: Membership = {
     federation: Number(first.federation_id),
     epoch: Number(first.epoch),
