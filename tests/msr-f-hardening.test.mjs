@@ -118,7 +118,7 @@ function fakeFederationPool({
           if (sql.includes("SELECT epoch, height, head_cert_sha256, state_hash, signature")) {
             return { rows: priorHead ? [priorHead] : [] };
           }
-          if (sql.includes("SELECT epoch, height FROM public.msr_v2_hwm_heads")) {
+          if (sql.includes("SELECT epoch, height") && sql.includes("FROM public.msr_v2_hwm_heads")) {
             return { rows: localHead ? [localHead] : [] };
           }
           if (sql.includes("SELECT attester_id, epoch, height, head_cert_sha256, signature") &&
