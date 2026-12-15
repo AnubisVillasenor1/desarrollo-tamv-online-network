@@ -13,7 +13,8 @@ Se preservó el historial: las migraciones 0029 y 0030 ya estaban asignadas a ot
 | `0038_msr_v2_lane_bound_votes.sql` | Almacena el carril del voto; bloquea el doble voto en `strong_k1` y conserva candidatos distintos en `eventual_kn`. |
 | `0039_msr_f_bookpi_outbox.sql` | Outbox transaccional inmutable y funciones de leasing, ack y retry con `SKIP LOCKED`. |
 | `0040_bookpi_actor_scoped_ledger.sql` | Sink BookPI compatible con Isabella: cadena por actor, canonical obligatorio, SHA-256, sello SHA3-512, RLS y append-only. |
-| `0041_bookpi_actor_scoped_chain_validation.sql` | Verificación de integridad por actor con predicado SQL explícito y comprobación de `app.actor_id`, incluso si el rol de conexión puede omitir RLS.
+| `0041_bookpi_actor_scoped_chain_validation.sql` | Verificación de integridad por actor con predicado SQL explícito y comprobación de `app.actor_id`, incluso si el rol de conexión puede omitir RLS. |
+| `0042_msr_f_bookpi_outbox_crash_recovery.sql` | Refuerza la consistencia de la concesión y pone en `dead_letter` leases expirados que ya alcanzaron el máximo de intentos, incluso si el worker murió antes de reportar el fallo.
 
 ## Runtime transaccional
 
@@ -25,7 +26,7 @@ Se preservó el historial: las migraciones 0029 y 0030 ya estaban asignadas a ot
 - `assessFederationWatermark`: no acepta del navegador la altura local ni una época elegida. Lee la cabeza local de PostgreSQL, selecciona la última época sellada y compara contra atestaciones persistidas de esa época. Devuelve `watermarkClear` y `n5Required`; **no concede autoridad de firma ni una decisión de política**.
 - `readFederationRuntimeStatus`: presenta recuentos y última época sellada. No demuestra que haya nodos remotos conectados ni que existan siete clústeres en operación.
 - `enqueueBookPiOutbox`: agrega el evento de certificación/HWM en la misma transacción que la evidencia MSR-F; el payload es canónico y su digest no puede cambiarse en una repetición.
-- `leaseBookPiOutbox`, `ackBookPiOutbox` y `failBookPiOutbox`: exponen leasing por worker, expiración, confirmación ligada al propietario y reintentos con estado `dead_letter` tras doce concesiones.
+- `leaseBookPiOutbox`, `ackBookPiOutbox` y `failBookPiOutbox`: exponen leasing por worker, expiración, confirmación ligada al propietario y reintentos con estado `dead_letter` tras doce concesiones. La migración 0042 también convierte a `dead_letter` un lease que expiró en su intento 12 aunque el worker haya terminado abruptamente sin ejecutar `fail`.
 - `dispatchBookPiOutboxBatch`: inserta el evento en `public.bookpi_events` con el protocolo de Isabella (`canonical` SHA-256 y `integrity = SHA3-512(secret:eventHash)`), y actualiza el outbox a `dispatched` en la misma transacción. Deduplica por `meta.source_event_id`; si la concesión expira, el insert y el ack revierten juntos.
 - La integridad del sink se comprueba mediante `bookpi_validate_actor_chain(actor_id, secret)`, que filtra explícitamente por actor y exige coincidencia con `current_setting('app.actor_id', true)`. No depende únicamente de RLS, porque los roles PostgreSQL privilegiados pueden omitir esa política.
 - BookPI usa el actor RLS `system:msr-f-federation` con cadena propia. La unicidad de secuencia queda acotada a `(actor_id, sequence)`, coherente con el aislamiento de lectura/escritura por actor.
@@ -68,7 +69,7 @@ Las rutas de outbox requieren el bearer token interno `TAMV_BOOKPI_OUTBOX_TOKEN`
 2. Probar votos fuertes concurrentes del mismo validador, votos `eventual_kn` para hijos alternativos, certificados de carril cruzado rechazados y colisiones concurrentes en certificado/arista.
 3. Probar firma inválida, época sin sellar, clave no registrada, quórum insuficiente, atestación repetida contradictoria, rollback HWM y ausencia de quórum de pares.
 4. Compilar ambos diarios C con `-Wall -Wextra -Werror`; correr ASan/UBSan e inyectar cola truncada, corrupción intermedia, fallo de sync y escritor concurrente.
-5. Ejecutar migraciones 0039–0041 y verificar el hash/integridad BookPI, RLS y filtro explícito por actor, aislamiento cuando el rol puede omitir RLS, idempotencia por `source_event_id`, y rollback conjunto de append + ack.
+5. Ejecutar migraciones 0039–0042 y verificar el hash/integridad BookPI, filtro explícito por actor incluso cuando RLS se omite, idempotencia por `source_event_id`, rollback conjunto de append + ack y dead-letter por crash después del máximo de leases.
 6. Configurar `TAMV_BOOKPI_OUTBOX_TOKEN` y `BOOKPI_INTEGRITY_SECRET` en el gestor de secretos; probar leases simultáneos, expiración y recuperación de dead-letter con dos workers.
 7. Conectar una fuente de atestaciones remotas autenticada y un ancla protegida contra restauración antes de afirmar N5 distribuido.
 8. Completar typecheck, build, CI y E2E PostgreSQL sobre el commit final. La presencia de archivos y endpoints no acredita por sí sola operación en producción.
