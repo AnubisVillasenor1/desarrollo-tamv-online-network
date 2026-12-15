@@ -63,6 +63,8 @@ jobs:
           find scripts -type f -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
       - name: Validate evolution traceability registry
         run: pnpm evolution:check
+      - name: Validate reproducible Isabella corpus
+        run: pnpm isabella:corpus:check
       - name: Validate audit response contract
         run: pnpm governance:audit-check
       - name: Validate secret boundary
