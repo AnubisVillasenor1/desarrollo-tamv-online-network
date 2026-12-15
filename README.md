@@ -57,6 +57,15 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 - **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.
 - **Documentación y pruebas:** contratos, vectores, pruebas unitarias/de estructura, procedimientos operativos y auditorías fechadas.
 
+## Acceso remoto de desarrollo con TryGateway
+
+El proyecto incluye una configuración MCP opcional para TryGateway en `.mcp.json` (Claude Code) y `.cursor/mcp.json` (Cursor). TryGateway proporciona acceso remoto a servidores mediante SSH/MCP; **no es un proveedor de inferencia ni reemplaza Vercel AI Gateway**, que se documenta por separado en [AI Gateway para Isabella y agentes de código](docs/development/ai-gateway-coding-agents.md).
+
+La configuración solo registra el endpoint `https://trygateway.sh/mcp`: no inicia sesiones SSH, no contiene credenciales y no demuestra que exista un servidor conectado. Al habilitar el servidor MCP, revisa las herramientas solicitadas por el cliente y autentícate únicamente mediante el flujo oficial de TryGateway. Limita la conexión al servidor y a los permisos necesarios. No guardes contraseñas, claves privadas, tokens ni datos de conexión en el repositorio; administra secretos desde el almacén seguro del proveedor.
+
+Según la documentación de TryGateway compartida para esta integración, el plan gratuito ofrece hasta 3 servidores, 4 trabajos simultáneos de hasta 1 hora, 25 GiB de almacenamiento, 5 análisis bajo demanda al día y 3 programaciones (máximo una ejecución por hora). También indica retención de archivos por 24 horas y análisis automático de malware. Estos límites pueden cambiar; confirma los vigentes en tu cuenta antes de planificar tareas.
+
+Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo](docs/development/trygateway-remote-server.md). La configuración MCP del repositorio no acredita conexión, pruebas remotas ni despliegue; cada operador debe autenticar su propia cuenta y comprobar explícitamente el servidor de destino.
 
 ## Avance real para producción y despliegue
 
