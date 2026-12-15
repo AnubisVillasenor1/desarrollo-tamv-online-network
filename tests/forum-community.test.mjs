@@ -63,7 +63,7 @@ test("el bootstrap delega al migrador canónico que inspecciona la base y revier
   assert.match(bootstrap, /--bootstrap-only/u);
   assert.match(bootstrap, /Plan digest/u);
   assert.match(runner, /to_regclass/u);
-  assert.match(runner, /information_schema\\.tables/u);
+  assert.match(runner, /information_schema\.tables/u);
   assert.match(runner, /BEGIN/u);
   assert.match(runner, /ROLLBACK/u);
   assert.match(runner, /untracked-existing-schema/u);
