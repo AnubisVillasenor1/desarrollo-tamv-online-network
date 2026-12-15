@@ -8,7 +8,7 @@
 // state: draft | engine-generated.
 import type { Application, Request, Response } from 'express';
 import { buildBookPiEvent } from '../bookpi/emitter';
-import { verifyChainLink, ZERO_HASH } from '../bookpi/crypto';
+import { eventCore, verifyChainLink, ZERO_HASH } from '../bookpi/crypto';
 import { createJsonlStorage } from '../bookpi/storage-jsonl';
 import type { BookPiEventRecord, BookPiEventSeed, BookPiStorage } from '../bookpi/types';
 import { conductPipeline } from '../pipeline/conductor';
@@ -32,6 +32,29 @@ export function createInMemoryBookPiStorage(): BookPiStorage {
       return events.at(-1) ?? null;
     },
     async appendEvent(seed: BookPiEventSeed, ctx = {}): Promise<BookPiEventRecord> {
+      const sourceEventId = seed.meta?.source_event_id;
+      if (sourceEventId !== undefined && (typeof sourceEventId !== 'string' || sourceEventId.trim() === '' || sourceEventId.length > 256)) {
+        throw new Error('BOOKPI_SOURCE_EVENT_ID_INVALID');
+      }
+      if (typeof sourceEventId === 'string') {
+        const existing = events.find((event) => event.meta.source_event_id === sourceEventId);
+        if (existing) {
+          const expectedCanonical = eventCore({
+            type: seed.header.type,
+            id: existing.id,
+            sequence: existing.sequence,
+            prevHash: existing.prevHash,
+            timestamp: existing.timestamp,
+            ...(ctx.actorId ? { actorId: ctx.actorId } : {}),
+            header: seed.header,
+            payload: seed.payload,
+            schemaVersion: seed.schemaVersion,
+            meta: seed.meta ?? {},
+          });
+          if (expectedCanonical !== existing.canonical) throw new Error('BOOKPI_SOURCE_EVENT_ID_REUSED');
+          return existing;
+        }
+      }
       const last = events.at(-1);
       const record = buildBookPiEvent(seed, {
         sequence: last ? last.sequence + 1 : 1,
