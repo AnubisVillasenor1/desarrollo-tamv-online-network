@@ -261,6 +261,23 @@ export async function recordFederatedVote(pool: Pool, input: FederatedVoteInput)
   signatureBytes(input.signature.sig);
   return inTransaction(pool, async (client) => {
     const { membership } = await loadMembership(client, input.body.federation, input.body.epoch);
+    // Vote writes and certificate finalization share a lane/parent/slot lock.
+    // Once strong_k1 has a certified child, no later voter may endorse a rival.
+    await client.query(
+      "SELECT pg_advisory_xact_lock($1::integer, hashtext($2))",
+      [input.body.federation, `${input.body.epoch}:${input.body.parent}:${input.body.slot}:${input.body.lane}`],
+    );
+    if (input.body.lane === "strong_k1") {
+      const finalized = await client.query(
+        `SELECT child_hash FROM public.msr_v2_quorum_certs
+          WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND lane='strong_k1'
+          LIMIT 1 FOR KEY SHARE`,
+        [input.body.federation, input.body.epoch, input.body.parent, input.body.slot],
+      );
+      if (finalized.rows[0] && finalized.rows[0].child_hash !== input.body.child) {
+        throw new FederationRuntimeError("MSR_F_STRONG_LANE_CONFLICT", "A strong_k1 child is already certified for this parent and slot; the validator cannot vote for a competing child.", 409);
+      }
+    }
     verifyVote(input.body, input.signature, membership);
     const inserted = await client.query(
       `INSERT INTO public.msr_v2_votes
