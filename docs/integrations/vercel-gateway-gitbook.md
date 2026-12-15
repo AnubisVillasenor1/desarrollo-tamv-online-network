@@ -22,16 +22,15 @@ A one-time, ten-minute team-consent request was generated during this audit, but
 
 ## Gateway for Agents
 
-Gateway provides privileged capabilities such as disposable cloud execution, hosted browsers, SSH/server administration, file transfer, secrets, and operational workflows. Connector availability does not prove that a TAMV server, shell target, token, or deployment target is configured.
+The Gateway connector is available, but the account does not currently expose a configured TAMV target. Read-only inspection returned **zero registered servers**, **zero running Cloud Execution environments**, and a Free plan with **0 included browser minutes/data**. The account limits show 0 concurrent jobs in use. No TAMV server, shell target, or deployment target is confirmed as connected.
 
-The cloud-execution tool requires a cost quote and explicit confirmation before launch; no disposable environment has been launched in this assessment. No server-side mutation, secret rotation, deployment, or browser session is claimed.
+Cloud Execution can be used only after inspecting the quote and obtaining the required explicit launch confirmation; no environment was started for this change. The browser allowance shown by Gateway is zero included minutes, so browser work would require an enabled/paid allowance or another authorized route. No remote build, test, server mutation, deployment, secret rotation, or browser session is claimed.
 
 Operational boundary:
-- Use a disposable execution target for validation only after its cost has been explicitly approved.
+- Provision/register a dedicated TAMV Gateway server or approve a quoted disposable execution when needed; do not guess a target.
 - Use least-privilege credentials and a restricted outbound network allowlist.
-- Never place GitHub/Vercel/Auth0 tokens, browser cookies, `.env` values, or private-key material in source, research documents, logs, or BookPI events.
+- Never put GitHub/Vercel/Auth0 tokens, browser cookies, `.env` values, or private-key material in source, research documents, logs, or BookPI events.
 - Keep deployments, alias/DNS changes, server mutation, secret rotation, and rollback behind explicit approval and an auditable change record.
-
 ## GitBook
 
 The connected GitBook organization is `TAMV ONLINE`, with private space `TAMV ONLINE` (`W6XIbExrClPBV8IEKJwq`). The draft change request `mdeOqMmltR1TZDDNihom` contains the integration/provenance page and will be maintained as a private review draft. It is not a published website.
