@@ -68,7 +68,7 @@
     "orcid:csp:preflight": "node --experimental-strip-types scripts/orcid-csp-preflight.mjs",
     "orcid:csp:preflight:json": "node --experimental-strip-types scripts/orcid-csp-preflight.mjs --json",
     "orcid:csp:preflight:strict": "node --experimental-strip-types scripts/orcid-csp-preflight.mjs --strict",
-    "skills:auth0:install": "npx --yes skills@1.11.0 add auth0/agent-skills@adac23a644848d902d3d40e38a9ed0e6ac0beb8d --skill auth0 --copy --yes --no-telemetry --no-lockfile",
+    "skills:auth0:install": "npx --yes skills@1.11.0 add auth0/agent-skills@adac23a644848d902d3d40e38a9ed0e6ac0beb8d --skill auth0 --full-depth --copy --yes --no-telemetry --no-lockfile",
     "skills:auth0:verify": "node scripts/check-auth0-agent-skill.mjs"
   },
   "dependencies": {
