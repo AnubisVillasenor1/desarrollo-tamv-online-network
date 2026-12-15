@@ -3,15 +3,6 @@
   "semantics": "Índice reproducible de secciones de documentos versionados. verified y sha256 sólo acreditan integridad respecto del archivo local; no verifican la verdad de sus afirmaciones ni evidencia de producción.",
   "sourceManifest": [
     {
-      "path": "AGENTS.md",
-      "sha256": "063098f6cb31bb44c6f8fbea25b3876de7ee1e5f7d00a50dbab506f6415eb7f0",
-      "byteLength": 679,
-      "tags": [
-        "agentes",
-        "gobernanza"
-      ]
-    },
-    {
       "path": "CITATION.cff",
       "sha256": "2928409bf352df69fc50532613125e97ce1f8cfa3b0f56ec569dd2d2ad8bd91c",
       "byteLength": 724,
@@ -416,8 +407,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "ffab225634318db7c2ffb36271ee75df0485a2b500d50d22f0b245cd4bc2f440",
-      "byteLength": 34349,
+      "sha256": "2445d3d172321e83b0d8f943f5940fafe496bdee46a83e67744bedb3216a3f4f",
+      "byteLength": 34819,
       "tags": [
         "institucional",
         "vision",
@@ -435,20 +426,6 @@
     }
   ],
   "documents": [
-    {
-      "id": "doc:agents-md:this-is-not-the-next-js-you-know",
-      "title": "This is NOT the Next.js you know",
-      "documentTitle": "AGENTS.md",
-      "path": "AGENTS.md",
-      "sectionLevel": 2,
-      "text": "## This is NOT the Next.js you know\n\nThis version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.\n\nThis block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.\n\n<!-- END:nextjs-agent-rules -->",
-      "tags": [
-        "agentes",
-        "gobernanza"
-      ],
-      "sha256": "871f160f138c6793198e1f0182c87857c1f5c849aa4a65bddca5de5a82101dee",
-      "verified": true
-    },
     {
       "id": "doc:citation-cff:documento",
       "title": "CITATION.cff",
@@ -7659,13 +7636,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Documentación canónica\n\n- [Índice general de documentación](docs/README.md)\n- [Índice canónico de la enciclopedia de conocimiento](docs/encyclopedia/README.md)\n- [Referencia técnica detallada](docs/overview/technical-reference.md)\n- [Registro priorizado de deuda técnica](docs/architecture/technical-debt-register.md)\n- [OpenAPI de búsqueda léxica de Isabella](docs/api/openapi-isabella-search-v1.yaml)\n- [Contrato de migraciones](docs/database/migrations.md)\n- [Marcador de preparación para producción](docs/production/readiness-scorecard.md)\n- [Seguridad y preparación del release](docs/security/release-readiness.md)\n- [Estado y límites de MSR v2](docs/architecture/msr-v2.md)\n- [API transaccional MSR v2](docs/architecture/msr-v2-transactional-api.md)\n- [Estado de evidencia MSR-F v2, corte 2026-12-12](docs/architecture/msr-f-v2-estado-2026-12-12.md)\n- [Auditoría MSR y repositorio, corte 2026-12-13](docs/audit/2026-12-13-msr-repository-audit.md)\n- [Runtime nativo de ML de Isabella](docs/architecture/isabella-native-ml-runtime.md)\n- [Gobernanza de Isabella](docs/architecture/isabella-governance-core.md)\n- [Comunidad y foro](docs/community/foro-tamv.md)\n- [Licencias y atribución](LICENSES.md)\n- [Contribución](CONTRIBUTING.md)\n- [Política de seguridad](SECURITY.md)",
+      "text": "## Documentación canónica\n\n- [Índice general de documentación](docs/README.md)\n- [Archivo de investigación importado desde Undermind](research/undermind/README.md)\n- [Catálogo bibliográfico consultable en la plataforma](https://desarrollo-tamv-online-network.vercel.app/estudio/biblioteca) — la ruta estará disponible tras un despliegue válido de esta rama.\n- [Índice bibliográfico JSON](research/undermind/library/references-index.json)\n- [Inventario de documentos fuente y límites de privacidad](research/undermind/source-file-index.md)\n- [Índice canónico de la enciclopedia de conocimiento](docs/encyclopedia/README.md)\n- [Referencia técnica detallada](docs/overview/technical-reference.md)\n- [Registro priorizado de deuda técnica](docs/architecture/technical-debt-register.md)\n- [OpenAPI de búsqueda léxica de Isabella](docs/api/openapi-isabella-search-v1.yaml)\n- [Contrato de migraciones](docs/database/migrations.md)\n- [Marcador de preparación para producción](docs/production/readiness-scorecard.md)\n- [Seguridad y preparación del release](docs/security/release-readiness.md)\n- [Estado y límites de MSR v2](docs/architecture/msr-v2.md)\n- [API transaccional MSR v2](docs/architecture/msr-v2-transactional-api.md)\n- [Estado de evidencia MSR-F v2, corte 2026-12-12](docs/architecture/msr-f-v2-estado-2026-12-12.md)\n- [Auditoría MSR y repositorio, corte 2026-12-13](docs/audit/2026-12-13-msr-repository-audit.md)\n- [Runtime nativo de ML de Isabella](docs/architecture/isabella-native-ml-runtime.md)\n- [Gobernanza de Isabella](docs/architecture/isabella-governance-core.md)\n- [Comunidad y foro](docs/community/foro-tamv.md)\n- [Licencias y atribución](LICENSES.md)\n- [Contribución](CONTRIBUTING.md)\n- [Política de seguridad](SECURITY.md)",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "c6d3e637c378850d16d1186944076cbdf4db8e39bfcbfb9d4c2ecaf49013a6e6",
+      "sha256": "3fe342454c21db646b633b0d1fb83897e06471e97cd8d9667990fc2a6ad7f223",
       "verified": true
     },
     {
