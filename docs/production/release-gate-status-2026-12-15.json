@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "tamv-release-gate-status/v1",
+  "observedAt": "2026-12-15T17:05:47Z",
+  "branch": "main",
+  "assessedCommit": "98c3d32849586131ce008a31a0a84100efb83839",
+  "assessmentScope": "Último estado observable del candidato main antes de las correcciones de esta rama. No se aplica automáticamente a commits posteriores.",
+  "criticalGates": [
+    {
+      "id": "tests",
+      "label": "Suite automatizada",
+      "state": "failed",
+      "evidence": "1 de 1.423 pruebas falló: tests/isabella-federation-nanolize.test.mjs:91. La igualdad del corpus generado y versionado falló por deriva en README.md y AGENTS.md.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49599927643"
+    },
+    {
+      "id": "typecheck",
+      "label": "TypeScript estricto",
+      "state": "not_run",
+      "evidence": "El job de calidad se detuvo en la etapa de tests; typecheck no se ejecutó en esta corrida.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49599927643"
+    },
+    {
+      "id": "production-build",
+      "label": "Build de producción",
+      "state": "not_run",
+      "evidence": "El job de calidad se detuvo en la etapa de tests; el build no se ejecutó en esta corrida.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49599927643"
+    },
+    {
+      "id": "vercel-deployment",
+      "label": "Despliegue Vercel del candidato",
+      "state": "blocked",
+      "evidence": "Los checks de Vercel para desarrollo-tamv-online-network y tamv-online-open-science reportaron build-rate-limit. No existe evidencia de un despliegue verificado para este SHA.",
+      "sourceUrl": "https://vercel.com/tamv-ai?upgradeToPro=build-rate-limit"
+    }
+  ],
+  "supplementalChecks": [
+    {
+      "id": "secret-scanning",
+      "state": "passed",
+      "evidence": "El workflow de secret scanning terminó correctamente en el mismo SHA.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643340"
+    },
+    {
+      "id": "codeql",
+      "state": "passed",
+      "evidence": "El workflow CodeQL terminó correctamente en el mismo SHA.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643259"
+    },
+    {
+      "id": "production-dependency-audit",
+      "state": "passed",
+      "evidence": "El job de auditoría de dependencias de producción terminó correctamente.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+    },
+    {
+      "id": "python-governance",
+      "state": "passed",
+      "evidence": "Las pruebas Python de gobernanza terminaron correctamente.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+    },
+    {
+      "id": "postgres-migration-integration",
+      "state": "passed",
+      "evidence": "La integración de bootstrap de migraciones y replay safety PostgreSQL terminó correctamente en la base de datos de CI.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+    },
+    {
+      "id": "tts-ledger",
+      "state": "passed",
+      "evidence": "La suite Python del ledger híbrido TTS terminó correctamente.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+    },
+    {
+      "id": "edge-msr-f-sanitizers",
+      "state": "passed",
+      "evidence": "Las pruebas C de edge MSR-F con advertencias estrictas y sanitizadores terminaron correctamente.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+    },
+    {
+      "id": "auth0-agent-skill",
+      "state": "passed",
+      "evidence": "El contrato de instalación/verificación de la skill Auth0 terminó correctamente; no certifica la configuración real de Auth0 en producción.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49597643477"
+    }
+  ]
+}
