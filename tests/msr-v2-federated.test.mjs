@@ -32,6 +32,8 @@ function fakeFederationPool({ members, localHead = null, peerAttestations = [] }
       return {
         async query(statement, values = []) {
           if (/^BEGIN|^SET LOCAL|^COMMIT|^ROLLBACK/u.test(statement)) return { rows: [] };
+          if (statement.includes("pg_advisory_xact_lock")) return { rows: [] };
+          if (statement.includes("SELECT child_hash FROM public.msr_v2_quorum_certs")) return { rows: [] };
           if (statement.includes("SELECT epoch FROM public.msr_v2_epochs")) {
             return { rows: [{ epoch: 7 }] };
           }
