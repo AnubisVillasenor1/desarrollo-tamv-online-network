@@ -383,7 +383,7 @@ function validatePersistedCertificate(
   if (Number(row.federation_id) !== body.federation || Number(row.epoch) !== body.epoch ||
       row.parent_hash !== body.parent || Number(row.slot) !== body.slot ||
       row.child_hash !== body.child || row.lane !== body.lane) {
-    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate identity does not match its requested body.", 503);
+    throw new FederationRuntimeError("MSR_F_CERTIFICATE_CONFLICT", "The request does not identify the finalized certificate.", 409);
   }
   const certificateHash = asText(row.cert_sha256, "cert_sha256");
   if (!HEX_64.test(certificateHash) || !Array.isArray(row.signers) ||
@@ -396,12 +396,48 @@ function validatePersistedCertificate(
   if (storedSigners.length !== signers.length || storedSigners.some((value, index) => value !== signers[index])) {
     throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted signer list does not match the immutable signature set.", 503);
   }
-  if (sha256Hex(canonicalJson({ body, sigs: signatures })) !== certificateHash) {
-    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate digest does not match its canonical signed envelope.", 503);
+
+  let signedBody = body;
+  const storedBodyValue = row.certificate_body;
+  if (storedBodyValue !== null && storedBodyValue !== undefined) {
+    let parsedBody: unknown = storedBodyValue;
+    if (typeof storedBodyValue === "string") {
+      try { parsedBody = JSON.parse(storedBodyValue) as unknown; }
+      catch {
+        throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate body is not valid JSON.", 503);
+      }
+    }
+    if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+      throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate body is not a JSON object.", 503);
+    }
+    signedBody = parsedBody as ReceiptBody;
+    try { assertReceiptBody(signedBody); }
+    catch {
+      throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate body does not satisfy the signed receipt contract.", 503);
+    }
+    if (Number(row.federation_id) !== signedBody.federation || Number(row.epoch) !== signedBody.epoch ||
+        row.parent_hash !== signedBody.parent || Number(row.slot) !== signedBody.slot ||
+        row.child_hash !== signedBody.child || row.lane !== signedBody.lane) {
+      throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate body disagrees with its relational identity.", 503);
+    }
+    if (canonicalJson(signedBody) !== canonicalJson(body)) {
+      throw new FederationRuntimeError("MSR_F_CERTIFICATE_CONFLICT", "The retry body differs from the immutable body finalized by this certificate.", 409);
+    }
   }
-  const verification = verifyQuorumCert({ body, sigs: signatures }, membership);
+
+  const verification = verifyQuorumCert({ body: signedBody, sigs: signatures }, membership);
   if (!verification.ok) {
-    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate no longer verifies against the sealed epoch membership.", 503);
+    // For a historical row without certificate_body, a different HLC or other
+    // signed field is a request conflict, not evidence that the stored row is
+    // corrupt. New rows retain certificate_body so storage corruption is tested
+    // independently of the retry request.
+    if (storedBodyValue === null || storedBodyValue === undefined) {
+      throw new FederationRuntimeError("MSR_F_CERTIFICATE_CONFLICT", "The retry body does not verify against the finalized certificate signatures.", 409);
+    }
+    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate signatures no longer verify against the stored signed body.", 503);
+  }
+  if (sha256Hex(canonicalJson({ body: signedBody, sigs: signatures })) !== certificateHash) {
+    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate digest does not match its canonical signed envelope.", 503);
   }
   return { certificateHash, signatures, signers, validSigners: verification.validSigners };
 }
@@ -487,7 +523,7 @@ export async function certifyFederatedVotes(pool: Pool, body: ReceiptBody): Prom
     // An already committed certificate is the durable decision. Later votes
     // must not alter its hash or make a safe replay fail with a new signer set.
     const existingCertificate = await client.query(
-      `SELECT cert_sha256, federation_id, epoch, parent_hash, slot, child_hash, lane, signers, signatures
+      `SELECT cert_sha256, federation_id, epoch, parent_hash, slot, child_hash, lane, signers, signatures, certificate_body
          FROM public.msr_v2_quorum_certs
         WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND lane=$5 AND child_hash=$6
         LIMIT 1 FOR KEY SHARE`,
@@ -530,12 +566,12 @@ export async function certifyFederatedVotes(pool: Pool, body: ReceiptBody): Prom
     const certificateHash = sha256Hex(canonicalJson({ body, sigs: signatures }));
     const inserted = await client.query(
       `INSERT INTO public.msr_v2_quorum_certs
-        (federation_id, epoch, parent_hash, slot, child_hash, lane, signers, signatures, cert_sha256)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)
+        (federation_id, epoch, parent_hash, slot, child_hash, lane, signers, signatures, cert_sha256, certificate_body)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10::jsonb)
        ON CONFLICT DO NOTHING
        RETURNING cert_sha256`,
       [body.federation, body.epoch, body.parent, body.slot, body.child, body.lane,
-       signers, JSON.stringify(signatures), certificateHash],
+       signers, JSON.stringify(signatures), certificateHash, JSON.stringify(body)],
     );
     if (inserted.rows.length === 0) {
       throw new FederationRuntimeError(
