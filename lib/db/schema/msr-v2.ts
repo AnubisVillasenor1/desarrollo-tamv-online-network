@@ -283,6 +283,16 @@ export const msrV2BookPiOutbox = pgTable("msr_v2_bookpi_outbox", {
   index("idx_msr_v2_bookpi_outbox_dead_letter")
     .on(table.createdAt, table.eventId)
     .where(sql`${table.status} = 'dead_letter'`),
+  check("msr_v2_bookpi_outbox_lease_tuple_check", sql`(
+    (${table.status} = 'processing'
+      AND ${table.leaseOwner} IS NOT NULL
+      AND length(btrim(${table.leaseOwner})) BETWEEN 1 AND 128
+      AND ${table.leaseExpiresAt} IS NOT NULL)
+    OR
+    (${table.status} <> 'processing'
+      AND ${table.leaseOwner} IS NULL
+      AND ${table.leaseExpiresAt} IS NULL)
+  )`),
 ]);
 
 
