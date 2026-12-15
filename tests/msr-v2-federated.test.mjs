@@ -108,13 +108,13 @@ test("federated quorum migration is additive and enforces vote locking and epoch
 test("MSR-F lane-bound votes distinguish strong locks from eventual alternatives", async () => {
   const migration = await readFile(new URL("../migrations/0038_msr_v2_lane_bound_votes.sql", import.meta.url), "utf8");
   assert.match(migration, /ADD COLUMN IF NOT EXISTS lane text NOT NULL DEFAULT 'strong_k1'/u);
-  assert.match(migration, /PRIMARY KEY \\(federation_id, epoch, parent_hash, slot, validator_id, child_hash, lane\\)/u);
+  assert.match(migration, /PRIMARY KEY \(federation_id, epoch, parent_hash, slot, validator_id, child_hash, lane\)/u);
   assert.match(migration, /idx_msr_v2_strong_validator_single_vote/u);
   assert.match(migration, /vote.lane = NEW.lane/u);
 
   const runtime = await readFile(new URL("../lib/msr/v2/federation-runtime.ts", import.meta.url), "utf8");
   assert.match(runtime, /validator_id, lane, child_hash, alg, signature/u);
-  assert.match(runtime, /AND lane=\\$6/u);
+  assert.match(runtime, /AND lane=\$6/u);
   assert.match(runtime, /MSR_F_EQUIVOCATION/u);
   assert.match(runtime, /MSR_F_VOTE_CONFLICT/u);
   assert.match(runtime, /pg_advisory_xact_lock/u);
@@ -122,9 +122,9 @@ test("MSR-F lane-bound votes distinguish strong locks from eventual alternatives
 
 test("HWM assessment reads local and peer evidence from the database and resolves latest sealed epoch", async () => {
   const runtime = await readFile(new URL("../lib/msr/v2/federation-runtime.ts", import.meta.url), "utf8");
-  assert.match(runtime, /FROM public\\.msr_v2_hwm_attestations/u);
-  assert.match(runtime, /INSERT INTO public\\.msr_v2_hwm_attestations/u);
-  assert.match(runtime, /FROM public\\.msr_v2_hwm_heads/u);
+  assert.match(runtime, /FROM public\.msr_v2_hwm_attestations/u);
+  assert.match(runtime, /INSERT INTO public\.msr_v2_hwm_attestations/u);
+  assert.match(runtime, /FROM public\.msr_v2_hwm_heads/u);
   assert.match(runtime, /ORDER BY epoch DESC/u);
   assert.match(runtime, /watermarkClear/u);
   assert.doesNotMatch(runtime.slice(runtime.indexOf("export interface FederationWatermarkAssessmentInput"), runtime.indexOf("export async function readFederationRuntimeStatus")), /local:\s*\\{|attestations:\s*WatermarkAttestation|membershipEpoch:\s*number/u);
