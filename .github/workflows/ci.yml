@@ -63,6 +63,8 @@ jobs:
           find scripts -type f -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
       - name: Validate evolution traceability registry
         run: pnpm evolution:check
+      - name: Validate generated presentation
+        run: pnpm presentation:check
       - name: Validate reproducible Isabella corpus
         run: pnpm isabella:corpus:check
       - name: Validate release-gate evidence snapshot
@@ -81,8 +83,6 @@ jobs:
         run: pnpm env:check
       - name: Validate recorded deployment evidence
         run: pnpm deploy:verify:check
-      - name: Validate generated presentation
-        run: pnpm presentation:check
       - name: Audit institutional static site locales
         run: node WEBINSTITUCIONAL-TAMVONLINE/tools/i18n.mjs audit
       - name: Authorize test capability and write governance receipt
