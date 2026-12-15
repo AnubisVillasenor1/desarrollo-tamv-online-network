@@ -546,6 +546,28 @@ export async function certifyFederatedVotes(pool: Pool, body: ReceiptBody): Prom
   });
 }
 
+async function ensureWatermarkOutbox(
+  client: PoolClient,
+  attestation: WatermarkAttestation,
+  stateHash: string,
+): Promise<void> {
+  const eventId = `msr-f/hwm/${attestation.federation}/${attestation.attester}/${attestation.epoch}/${attestation.height}`;
+  await enqueueBookPiOutbox(client, {
+    eventId,
+    eventType: "MSR_F_HWM_ADVANCED",
+    federation: attestation.federation,
+    epoch: attestation.epoch,
+    aggregateSha256: stateHash,
+    payload: {
+      schema: "tamv.msr-f-hwm/v1",
+      eventId,
+      attestation,
+      stateHash,
+      certificateHash: attestation.headCertSha256,
+    },
+  });
+}
+
 export async function recordWatermarkHead(
   pool: Pool,
   attestation: WatermarkAttestation,
@@ -624,14 +646,17 @@ export async function recordWatermarkHead(
         const same = priorRow.head_cert_sha256 === attestation.headCertSha256 &&
           priorRow.state_hash === stateHash &&
           Buffer.from(priorRow.signature as Uint8Array).equals(Buffer.from(attestation.signature, "hex"));
-        if (same) return {
-          status: "duplicate",
-          federation: attestation.federation,
-          validator: attestation.attester,
-          epoch: attestation.epoch,
-          height: attestation.height,
-          headCertSha256: attestation.headCertSha256,
-        };
+        if (same) {
+          await ensureWatermarkOutbox(client, attestation, stateHash);
+          return {
+            status: "duplicate",
+            federation: attestation.federation,
+            validator: attestation.attester,
+            epoch: attestation.epoch,
+            height: attestation.height,
+            headCertSha256: attestation.headCertSha256,
+          };
+        }
         throw new FederationRuntimeError("MSR_F_N5_EQUIVOCATION", "Different HWM state was submitted at the same epoch and height; N5 review is required.", 409);
       }
     }
@@ -667,21 +692,7 @@ export async function recordWatermarkHead(
       }
       throw new FederationRuntimeError("MSR_F_N5_EQUIVOCATION", "Different HWM state was submitted at the same epoch and height; N5 review is required.", 409);
     }
-    const outboxEventId = `msr-f/hwm/${attestation.federation}/${attestation.attester}/${attestation.epoch}/${attestation.height}`;
-    await enqueueBookPiOutbox(client, {
-      eventId: outboxEventId,
-      eventType: "MSR_F_HWM_ADVANCED",
-      federation: attestation.federation,
-      epoch: attestation.epoch,
-      aggregateSha256: stateHash,
-      payload: {
-        schema: "tamv.msr-f-hwm/v1",
-        eventId: outboxEventId,
-        attestation,
-        stateHash,
-        certificateHash: attestation.headCertSha256,
-      },
-    });
+    await ensureWatermarkOutbox(client, attestation, stateHash);
     return {
       status: upsert.rows.length === 0 ? "duplicate" : "inserted",
       federation: attestation.federation,
