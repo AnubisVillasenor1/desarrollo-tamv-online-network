@@ -280,7 +280,7 @@ test("N5 assessment uses the database head and peer-signed attestations, not cal
   const peerBStatement = signedWatermark("validator-b", peerB, 9);
   const pool = fakeFederationPool({
     members,
-    localHead: { epoch: 7, height: 8 },
+    localHead: { epoch: 7, height: 8, head_cert_sha256: "b".repeat(64) },
     peerAttestations: [
       { attester_id: peerAStatement.attester, epoch: 7, height: 9, head_cert_sha256: peerAStatement.headCertSha256, signature: Buffer.from(peerAStatement.signature, "hex") },
       { attester_id: peerBStatement.attester, epoch: 7, height: 9, head_cert_sha256: peerBStatement.headCertSha256, signature: Buffer.from(peerBStatement.signature, "hex") },
@@ -295,6 +295,7 @@ test("N5 assessment uses the database head and peer-signed attestations, not cal
   });
   assert.equal(result.localHead.epoch, 7);
   assert.equal(result.localHead.height, 8);
+  assert.equal(result.localHead.headCertSha256, "b".repeat(64));
   assert.equal(result.assessment.status, "ROLLBACK_DETECTED");
   assert.equal(result.watermarkClear, false);
   assert.equal(result.n5Required, true);
