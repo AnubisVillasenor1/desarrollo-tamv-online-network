@@ -186,7 +186,7 @@ test("el umbral y la membresía se validan antes de comparar", () => {
     attest(keys[id], { attester: id }),
   );
 
-  for (const threshold of [0, 5]) {
+  for (const threshold of [0, 2, 5]) {
     const result = assessWatermark({
       local: localHead(5, 9),
       attestations,
@@ -199,8 +199,8 @@ test("el umbral y la membresía se validan antes de comparar", () => {
   const unknown = assessWatermark({
     local: localHead(5, 9),
     attestations: attestations.slice(1),
-    membership: { ...member, validators: { "validator-1": member.validators["validator-1"] } },
-    threshold: 1,
+    membership: member,
   });
   assert.equal(unknown.status, "NO_QUORUM_EVIDENCE");
+  assert.equal(unknown.validAttestations, 2);
 });
