@@ -253,8 +253,8 @@
     },
     {
       "path": "docs/architecture/technical-debt-register.md",
-      "sha256": "577553a0da7c2113c945971cc98e7f4d63cc65dc0fadfb1bac9aa6278da3af4c",
-      "byteLength": 9957,
+      "sha256": "53de818bc49e46c2c9e7cac9014c72978ecef2f64db1e119c41904e71e0378f1",
+      "byteLength": 11053,
       "tags": [
         "arquitectura",
         "brechas",
@@ -883,8 +883,8 @@
     },
     {
       "path": "docs/research/undermind/TAMV-literature-roadmap-v1.md",
-      "sha256": "804678098737f22d2556da579e877d4a4f98561427732c4a33e9097609a7624b",
-      "byteLength": 27806,
+      "sha256": "61897920077338f6434bfeae86f3994d1c29d5eedd70b9b7f0d8307d60ea4ec2",
+      "byteLength": 35750,
       "tags": [
         "investigacion",
         "literatura",
@@ -930,8 +930,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "7d2e2e5a97c4e37a4f3ea900ad9ac78e778e80f47bf9c791126cf1646b009c95",
-      "byteLength": 39106,
+      "sha256": "53c0f4871bae06fc599b0af9549b3fa9120aa294c205c7714c6a82756f24f08c",
+      "byteLength": 35559,
       "tags": [
         "institucional",
         "vision",
@@ -5336,6 +5336,21 @@
       "verified": true
     },
     {
+      "id": "doc:docs-architecture-technical-debt-register-md:evidencia-de-esta-revision-local-2026-12-15",
+      "title": "Evidencia de esta revisión local — 2026-12-15",
+      "documentTitle": "Registro de deuda técnica — TAMV Online Network",
+      "path": "docs/architecture/technical-debt-register.md",
+      "sectionLevel": 2,
+      "text": "## Evidencia de esta revisión local — 2026-12-15\n\nEl árbol de trabajo contiene cambios sin commit, por lo que estos resultados no se atribuyen a un SHA publicado:\n\n- `pnpm typecheck`: aprobado.\n- `pnpm test`: suite completa aprobada en esta ejecución.\n- `pnpm audit:gaps`: no reportó hallazgos altos; reportó tres colisiones de prefijo de migraciones históricas documentadas y dos avisos informativos del mismo asset generado durante el build.\n- El endpoint de búsqueda de Isabella y el enrutamiento generativo siguen siendo capacidades distintas; el chat generativo usa Vercel AI Gateway con el modelo configurable `TAMV_ISABELLA_MODEL` y el default actual `openai/gpt-5.4-mini`. El cambio no entrena un modelo fundacional propio ni prueba calidad, coste o despliegue.\n- Build de producción, CI remoto, PostgreSQL desde el proceso web, E2E de correo/recuperación, despliegue y auditoría externa no se verificaron en esta revisión.\n\nEstos resultados reducen incertidumbre local, pero no cierran deuda dependiente de un entorno autorizado ni justifican declarar deuda técnica cero.",
+      "tags": [
+        "arquitectura",
+        "brechas",
+        "priorizacion"
+      ],
+      "sha256": "8a339d4d6a12d886dadcaa45a11ccaa1757cb79641c5fe978788ef67c7ce3d11",
+      "verified": true
+    },
+    {
       "id": "doc:docs-architecture-technical-debt-register-md:evidencia-y-limites",
       "title": "Evidencia y límites",
       "documentTitle": "Registro de deuda técnica — TAMV Online Network",
@@ -5431,13 +5446,13 @@
       "documentTitle": "Registro de deuda técnica — TAMV Online Network",
       "path": "docs/architecture/technical-debt-register.md",
       "sectionLevel": 1,
-      "text": "# Registro de deuda técnica — TAMV Online Network\n\n**Corte:** 13 de diciembre de 2026  \n**Propósito:** registrar deuda comprobada y separar correcciones de código, configuración de entorno y decisiones que requieren revisión de producto/privacidad.",
+      "text": "# Registro de deuda técnica — TAMV Online Network\n\n**Corte:** 15 de diciembre de 2026  \n**Propósito:** registrar deuda comprobada y separar correcciones de código, configuración de entorno y decisiones que requieren revisión de producto/privacidad.",
       "tags": [
         "arquitectura",
         "brechas",
         "priorizacion"
       ],
-      "sha256": "618c0e15a54972aec9b63b172fca3b9af2050fcbefa448c8552333890e2c8250",
+      "sha256": "ed963d581b2152a36a09aaa305d562489f5b78ab4070856b92ed4f58696be628",
       "verified": true
     },
     {
@@ -23816,6 +23831,126 @@
       "verified": true
     },
     {
+      "id": "doc:docs-research-undermind-tamv-literature-roadmap-v1-md:9-1-infraestructura-de-ciencia-abierta-como-servicio-sociotecnico",
+      "title": "9.1 Infraestructura de ciencia abierta como servicio sociotécnico",
+      "documentTitle": "TAMV Online Network — Síntesis científica aplicada y hoja de ruta de investigación",
+      "path": "docs/research/undermind/TAMV-literature-roadmap-v1.md",
+      "sectionLevel": 3,
+      "text": "### 9.1 Infraestructura de ciencia abierta como servicio sociotécnico\n\nLa infraestructura de investigación durable no es solo software y datos: requiere gobernanza comunitaria, financiación, mantenimiento, responsabilidad y capacidad de interoperar. Las experiencias de América Latina y el Sur Global (incluidas infraestructuras de propiedad académica o comunitaria y modelos como AmeliCA) son contexto valioso para diseñar desde necesidades regionales; no son prueba de que TAMV ya sea sostenible, representativo o interoperable. La evidencia regional también advierte fragmentación, metadatos desiguales y dependencia de recursos. [Bil15], [Fec21], [Her22], [Bei22], [Bat23b], [Bec18], [Coh25]\n\n**Implicación para TAMV:** publicar responsabilidades, vías de participación y apelación, mantenimiento, financiación y límites de cada integración; medir continuidad y participación con indicadores y método expuestos, sin convertir una arquitectura federativa declarada en evidencia de autonomía o sostenibilidad real.",
+      "tags": [
+        "investigacion",
+        "literatura",
+        "roadmap"
+      ],
+      "sha256": "25dc503f0fd60fb7cb2a3517b533e0e73ef2584615587f6e77d9153336c6ac2c",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-research-undermind-tamv-literature-roadmap-v1-md:9-2-fair-care-trust-y-software-de-investigacion",
+      "title": "9.2 FAIR, CARE, TRUST y software de investigación",
+      "documentTitle": "TAMV Online Network — Síntesis científica aplicada y hoja de ruta de investigación",
+      "path": "docs/research/undermind/TAMV-literature-roadmap-v1.md",
+      "sectionLevel": 3,
+      "text": "### 9.2 FAIR, CARE, TRUST y software de investigación\n\nFAIR orienta encontrabilidad, accesibilidad, interoperabilidad y reutilización, pero no certifica calidad, seguridad ni fiabilidad. CARE incorpora beneficio colectivo, autoridad de control, responsabilidad y ética; la apertura no sustituye el consentimiento ni derechos culturales. TRUST ayuda a examinar transparencia, responsabilidad, enfoque en usuarios, sostenibilidad y tecnología. FAIR para software y modelos de madurez como RSMM añaden versionado, dependencias, reproducibilidad, comunidad y adopción. Son marcos para evaluar y mejorar, no sellos automáticos ni predictores de impacto. [Wil16], [Car20], [Lin20], [Bar22], [Dee24], [Dee26], [Cos26], [Tri21]\n\n**Implicación para TAMV:** asociar cada conjunto de datos/software con versión, fuente, licencia, idioma, procedencia, responsable y política de acceso; ejecutar pruebas en entorno limpio; registrar cobertura y limitaciones de metadatos. No tratar una puntuación FAIR, una lista de chequeo o una prueba de ejecución como garantía de resultados científicos reproducibles.",
+      "tags": [
+        "investigacion",
+        "literatura",
+        "roadmap"
+      ],
+      "sha256": "a4295683d8a845163115decb28c2b1bd7ccb0ce271b3afffb9b812b2e027788f",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-research-undermind-tamv-literature-roadmap-v1-md:9-3-gobernanza-y-auditoria-de-ia-declarar-alcance-y-acceso",
+      "title": "9.3 Gobernanza y auditoría de IA: declarar alcance y acceso",
+      "documentTitle": "TAMV Online Network — Síntesis científica aplicada y hoja de ruta de investigación",
+      "path": "docs/research/undermind/TAMV-literature-roadmap-v1.md",
+      "sectionLevel": 3,
+      "text": "### 9.3 Gobernanza y auditoría de IA: declarar alcance y acceso\n\nLos marcos de auditoría end-to-end y de tres capas distinguen controles organizacionales, evaluación técnica y vigilancia de aplicaciones desplegadas. Las tarjetas de modelo/dataset pueden documentar versión, uso previsto, evaluación y riesgos, pero no reemplazan evaluación independiente. La calidad de una auditoría depende de acceso, métodos, independencia, participación de afectados, publicación de hallazgos y seguimiento de remediación. Un registro de decisiones vincula evidencia técnica con responsables y aprobaciones, sin probar por sí mismo que los registros sean completos o verdaderos. [Raj20], [Bir24], [Cas24], [Mit18], [Geb18b], [Mok23b], [Oje24], [Oje26]\n\n**Implicación para Isabella:** mantener por separado las etapas `ESPECIFICADO`, `IMPLEMENTADO`, `PROBADO`, `INTEGRADO`, `DESPLEGADO` y `VERIFICADO EXTERNAMENTE`; mantener un manifiesto de evaluación por versión de modelo, corpus y prompt; incluir idioma, grounding/citas, seguridad, latencia/coste y riesgos. Las salidas generativas no se convierten en autoridad ni en aprobación humana.",
+      "tags": [
+        "investigacion",
+        "literatura",
+        "roadmap"
+      ],
+      "sha256": "796302a82bf17fbfa14829ad136681cf80f944fc19608da718fa3d1ee8a05706",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-research-undermind-tamv-literature-roadmap-v1-md:9-4-federacion-confianza-y-seguridad-comunitaria",
+      "title": "9.4 Federación, confianza y seguridad comunitaria",
+      "documentTitle": "TAMV Online Network — Síntesis científica aplicada y hoja de ruta de investigación",
+      "path": "docs/research/undermind/TAMV-literature-roadmap-v1.md",
+      "sectionLevel": 3,
+      "text": "### 9.4 Federación, confianza y seguridad comunitaria\n\nLa federación distribuye decisiones, pero no resuelve de forma automática moderación, rendición de cuentas ni protección frente a abuso. La literatura sobre plataformas federadas resalta mecanismos compartidos de reporte y respuesta, junto con privacidad, debido proceso y apelación; las taxonomías de gobernanza multinivel ayudan a explicitar qué autoridad corresponde a cada nivel. Las señales compartidas pueden ser incompletas, erróneas o manipulables, por lo que deben ser revisables y no deben convertirse en sanción automática sin garantías. [Rot24], [Jha21]\n\n**Implicación para TAMV:** documentar competencias de instancia y federación, interoperabilidad de reportes con minimización de datos, revisión humana, apelación, expiración y auditoría de decisiones. No presentar “siete federaciones” como siete redes operativas mientras no existan pruebas de transporte, gobernanza y despliegue entre nodos.",
+      "tags": [
+        "investigacion",
+        "literatura",
+        "roadmap"
+      ],
+      "sha256": "723313bc44d9bd824cb384b345b58419e2b8074fdb04fcbf756f70d59bb13186",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-research-undermind-tamv-literature-roadmap-v1-md:9-5-recibos-criptograficos-procedencia-y-veracidad",
+      "title": "9.5 Recibos criptográficos, procedencia y veracidad",
+      "documentTitle": "TAMV Online Network — Síntesis científica aplicada y hoja de ruta de investigación",
+      "path": "docs/research/undermind/TAMV-literature-roadmap-v1.md",
+      "sectionLevel": 3,
+      "text": "### 9.5 Recibos criptográficos, procedencia y veracidad\n\nUna firma o hash puede ayudar a detectar alteraciones respecto de bytes o eventos concretos; no demuestra que el evento se registró íntegramente, que su contenido sea verdadero, que el firmante estuviera autorizado o que haya ocurrido una acción externa. Un ledger hash-chained descrito como prototipo de viabilidad tampoco acredita seguridad, accountability ni operación a escala. [Oje26], [Lin20]\n\n**Implicación para MSR/BookPI:** vincular cada recibo a un objeto/versionado y explicar exactamente qué valida el verificador; declarar el origen, los datos omitidos, el método de firma y el límite del reloj/almacenamiento; conservar evidencia externa separada cuando sea necesaria. Nunca usar la presencia de un digest como sinónimo de blockchain, certificación o verdad.",
+      "tags": [
+        "investigacion",
+        "literatura",
+        "roadmap"
+      ],
+      "sha256": "d485ce91c9b5a0978892c8eae63c21b16ef77329ad5cd0c7acdb487ce9b2fce2",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-research-undermind-tamv-literature-roadmap-v1-md:9-6-priorizacion-de-deuda-tecnica-basada-en-esta-revision",
+      "title": "9.6 Priorización de deuda técnica basada en esta revisión",
+      "documentTitle": "TAMV Online Network — Síntesis científica aplicada y hoja de ruta de investigación",
+      "path": "docs/research/undermind/TAMV-literature-roadmap-v1.md",
+      "sectionLevel": 3,
+      "text": "### 9.6 Priorización de deuda técnica basada en esta revisión\n\n1. **P0 — evidencias por SHA:** vincular typecheck, pruebas, análisis de seguridad y estado de CI al commit exacto; el estado de GitHub sin logs no permite atribuir causa.\n2. **P0 — límites de Isabella:** probar cada frontera de autorización antes del adaptador/efecto; probar denegaciones y no solo caminos permitidos; documentar versión, alcance y entorno del modelo externo.\n3. **P1 — reproducibilidad y datos:** inventariar licencias/metadatos, procedencia y calidad de corpus; añadir validación de entradas y reproducción de builds en checkout limpio.\n4. **P1 — interoperabilidad:** inventariar cada API, contrato, identidad, scope, rate limit, timeout e idempotencia; mantener escritura externa desactivada hasta que el flujo y su compensación estén probados.\n5. **P1 — gobernanza comunitaria:** publicar roles, revisión, apelación, retención y privacidad en moderación federada, con pruebas negativas.\n6. **P2 — sostenibilidad:** mantener costes, mantenimiento, contribuciones y dependencias de proveedor como datos medibles, no como promesas.\n\nLas prioridades son una guía de trabajo derivada de la literatura, no una auditoría de todos los archivos de TAMV. En este checkout ya existen pruebas y contratos relacionados con varias de estas áreas; cada afirmación de cierre debe seguir sustentándose en los controles ejecutados y el entorno correspondiente.",
+      "tags": [
+        "investigacion",
+        "literatura",
+        "roadmap"
+      ],
+      "sha256": "65fb927bd1c4798cf7f5bf7ba33f68f865cb575e34f442e5fb37516c625a6ebb",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-research-undermind-tamv-literature-roadmap-v1-md:9-7-calidad-y-limites-del-extracto",
+      "title": "9.7 Calidad y límites del extracto",
+      "documentTitle": "TAMV Online Network — Síntesis científica aplicada y hoja de ruta de investigación",
+      "path": "docs/research/undermind/TAMV-literature-roadmap-v1.md",
+      "sectionLevel": 3,
+      "text": "### 9.7 Calidad y límites del extracto\n\nLa etiqueta de relevancia que presenta Undermind es un indicador de selección del buscador, no una evaluación por pares ni una medida de certeza. El extracto deja sin resumen analítico (solo título/metadatos y la instrucción “Summarize in Undermind”) estas referencias: [Kim26i], [Has25f], [Bes26], [Mam26b], [Fer20b], [Fra25b], [Sie26b], [Geh22], [Mok22], [Sta25c] y [Hwa25]. Se conservan como pendientes y no se usan para sostener hallazgos en esta síntesis. Antes de usar cualquier referencia en publicación académica, verificar título, autoría, venue, año, DOI/URL, versión y texto original. Esta síntesis no verifica ninguna de las afirmaciones de producto de TAMV.",
+      "tags": [
+        "investigacion",
+        "literatura",
+        "roadmap"
+      ],
+      "sha256": "902fdec920e1a0df8fee09f1c55241e9de52ea0a54c62a448da40caec5d4b157",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-research-undermind-tamv-literature-roadmap-v1-md:9-sintesis-complementaria-infraestructura-abierta-gobernanza-y-evidencia-de-madurez",
+      "title": "9. Síntesis complementaria: infraestructura abierta, gobernanza y evidencia de madurez",
+      "documentTitle": "TAMV Online Network — Síntesis científica aplicada y hoja de ruta de investigación",
+      "path": "docs/research/undermind/TAMV-literature-roadmap-v1.md",
+      "sectionLevel": 2,
+      "text": "## 9. Síntesis complementaria: infraestructura abierta, gobernanza y evidencia de madurez\n\n**Procedencia:** resultados de la búsqueda de literatura enlazada desde el espacio Undermind `35383148-1cf7-4662-8e78-a2ce27051a53` (búsqueda `1e30da1b-caab-42ca-b740-6a337165247d`) y extracto textual adjunto por el usuario. Undermind muestra el título del proyecto, pero exige sesión para cargar el contenido de la búsqueda. Esta ampliación se limita al extracto proporcionado: combina resúmenes de texto completo y resúmenes basados en metadatos/abstracts. No implica que se hayan leído ni validado los artículos completos.",
+      "tags": [
+        "investigacion",
+        "literatura",
+        "roadmap"
+      ],
+      "sha256": "afb3468c2f58e5fc0f014731abb5d6be22d00e74db5edf063ac4c8335ac996f4",
+      "verified": true
+    },
+    {
       "id": "doc:docs-research-undermind-tamv-literature-roadmap-v1-md:introduccion",
       "title": "TAMV Online Network — Síntesis científica aplicada y hoja de ruta de investigación",
       "documentTitle": "TAMV Online Network — Síntesis científica aplicada y hoja de ruta de investigación",
@@ -24737,13 +24872,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Estado funcional declarado\n\n<!-- functional-status:start -->\nRevisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.\n\n| Estado | Funciones | % |\n|---|---:|---:|\n| Comprobada en un servidor local | 8 | 23 % |\n| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |\n| Implementada, requiere configurar un servicio externo | 7 | 20 % |\n| Parcial | 2 | 6 % |\n| No implementada | 8 | 23 % |\n\n| Área | Función | Estado | Evidencia |\n|---|---|---|---|\n| Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |\n| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |\n| Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |\n| Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |\n| Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |\n| Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |\n| Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |\n| Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |\n| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |\n| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |\n| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |\n| Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |\n| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |\n| Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |\n| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |\n| Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |\n| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |\n| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |\n| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |\n| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |\n| Plataforma | Social Relay | Parcial | `app/api/social-relay` |\n| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |\n| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |\n| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |\n| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |\n<!-- functional-status:end -->",
+      "text": "## Estado funcional declarado\n\n<!-- functional-status:start -->\nRevisado el 2026-12-15. **35 funciones**: 26 construidas (**74 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.\n\n| Estado | Funciones | % |\n|---|---:|---:|\n| Comprobada en un servidor local | 8 | 23 % |\n| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |\n| Implementada, requiere configurar un servicio externo | 8 | 23 % |\n| Parcial | 2 | 6 % |\n| No implementada | 7 | 20 % |\n\n| Área | Función | Estado | Evidencia |\n|---|---|---|---|\n| Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Cuentas | Recuperación de contraseña y verificación de correo | Implementada, requiere configurar un servicio externo | `lib/auth.ts; Resend required; E2E pending` |\n| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |\n| Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |\n| Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |\n| Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |\n| Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |\n| Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |\n| Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |\n| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |\n| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |\n| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |\n| Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |\n| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |\n| Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |\n| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |\n| Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |\n| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |\n| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |\n| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |\n| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |\n| Plataforma | Social Relay | Parcial | `app/api/social-relay` |\n| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |\n| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |\n| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |\n| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |\n<!-- functional-status:end -->",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "94b007a23108fc3bf186be3ddd857c2d6e493c3c311df0d8a84460e2538a05e3",
+      "sha256": "7ce6dd2b33149589639a283759a6cb7fe6bd7013890bb12685702a135573cc9b",
       "verified": true
     },
     {
@@ -24752,13 +24887,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Estado funcional por capacidad\n\n<!-- functional-status:start -->\nRevisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.\n\n| Estado | Funciones | % |\n|---|---:|---:|\n| Comprobada en un servidor local | 8 | 23 % |\n| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |\n| Implementada, requiere configurar un servicio externo | 7 | 20 % |\n| Parcial | 2 | 6 % |\n| No implementada | 8 | 23 % |\n\n| Área | Función | Estado | Evidencia |\n|---|---|---|---|\n| Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |\n| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |\n| Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |\n| Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |\n| Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |\n| Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |\n| Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |\n| Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |\n| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |\n| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |\n| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |\n| Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |\n| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |\n| Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |\n| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |\n| Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |\n| Plataforma | Bootstrap de base nueva con migrador canónico y guardas fail-closed | Implementado; validación reproducible PostgreSQL en CI pendiente | `pnpm db:bootstrap` |\n| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |\n| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |\n| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |\n| Plataforma | Social Relay | Parcial | `app/api/social-relay` |\n| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |\n| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |\n| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |\n| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |\n<!-- functional-status:end -->\n\n**Vigencia del registro siguiente:** es una auditoría histórica del SHA que identifica; no representa el estado actual del checkout ni del despliegue. Para decidir un release, consulta los checks del SHA exacto que se publicará.\n\n**Corte de referencia:** rama `main`, commit `f35f3f6320aa797a3f0de55c2ee513b5db7d64e2` (13 de diciembre de 2026; incorpora la unificación HCU). Los checks consultados para este SHA muestran fallos en CI, CodeQL, escaneo de secretos, SBOM/licencias y estado de Vercel. Por tanto, este corte **no se declara aprobado para producción**. La revisión detallada de MSR inspeccionó también el commit inmediatamente anterior `030d4c593737c47c7a5201809c75c228c4be96f8`; los mismos grupos de checks aparecían fallidos. Consulta los checks del SHA que pretendas liberar y vuelve a ejecutar los controles.",
+      "text": "### Estado funcional por capacidad\n\nEl inventario funcional completo se publica una sola vez en la sección «Estado funcional declarado» y se genera desde `data/production/functional-status.json`.\n\n\n\n**Vigencia del registro siguiente:** es una auditoría histórica del SHA que identifica; no representa el estado actual del checkout ni del despliegue. Para decidir un release, consulta los checks del SHA exacto que se publicará.\n\n**Corte de referencia:** rama `main`, commit `f35f3f6320aa797a3f0de55c2ee513b5db7d64e2` (13 de diciembre de 2026; incorpora la unificación HCU). Los checks consultados para este SHA muestran fallos en CI, CodeQL, escaneo de secretos, SBOM/licencias y estado de Vercel. Por tanto, este corte **no se declara aprobado para producción**. La revisión detallada de MSR inspeccionó también el commit inmediatamente anterior `030d4c593737c47c7a5201809c75c228c4be96f8`; los mismos grupos de checks aparecían fallidos. Consulta los checks del SHA que pretendas liberar y vuelve a ejecutar los controles.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "d7e037e9edb5ca89543c84c060496d038bfe858b613b8be8ff61cdc8eb9b77c5",
+      "sha256": "fc6e8274d9b346f9ec670fd1251b52e6ae13f695df1a0d21a9247ff67a0a26da",
       "verified": true
     },
     {
@@ -24837,21 +24972,6 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:inventario-funcional",
-      "title": "Inventario funcional",
-      "documentTitle": "README.md",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Inventario funcional\n\n<!-- functional-status:start -->\n<!-- functional-status:end -->",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "07c67b17bcfca8ab556f9ee120ecfd59a82d7b8847773cd13c7d8a5a6a1f5a0a",
-      "verified": true
-    },
-    {
       "id": "doc:readme-md:licencias-uso-y-contribucion",
       "title": "Licencias, uso y contribución",
       "documentTitle": "README.md",
@@ -24902,13 +25022,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Navegación rápida\n\n| Necesito… | Empieza aquí |\n|---|---|\n| Entender el código y la arquitectura completa | [Referencia técnica detallada](docs/overview/technical-reference.md) |\n| Encontrar la documentación canónica | [Índice de documentación](docs/README.md) |\n| Explorar la enciclopedia nativa | [Enciclopedia de conocimiento](docs/encyclopedia/README.md) |\n| Instalar, ejecutar y validar localmente | [Inicio rápido](#inicio-rápido) |\n| Revisar MSR, recibos y evidencia criptográfica | [MSR: estado y límites](#msr-y-bookpi) · [Arquitectura MSR v2](docs/architecture/msr-v2.md) |\n| Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |\n| Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |\n| Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |\n| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |\n| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |\n| Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |\n| Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |\n| Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |\n| Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |\n| Reportar una vulnerabilidad | [Política de seguridad](SECURITY.md) |",
+      "text": "## Navegación rápida\n\n| Necesito… | Empieza aquí |\n|---|---|\n| Entender el código y la arquitectura completa | [Referencia técnica detallada](docs/overview/technical-reference.md) |\n| Encontrar la documentación canónica | [Índice de documentación](docs/README.md) |\n| Explorar la enciclopedia nativa | [Enciclopedia de conocimiento](docs/encyclopedia/README.md) |\n| Instalar, ejecutar y validar localmente | [Inicio rápido](#inicio-rápido) |\n| Revisar MSR, recibos y evidencia criptográfica | [MSR: estado y límites](#msr-y-bookpi) · [Arquitectura MSR v2](docs/architecture/msr-v2.md) |\n| Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |\n| Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |\n| Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |\n| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |\n| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |\n| Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |\n| Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |\n| Revisar investigación sobre ciencia abierta, gobernanza e Isabella | [Síntesis y hoja de ruta de Undermind](docs/research/undermind/TAMV-literature-roadmap-v1.md#9-síntesis-complementaria-infraestructura-abierta-gobernanza-y-evidencia-de-madurez) · [Índice de investigación](docs/research/README.md) |\n| Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |\n| Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |\n| Reportar una vulnerabilidad | [Política de seguridad](SECURITY.md) |",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "46f81e31677ee73b65ba26448cb23d254b25b0a0d5c8f5e50884293d327a1401",
+      "sha256": "e66a3e5451d7966a46dd8b103967d29879fda93e4a15bf975f14d7614f045e34",
       "verified": true
     },
     {
@@ -24984,6 +25104,21 @@
         "estado"
       ],
       "sha256": "4f3ce79272e8282a86b5b11eca2c8d7041505935f6c81fe0c4166ffd47656a23",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:verificacion-del-checkout-actual-2026-12-15",
+      "title": "Verificación del checkout actual — 2026-12-15",
+      "documentTitle": "README.md",
+      "path": "README.md",
+      "sectionLevel": 3,
+      "text": "### Verificación del checkout actual — 2026-12-15\n\nEsta evidencia corresponde al árbol de trabajo local de esta revisión, que aún contiene cambios sin commit; no debe atribuirse a un SHA publicado.\n\n- `pnpm typecheck`: aprobado, sin errores de TypeScript.\n- `pnpm test`: suite completa aprobada en esta ejecución.\n- `pnpm audit:gaps`: 0 hallazgos altos; 3 hallazgos medios de colisiones de prefijo en migraciones históricas protegidas; 2 informativos sobre un asset generado en build (reportado dos veces por el auditor). Las colisiones no se “corrigen” renombrando migraciones ya posiblemente aplicadas.\n- `pnpm knowledge:validate`: registro válido; quedan 16 advertencias de revisión de licencia o resolución de URL canónica.\n- Aún no verificados en este corte: build de producción, CI remoto, despliegue, E2E con PostgreSQL/Resend y revisión de seguridad independiente.\n\nNo es posible declarar deuda técnica cero: las limitaciones de configuración externa, las decisiones de privacidad/retención y la validación de producción siguen abiertas. El [registro de deuda](docs/architecture/technical-debt-register.md) conserva propietarios y condiciones de cierre.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "55b45ef487340b7de5a0fd61af5cedb90927a8e1c63ce901efa62fa33f0d9e81",
       "verified": true
     },
     {

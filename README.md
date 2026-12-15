@@ -41,6 +41,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 | Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |
 | Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |
 | Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |
+| Revisar investigación sobre ciencia abierta, gobernanza e Isabella | [Síntesis y hoja de ruta de Undermind](docs/research/undermind/TAMV-literature-roadmap-v1.md#9-síntesis-complementaria-infraestructura-abierta-gobernanza-y-evidencia-de-madurez) · [Índice de investigación](docs/research/README.md) |
 | Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |
 | Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |
 | Reportar una vulnerabilidad | [Política de seguridad](SECURITY.md) |
@@ -80,15 +81,15 @@ Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo]
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-15. **35 funciones**: 26 construidas (**74 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
 | Comprobada en un servidor local | 8 | 23 % |
 | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |
-| Implementada, requiere configurar un servicio externo | 7 | 20 % |
+| Implementada, requiere configurar un servicio externo | 8 | 23 % |
 | Parcial | 2 | 6 % |
-| No implementada | 8 | 23 % |
+| No implementada | 7 | 20 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -97,7 +98,7 @@ Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 
 | Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |
+| Cuentas | Recuperación de contraseña y verificación de correo | Implementada, requiere configurar un servicio externo | `lib/auth.ts; Resend required; E2E pending` |
 | Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
 | Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
 | Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
@@ -133,55 +134,9 @@ Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 
 
 ### Estado funcional por capacidad
 
-<!-- functional-status:start -->
-Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+El inventario funcional completo se publica una sola vez en la sección «Estado funcional declarado» y se genera desde `data/production/functional-status.json`.
 
-| Estado | Funciones | % |
-|---|---:|---:|
-| Comprobada en un servidor local | 8 | 23 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |
-| Implementada, requiere configurar un servicio externo | 7 | 20 % |
-| Parcial | 2 | 6 % |
-| No implementada | 8 | 23 % |
 
-| Área | Función | Estado | Evidencia |
-|---|---|---|---|
-| Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |
-| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
-| Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
-| Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
-| Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |
-| Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |
-| Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |
-| Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |
-| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |
-| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |
-| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |
-| Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |
-| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |
-| Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |
-| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |
-| Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |
-| Plataforma | Bootstrap de base nueva con migrador canónico y guardas fail-closed | Implementado; validación reproducible PostgreSQL en CI pendiente | `pnpm db:bootstrap` |
-| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |
-| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |
-| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |
-| Plataforma | Social Relay | Parcial | `app/api/social-relay` |
-| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |
-| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |
-| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |
-| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |
-<!-- functional-status:end -->
 
 **Vigencia del registro siguiente:** es una auditoría histórica del SHA que identifica; no representa el estado actual del checkout ni del despliegue. Para decidir un release, consulta los checks del SHA exacto que se publicará.
 
@@ -239,10 +194,18 @@ Este registro describe solo el trabajo y las comprobaciones de esta rama; no es 
 
 **Madurez de esta entrega:** código `draft`; pruebas unitarias locales aprobadas; integración PostgreSQL desde el proceso web y autenticación **pendientes por la cadena TLS**; producción y revisión humana **no verificadas**.
 
-### Inventario funcional
+### Verificación del checkout actual — 2026-12-15
 
-<!-- functional-status:start -->
-<!-- functional-status:end -->
+Esta evidencia corresponde al árbol de trabajo local de esta revisión, que aún contiene cambios sin commit; no debe atribuirse a un SHA publicado.
+
+- `pnpm typecheck`: aprobado, sin errores de TypeScript.
+- `pnpm test`: suite completa aprobada en esta ejecución.
+- `pnpm audit:gaps`: 0 hallazgos altos; 3 hallazgos medios de colisiones de prefijo en migraciones históricas protegidas; 2 informativos sobre un asset generado en build (reportado dos veces por el auditor). Las colisiones no se “corrigen” renombrando migraciones ya posiblemente aplicadas.
+- `pnpm knowledge:validate`: registro válido; quedan 16 advertencias de revisión de licencia o resolución de URL canónica.
+- Aún no verificados en este corte: build de producción, CI remoto, despliegue, E2E con PostgreSQL/Resend y revisión de seguridad independiente.
+
+No es posible declarar deuda técnica cero: las limitaciones de configuración externa, las decisiones de privacidad/retención y la validación de producción siguen abiertas. El [registro de deuda](docs/architecture/technical-debt-register.md) conserva propietarios y condiciones de cierre.
+
 
 ## Inicio rápido
 

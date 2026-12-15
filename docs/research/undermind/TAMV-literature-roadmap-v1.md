@@ -220,3 +220,52 @@ Las tres búsquedas están completadas; la lectura de PDFs completos no se ha ej
 - [Jha21] Decentralizing Platform Power: A Design Space of Multi-Level Governance in Online Social Platforms. DOI: 10.1177/20563051231207857.
 
 **Estado de esta entrega:** investigación inicial organizada y tres nuevas búsquedas profundas lanzadas; no se ha afirmado implementación, auditoría de código ni validación experimental derivada de estos artículos.
+
+## 9. Síntesis complementaria: infraestructura abierta, gobernanza y evidencia de madurez
+
+**Procedencia:** resultados de la búsqueda de literatura enlazada desde el espacio Undermind `35383148-1cf7-4662-8e78-a2ce27051a53` (búsqueda `1e30da1b-caab-42ca-b740-6a337165247d`) y extracto textual adjunto por el usuario. Undermind muestra el título del proyecto, pero exige sesión para cargar el contenido de la búsqueda. Esta ampliación se limita al extracto proporcionado: combina resúmenes de texto completo y resúmenes basados en metadatos/abstracts. No implica que se hayan leído ni validado los artículos completos.
+
+### 9.1 Infraestructura de ciencia abierta como servicio sociotécnico
+
+La infraestructura de investigación durable no es solo software y datos: requiere gobernanza comunitaria, financiación, mantenimiento, responsabilidad y capacidad de interoperar. Las experiencias de América Latina y el Sur Global (incluidas infraestructuras de propiedad académica o comunitaria y modelos como AmeliCA) son contexto valioso para diseñar desde necesidades regionales; no son prueba de que TAMV ya sea sostenible, representativo o interoperable. La evidencia regional también advierte fragmentación, metadatos desiguales y dependencia de recursos. [Bil15], [Fec21], [Her22], [Bei22], [Bat23b], [Bec18], [Coh25]
+
+**Implicación para TAMV:** publicar responsabilidades, vías de participación y apelación, mantenimiento, financiación y límites de cada integración; medir continuidad y participación con indicadores y método expuestos, sin convertir una arquitectura federativa declarada en evidencia de autonomía o sostenibilidad real.
+
+### 9.2 FAIR, CARE, TRUST y software de investigación
+
+FAIR orienta encontrabilidad, accesibilidad, interoperabilidad y reutilización, pero no certifica calidad, seguridad ni fiabilidad. CARE incorpora beneficio colectivo, autoridad de control, responsabilidad y ética; la apertura no sustituye el consentimiento ni derechos culturales. TRUST ayuda a examinar transparencia, responsabilidad, enfoque en usuarios, sostenibilidad y tecnología. FAIR para software y modelos de madurez como RSMM añaden versionado, dependencias, reproducibilidad, comunidad y adopción. Son marcos para evaluar y mejorar, no sellos automáticos ni predictores de impacto. [Wil16], [Car20], [Lin20], [Bar22], [Dee24], [Dee26], [Cos26], [Tri21]
+
+**Implicación para TAMV:** asociar cada conjunto de datos/software con versión, fuente, licencia, idioma, procedencia, responsable y política de acceso; ejecutar pruebas en entorno limpio; registrar cobertura y limitaciones de metadatos. No tratar una puntuación FAIR, una lista de chequeo o una prueba de ejecución como garantía de resultados científicos reproducibles.
+
+### 9.3 Gobernanza y auditoría de IA: declarar alcance y acceso
+
+Los marcos de auditoría end-to-end y de tres capas distinguen controles organizacionales, evaluación técnica y vigilancia de aplicaciones desplegadas. Las tarjetas de modelo/dataset pueden documentar versión, uso previsto, evaluación y riesgos, pero no reemplazan evaluación independiente. La calidad de una auditoría depende de acceso, métodos, independencia, participación de afectados, publicación de hallazgos y seguimiento de remediación. Un registro de decisiones vincula evidencia técnica con responsables y aprobaciones, sin probar por sí mismo que los registros sean completos o verdaderos. [Raj20], [Bir24], [Cas24], [Mit18], [Geb18b], [Mok23b], [Oje24], [Oje26]
+
+**Implicación para Isabella:** mantener por separado las etapas `ESPECIFICADO`, `IMPLEMENTADO`, `PROBADO`, `INTEGRADO`, `DESPLEGADO` y `VERIFICADO EXTERNAMENTE`; mantener un manifiesto de evaluación por versión de modelo, corpus y prompt; incluir idioma, grounding/citas, seguridad, latencia/coste y riesgos. Las salidas generativas no se convierten en autoridad ni en aprobación humana.
+
+### 9.4 Federación, confianza y seguridad comunitaria
+
+La federación distribuye decisiones, pero no resuelve de forma automática moderación, rendición de cuentas ni protección frente a abuso. La literatura sobre plataformas federadas resalta mecanismos compartidos de reporte y respuesta, junto con privacidad, debido proceso y apelación; las taxonomías de gobernanza multinivel ayudan a explicitar qué autoridad corresponde a cada nivel. Las señales compartidas pueden ser incompletas, erróneas o manipulables, por lo que deben ser revisables y no deben convertirse en sanción automática sin garantías. [Rot24], [Jha21]
+
+**Implicación para TAMV:** documentar competencias de instancia y federación, interoperabilidad de reportes con minimización de datos, revisión humana, apelación, expiración y auditoría de decisiones. No presentar “siete federaciones” como siete redes operativas mientras no existan pruebas de transporte, gobernanza y despliegue entre nodos.
+
+### 9.5 Recibos criptográficos, procedencia y veracidad
+
+Una firma o hash puede ayudar a detectar alteraciones respecto de bytes o eventos concretos; no demuestra que el evento se registró íntegramente, que su contenido sea verdadero, que el firmante estuviera autorizado o que haya ocurrido una acción externa. Un ledger hash-chained descrito como prototipo de viabilidad tampoco acredita seguridad, accountability ni operación a escala. [Oje26], [Lin20]
+
+**Implicación para MSR/BookPI:** vincular cada recibo a un objeto/versionado y explicar exactamente qué valida el verificador; declarar el origen, los datos omitidos, el método de firma y el límite del reloj/almacenamiento; conservar evidencia externa separada cuando sea necesaria. Nunca usar la presencia de un digest como sinónimo de blockchain, certificación o verdad.
+
+### 9.6 Priorización de deuda técnica basada en esta revisión
+
+1. **P0 — evidencias por SHA:** vincular typecheck, pruebas, análisis de seguridad y estado de CI al commit exacto; el estado de GitHub sin logs no permite atribuir causa.
+2. **P0 — límites de Isabella:** probar cada frontera de autorización antes del adaptador/efecto; probar denegaciones y no solo caminos permitidos; documentar versión, alcance y entorno del modelo externo.
+3. **P1 — reproducibilidad y datos:** inventariar licencias/metadatos, procedencia y calidad de corpus; añadir validación de entradas y reproducción de builds en checkout limpio.
+4. **P1 — interoperabilidad:** inventariar cada API, contrato, identidad, scope, rate limit, timeout e idempotencia; mantener escritura externa desactivada hasta que el flujo y su compensación estén probados.
+5. **P1 — gobernanza comunitaria:** publicar roles, revisión, apelación, retención y privacidad en moderación federada, con pruebas negativas.
+6. **P2 — sostenibilidad:** mantener costes, mantenimiento, contribuciones y dependencias de proveedor como datos medibles, no como promesas.
+
+Las prioridades son una guía de trabajo derivada de la literatura, no una auditoría de todos los archivos de TAMV. En este checkout ya existen pruebas y contratos relacionados con varias de estas áreas; cada afirmación de cierre debe seguir sustentándose en los controles ejecutados y el entorno correspondiente.
+
+### 9.7 Calidad y límites del extracto
+
+La etiqueta de relevancia que presenta Undermind es un indicador de selección del buscador, no una evaluación por pares ni una medida de certeza. El extracto deja sin resumen analítico (solo título/metadatos y la instrucción “Summarize in Undermind”) estas referencias: [Kim26i], [Has25f], [Bes26], [Mam26b], [Fer20b], [Fra25b], [Sie26b], [Geh22], [Mok22], [Sta25c] y [Hwa25]. Se conservan como pendientes y no se usan para sostener hallazgos en esta síntesis. Antes de usar cualquier referencia en publicación académica, verificar título, autoría, venue, año, DOI/URL, versión y texto original. Esta síntesis no verifica ninguna de las afirmaciones de producto de TAMV.
