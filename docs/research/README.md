@@ -22,6 +22,7 @@ Every imported artifact records its originating Undermind workspace and source p
 | [Ethics Web3 and TAMV literature review](./undermind/Etica-Web3-y-TAMV-literature-review.md) | Same workspace | Literature review; source and editorial claims require current verification |
 | [ADR-0006 Quantum Provider Boundary](./undermind/ADR-0006-Quantum-Provider-Boundary.md) | Same workspace | Architecture decision record; does not itself prove provider deployment |
 | [Academic Writing Toolkit citation audit](./reviews/academic-writing-toolkit-citation-audit-2026-12-13.md) | Academic Writing Toolkit | Machine-assisted triage; source-matching limitations documented |
+| [Academic Writing Toolkit citation QA follow-up](./reviews/academic-writing-toolkit-citation-audit-2026-12-15.md) | Academic Writing Toolkit | Targeted citation alignment and reproduced parser limitations; manual review still open |
 
 ## External source workspaces
 
