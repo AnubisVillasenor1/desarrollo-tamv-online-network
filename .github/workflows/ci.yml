@@ -158,8 +158,6 @@ jobs:
       - name: Set up TAMV toolchain
         uses: ./.github/actions/setup-tamv-toolchain
       - name: Install pinned Auth0 Agent Skill
-        env:
-          DISABLE_TELEMETRY: "1"
         run: pnpm skills:auth0:install
       - name: Verify copied skill metadata and references
         run: pnpm skills:auth0:verify
