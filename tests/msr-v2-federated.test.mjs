@@ -214,6 +214,8 @@ test("HWM assessment reads local and peer evidence from the database and resolve
   assert.match(runtime, /FROM public\.msr_v2_hwm_heads/u);
   assert.match(runtime, /ORDER BY epoch DESC/u);
   assert.match(runtime, /watermarkClear/u);
+  assert.match(runtime, /row_number\(\) OVER \(PARTITION BY attester_id ORDER BY height DESC\)/u);
+  assert.match(runtime, /WHERE latest_rank=1/u);
   const requestType = runtime.slice(
     runtime.indexOf("export interface FederationWatermarkAssessmentInput"),
     runtime.indexOf("export interface FederationWatermarkAssessmentResult"),
