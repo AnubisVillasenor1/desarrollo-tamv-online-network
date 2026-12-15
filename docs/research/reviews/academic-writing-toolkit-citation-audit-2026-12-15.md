@@ -49,6 +49,8 @@ One-source controls were run for the bibliography's author/year keys, including 
 - **Not automatically changed:** comma-format warnings. Frontiers' own Harvard reference example includes the author-year comma, so the generic warning is a false positive for that documented Harvard style. Confirm whether this specific submission uses Harvard or Vancouver before any final formatting pass: https://www.frontiersin.org/journals/blockchain/for-authors/author-guidelines.
 - **Not certified here:** that every scholarly source exists and supports its associated claim, peer-review status for each item, complete DOI/title/author/venue metadata, legal applicability to TAMV's actual processing, or editorial acceptance.
 
+A batch attempt to run CitedEvidence `verify_references` against the full bibliography was blocked because the CitedEvidence server rejected the connection. No comprehensive DOI/title verification result is therefore claimed; only the official-source spot checks listed above are recorded as checked.
+
 ## Official-source spot checks
 
 | Source | Official record | Scope note |
