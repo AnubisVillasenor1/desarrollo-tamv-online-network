@@ -107,7 +107,7 @@ Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 
 | Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |
 | Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |
-| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |
+| Plataforma | Bootstrap de base nueva con migrador canónico y guardas fail-closed | Implementado; validación reproducible PostgreSQL en CI pendiente | `pnpm db:bootstrap` |
 | Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |
@@ -161,7 +161,7 @@ Revisado el 2026-12-11. **35 funciones**: 25 construidas (**71 %**), de ellas 8 
 | Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |
 | Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |
-| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |
+| Plataforma | Bootstrap de base nueva con migrador canónico y guardas fail-closed | Implementado; validación reproducible PostgreSQL en CI pendiente | `pnpm db:bootstrap` |
 | Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |
@@ -281,7 +281,9 @@ Para comprobar el foro y páginas en un servidor local, revisa también `pnpm sm
 
 ### Base de datos y migraciones
 
-Antes de aplicar migraciones:
+Para crear una base PostgreSQL completamente vacía, ejecuta `pnpm db:bootstrap`. Este comando genera un plan de sólo lectura y delega al migrador canónico; bajo advisory lock vuelve a comprobar el digest y rechaza cualquier esquema que no sea una base vacía. No ejecutes `database/base-schema.sql` junto con las migraciones: el snapshot comparte tablas con `0000_familiar_speedball.sql` y se conserva sólo para comparación.
+
+Para una base existente, antes de aplicar migraciones:
 
 ```bash
 pnpm db:preflight
