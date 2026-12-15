@@ -178,11 +178,20 @@ export function assessWatermark(input: {
   }
 
   const validatorCount = Object.keys(membership.validators).length;
-  const threshold = input.threshold ?? membership.quorum;
+  const configuredQuorum = membership.quorum;
+  const threshold = input.threshold ?? configuredQuorum;
+  // A caller may request a stricter threshold, never a lower one than the
+  // sealed membership's quorum. Validate the membership itself, not just the
+  // requested threshold, so a malformed snapshot cannot make a weak quorum
+  // look acceptable.
   if (
     validatorCount === 0 ||
+    !Number.isSafeInteger(configuredQuorum) ||
+    configuredQuorum < 1 ||
+    configuredQuorum > validatorCount ||
+    configuredQuorum * 2 <= validatorCount ||
     !Number.isSafeInteger(threshold) ||
-    threshold < 1 ||
+    threshold < configuredQuorum ||
     threshold > validatorCount
   ) {
     return empty;
