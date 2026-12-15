@@ -52,7 +52,7 @@ If a remote provider's result cannot be queried, the correct outcome is MANUAL_R
 
 schema_version, operation_id, operation_version, tenant_id, operation_name, idempotency_key, request_digest, from_state, to_state, result_digest, previous_event_hash, event_hash, observed_at, actor_ref, trace_id, recovery_reason.
 
-The reference helper in lib/governance/ambiguous-write.ts implements deterministic JSON canonicalization, SHA-256 request digests, replay classification, transition validation and event hashing. It is not a storage adapter or production API.
+The reference helper in `lib/governance/ambiguous-write.ts` implements deterministic JSON canonicalization, SHA-256 request digests, replay classification, transition validation and event hashing. The read adapter in `lib/governance/operation-read.ts` now checks contiguous event versions, legal state transitions, predecessor-hash linkage, request-digest consistency and final result-digest consistency before returning a record. It still does **not** recompute each event hash from all persisted fields; v1 event hashing does not bind every database field, including `actor_ref`. Therefore this is corruption detection for sequence/linkage invariants, not an independent cryptographic witness or a production write API.
 
 ## Internal read API
 

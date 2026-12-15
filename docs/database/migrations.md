@@ -68,7 +68,11 @@ Tres prefijos aparecen en dos archivos cada uno. Estas colisiones son deuda hist
 
 Reconciliar la línea base de la base compartida (cuáles nombres están registrados) requiere inspeccionar `public.tamv_schema_migrations` en cada entorno. Hasta entonces, no se renombran ni se reordenan estos archivos.
 
-## Community forum moderation\n\nSee [`docs/architecture/community-forum-moderation.md`](../architecture/community-forum-moderation.md) for the permission model, audit trail, migration ordering and verification gates. Migration `0016_community_forum_moderation.sql` is additive and defaults existing topics and replies to `visible`; it must be applied and verified before deploying code that queries the new columns.\n\n## Read-only preflight
+## Community forum moderation
+
+See [`docs/architecture/community-forum-moderation.md`](../architecture/community-forum-moderation.md) for the permission model, audit trail, migration ordering and verification gates. Migration `0016_community_forum_moderation.sql` is additive and defaults existing topics and replies to `visible`; it must be applied and verified before deploying code that queries the new columns.
+
+## Read-only preflight
 
 Run `pnpm db:preflight` against the intended database before any migration. It verifies required table/column presence and reports orphan/duplicate counts without printing row contents or changing data. Use `pnpm db:preflight -- --strict` to return a failing exit code when integrity findings exist. A non-strict run is diagnostic only; warnings still require review.
 
@@ -152,28 +156,30 @@ Docker Desktop está instalado en el equipo de trabajo, pero WSL2 no puede inici
 
 **Producción no fue modificada.** La CLI de Vercel no entrega las variables sensibles (`DATABASE_URL`) a `vercel env run`, así que el plan real sigue pendiente. Antes de aplicar en producción hacen falta un respaldo restaurable verificado, un plan fresco con digest y una ventana de mantenimiento.
 
-## Bootstrap de una base vacía — receta verificada el 2026-12-08
+## Bootstrap de una base vacía — flujo canónico
 
-El repositorio **no contiene un volcado de la línea base**. `0001` y `0002` sólo crean índices; asumen que las tablas del esquema Drizzle ya existen. Por eso una base realmente vacía no puede arrancar ejecutando sólo `db:migrate:apply`.
+Para crear una base nueva, utiliza:
 
-Receta probada con PostgreSQL 18.7 desechable:
+```bash
+pnpm db:bootstrap
+```
 
-1. Generar el esquema base desde `lib/db/schema.ts` con `drizzle-kit push`. **`drizzle-kit` no es una dependencia fijada en `package.json`**; hay que instalarla en un entorno de operador o añadirla con revisión.
-2. Crear `public.tamv_schema_migrations` vacía con el DDL que usa el migrador (`name`, `sha256`, `applied_at`).
-3. Ejecutar `pnpm db:migrate:plan`, revisar identidad, pendientes y digest.
-4. Ejecutar `pnpm db:migrate:apply --plan-digest DIGEST_DEL_PLAN`.
-5. Ejecutar `pnpm db:preflight -- --strict` y `pnpm db:preflight --strict --expect-0008`.
+El comando delega al planificador y ejecutor canónico de `scripts/db-migrate.mjs`; no aplica DDL por una ruta paralela. El flujo:
 
-Resultado de la corrida del 2026-12-08 sobre `tamv_fresh` (base local desechable, no producción):
+1. Exige `DATABASE_URL` y genera un plan de sólo lectura.
+2. Extrae el digest SHA-256 del plan; si falta o no es único, se detiene sin aplicar cambios.
+3. Ejecuta el migrador con `--apply --bootstrap-only --plan-digest DIGEST`.
+4. El migrador adquiere el advisory lock, vuelve a calcular el plan y valida el digest contra la base y los archivos actuales.
+5. Bajo ese bloqueo, sólo permite el modo bootstrap cuando no existe `public.tamv_schema_migrations`, el esquema `public` no contiene tablas de aplicación y está presente la migración inmutable `0000_familiar_speedball.sql`.
+6. Aplica cada migración en su propia transacción, registra el nombre y SHA-256 y verifica el ledger y el preflight estricto posterior.
 
-- 27/27 migraciones aplicadas y verificadas por el migrador.
-- 74 tablas en `public`.
-- Segunda planificación: 0 pendientes, digest `87d58b052e9af266ab7854e204423eeedd3c9fd11d4898e5190aa78b0f0af267`.
-- `db-preflight --strict` y `--expect-0008`: sin hallazgos.
+**Corrección importante:** la versión anterior de `scripts/db-bootstrap.mjs` ejecutaba `database/base-schema.sql` y después todas las migraciones. Se verificó que el snapshot de esquema comparte 21 nombres de tabla con `0000_familiar_speedball.sql`; esa combinación podía fallar por tablas duplicadas. El bootstrap ya no ejecuta el snapshot. `database/base-schema.sql` queda como artefacto de comparación de esquema y no debe ejecutarse junto con las migraciones.
 
-**Por qué no basta con sembrar el tracker.** En una prueba previa se marcaron `0001`–`0021` como aplicadas sobre una base que no contenía `forum_topics`; `0024_forum_reactions.sql` falló con `relation "public.forum_topics" does not exist` y su transacción se revirtió. Marcar una migración como aplicada sin que el esquema real la contenga produce un historial falso. La reconciliación de línea base debe demostrar que el esquema base contiene el efecto de cada migración registrada.
+Para una base existente, no utilices el modo bootstrap. Ejecuta `pnpm db:migrate`, revisa identidad, archivos pendientes, hashes y digest; luego aplica sólo con el digest revisado mediante `pnpm db:migrate:apply --plan-digest DIGEST_DEL_PLAN`. Si el esquema existente no tiene ledger, el runner se detiene y requiere una reconciliación de línea base aprobada.
 
-**Límite de la receta.** Funciona hoy porque el esquema Drizzle es un superconjunto idempotente de varias migraciones. Cualquier migración futura con DDL no idempotente puede romper el replay. Un bootstrap versionado y revisado sigue siendo trabajo pendiente; no se declara resuelto por esta prueba.
+**Evidencia histórica, no evidencia del flujo actual:** el registro del 2026-12-08 describe una prueba desechable que creó el esquema con `drizzle-kit push`, sembró el ledger y aplicó 27 migraciones manualmente. Esa receta no ejecutó el wrapper `pnpm db:bootstrap` y no debe presentarse como prueba de ese comando. La nueva prueba de integración CI ejecuta el bootstrap canónico contra PostgreSQL desechable y después verifica que la segunda planificación tenga cero pendientes; hasta que esa ejecución termine, el resultado de CI permanece pendiente.
+
+**No se afirma que una migración haya sido aplicada a producción.** Antes de modificar una base compartida, exige un respaldo restaurable, un plan revisado y autorización del operador. Nunca marques migraciones como aplicadas sin verificar que su efecto real existe en el esquema.
 
 ## Isabella ML training consent authority — migration 0031
 
