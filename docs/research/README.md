@@ -24,6 +24,10 @@ Every imported artifact records its originating Undermind workspace and source p
 | [Academic Writing Toolkit citation audit](./reviews/academic-writing-toolkit-citation-audit-2026-12-13.md) | Academic Writing Toolkit | Machine-assisted triage; source-matching limitations documented |
 | [Academic Writing Toolkit citation QA follow-up](./reviews/academic-writing-toolkit-citation-audit-2026-12-15.md) | Academic Writing Toolkit | Targeted citation alignment and reproduced parser limitations; manual review still open |
 
+## User-provided architecture source reviewed
+
+The user-provided “Isabella Villaseñor AI Genesis — Native Governed ML Platform” v2.0.0 blueprint was reviewed and reconciled against repository evidence in [Isabella Native ML Runtime](../architecture/isabella-native-ml-runtime.md#reconciliation-with-the-supplied-native-governed-ml-blueprint). The original DOCX is not committed to this public repository; its SHA-256 and the adopted/proposed/not-verified boundaries are recorded in that review.
+
 ## External source workspaces
 
 - [Undermind — TAMV research and production evolution](https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53)

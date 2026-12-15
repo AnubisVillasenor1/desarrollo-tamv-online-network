@@ -151,8 +151,8 @@
     },
     {
       "path": "docs/architecture/isabella-native-ml-runtime.md",
-      "sha256": "3716180376b77fd5964ea2a4222e8c4166ed3e2305ae1c4eceb851261b780496",
-      "byteLength": 8363,
+      "sha256": "f2a69a26ffa7616a80d9ef9a3472d2f53659bfa4713faf5a58478c51278ea89c",
+      "byteLength": 13179,
       "tags": [
         "isabella",
         "ml",
@@ -253,8 +253,8 @@
     },
     {
       "path": "docs/architecture/technical-debt-register.md",
-      "sha256": "53de818bc49e46c2c9e7cac9014c72978ecef2f64db1e119c41904e71e0378f1",
-      "byteLength": 11053,
+      "sha256": "fb3e7d402b0cc2a827306b7d3203f58620d54d07bc6ca0992281f1d67970969d",
+      "byteLength": 11051,
       "tags": [
         "arquitectura",
         "brechas",
@@ -3624,6 +3624,21 @@
       "verified": true
     },
     {
+      "id": "doc:docs-architecture-isabella-native-ml-runtime-md:concepts-adopted-as-architecture-guidance",
+      "title": "Concepts adopted as architecture guidance",
+      "documentTitle": "Isabella Native ML Runtime — TAMV",
+      "path": "docs/architecture/isabella-native-ml-runtime.md",
+      "sectionLevel": 3,
+      "text": "### Concepts adopted as architecture guidance\n\n- Separate universal inference/model capabilities from territory-specific data, policy, language, memory, operators, and authorized plugins.\n- Treat generative providers and native task-specific ML as separate planes: a local classifier is not an LLM, and model-provider fallback does not imply local conversational capability.\n- Keep recommendation, read, write, tool execution, institutional decision, financial transaction, and model-update authority distinct; require server policy and human review for high-impact effects.\n- Attach provenance, model/data cards, purpose, consent, evaluation, revocation and rollback requirements to any future training lifecycle.\n- Prefer a small number of explicit contracts over copying the document’s broad list of frameworks and components wholesale.",
+      "tags": [
+        "isabella",
+        "ml",
+        "privacidad"
+      ],
+      "sha256": "87023d500499d7a7c4aa6083850fe3054dc77e3d3a097df57d2d1cee965391fe",
+      "verified": true
+    },
+    {
       "id": "doc:docs-architecture-isabella-native-ml-runtime-md:contrato-de-seguridad-y-limites",
       "title": "Contrato de seguridad y límites",
       "documentTitle": "Isabella Native ML Runtime — TAMV",
@@ -3696,6 +3711,51 @@
         "privacidad"
       ],
       "sha256": "5e44a51c321f29fdeaaa956f1ae7e6a5fd97cb241e59801a9ac8badefe26b851",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-isabella-native-ml-runtime-md:reconciliation-with-the-supplied-native-governed-ml-blueprint",
+      "title": "Reconciliation with the supplied Native Governed ML blueprint",
+      "documentTitle": "Isabella Native ML Runtime — TAMV",
+      "path": "docs/architecture/isabella-native-ml-runtime.md",
+      "sectionLevel": 2,
+      "text": "## Reconciliation with the supplied Native Governed ML blueprint\n\n**Source reviewed:** user-provided `machinelearning-isabella-dbd517.docx`, titled “Isabella Villaseñor AI Genesis — Arquitectura final del Native Governed ML Platform”, version 2.0.0, marked as a technical-operational blueprint. SHA-256: `76c7de0e5196fa75b6fdaca260ee531d7f968d55deaeadd680628dcd980aa926`. The document was text-extracted for review; its binary is intentionally not committed to this public repository. The source includes unverified embedded reference markers and illustrative code; verify rights, references, and technical claims before publication or implementation.",
+      "tags": [
+        "isabella",
+        "ml",
+        "privacidad"
+      ],
+      "sha256": "639727b3fbbe71c63b194bc8aae4c4933d1d4ea538e669ec62771f9c5960326f",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-isabella-native-ml-runtime-md:repository-evidence-and-gaps",
+      "title": "Repository evidence and gaps",
+      "documentTitle": "Isabella Native ML Runtime — TAMV",
+      "path": "docs/architecture/isabella-native-ml-runtime.md",
+      "sectionLevel": 3,
+      "text": "### Repository evidence and gaps\n\n| Blueprint element | Repository evidence in this checkout | Status boundary |\n|---|---|---|\n| Native ML | `lib/isabella/native-ml.ts` implements a supervised binary-classification path, dataset validation, deterministic validation split, metrics, artifact digests and review-gated inference. | Narrow task-specific model; not a universal ML platform or text-generating model. |\n| Training authority and consent | Internal routes and the PostgreSQL consent registry are described above; the required migration, trusted consent-grant process, tenant isolation and staging integration remain gates. | Code and contracts do not prove a production-ready training service. |\n| Generative inference | `lib/isabella-agent.ts` routes generation through Vercel AI Gateway and a configurable model ID. | External foundation-model inference; this does not train, own, or make TAMV independent of that provider. |\n| Federated learning / secure aggregation | The supplied document proposes signed updates, a coordinator and secure aggregation. | No end-to-end federated training protocol or multi-territory deployment is verified here. A policy/federation model or HCU graph is not a running federated ML network. |\n| Territory adapters and plugins | The source proposes territory manifests and isolated plugin execution. | No general multi-tenant territory/plugin sandbox is established by the native classifier. |\n| BookPI, C2PA and model lineage | The source proposes provenance events and content credentials. | The proposal is not evidence of an active BookPI/C2PA integration for model training or inference. |\n| Evaluation and operations | The source lists model/data cards, drift, fairness, observability, canary and rollback criteria. | Existing simple drift detection is not fairness, calibration, robustness, production observability or independent assurance. |\n\nThe document’s illustrative snippets are not implementation-ready contracts: for example, hashing model configuration parameters is not equivalent to hashing the serialized trained weights, and maximum `predict_proba` is not a calibration study. Reuse requires explicit artifact serialization/versioning, authorization, privacy, threat modeling and tests; do not copy snippets as proof that these controls exist.",
+      "tags": [
+        "isabella",
+        "ml",
+        "privacidad"
+      ],
+      "sha256": "a3888a0d156ff26a8aa742e3da576ff6a8b23a24e1efa413f2b46d786a6e911f",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-isabella-native-ml-runtime-md:safe-progression",
+      "title": "Safe progression",
+      "documentTitle": "Isabella Native ML Runtime — TAMV",
+      "path": "docs/architecture/isabella-native-ml-runtime.md",
+      "sectionLevel": 3,
+      "text": "### Safe progression\n\n1. Keep the current Gateway-backed generative path explicit and provider-configurable; evaluate model quality, language coverage, grounded citations, safety, latency and cost before changing defaults.\n2. Close migration, consent-grant authority, tenant isolation and E2E tests for the existing narrow Native ML flow before enabling real training.\n3. Publish versioned model and dataset cards for any authorized training set, with license, territory, purpose, exclusions, consent, retention, split strategy, metrics and known limits.\n4. Treat federated learning, secure aggregation, universal territory adapters and plugin sandboxes as separate future projects with threat models, protocol specifications and independent acceptance tests.\n5. Do not claim a TAMV-trained foundation model, autonomous agents, universal plugins, secure aggregation, C2PA provenance or production-ready federated operation until each has reproducible evidence on an identified commit and environment.",
+      "tags": [
+        "isabella",
+        "ml",
+        "privacidad"
+      ],
+      "sha256": "70547c0275b427bd80be2b8af182b01f3e948839c4f795210273d90138478136",
       "verified": true
     },
     {
@@ -5446,13 +5506,13 @@
       "documentTitle": "Registro de deuda técnica — TAMV Online Network",
       "path": "docs/architecture/technical-debt-register.md",
       "sectionLevel": 1,
-      "text": "# Registro de deuda técnica — TAMV Online Network\n\n**Corte:** 15 de diciembre de 2026  \n**Propósito:** registrar deuda comprobada y separar correcciones de código, configuración de entorno y decisiones que requieren revisión de producto/privacidad.",
+      "text": "# Registro de deuda técnica — TAMV Online Network\n\n**Corte:** 15 de diciembre de 2026\n**Propósito:** registrar deuda comprobada y separar correcciones de código, configuración de entorno y decisiones que requieren revisión de producto/privacidad.",
       "tags": [
         "arquitectura",
         "brechas",
         "priorizacion"
       ],
-      "sha256": "ed963d581b2152a36a09aaa305d562489f5b78ab4070856b92ed4f58696be628",
+      "sha256": "54ad58b7b77729154108f2a9b5c35180391f834f0855c269398e28b00422e646",
       "verified": true
     },
     {

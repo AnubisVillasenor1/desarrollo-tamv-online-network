@@ -64,3 +64,37 @@ Secuencia de madurez:
 5. **Decisión de modelo fundacional:** comparar datos/licencias, cómputo, privacidad, calidad multilingüe, costo de inferencia y capacidad operativa antes de decidir preentrenamiento o fine-tuning. Hasta entonces, la generación continúa usando el proveedor configurado; el ML nativo no se anuncia como reemplazo conversacional.
 
 La implementación actual de vectorización demuestra una librería de representación de texto local. No demuestra corpus triplicado, modelo productivo, entrenamiento con datos de usuarios ni independencia del proveedor generativo.
+
+## Reconciliation with the supplied Native Governed ML blueprint
+
+**Source reviewed:** user-provided `machinelearning-isabella-dbd517.docx`, titled “Isabella Villaseñor AI Genesis — Arquitectura final del Native Governed ML Platform”, version 2.0.0, marked as a technical-operational blueprint. SHA-256: `76c7de0e5196fa75b6fdaca260ee531d7f968d55deaeadd680628dcd980aa926`. The document was text-extracted for review; its binary is intentionally not committed to this public repository. The source includes unverified embedded reference markers and illustrative code; verify rights, references, and technical claims before publication or implementation.
+
+### Concepts adopted as architecture guidance
+
+- Separate universal inference/model capabilities from territory-specific data, policy, language, memory, operators, and authorized plugins.
+- Treat generative providers and native task-specific ML as separate planes: a local classifier is not an LLM, and model-provider fallback does not imply local conversational capability.
+- Keep recommendation, read, write, tool execution, institutional decision, financial transaction, and model-update authority distinct; require server policy and human review for high-impact effects.
+- Attach provenance, model/data cards, purpose, consent, evaluation, revocation and rollback requirements to any future training lifecycle.
+- Prefer a small number of explicit contracts over copying the document’s broad list of frameworks and components wholesale.
+
+### Repository evidence and gaps
+
+| Blueprint element | Repository evidence in this checkout | Status boundary |
+|---|---|---|
+| Native ML | `lib/isabella/native-ml.ts` implements a supervised binary-classification path, dataset validation, deterministic validation split, metrics, artifact digests and review-gated inference. | Narrow task-specific model; not a universal ML platform or text-generating model. |
+| Training authority and consent | Internal routes and the PostgreSQL consent registry are described above; the required migration, trusted consent-grant process, tenant isolation and staging integration remain gates. | Code and contracts do not prove a production-ready training service. |
+| Generative inference | `lib/isabella-agent.ts` routes generation through Vercel AI Gateway and a configurable model ID. | External foundation-model inference; this does not train, own, or make TAMV independent of that provider. |
+| Federated learning / secure aggregation | The supplied document proposes signed updates, a coordinator and secure aggregation. | No end-to-end federated training protocol or multi-territory deployment is verified here. A policy/federation model or HCU graph is not a running federated ML network. |
+| Territory adapters and plugins | The source proposes territory manifests and isolated plugin execution. | No general multi-tenant territory/plugin sandbox is established by the native classifier. |
+| BookPI, C2PA and model lineage | The source proposes provenance events and content credentials. | The proposal is not evidence of an active BookPI/C2PA integration for model training or inference. |
+| Evaluation and operations | The source lists model/data cards, drift, fairness, observability, canary and rollback criteria. | Existing simple drift detection is not fairness, calibration, robustness, production observability or independent assurance. |
+
+The document’s illustrative snippets are not implementation-ready contracts: for example, hashing model configuration parameters is not equivalent to hashing the serialized trained weights, and maximum `predict_proba` is not a calibration study. Reuse requires explicit artifact serialization/versioning, authorization, privacy, threat modeling and tests; do not copy snippets as proof that these controls exist.
+
+### Safe progression
+
+1. Keep the current Gateway-backed generative path explicit and provider-configurable; evaluate model quality, language coverage, grounded citations, safety, latency and cost before changing defaults.
+2. Close migration, consent-grant authority, tenant isolation and E2E tests for the existing narrow Native ML flow before enabling real training.
+3. Publish versioned model and dataset cards for any authorized training set, with license, territory, purpose, exclusions, consent, retention, split strategy, metrics and known limits.
+4. Treat federated learning, secure aggregation, universal territory adapters and plugin sandboxes as separate future projects with threat models, protocol specifications and independent acceptance tests.
+5. Do not claim a TAMV-trained foundation model, autonomous agents, universal plugins, secure aggregation, C2PA provenance or production-ready federated operation until each has reproducible evidence on an identified commit and environment.
