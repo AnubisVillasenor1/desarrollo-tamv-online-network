@@ -51,6 +51,7 @@ export type WatermarkStatus =
   | "OK"
   | "ROLLBACK_DETECTED"
   | "EQUIVOCATION_DETECTED"
+  | "LOCAL_HEAD_MISMATCH"
   | "NO_QUORUM_EVIDENCE"
   | "INVALID_MEMBERSHIP";
 
@@ -146,7 +147,7 @@ function comparePoint(left: WatermarkPoint, right: WatermarkPoint): number {
  * firmar ni ofrecer hijos hasta resincronizar con la federación.
  */
 export function assessWatermark(input: {
-  local: { epoch: number; height: number };
+  local: { epoch: number; height: number; headCertSha256: string };
   attestations: WatermarkAttestation[];
   membership: WatermarkMembership;
   threshold?: number;
@@ -163,6 +164,8 @@ export function assessWatermark(input: {
     !local ||
     !isSafeCount(local.epoch) ||
     !isSafeCount(local.height) ||
+    typeof local.headCertSha256 !== "string" ||
+    !HASH.test(local.headCertSha256) ||
     !Array.isArray(attestations) ||
     !isRecord(membership) ||
     !isRecord(membership.validators) ||
@@ -239,6 +242,18 @@ export function assessWatermark(input: {
   const behind =
     local.epoch < winner.point.epoch ||
     (local.epoch === winner.point.epoch && local.height < winner.point.height);
+
+  if (!behind &&
+      local.epoch === winner.point.epoch &&
+      local.height === winner.point.height &&
+      local.headCertSha256 !== winner.point.headCertSha256) {
+    return {
+      status: "LOCAL_HEAD_MISMATCH",
+      watermark: winner.point,
+      attestations: winner.signers.size,
+      validAttestations,
+    };
+  }
 
   return {
     status: behind ? "ROLLBACK_DETECTED" : "OK",
