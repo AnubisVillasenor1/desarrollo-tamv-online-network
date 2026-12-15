@@ -675,7 +675,7 @@ export async function recordWatermarkHead(
               AND public.msr_v2_hwm_heads.head_cert_sha256 = EXCLUDED.head_cert_sha256
               AND public.msr_v2_hwm_heads.state_hash = EXCLUDED.state_hash
               AND public.msr_v2_hwm_heads.signature = EXCLUDED.signature)
-       RETURNING federation_id`,
+       RETURNING federation_id, (xmax = 0) AS inserted`,
       [attestation.federation, attestation.attester, attestation.epoch, attestation.height,
        attestation.headCertSha256, stateHash, Buffer.from(attestation.signature, "hex")],
     );
@@ -694,7 +694,7 @@ export async function recordWatermarkHead(
     }
     await ensureWatermarkOutbox(client, attestation, stateHash);
     return {
-      status: upsert.rows.length === 0 ? "duplicate" : "inserted",
+      status: priorRow || upsert.rows[0]?.inserted === true ? "inserted" : "duplicate",
       federation: attestation.federation,
       validator: attestation.attester,
       epoch: attestation.epoch,
