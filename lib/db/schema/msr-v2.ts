@@ -254,3 +254,33 @@ export const msrV2HwmHeads = pgTable("msr_v2_hwm_heads", {
   primaryKey({ name: "msr_v2_hwm_heads_pkey", columns: [table.federationId, table.validatorId] }),
   index("idx_msr_v2_hwm_heads_height").on(table.federationId, table.epoch, table.height),
 ]);
+
+
+/** Durable BookPI hand-off; business payload columns are immutable in SQL. */
+export const msrV2BookPiOutbox = pgTable("msr_v2_bookpi_outbox", {
+  eventId: text("event_id").primaryKey(),
+  eventType: text("event_type").notNull(),
+  federationId: smallint("federation_id").notNull(),
+  epoch: bigint("epoch", { mode: "number" }).notNull(),
+  aggregateSha256: text("aggregate_sha256").notNull(),
+  payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+  payloadSha256: text("payload_sha256").notNull(),
+  status: text("status").$type<"pending" | "processing" | "dispatched" | "dead_letter">().notNull().default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  availableAt: timestamptz("available_at").notNull().defaultNow(),
+  leaseOwner: text("lease_owner"),
+  leaseExpiresAt: timestamptz("lease_expires_at"),
+  lastError: text("last_error"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+  deliveredAt: timestamptz("delivered_at"),
+}, (table) => [
+  index("idx_msr_v2_bookpi_outbox_pending")
+    .on(table.availableAt, table.createdAt, table.eventId)
+    .where(sql`${table.status} = 'pending'`),
+  index("idx_msr_v2_bookpi_outbox_expired_lease")
+    .on(table.leaseExpiresAt, table.createdAt, table.eventId)
+    .where(sql`${table.status} = 'processing'`),
+  index("idx_msr_v2_bookpi_outbox_dead_letter")
+    .on(table.createdAt, table.eventId)
+    .where(sql`${table.status} = 'dead_letter'`),
+]);
