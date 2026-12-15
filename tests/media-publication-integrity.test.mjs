@@ -20,6 +20,12 @@ test("all locally published media assets exist in public/", () => {
 test("original cultural-memory and creator-community illustrations are published with accurate non-photographic alt text", () => {
   assert.match(source, /"IMG-03": \{[\s\S]*?living-memory-atlas\.svg/u)
   assert.match(source, /"IMG-09": \{[\s\S]*?creator-community-network\.svg/u)
+  assert.match(source, /"IMG-10": \{[\s\S]*?isabella-terminus-concept\.svg/u)
+  assert.match(source, /"IMG-15": \{[\s\S]*?persistent-identifiers\.svg/u)
+  assert.match(source, /not a product screenshot and does not depict a robot/u)
+  assert.doesNotMatch(source, /"IMG-06": \{/u, "do not present a conceptual graph as a live HCU graph image")
+  assert.doesNotMatch(source, /"IMG-12": \{/u, "do not substitute a generic diagram for the canonical 4L method")
+  assert.doesNotMatch(source, /"IMG-14": \{/u, "do not substitute a conceptual diagram for a real TPVA verification capture")
   assert.match(source, /no representa personas ni una colección documental real/u)
   assert.match(source, /no representa miembros reales ni afiliaciones verificadas/u)
   assert.ok(existsSync(resolve(root, "public/visuals/living-memory-atlas.svg")))
