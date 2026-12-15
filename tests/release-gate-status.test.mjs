@@ -14,9 +14,25 @@ test("the recorded production gate snapshot is valid and source-anchored", () =>
   assert.ok(status.supplementalChecks.every((check) => typeof check.label === "string" && check.label.length > 0));
 });
 
-test("blocked, failed and not-run gates are never counted as passed", () => {
+test("the latest candidate records three verified critical gates and one blocked deployment", () => {
   assert.deepEqual(summarizeGateSnapshot(status), {
-    total: 4, passed: 0, failed: 1, blocked: 1, notRun: 2, unknown: 0, percent: 0, ready: false,
+    total: 4, passed: 3, failed: 0, blocked: 1, notRun: 0, unknown: 0, percent: 75, ready: false,
+  });
+});
+
+test("blocked, failed, not-run and unknown gates are never counted as passed", () => {
+  const mixed = {
+    ...status,
+    criticalGates: [
+      { ...status.criticalGates[0], id: "passed", state: "passed" },
+      { ...status.criticalGates[1], id: "failed", state: "failed" },
+      { ...status.criticalGates[2], id: "blocked", state: "blocked" },
+      { ...status.criticalGates[3], id: "not-run", state: "not_run" },
+      { ...status.criticalGates[3], id: "unknown", state: "unknown" },
+    ],
+  };
+  assert.deepEqual(summarizeGateSnapshot(mixed), {
+    total: 5, passed: 1, failed: 1, blocked: 2, notRun: 1, unknown: 1, percent: 20, ready: false,
   });
 });
 
