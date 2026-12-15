@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const runner = path.join(root, "scripts", "db-migrate.mjs");
-const timeout = 120_000;
+const timeout = 600_000;
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL is required. Nothing was changed.");
