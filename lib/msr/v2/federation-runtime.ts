@@ -9,7 +9,6 @@
  * This module does not implement a network gossip layer or an external
  * monotonic hardware anchor. Those remain explicit deployment requirements.
  */
-import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 
 import { canonicalJson, sha256Hex } from "./canonical.ts";
@@ -277,6 +276,30 @@ export async function certifyFederatedVotes(pool: Pool | TransactionPool, body: 
   assertReceiptBody(body);
   return inTransaction(pool, async (client) => {
     const { membership } = await loadMembership(client, body.federation, body.epoch);
+    // Prevent concurrent strong-lane children from racing the partial UNIQUE index.
+    await client.query(
+      "SELECT pg_advisory_xact_lock($1::integer, hashtext($2))",
+      [body.federation, `${body.epoch}:${body.parent}:${body.slot}:${body.lane}`],
+    );
+    const existingForLane = await client.query(
+      `SELECT cert_sha256, child_hash, signers
+         FROM public.msr_v2_quorum_certs
+        WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4
+          AND lane=$5 AND child_hash=$6
+        LIMIT 1 FOR KEY SHARE`,
+      [body.federation, body.epoch, body.parent, body.slot, body.lane, body.child],
+    );
+    if (existingForLane.rows[0]) {
+      const current = existingForLane.rows[0];
+      return {
+        status: "duplicate",
+        federation: body.federation,
+        epoch: body.epoch,
+        certificateHash: asText(current.cert_sha256, "cert_sha256"),
+        signers: Array.isArray(current.signers) ? current.signers.length : 0,
+        lane: body.lane,
+      };
+    }
     const voteResult = await client.query(
       `SELECT validator_id, alg, signature FROM public.msr_v2_votes
         WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND child_hash=$5
@@ -360,8 +383,17 @@ export async function certifyFederatedVotes(pool: Pool | TransactionPool, body: 
 export async function recordWatermarkHead(
   pool: Pool | TransactionPool,
   attestation: WatermarkAttestation,
-  stateHash: string,
 ): Promise<WatermarkWriteResult> {
+  // state_hash is derived from the attested fields; it is never caller supplied.
+  const stateHash = sha256Hex(canonicalJson({
+    domain: "TAMV-MSR-F2-HWM-STATE",
+    v: attestation?.v,
+    federation: attestation?.federation,
+    attester: attestation?.attester,
+    epoch: attestation?.epoch,
+    height: attestation?.height,
+    headCertSha256: attestation?.headCertSha256,
+  }));
   if (!attestation || attestation.v !== 2 || !integer(attestation.federation, 1, 32_767) ||
       typeof attestation.attester !== "string" || attestation.attester.length < 1 || attestation.attester.length > 128 ||
       !integer(attestation.epoch) || !integer(attestation.height) ||
@@ -381,6 +413,35 @@ export async function recordWatermarkHead(
     );
     if (certificate.rows.length === 0) {
       throw new FederationRuntimeError("MSR_F_WATERMARK_HEAD_UNKNOWN", "Watermark must point to an existing quorum certificate.", 422);
+    }
+    const prior = await client.query(
+      `SELECT epoch, height, head_cert_sha256, state_hash, signature
+         FROM public.msr_v2_hwm_heads
+        WHERE federation_id=$1 AND validator_id=$2
+        FOR UPDATE`,
+      [attestation.federation, attestation.attester],
+    );
+    const priorRow = prior.rows[0];
+    if (priorRow) {
+      const priorEpoch = Number(priorRow.epoch);
+      const priorHeight = Number(priorRow.height);
+      if (priorEpoch > attestation.epoch || (priorEpoch === attestation.epoch && priorHeight > attestation.height)) {
+        throw new FederationRuntimeError("MSR_F_N5_ROLLBACK", "HWM rollback rejected; validator must enter N5 and resynchronize.", 409);
+      }
+      if (priorEpoch === attestation.epoch && priorHeight === attestation.height) {
+        const same = priorRow.head_cert_sha256 === attestation.headCertSha256 &&
+          priorRow.state_hash === stateHash &&
+          Buffer.from(priorRow.signature as Uint8Array).equals(Buffer.from(attestation.signature, "hex"));
+        if (same) return {
+          status: "duplicate",
+          federation: attestation.federation,
+          validator: attestation.attester,
+          epoch: attestation.epoch,
+          height: attestation.height,
+          headCertSha256: attestation.headCertSha256,
+        };
+        throw new FederationRuntimeError("MSR_F_N5_EQUIVOCATION", "Different HWM state was submitted at the same epoch and height; N5 review is required.", 409);
+      }
     }
     const upsert = await client.query(
       `INSERT INTO public.msr_v2_hwm_heads
