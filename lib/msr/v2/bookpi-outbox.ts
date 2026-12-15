@@ -121,7 +121,7 @@ export async function leaseBookPiOutbox(
   pool: Pool,
   input: { workerId: string; batchSize?: number; leaseSeconds?: number },
 ): Promise<BookPiOutboxEvent[]> {
-  const workerId = input.workerId.trim();
+  const workerId = typeof input?.workerId === "string" ? input.workerId.trim() : "";
   const batchSize = input.batchSize ?? 25;
   const leaseSeconds = input.leaseSeconds ?? 90;
   validateLeaseInput(workerId, batchSize, leaseSeconds);
