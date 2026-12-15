@@ -362,8 +362,8 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "7fdb17a08ea27154a449245becca90a18718f800796cb215763a0eb45873375c",
-      "byteLength": 1582,
+      "sha256": "f757ffb46e9893deabe3bef744f061937976b5d42f903b2cfa780acc78407c78",
+      "byteLength": 1891,
       "tags": [
         "presentacion",
         "consejo"
@@ -6825,12 +6825,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 1\n\n- Marcador de preparación: 65 % verificado, 80 % techo condicional y 20 % pendiente de sistemas vivos.\n- Despliegue verificado en https://desarrollo-tamv-online-network.vercel.app sobre el commit b062e18.\n- 11 de 11 comprobaciones HTTP aprobadas el 2026-12-04T03:14:48.510Z.\n\nFuentes: docs/production/readiness-scorecard.md, docs/production/deployment-verification.json, docs/production/deployment-verification.json",
+      "text": "## Evidencia 1\n\n- Marcador de preparación: 65 % verificado, 80 % techo condicional y 20 % pendiente de sistemas vivos.\n- Observación HTTP histórica: https://desarrollo-tamv-online-network.vercel.app servía el commit b062e18; esta evidencia no acredita el commit candidato actual.\n- 11 de 11 comprobaciones HTTP aprobaron el 2026-12-04T03:14:48.510Z; es una observación puntual, no una validación del HEAD actual.\n\nFuentes: docs/production/readiness-scorecard.md, docs/production/deployment-verification.json, docs/production/deployment-verification.json",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "711bb83155445fc2646ae6103f0cb9201e914ee28bcaa4d08e872b8a60fb78f4",
+      "sha256": "b8a1d562245a07ecf2f5af5900e2eae808dce3ca3d0e986d05ccff273456cfb8",
       "verified": true
     },
     {
@@ -6839,12 +6839,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 216 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- GitHub Actions no ejecuta trabajos por un bloqueo de facturación de la cuenta.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 216 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "c75af5eb43319fe2be894f4dc9c88011ddfa628eaf4dbbcadd8a39c0ed516426",
+      "sha256": "8360487e94fb5a9cf7ed6a7c10c721c2d13fd1c01e96e6f87ed9db51e2375b20",
       "verified": true
     },
     {
@@ -6853,12 +6853,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 3\n\n- No existe certificación externa vigente emitida por WEF, OSF, ISNI, ROR, Zenodo, DOAJ ni revisión por pares.\n\nFuentes: docs/security/release-readiness.md",
+      "text": "## Evidencia 3\n\n- El repositorio no contiene evidencia versionada suficiente para afirmar una certificación externa vigente de WEF, OSF, ISNI, ROR, Zenodo, DOAJ o revisión por pares.\n\nFuentes: docs/security/release-readiness.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "6e809ac1660c8e8a960e6511a1993fb7d317b85ad5952f10c1d7104ab19d7cdf",
+      "sha256": "146473615ebb2b7b54888f4ec90e41de3aa1e6258ea1c665ade0ef5a5d01da03",
       "verified": true
     },
     {
@@ -6867,12 +6867,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Límites y siguiente verificación\n\n- Sin verificar: GitHub Actions no ejecuta trabajos por un bloqueo de facturación de la cuenta.\n- Sin verificar: No existe certificación externa vigente emitida por WEF, OSF, ISNI, ROR, Zenodo, DOAJ ni revisión por pares.\n\n> Generado desde artefactos del repositorio. No es una certificación, no valida producción y no sustituye la verificación en un entorno vivo.",
+      "text": "## Límites y siguiente verificación\n\n- Sin verificar: El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n- Sin verificar: El repositorio no contiene evidencia versionada suficiente para afirmar una certificación externa vigente de WEF, OSF, ISNI, ROR, Zenodo, DOAJ o revisión por pares.\n\n> Generado desde artefactos del repositorio. No es una certificación, no valida producción y no sustituye la verificación en un entorno vivo.",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "134e4d0cf642dad55ef01159dec6c5c351bbf2abed193dad87536f8580fb416e",
+      "sha256": "195b5fce15a5428df59eda0767be2533517bc51f54642c65c5adc16ad2cace32",
       "verified": true
     },
     {
