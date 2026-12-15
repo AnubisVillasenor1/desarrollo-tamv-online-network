@@ -22,6 +22,7 @@ import {
   type SigEntry,
 } from "./receipt.ts";
 import {
+  assessWatermark,
   verifyWatermarkAttestation,
   type WatermarkAttestation,
   type WatermarkMembership,
@@ -269,25 +270,8 @@ export async function certifyFederatedVotes(pool: Pool, body: ReceiptBody): Prom
       "SELECT pg_advisory_xact_lock($1::integer, hashtext($2))",
       [body.federation, `${body.epoch}:${body.parent}:${body.slot}:${body.lane}`],
     );
-    const existingForLane = await client.query(
-      `SELECT cert_sha256, child_hash, signers
-         FROM public.msr_v2_quorum_certs
-        WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4
-          AND lane=$5 AND child_hash=$6
-        LIMIT 1 FOR KEY SHARE`,
-      [body.federation, body.epoch, body.parent, body.slot, body.lane, body.child],
-    );
-    if (existingForLane.rows[0]) {
-      const current = existingForLane.rows[0];
-      return {
-        status: "duplicate",
-        federation: body.federation,
-        epoch: body.epoch,
-        certificateHash: asText(current.cert_sha256, "cert_sha256"),
-        signers: Array.isArray(current.signers) ? current.signers.length : 0,
-        lane: body.lane,
-      };
-    }
+    // Even when a certificate may already exist, re-read and verify the persisted
+    // votes for this exact canonical body before acknowledging an idempotent replay.
     const voteResult = await client.query(
       `SELECT validator_id, alg, signature FROM public.msr_v2_votes
         WHERE federation_id=$1 AND epoch=$2 AND parent_hash=$3 AND slot=$4 AND child_hash=$5
@@ -472,6 +456,63 @@ export async function recordWatermarkHead(
       headCertSha256: attestation.headCertSha256,
     };
   });
+}
+
+
+export interface FederationWatermarkAssessmentInput {
+  federation: number;
+  membershipEpoch: number;
+  local: { epoch: number; height: number };
+  attestations: WatermarkAttestation[];
+}
+
+export interface FederationWatermarkAssessmentResult {
+  assessment: ReturnType<typeof assessWatermark>;
+  signingAllowed: boolean;
+  n5Required: boolean;
+  membershipEpoch: number;
+}
+
+/** Compare local head against peer-signed attestations using a sealed membership. */
+export async function assessFederationWatermark(
+  pool: Pool,
+  input: FederationWatermarkAssessmentInput,
+): Promise<FederationWatermarkAssessmentResult> {
+  if (!integer(input.federation, 1, 32_767) || !integer(input.membershipEpoch) ||
+      !input.local || !integer(input.local.epoch) || !integer(input.local.height) ||
+      !Array.isArray(input.attestations) || input.attestations.length > 256) {
+    throw new FederationRuntimeError("MSR_F_INVALID_WATERMARK_ASSESSMENT", "Watermark assessment request is malformed.", 422);
+  }
+  const client = await pool.connect();
+  let began = false;
+  try {
+    await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    began = true;
+    await client.query("SET LOCAL statement_timeout = '10000ms'");
+    const { watermarkMembership } = await loadMembership(client, input.federation, input.membershipEpoch);
+    const assessment = assessWatermark({
+      local: input.local,
+      attestations: input.attestations,
+      membership: watermarkMembership,
+    });
+    await client.query("COMMIT");
+    began = false;
+    const n5Required = assessment.status !== "OK";
+    return {
+      assessment,
+      signingAllowed: !n5Required,
+      n5Required,
+      membershipEpoch: input.membershipEpoch,
+    };
+  } catch (error) {
+    if (began) {
+      try { await client.query("ROLLBACK"); } catch { /* preserve original failure */ }
+    }
+    if (error instanceof FederationRuntimeError) throw error;
+    throw new FederationRuntimeError("MSR_F_WATERMARK_ASSESSMENT_UNAVAILABLE", "Peer watermark assessment could not be completed.", 503);
+  } finally {
+    client.release();
+  }
 }
 
 export async function readFederationRuntimeStatus(pool: Pool): Promise<{
