@@ -16,6 +16,7 @@ import { pathToFileURL } from "node:url";
 
 import { collectRouteInventory } from "./route-inventory.mjs";
 import { DOCUMENTED_LEGACY_COLLISIONS } from "./db-migration-contract.mjs";
+import { readGateSnapshot, summarizeGateSnapshot } from "./release-gate-status.mjs";
 
 const MIGRATION_PATTERN = /^\d{4}_[a-z0-9_-]+\.sql$/iu;
 
@@ -82,6 +83,16 @@ export function buildProgressReport(root = process.cwd(), options = {}) {
       corpusDocuments: corpusDocuments(root),
     },
     readiness: parseReadiness(root),
+    releaseGates: (() => {
+      const snapshot = readGateSnapshot(root);
+      return snapshot ? {
+        observedAt: snapshot.observedAt,
+        branch: snapshot.branch,
+        assessedCommit: snapshot.assessedCommit,
+        assessmentScope: snapshot.assessmentScope,
+        ...summarizeGateSnapshot(snapshot),
+      } : null;
+    })(),
   };
 }
 
