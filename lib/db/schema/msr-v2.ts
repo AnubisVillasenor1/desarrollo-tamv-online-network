@@ -284,3 +284,29 @@ export const msrV2BookPiOutbox = pgTable("msr_v2_bookpi_outbox", {
     .on(table.createdAt, table.eventId)
     .where(sql`${table.status} = 'dead_letter'`),
 ]);
+
+
+/**
+ * BookPI event sink compatible with services/isabella/src/bookpi.
+ * Sequence uniqueness is scoped to actor; RLS selects one actor hash chain.
+ */
+export const bookPiEvents = pgTable("bookpi_events", {
+  id: text("id").primaryKey(),
+  type: text("type").notNull(),
+  sequence: bigint("sequence", { mode: "number" }).notNull(),
+  prevHash: text("prev_hash").notNull(),
+  eventTimestamp: timestamptz("timestamp").notNull(),
+  actorId: text("actor_id").notNull(),
+  payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+  schemaVersion: text("schema_version").notNull(),
+  meta: jsonb("meta").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+  header: jsonb("header").$type<Record<string, unknown>>().notNull(),
+  hash: text("hash").notNull(),
+  integrity: text("integrity").notNull(),
+  canonical: text("canonical").notNull(),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("idx_bookpi_events_actor_sequence").on(table.actorId, table.sequence),
+  index("idx_bookpi_events_actor_timestamp").on(table.actorId, table.eventTimestamp.desc()),
+  index("idx_bookpi_events_actor_type").on(table.actorId, table.type),
+]);
