@@ -71,7 +71,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="es" className={`${sans.variable} ${serif.variable} bg-background`} suppressHydrationWarning>
       <body className="antialiased">
         <Suspense fallback={null}><DocumentLanguage /></Suspense>
         {children}
