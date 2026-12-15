@@ -78,14 +78,21 @@ function makeValidatorKeys(count = 3) {
   });
 }
 
-function fakeFederationPool({ keys, quorum = 2, votes = [], priorHead = null, certExists = true } = {}) {
+function fakeFederationPool({
+  keys, quorum = 2, votes = [], priorHead = null, certExists = true,
+  localHead = priorHead, peerAttestations = [],
+} = {}) {
   const calls = [];
+  const hwmAttestations = [];
   return {
     calls,
     async connect() {
       return {
         async query(sql, values = []) {
           calls.push({ sql, values });
+          if (sql.includes("SELECT epoch FROM public.msr_v2_epochs")) {
+            return { rows: [{ epoch: 3 }] };
+          }
           if (sql.includes("SELECT e.federation_id")) {
             return {
               rows: keys.map((key) => ({
@@ -108,6 +115,28 @@ function fakeFederationPool({ keys, quorum = 2, votes = [], priorHead = null, ce
           }
           if (sql.includes("SELECT epoch, height, head_cert_sha256, state_hash, signature")) {
             return { rows: priorHead ? [priorHead] : [] };
+          }
+          if (sql.includes("SELECT epoch, height FROM public.msr_v2_hwm_heads")) {
+            return { rows: localHead ? [localHead] : [] };
+          }
+          if (sql.includes("FROM public.msr_v2_hwm_attestations")) {
+            return { rows: peerAttestations };
+          }
+          if (sql.includes("INSERT INTO public.msr_v2_hwm_attestations")) {
+            const [federation, attester, epoch, height, headHash, signature] = values;
+            const existing = hwmAttestations.some((item) => item.federation === federation &&
+              item.attester === attester && item.epoch === epoch && item.height === height);
+            if (existing) return { rows: [] };
+            hwmAttestations.push({ federation, attester, epoch, height, headHash, signature: Buffer.from(signature) });
+            return { rows: [{ attester_id: attester }] };
+          }
+          if (sql.includes("SELECT head_cert_sha256, signature") && sql.includes("msr_v2_hwm_attestations")) {
+            const [federation, attester, epoch, height] = values;
+            return {
+              rows: hwmAttestations.filter((item) => item.federation === federation &&
+                item.attester === attester && item.epoch === epoch && item.height === height)
+                .map((item) => ({ head_cert_sha256: item.headHash, signature: item.signature })),
+            };
           }
           if (sql.includes("INSERT INTO public.msr_v2_votes")) {
             return { rows: [{ validator_id: values[4] }] };
@@ -235,30 +264,44 @@ test("HWM persistence rejects a signed head lower than the monotonic database he
   assert.equal(pool.calls.some((call) => call.sql.includes("INSERT INTO public.msr_v2_hwm_heads")), false);
 });
 
-test("peer watermark quorum assessment blocks a stale node and permits a matching head", async () => {
+test("peer watermark quorum assessment uses latest sealed epoch and persisted local head", async () => {
   const keys = makeValidatorKeys();
-  const attestations = keys.slice(0, 2).map((key) => signedWatermark(key));
-  const behindPool = fakeFederationPool({ keys, quorum: 2 });
+  const attestations = keys.slice(1, 3).map((key) => signedWatermark(key, { epoch: 3, height: 9 }));
+  const peerRows = attestations.map((attestation) => ({
+    attester_id: attestation.attester,
+    epoch: attestation.epoch,
+    height: attestation.height,
+    head_cert_sha256: attestation.headCertSha256,
+    signature: Buffer.from(attestation.signature, "hex"),
+  }));
+  const behindPool = fakeFederationPool({
+    keys, quorum: 2,
+    localHead: { epoch: 2, height: 8 },
+    peerAttestations: peerRows,
+  });
   const behind = await assessFederationWatermark(behindPool, {
     federation: 1,
-    membershipEpoch: 3,
-    local: { epoch: 2, height: 8 },
-    attestations,
+    validatorId: keys[0].id,
   });
   assert.equal(behind.assessment.status, "ROLLBACK_DETECTED");
   assert.equal(behind.n5Required, true);
-  assert.equal(behind.signingAllowed, false);
+  assert.equal(behind.watermarkClear, false);
+  assert.deepEqual(behind.localHead, { epoch: 2, height: 8 });
 
-  const currentPool = fakeFederationPool({ keys, quorum: 2 });
+  const currentPool = fakeFederationPool({
+    keys, quorum: 2,
+    localHead: { epoch: 3, height: 9 },
+    peerAttestations: peerRows,
+  });
   const current = await assessFederationWatermark(currentPool, {
     federation: 1,
-    membershipEpoch: 3,
-    local: { epoch: 2, height: 9 },
-    attestations,
+    validatorId: keys[0].id,
+    // This field is deliberately untrusted and ignored by the implementation.
+    local: { epoch: 99, height: 99 },
   });
   assert.equal(current.assessment.status, "OK");
   assert.equal(current.n5Required, false);
-  assert.equal(current.signingAllowed, true);
+  assert.equal(current.watermarkClear, true);
 });
 
 test("MSR-F runtime route inventory includes the peer N5 assessment endpoint", async () => {
