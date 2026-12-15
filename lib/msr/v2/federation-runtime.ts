@@ -490,48 +490,108 @@ export async function recordWatermarkHead(
 
 export interface FederationWatermarkAssessmentInput {
   federation: number;
+  validatorId: string;
   membershipEpoch: number;
-  local: { epoch: number; height: number };
-  attestations: WatermarkAttestation[];
 }
 
 export interface FederationWatermarkAssessmentResult {
   assessment: ReturnType<typeof assessWatermark>;
-  signingAllowed: boolean;
+  /** HWM prerequisite only; this is not signing authority or a policy grant. */
+  watermarkClear: boolean;
   n5Required: boolean;
   membershipEpoch: number;
+  localHead: { epoch: number; height: number } | null;
 }
 
-/** Compare local head against peer-signed attestations using a sealed membership. */
+/**
+ * Compares the database-persisted local head with append-only peer attestations.
+ * The client cannot provide or downgrade its own local epoch/height.
+ */
 export async function assessFederationWatermark(
   pool: Pool,
   input: FederationWatermarkAssessmentInput,
 ): Promise<FederationWatermarkAssessmentResult> {
-  if (!integer(input.federation, 1, 32_767) || !integer(input.membershipEpoch) ||
-      !input.local || !integer(input.local.epoch) || !integer(input.local.height) ||
-      !Array.isArray(input.attestations) || input.attestations.length > 256) {
+  if (!integer(input.federation, 1, 32_767) ||
+      typeof input.validatorId !== "string" || input.validatorId.length < 1 || input.validatorId.length > 128 ||
+      !integer(input.membershipEpoch)) {
     throw new FederationRuntimeError("MSR_F_INVALID_WATERMARK_ASSESSMENT", "Watermark assessment request is malformed.", 422);
   }
+
   const client = await pool.connect();
   let began = false;
   try {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
     began = true;
     await client.query("SET LOCAL statement_timeout = '10000ms'");
-    const { watermarkMembership } = await loadMembership(client, input.federation, input.membershipEpoch);
-    const assessment = assessWatermark({
-      local: input.local,
-      attestations: input.attestations,
-      membership: watermarkMembership,
+
+    const { membership, watermarkMembership } = await loadMembership(client, input.federation, input.membershipEpoch);
+    if (!membership.validators[input.validatorId]) {
+      throw new FederationRuntimeError("MSR_F_VALIDATOR_NOT_ELIGIBLE", "The local validator is not a member of the selected sealed epoch.", 403);
+    }
+
+    const localResult = await client.query(
+      `SELECT epoch, height
+         FROM public.msr_v2_hwm_heads
+        WHERE federation_id=$1 AND validator_id=$2
+        LIMIT 1`,
+      [input.federation, input.validatorId],
+    );
+    const localRow = localResult.rows[0];
+    const localHead = localRow ? {
+      epoch: Number(localRow.epoch),
+      height: Number(localRow.height),
+    } : null;
+    if (localHead && (!integer(localHead.epoch) || !integer(localHead.height))) {
+      throw new FederationRuntimeError("MSR_F_CORRUPT_LOCAL_HWM", "Persisted local HWM coordinates are invalid.", 503);
+    }
+
+    const peerResult = await client.query(
+      `SELECT attester_id, epoch, height, head_cert_sha256, signature
+         FROM public.msr_v2_hwm_attestations
+        WHERE federation_id=$1 AND epoch=$2
+        ORDER BY height DESC, attester_id ASC
+        LIMIT 2048`,
+      [input.federation, input.membershipEpoch],
+    );
+    const attestations: WatermarkAttestation[] = peerResult.rows.map((row) => {
+      if (!Buffer.isBuffer(row.signature) && !(row.signature instanceof Uint8Array)) {
+        throw new FederationRuntimeError("MSR_F_CORRUPT_WATERMARK", "Persisted peer watermark signature is not binary.", 503);
+      }
+      const epoch = Number(row.epoch);
+      const height = Number(row.height);
+      if (!integer(epoch) || !integer(height)) {
+        throw new FederationRuntimeError("MSR_F_CORRUPT_WATERMARK", "Persisted peer watermark coordinates are invalid.", 503);
+      }
+      return {
+        v: 2,
+        federation: input.federation,
+        attester: asText(row.attester_id, "attester_id"),
+        epoch,
+        height,
+        headCertSha256: asText(row.head_cert_sha256, "head_cert_sha256"),
+        signature: Buffer.from(row.signature).toString("hex"),
+      };
     });
+
+    const assessment = localHead
+      ? assessWatermark({ local: localHead, attestations, membership: watermarkMembership })
+      : {
+          status: "NO_QUORUM_EVIDENCE" as const,
+          watermark: null,
+          attestations: 0,
+          validAttestations: 0,
+        };
+
     await client.query("COMMIT");
     began = false;
-    const n5Required = assessment.status !== "OK";
+
+    const watermarkClear = localHead !== null && assessment.status === "OK";
     return {
       assessment,
-      signingAllowed: !n5Required,
-      n5Required,
+      watermarkClear,
+      n5Required: !watermarkClear,
       membershipEpoch: input.membershipEpoch,
+      localHead,
     };
   } catch (error) {
     if (began) {
