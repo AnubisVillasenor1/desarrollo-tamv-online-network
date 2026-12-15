@@ -16,7 +16,7 @@ const operationRow = (overrides = {}) => ({
   tenant_id: "tenant-demo",
   operation_name: "governance.record",
   state: "COMMITTED",
-  version: 2,
+  version: 3,
   request_digest: digest("a"),
   result_digest: digest("b"),
   created_at: "2026-11-30T12:00:00.000Z",
@@ -39,13 +39,24 @@ const eventRows = () => [
   },
   {
     operation_version: 2,
+    event_type: "STARTED",
+    from_state: "PENDING",
+    to_state: "IN_PROGRESS",
+    request_digest: digest("a"),
+    result_digest: null,
+    previous_event_hash: digest("c"),
+    event_hash: digest("d"),
+    observed_at: "2026-11-30T12:00:00.500Z",
+  },
+  {
+    operation_version: 3,
     event_type: "COMMITTED",
     from_state: "IN_PROGRESS",
     to_state: "COMMITTED",
     request_digest: digest("a"),
     result_digest: digest("b"),
-    previous_event_hash: digest("c"),
-    event_hash: digest("d"),
+    previous_event_hash: digest("d"),
+    event_hash: digest("e"),
     observed_at: "2026-11-30T12:00:01.000Z",
   },
 ];
@@ -67,9 +78,9 @@ test("maps a committed operation and its append-only event chain", () => {
   assert.equal(record.operationId, "op-demo-001");
   assert.equal(record.state, "COMMITTED");
   assert.equal(record.resultDigest, digest("b"));
-  assert.equal(record.events.length, 2);
-  assert.equal(record.events[1].eventType, "COMMITTED");
-  assert.equal(record.events[1].previousEventHash, digest("c"));
+  assert.equal(record.events.length, 3);
+  assert.equal(record.events[2].eventType, "COMMITTED");
+  assert.equal(record.events[2].previousEventHash, digest("d"));
 });
 
 test("readOperationById uses parameterized SQL and returns null for an unknown operation", async () => {
