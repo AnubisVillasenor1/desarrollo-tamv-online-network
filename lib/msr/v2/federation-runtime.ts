@@ -39,18 +39,6 @@ export class FederationRuntimeError extends Error {
   }
 }
 
-interface QueryResult {
-  rows: Array<Record<string, unknown>>;
-  rowCount?: number | null;
-}
-interface TransactionClient {
-  query(text: string, values?: unknown[]): Promise<QueryResult>;
-  release(): void;
-}
-interface TransactionPool {
-  connect(): Promise<TransactionClient>;
-}
-
 export interface FederatedVoteInput {
   body: ReceiptBody;
   signature: SigEntry;
@@ -124,7 +112,7 @@ function assertReceiptBody(body: ReceiptBody): void {
   }
 }
 
-async function inTransaction<T>(pool: TransactionPool, work: (client: TransactionClient) => Promise<T>): Promise<T> {
+async function inTransaction<T>(pool: Pool, work: (client: PoolClient) => Promise<T>): Promise<T> {
   const client = await pool.connect();
   let began = false;
   try {
@@ -152,7 +140,7 @@ async function inTransaction<T>(pool: TransactionPool, work: (client: Transactio
 }
 
 async function loadMembership(
-  client: TransactionClient,
+  client: PoolClient,
   federation: number,
   epoch: number,
 ): Promise<{ membership: Membership; watermarkMembership: WatermarkMembership }> {
@@ -220,7 +208,7 @@ function verifyVote(body: ReceiptBody, signature: SigEntry, membership: Membersh
   }
 }
 
-export async function recordFederatedVote(pool: Pool | TransactionPool, input: FederatedVoteInput): Promise<FederatedWriteResult> {
+export async function recordFederatedVote(pool: Pool, input: FederatedVoteInput): Promise<FederatedWriteResult> {
   assertReceiptBody(input.body);
   signatureBytes(input.signature.sig);
   return inTransaction(pool, async (client) => {
