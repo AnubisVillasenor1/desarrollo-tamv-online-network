@@ -27,7 +27,7 @@ if (plan.stderr) process.stderr.write(plan.stderr);
 if (plan.error || plan.status !== 0) {
   console.error("Bootstrap stopped: the read-only migration plan did not complete. No migration was applied.");
   if (plan.error) console.error(plan.error.message);
-  process.exit(plan.status ?? 1);
+  process.exit(plan.status && plan.status !== 0 ? plan.status : 1);
 }
 
 const digests = [...(plan.stdout ?? "").matchAll(/^Plan digest: ([a-f0-9]{64})$/gm)];
@@ -53,5 +53,5 @@ const apply = spawnSync(process.execPath, [
 if (apply.error || apply.status !== 0) {
   console.error("Bootstrap did not complete successfully. Inspect the migration runner output before retrying.");
   if (apply.error) console.error(apply.error.message);
-  process.exit(apply.status ?? 1);
+  process.exit(apply.status && apply.status !== 0 ? apply.status : 1);
 }
