@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generateKeyPairSync, sign } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
@@ -6,6 +7,8 @@ import {
   hlcCompare,
   hlcReceive,
   hlcSend,
+  quorumCertSignableBytes,
+  verifyValidatorVote,
   verifyFederatedMerkleProof,
   verifyQuorumCert,
 } from "../lib/msr/v2/index.ts";
@@ -37,12 +40,10 @@ test("MSR-F v2 requires a strict majority bounded by membership", () => {
   });
 });
 
-test("MSR-F v2 rejects malformed body, non-zero strong slot, and disallowed algorithm", () => {
+test("strong_k1 accepts non-zero slots and certificates remain signature-bound", () => {
   const valid = vectors.cases[0].cert;
-  assert.deepEqual(verifyQuorumCert({ ...valid, body: { ...valid.body, slot: 1 } }, vectors.membership), {
-    ok: false,
-    reason: "BAD_BODY",
-  });
+  const moved = { ...valid, body: { ...valid.body, slot: 1 } };
+  assert.equal(verifyQuorumCert(moved, vectors.membership).reason, "QUORUM_NOT_REACHED");
   assert.deepEqual(verifyQuorumCert({ ...valid, body: { ...valid.body, extra: true } }, vectors.membership), {
     ok: false,
     reason: "BAD_BODY",
@@ -51,6 +52,25 @@ test("MSR-F v2 rejects malformed body, non-zero strong slot, and disallowed algo
     ok: false,
     reason: "QUORUM_NOT_REACHED",
   });
+});
+
+test("an individual Ed25519 vote verifies without weakening certificate quorum", () => {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const publicDer = publicKey.export({ type: "spki", format: "der" });
+  const pub = Buffer.from(publicDer).subarray(-32).toString("hex");
+  const body = {
+    v: 2, federation: 1, epoch: 7, lane: "strong_k1", slot: 9,
+    parent: "genesis", child: "a".repeat(64),
+    hlc: { p: 1_800_000_000_000, l: 1, node: "validator-a" },
+  };
+  const sig = sign(null, quorumCertSignableBytes(body), privateKey).toString("hex");
+  const membership = {
+    federation: 1, epoch: 7, quorum: 3, allowedAlgs: ["ed25519"],
+    validators: { "validator-a": { alg: "ed25519", pub } },
+  };
+  assert.equal(verifyValidatorVote(body, { validator: "validator-a", alg: "ed25519", sig }, membership), true);
+  assert.equal(verifyValidatorVote(body, { validator: "unknown", alg: "ed25519", sig }, membership), false);
+  assert.equal(verifyValidatorVote({ ...body, slot: 10 }, { validator: "validator-a", alg: "ed25519", sig }, membership), false);
 });
 
 test("MSR-F v2 verifies domain-separated Merkle inclusion vectors", () => {
@@ -83,4 +103,14 @@ test("federated quorum migration is additive and enforces vote locking and epoch
   assert.match(migration, /quorum \* 2 <= validator_count/u);
   assert.match(migration, /msr_v2_strong_single_child/u);
   assert.doesNotMatch(migration, /ALTER TABLE public\.msr_v2_(oracle_tokens|receipt_edges)/u);
+});
+
+test("MSR-F runtime uses serializable transactions and verifies votes before persistence", async () => {
+  const runtime = await readFile(new URL("../lib/msr/v2/federation-runtime.ts", import.meta.url), "utf8");
+  assert.match(runtime, /BEGIN ISOLATION LEVEL SERIALIZABLE/u);
+  assert.match(runtime, /verifyEd25519Hex|verifyValidatorVote/u);
+  assert.match(runtime, /ON CONFLICT \(federation_id, epoch, parent_hash, slot, validator_id\) DO NOTHING/u);
+  assert.match(runtime, /MSR_F_EQUIVOCATION/u);
+  assert.match(runtime, /pg_advisory_xact_lock/u);
+  assert.match(runtime, /MSR_F_N5_ROLLBACK/u);
 });
