@@ -147,6 +147,10 @@ function fakeFederationPool({
           if (sql.includes("INSERT INTO public.msr_v2_votes")) {
             return { rows: [{ validator_id: values[4] }] };
           }
+          if (sql.includes("SELECT cert_sha256, federation_id, epoch, parent_hash, slot, child_hash, lane, signers, signatures, certificate_body") &&
+              sql.includes("FROM public.msr_v2_quorum_certs")) {
+            return { rows: [] };
+          }
           if (sql.includes("INSERT INTO public.msr_v2_quorum_certs")) {
             return { rows: [{ cert_sha256: values[8] }] };
           }
@@ -372,6 +376,16 @@ test("peer watermark quorum assessment uses latest sealed epoch and persisted lo
   assert.equal(futureEpoch.assessment.status, "LOCAL_HEAD_MISMATCH");
   assert.equal(futureEpoch.n5Required, true);
   assert.equal(futureEpoch.watermarkClear, false);
+});
+
+test("certificate persistence keeps the exact signed body for canonical replay", async () => {
+  const migration = await readFile(new URL("../migrations/0044_msr_v2_persist_certificate_body.sql", import.meta.url), "utf8");
+  const runtime = await readFile(new URL("../lib/msr/v2/federation-runtime.ts", import.meta.url), "utf8");
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS certificate_body jsonb/u);
+  assert.match(migration, /NEW\.certificate_body IS NULL/u);
+  assert.match(runtime, /certificate_body\)/u);
+  assert.match(runtime, /canonicalJson\(signedBody\) !== canonicalJson\(body\)/u);
+  assert.match(runtime, /MSR_F_CERTIFICATE_CONFLICT/u);
 });
 
 test("MSR-F runtime route inventory includes the peer N5 assessment endpoint", async () => {

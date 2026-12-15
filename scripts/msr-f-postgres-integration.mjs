@@ -152,6 +152,15 @@ async function main() {
   assert.equal(replayedStrongCertificate.status, "duplicate");
   assert.equal(replayedStrongCertificate.certificateHash, strongCertificate.certificateHash);
   assert.equal(replayedStrongCertificate.signers, 2);
+  const mismatchedReplayBody = {
+    ...strongBody,
+    hlc: { ...strongBody.hlc, l: strongBody.hlc.l + 1 },
+  };
+  await assert.rejects(
+    certifyFederatedVotes(pool, mismatchedReplayBody),
+    (error) => error.code === "MSR_F_CERTIFICATE_CONFLICT",
+    "a retry with a different signed HLC must conflict with the immutable certificate body",
+  );
   await assert.rejects(
     recordFederatedVote(pool, signedVote(members[2], bodyFor("strong_k1", otherStrongChild, 4))),
     (error) => error.code === "MSR_F_STRONG_LANE_CONFLICT",

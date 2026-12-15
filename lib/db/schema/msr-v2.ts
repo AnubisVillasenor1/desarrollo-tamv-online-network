@@ -181,9 +181,22 @@ export const msrV2QuorumCerts = pgTable("msr_v2_quorum_certs", {
   lane: text("lane").$type<"strong_k1" | "eventual_kn">().notNull(),
   signers: text("signers").array().notNull(),
   signatures: jsonb("signatures").$type<Array<{ validator: string; alg: string; sig: string }>>().notNull(),
+  // Nullable only for certificates created before migration 0044; all new rows
+  // are forced to persist the exact signed body by a PostgreSQL trigger.
+  certificateBody: jsonb("certificate_body").$type<{
+    v: 2;
+    federation: number;
+    epoch: number;
+    lane: "strong_k1" | "eventual_kn";
+    slot: number;
+    parent: string;
+    child: string;
+    hlc: { p: number; l: number; node: string };
+  }>(),
   certSha256: text("cert_sha256").primaryKey(),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 }, (table) => [
+  check("msr_v2_quorum_certs_body_object_check", sql`${table.certificateBody} IS NULL OR jsonb_typeof(${table.certificateBody}) = 'object'`),
   foreignKey({
     name: "msr_v2_quorum_certs_epoch_fkey",
     columns: [table.federationId, table.epoch],

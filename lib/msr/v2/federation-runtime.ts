@@ -397,8 +397,9 @@ function validatePersistedCertificate(
     throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted signer list does not match the immutable signature set.", 503);
   }
 
-  let signedBody = body;
   const storedBodyValue = row.certificate_body;
+  let signedBody = body;
+  let verification;
   if (storedBodyValue !== null && storedBodyValue !== undefined) {
     let parsedBody: unknown = storedBodyValue;
     if (typeof storedBodyValue === "string") {
@@ -420,24 +421,30 @@ function validatePersistedCertificate(
         row.child_hash !== signedBody.child || row.lane !== signedBody.lane) {
       throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate body disagrees with its relational identity.", 503);
     }
+
+    // Validate the stored object before comparing it with the retry request, so
+    // a tampered database record cannot masquerade as a harmless request clash.
+    verification = verifyQuorumCert({ body: signedBody, sigs: signatures }, membership);
+    if (!verification.ok) {
+      throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate signatures no longer verify against the stored signed body.", 503);
+    }
+    if (sha256Hex(canonicalJson({ body: signedBody, sigs: signatures })) !== certificateHash) {
+      throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate digest does not match its stored signed body.", 503);
+    }
     if (canonicalJson(signedBody) !== canonicalJson(body)) {
       throw new FederationRuntimeError("MSR_F_CERTIFICATE_CONFLICT", "The retry body differs from the immutable body finalized by this certificate.", 409);
     }
-  }
-
-  const verification = verifyQuorumCert({ body: signedBody, sigs: signatures }, membership);
-  if (!verification.ok) {
-    // For a historical row without certificate_body, a different HLC or other
-    // signed field is a request conflict, not evidence that the stored row is
-    // corrupt. New rows retain certificate_body so storage corruption is tested
-    // independently of the retry request.
-    if (storedBodyValue === null || storedBodyValue === undefined) {
+  } else {
+    // Legacy rows predate certificate_body. An exact request can still be
+    // authenticated by the stored digest and validator signatures. A different
+    // HLC or other signed field is a client conflict, not an automatic 503.
+    verification = verifyQuorumCert({ body, sigs: signatures }, membership);
+    if (!verification.ok) {
       throw new FederationRuntimeError("MSR_F_CERTIFICATE_CONFLICT", "The retry body does not verify against the finalized certificate signatures.", 409);
     }
-    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate signatures no longer verify against the stored signed body.", 503);
-  }
-  if (sha256Hex(canonicalJson({ body: signedBody, sigs: signatures })) !== certificateHash) {
-    throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "Persisted certificate digest does not match its canonical signed envelope.", 503);
+    if (sha256Hex(canonicalJson({ body, sigs: signatures })) !== certificateHash) {
+      throw new FederationRuntimeError("MSR_F_CORRUPT_CERTIFICATE", "The legacy certificate digest does not match its signed envelope.", 503);
+    }
   }
   return { certificateHash, signatures, signers, validSigners: verification.validSigners };
 }
