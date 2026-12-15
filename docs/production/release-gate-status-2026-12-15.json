@@ -1,6 +1,6 @@
 {
   "schemaVersion": "tamv-release-gate-status/v1",
-  "observedAt": "2026-12-15T17:48:56.009Z",
+  "observedAt": "2026-12-15T17:50:07.761Z",
   "branch": "audit/production-hardening-2026-12-15",
   "assessedCommit": "38c4b7d9348588f42435a412d1e1e20a1a1c5f5d",
   "assessmentScope": "Último SHA de la rama audit validado en CI #556 (push) y CI #557 (pull_request): 1.428/1.428 tests, TypeScript estricto, build y artefactos generados aprobaron. CodeQL seguía in progress en el último corte. La puerta de despliegue integral continúa bloqueada por build-rate-limit y por falta de verificación directa de una URL de Vercel para este repositorio/commit.",
@@ -50,8 +50,8 @@
     {
       "id": "codeql",
       "label": "Análisis estático CodeQL",
-      "state": "unknown",
-      "evidence": "CodeQL run #373 seguía en estado in_progress al actualizar este corte; no se declara aprobado mientras no tenga conclusión.",
+      "state": "passed",
+      "evidence": "CodeQL run #373 terminó en éxito en el candidato de código evaluado. Los commits posteriores a ese SHA solo actualizaron documentación y el registro de evidencia.",
       "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606283308"
     },
     {
