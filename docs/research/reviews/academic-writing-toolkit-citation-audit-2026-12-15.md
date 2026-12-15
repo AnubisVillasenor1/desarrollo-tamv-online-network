@@ -38,7 +38,7 @@ These counts should not be interpreted as the number of actual bibliography defe
 1. **Multi-source matching failure:** a controlled reading-note set containing more than one valid `**Source**:` block still produced a false `phantom` flag for a cited source appearing after the first source. A one-source control with the same source returned no missing-source finding.
 2. **Bibliography/body conflation:** when the full manuscript was passed as the chapter text, the tool interpreted author-year entries in the bibliography as if they were in-text citations, creating extra false positives.
 3. **Organization-name parsing:** the multiword author label “European Union” was reported as unused in a controlled test even when `(European Union, 2024)` was in the test text.
-4. **Style assumption:** controlled one-source tests returned a low-severity `format-comma` warning for common author-date citations. Such warnings must not be applied blindly; the target journal's currently required style must be confirmed first.
+4. **Style assumption:** controlled one-source tests returned a low-severity `format-comma` warning for common author-date citations. The current [Frontiers in Blockchain author guidelines](https://www.frontiersin.org/journals/blockchain/for-authors/author-guidelines) explicitly show Harvard in-text examples with a comma between author and year (e.g. `(Sondheimer and Lindquist, 2000)`). The generic warning is therefore a false positive for that documented Harvard form. The target must still confirm whether the specific submission uses Harvard or Vancouver.
 
 One-source controls were run for the bibliography's author/year keys, including Al-Kfairy (2025), Cox (2024), Dobson and Fernandez (2023), Goldberg and Schär (2023), Nair (2023), Patlan (2025), Rahartomo (2025), W3C (2025; 2022), IETF (2020), European Union (2024), NIST (2023), UNESCO (2021), Mexico/México (2025), and Wilkinson et al. (2016). Most source records were recognized in isolation; the European Union parser behavior was a documented exception.
 
@@ -46,7 +46,7 @@ One-source controls were run for the bibliography's author/year keys, including 
 
 - **Resolved by source-to-text comparison:** relevant sources already in the bibliography are now cited adjacent to the directly related claims.
 - **Not resolved by the batch audit:** high-severity `phantom` results caused by the multi-source parser. They remain open review flags, not proof that a reference is missing or fabricated.
-- **Not automatically changed:** comma-format warnings. The Frontiers author-guidelines page explains that style selection depends on journal requirements; confirm whether this specific Research Topic requires Harvard or Vancouver before a final formatting pass: https://www.frontiersin.org/journals/blockchain/for-authors/author-guidelines.
+- **Not automatically changed:** comma-format warnings. Frontiers' own Harvard reference example includes the author-year comma, so the generic warning is a false positive for that documented Harvard style. Confirm whether this specific submission uses Harvard or Vancouver before any final formatting pass: https://www.frontiersin.org/journals/blockchain/for-authors/author-guidelines.
 - **Not certified here:** that every scholarly source exists and supports its associated claim, peer-review status for each item, complete DOI/title/author/venue metadata, legal applicability to TAMV's actual processing, or editorial acceptance.
 
 ## Official-source spot checks
