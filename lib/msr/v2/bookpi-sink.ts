@@ -157,8 +157,8 @@ async function dispatchOne(
     await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [BOOKPI_TABLE_LOCK]);
 
     const chainCheck = await client.query(
-      "SELECT valid, checked_events FROM public.bookpi_validate_chain($1)",
-      [secret],
+      "SELECT valid, checked_events FROM public.bookpi_validate_actor_chain($1, $2)",
+      [BOOKPI_ACTOR_ID, secret],
     );
     if (chainCheck.rows[0]?.valid !== true) {
       throw new BookPiSinkError("BOOKPI_CHAIN_INTEGRITY_FAILURE", "The actor-scoped BookPI chain failed integrity verification.", 503);
