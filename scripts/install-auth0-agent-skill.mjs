@@ -74,6 +74,5 @@ const manifest = {
   installMode: "copy",
   files: hashes,
 };
-await mkdir(root, { recursive: false });
 await writeFile(resolve(root, ".tamv-provenance.json"), JSON.stringify(manifest, null, 2) + "\n", { mode: 0o600 });
 console.log("[auth0-skill-install] Pinned source installed; file hashes recorded. Run pnpm skills:auth0:verify.");
