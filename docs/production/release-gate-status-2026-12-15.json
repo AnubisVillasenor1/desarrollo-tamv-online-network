@@ -1,40 +1,41 @@
 {
   "schemaVersion": "tamv-release-gate-status/v1",
-  "observedAt": "2026-12-15T17:44:50.352Z",
+  "observedAt": "2026-12-15T17:48:56.009Z",
   "branch": "audit/production-hardening-2026-12-15",
-  "assessedCommit": "0b80cb31d3ad1d2c39eff5d1c2ff064afd6dd1a0",
-  "assessmentScope": "Candidato de auditoría con CI #552 (push) y CI #553 (pull_request) completados en éxito sobre este SHA: 1.428/1.428 pruebas, TypeScript estricto y build de producción aprobados. CodeQL seguía en ejecución al cerrar el corte. La puerta de despliegue integral sigue bloqueada: los checks Vercel del SHA actual fallan por build-rate-limit, y el equipo Vercel accesible por esta conexión no tiene un proyecto enlazado a ese repositorio/commit.",
+  "assessedCommit": "38c4b7d9348588f42435a412d1e1e20a1a1c5f5d",
+  "assessmentScope": "Último SHA de la rama audit validado en CI #556 (push) y CI #557 (pull_request): 1.428/1.428 tests, TypeScript estricto, build y artefactos generados aprobaron. CodeQL seguía in progress en el último corte. La puerta de despliegue integral continúa bloqueada por build-rate-limit y por falta de verificación directa de una URL de Vercel para este repositorio/commit.",
   "criticalGates": [
     {
       "id": "tests",
       "label": "Suite automatizada",
       "state": "passed",
-      "evidence": "CI #552 (push) y CI #553 (pull_request) pasaron en el SHA candidato: 1.428 pruebas aprobadas, 0 fallidas. También pasaron las comprobaciones específicas de gobernanza, TTS, PostgreSQL/replay safety y MSR-F edge con ASan/UBSan.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "evidence": "CI #556 y CI #557 completaron con éxito en el SHA evaluado: 1.428 pruebas aprobadas, cero fallidas; también pasaron las suites auxiliares Python, PostgreSQL y C/ASan/UBSan.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     {
       "id": "typecheck",
       "label": "TypeScript estricto",
       "state": "passed",
-      "evidence": "El paso TypeScript validation / tsc --noEmit terminó en éxito en el mismo SHA candidato y run.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "evidence": "TypeScript validation / tsc --noEmit pasó en la misma corrida y SHA.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     {
       "id": "production-build",
       "label": "Build de producción",
       "state": "passed",
-      "evidence": "El paso Production build terminó en éxito después de validar presentación generada, corpus reproducible, estado de puertas, scorecard y la suite automatizada.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "evidence": "El build de producción finalizó en éxito tras validar presentación, corpus reproducible, registro de puertas y readiness scorecard.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     {
       "id": "vercel-deployment",
       "label": "Despliegue integral de las superficies Vercel",
       "state": "blocked",
-      "evidence": "Para el SHA actual fallan Vercel – tamv-online-open-science y Vercel – desarrollo-tamv-online-network con build-rate-limit; Vercel Deployments – tamv-ai también reporta failure. Vercel Deployments – Team Real del Monte reportó success, pero la conexión Vercel autorizada no encuentra un proyecto enlazado a este repositorio/commit y no se pudo verificar directamente la URL de preview/producción. La puerta de despliegue integral no pasa.",
+      "evidence": "Para este SHA fallan Vercel – tamv-online-open-science y Vercel – desarrollo-tamv-online-network con build-rate-limit, y Vercel Deployments – tamv-ai indica error/bloqueo. El check de Team Real del Monte reporta success, pero la conexión Vercel disponible no expone un proyecto directamente enlazado a este repo/commit; no se ha verificado URL de preview/producción de las superficies afectadas. La puerta integral sigue bloqueada.",
       "sourceUrl": "https://vercel.com/tamv-ai?upgradeToPro=build-rate-limit",
       "relatedUrls": [
         "https://vercel.com/tamv-online-network?upgradeToPro=build-rate-limit",
-        "https://vercel.com/tamv-ai/~/deployments?repo=github%2FAnubisVillasenor1%2Fdesarrollo-tamv-online-network&filterBranch=audit%2Fproduction-hardening-2026-12-15&sha=0b80cb31d3ad1d2c39eff5d1c2ff064afd6dd1a0"
+        "https://vercel.com/tamv-ai/~/deployments?repo=github%2FAnubisVillasenor1%2Fdesarrollo-tamv-online-network&filterBranch=audit%2Fproduction-hardening-2026-12-15&sha=38c4b7d9348588f42435a412d1e1e20a1a1c5f5d&status=error%2Cblocked",
+        "https://vercel.com/tamv-online-network/~/deployments?repo=github%2FAnubisVillasenor1%2Fdesarrollo-tamv-online-network&filterBranch=audit%2Fproduction-hardening-2026-12-15&sha=38c4b7d9348588f42435a412d1e1e20a1a1c5f5d"
       ]
     }
   ],
@@ -43,95 +44,95 @@
       "id": "secret-scanning",
       "label": "Escaneo de secretos",
       "state": "passed",
-      "evidence": "Secret scanning completó correctamente en el SHA candidato.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605780810"
+      "evidence": "El workflow de secret scanning terminó en éxito en el SHA evaluado.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606283240"
     },
     {
       "id": "codeql",
       "label": "Análisis estático CodeQL",
       "state": "unknown",
-      "evidence": "CodeQL permanecía in progress cuando se registró este corte; no se declara aprobado hasta que finalice.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605780827"
+      "evidence": "CodeQL run #373 seguía en estado in_progress al actualizar este corte; no se declara aprobado mientras no tenga conclusión.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606283308"
     },
     {
       "id": "license-sbom-release-evidence",
       "label": "Licencias, SBOM y evidencia de release",
       "state": "passed",
-      "evidence": "El workflow de licencias, SBOM y evidencia de release terminó en éxito.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605781118"
+      "evidence": "El workflow License, SBOM and release evidence terminó en éxito en el SHA evaluado.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606283197"
     },
     {
       "id": "production-dependency-audit",
       "label": "Auditoría de dependencias de producción",
       "state": "passed",
-      "evidence": "El job de auditoría de dependencias terminó en éxito en CI #552.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "evidence": "Auditoría de dependencias aprobada en CI #556.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     {
       "id": "python-governance",
       "label": "Pruebas Python de gobernanza",
       "state": "passed",
-      "evidence": "GovCard unified Python tests y TTS hybrid ledger Python tests terminaron en éxito.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "evidence": "GovCard unificado y ledger TTS aprobaron.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     {
       "id": "postgres-migration-integration",
       "label": "Integración PostgreSQL de migraciones y replay safety",
       "state": "passed",
-      "evidence": "Pruebas de bootstrap, migraciones y replay safety pasaron con una base PostgreSQL desechable de CI; no demuestra que producción esté migrada.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "evidence": "Bootstrap, migraciones y replay safety aprobaron contra una base PostgreSQL desechable de CI; no acredita que producción esté migrada.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     {
       "id": "edge-msr-f-sanitizers",
       "label": "Pruebas MSR-F edge con sanitizadores",
       "state": "passed",
-      "evidence": "Target C compilado con advertencias estrictas y probado con AddressSanitizer/UndefinedBehaviorSanitizer.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "evidence": "Compilación C con advertencias estrictas y ejecución AddressSanitizer/UndefinedBehaviorSanitizer aprobaron.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     {
       "id": "auth0-agent-skill",
       "label": "Contrato de instalación de la skill Auth0",
       "state": "passed",
-      "evidence": "La skill fijada pasó sus comprobaciones de instalación/contrato; eso no acredita credenciales del tenant Auth0 de producción.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "evidence": "El contrato de instalación de skill fijada pasó; no acredita credenciales reales del tenant Auth0 de producción.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     {
       "id": "repository-gap-audit",
       "label": "Auditoría estricta de brechas del repositorio",
       "state": "passed",
-      "evidence": "Inventario estático: 3.716 archivos, 78 páginas, 154 Route Handlers y 48 migraciones; 0 hallazgos de severidad alta, 3 medios documentados por colisiones históricas de secuencias y 2 informativos.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "evidence": "3.716 archivos, 78 páginas, 154 Route Handlers y 48 migraciones; cero hallazgos altos, tres medios históricos documentados y dos informativos.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     {
       "id": "environment-contract",
       "label": "Contrato de variables de entorno",
       "state": "passed",
-      "evidence": "116 variables documentadas, 112 usadas, cero no documentadas y cero documentadas sin uso.",
-      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "evidence": "116 variables documentadas, 112 usadas, cero sin documentar y cero documentadas sin uso.",
+      "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     {
       "id": "historical-live-smoke",
       "label": "Smoke test HTTP histórico",
       "state": "passed",
-      "evidence": "11/11 checks HTTP aprobaron el 2026-12-04 sobre el antiguo commit b062e18. Esta evidencia es histórica y no valida el SHA candidato actual.",
+      "evidence": "11/11 comprobaciones HTTP pasaron el 2026-12-04 para el antiguo commit b062e18. Este registro es histórico y no valida el SHA actual.",
       "sourceUrl": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/blob/main/docs/production/deployment-verification.json"
     }
   ],
   "validationRun": {
     "provider": "GitHub Actions",
     "pushRun": {
-      "id": 49605765341,
-      "runNumber": 552,
+      "id": 49606273007,
+      "runNumber": 556,
       "conclusion": "success",
-      "url": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605765341"
+      "url": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606273007"
     },
     "pullRequestRun": {
-      "id": 49605780785,
-      "runNumber": 553,
+      "id": 49606283173,
+      "runNumber": 557,
       "conclusion": "success",
-      "url": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49605780785"
+      "url": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606283173"
     },
-    "testedCommit": "0b80cb31d3ad1d2c39eff5d1c2ff064afd6dd1a0",
+    "testedCommit": "38c4b7d9348588f42435a412d1e1e20a1a1c5f5d",
     "primaryTestCount": 1428,
     "primaryTestFailures": 0,
     "typecheckPassed": true,
