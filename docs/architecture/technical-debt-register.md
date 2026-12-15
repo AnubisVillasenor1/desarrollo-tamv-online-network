@@ -146,3 +146,8 @@ Para el SHA `38c4b7d9348588f42435a412d1e1e20a1a1c5f5d`, el CI completo y el CI d
 **Avance registrado:** 75 % (3/4 puertas críticas de release) sobre el SHA probado; 65 % permanece como preparación verificada del repositorio. No son métricas equivalentes.
 
 El principal bloqueo abierto es el despliegue Vercel: los checks de ambos proyectos fallan por `build-rate-limit` y la conexión Vercel autorizada no ofrece una URL vinculada a este repositorio/commit para verificar de extremo a extremo. Resolver acceso/cuota/enlace y verificar la URL del SHA esperado es obligatorio antes de declarar el release integral. Las colisiones históricas de migración 0016, 0017 y 0031 permanecen documentadas y no deben modificarse retroactivamente.
+
+
+## Actualización CodeQL y release — 2026-12-15T17:50:07.761Z
+
+CodeQL #373 concluyó en **éxito** ([evidencia]( https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606283308 )); Secret scanning y License/SBOM también están aprobados. En CI #556/#557, el SHA evaluado pasó 1.428 pruebas, TypeScript estricto, build de producción y validaciones de artefactos. La puntuación de release sigue en **75 % (3/4)**, mientras que la preparación del repositorio sigue en **65 %** bajo su rúbrica original. El bloqueo pendiente es Vercel: `build-rate-limit` impide verificar el despliegue integral. No se debe declarar producción total hasta contar con una URL efectiva y un despliegue correspondiente al SHA esperado.
