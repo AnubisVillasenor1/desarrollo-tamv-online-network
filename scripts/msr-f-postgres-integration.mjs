@@ -292,6 +292,39 @@ async function main() {
   assert.equal(fullChain.rows[0]?.valid, true);
   assert.ok(Number(fullChain.rows[0]?.checked_events) >= expectedOutboxIds.length);
 
+  // Simulate a worker that died after its twelfth lease and never called
+  // the failure endpoint. Lease recovery must move it to dead_letter.
+  const crashedEventId = `msr-f/ci/crashed-worker/${randomUUID()}`;
+  const crashedPayload = {
+    schema: "tamv.msr-f-crash-probe/v1",
+    eventId: crashedEventId,
+    reason: "integration test: worker process terminated after lease",
+  };
+  await pool.query(
+    `INSERT INTO public.msr_v2_bookpi_outbox
+      (event_id,event_type,federation_id,epoch,aggregate_sha256,payload,payload_sha256,
+       status,attempts,available_at,lease_owner,lease_expires_at)
+     VALUES ($1,'MSR_F_HWM_ADVANCED',$2,$3,$4,$5::jsonb,$6,
+       'processing',12,clock_timestamp(),$7,clock_timestamp() - interval '1 second')`,
+    [crashedEventId, federation, epoch, "e".repeat(64),
+      JSON.stringify(crashedPayload), sha256Hex(canonicalJson(crashedPayload)), `${workerId}-crashed`],
+  );
+  const leaseAfterCrash = await pool.query(
+    "SELECT event_id FROM public.msr_v2_bookpi_outbox_lease($1, $2, $3)",
+    [`${workerId}-recovery`, 10, 60],
+  );
+  assert.equal(leaseAfterCrash.rows.some((row) => row.event_id === crashedEventId), false);
+  const recoveredCrash = await pool.query(
+    `SELECT status, attempts, lease_owner, lease_expires_at, last_error
+       FROM public.msr_v2_bookpi_outbox WHERE event_id=$1`,
+    [crashedEventId],
+  );
+  assert.equal(recoveredCrash.rows[0]?.status, "dead_letter");
+  assert.equal(Number(recoveredCrash.rows[0]?.attempts), 12);
+  assert.equal(recoveredCrash.rows[0]?.lease_owner, null);
+  assert.equal(recoveredCrash.rows[0]?.lease_expires_at, null);
+  assert.match(String(recoveredCrash.rows[0]?.last_error), /maximum delivery attempts/u);
+
   const storedVotes = await pool.query(
     `SELECT lane, count(*)::int AS count
        FROM public.msr_v2_votes
@@ -314,6 +347,7 @@ async function main() {
     bookPiEvents: bookPi.rows.length,
     outboxDispatched: outbox.rows.length,
     bookPiChainValid: fullChain.rows[0]?.valid === true,
+    crashedLeaseDeadLettered: recoveredCrash.rows[0]?.status === "dead_letter",
   }, null, 2) + "\n");
 }
 
