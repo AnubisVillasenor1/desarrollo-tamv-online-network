@@ -278,6 +278,10 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 ## Documentación canónica
 
 - [Índice general de documentación](docs/README.md)
+- [Archivo de investigación importado desde Undermind](research/undermind/README.md)
+- [Catálogo bibliográfico consultable en la plataforma](/estudio/biblioteca)
+- [Índice bibliográfico JSON](research/undermind/library/references-index.json)
+- [Inventario de documentos fuente y límites de privacidad](research/undermind/source-file-index.md)
 - [Índice canónico de la enciclopedia de conocimiento](docs/encyclopedia/README.md)
 - [Referencia técnica detallada](docs/overview/technical-reference.md)
 - [Registro priorizado de deuda técnica](docs/architecture/technical-debt-register.md)
