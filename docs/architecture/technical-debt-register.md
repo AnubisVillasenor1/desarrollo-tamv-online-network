@@ -85,3 +85,44 @@ Los cambios de autenticación y las pruebas se versionan en esta rama. La suite,
 | Model quality and scaling lack a TAMV benchmark manifest | P1 | Versioned held-out benchmark covering language, source grounding, citation quality, safety, latency and cost |
 
 The new policy tests are not evidence that the full repository suite, typecheck, production build, PostgreSQL integration, remote CI, security scans or Vercel deployment have passed. These remain release gates and must be run against the candidate SHA.
+
+
+## Auditoría operativa del corpus y CI — 2026-12-15
+
+### Hallazgo P0: corpus Isabella no reproducible en el commit base
+
+La ejecución de GitHub Actions sobre `main` (commit `98c3d32849586131ce008a31a0a84100efb83839`, run CI `49597643477`) reportó **1.422 pruebas aprobadas y una fallida de 1.423**. El fallo fue `tests/isabella-federation-nanolize.test.mjs:91`, en `el corpus ampliado responde con la sección pertinente`: el índice `data/isabella/corpus.json` no coincidía con `buildCorpus()`. Los metadatos de `README.md` estaban obsoletos respecto del archivo versionado y `AGENTS.md` es un artefacto de instrucciones que Next.js puede generar/reescribir durante la instalación o desarrollo.
+
+**Corrección aplicada en la rama de auditoría:**
+- Se retiró `AGENTS.md` del corpus de Isabella: las instrucciones generadas por el framework no son una fuente de conocimiento de producto/research estable y hacían que el resultado dependiera del estado local de Next.js.
+- Se regeneró `data/isabella/corpus.json` a partir de los documentos versionados actuales, actualizando manifiesto SHA-256, longitudes UTF-8 y secciones de `README.md`.
+- Se añadió una aserción para impedir que `AGENTS.md` vuelva a entrar silenciosamente al corpus.
+- Se incorporó `pnpm isabella:corpus:check` como puerta explícita en CI para detectar una deriva futura.
+
+**Estado de validación:** la corrección está versionada en la rama, pero hasta que la ejecución de CI sobre el nuevo SHA termine no debe declararse resuelta. La prueba de integración original permanece como evidencia del fallo del commit base.
+
+### Estado de los demás checks conocidos del SHA base
+
+| Control | Resultado observado | Interpretación |
+|---|---|---|
+| Suite principal | Fallida: 1 de 1.423 | Bloqueo reproducible descrito arriba. |
+| Typecheck y build en el job principal | No ejecutados tras el fallo de tests | No equivalen a aprobación. |
+| Escaneo de secretos | Aprobado | Comprueba las reglas cubiertas por ese workflow/commit. |
+| CodeQL | Aprobado | Resultado de análisis estático de ese SHA. |
+| Auditoría de dependencias de producción | Aprobada | No sustituye la revisión de avisos del commit nuevo. |
+| Pruebas Python de gobernanza | Aprobadas | Sólo cubren la suite ejecutada. |
+| Migraciones/replay safety PostgreSQL | Aprobadas | No prueba que la base de datos de producción esté migrada. |
+| TTS ledger y pruebas C/ASan/UBSan de MSR-F | Aprobadas | Evidencia de los targets ejecutados, no del sistema completo. |
+| Contrato de instalación de skill Auth0 | Aprobado | No demuestra que Auth0 tenga credenciales/configuración de producción. |
+| Despliegue Vercel del commit base | Bloqueado por `build-rate-limit` | No existe nueva verificación del despliegue del SHA candidato. |
+
+### Brechas que continúan abiertas
+
+1. **P0 — Validación de release:** deben pasar tests, TypeScript y build en el mismo SHA, y el despliegue debe dejar de estar bloqueado por la cuota de Vercel.
+2. **P0 — Evidencia de staging/producción:** no volver a utilizar el smoke de un commit anterior como prueba del candidato actual; mantener commit, URL y fecha en cada registro.
+3. **P1 — Borrado/retención de cuenta:** sigue pendiente la decisión de privacidad, el flujo de solicitud, anonimización y pruebas de irreversibilidad.
+4. **P1 — OpenAPI:** falta mantener gate por cada nuevo Route Handler, método, autorización y esquema de error; el inventario estático no demuestra integración externa.
+5. **P1 — Runtime de agentes:** la política de capacidades aún no constituye sandbox de ejecución, almacenamiento confiable de aprobaciones ni un flujo de eventos BookPI/MSR completo.
+6. **P1 — Operación:** falta evidencia de restauración de backups, alertas, aislamiento multi-tenant de ML y pruebas E2E con proveedores/secretos reales.
+
+La métrica existente de preparación de repositorio debe seguir separada del estado del release. El porcentaje de preparación sólo sube si cambia la rúbrica y su evidencia; un commit, un documento o un test escrito no es por sí mismo una prueba de producción.
