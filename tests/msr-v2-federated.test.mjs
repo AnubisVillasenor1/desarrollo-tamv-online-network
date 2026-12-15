@@ -45,6 +45,8 @@ function fakeFederationPool({ members, localHead = null, peerAttestations = [] }
                 quorum: 2,
                 allowed_algs: ["ed25519"],
                 sealed: true,
+                active: true,
+                require_quorum: true,
                 validator_id: member.id,
                 alg: "ed25519",
                 public_key: Buffer.from(member.publicKey, "hex"),
