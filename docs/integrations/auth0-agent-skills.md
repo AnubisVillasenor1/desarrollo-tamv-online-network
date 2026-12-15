@@ -13,7 +13,7 @@
 
 ## Installation model
 
-The repository now provides a reproducible install command pinned to an upstream commit and a pinned Skills CLI version. It copies the complete `auth0` skill—including its referenced Next.js, security, tooling, and feature guidance—into the project-local `.agents/skills/auth0/` path. That generated directory is ignored by Git to avoid committing hundreds of upstream reference files. Re-run the install command in a fresh development environment to restore it.
+The repository now provides a reproducible install command pinned to an upstream commit and a pinned Skills CLI version. It explicitly targets the Codex agent and copies the complete `auth0` skill—including its referenced Next.js, security, tooling, and feature guidance—into the project-local `.agents/skills/auth0/` path. The `--no-telemetry` CLI option disables telemetry while keeping the skills security audit enabled; do not replace it with `DISABLE_TELEMETRY=1`, which the CLI documents as an audit-bypass path. That generated directory is ignored by Git to avoid committing hundreds of upstream reference files. Re-run the install command in a fresh development environment to restore it.
 
 The CI workflow has an independent job that performs the same pinned installation and checks the skill's metadata and critical reference files. This job is the verification contract; the integration is not considered verified until a GitHub Actions run for the candidate commit completes successfully. The current repository has had no GitHub Actions runs returned by the Actions API as of this status date, so no successful run is claimed here.
 
