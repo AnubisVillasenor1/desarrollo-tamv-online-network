@@ -95,14 +95,14 @@ export function buildFacts({ scorecardText, deployment, testFiles, packageJson }
 
   if (deployment?.summary?.ok === true) {
     facts.push({
-      claim: `Despliegue verificado en ${deployment.baseUrl} sobre el commit ${String(
+      claim: `Observación HTTP histórica: ${deployment.baseUrl} servía el commit ${String(
         deployment.expectedCommit,
-      ).slice(0, 7)}.`,
+      ).slice(0, 7)}; esta evidencia no acredita el commit candidato actual.`,
       source: "docs/production/deployment-verification.json",
       verified: true,
     });
     facts.push({
-      claim: `${deployment.summary.passed} de ${deployment.summary.total} comprobaciones HTTP aprobadas el ${deployment.generatedAt}.`,
+      claim: `${deployment.summary.passed} de ${deployment.summary.total} comprobaciones HTTP aprobaron el ${deployment.generatedAt}; es una observación puntual, no una validación del HEAD actual.`,
       source: "docs/production/deployment-verification.json",
       verified: true,
     });
@@ -125,12 +125,12 @@ export function buildFacts({ scorecardText, deployment, testFiles, packageJson }
   }
 
   facts.push({
-    claim: "GitHub Actions no ejecuta trabajos por un bloqueo de facturación de la cuenta.",
+    claim: "El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.",
     source: "docs/production/readiness-scorecard.md",
     verified: false,
   });
   facts.push({
-    claim: "No existe certificación externa vigente emitida por WEF, OSF, ISNI, ROR, Zenodo, DOAJ ni revisión por pares.",
+    claim: "El repositorio no contiene evidencia versionada suficiente para afirmar una certificación externa vigente de WEF, OSF, ISNI, ROR, Zenodo, DOAJ o revisión por pares.",
     source: "docs/security/release-readiness.md",
     verified: false,
   });
