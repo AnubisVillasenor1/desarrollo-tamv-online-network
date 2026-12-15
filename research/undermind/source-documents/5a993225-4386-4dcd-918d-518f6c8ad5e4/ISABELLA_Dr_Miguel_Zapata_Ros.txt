@@ -1,0 +1,1663 @@
+<!-- Imported from Undermind workspace 5a993225-4386-4dcd-918d-518f6c8ad5e4; original path: /ISABELLA_Dr_Miguel_Zapata_Ros.txt; imported 2026-12-15. -->
+
+ISABELLA TERMINUS V6
+
+Epistemic Governance Framework for Verifiable Intelligent Systems in Education, Open Science
+
+and Algorithmic Governance
+
+Teoría de Gobernanza Epistemológica Computacional aplicada a sistemas inteligentes
+
+verificables
+
+Position Paper v1.0.0 | Edición Académica Internacional
+
+Destinatario Dr. Miguel Zapata-Ros
+
+Autor Edwin Oswaldo Castillo Trejo
+
+(Anubis Villaseñor)
+
+Proyecto
+
+ISABELLA TERMINUS V6
+
+TAMV Online Network
+
+Nodo Cero; Real del Monte, Hidalgo, México
+
+Identificación académica
+
+ORCID: 0009-0008-5050-1539
+
+DOI de referencia del ecosistema:
+
+10.5281/zenodo.20606361
+
+Recursos públicos
+
+Repositorio oficial:
+
+https://github.com/OsoPanda1/ISABELLA-VERSION-TERMINUS.git
+
+Estado tecnológico declarado
+
+Preproducción gobernada • Evolución activa • No certificado • No declarado listo para producción
+
+Fecha
+
+Noviembre de 2026
+
+proponer sistemas inteligentes verificables, responsables y humanos.
+
+- TAMV Online Network -
+
+
+
+No somos el futuro.Somos la fuerza que impulsa el presente.
+
+
+
+Resumen
+
+Isabella Terminus V6 no se presenta como un modelo fundacional, un asistente conversacional convencional ni una
+
+plataforma de inteligencia artificial certificada. Se presenta como un documento de posición conceptual y una
+
+propuesta de investigación orientada a una pregunta central para la educación, la ciencia abierta y la gobernanza de
+
+sistemas inteligentes:
+
+¿Es posible construir arquitecturas cognitivas donde la capacidad de generar respuestas no implique
+
+automáticamente autoridad para afirmar conocimiento, ejecutar acciones o producir verdad institucional?
+
+Isabella propone una separación explícita entre capacidad computacional, autoridad decisional, ejecución operativa,
+
+evidencia verificable, aprendizaje y producción institucional. Este principio se formula mediante el siguiente invariante:
+
+CAPABILITY ≠ AUTHORITY
+
+AUTHORITY  ≠ EXECUTION
+
+EXECUTION  ≠ EVIDENCE
+
+EVIDENCE   ≠ LEARNING
+
+LEARNING   ≠ PRODUCTION
+
+La aportación central del proyecto no consiste en afirmar que dispone de modelos más grandes o más potentes, sino en
+
+proponer un Epistemic Governance Framework for Intelligent Systems —o, en su formulación en español, una
+
+Teoría de Gobernanza Epistemológica Computacional— orientado a que los sistemas inteligentes puedan justificar,
+
+limitar, trazabilizar y someter a supervisión humana aquello que afirman o ejecutan.
+
+El documento se dirige especialmente a los campos de tecnología educativa, diseño instruccional, evaluación educativa,
+
+inteligencia artificial en educación, pensamiento computacional, ciencia abierta y gobernanza del conocimiento.
+
+Palabras clave: gobernanza epistemológica computacional; inteligencia artificial en educación; procedencia
+
+computacional; evidencia verificable; trazabilidad; ciencia abierta; diseño instruccional; aprendizaje adaptativo;
+
+evaluación educativa; sistemas inteligentes responsables.
+
+1. Diagrama conceptual
+
+La arquitectura de Isabella puede comprenderse mediante el siguiente esquema:
+
+┌─────────────────────────────┐
+
+│      ESTUDIANTE / USUARIO   │
+
+└──────────────┬──────────────┘
+
+▼
+
+┌─────────────────────────────┐
+
+│       SOLICITUD / TAREA     │
+
+└──────────────┬──────────────┘
+
+┌──────────────────────────────▼──────────────────────────────┐
+
+│                    IDENTIDAD Y AUTORIDAD                    │
+
+│        scopes · permisos · contexto · responsabilidad       │
+
+└──────────────────────────────┬──────────────────────────────┘
+
+┌──────────────────────────────▼──────────────────────────────┐
+
+│                     CROWN: GOBERNANZA                       │
+
+│      autoridad · riesgo · política · aprobación humana      │
+
+└──────────────────────────────┬──────────────────────────────┘
+
+┌──────────────────────────────▼──────────────────────────────┐
+
+│                      AEGIS: SEGURIDAD                       │
+
+│       inspección · restricciones · protección · control     │
+
+└──────────────────────────────┬──────────────────────────────┘
+
+┌──────────────────────────────▼──────────────────────────────┐
+
+│                IKES: MEMORIA EPISTEMOLÓGICA                 │
+
+│   fuentes · procedencia · confianza · estados epistémicos   │
+
+└──────────────────────────────┬──────────────────────────────┘
+
+┌──────────────────────────────▼──────────────────────────────┐
+
+│                    PEDAGOG: PEDAGOGÍA                       │
+
+│ objetivos · competencias · secuencia · evaluación · feedback│
+
+└──────────────────────────────┬──────────────────────────────┘
+
+┌──────────────────────────────▼──────────────────────────────┐
+
+│          PLAN · INFERENCIA · SKILLS · TOOLS · TINA          │
+
+└──────────────────────────────┬──────────────────────────────┘
+
+┌──────────────────────────────▼──────────────────────────────┐
+
+│                   VERITAS: VERIFICACIÓN                     │
+
+└──────────────────────────────┬──────────────────────────────┘
+
+┌──────────────────────────────▼──────────────────────────────┐
+
+│                 BOOKPI: EVIDENCIA E INTEGRIDAD              │
+
+└──────────────────────────────┬──────────────────────────────┘
+
+┌──────────────▼──────────────┐
+
+│  RESPUESTA · EVIDENCIA ·    │
+
+│  AUDITORÍA · SUPERVISIÓN    │
+
+└─────────────────────────────┘
+
+El esquema no representa un flujo lineal rígido. Representa una separación de responsabilidades: una capacidad puede
+
+existir sin estar autorizada; una autorización puede existir sin ejecución; una ejecución puede existir sin evidencia
+
+validada; y una evidencia puede existir sin convertirse automáticamente en conocimiento institucional.
+
+2. Resumen
+
+Isabella Terminus V6 propone una Teoría de Gobernanza Epistemológica Computacional (Epistemic Governance
+
+Framework for Intelligent Systems).
+
+Su tesis central es que los sistemas inteligentes no deben evaluarse únicamente por su capacidad de generar respuestas,
+
+sino por su capacidad para distinguir, conservar y comunicar la diferencia entre:
+
+• Lo que un modelo puede producir.
+
+• Lo que una fuente puede sustentar.
+
+• Lo que una comunidad puede verificar.
+
+• Lo que una institución puede aceptar como conocimiento.
+
+• Lo que una autoridad humana puede legitimar como acción.
+
+La propuesta responde a una pregunta central:
+
+¿Es posible construir arquitecturas cognitivas donde la capacidad de generar respuestas no implique
+
+automáticamente autoridad para afirmar conocimiento, ejecutar acciones o producir verdad institucional?
+
+Palabras clave: gobernanza epistemológica computacional; inteligencia artificial en educación; procedencia
+
+computacional; evidencia verificable; trazabilidad; ciencia abierta; diseño instruccional; aprendizaje adaptativo;
+
+evaluación educativa; sistemas inteligentes responsables.
+
+3. Pregunta de investigación
+
+La pregunta que estructura esta propuesta es la siguiente:
+
+¿Puede existir una arquitectura cognitiva verificable que incorpore, desde su diseño fundacional, principios de
+
+gobernanza, procedencia, responsabilidad, validación epistemológica y supervisión humana?
+
+Esta pregunta no se refiere únicamente a la capacidad de un modelo para generar texto. Se refiere a la posibilidad de
+
+construir sistemas en los cuales:
+
+• Una respuesta generada pueda distinguirse de un hecho verificado.
+
+• Una herramienta disponible pueda distinguirse de una herramienta autorizada.
+
+• Una inferencia pueda distinguirse de una evidencia.
+
+• Una memoria pueda distinguirse de una verdad establecida.
+
+• Una capacidad técnica pueda distinguirse de una autoridad institucional.
+
+4. Hipótesis central
+
+La hipótesis que sustenta Isabella Terminus V6 puede formularse así:
+
+La próxima generación de sistemas inteligentes no dependerá exclusivamente de modelos más grandes, sino de
+
+arquitecturas capaces de distinguir rigurosamente entre lo que una máquina puede producir, lo que una comunidad
+
+puede verificar como evidencia, lo que una institución puede aceptar como conocimiento y lo que una autoridad humana
+
+puede legitimar como acción.
+
+Esta hipótesis parte de una observación fundamental: la capacidad de generar respuestas cada vez más sofisticadas no
+
+garantiza, por sí misma, ni la validez epistemológica de dichas respuestas ni su aceptación como conocimiento legítimo
+
+dentro de contextos científicos, educativos o institucionales. La complejidad computacional y la calidad de un modelo no
+
+sustituyen los procesos de validación, revisión, trazabilidad y supervisión que históricamente han sustentado la
+
+construcción del conocimiento.
+
+En consecuencia, Isabella no propone aumentar la autonomía de los modelos. Propone aumentar la responsabilidad
+
+epistemológica de los sistemas que los utilizan. Su objetivo no es trasladar la autoridad a la máquina, sino diseñar
+
+mecanismos que permitan distinguir explícitamente entre generación, evidencia, validación, decisión y responsabilidad,
+
+preservando el papel central del juicio humano dentro de entornos donde la inteligencia artificial participa en la
+
+producción, análisis y organización del conocimiento.
+
+5. Principio rector
+
+El principio estructural de Isabella se fundamenta en la separación explícita de funciones epistemológicas,
+
+decisionales y operativas dentro de los sistemas inteligentes. Su formulación puede sintetizarse mediante la
+
+siguiente cadena de diferenciación:
+
+Plain Text
+
+CAPABILITY ≠ AUTHORITY
+
+AUTHORITY ≠ EXECUTION
+
+EXECUTION ≠ EVIDENCE
+
+EVIDENCE ≠ LEARNING
+
+LEARNING ≠ PRODUCTION
+
+Esta separación responde a una premisa fundamental: la capacidad técnica de un sistema no debe confundirse con
+
+la legitimidad de sus decisiones, la validez de sus resultados, la incorporación de nuevos aprendizajes ni la
+
+autorización para operar en contextos institucionales. Cada transición requiere mecanismos específicos de
+
+gobernanza, trazabilidad, validación y supervisión humana.
+
+5.1 Capacidad no equivale a autoridad
+
+La existencia de una capacidad técnica, herramienta, modelo o función no implica, por sí misma, autorización para
+
+su utilización. La capacidad describe aquello que un sistema puede hacer; la autoridad determina bajo qué
+
+condiciones, límites y responsabilidades está permitido hacerlo. En consecuencia, la disponibilidad funcional no
+
+constituye legitimidad operativa.
+
+5.2 Autoridad no equivale a ejecución
+
+La autoridad habilita la toma de decisiones, pero no necesariamente su ejecución directa. En sistemas complejos, la
+
+decisión, la implementación y la supervisión cumplen funciones diferenciadas que deben permanecer explícitamente
+
+separadas para favorecer la transparencia, la rendición de cuentas y el control institucional.
+
+5.3 Ejecución no equivale a evidencia
+
+La realización de una acción o proceso no garantiza la validez de sus resultados. La ejecución genera resultados; la
+
+evidencia requiere además contexto, procedencia, trazabilidad, posibilidad de revisión y criterios de verificación. Un
+
+resultado ejecutado puede existir, pero no por ello constituir evidencia suficiente para respaldar una afirmación o
+
+decisión.
+
+5.4 Evidencia no equivale a aprendizaje
+
+La disponibilidad de evidencia tampoco implica que deba incorporarse automáticamente como aprendizaje del
+
+sistema. La transformación de evidencia en conocimiento operativo exige procesos adicionales de evaluación,
+
+validación, contextualización y control de calidad. Aprender sin criterios de validación puede introducir sesgos,
+
+errores o conocimiento insuficientemente fundamentado.
+
+5.5 Aprendizaje no equivale a producción
+
+La adquisición de nuevas capacidades o mejoras observadas en entornos de desarrollo, prueba o experimentación
+
+no justifica automáticamente su incorporación a producción. La transición hacia entornos operativos requiere
+
+mecanismos específicos de validación, evaluación de riesgos, reproducibilidad, seguridad y aprobación humana. La
+
+existencia de aprendizaje constituye una condición necesaria, pero no suficiente, para el despliegue institucional.
+
+6. Teoría de Gobernanza Epistemológica
+
+Computacional
+
+La contribución conceptual central de Isabella Terminus V6 se articula mediante una propuesta denominada Teoría
+
+de Gobernanza Epistemológica Computacional (Epistemic Governance Framework for Intelligent Systems).
+
+Esta propuesta parte de la premisa de que los sistemas inteligentes contemporáneos no sólo enfrentan desafíos
+
+relacionados con capacidad computacional, rendimiento o escalabilidad, sino también con la procedencia del
+
+conocimiento, la legitimidad de las decisiones, la trazabilidad de las evidencias y la responsabilidad sobre los
+
+resultados generados.
+
+En este contexto, la teoría propone un conjunto de principios orientados a describir cómo pueden organizarse
+
+arquitecturas inteligentes capaces de preservar la diferenciación entre generación, validación, aprendizaje y acción
+
+dentro de entornos educativos, científicos e institucionales.
+
+6.1 Tesis central
+
+La tesis fundamental puede formularse de la siguiente manera:
+
+Un sistema inteligente es epistemológicamente responsable cuando es capaz de distinguir, preservar y comunicar
+
+explícitamente la diferencia entre aquello que genera, aquello que puede sustentar mediante fuentes o evidencias,
+
+aquello que puede ser verificado mediante procedimientos establecidos, aquello que una comunidad puede validar
+
+y aquello que una autoridad humana puede legitimar para la toma de decisiones o la ejecución de acciones.
+
+Desde esta perspectiva, la calidad de un sistema inteligente no depende exclusivamente de su capacidad para
+
+producir respuestas, sino también de su capacidad para representar los límites de su conocimiento, conservar la
+
+trazabilidad de sus afirmaciones y mantener visibles los mecanismos de validación que las sustentan.
+
+6.2 Principios constitutivos
+
+La teoría se articula mediante cinco principios fundamentales.
+
+1. Separación funcional
+
+Las funciones de capacidad, autoridad, ejecución, evidencia, aprendizaje y producción deben permanecer
+
+explícitamente diferenciadas.
+
+La distinción entre estos dominios permite reducir confusiones entre lo técnicamente posible y lo institucionalmente
+
+autorizado, favoreciendo la trazabilidad y la rendición de cuentas.
+
+2. Procedencia obligatoria
+
+Toda afirmación relevante debe conservar referencias explícitas sobre su origen, contexto de generación,
+
+transformaciones realizadas y mecanismos de validación aplicados.
+
+La procedencia constituye una condición necesaria para la auditabilidad y la evaluación crítica del conocimiento.
+
+3. Incertidumbre explícita
+
+Un sistema inteligente debe comunicar los límites de su conocimiento y el grado de confianza asociado a sus
+
+resultados cuando éstos no puedan considerarse concluyentes.
+
+La incertidumbre no debe interpretarse como una debilidad del sistema, sino como una representación más fiel de
+
+las condiciones reales bajo las cuales se produce y valida el conocimiento.
+
+4. Validación gradual
+
+La aceptación de una afirmación como conocimiento requiere procesos progresivos de contraste, corroboración,
+
+revisión y validación.
+
+El conocimiento debe entenderse como el resultado de un proceso acumulativo y no como una propiedad adquirida
+
+automáticamente por el simple hecho de haber sido generado.
+
+5. Autoridad humana condicionante
+
+En decisiones de impacto educativo, científico, organizacional o institucional, la supervisión humana debe
+
+permanecer como mecanismo de legitimación final.
+
+La intervención humana actúa como una capa adicional de responsabilidad, capaz de contextualizar, interpretar y
+
+evaluar aspectos que trascienden la capacidad puramente computacional.
+
+6.3 Formalización mínima
+
+Como representación conceptual, el estado epistemológico de una afirmación a puede expresarse como una
+
+función dependiente de múltiples factores observables:
+
+Plain Text
+
+KC(a) = f(P(a), C(a), R(a), V(a), H(a))
+
+Donde:
+
+• KC(a) representa la confianza epistemológica atribuible a la afirmación.
+
+• P(a) representa la procedencia y trazabilidad disponibles.
+
+• C(a) representa el grado de corroboración independiente.
+
+• R(a) representa la reproducibilidad del resultado o procedimiento.
+
+• V(a) representa la validación metodológica disponible.
+
+• H(a) representa la revisión, supervisión o intervención humana.
+
+Esta formulación no pretende establecer una métrica universal ni una probabilidad única de verdad. Su propósito es
+
+describir las dimensiones mínimas que podrían considerarse relevantes al evaluar la solidez epistemológica de una
+
+afirmación dentro de un sistema inteligente.
+
+La forma específica de agregación dependerá del dominio de aplicación, el nivel de riesgo, la naturaleza de las
+
+evidencias disponibles y los criterios institucionales adoptados.
+
+6.4 Estados epistemológicos
+
+La teoría propone una taxonomía de estados epistemológicos destinada a representar distintos niveles de validación
+
+y madurez del conocimiento:
+
+Plain Text
+
+E0_UNVERIFIED
+
+E1_SOURCE_FOUND
+
+E2_CORROBORATED
+
+E3_ACADEMICALLY_SUPPORTED
+
+E4_REPRODUCIBLE
+
+E5_VALIDATED
+
+E6_ESTABLISHED
+
+DISPUTED
+
+REJECTED
+
+DEPRECATED
+
+Esta clasificación no debe interpretarse como una secuencia automática ni estrictamente lineal.
+
+La transición entre estados depende de la calidad de la evidencia disponible, la existencia de corroboraciones
+
+independientes, la reproducibilidad de los resultados, los procesos de validación aplicados y, cuando corresponda, la
+
+revisión humana o institucional.
+
+Su propósito es proporcionar una representación estructurada del recorrido que una afirmación puede seguir desde
+
+su generación inicial hasta alcanzar niveles superiores de validación.
+
+6.5 Regla de no equivalencia
+
+La regla fundamental de la teoría puede expresarse mediante el siguiente principio:
+
+Plain Text
+
+Generation(a) ⇏ ValidatedKnowledge(a)
+
+Es decir, la generación de una afirmación por parte de un sistema inteligente no implica que dicha afirmación
+
+constituya conocimiento validado.
+
+La producción de contenido, por sofisticada que sea, no sustituye los procesos de verificación, corroboración,
+
+revisión y validación necesarios para que una afirmación pueda ser aceptada como conocimiento.
+
+De forma análoga:
+
+Plain Text
+
+Availability(h) ⇏ Authority(h)
+
+La mera disponibilidad de una herramienta, capacidad o recurso no implica autorización para su utilización.
+
+La autoridad constituye una propiedad independiente de la existencia técnica de una capacidad y requiere
+
+condiciones explícitas de gobernanza, supervisión y legitimación.
+
+7. Problema epistemológico y educativo
+
+Desde la perspectiva de la tecnología educativa, el problema central puede formularse así:
+
+La mayoría de los sistemas educativos basados en inteligencia artificial están diseñados para responder. Muy
+
+pocos están diseñados para justificar formalmente por qué responden, con qué procedencia, bajo qué
+
+restricciones y con qué nivel de validación.
+
+Esta limitación afecta al menos a cinco dimensiones:
+
+Dimensión Problema habitual Aportación explorada por Isabella
+
+Información Confusión entre dato, opinión y hecho Estados epistemológicos diferenciados
+
+Inferencia Presentación de una inferencia como certeza Distinción entre inferencia y evidencia
+
+Evaluación Retroalimentación sin trazabilidad Registro de criterios, evidencia y decisiones
+
+Autoría Dificultad para identificar procedencia Procedencia computacional y trazabilidad
+
+Gobernanza Capacidad técnica sin control institucional Autoridad, riesgo y aprobación humana diferenciados
+
+Isabella plantea que un sistema educativo basado en inteligencia artificial no debería limitarse a generar respuestas.
+
+Debería ser capaz de mantener visible:
+
+• El origen del conocimiento utilizado.
+
+• El nivel de confianza o validación disponible.
+
+• Las restricciones de autoridad aplicables.
+
+• Las condiciones bajo las cuales una respuesta puede considerarse válida.
+
+• Los mecanismos de revisión humana.
+
+• Los límites y limitaciones del propio sistema.
+
+8. Marco Teórico
+
+Isabella Terminus V6 no se presenta como una construcción aislada ni como una propuesta desvinculada de los
+
+debates académicos contemporáneos. Por el contrario, se sitúa en la intersección de diversas tradiciones de
+
+investigación relacionadas con la epistemología, la filosofía de la información, el aprendizaje, la inteligencia artificial,
+
+la toma de decisiones y la gobernanza del conocimiento.
+
+La propuesta se nutre de estos marcos teóricos con el propósito de construir una arquitectura capaz de abordar no
+
+sólo problemas de capacidad computacional, sino también cuestiones relativas a procedencia, validación,
+
+trazabilidad, responsabilidad y legitimación del conocimiento generado por sistemas inteligentes.
+
+8.1 Epistemología, falsabilidad y conocimiento
+
+La epistemología crítica de Karl Popper establece que una afirmación adquiere relevancia científica en la medida en
+
+que puede ser sometida a contraste, crítica y potencial refutación. Desde esta perspectiva, la validez del
+
+conocimiento no depende únicamente de quién lo formula, sino de la posibilidad permanente de examinar sus
+
+fundamentos.
+
+Isabella retoma este principio al sostener que ninguna afirmación generada por un sistema inteligente debe
+
+considerarse conocimiento establecido sin evidencia verificable, procedencia identificable y mecanismos explícitos
+
+de revisión.
+
+Complementariamente, los planteamientos de Thomas Kuhn permiten comprender que la consolidación del
+
+conocimiento no constituye un proceso exclusivamente técnico. La aceptación de teorías, evidencias y explicaciones
+
+depende también de comunidades científicas, criterios institucionales, contextos históricos y consensos
+
+metodológicos. Esta dimensión comunitaria resulta fundamental para la concepción de validación progresiva
+
+propuesta por Isabella.
+
+8.2 Información, datos y entornos informacionales
+
+La filosofía de la información desarrollada por Luciano Floridi proporciona un marco conceptual para distinguir entre
+
+datos, información, conocimiento y procesos de interpretación.
+
+Isabella adopta una distinción operativa comparable al diferenciar entre:
+
+• datos disponibles;
+
+• inferencias generadas;
+
+• evidencias verificables;
+
+• conocimiento validado;
+
+• decisiones institucionales.
+
+Esta diferenciación permite evitar que la mera disponibilidad de información sea confundida con conocimiento
+
+legítimo o con capacidad suficiente para la toma de decisiones.
+
+8.3 Racionalidad limitada y diseño de sistemas
+
+Herbert Simon argumentó que la toma de decisiones humana ocurre bajo condiciones de racionalidad limitada, en
+
+las que los individuos operan con restricciones de tiempo, información y capacidad cognitiva.
+
+Esta perspectiva resulta especialmente relevante para los sistemas inteligentes contemporáneos. Isabella asume que
+
+ningún sistema dispone de conocimiento absoluto ni de acceso completo a todas las variables relevantes de una
+
+situación.
+
+Por ello, la arquitectura propone que los sistemas comuniquen explícitamente sus límites, niveles de confianza y
+
+condiciones de validez, favoreciendo procesos de apoyo a la decisión antes que pretensiones de infalibilidad.
+
+8.4 Conocimiento tácito y explícito
+
+Michael Polanyi introdujo la distinción entre conocimiento tácito y conocimiento explícito, planteando que una parte
+
+significativa del conocimiento humano no puede formalizarse completamente mediante reglas o representaciones
+
+estructuradas.
+
+Posteriormente, Ikujiro Nonaka amplió esta discusión mediante modelos de creación y transferencia de
+
+conocimiento organizacional.
+
+Estas contribuciones resultan especialmente relevantes para los componentes de gestión epistemológica de Isabella,
+
+ya que la arquitectura reconoce que no todo conocimiento puede reducirse a registros verificables o datos
+
+estructurados.
+
+En consecuencia, el sistema distingue entre evidencia disponible, afirmaciones documentadas, conocimiento
+
+validado y espacios legítimos de incertidumbre, interpretación o controversia.
+
+8.5 Aprendizaje en red y conectivismo
+
+Los trabajos de George Siemens y Stephen Downes sobre conectivismo y aprendizaje en red proponen comprender
+
+el conocimiento como un fenómeno distribuido entre personas, recursos, instituciones y sistemas tecnológicos.
+
+Desde esta perspectiva, aprender implica establecer, mantener y evaluar conexiones dentro de ecosistemas
+
+complejos de información.
+
+Isabella incorpora esta visión al concebir el conocimiento educativo como una red dinámica de relaciones entre
+
+fuentes, evidencias, actores, capacidades e instituciones. Sin embargo, añade como requisito la conservación
+
+explícita de procedencia, trazabilidad y estado epistemológico de dichas relaciones.
+
+8.6 Diseño instruccional y aprendizaje significativo
+
+Los principios instruccionales de David Merrill y la teoría del aprendizaje significativo de David Ausubel subrayan la
+
+importancia de estructurar los procesos educativos en torno a conocimientos previos, objetivos claros, competencias
+
+observables y experiencias de aprendizaje contextualizadas.
+
+En consonancia con estas perspectivas, Isabella no concibe la educación como una simple transmisión de
+
+contenidos, sino como un proceso de construcción progresiva de conocimiento sustentado por evidencias, objetivos
+
+de aprendizaje y mecanismos de evaluación.
+
+Desde esta visión, la personalización educativa sólo resulta significativa cuando mantiene una relación explícita con
+
+competencias, resultados esperados y procesos verificables de avance cognitivo.
+
+8.7 Taxonomías de aprendizaje y metacognición
+
+La Taxonomía de Bloom constituye uno de los marcos más influyentes para describir niveles progresivos de
+
+complejidad cognitiva, desde la adquisición de información hasta la creación de nuevo conocimiento.
+
+Esta aproximación permite distinguir entre procesos de recordar, comprender, aplicar, analizar, evaluar y crear.
+
+Isabella propone que los sistemas inteligentes aplicados al aprendizaje no deberían limitarse a registrar respuestas
+
+correctas o incorrectas. Deberían también documentar el nivel cognitivo involucrado, las evidencias que sustentan
+
+una evaluación, los mecanismos de retroalimentación aplicados y las situaciones que requieren intervención docente
+
+o supervisión humana.
+
+8.8 Reflexión y aprendizaje profesional
+
+Donald Schön destacó la importancia de la reflexión en la acción y sobre la acción como mecanismo fundamental
+
+para el desarrollo profesional y la mejora continua.
+
+Esta perspectiva adquiere especial relevancia en contextos donde intervienen sistemas inteligentes, ya que la
+
+generación de recomendaciones no debería sustituir la capacidad crítica de los usuarios.
+
+En consecuencia, Isabella propone que los sistemas no sólo produzcan resultados, sino que sean capaces de
+
+exponer sus fundamentos, condiciones de validez, limitaciones conocidas y posibles alternativas de interpretación o
+
+actuación.
+
+8.9 Inteligencia Artificial en Educación
+
+La investigación contemporánea en Inteligencia Artificial aplicada a la Educación, representada por autores como
+
+Beverly Woolf, Rose Luckin, Wayne Holmes, Maya Bialik y Charles Fadel, ha señalado la necesidad de desarrollar
+
+sistemas educativos caracterizados por transparencia, explicabilidad, equidad, supervisión humana y responsabilidad
+
+pedagógica.
+
+Estas preocupaciones constituyen uno de los pilares conceptuales de Isabella.
+
+Desde esta perspectiva, la inteligencia artificial educativa no debería restringirse a la personalización de contenidos
+
+o a la predicción de resultados académicos. También debería ser capaz de justificar sus recomendaciones, conservar
+
+la trazabilidad de sus evidencias, exponer sus limitaciones y facilitar mecanismos efectivos de supervisión humana.
+
+8.10 Inteligencia Artificial y agentes racionales
+
+Los planteamientos desarrollados por Stuart Russell y Peter Norvig proporcionan uno de los marcos técnicos más
+
+influyentes para comprender la construcción de agentes racionales capaces de percibir entornos, seleccionar
+
+acciones y perseguir objetivos.
+
+Isabella adopta esta base conceptual, pero propone una extensión adicional.
+
+La eficacia operativa de un agente no debería evaluarse únicamente por su capacidad para alcanzar objetivos.
+
+También debería considerarse su capacidad para justificar el origen de sus afirmaciones, preservar la procedencia de
+
+la información utilizada, representar adecuadamente la incertidumbre y comunicar los límites de sus conclusiones.
+
+Desde esta perspectiva, la racionalidad instrumental debe complementarse con mecanismos de responsabilidad
+
+epistemológica, especialmente en contextos educativos, científicos e institucionales donde la calidad, legitimidad y
+
+trazabilidad del conocimiento poseen una importancia crítica.
+
+Síntesis del marco teórico
+
+En conjunto, estas tradiciones convergen en una idea central:
+
+La utilidad de un sistema inteligente no depende exclusivamente de su capacidad para generar respuestas, sino
+
+también de su capacidad para conservar la procedencia del conocimiento, representar la incertidumbre, facilitar la
+
+validación de evidencias y mantener mecanismos explícitos de responsabilidad y supervisión.
+
+Isabella Terminus V6 se sitúa precisamente en este espacio de convergencia, proponiendo una arquitectura
+
+orientada a la gobernanza epistemológica de sistemas inteligentes en contextos educativos, científicos e
+
+institucionales.
+
+9. Diálogo con la obra de Miguel Zapata-Ros
+
+Esta propuesta se inscribe, de manera deliberada, en una conversación académica que el Dr. Miguel Zapata-Ros ha
+
+contribuido a desarrollar en torno a la tecnología educativa, el diseño instruccional, la calidad de la educación en
+
+entornos virtuales, el aprendizaje ubicuo, el pensamiento computacional y la inteligencia artificial aplicada a la
+
+educación.
+
+9.1 Aprendizaje adaptativo y personalización
+
+Los planteamientos de Zapata-Ros sobre aprendizaje adaptativo, personalización del aprendizaje y entornos virtuales de
+
+aprendizaje plantean que la tecnología educativa no debe limitarse a distribuir contenidos. Debe considerar las
+
+características, necesidades, ritmos y contextos de aprendizaje de las personas.
+
+Isabella retoma esta preocupación mediante PEDAGOG. La personalización no se concibe como una optimización
+
+algorítmica opaca, sino como una recomendación pedagógica que debe conservar:
+
+• Evidencias que la sustentan.
+
+• Objetivos y competencias implicados.
+
+• Conocimientos previos considerados.
+
+• Criterios de progresión.
+
+• Límites de la inferencia.
+
+• Posibilidad de revisión docente.
+
+9.2 Calidad y evaluación en e-learning
+
+La trayectoria de Zapata-Ros en calidad educativa, evaluación y entornos virtuales plantea que la incorporación de
+
+tecnología no debe confundirse con mejora educativa automática.
+
+Isabella responde a esta preocupación mediante la exigencia de que toda recomendación, evaluación o
+
+retroalimentación conserve criterios, evidencia, procedencia y posibilidad de revisión. La calidad no se reduce a una
+
+métrica de interacción o satisfacción: requiere trazabilidad de las decisiones pedagógicas.
+
+9.3 Diseño instruccional y secuenciación
+
+La obra de Zapata-Ros sobre diseño instruccional, secuenciación de contenidos y objetos de aprendizaje plantea que la
+
+organización de una experiencia educativa debe responder a criterios pedagógicos explícitos.
+
+PEDAGOG incorpora esta perspectiva al distinguir entre:
+
+• Un recurso disponible.
+
+• Un recurso pertinente para un objetivo.
+
+• Una secuencia pedagógicamente justificada.
+
+• Una recomendación con evidencia y procedencia.
+
+• Una decisión que requiere supervisión humana.
+
+9.4 Pensamiento computacional y alfabetización crítica
+
+Zapata-Ros ha planteado que el pensamiento computacional constituye una competencia central para la sociedad del
+
+conocimiento. Isabella comparte esta preocupación al proponer que los estudiantes no solamente consuman respuestas
+
+generadas por IA, sino que aprendan a distinguir entre datos, inferencias, evidencias y conocimiento validado.
+
+9.5 Crítica a la opacidad algorítmica
+
+Una de las contribuciones más relevantes del pensamiento de Zapata-Ros consiste en cuestionar la opacidad de los
+
+sistemas tecnológicos aplicados a la educación y la necesidad de que las decisiones educativas puedan ser
+
+comprendidas, examinadas y gobernadas.
+
+Isabella responde directamente a esta preocupación. Su propuesta no consiste en ocultar la inferencia detrás de una
+
+interfaz conversacional, sino en hacer visible:
+
+• Qué se generó.
+
+• Con qué fuentes.
+
+• Con qué nivel de validación.
+
+• Bajo qué restricciones.
+
+• Con qué límites.
+
+• Con qué posibilidad de revisión humana.
+
+9.6 Convergencia conceptual
+
+La convergencia entre Isabella y los planteamientos de Zapata-Ros puede resumirse así:
+
+Problema educativo Planteamiento de Zapata-Ros Respuesta explorada por Isabella
+
+Personalización sin
+
+transparencia
+
+Necesidad de personalización pedagógicamente
+
+fundamentada
+
+PEDAGOG conserva objetivos, evidencia y criterios
+
+Opacidad algorítmica Necesidad de comprender y gobernar sistemas
+
+educativos digitales
+
+Trazabilidad, procedencia y revisión humana
+
+Calidad en e-learning La tecnología no equivale automáticamente a calidad
+
+educativa
+
+Gates pedagógicos, evidencia y evaluación
+
+Evaluación educativa Necesidad de evaluación fundamentada y criterial Criterios, evidencias, retroalimentación y revisión
+
+Pensamiento computacional Necesidad de alfabetización crítica frente a sistemas
+
+inteligentes
+
+Distinción entre dato, inferencia, evidencia y
+
+conocimiento
+
+Aprendizaje adaptativo Necesidad de adaptación pedagógicamente justificada Recomendaciones con procedencia, límites y
+
+revisión humana
+
+10. Arquitectura conceptual
+
+Isabella Terminus V6 se organiza como un runtime y plano de control para coordinar capacidades de inteligencia
+
+artificial con políticas, identidad, seguridad, herramientas, memoria epistemológica, verificación, pedagogía y evidencia.
+
+El flujo conceptual general es el siguiente:
+
+Solicitud
+
+│
+
+▼
+
+Ingress / validación de entrada
+
+│
+
+▼
+
+Identidad, scopes y autoridad
+
+│
+
+▼
+
+CROWN ─── decisión, riesgo y política
+
+│
+
+▼
+
+AEGIS ─── inspección de seguridad
+
+│
+
+▼
+
+IKES ──── conocimiento, estado epistemológico y procedencia
+
+│
+
+▼
+
+PEDAGOG ─ objetivos, competencias, secuencia y evaluación
+
+│
+
+▼
+
+Plan / inferencia / skills / tools
+
+│
+
+▼
+
+VERITAS ─ verificación del resultado
+
+│
+
+▼
+
+BookPI ── integridad y evidencia
+
+│
+
+▼
+
+Telemetría, respuesta y auditoría
+
+Este esquema describe una separación de responsabilidades. No implica que todos los componentes estén conectados a
+
+proveedores externos ni que cada ruta se ejecute de extremo a extremo en producción.
+
+11. Componentes arquitectónicos
+
+11.1 CROWN: decisión, riesgo y autoridad
+
+CROWN constituye el componente de gobernanza cognitiva. Su función es decidir si una operación es admisible en un
+
+contexto determinado, separando intención, riesgo, permisos y aprobación.
+
+11.2 AEGIS: seguridad e inspección
+
+AEGIS inspecciona entradas y operaciones sensibles frente a riesgos como inyección de instrucciones, inyección
+
+indirecta, exfiltración de información, exposición de datos personales, envenenamiento de herramientas y evasión de
+
+políticas.
+
+11.3 IKES: memoria epistemológica
+
+IKES, Intelligence Knowledge Epistemic System, organiza afirmaciones, fuentes, procedencia y estados epistemológicos.
+
+Su principio fundamental es que la memoria no debe confundirse con verdad. Un hash demuestra la identidad del
+
+contenido hasheado, pero no demuestra veracidad, calidad de la fuente ni autenticidad remota.
+
+11.4 VERITAS: verificación
+
+VERITAS constituye el componente de verificación. Su núcleo determinista puede comparar candidatos y calcular
+
+resúmenes criptográficos, pero no equivale por sí solo a verificación externa de hechos, reconocimiento de lenguaje
+
+natural, prueba simbólica, consenso distribuido ni generación con pruebas formales.
+
+11.5 BookPI: evidencia e integridad
+
+BookPI busca conservar la trazabilidad de eventos, hashes y procedencia.
+
+Un digest SHA-256 no es una firma digital. Una cadena de hashes no prueba por sí sola quién produjo un evento. La
+
+persistencia WORM, la retención durable, las copias de seguridad, la restauración y el anclaje externo requieren
+
+infraestructura y pruebas propias.
+
+11.6 TINA: runtime de coordinación cognitiva
+
+TINA, Trusted Intelligence, Native & Adaptive, constituye el runtime de coordinación. Su función es orquestar
+
+capacidades, herramientas, procesos y servicios bajo políticas explícitas de autorización.
+
+11.7 PEDAGOG: orquestador pedagógico
+
+PEDAGOG constituye la capa pedagógica de Isabella. Su función no es reemplazar al docente ni automatizar decisiones
+
+educativas, sino hacer explícitos los fundamentos pedagógicos de una recomendación, secuencia, evaluación o
+
+retroalimentación.
+
+PEDAGOG se articula con IKES, VERITAS y BookPI para conservar la trazabilidad de:
+
+• Objetivos de aprendizaje.
+
+• Competencias y resultados de aprendizaje.
+
+• Conocimientos previos detectados o declarados.
+
+• Recursos utilizados y su procedencia.
+
+• Secuencia didáctica propuesta.
+
+• Criterios de evaluación.
+
+• Evidencias de aprendizaje.
+
+• Retroalimentación generada.
+
+• Nivel de intervención humana requerido.
+
+11.8 Hyper Skill Fabric
+
+El Hyper Skill Fabric (HSF) organiza capacidades desacopladas que se invocan a través de una frontera gobernada. Su
+
+finalidad es que las capacidades no se ejecuten de forma indiscriminada, sino mediante contratos, autorización y
+
+trazabilidad.
+
+11.9 Genesis / IGE
+
+El componente Genesis / Isabella Genesis Engine (IGE) constituye un prototipo de enrutamiento determinista. Valida
+
+puntuaciones de cabezas y expertos, selecciona elementos mediante criterios deterministas y normaliza pesos mediante
+
+softmax estable.
+
+Las puntuaciones deben proceder de un adaptador de inferencia real. El módulo no contiene pesos neuronales
+
+aprendidos, entrenamiento, embeddings ni una implementación de serving de modelos.
+
+12. Operacionalización pedagógica
+
+La pregunta central que debe responder cualquier sistema de inteligencia artificial educativa no es únicamente si puede
+
+generar una respuesta, sino:
+
+¿Cómo cambia el proceso de aprendizaje de un estudiante real?
+
+Isabella propone responder a esta pregunta mediante una arquitectura pedagógica que distingue entre recomendación,
+
+evidencia, decisión y supervisión.
+
+12.1 Diagnóstico inicial
+
+El sistema puede registrar, con consentimiento y bajo políticas de privacidad, evidencias sobre conocimientos previos,
+
+dificultades, intereses, errores recurrentes y nivel de dominio declarado u observado.
+
+Estas evidencias no deben interpretarse automáticamente como un diagnóstico definitivo. Deben conservar
+
+procedencia, fecha, contexto y posibilidad de revisión humana.
+
+12.2 Objetivos y competencias
+
+PEDAGOG permite asociar cada actividad, recurso o recomendación a:
+
+• Objetivos de aprendizaje.
+
+• Competencias.
+
+• Resultados de aprendizaje esperados.
+
+• Criterios de evaluación.
+
+• Nivel cognitivo requerido.
+
+• Prerrequisitos.
+
+• Evidencias de logro.
+
+12.3 Secuenciación didáctica
+
+La secuenciación no se basa exclusivamente en la optimización algorítmica. Debe considerar:
+
+• Conocimientos previos.
+
+• Progresión cognitiva.
+
+• Carga cognitiva.
+
+• Diversidad de recursos.
+
+• Oportunidades de práctica.
+
+• Retroalimentación oportuna.
+
+• Necesidades de acompañamiento humano.
+
+12.4 Carga cognitiva
+
+La teoría de la carga cognitiva plantea que el diseño de una experiencia de aprendizaje debe evitar sobrecargar la
+
+memoria de trabajo del estudiante. En Isabella, este principio se traduce en la necesidad de que las recomendaciones no
+
+solamente maximicen una métrica de interacción, sino que consideren:
+
+• Complejidad del contenido.
+
+• Cantidad de elementos nuevos.
+
+• Necesidad de andamiaje.
+
+• Ritmo de introducción de conceptos.
+
+• Oportunidades de consolidación.
+
+• Riesgo de sobrecarga informativa.
+
+12.5 Aprendizaje adaptativo
+
+El aprendizaje adaptativo no debe reducirse a la entrega automática de contenidos. Debe implicar la capacidad de
+
+ajustar una propuesta pedagógica en función de evidencias de aprendizaje, manteniendo transparencia sobre:
+
+• Qué evidencia motivó el ajuste.
+
+• Qué alternativa se descartó.
+
+• Qué criterio pedagógico se aplicó.
+
+• Qué límites tiene la recomendación.
+
+• Cuándo debe intervenir el docente.
+
+12.6 Evaluación formativa
+
+La evaluación formativa no debe limitarse a asignar una puntuación. Debe producir evidencia sobre el proceso de
+
+aprendizaje, identificar necesidades, orientar la siguiente acción pedagógica y permitir la revisión humana.
+
+Isabella propone que cada retroalimentación conserve:
+
+• Criterio de evaluación aplicado.
+
+• Evidencia del desempeño observado.
+
+• Nivel de dominio inferido.
+
+• Limitaciones de la inferencia.
+
+• Recomendación pedagógica.
+
+• Posibilidad de revisión docente.
+
+12.7 Retroalimentación adaptativa
+
+La retroalimentación debe ser específica, comprensible, orientada a la mejora y vinculada a criterios explícitos. Isabella
+
+propone que la retroalimentación generada por IA conserve su procedencia y pueda ser revisada, corregida o validada
+
+por el docente.
+
+12.8 Metacognición
+
+Un sistema educativo basado en IA no debería únicamente indicar al estudiante qué debe hacer. Debería contribuir a que
+
+el estudiante comprenda:
+
+• Qué sabe.
+
+• Qué no sabe.
+
+• Qué estrategias puede utilizar.
+
+• Qué evidencias respaldan una recomendación.
+
+• Cuándo debe solicitar apoyo humano.
+
+La metacognición se favorece cuando el sistema hace visibles sus razones, sus límites y sus fuentes, en lugar de
+
+presentar sus respuestas como verdades definitivas.
+
+13. Relevancia para la educación
+
+La relevancia educativa de Isabella no reside principalmente en su capacidad de generar contenido, sino en la
+
+posibilidad de construir sistemas educativos basados en inteligencia artificial que sean:
+
+• Auditables.
+
+• Trazables.
+
+• Explicables.
+
+• Gobernables.
+
+• Revisables.
+
+• Compatibles con la supervisión humana.
+
+13.1 Asistentes educativos auditables
+
+Un asistente educativo basado en Isabella podría distinguir entre:
+
+• Una respuesta generada por inferencia.
+
+• Una afirmación con fuente identificada.
+
+• Una afirmación corroborada por múltiples fuentes.
+
+• Una afirmación con soporte académico.
+
+• Una afirmación reproducible.
+
+• Una afirmación validada institucionalmente.
+
+13.2 Tutores verificables
+
+Un tutor inteligente no debería únicamente adaptar contenidos al estudiante. Debería poder indicar:
+
+• Por qué recomienda una secuencia.
+
+• Qué evidencia sustenta una recomendación.
+
+• Qué conocimientos previos considera dominados.
+
+• Qué limitaciones tiene su diagnóstico.
+
+• Cuándo requiere intervención humana.
+
+13.3 Evaluación con trazabilidad
+
+En evaluación educativa, Isabella explora la posibilidad de registrar:
+
+• El criterio aplicado.
+
+• La evidencia considerada.
+
+• La decisión tomada.
+
+• La procedencia de los datos.
+
+• La revisión humana cuando corresponda.
+
+13.4 Pensamiento computacional
+
+La separación entre dato, inferencia, evidencia y conocimiento constituye también un contenido educativo relevante.
+
+Isabella puede utilizarse como caso de estudio para enseñar a distinguir:
+
+• Qué es una afirmación verificable.
+
+• Qué es una fuente.
+
+• Qué es una inferencia.
+
+• Qué es una evidencia.
+
+• Qué es una decisión responsable asistida por inteligencia artificial.
+
+14. Alineación con la ciencia abierta
+
+Isabella se alinea con los principios de ciencia abierta, procedencia computacional y gestión responsable de datos e
+
+infraestructura científica.
+
+14.1 Principios FAIR
+
+Principio FAIR Aplicación explorada en Isabella
+
+Findable Identificadores persistentes, metadatos y registros localizables
+
+Accessible Protocolos explícitos de acceso y recuperación
+
+Interoperable Esquemas, contratos e interfaces interoperables
+
+Reusable Procedencia, versionado, licencias y documentación
+
+14.2 Procedencia computacional
+
+La procedencia computacional busca documentar el origen, transformación y contexto de los artefactos digitales. En
+
+Isabella, esto se explora mediante:
+
+• Registros de eventos.
+
+• Cadenas de integridad.
+
+• Metadatos de procedencia.
+
+• Estados epistemológicos.
+
+• Artefactos versionados.
+
+• Model Cards y Data Cards.
+
+14.3 Identificadores persistentes
+
+El ecosistema contempla el uso de identificadores persistentes tales como ORCID, DOI, DataCite, ISNI y Zenodo.
+
+15. Agenda de investigación y validación empírica
+
+Isabella se presenta como una propuesta en fase de preproducción. Por ello, no afirma disponer todavía de evidencia
+
+experimental suficiente para demostrar su eficacia pedagógica.
+
+Sin embargo, propone una agenda de investigación para evaluar de forma progresiva su valor educativo.
+
+15.1 Preguntas de investigación empírica
+
+• ¿Mejora la trazabilidad de las recomendaciones pedagógicas la confianza docente en los sistemas de IA educativa?
+
+• ¿La visualización de procedencia y estado epistemológico reduce la aceptación acrítica de respuestas generadas
+
+por IA?
+
+• ¿La retroalimentación generada con criterios explícitos mejora la calidad de la revisión docente?
+
+• ¿La secuenciación basada en evidencias de aprendizaje mejora la progresión de estudiantes en contextos
+
+definidos?
+
+• ¿La intervención humana oportuna reduce errores, sesgos o decisiones pedagógicas inadecuadas?
+
+15.2 Diseño experimental propuesto
+
+Fase Objetivo Método
+
+Fase 1 Validación conceptual Revisión por expertos en educación, IA y gobernanza
+
+Fase 2 Prueba de usabilidad Evaluación con docentes y estudiantes en escenarios controlados
+
+Fase 3 Piloto educativo Comparación de escenarios con y sin trazabilidad pedagógica
+
+Fase 4 Estudio cuasiexperimental Medición de aprendizaje, satisfacción, confianza y calidad de retroalimentación
+
+Fase 5 Validación institucional Evaluación de gobernanza, privacidad, seguridad y procedencia
+
+15.3 Indicadores propuestos
+
+Dimensión Indicadores
+
+Aprendizaje Ganancia de aprendizaje, progresión, dominio de competencias y retención
+
+Calidad pedagógica Pertinencia de la secuencia, adecuación de la dificultad y calidad de la retroalimentación
+
+Confianza Percepción de transparencia, explicabilidad y control docente
+
+Trazabilidad Proporción de recomendaciones con procedencia verificable
+
+Intervención humana Frecuencia, oportunidad y efecto de las revisiones docentes
+
+Riesgo Incidencias de respuestas no fundamentadas, sesgos, errores o decisiones no trazables
+
+16. Estado honesto de madurez
+
+Isabella adopta un contrato de veracidad estricto:
+
+SPECIFIED ≠ IMPLEMENTED ≠ TESTED ≠ INTEGRATED
+
+≠ VERIFIED ≠ DEPLOYED ≠ CERTIFIED
+
+En consecuencia, el proyecto declara expresamente que:
+
+• No es un modelo fundacional propio.
+
+• No es una inteligencia artificial general.
+
+• No es una plataforma certificada.
+
+• No afirma tener criptografía poscuántica activa sin implementación y evidencia verificable.
+
+• No afirma que todas sus integraciones estén conectadas o validadas.
+
+• No confunde una arquitectura ambiciosa con una implementación terminada.
+
+• No dispone todavía de evidencia experimental suficiente para demostrar eficacia pedagógica.
+
+El estado tecnológico declarado es de preproducción gobernada, con evolución activa y liberación condicionada por
+
+gates auditables.
+
+Esta delimitación no debilita la propuesta. Al contrario, constituye una condición necesaria para su credibilidad
+
+académica: un sistema que aspira a gobernar conocimiento no puede basar su presentación en afirmaciones no
+
+verificables.
+
+17. Gates de validación
+
+La promoción de capacidades hacia entornos operativos se encuentra condicionada por gates auditables.
+
+Gate Evidencias exigidas
+
+Gobernanza Políticas documentadas, registro de autoridad, aprobación humana y trazabilidad
+
+Runtime Build reproducible, runtime operativo, health check y readiness
+
+Seguridad Auditoría de rutas, protección administrativa, gestión de secretos y control de acceso
+
+Evidencia computacional Registro BookPI, hash chain, trazabilidad y verificación de integridad
+
+Machine Learning Dataset documentado, Data Card, Model Card, métricas reproducibles y registro
+
+Pedagogía Objetivos, competencias, criterios, evidencias, revisión docente y trazabilidad
+
+Federación Nodo validado, intercambio autenticado, tokens de confianza y registro
+
+Persistencia PostgreSQL TLS, backup, recuperación y consistencia
+
+IA externa Inferencia E2E real, tiempo de respuesta, manejo de errores y fallback probado
+
+Producción CI/CD verde, rollback probado, logs auditables y firma humana de liberación
+
+18. Preguntas para la revisión crítica
+
+Se solicita especialmente la observación crítica del Dr. Miguel Zapata-Ros en los siguientes planos:
+
+18.1 Plano epistemológico
+
+• ¿La distinción entre información, inferencia, evidencia y conocimiento validado es suficientemente rigurosa?
+
+• ¿Los estados epistemológicos propuestos son operacionalmente viables en contextos educativos?
+
+• ¿Qué riesgos existen al automatizar la clasificación epistemológica de afirmaciones?
+
+• ¿La función de confianza epistémica propuesta es conceptualmente adecuada, aun cuando su implementación
+
+métrica requiera investigación posterior?
+
+18.2 Plano pedagógico y de diseño instruccional
+
+• ¿Cómo debería modelarse la procedencia y la secuenciación de objetos de aprendizaje en una arquitectura de este
+
+tipo?
+
+• ¿Qué criterios deberían regir la intervención humana en tutores inteligentes y sistemas adaptativos?
+
+• ¿Qué evidencias serían mínimas para considerar aceptable una recomendación pedagógica generada por IA?
+
+• ¿Cómo debería incorporarse la carga cognitiva, la metacognición y el aprendizaje significativo en la capa
+
+PEDAGOG?
+
+18.3 Plano de evaluación educativa
+
+• ¿Qué mecanismos de trazabilidad serían más pertinentes para la evaluación formativa y sumativa?
+
+• ¿Cómo evitar que la trazabilidad se convierta en una carga burocrática para docentes y estudiantes?
+
+• ¿Qué indicadores permitirían evaluar la calidad de una retroalimentación generada con asistencia de IA?
+
+18.4 Plano de gobernanza
+
+• ¿Es adecuada la separación entre capacidad, autoridad, ejecución, evidencia, aprendizaje y producción?
+
+• ¿Qué salvaguardas adicionales deberían incorporarse para contextos educativos institucionales?
+
+• ¿Qué límites deberían establecerse antes de que un sistema de este tipo pueda utilizarse en entornos académicos
+
+reales?
+
+19. Contribución esperada
+
+La contribución que Isabella busca realizar al debate sobre inteligencia artificial, educación y ciencia abierta puede
+
+resumirse así:
+
+Isabella no propone hacer modelos más inteligentes. Propone explorar cómo hacer sistemas inteligentes más
+
+verificables, auditables y epistemológicamente responsables.
+
+Su valor potencial no reside en sustituir el juicio humano, sino en dotar a los sistemas inteligentes de una estructura que
+
+permita examinar:
+
+• Qué se produjo.
+
+• Bajo qué autoridad se produjo.
+
+• Con qué datos o fuentes.
+
+• Con qué limitaciones.
+
+• Con qué evidencia.
+
+• Bajo qué supervisión humana.
+
+• En qué condiciones puede utilizarse institucionalmente.
+
+20. Conclusión
+
+Isabella Terminus V6 constituye una propuesta de investigación e ingeniería orientada a la construcción de sistemas
+
+inteligentes gobernados, trazables y epistemológicamente responsables.
+
+Su principal innovación no reside en la magnitud de sus modelos ni en la automatización de sus respuestas, sino en la
+
+formulación de una Teoría de Gobernanza Epistemológica Computacional y en su traducción arquitectónica
+
+mediante componentes diferenciados de gobernanza, seguridad, memoria epistemológica, verificación, pedagogía y
+
+evidencia.
+
+En el contexto de la inteligencia artificial en educación, la ciencia abierta y la gobernanza algorítmica, Isabella plantea
+
+que el reto central no consiste únicamente en generar respuestas más sofisticadas, sino en construir sistemas capaces de
+
+distinguir entre capacidad, autoridad, ejecución, evidencia, aprendizaje y producción.
+
+La incorporación de PEDAGOG permite conectar esta arquitectura con problemas centrales de la educación
+
+contemporánea: diseño instruccional, aprendizaje adaptativo, evaluación formativa, retroalimentación, metacognición,
+
+carga cognitiva y supervisión docente.
+
+Referencias
+
+• Ausubel, D. P. (1968). Educational Psychology: A Cognitive View.
+
+• Bloom, B. S. (1956). Taxonomy of Educational Objectives.
+
+• Brown, J. S., & Duguid, P. (2000). The Social Life of Information.
+
+• Downes, S. (2007). An Introduction to Connective Knowledge.
+
+• Floridi, L. (2011). The Philosophy of Information.
+
+• Holmes, W., Bialik, M., & Fadel, C. (2019). Artificial Intelligence in Education: Promises and Implications for Teaching
+
+and Learning.
+
+• Kuhn, T. S. (1962). The Structure of Scientific Revolutions.
+
+• Luckin, R., Holmes, W., Griffiths, M., & Forcier, L. B. (2016). Intelligence Unleashed: An Argument for AI in Education.
+
+• Merrill, M. D. (2002). First Principles of Instruction.
+
+• Nonaka, I., & Takeuchi, H. (1995). The Knowledge-Creating Company.
+
+• Polanyi, M. (1966). The Tacit Dimension.
+
+• Popper, K. (1959). The Logic of Scientific Discovery.
+
+• Russell, S., & Norvig, P. (2021). Artificial Intelligence: A Modern Approach.
+
+• Schön, D. A. (1983). The Reflective Practitioner.
+
+• Siemens, G. (2005). Connectivism: A Learning Theory for the Digital Age.
+
+• Simon, H. A. (1996). The Sciences of the Artificial.
+
+• Sweller, J. (1988). Cognitive load during problem solving. Cognitive Science.
+
+• Woolf, B. P. (2009). Building Intelligent Interactive Tutors.
+
+• Zapata-Ros, M. (2018). Inteligencia artificial, educación, aprendizaje y conocimiento. Una agenda para los
+
+próximos tiempos. Revista de Educación a Distancia (RED).
+
+• Zapata-Ros, M. (2026). Inteligencia artificial generativa y educación: evaluación e investigación educativa,
+
+contenidos y el impacto en la edición. Ponencia magistral, CIENU.
+
+Recursos de verificación
+
+• Repositorio público: https://github.com/OsoPanda1/Isabella-V6-TINA
+
+• README técnico: https://github.com/OsoPanda1/Isabella-V6-TINA/blob/main/README.md
+
+• ORCID del autor: https://orcid.org/0009-0008-5050-1539
+
+• DOI de referencia del ecosistema: https://doi.org/10.5281/zenodo.20606361
+
+Fin del documento de posición conceptual.
+
+Este documento se presenta con fines de revisión académica y observación crítica. No constituye una declaración de
+
+certificación, conformidad regulatoria ni disponibilidad productiva.
