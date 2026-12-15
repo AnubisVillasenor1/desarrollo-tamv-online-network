@@ -100,8 +100,10 @@ int msr_edge_journal_init(msr_edge_journal_t *journal, const char *path) {
     if (fstat(fd, &st) < 0 || st.st_size < 0) { journal->is_locked_n5 = true; return -2; }
     off_t full_bytes = st.st_size - (st.st_size % (off_t)MSR_RECORD_SIZE);
     /* Only a torn final record may be truncated; every complete record is verified. */
-    if (full_bytes != st.st_size && ftruncate(fd, full_bytes) < 0) {
-        journal->is_locked_n5 = true; return -3;
+    if (full_bytes != st.st_size) {
+        if (ftruncate(fd, full_bytes) < 0 || fsync(fd) < 0) {
+            journal->is_locked_n5 = true; return -3;
+        }
     }
 
     uint8_t rec[MSR_RECORD_SIZE];
