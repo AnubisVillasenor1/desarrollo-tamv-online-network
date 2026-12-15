@@ -28,10 +28,28 @@ jobs:
         uses: ./.github/actions/setup-tamv-toolchain
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
-      - name: Run Vercel Doctor diagnostics
+      - name: Run optional Vercel Doctor diagnostics
+        # This third-party diagnostic tool is advisory only. Required gates below
+        # (tests, TypeScript and production build) remain blocking. Registry ETARGET
+        # or upstream package outages must not mask those deterministic checks.
+        continue-on-error: true
         run: |
+          set +e
           npx --yes vercel-doctor@1.2.0 . --yes --offline --output markdown --report /tmp/vercel-doctor-report.md
-          cat /tmp/vercel-doctor-report.md >> "$GITHUB_STEP_SUMMARY"
+          doctor_status=$?
+          set -e
+          if [ -s /tmp/vercel-doctor-report.md ]; then
+            cat /tmp/vercel-doctor-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$doctor_status" -ne 0 ]; then
+            {
+              echo "### Vercel Doctor diagnostic unavailable"
+              echo
+              echo "The optional third-party diagnostic returned exit code $doctor_status."
+              echo "This is recorded as a warning; pnpm test, pnpm typecheck and pnpm build remain mandatory."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Vercel Doctor could not complete; deterministic project validation remains blocking."
+          fi
       - name: Cache Next.js build output
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
