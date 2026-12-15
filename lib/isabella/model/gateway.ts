@@ -221,8 +221,12 @@ function tokenCount(value: unknown): number {
 }
 
 function normalizeUsage(usage: ModelGenerationResponse["usage"] | undefined, estimatedPromptTokens: number): ModelUsage {
-  const promptTokens = usage && typeof usage.inputTokens === "number" ? tokenCount(usage.inputTokens) : estimatedPromptTokens;
-  const completionTokens = usage && typeof usage.outputTokens === "number" ? tokenCount(usage.outputTokens) : 0;
+  const promptTokens = usage && typeof usage.inputTokens === "number" && Number.isSafeInteger(usage.inputTokens) && usage.inputTokens >= 0
+    ? usage.inputTokens
+    : estimatedPromptTokens;
+  const completionTokens = usage && typeof usage.outputTokens === "number" && Number.isSafeInteger(usage.outputTokens) && usage.outputTokens >= 0
+    ? usage.outputTokens
+    : 0;
   return {
     prompt_tokens: promptTokens,
     completion_tokens: completionTokens,
@@ -355,6 +359,9 @@ export async function chatWithModel(
   const model = parseModel(input.model, options.config.model);
   if (!model) {
     return { ok: false, status: 422, code: "INVALID_MODEL_REQUEST", detail: "model no es válido." };
+  }
+  if (input.signal?.aborted) {
+    return { ok: false, status: 499, code: "MODEL_UPSTREAM_ERROR", detail: "La solicitud se canceló antes de contactar al proveedor." };
   }
 
   const consentGranted = input.consentGranted === true;

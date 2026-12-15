@@ -33,8 +33,8 @@
     },
     {
       "path": "docs/architecture/ai-usage-billing-controls.md",
-      "sha256": "225ba71aaae6eb31845084f729c1c718e9bde4da54acb17134cb4fefc46d8e01",
-      "byteLength": 3282,
+      "sha256": "5a537be8b1b90a3256907aff8be3d0f7e55ad9943ee985e1cf941288e4bcd242",
+      "byteLength": 3484,
       "tags": [
         "isabella",
         "ml",
@@ -171,8 +171,8 @@
     },
     {
       "path": "docs/architecture/isabella-unified-model.md",
-      "sha256": "8957d58a77a05756bf44d205f8e287714c570be1e41586464a1a83e04cd03ebb",
-      "byteLength": 7929,
+      "sha256": "8cf742b832eddf1ba0be89ea6de3f940db4e4f3608e2502854f060092c021051",
+      "byteLength": 9748,
       "tags": [
         "isabella",
         "runtime",
@@ -930,8 +930,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "53c0f4871bae06fc599b0af9549b3fa9120aa294c205c7714c6a82756f24f08c",
-      "byteLength": 35559,
+      "sha256": "78653a11cc079c0f75ae2e8cc64cdbe0982b0bea3f3372c523df5ea4c3083e45",
+      "byteLength": 35907,
       "tags": [
         "institucional",
         "vision",
@@ -1463,14 +1463,14 @@
       "documentTitle": "TAMV native AI usage and budget controls",
       "path": "docs/architecture/ai-usage-billing-controls.md",
       "sectionLevel": 2,
-      "text": "## Required configuration\n\nSet rates for the actual provider/model pricing, in USD per one million tokens, and define the internal credit conversion:\n\n- TAMV_AI_INPUT_USD_PER_MILLION_TOKENS\n- TAMV_AI_OUTPUT_USD_PER_MILLION_TOKENS\n- TAMV_AI_CREDITS_PER_USD\n\nTo enforce hard budgets, set TAMV_AI_BILLING_ENFORCEMENT=true only after migration 0019 has been applied and an active organization/tamv budget exists. Missing rates, missing credit conversion, missing shared credit pool, missing organization budget, or storage errors block inference when enforcement is enabled. With enforcement disabled, usage telemetry can be collected, but requests are not blocked by budgets.",
+      "text": "## Required configuration\n\nSet rates for the exact model selected by `TAMV_ISABELLA_MODEL`, in USD per one million tokens, and define the internal credit conversion. Isabella routes through Vercel AI Gateway, but the configured rates must match the underlying model's current input/output prices; the app does not infer or verify a provider's invoice:\n\n- TAMV_AI_INPUT_USD_PER_MILLION_TOKENS\n- TAMV_AI_OUTPUT_USD_PER_MILLION_TOKENS\n- TAMV_AI_CREDITS_PER_USD\n\nTo enforce hard budgets, set TAMV_AI_BILLING_ENFORCEMENT=true only after migration 0019 has been applied and an active organization/tamv budget exists. Missing rates, missing credit conversion, missing shared credit pool, missing organization budget, or storage errors block inference when enforcement is enabled. With enforcement disabled, usage telemetry can be collected, but requests are not blocked by budgets.",
       "tags": [
         "isabella",
         "ml",
         "costos",
         "gobernanza"
       ],
-      "sha256": "07d26606cfa4370af1e665dafd3b9a7cc4ce0070c321f624675970a379caea31",
+      "sha256": "fe1f43a6edb70b2ae54f02a0778971ab0c0cdac70f50c91f32be5f9f9d9e29f0",
       "verified": true
     },
     {
@@ -3936,6 +3936,21 @@
         "arquitectura"
       ],
       "sha256": "e209d9a31b9a71d94a0f1759887f386c1fc228d21f0fc590218576e9d5c1108b",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-isabella-unified-model-md:pasarela-del-modelo-fundacional",
+      "title": "Pasarela del modelo fundacional",
+      "documentTitle": "Isabella: modelo unificado (v1)",
+      "path": "docs/architecture/isabella-unified-model.md",
+      "sectionLevel": 2,
+      "text": "## Pasarela del modelo fundacional\n\nLa API generativa interna y el agente web comparten `TAMV_ISABELLA_MODEL` y usan el AI SDK con Vercel AI Gateway. El valor es un identificador `provider/model` validado en servidor; el cliente no puede seleccionar otro modelo. En el runtime compatible de Vercel, la autenticación de Gateway la proporciona la plataforma y la aplicación no guarda claves de proveedor.\n\n`lib/isabella/model/gateway.ts` conserva la secuencia fail-closed: validación → LUMEN (`skill.foundation-model`, recurso `provider:vercel-ai-gateway`) → consentimiento y aprobación humana para datos restringidos → redacción de entradas → reserva de presupuesto si está activa → inferencia con reintentos automáticos deshabilitados → conciliación de uso y auditoría. Las salidas también se redactan o descartan si contienen material sensible. El endpoint no ejecuta herramientas, no persiste la conversación y no devuelve el texto de razonamiento interno.\n\nLos límites se configuran con `TAMV_ISABELLA_MAX_OUTPUT_TOKENS`, `TAMV_ISABELLA_TIMEOUT_MS` y `TAMV_ISABELLA_REASONING`; no se requiere una clave de proveedor ni configuración de host específica. Si se cambia el modelo, el operador debe comprobar que las tarifas `TAMV_AI_*` coincidan con ese modelo antes de activar la imposición de presupuesto. La síntesis de PAT usa la misma pasarela sólo cuando la política permite procesamiento externo y transferencia jurisdiccional, y cuando el consentimiento exigido está presente. Las políticas LATAMV firmadas que aún nombren `provider:deepseek` no autorizan este nuevo recurso; antes de activar la ruta en un entorno gobernado, el titular debe emitir y desplegar una política firmada con `provider:vercel-ai-gateway` y una revisión que respete `LATAMV_GOVERNANCE_MIN_REVISION`.",
+      "tags": [
+        "isabella",
+        "runtime",
+        "arquitectura"
+      ],
+      "sha256": "be0b2a834bb10b4cf9188288dbe52f8f397b74ee1171b85d69a9ff1ab6294d95",
       "verified": true
     },
     {
@@ -25082,13 +25097,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Navegación rápida\n\n| Necesito… | Empieza aquí |\n|---|---|\n| Entender el código y la arquitectura completa | [Referencia técnica detallada](docs/overview/technical-reference.md) |\n| Encontrar la documentación canónica | [Índice de documentación](docs/README.md) |\n| Explorar la enciclopedia nativa | [Enciclopedia de conocimiento](docs/encyclopedia/README.md) |\n| Instalar, ejecutar y validar localmente | [Inicio rápido](#inicio-rápido) |\n| Revisar MSR, recibos y evidencia criptográfica | [MSR: estado y límites](#msr-y-bookpi) · [Arquitectura MSR v2](docs/architecture/msr-v2.md) |\n| Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |\n| Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |\n| Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |\n| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |\n| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |\n| Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |\n| Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |\n| Revisar investigación sobre ciencia abierta, gobernanza e Isabella | [Síntesis y hoja de ruta de Undermind](docs/research/undermind/TAMV-literature-roadmap-v1.md#9-síntesis-complementaria-infraestructura-abierta-gobernanza-y-evidencia-de-madurez) · [Índice de investigación](docs/research/README.md) |\n| Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |\n| Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |\n| Reportar una vulnerabilidad | [Política de seguridad](SECURITY.md) |",
+      "text": "## Navegación rápida\n\n| Necesito… | Empieza aquí |\n|---|---|\n| Entender el código y la arquitectura completa | [Referencia técnica detallada](docs/overview/technical-reference.md) |\n| Encontrar la documentación canónica | [Índice de documentación](docs/README.md) |\n| Explorar la enciclopedia nativa | [Enciclopedia de conocimiento](docs/encyclopedia/README.md) |\n| Instalar, ejecutar y validar localmente | [Inicio rápido](#inicio-rápido) |\n| Revisar MSR, recibos y evidencia criptográfica | [MSR: estado y límites](#msr-y-bookpi) · [Arquitectura MSR v2](docs/architecture/msr-v2.md) |\n| Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |\n| Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |\n| Revisar Isabella, modelo y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Modelo unificado y pasarela](docs/architecture/isabella-unified-model.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) · [Controles de facturación de IA](docs/architecture/ai-usage-billing-controls.md) |\n| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |\n| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |\n| Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |\n| Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |\n| Revisar investigación sobre ciencia abierta, gobernanza e Isabella | [Síntesis y hoja de ruta de Undermind](docs/research/undermind/TAMV-literature-roadmap-v1.md#9-síntesis-complementaria-infraestructura-abierta-gobernanza-y-evidencia-de-madurez) · [Índice de investigación](docs/research/README.md) |\n| Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |\n| Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |\n| Reportar una vulnerabilidad | [Política de seguridad](SECURITY.md) |",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "e66a3e5451d7966a46dd8b103967d29879fda93e4a15bf975f14d7614f045e34",
+      "sha256": "6d45ae4a429588e46205f36b01d3a1a2ce407b91c155e1129f9201ba32e805b0",
       "verified": true
     },
     {
@@ -25112,13 +25127,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Qué contiene el repositorio\n\n- **Aplicación web:** Next.js App Router, React y TypeScript; interfaz institucional bilingüe y módulos de comunidad, investigación y conocimiento.\n- **Datos y persistencia:** PostgreSQL, Drizzle ORM y migraciones versionadas. La presencia de esquemas no significa que estén aplicados a una base remota.\n- **Identidad y acceso:** Better Auth, autorización por sesión y controles de API. Cada flujo debe validarse por ruta y entorno.\n- **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza, controles de afirmaciones y superficies de integración con servicios opcionales.\n- **Isabella / SVP (real, local):** `lib/isabella/svp-gate.ts` y `lib/isabella/static-audit.ts` implementan la compuerta `ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY` y auditoría AST sin ejecutar código candidato (reglas: `eval/Function/exec` dinámico, audio FFT simulado con `Math.random()`, bloqueo económico). CLI: `pnpm isabella:static-audit`; endpoint: `POST /api/isabella/svp/audit` (same-origin, rate-limit, body cap). No verifica identidad externa ni sustituye auditoría humana/externa.\n- **MSR / BookPI:** recibos verificables, firma Ed25519, canonicalización, árboles Merkle, checkpoints y componentes de gobernanza con distintos niveles de madurez.\n- **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada. Incluye además endpoints compute-only de gobernanza/especificación HCU (sin DB ni efectos externos): GET /api/v1/hcu/spec, POST /api/v1/hcu/lint, POST /api/v1/hcu/replay (same-origin, rate-limit, body cap). Implementan una especificación propuesta L01-L14, linter determinista de afirmaciones y replay de estados/evidencia-antes-del-efecto; no certifican cumplimiento ni runtime desplegado. La referencia técnica documenta que `WEBINSTITUCIONAL-TAMVONLINE/.../graph.js` es una fuente separada y no se sincroniza automáticamente con la aplicación.\n- **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.\n- **Documentación y pruebas:** contratos, vectores, pruebas unitarias/de estructura, procedimientos operativos y auditorías fechadas.",
+      "text": "## Qué contiene el repositorio\n\n- **Aplicación web:** Next.js App Router, React y TypeScript; interfaz institucional bilingüe y módulos de comunidad, investigación y conocimiento.\n- **Datos y persistencia:** PostgreSQL, Drizzle ORM y migraciones versionadas. La presencia de esquemas no significa que estén aplicados a una base remota.\n- **Identidad y acceso:** Better Auth, autorización por sesión y controles de API. Cada flujo debe validarse por ruta y entorno.\n- **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza y controles de afirmaciones; ISA-API añade chat generativo mediante AI SDK + Vercel AI Gateway, con modelo configurado en servidor y controles de LUMEN, consentimiento y presupuesto. El estado de cada capacidad se distingue de su despliegue o certificación.\n- **Isabella / SVP (real, local):** `lib/isabella/svp-gate.ts` y `lib/isabella/static-audit.ts` implementan la compuerta `ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY` y auditoría AST sin ejecutar código candidato (reglas: `eval/Function/exec` dinámico, audio FFT simulado con `Math.random()`, bloqueo económico). CLI: `pnpm isabella:static-audit`; endpoint: `POST /api/isabella/svp/audit` (same-origin, rate-limit, body cap). No verifica identidad externa ni sustituye auditoría humana/externa.\n- **MSR / BookPI:** recibos verificables, firma Ed25519, canonicalización, árboles Merkle, checkpoints y componentes de gobernanza con distintos niveles de madurez.\n- **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada. Incluye además endpoints compute-only de gobernanza/especificación HCU (sin DB ni efectos externos): GET /api/v1/hcu/spec, POST /api/v1/hcu/lint, POST /api/v1/hcu/replay (same-origin, rate-limit, body cap). Implementan una especificación propuesta L01-L14, linter determinista de afirmaciones y replay de estados/evidencia-antes-del-efecto; no certifican cumplimiento ni runtime desplegado. La referencia técnica documenta que `WEBINSTITUCIONAL-TAMVONLINE/.../graph.js` es una fuente separada y no se sincroniza automáticamente con la aplicación.\n- **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.\n- **Documentación y pruebas:** contratos, vectores, pruebas unitarias/de estructura, procedimientos operativos y auditorías fechadas.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "5bcd312f7258ea53662c6192866cc7d647b13398bcc60780dc0964361d07c6d5",
+      "sha256": "da5ea8a33d7f23aed04c2aaa5b43417be050a23f816af6bc7b1064d2b18038e2",
       "verified": true
     },
     {

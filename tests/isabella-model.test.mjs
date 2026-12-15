@@ -84,6 +84,16 @@ test("las respuestas que contienen claves privadas se descartan", async () => {
   assert.equal(result.code, "SECRET_MATERIAL");
 });
 
+test("una solicitud ya cancelada no llega al proveedor", async () => {
+  const { sent, generate } = recorder();
+  const controller = new AbortController();
+  controller.abort();
+  const result = await chatWithModel({ message: "hola", signal: controller.signal }, { config, generate });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 499);
+  assert.equal(sent.length, 0);
+});
+
 test("el modelo clasifica límites del proveedor sin exponer el error remoto", async () => {
   const generate = async () => {
     const error = new Error("provider detail must not be returned");

@@ -215,7 +215,7 @@
       "kind": "fact",
       "topic": "Pasarela de modelo fundacional gobernada",
       "statement": "ISA-API y el agente web usan AI SDK con Vercel AI Gateway y un modelo provider/model configurado en servidor. LUMEN, consentimiento, aprobación para datos restringidos, redacción de entradas y salidas, reserva de presupuesto y auditoría preceden o acompañan la inferencia. El chat interno no ejecuta herramientas ni persiste conversaciones; el razonamiento interno no se devuelve. Las tarifas deben corresponder al modelo seleccionado.",
-      "status": "declared",
+      "status": "verified",
       "sensitivity": "public",
       "owner_action": false,
       "source": { "collection": "tamv-repo", "ref": "2026-12-15", "captured_at": "2026-12-15" },
