@@ -92,6 +92,30 @@ export default async function ResearchLibraryPage({ searchParams }: { searchPara
     />
     <section className="section">
       <div className="container">
+        <section className="undermind-academic-scope" aria-labelledby="undermind-academic-scope-title">
+          <p className="undermind-scope-eyebrow">{english ? "RESEARCH PROGRAMME · CUT-OFF 15 DECEMBER 2026" : "PROGRAMA DE INVESTIGACIÓN · CORTE AL 15 DE DICIEMBRE DE 2026"}</p>
+          <h2 id="undermind-academic-scope-title">{english ? "What the research repository is for" : "Qué es y para qué sirve investigacion-integral"}</h2>
+          <p>{english
+            ? "`investigacion-integral` is the interdisciplinary research core for the scientific, technical and sociopolitical foundations of TAMV and Isabella. It connects literature searches, scholarly records, available full texts and synthesis documents to questions of architecture, security, governance, interoperability, provenance and evaluation. Its purpose is to support decisions, expose gaps and distinguish evidence-backed conclusions from proposals—not simply to accumulate citations."
+            : "`investigacion-integral` es el núcleo de investigación interdisciplinaria sobre las bases científicas, técnicas y sociopolíticas de TAMV e Isabella. Conecta búsquedas bibliográficas, registros académicos, textos completos disponibles y documentos de síntesis con preguntas de arquitectura, seguridad, gobernanza, interoperabilidad, procedencia y evaluación. Su propósito es fundamentar decisiones, identificar vacíos y diferenciar las conclusiones respaldadas por evidencia de las propuestas; no solo acumular citas."}</p>
+          <div className="undermind-research-lines">
+            <article><span>01</span><h3>{english ? "Blockchain" : "Blockchain"}</h3><p>{english ? "Scalability, consensus, privacy, zero-knowledge proofs, interoperability and recovery." : "Escalabilidad, consenso, privacidad, pruebas de conocimiento cero, interoperabilidad y recuperación."}</p></article>
+            <article><span>02</span><h3>{english ? "Federation" : "Federación"}</h3><p>{english ? "Identity, API contracts, provenance and software security." : "Identidad, contratos de API, procedencia y seguridad de software."}</p></article>
+            <article><span>03</span><h3>{english ? "Community governance" : "Gobernanza comunitaria"}</h3><p>{english ? "Cooperative platforms and digital sovereignty, including Latin American contexts." : "Plataformas cooperativas y soberanía digital, con atención a los contextos latinoamericanos."}</p></article>
+            <article><span>04</span><h3>{english ? "AI, agents and governance" : "IA, agentes y gobernanza"}</h3><p>{english ? "Security, authorization, evaluation and auditing of agentic systems." : "Seguridad, autorización, evaluación y auditoría de sistemas agénticos."}</p></article>
+            <article><span>05</span><h3>{english ? "Open research" : "Investigación abierta"}</h3><p>{english ? "Evidence publishing, reproducibility, FAIR/CARE and knowledge governance." : "Publicación de evidencia, reproducibilidad, FAIR/CARE y gobernanza del conocimiento."}</p></article>
+            <article><span>06</span><h3>{english ? "Isabella corpus" : "Corpus Isabella"}</h3><p>{english ? "Corpus organisation, information retrieval and native LLM architecture." : "Organización del corpus, recuperación de información y arquitectura de un LLM nativo."}</p></article>
+          </div>
+          <p>{english
+            ? "At this cut-off the main research workspace contains 19 completed deep searches, a master evidence map, a literature roadmap and documents for architecture and corpus readiness. A complementary workspace holds nine searches on hybrid licensing, intellectual property and governance. Reference counts describe records, not necessarily unique works; search results overlap, and inclusion does not imply full-text review."
+            : "Al corte indicado, el espacio principal reúne 19 búsquedas profundas completadas, un mapa maestro de evidencia, una hoja de ruta y documentos de arquitectura y preparación del corpus. El espacio complementario contiene nueve búsquedas sobre licenciamiento híbrido, propiedad intelectual y gobernanza. Las cifras describen registros, no necesariamente obras únicas: las búsquedas se solapan y la inclusión no implica lectura del texto completo."}</p>
+          <aside className="undermind-scope-rule">
+            <strong>{english ? "Evidence rule" : "Criterio de evidencia"}</strong>
+            <p>{english
+              ? "Keep the chain source → claim → method → context → limitation → implication visible. Distinguish empirical studies from conceptual proposals, formal results from implementation tests, and preprints from peer-reviewed publications. This collection is a developing research base, not an exhaustive systematic review, a technical audit of TAMV or a certification of its results."
+              : "Mantener visible la cadena fuente → afirmación → método → contexto → limitación → implicación. Distinguir estudios empíricos de propuestas conceptuales, resultados formales de pruebas de implementación y preprints de publicaciones revisadas por pares. Esta colección es una base de investigación en desarrollo, no una revisión sistemática exhaustiva, una auditoría técnica de TAMV ni una certificación de resultados."}</p>
+          </aside>
+        </section>
         <div className="undermind-library-intro">
           <Link className="undermind-library-back" href={localizedPath("/estudio", locale)}><ArrowLeft aria-hidden="true" /> {english ? "Back to Study & Research" : "Volver a Estudio e Investigación"}</Link>
           <div className="undermind-library-stats" aria-label={english ? "Catalogue statistics" : "Estadísticas del catálogo"}>
