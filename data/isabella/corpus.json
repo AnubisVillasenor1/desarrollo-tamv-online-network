@@ -6821,7 +6821,7 @@
         "presentacion",
         "consejo"
       ],
-      "sha256": "ab3751049142ff958e73204abbc154842a36040d728ec39dc21cc967aade97fb3",
+      "sha256": "ab3751049142ff958e73204abbc154842a36040d728ec39dc21cc967aade97fb",
       "verified": true
     },
     {
@@ -6872,7 +6872,7 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## TAMV Online Network — informe ejecutivo verificable\n\nAudiencia: Consejo Latinoamericano de Ética, Tecnología e IA\n\n- 7 hechos con fuente declarada.",
+      "text": "## TAMV Online Network — informe ejecutivo verificable\n\n- Audiencia: Consejo Latinoamericano de Ética, Tecnología e IA\n- 7 hechos con fuente declarada.",
       "tags": [
         "presentacion",
         "consejo"
