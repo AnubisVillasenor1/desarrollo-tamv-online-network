@@ -17,7 +17,6 @@ import {
   verifyEd25519Hex,
   verifyQuorumCert,
   type Membership,
-  type QuorumCert,
   type ReceiptBody,
   type SigEntry,
 } from "./receipt.ts";
