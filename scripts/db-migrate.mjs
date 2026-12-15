@@ -10,11 +10,12 @@ const migrationsDirectory = path.join(root, "..", "migrations");
 const databaseUrl = process.env.DATABASE_URL;
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");
+const bootstrapOnly = args.includes("--bootstrap-only");
 let expectedDigest;
 
 for (let index = 0; index < args.length; index += 1) {
   const arg = args[index];
-  if (arg === "--apply") continue;
+  if (arg === "--apply" || arg === "--bootstrap-only") continue;
   if (arg === "--plan-digest") {
     expectedDigest = args[index + 1];
     index += 1;
@@ -28,6 +29,10 @@ for (let index = 0; index < args.length; index += 1) {
   process.exit(2);
 }
 
+if (bootstrapOnly && !apply) {
+  console.error("--bootstrap-only requires --apply. No migration was applied.");
+  process.exit(2);
+}
 if (apply && !/^[a-f0-9]{64}$/.test(expectedDigest ?? "")) {
   console.error("Migration blocked: --apply requires the exact 64-character digest printed by a fresh plan.");
   console.error("Run pnpm db:migrate first. No migration was applied.");
@@ -135,6 +140,9 @@ async function main() {
       publicTableCount: Number(publicTables.rows[0]?.count ?? 0),
       migrationNames: plan.migrations.map(({ name }) => name),
     });
+    if (bootstrapOnly && baselineMode !== "bootstrap") {
+      throw new Error("Bootstrap-only mode requires an empty public schema with no migration tracker and the immutable 0000 bootstrap migration. No migration was applied.");
+    }
     if (baselineMode === "untracked-existing-schema") {
       throw new Error("Application tables exist but public.tamv_schema_migrations is absent. Refusing to replay historical migrations; perform an approved baseline reconciliation first.");
     }
