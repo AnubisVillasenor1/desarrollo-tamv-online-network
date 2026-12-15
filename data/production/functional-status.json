@@ -17,6 +17,7 @@
     { "area": "Cuentas", "name": "Recuperación de contraseña y verificación de correo", "level": "partial", "evidence": "app/forgot-password, app/reset-password, lib/auth.ts, tests/account-settings-recovery-contract.test.mjs" },
     { "area": "Cuentas", "name": "Eliminación de la cuenta por la propia persona", "level": "missing", "evidence": "app/api/account" },
     { "area": "Cuentas", "name": "Ajustes autenticados del nombre visible del perfil", "level": "partial", "evidence": "app/ajustes, components/account-settings-form.tsx, tests/account-settings-recovery-contract.test.mjs" },
+    { "area": "Multimedia", "name": "Recursos contextuales: imágenes, videos y reproductor de audio", "level": "partial", "evidence": "components/tamv-section-media.tsx, public/visuals, tests/media-publication-integrity.test.mjs" },
     { "area": "Isabella", "name": "Preguntas y respuestas locales con fuentes", "level": "e2e", "evidence": "tests/isabella-answer.test.mjs, pnpm smoke:forum" },
     { "area": "Isabella", "name": "Búsqueda léxica en el corpus", "level": "tested", "evidence": "tests/isabella-public-search.test.mjs" },
     { "area": "Isabella", "name": "Evaluación gobernada de operaciones (Razón de Estado Digital)", "level": "tested", "evidence": "tests/isabella-federation-nanolize.test.mjs" },
