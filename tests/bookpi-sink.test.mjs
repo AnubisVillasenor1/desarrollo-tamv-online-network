@@ -189,6 +189,7 @@ test("BookPI sink enforces a separate integrity secret and remains aligned with 
   const migration = await readFile(new URL("../migrations/0040_bookpi_actor_scoped_ledger.sql", import.meta.url), "utf8");
   const actorValidationMigration = await readFile(new URL("../migrations/0041_bookpi_actor_scoped_chain_validation.sql", import.meta.url), "utf8");
   const outboxRecoveryMigration = await readFile(new URL("../migrations/0042_msr_f_bookpi_outbox_crash_recovery.sql", import.meta.url), "utf8");
+  const canonicalChainMigration = await readFile(new URL("../migrations/0043_bookpi_actor_chain_sequence_canonical_validation.sql", import.meta.url), "utf8");
 
   assert.match(serviceCrypto, /SHA3-512\(secret \|\| eventHash\)/u);
   assert.match(serviceCrypto, /eventCore/u);
@@ -205,4 +206,9 @@ test("BookPI sink enforces a separate integrity secret and remains aligned with 
   assert.match(outboxRecoveryMigration, /status = 'dead_letter'/u);
   assert.match(outboxRecoveryMigration, /msr_v2_bookpi_outbox_lease_tuple_check/u);
   assert.match(outboxRecoveryMigration, /attempts < 12/u);
+  assert.match(canonicalChainMigration, /prior_sequence bigint := 0/u);
+  assert.match(canonicalChainMigration, /prior_sequence \+ 1/u);
+  assert.match(canonicalChainMigration, /canonical_document->>'actorId'/u);
+  assert.match(canonicalChainMigration, /canonical_document->'payload'/u);
+  assert.match(canonicalChainMigration, /canonical_document->'meta'/u);
 });
