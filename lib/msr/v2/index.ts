@@ -218,3 +218,16 @@ export type {
   FederationWatermarkAssessmentInput,
   FederationWatermarkAssessmentResult,
 } from "./federation-runtime.ts";
+
+/** Durable BookPI transactional outbox worker contract. */
+export {
+  BookPiOutboxError,
+  leaseBookPiOutbox,
+  ackBookPiOutbox,
+  failBookPiOutbox,
+} from "./bookpi-outbox.ts";
+export type {
+  BookPiOutboxEvent,
+  BookPiOutboxEventType,
+  BookPiOutboxFailureStatus,
+} from "./bookpi-outbox.ts";
