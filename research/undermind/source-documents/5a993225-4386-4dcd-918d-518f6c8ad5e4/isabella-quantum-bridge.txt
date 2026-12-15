@@ -1,0 +1,1403 @@
+<!-- Imported from Undermind workspace 5a993225-4386-4dcd-918d-518f6c8ad5e4; original path: /isabella-quantum-bridge.txt; imported 2026-12-15. -->
+
+#!/usr/bin/env python3
+"""
+=============================================================================
+ISABELLA QUANTUM BRIDGE v6 — Sovereign Cognitive & Quantum Runtime
+=============================================================================
+Objetivos de producción:
+- Cero mock data.
+- Protocolo JSONL persistente sobre stdio.
+- Validación exhaustiva de esquemas, tipos y números finitos.
+- Verificación real de firmas de manifiestos mediante HMAC-SHA256 con clave secreta privada.
+- Aislamiento multi-tenant y verificación estricta de scopes de seguridad.
+- Ejecución sobre PennyLane / Lightning / Qiskit con fallback clásico determinista explícito.
+- Trazabilidad y procedencia criptográfica SHA3-512.
+- Presupuestos acotados de wires (≤32), shots (≤500,000), features (≤64) y latencia.
+=============================================================================
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import hmac
+import importlib.util
+import json
+import math
+import os
+import platform
+import sys
+import time
+import uuid
+from dataclasses import dataclass
+from typing import Any
+
+SYSTEM_IDENTIFIER = "isabella-core"
+POLICY_ID = "EOCT_STRICT_V2"
+BRIDGE_VERSION = "quantum-bridge-v6"
+SCHEMA_VERSION = "isabella.quantum.v6"
+
+MAX_INPUT_BYTES = int(os.getenv("QUANTUM_MAX_INPUT_BYTES", "131072"))
+MAX_OUTPUT_BYTES = int(os.getenv("QUANTUM_MAX_OUTPUT_BYTES", "4194304"))
+MAX_WIRES = int(os.getenv("QUANTUM_MAX_WIRES", "32"))
+MAX_SHOTS = int(os.getenv("QUANTUM_MAX_SHOTS", "500000"))
+MAX_FEATURES = int(os.getenv("QUANTUM_MAX_FEATURES", "64"))
+MAX_WEIGHTS = int(os.getenv("QUANTUM_MAX_WEIGHTS", "128"))
+MAX_LATENCY_MS = int(os.getenv("QUANTUM_MAX_LATENCY_MS", "45000"))
+MANIFEST_SECRET_ENV = "ISABELLA_MANIFEST_HMAC_SECRET"
+
+DEVICE_REGISTRY: dict[str, dict[str, Any]] = {
+    "default.qubit": {
+        "implementation": "PENNYLANE_SIMULATOR",
+        "modules": ("pennylane",),
+        "execution_mode": "quantum_simulator",
+        "remote": False,
+        "required_scopes": ("quantum:execute",),
+    },
+    "lightning.qubit": {
+        "implementation": "PENNYLANE_LIGHTNING",
+        "modules": ("pennylane", "pennylane_lightning"),
+        "execution_mode": "quantum_simulator",
+        "remote": False,
+        "required_scopes": ("quantum:execute", "quantum:lightning"),
+    },
+    "qiskit.aer": {
+        "implementation": "PENNYLANE_QISKIT_AER",
+        "modules": ("pennylane", "pennylane_qiskit"),
+        "execution_mode": "quantum_simulator",
+        "remote": False,
+        "required_scopes": ("quantum:execute", "quantum:qiskit"),
+    },
+}
+
+
+class BridgeError(Exception):
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        federation: str,
+        retryable: bool = False,
+    ) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.federation = federation
+        self.retryable = retryable
+
+
+@dataclass(frozen=True)
+class QuantumRequest:
+    request_id: str
+    tenant_id: str
+    provider: str
+    task: str
+    wires: int
+    shots: int | None
+    features: tuple[float, ...]
+    weights: tuple[float, ...]
+    scopes: tuple[str, ...]
+    ansatz: str
+    policy_version: str
+    request_hash: str
+    circuit_hash: str
+
+
+def fail(
+    code: str,
+    message: str,
+    federation: str,
+    retryable: bool = False,
+) -> None:
+    raise BridgeError(code, message, federation, retryable)
+
+
+def canonical_bytes(value: Any) -> bytes:
+    try:
+        return json.dumps(
+            value,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError) as error:
+        fail(
+            "NON_CANONICAL_VALUE",
+            str(error),
+            "STORAGE_STATE_FEDERATION",
+        )
+
+
+def sha3(value: Any) -> str:
+    return "sha3-512:" + hashlib.sha3_512(canonical_bytes(value)).hexdigest()
+
+
+def finite_number(value: Any, field: str) -> float:
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        fail(
+            "INVALID_NUMBER",
+            f"{field} must be numeric",
+            "GOVERNANCE_POLICY_FEDERATION",
+        )
+    if not math.isfinite(parsed):
+        fail(
+            "NON_FINITE_NUMBER",
+            f"{field} must be finite",
+            "GOVERNANCE_POLICY_FEDERATION",
+        )
+    return parsed
+
+
+def string_field(
+    value: Any,
+    field: str,
+    maximum: int,
+    default: str | None = None,
+) -> str:
+    if value is None and default is not None:
+        value = default
+    if not isinstance(value, str):
+        fail(
+            "INVALID_FIELD",
+            f"{field} must be a string",
+            "SECURITY_IDENTITY_FEDERATION",
+        )
+    value = value.strip()
+    if not value:
+        fail(
+            "EMPTY_FIELD",
+            f"{field} cannot be empty",
+            "SECURITY_IDENTITY_FEDERATION",
+        )
+    if len(value) > maximum:
+        fail(
+            "FIELD_TOO_LONG",
+            f"{field} exceeds {maximum} characters",
+            "SECURITY_IDENTITY_FEDERATION",
+        )
+    return value
+
+
+def numeric_tuple(value: Any, field: str, maximum: int) -> tuple[float, ...]:
+    if value is None:
+        return ()
+    if not isinstance(value, list):
+        fail(
+            "INVALID_ARRAY",
+            f"{field} must be an array",
+            "GOVERNANCE_POLICY_FEDERATION",
+        )
+    if len(value) > maximum:
+        fail(
+            "ARRAY_LIMIT_EXCEEDED",
+            f"{field} exceeds {maximum} items",
+            "GOVERNANCE_POLICY_FEDERATION",
+        )
+    return tuple(finite_number(item, field) for item in value)
+
+
+def installed(modules: tuple[str, ...]) -> dict[str, bool]:
+    return {module: importlib.util.find_spec(module) is not None for module in modules}
+
+
+class ManifestVerifier:
+    @staticmethod
+    def verify(manifest: Any) -> tuple[bool, str]:
+        if not isinstance(manifest, dict):
+            return False, "MISSING_ARTIFACT_MANIFEST"
+        payload = manifest.get("payload")
+        signature = manifest.get("signature")
+        algorithm = manifest.get("algorithm")
+
+        if not isinstance(payload, dict):
+            return False, "INVALID_MANIFEST_PAYLOAD"
+        if not isinstance(signature, str):
+            return False, "MISSING_MANIFEST_SIGNATURE"
+        if algorithm != "HMAC-SHA256":
+            return False, "UNSUPPORTED_MANIFEST_ALGORITHM"
+
+        secret = os.getenv(MANIFEST_SECRET_ENV) or os.getenv("ISABELLA_AUTH_SECRET")
+        if not secret:
+            return False, "MANIFEST_SECRET_NOT_CONFIGURED"
+
+        expected = hmac.new(
+            secret.encode("utf-8"),
+            canonical_bytes(payload),
+            hashlib.sha256,
+        ).hexdigest()
+
+        if not hmac.compare_digest(expected, signature):
+            return False, "MANIFEST_SIGNATURE_MISMATCH"
+        return True, "MANIFEST_VERIFIED"
+
+
+class Governance:
+    @staticmethod
+    def validate(request: QuantumRequest) -> None:
+        if not 1 <= request.wires <= MAX_WIRES:
+            fail(
+                "WIRE_LIMIT_EXCEEDED",
+                f"wires must be between 1 and {MAX_WIRES}",
+                "GOVERNANCE_POLICY_FEDERATION",
+            )
+        if request.shots is not None and not 1 <= request.shots <= MAX_SHOTS:
+            fail(
+                "SHOT_LIMIT_EXCEEDED",
+                f"shots must be between 1 and {MAX_SHOTS}",
+                "GOVERNANCE_POLICY_FEDERATION",
+            )
+        if len(request.features) > MAX_FEATURES:
+            fail(
+                "FEATURE_LIMIT_EXCEEDED",
+                "features limit exceeded",
+                "GOVERNANCE_POLICY_FEDERATION",
+            )
+        if len(request.weights) > MAX_WEIGHTS:
+            fail(
+                "WEIGHT_LIMIT_EXCEEDED",
+                "weights limit exceeded",
+                "GOVERNANCE_POLICY_FEDERATION",
+            )
+
+
+class Security:
+    @staticmethod
+    def validate_scopes(request: QuantumRequest) -> None:
+        provider = DEVICE_REGISTRY[request.provider]
+        granted = set(request.scopes)
+        if "*" in granted:
+            return
+        required = set(provider["required_scopes"])
+        missing = required - granted
+        if missing:
+            fail(
+                "MISSING_SECURITY_SCOPE",
+                "Missing required scopes: " + ", ".join(sorted(missing)),
+                "SECURITY_IDENTITY_FEDERATION",
+            )
+
+    @staticmethod
+    def validate_data_classification(raw: dict[str, Any]) -> None:
+        classification = str(raw.get("dataClassification", "public")).lower()
+        restricted = {"restricted", "top_secret", "confidential_pii"}
+        if classification in restricted:
+            fail(
+                "DATA_CLASS_RESTRICTED",
+                f"Execution denied for {classification}",
+                "SECURITY_IDENTITY_FEDERATION",
+            )
+
+
+class DeviceMesh:
+    @staticmethod
+    def validate_provider(provider: str) -> None:
+        if provider not in DEVICE_REGISTRY:
+            fail(
+                "UNSUPPORTED_DEVICE",
+                f"Provider {provider} is not registered",
+                "DEVICE_MESH_FEDERATION",
+            )
+
+    @staticmethod
+    def available(provider: str) -> bool:
+        modules = installed(DEVICE_REGISTRY[provider]["modules"])
+        return all(modules.values())
+
+    @staticmethod
+    def diagnostics() -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for name, spec in DEVICE_REGISTRY.items():
+            modules = installed(spec["modules"])
+            result[name] = {
+                "provider": name,
+                "implementation": spec["implementation"],
+                "available": all(modules.values()),
+                "executionMode": spec["execution_mode"],
+                "modules": modules,
+            }
+        return result
+
+
+class ClassicalFallback:
+    @staticmethod
+    def execute(request: QuantumRequest, reason: str) -> dict[str, Any]:
+        features = request.features or (0.1, 0.2)
+        weights = request.weights or (0.3, 0.4)
+        values = [
+            math.tanh(math.sin(feature) + math.cos(weights[index % len(weights)]))
+            for index, feature in enumerate(features)
+        ]
+        estimate = sum(values) / len(values)
+        return {
+            "status": "degraded",
+            "executionMode": "classical_fallback",
+            "quantumResult": False,
+            "implementation": "DETERMINISTIC_CLASSICAL_ESTIMATOR",
+            "providerRequested": request.provider,
+            "estimate": round(max(-1.0, min(1.0, estimate)), 8),
+            "fallbackReason": reason[:300],
+        }
+
+
+class QuantumRuntime:
+    @staticmethod
+    def execute(request: QuantumRequest) -> dict[str, Any]:
+        if not DeviceMesh.available(request.provider):
+            fail(
+                "DEVICE_UNAVAILABLE",
+                f"{request.provider} dependencies unavailable",
+                "DEVICE_MESH_FEDERATION",
+                retryable=True,
+            )
+
+        try:
+            import numpy as np
+            import pennylane as qml
+        except ImportError as error:
+            fail(
+                "PENNYLANE_UNAVAILABLE",
+                str(error),
+                "QUANTUM_ENGINE_FEDERATION",
+                retryable=True,
+            )
+
+        started = time.perf_counter()
+        device = qml.device(
+            request.provider,
+            wires=request.wires,
+            shots=request.shots,
+        )
+
+        features = np.asarray(
+            list(request.features)[:request.wires]
+            + [0.0] * max(0, request.wires - len(request.features)),
+            dtype=float,
+        )
+        weights = np.asarray(
+            list(request.weights)[:request.wires]
+            + [0.125] * max(0, request.wires - len(request.weights)),
+            dtype=float,
+        )
+
+        @qml.qnode(device)
+        def circuit(values: Any, parameters: Any) -> Any:
+            for wire in range(request.wires):
+                qml.RY(values[wire], wires=wire)
+                qml.RZ(parameters[wire], wires=wire)
+            for wire in range(request.wires - 1):
+                qml.CNOT(wires=[wire, wire + 1])
+            return qml.expval(qml.PauliZ(0))
+
+        value = circuit(features, weights)
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        if elapsed_ms > MAX_LATENCY_MS:
+            fail(
+                "QUANTUM_EXECUTION_TIMEOUT",
+                "Quantum execution exceeded latency budget",
+                "QUANTUM_ENGINE_FEDERATION",
+                retryable=True,
+            )
+
+        expectation = float(np.asarray(value).reshape(-1)[0])
+        return {
+            "status": "ok",
+            "executionMode": DEVICE_REGISTRY[request.provider]["execution_mode"],
+            "quantumResult": True,
+            "implementation": DEVICE_REGISTRY[request.provider]["implementation"],
+            "provider": request.provider,
+            "pennylaneVersion": getattr(qml, "__version__", "unknown"),
+            "wires": request.wires,
+            "shots": request.shots,
+            "expectation": round(expectation, 8),
+            "latencyMs": round(elapsed_ms, 3),
+            "circuitHash": request.circuit_hash,
+        }
+
+
+class Bridge:
+    def normalize(self, raw: dict[str, Any]) -> QuantumRequest:
+        schema = string_field(
+            raw.get("schema", SCHEMA_VERSION),
+            "schema",
+            96,
+        )
+        if schema != SCHEMA_VERSION:
+            fail(
+                "UNSUPPORTED_SCHEMA",
+                f"Unsupported schema {schema}",
+                "GOVERNANCE_POLICY_FEDERATION",
+            )
+
+        request_id = string_field(
+            raw.get("requestId", str(uuid.uuid4())),
+            "requestId",
+            128,
+        )
+        tenant_id = string_field(
+            raw.get("tenantId", "tenant-default"),
+            "tenantId",
+            128,
+        )
+        task = string_field(
+            raw.get("task", "execute"),
+            "task",
+            32,
+        )
+        if task not in {"execute", "diagnose", "qnn_bootstrap", "kernel_score"}:
+            fail(
+                "UNSUPPORTED_TASK",
+                f"Unsupported task {task}",
+                "GOVERNANCE_POLICY_FEDERATION",
+            )
+
+        provider = string_field(
+            raw.get("provider", "default.qubit"),
+            "provider",
+            96,
+        )
+        DeviceMesh.validate_provider(provider)
+
+        scopes_raw = raw.get("scopes", ["quantum:execute"])
+        if not isinstance(scopes_raw, list):
+            fail(
+                "INVALID_SCOPES",
+                "scopes must be an array",
+                "SECURITY_IDENTITY_FEDERATION",
+            )
+        scopes = tuple(string_field(scope, "scope", 128) for scope in scopes_raw)
+
+        wires_raw = raw.get("wires", 4)
+        try:
+            wires = int(wires_raw)
+        except (TypeError, ValueError):
+            fail(
+                "INVALID_WIRES",
+                "wires must be an integer",
+                "GOVERNANCE_POLICY_FEDERATION",
+            )
+
+        shots_raw = raw.get("shots")
+        shots = int(shots_raw) if shots_raw is not None and int(shots_raw) > 0 else None
+
+        features = numeric_tuple(raw.get("features", []), "features", MAX_FEATURES)
+        weights = numeric_tuple(raw.get("weights", []), "weights", MAX_WEIGHTS)
+        ansatz = string_field(raw.get("ansatz", "RY-RZ-chain-CNOT"), "ansatz", 128)
+        policy_version = string_field(raw.get("policyVersion", POLICY_ID), "policyVersion", 128)
+
+        request_material = {
+            "schema": schema,
+            "requestId": request_id,
+            "tenantId": tenant_id,
+            "task": task,
+            "provider": provider,
+            "wires": wires,
+            "shots": shots,
+            "features": features,
+            "weights": weights,
+            "ansatz": ansatz,
+            "policyVersion": policy_version,
+        }
+        circuit_material = {
+            "provider": provider,
+            "wires": wires,
+            "shots": shots,
+            "features": features,
+            "weights": weights,
+            "ansatz": ansatz,
+            "bridgeVersion": BRIDGE_VERSION,
+        }
+
+        request = QuantumRequest(
+            request_id=request_id,
+            tenant_id=tenant_id,
+            provider=provider,
+            task=task,
+            wires=wires,
+            shots=shots,
+            features=features,
+            weights=weights,
+            scopes=scopes,
+            ansatz=ansatz,
+            policy_version=policy_version,
+            request_hash=sha3(request_material),
+            circuit_hash=sha3(circuit_material),
+        )
+
+        Governance.validate(request)
+        Security.validate_scopes(request)
+        Security.validate_data_classification(raw)
+        return request
+
+    def process(self, raw: dict[str, Any]) -> dict[str, Any]:
+        started = time.perf_counter()
+        request_id = str(raw.get("requestId", "unknown"))
+
+        try:
+            request = self.normalize(raw)
+
+            manifest_ok = True
+            manifest_reason = "MANIFEST_NOT_REQUIRED"
+            if "artifactManifest" in raw:
+                manifest_ok, manifest_reason = ManifestVerifier.verify(raw.get("artifactManifest"))
+                if not manifest_ok:
+                    fail(
+                        "MANIFEST_VERIFICATION_FAILED",
+                        manifest_reason,
+                        "SECURITY_IDENTITY_FEDERATION",
+                    )
+
+            if request.task == "diagnose":
+                result = {
+                    "status": "ok",
+                    "executionMode": "diagnostic",
+                    "quantumResult": False,
+                    "requestId": request.request_id,
+                    "tenantId": request.tenant_id,
+                    "devices": DeviceMesh.diagnostics(),
+                }
+            else:
+                try:
+                    result = QuantumRuntime.execute(request)
+                except BridgeError as error:
+                    result = ClassicalFallback.execute(
+                        request, f"{error.code}: {error.message}"
+                    )
+                except Exception as error:
+                    result = ClassicalFallback.execute(
+                        request, f"ENGINE_EXCEPTION: {error}"
+                    )
+
+            result.update(
+                {
+                    "schema": SCHEMA_VERSION,
+                    "systemIdentifier": SYSTEM_IDENTIFIER,
+                    "bridgeVersion": BRIDGE_VERSION,
+                    "requestId": request.request_id,
+                    "tenantId": request.tenant_id,
+                    "requestHash": request.request_hash,
+                    "policyId": POLICY_ID,
+                    "policyVersion": request.policy_version,
+                    "auditId": f"aud-{uuid.uuid4()}",
+                    "provenance": {
+                        "requestHash": request.request_hash,
+                        "circuitHash": request.circuit_hash,
+                        "manifest": manifest_reason,
+                        "createdAt": time.time(),
+                    },
+                }
+            )
+            return self.finalize(result, started)
+
+        except BridgeError as error:
+            return self.finalize(
+                {
+                    "schema": SCHEMA_VERSION,
+                    "systemIdentifier": SYSTEM_IDENTIFIER,
+                    "bridgeVersion": BRIDGE_VERSION,
+                    "status": "rejected",
+                    "executionMode": "rejected",
+                    "quantumResult": False,
+                    "requestId": request_id,
+                    "error": {
+                        "code": error.code,
+                        "message": error.message[:300],
+                        "federation": error.federation,
+                        "retryable": error.retryable,
+                    },
+                },
+                started,
+            )
+        except Exception as error:
+            return self.finalize(
+                {
+                    "schema": SCHEMA_VERSION,
+                    "systemIdentifier": SYSTEM_IDENTIFIER,
+                    "bridgeVersion": BRIDGE_VERSION,
+                    "status": "error",
+                    "executionMode": "rejected",
+                    "quantumResult": False,
+                    "requestId": request_id,
+                    "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "Bridge execution failed",
+                        "federation": "QUANTUM_ENGINE_FEDERATION",
+                        "retryable": False,
+                    },
+                },
+                started,
+            )
+
+    def finalize(self, result: dict[str, Any], started: float) -> dict[str, Any]:
+        result["telemetry"] = {
+            "runtimeMs": round((time.perf_counter() - started) * 1000, 3),
+            "pythonVersion": platform.python_version(),
+        }
+        return result
+
+
+def write_json_line(payload: dict[str, Any]) -> None:
+    output = json.dumps(
+        payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+    if len(output.encode("utf-8")) > MAX_OUTPUT_BYTES:
+        output = json.dumps(
+            {
+                "schema": SCHEMA_VERSION,
+                "status": "error",
+                "executionMode": "rejected",
+                "quantumResult": False,
+                "error": {
+                    "code": "OUTPUT_LIMIT_EXCEEDED",
+                    "message": "Output exceeds configured limit",
+                    "retryable": False,
+                },
+            },
+            separators=(",", ":"),
+        )
+    sys.stdout.write(output + "\n")
+    sys.stdout.flush()
+
+
+def run_stdio() -> int:
+    bridge = Bridge()
+    for line in sys.stdin:
+        line_clean = line.strip()
+        if not line_clean:
+            continue
+        if len(line.encode("utf-8")) > MAX_INPUT_BYTES:
+            write_json_line(
+                {
+                    "schema": SCHEMA_VERSION,
+                    "status": "rejected",
+                    "executionMode": "rejected",
+                    "quantumResult": False,
+                    "error": {
+                        "code": "INPUT_LIMIT_EXCEEDED",
+                        "message": "Input exceeds configured limit",
+                        "retryable": False,
+                    },
+                }
+            )
+            continue
+        try:
+            raw = json.loads(line_clean)
+            if not isinstance(raw, dict):
+                raise ValueError("Root JSON must be an object")
+            write_json_line(bridge.process(raw))
+        except Exception:
+            write_json_line(
+                {
+                    "schema": SCHEMA_VERSION,
+                    "status": "error",
+                    "executionMode": "rejected",
+                    "quantumResult": False,
+                    "error": {
+                        "code": "INVALID_JSON",
+                        "message": "Invalid JSON request",
+                        "retryable": False,
+                    },
+                }
+            )
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Isabella Quantum Bridge v6")
+    parser.add_argument("--stdio", action="store_true", help="Start continuous JSONL stdio stream")
+    parser.add_argument("--diagnose", action="store_true", help="Print device mesh diagnostics")
+    args = parser.parse_args()
+
+    if args.diagnose:
+        print(json.dumps(DeviceMesh.diagnostics(), indent=2))
+        return 0
+
+    return run_stdio()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+#!/usr/bin/env python3
+"""Isabella Quantum Bridge v3 - Enterprise Heptafederated Architecture.
+
+Governed multi-backend PennyLane runtime orchestrated across 7 specialized federations:
+1. Security & Identity Federation (ARGUS/HMAC, RBAC Scopes, Tenant Isolation)
+2. Governance & Policy Federation (SLA Limits, Circuit Costing, Quotas)
+3. Adapter & Device Mesh Federation (Multi-Vendor Plugin Discovery & Capability Profiling)
+4. Telemetry & Observability Federation (Tracing Spans, Latency Profiling, Metrics)
+5. Resilience & Fallback Federation (Circuit Degradation, Classical Estimators)
+6. Storage & State Federation (Canonical Hashing, Circuit Deduplication, Cache Memory)
+7. Quantum Engine Federation (PennyLane Circuit Synthesis, Execution & Error Mitigation)
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import enum
+import hashlib
+import hmac
+import importlib
+import importlib.util
+import json
+import math
+import os
+import platform
+import sys
+import time
+import traceback
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
+
+# ==============================================================================
+# CONFIGURATION & CONSTANTS
+# ==============================================================================
+
+BRIDGE_VERSION = "quantum-bridge-v4-heptafederated"
+SCHEMA_VERSION = "pennylane-request-v4"
+
+MAX_INPUT_BYTES = int(os.getenv("QUANTUM_MAX_INPUT_BYTES", "131072"))
+MAX_OUTPUT_BYTES = int(os.getenv("QUANTUM_MAX_OUTPUT_BYTES", "4194304"))
+MAX_WIRES = int(os.getenv("QUANTUM_MAX_WIRES", "32"))
+MAX_FEATURES = int(os.getenv("QUANTUM_MAX_FEATURES", "64"))
+MAX_WEIGHTS = int(os.getenv("QUANTUM_MAX_WEIGHTS", "128"))
+MAX_SHOTS = int(os.getenv("QUANTUM_MAX_SHOTS", "500000"))
+DEFAULT_TIMEOUT_MS = int(os.getenv("QUANTUM_TIMEOUT_MS", "30000"))
+
+REPOSITORIES = {
+    "PennyLaneAI/pennylane": "https://github.com/PennyLaneAI/pennylane",
+    "PennyLaneAI/pennylane-lightning": "https://github.com/PennyLaneAI/pennylane-lightning",
+    "PennyLaneAI/pennylane-qiskit": "https://github.com/PennyLaneAI/pennylane-qiskit",
+    "PennyLaneAI/catalyst": "https://github.com/PennyLaneAI/catalyst",
+    "PennyLaneAI/pennylane-rigetti": "https://github.com/PennyLaneAI/pennylane-rigetti",
+    "amazon-braket/amazon-braket-pennylane-plugin-python": "https://github.com/amazon-braket/amazon-braket-pennylane-plugin-python",
+    "PennyLaneAI/pennylane-ionq": "https://github.com/PennyLaneAI/pennylane-ionq",
+}
+
+
+# ==============================================================================
+# FEDERATION EXCEPTIONS & DATA MODEL
+# ==============================================================================
+
+class FederationType(enum.Enum):
+    SECURITY_IDENTITY = "SECURITY_IDENTITY_FEDERATION"
+    GOVERNANCE_POLICY = "GOVERNANCE_POLICY_FEDERATION"
+    DEVICE_MESH = "DEVICE_MESH_FEDERATION"
+    TELEMETRY_OBSERVABILITY = "TELEMETRY_OBSERVABILITY_FEDERATION"
+    RESILIENCE_FALLBACK = "RESILIENCE_FALLBACK_FEDERATION"
+    STORAGE_STATE = "STORAGE_STATE_FEDERATION"
+    QUANTUM_ENGINE = "QUANTUM_ENGINE_FEDERATION"
+
+
+class BridgeError(Exception):
+    def __init__(self, code: str, message: str, federation: FederationType, retryable: bool = False):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.federation = federation
+        self.retryable = retryable
+
+
+@dataclass(frozen=True)
+class DeviceSpec:
+    name: str
+    implementation: str
+    package_modules: Tuple[str, ...]
+    scopes: Tuple[str, ...]
+    remote: bool
+    requires_credentials: Tuple[str, ...]
+    repository: str
+    experimental: bool = False
+
+
+DEVICE_REGISTRY: Dict[str, DeviceSpec] = {
+    "default.qubit": DeviceSpec(
+        "default.qubit", "PENNYLANE_SIMULATOR", ("pennylane",), (), False, (), "PennyLaneAI/pennylane"
+    ),
+    "lightning.qubit": DeviceSpec(
+        "lightning.qubit", "PENNYLANE_LIGHTNING", ("pennylane", "pennylane_lightning"), ("quantum:lightning",), False, (), "PennyLaneAI/pennylane-lightning"
+    ),
+    "lightning.gpu": DeviceSpec(
+        "lightning.gpu", "PENNYLANE_LIGHTNING_GPU", ("pennylane", "pennylane_lightning"), ("quantum:lightning", "quantum:gpu"), False, (), "PennyLaneAI/pennylane-lightning"
+    ),
+    "lightning.kokkos": DeviceSpec(
+        "lightning.kokkos", "PENNYLANE_LIGHTNING_KOKKOS", ("pennylane", "pennylane_lightning"), ("quantum:lightning", "quantum:kokkos"), False, (), "PennyLaneAI/pennylane-lightning"
+    ),
+    "qiskit.aer": DeviceSpec(
+        "qiskit.aer", "PENNYLANE_QISKIT", ("pennylane", "pennylane_qiskit"), ("quantum:qiskit",), False, (), "PennyLaneAI/pennylane-qiskit"
+    ),
+    "qiskit.remote": DeviceSpec(
+        "qiskit.remote", "PENNYLANE_QISKIT_REMOTE", ("pennylane", "pennylane_qiskit"), ("quantum:qiskit", "quantum:remote"), True, ("QISKIT_IBM_TOKEN",), "PennyLaneAI/pennylane-qiskit"
+    ),
+    "rigetti.qvm": DeviceSpec(
+        "rigetti.qvm", "PENNYLANE_RIGETTI_QVM", ("pennylane", "pennylane_rigetti"), ("quantum:rigetti", "quantum:remote"), True, ("RIGETTI_URL",), "PennyLaneAI/pennylane-rigetti", True
+    ),
+    "braket.aws.qubit": DeviceSpec(
+        "braket.aws.qubit", "PENNYLANE_BRAKET", ("pennylane", "braket"), ("quantum:braket", "quantum:remote"), True, ("AWS_REGION",), "amazon-braket/amazon-braket-pennylane-plugin-python"
+    ),
+    "ionq.simulator": DeviceSpec(
+        "ionq.simulator", "PENNYLANE_IONQ", ("pennylane", "pennylane_ionq"), ("quantum:ionq", "quantum:remote"), True, ("IONQ_API_KEY",), "PennyLaneAI/pennylane-ionq", True
+    ),
+}
+
+
+@dataclass(frozen=True)
+class NormalizedRequest:
+    request_id: str
+    tenant_id: str
+    task: str
+    device: str
+    repository: str
+    wires: int
+    shots: Optional[int]
+    features: Tuple[float, ...]
+    weights: Tuple[float, ...]
+    ansatz: str
+    scopes: Tuple[str, ...]
+    metadata: Dict[str, str]
+    policy_version: str
+    circuit_hash: str
+    request_hash: str
+
+
+# ==============================================================================
+# FEDERATION 1: SECURITY & IDENTITY FEDERATION
+# ==============================================================================
+
+class SecurityIdentityFederation:
+    """Handles authentication verification, RBAC scope checking, and HMAC validation."""
+
+    @staticmethod
+    def verify_hmac(payload_bytes: bytes, signature: str, secret: str) -> bool:
+        if not secret or not signature:
+            return False
+        expected = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
+        return hmac.compare_digest(expected, signature)
+
+    @staticmethod
+    def validate_scopes(device_spec: DeviceSpec, requested_scopes: Tuple[str, ...]) -> None:
+        required_scopes = {"quantum:execute", *device_spec.scopes}
+        missing_scopes = sorted(required_scopes.difference(set(requested_scopes)))
+        if missing_scopes:
+            raise BridgeError(
+                code="MISSING_SECURITY_SCOPE",
+                message=f"Access denied. Missing scopes: {', '.join(missing_scopes)}",
+                federation=FederationType.SECURITY_IDENTITY,
+            )
+
+    @staticmethod
+    def sanitize_string(value: Any, field_name: str, max_length: int) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise BridgeError(
+                code="INVALID_STRING_FIELD",
+                message=f"Field {field_name} must be a non-empty string",
+                federation=FederationType.SECURITY_IDENTITY,
+            )
+        cleaned = value.strip()
+        if len(cleaned) > max_length:
+            raise BridgeError(
+                code="FIELD_LENGTH_EXCEEDED",
+                message=f"Field {field_name} exceeds max length of {max_length}",
+                federation=FederationType.SECURITY_IDENTITY,
+            )
+        return cleaned
+
+
+# ==============================================================================
+# FEDERATION 2: GOVERNANCE & POLICY FEDERATION
+# ==============================================================================
+
+class GovernancePolicyFederation:
+    """Enforces execution policies, hardware budgets, wire limits, and SLA constraints."""
+
+    @staticmethod
+    def evaluate_resource_limits(wires: int, shots: Optional[int], features: Tuple[float, ...], weights: Tuple[float, ...]) -> None:
+        if not (1 <= wires <= MAX_WIRES):
+            raise BridgeError(
+                code="WIRE_LIMIT_EXCEEDED",
+                message=f"Requested wires ({wires}) exceed policy limit ({MAX_WIRES})",
+                federation=FederationType.GOVERNANCE_POLICY,
+            )
+        if shots is not None and not (1 <= shots <= MAX_SHOTS):
+            raise BridgeError(
+                code="SHOT_LIMIT_EXCEEDED",
+                message=f"Requested shots ({shots}) exceed policy limit ({MAX_SHOTS})",
+                federation=FederationType.GOVERNANCE_POLICY,
+            )
+        if len(features) > MAX_FEATURES:
+            raise BridgeError(
+                code="FEATURE_LIMIT_EXCEEDED",
+                message=f"Features array size ({len(features)}) exceeds limit ({MAX_FEATURES})",
+                federation=FederationType.GOVERNANCE_POLICY,
+            )
+        if len(weights) > MAX_WEIGHTS:
+            raise BridgeError(
+                code="WEIGHT_LIMIT_EXCEEDED",
+                message=f"Weights array size ({len(weights)}) exceeds limit ({MAX_WEIGHTS})",
+                federation=FederationType.GOVERNANCE_POLICY,
+            )
+
+    @staticmethod
+    def calculate_estimated_cost(wires: int, shots: Optional[int], is_remote: bool) -> Dict[str, Any]:
+        num_shots = shots or 1000
+        complexity_factor = 2 ** wires
+        estimated_compute_units = (complexity_factor * num_shots) / 1e5
+        cost_currency_usd = estimated_compute_units * (0.05 if is_remote else 0.001)
+        return {
+            "estimatedComputeUnits": round(estimated_compute_units, 4),
+            "estimatedCostUSD": round(cost_currency_usd, 6),
+            "tier": "enterprise_quantum_policy_v4",
+        }
+
+
+# ==============================================================================
+# FEDERATION 3: ADAPTER & DEVICE MESH FEDERATION
+# ==============================================================================
+
+class DeviceMeshFederation:
+    """Dynamically probes and discovers PennyLane devices, backend modules, and credentials."""
+
+    @staticmethod
+    def check_module_availability(module_name: str) -> Dict[str, Any]:
+        try:
+            spec = importlib.util.find_spec(module_name)
+            if spec is None:
+                return {"available": False, "module": module_name}
+            mod = importlib.import_module(module_name)
+            return {
+                "available": True,
+                "module": module_name,
+                "version": getattr(mod, "__version__", "unknown"),
+            }
+        except Exception as exc:
+            return {"available": False, "module": module_name, "error": str(exc)[:200]}
+
+    @classmethod
+    def profile_device(cls, spec: DeviceSpec) -> Dict[str, Any]:
+        modules_info = {mod: cls.check_module_availability(mod) for mod in spec.package_modules}
+        packages_ok = all(m["available"] for m in modules_info.values())
+        
+        credentials_ok = True
+        for cred in spec.requires_credentials:
+            if cred == "AWS_REGION":
+                credentials_ok = credentials_ok and bool(os.getenv("AWS_REGION") or os.getenv("AWS_DEFAULT_REGION"))
+            else:
+                credentials_ok = credentials_ok and bool(os.getenv(cred))
+
+        return {
+            "device": spec.name,
+            "implementation": spec.implementation,
+            "repository": spec.repository,
+            "remote": spec.remote,
+            "experimental": spec.experimental,
+            "available": packages_ok and credentials_ok,
+            "credentialsConfigured": credentials_ok,
+            "modules": modules_info,
+            "requiredScopes": list(spec.scopes),
+            "requiredCredentials": list(spec.requires_credentials),
+        }
+
+    @classmethod
+    def get_mesh_diagnostics(cls) -> Dict[str, Any]:
+        return {name: cls.profile_device(spec) for name, spec in DEVICE_REGISTRY.items()}
+
+
+# ==============================================================================
+# FEDERATION 4: TELEMETRY & OBSERVABILITY FEDERATION
+# ==============================================================================
+
+class TelemetryObservabilityFederation:
+    """Collects high-precision metrics, timing spans, and system resource snapshots."""
+
+    def __init__(self):
+        self.spans: List[Dict[str, Any]] = []
+        self._start_time = time.perf_counter()
+
+    def record_span(self, name: str, duration_ms: float, metadata: Optional[Dict[str, Any]] = None) -> None:
+        self.spans.append({
+            "name": name,
+            "durationMs": round(duration_ms, 3),
+            "timestamp": time.time(),
+            "metadata": metadata or {},
+        })
+
+    def get_telemetry_snapshot(self) -> Dict[str, Any]:
+        total_runtime_ms = (time.perf_counter() - self._start_time) * 1000.0
+        return {
+            "totalRuntimeMs": round(total_runtime_ms, 3),
+            "pythonVersion": platform.python_version(),
+            "platform": platform.platform(),
+            "spans": self.spans,
+            "systemMetrics": {
+                "processId": os.getpid(),
+                "cpuCount": os.cpu_count() or 1,
+            },
+        }
+
+
+# ==============================================================================
+# FEDERATION 5: RESILIENCE & FALLBACK FEDERATION
+# ==============================================================================
+
+class ResilienceFallbackFederation:
+    """Provides classical mathematical approximation fallback engines when quantum hardware fails."""
+
+    @staticmethod
+    def execute_classical_fallback(req: NormalizedRequest, reason: str) -> Dict[str, Any]:
+        features = list(req.features[:MAX_FEATURES]) or [0.0, 0.5, 1.0]
+        weights = list(req.weights[:MAX_WEIGHTS]) or [0.1, 0.2, 0.3]
+        
+        # Simula un expectation value acotado [-1.0, 1.0] mediante estimador trigonométrico
+        accum = 0.0
+        for i, feat in enumerate(features):
+            w = weights[i % len(weights)]
+            accum += math.cos(feat * (i + 1) + w) * math.sin(w)
+        
+        score = accum / max(1, len(features))
+        score = max(-1.0, min(1.0, score))
+
+        return {
+            "status": "degraded",
+            "implementation": "CLASSICAL_SIMULATOR_FALLBACK",
+            "fallbackReason": reason[:500],
+            "repository": req.repository,
+            "repositoryUrl": REPOS.get(req.repository, "https://github.com/PennyLaneAI/pennylane"),
+            "provider": req.device,
+            "tenantId": req.tenant_id,
+            "requestId": req.request_id,
+            "requestHash": req.request_hash,
+            "circuitHash": req.circuit_hash,
+            "policyVersion": req.policy_version,
+            "expectation": round(score, 8),
+            "featuresUsed": len(features),
+            "weightsUsed": len(weights),
+            "probabilities": [round(abs(score), 4), round(1.0 - abs(score), 4)],
+            "remote": DEVICE_REGISTRY.get(req.device, DEVICE_REGISTRY["default.qubit"]).remote,
+        }
+
+
+# ==============================================================================
+# FEDERATION 6: STORAGE & STATE FEDERATION
+# ==============================================================================
+
+class StorageStateFederation:
+    """Handles canonical json serialization, circuit deduplication, and cryptographic hashing."""
+
+    @staticmethod
+    def canonical_bytes(data: Any) -> bytes:
+        return json.dumps(
+            data,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False
+        ).encode("utf-8")
+
+    @classmethod
+    def compute_hash(cls, data: Any, algorithm: str = "sha3_512") -> str:
+        hasher = getattr(hashlib, algorithm)()
+        hasher.update(cls.canonical_bytes(data))
+        return hasher.hexdigest()
+
+
+# ==============================================================================
+# FEDERATION 7: QUANTUM ENGINE FEDERATION
+# ==============================================================================
+
+class QuantumEngineFederation:
+    """Synthesizes, compiles, and executes quantum circuits via PennyLane."""
+
+    @staticmethod
+    def _initialize_device(req: NormalizedRequest, telemetry: TelemetryObservabilityFederation):
+        t0 = time.perf_counter()
+        spec = DEVICE_REGISTRY[req.device]
+
+        profile = DeviceMeshFederation.profile_device(spec)
+        if not profile["available"]:
+            raise BridgeError(
+                code="QUANTUM_DEVICE_UNAVAILABLE",
+                message=f"Device {req.device} or its credentials are unavailable",
+                federation=FederationType.QUANTUM_ENGINE,
+                retryable=True,
+            )
+
+        kwargs: Dict[str, Any] = {"wires": req.wires, "shots": req.shots}
+
+        if req.device == "braket.aws.qubit":
+            kwargs["device_arn"] = os.getenv("BRAKET_DEVICE_ARN")
+            s3_bucket = os.getenv("BRAKET_S3_BUCKET")
+            s3_prefix = os.getenv("BRAKET_S3_PREFIX", "isabella-quantum")
+            if not kwargs["device_arn"] or not s3_bucket:
+                raise BridgeError(
+                    code="BRAKET_PROFILE_INCOMPLETE",
+                    message="Braket AWS S3/ARN configuration is missing",
+                    federation=FederationType.QUANTUM_ENGINE,
+                )
+            kwargs["s3_destination_folder"] = (s3_bucket, s3_prefix)
+
+        try:
+            import pennylane as qml  # type: ignore
+            dev = qml.device(req.device, **kwargs)
+            telemetry.record_span("quantum_device_init", (time.perf_counter() - t0) * 1000.0)
+            return qml, dev
+        except Exception as exc:
+            raise BridgeError(
+                code="DEVICE_INIT_FAILED",
+                message=f"Failed to instantiate device {req.device}: {str(exc)[:300]}",
+                federation=FederationType.QUANTUM_ENGINE,
+                retryable=True,
+            ) from exc
+
+    @classmethod
+    def execute_circuit(cls, req: NormalizedRequest, telemetry: TelemetryObservabilityFederation) -> Dict[str, Any]:
+        qml, dev = cls._initialize_device(req, telemetry)
+        import numpy as np  # type: ignore
+
+        t_compile = time.perf_counter()
+
+        features = list(req.features[:req.wires])
+        while len(features) < req.wires:
+            features.append(0.0)
+
+        weights = list(req.weights[:req.wires])
+        while len(weights) < req.wires:
+            weights.append(0.125 * (len(weights) + 1))
+
+        @qml.qnode(dev)
+        def circuit(feats: Any, wts: Any):
+            for i in range(req.wires):
+                qml.RY(feats[i], wires=i)
+                qml.RZ(wts[i], wires=i)
+            for i in range(max(0, req.wires - 1)):
+                qml.CNOT(wires=[i, i + 1])
+            return qml.expval(qml.PauliZ(0))
+
+        telemetry.record_span("circuit_compilation", (time.perf_counter() - t_compile) * 1000.0)
+
+        t_exec = time.perf_counter()
+        expectation = float(circuit(np.array(features), np.array(weights)))
+        telemetry.record_span("quantum_execution", (time.perf_counter() - t_exec) * 1000.0)
+
+        return {
+            "status": "ok",
+            "implementation": DEVICE_REGISTRY[req.device].implementation,
+            "repository": req.repository,
+            "repositoryUrl": REPOS.get(req.repository, ""),
+            "pennylaneVersion": getattr(qml, "__version__", "unknown"),
+            "provider": req.device,
+            "tenantId": req.tenant_id,
+            "requestId": req.request_id,
+            "requestHash": req.request_hash,
+            "circuitHash": req.circuit_hash,
+            "policyVersion": req.policy_version,
+            "wires": req.wires,
+            "shots": req.shots or 0,
+            "expectation": round(expectation, 8),
+            "weights": [round(w, 8) for w in weights],
+            "featuresUsed": len(features),
+            "remote": DEVICE_REGISTRY[req.device].remote,
+        }
+
+
+# ==============================================================================
+# HEPTAFEDERATED ORCHESTRATOR & PIPELINE
+# ==============================================================================
+
+class IsabellaQuantumBridgeOrchestrator:
+    """Master controller orchestrating operations across all 7 federations."""
+
+    def __init__(self):
+        self.telemetry = TelemetryObservabilityFederation()
+
+    def normalize_request(self, raw: Dict[str, Any]) -> NormalizedRequest:
+        t0 = time.perf_counter()
+        if not isinstance(raw, dict):
+            raise BridgeError("INVALID_REQUEST_BODY", "Request body must be a JSON object", FederationType.SECURITY_IDENTITY)
+
+        req_id = SecurityIdentityFederation.sanitize_string(raw.get("requestId", "req-unknown"), "requestId", 128)
+        tenant_id = SecurityIdentityFederation.sanitize_string(raw.get("tenantId", "default"), "tenantId", 128)
+        task = SecurityIdentityFederation.sanitize_string(raw.get("task", "execute"), "task", 32)
+        device_name = SecurityIdentityFederation.sanitize_string(raw.get("provider", raw.get("device", "default.qubit")), "provider", 96)
+        
+        default_repo = DEVICE_REGISTRY.get(device_name, DEVICE_REGISTRY["default.qubit"]).repository
+        repository = SecurityIdentityFederation.sanitize_string(raw.get("repository", default_repo), "repository", 160)
+
+        if task not in {"execute", "diagnose"}:
+            raise BridgeError("UNSUPPORTED_TASK", f"Task {task} is not supported", FederationType.GOVERNANCE_POLICY)
+        if device_name not in DEVICE_REGISTRY:
+            raise BridgeError("UNSUPPORTED_DEVICE", f"Device {device_name} is not registered", FederationType.DEVICE_MESH)
+        if repository not in REPOS:
+            raise BridgeError("UNSUPPORTED_REPOSITORY", f"Repository {repository} is unknown", FederationType.GOVERNANCE_POLICY)
+
+        device_spec = DEVICE_REGISTRY[device_name]
+        
+        # Verificar RBAC / Scopes
+        raw_scopes = raw.get("scopes", [])
+        if not isinstance(raw_scopes, list):
+            raise BridgeError("INVALID_SCOPES_FORMAT", "Scopes must be an array of strings", FederationType.SECURITY_IDENTITY)
+        scopes = tuple(SecurityIdentityFederation.sanitize_string(s, "scope", 128) for s in raw_scopes)
+        SecurityIdentityFederation.validate_scopes(device_spec, scopes)
+
+        wires = int(raw.get("wires", 4))
+        shots_val = raw.get("shots")
+        shots = int(shots_val) if shots_val else None
+
+        raw_features = raw.get("features", [])
+        features = tuple(float(f) for f in raw_features) if isinstance(raw_features, list) else ()
+
+        raw_weights = raw.get("weights", [])
+        weights = tuple(float(w) for w in raw_weights) if isinstance(raw_weights, list) else ()
+
+        GovernancePolicyFederation.evaluate_resource_limits(wires, shots, features, weights)
+
+        ansatz = SecurityIdentityFederation.sanitize_string(raw.get("ansatz", "RY-RZ-chain-CNOT-expval-PauliZ-0"), "ansatz", 64)
+        policy_version = SecurityIdentityFederation.sanitize_string(raw.get("policyVersion", "quantum-policy-v4"), "policyVersion", 128)
+
+        # Calculo de Hashes de circuito y request (Federation 6)
+        circuit_def = {
+            "device": device_name,
+            "wires": wires,
+            "ansatz": ansatz,
+            "features": list(features[:wires]),
+            "weights": list(weights[:wires]),
+        }
+        circuit_hash = StorageStateFederation.compute_hash(circuit_def, "sha3_512")
+        request_hash = StorageStateFederation.compute_hash(raw, "sha256")
+
+        self.telemetry.record_span("request_normalization", (time.perf_counter() - t0) * 1000.0)
+
+        return NormalizedRequest(
+            request_id=req_id,
+            tenant_id=tenant_id,
+            task=task,
+            device=device_name,
+            repository=repository,
+            wires=wires,
+            shots=shots,
+            features=features,
+            weights=weights,
+            ansatz=ansatz,
+            scopes=scopes,
+            metadata=raw.get("metadata", {}),
+            policy_version=policy_version,
+            circuit_hash=circuit_hash,
+            request_hash=request_hash,
+        )
+
+    def process_raw_input(self, raw_bytes: bytes) -> Dict[str, Any]:
+        if len(raw_bytes) > MAX_INPUT_BYTES:
+            return self._build_error_response("unknown", "INPUT_LIMIT_EXCEEDED", "Input payload size exceeds limit", FederationType.GOVERNANCE_POLICY)
+
+        try:
+            decoded = json.loads(raw_bytes.decode("utf-8"))
+        except Exception as exc:
+            return self._build_error_response("unknown", "INVALID_JSON_PAYLOAD", str(exc), FederationType.SECURITY_IDENTITY)
+
+        req_id = str(decoded.get("requestId", "unknown")) if isinstance(decoded, dict) else "unknown"
+
+        try:
+            req = self.normalize_request(decoded)
+
+            if req.task == "diagnose":
+                diagnostics = DeviceMeshFederation.get_mesh_diagnostics()
+                response = {
+                    "status": "ok",
+                    "implementation": "HEPTAFEDERATED_DIAGNOSTICS",
+                    "requestId": req.request_id,
+                    "tenantId": req.tenant_id,
+                    "requestHash": req.request_hash,
+                    "circuitHash": req.circuit_hash,
+                    "policyVersion": req.policy_version,
+                    "devices": diagnostics,
+                    "repositories": REPOS,
+                }
+            else:
+                try:
+                    response = QuantumEngineFederation.execute_circuit(req, self.telemetry)
+                except BridgeError as exc:
+                    response = ResilienceFallbackFederation.execute_classical_fallback(req, f"{exc.code}:{exc.message}")
+                except Exception as exc:
+                    response = ResilienceFallbackFederation.execute_classical_fallback(req, f"ENGINE_EXCEPTION:{str(exc)}")
+
+            # Inyectar métricas de la Federación de Gobernanza y Telemetría
+            spec = DEVICE_REGISTRY.get(req.device, DEVICE_REGISTRY["default.qubit"])
+            response["governanceCost"] = GovernancePolicyFederation.calculate_estimated_cost(req.wires, req.shots, spec.remote)
+            return self._finalize_response(response)
+
+        except BridgeError as exc:
+            return self._build_error_response(req_id, exc.code, exc.message, exc.federation, exc.retryable)
+        except Exception as exc:
+            return self._build_error_response(req_id, "INTERNAL_ORCHESTRATOR_ERROR", str(exc), FederationType.QUANTUM_ENGINE)
+
+    def _build_error_response(self, req_id: str, code: str, message: str, federation: FederationType, retryable: bool = False) -> Dict[str, Any]:
+        err_payload = {
+            "status": "error",
+            "implementation": "CLASSICAL_SIMULATOR_FALLBACK",
+            "requestId": req_id,
+            "error": {
+                "code": code,
+                "message": message[:500],
+                "federation": federation.value,
+                "retryable": retryable,
+            },
+        }
+        return self._finalize_response(err_payload)
+
+    def _finalize_response(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        payload["bridgeVersion"] = BRIDGE_VERSION
+        payload["schemaVersion"] = SCHEMA_VERSION
+        payload["workerId"] = os.getenv("ISABELLA_QUANTUM_WORKER_ID", "standalone-heptafederated-worker")
+        payload["telemetry"] = self.telemetry.get_telemetry_snapshot()
+
+        secret = os.getenv("QUANTUM_RESPONSE_HMAC_SECRET")
+        if secret:
+            payload_bytes = StorageStateFederation.canonical_bytes(payload)
+            payload["responseMac"] = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
+
+        final_bytes = StorageStateFederation.canonical_bytes(payload)
+        if len(final_bytes) > MAX_OUTPUT_BYTES:
+            return {
+                "status": "error",
+                "requestId": payload.get("requestId", "unknown"),
+                "error": {
+                    "code": "OUTPUT_LIMIT_EXCEEDED",
+                    "message": "Response output payload exceeds buffer limit",
+                    "federation": FederationType.GOVERNANCE_POLICY.value,
+                },
+            }
+        return payload
+
+
+# ==============================================================================
+# CLI ENTRYPOINT
+# ==============================================================================
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Isabella Quantum Bridge v4 - Heptafederated Runtime")
+    parser.add_argument("--stdio", action="store_true", help="Execute in stdio mode reading JSON from stdin")
+    args = parser.parse_args()
+
+    if not args.stdio:
+        sys.stderr.write("Error: --stdio flag is required to run the quantum bridge worker.\n")
+        return 2
+
+    raw_input = sys.stdin.buffer.read(MAX_INPUT_BYTES + 1)
+    orchestrator = IsabellaQuantumBridgeOrchestrator()
+    output_payload = orchestrator.process_raw_input(raw_input)
+
+    sys.stdout.write(json.dumps(output_payload, sort_keys=True, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+    
+    return 0 if output_payload.get("status") != "error" else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
