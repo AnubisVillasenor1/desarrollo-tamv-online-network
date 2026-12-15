@@ -235,7 +235,14 @@ test("MSR-F runtime uses serializable transactions and verifies signatures befor
   assert.match(runtime, /ON CONFLICT DO NOTHING/u);
   assert.match(runtime, /MSR_F_EQUIVOCATION/u);
   assert.match(runtime, /pg_advisory_xact_lock/u);
+  assert.match(runtime, /validatePersistedCertificate/u);
+  assert.match(runtime, /existingCertificate/u);
+  assert.match(runtime, /post-finality|already certified/u);
   assert.match(runtime, /MSR_F_N5_ROLLBACK/u);
+
+  const integration = await readFile(new URL("../scripts/msr-f-postgres-integration.mjs", import.meta.url), "utf8");
+  assert.match(integration, /replayedStrongCertificate/u);
+  assert.match(integration, /strongCertificateReplayStable/u);
 });
 
 
