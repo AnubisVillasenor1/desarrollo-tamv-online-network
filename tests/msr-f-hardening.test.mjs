@@ -16,7 +16,7 @@ import {
   recordWatermarkHead,
 } from "../lib/msr/v2/federation-runtime.ts";
 import { quorumCertSignableBytes } from "../lib/msr/v2/receipt.ts";
-import { watermarkSignableBytes } from "../lib/msr/v2/watermark.ts";
+import { verifyWatermarkAttestation, watermarkSignableBytes } from "../lib/msr/v2/watermark.ts";
 
 test("SVP is fail-closed and trace hash is deterministic", () => {
   const base = {
@@ -268,6 +268,13 @@ test("HWM persistence rejects a signed head lower than the monotonic database he
 test("peer watermark quorum assessment uses latest sealed epoch and persisted local head", async () => {
   const keys = makeValidatorKeys();
   const attestations = keys.slice(1, 3).map((key) => signedWatermark(key, { epoch: 3, height: 9 }));
+  const directMembership = {
+    federation: 1,
+    epoch: 3,
+    quorum: 2,
+    validators: Object.fromEntries(keys.map((key) => [key.id, { alg: "ed25519", pub: key.publicHex }])),
+  };
+  assert.equal(attestations.filter((attestation) => verifyWatermarkAttestation(attestation, directMembership)).length, 2);
   const peerRows = attestations.map((attestation) => ({
     attester_id: attestation.attester,
     epoch: attestation.epoch,
@@ -284,6 +291,7 @@ test("peer watermark quorum assessment uses latest sealed epoch and persisted lo
     federation: 1,
     validatorId: keys[0].id,
   });
+  assert.equal(behind.assessment.validAttestations, 2);
   assert.equal(behind.assessment.status, "ROLLBACK_DETECTED");
   assert.equal(behind.n5Required, true);
   assert.equal(behind.watermarkClear, false);
