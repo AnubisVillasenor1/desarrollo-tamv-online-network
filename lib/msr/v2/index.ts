@@ -5,9 +5,11 @@
  *  - Implementado y probado: canonicalización, Merkle con separación de
  *    dominio, checkpoints firmados, recibos, verificador determinista, motor
  *    de políticas, máquina de estados e idempotencia en un proceso.
- *  - No implementado aquí: persistencia transaccional con restricción UNIQUE,
- *    outbox/inbox, testigos reales, anclaje externo, ML-DSA/SLH-DSA,
- *    consenso distribuido y verificación de firmas de testigos.
+ *  - MSR-F runtime implementado: persistencia PostgreSQL SERIALIZABLE,
+ *    votos Ed25519, certificados de quórum, aristas y HWM monotónico mediante
+ *    lib/msr/v2/federation-runtime.ts y /api/v2/msr/federation/*.
+ *  - Pendiente de infraestructura: gossip entre nodos, anclaje monotónico
+ *    externo/hardware, ML-DSA/SLH-DSA y consenso entre procesos independientes.
  */
 export {
   MSR_CANONICALIZATION,
