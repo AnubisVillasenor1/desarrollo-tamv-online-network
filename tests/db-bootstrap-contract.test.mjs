@@ -36,5 +36,5 @@ test("the retained Drizzle snapshot is never replayed beside the overlapping 000
 
   assert.ok(overlap.length > 0, "fixture should preserve awareness of the historical overlapping schema sources");
   assert.doesNotMatch(bootstrap, /database["',\\s]+["']base-schema\.sql/u);
-  assert.match(snapshot, /not be executed together with migrations/u);
+  assert.match(snapshot, /Never execute it together with migrations/u);
 });
