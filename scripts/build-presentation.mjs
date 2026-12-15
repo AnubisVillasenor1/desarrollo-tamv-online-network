@@ -25,16 +25,40 @@ export const MARKDOWN_PATH = "docs/presentation/tamv-executive-brief.md";
 const read = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null);
 
 export function parseScorecard(text) {
-  const row = (label) => {
-    const match = new RegExp(`^\\| ${label} \\| (\\d+) / (\\d+) \\|`, "mu").exec(text);
-    return match ? { points: Number(match[1]), total: Number(match[2]) } : null;
+  if (typeof text !== "string" || text.length === 0) return null;
+
+  const labels = {
+    verified: "Verificado en el repositorio",
+    declared: "Declarado, sin ejecución comprobable",
+    unknown: "Desconocido: requiere sistema vivo",
+    missing: "Ausente",
   };
-  return {
-    verified: row("Verificado en el repositorio"),
-    declared: row("Declarado, sin ejecución comprobable"),
-    unknown: row("Desconocido: requiere sistema vivo"),
-    missing: row("Ausente"),
-  };
+  const lines = text.split(/\r?\n/u).map((line) => line.trim());
+  const result = {};
+
+  for (const [key, label] of Object.entries(labels)) {
+    const line = lines.find((candidate) => candidate.split("|").map((column) => column.trim())[1] === label);
+    if (!line) return null;
+
+    const columns = line.split("|").map((column) => column.trim());
+    const match = /^(\d+)\s*\/\s*(\d+)$/u.exec(columns[2] ?? "");
+    if (!match) return null;
+
+    const points = Number(match[1]);
+    const total = Number(match[2]);
+    if (!Number.isSafeInteger(points) || !Number.isSafeInteger(total) || total < 1 || points < 0 || points > total) {
+      return null;
+    }
+    result[key] = { points, total };
+  }
+
+  const rows = Object.values(result);
+  const expectedTotal = result.verified.total;
+  if (rows.some((row) => row.total !== expectedTotal) ||
+      rows.reduce((sum, row) => sum + row.points, 0) !== expectedTotal) {
+    return null;
+  }
+  return result;
 }
 
 function escapeHtml(value) {
@@ -48,10 +72,18 @@ function escapeHtml(value) {
 export function buildFacts({ scorecardText, deployment, testFiles, packageJson }) {
   const facts = [];
   const scorecard = scorecardText ? parseScorecard(scorecardText) : null;
+  if (scorecardText && !scorecard) {
+    throw new TypeError("El marcador de preparación está incompleto o sus puntos no suman el total declarado.");
+  }
 
-  if (scorecard?.verified && scorecard.declared && scorecard.unknown && scorecard.missing) {
+  if (scorecard) {
     const total = scorecard.verified.total;
-    const pct = (value) => `${Math.round((value / total) * 1000) / 10} %`.replace(".", ",");
+    const pct = (value) => {
+      if (!Number.isSafeInteger(value) || total < 1 || value < 0 || value > total) {
+        throw new RangeError("El marcador contiene un numerador o denominador inválido.");
+      }
+      return `${(Math.round((value / total) * 1000) / 10).toString().replace(".", ",")} %`;
+    };
     facts.push({
       claim: `Marcador de preparación: ${pct(scorecard.verified.points)} verificado, ${pct(
         scorecard.verified.points + scorecard.declared.points,
@@ -144,13 +176,13 @@ ${slide.sources.length > 0 ? `        <p class="sources">Fuentes: ${slide.source
   <meta name="tamv:source" content="${escapeHtml(generatedFrom)}">
   <title>${escapeHtml(deck.title)} — guion ejecutivo</title>
   <style>
-    :root { color-scheme: dark; --bg:#0b1020; --fg:#f4f6fb; --muted:#9aa6c0; --accent:#7ad1c3; --line:#243049; }
+    :root { color-scheme: light; --bg:#f7f9fc; --surface:#ffffff; --fg:#14243a; --muted:#56657a; --accent:#1759a8; --line:#d9e2ed; }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
     main { scroll-snap-type: y mandatory; height: 100vh; overflow-y: auto; }
-    .slide { scroll-snap-align: start; min-height: 100vh; padding: 8vh 8vw; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--line); }
-    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem; margin: 0 0 1.2rem; }
-    h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); margin: 0 0 2rem; line-height: 1.15; }
+    .slide { scroll-snap-align: start; min-height: 100vh; padding: 8vh 8vw; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(135deg, var(--surface) 0%, #f0f4fa 100%); border-bottom: 1px solid var(--line); }
+    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem; font-weight: 700; margin: 0 0 1.2rem; }
+    h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); margin: 0 0 2rem; line-height: 1.15; max-width: 22ch; }
     ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .9rem; max-width: 70ch; }
     li { font-size: clamp(1rem, 1.6vw, 1.35rem); line-height: 1.5; }
     .sources { color: var(--muted); font-size: .9rem; margin-top: 2.2rem; }
