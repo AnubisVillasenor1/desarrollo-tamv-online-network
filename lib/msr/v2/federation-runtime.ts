@@ -389,6 +389,32 @@ export async function recordWatermarkHead(
     if (certificate.rows.length === 0) {
       throw new FederationRuntimeError("MSR_F_WATERMARK_HEAD_UNKNOWN", "Watermark must point to an existing quorum certificate.", 422);
     }
+    // Retain every authenticated peer statement, not only the latest head.
+    const recordedAttestation = await client.query(
+      `INSERT INTO public.msr_v2_hwm_attestations
+        (federation_id, attester_id, epoch, height, head_cert_sha256, signature)
+       VALUES ($1,$2,$3,$4,$5,$6)
+       ON CONFLICT (federation_id, attester_id, epoch, height) DO NOTHING
+       RETURNING attester_id`,
+      [attestation.federation, attestation.attester, attestation.epoch, attestation.height,
+       attestation.headCertSha256, Buffer.from(attestation.signature, "hex")],
+    );
+    if (recordedAttestation.rows.length === 0) {
+      const existingAttestation = await client.query(
+        `SELECT head_cert_sha256, signature
+           FROM public.msr_v2_hwm_attestations
+          WHERE federation_id=$1 AND attester_id=$2 AND epoch=$3 AND height=$4
+          FOR KEY SHARE`,
+        [attestation.federation, attestation.attester, attestation.epoch, attestation.height],
+      );
+      const priorAttestation = existingAttestation.rows[0];
+      const sameAttestation = priorAttestation?.head_cert_sha256 === attestation.headCertSha256 &&
+        Buffer.from(priorAttestation.signature as Uint8Array).equals(Buffer.from(attestation.signature, "hex"));
+      if (!sameAttestation) {
+        throw new FederationRuntimeError("MSR_F_N5_EQUIVOCATION", "An attester already persisted a different signed head at this epoch and height.", 409);
+      }
+    }
+
     const prior = await client.query(
       `SELECT epoch, height, head_cert_sha256, state_hash, signature
          FROM public.msr_v2_hwm_heads
