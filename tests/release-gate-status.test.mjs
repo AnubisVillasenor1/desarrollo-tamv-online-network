@@ -11,6 +11,7 @@ test("the recorded production gate snapshot is valid and source-anchored", () =>
   assert.deepEqual(validateGateSnapshot(status), []);
   assert.match(status.assessedCommit, /^[0-9a-f]{40}$/u);
   assert.equal(status.criticalGates.length, 4);
+  assert.ok(status.supplementalChecks.every((check) => typeof check.label === "string" && check.label.length > 0));
 });
 
 test("blocked, failed and not-run gates are never counted as passed", () => {
