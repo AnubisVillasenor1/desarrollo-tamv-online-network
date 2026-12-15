@@ -14,16 +14,16 @@ Se preservó el historial: las migraciones 0029 y 0030 ya estaban asignadas a ot
 | `0039_msr_f_bookpi_outbox.sql` | Outbox transaccional inmutable y funciones de leasing, ack y retry con `SKIP LOCKED`. |
 | `0040_bookpi_actor_scoped_ledger.sql` | Sink BookPI compatible con Isabella: cadena por actor, canonical obligatorio, SHA-256, sello SHA3-512, RLS y append-only. |
 | `0041_bookpi_actor_scoped_chain_validation.sql` | Verificación de integridad por actor con predicado SQL explícito y comprobación de `app.actor_id`, incluso si el rol de conexión puede omitir RLS. |
-| `0042_msr_f_bookpi_outbox_crash_recovery.sql` | Refuerza la consistencia de la concesión y pone en `dead_letter` leases expirados que ya alcanzaron el máximo de intentos, incluso si el worker murió antes de reportar el fallo.
+| `0042_msr_f_bookpi_outbox_crash_recovery.sql` | Refuerza la consistencia de la concesión y pone en `dead_letter` leases expirados que ya alcanzaron el máximo de intentos, incluso si el worker murió antes de reportar el fallo. |
 
 ## Runtime transaccional
 
 `lib/msr/v2/federation-runtime.ts` conecta PostgreSQL con el verificador de firmas. Las escrituras usan transacciones SERIALIZABLE, consultas parametrizadas, límites de tiempo y rollback al fallar:
 
-- `recordFederatedVote`: carga la membresía sellada, valida Ed25519 y persiste el voto con carril. En `strong_k1`, el índice único parcial bloquea que el mismo validador firme otro hijo para el mismo padre/slot. En `eventual_kn`, cada candidato se conserva de forma separada. Los reintentos exactos son idempotentes; un intento fuerte contradictorio produce `MSR_F_EQUIVOCATION`.
-- `certifyFederatedVotes`: recupera votos del candidato **y del mismo carril**, vuelve a verificar las firmas y exige el quórum estricto configurado. Usa bloqueo asesor transaccional para serializar la certificación del padre/slot/carril y escribe certificado y arista en una misma transacción.
+- `recordFederatedVote`: carga la membresía sellada, valida Ed25519 y persiste el voto con carril. La escritura del voto comparte el bloqueo transaccional con la certificación. En `strong_k1`, el índice único parcial bloquea el doble voto del validador y, una vez certificado un hijo, cualquier voto rival devuelve `MSR_F_STRONG_LANE_CONFLICT`; un voto contradictorio previo a la finalización devuelve `MSR_F_EQUIVOCATION`. En `eventual_kn`, los candidatos alternativos permanecen separados.
+- `certifyFederatedVotes`: recupera votos del candidato **y del mismo carril**, vuelve a verificar las firmas y exige el quórum estricto configurado. Usa bloqueo asesor transaccional para serializar voto y certificación por padre/slot/carril. El primer certificado válido queda como decisión durable: un reintento vuelve a verificar el hash canónico, la lista de firmantes y las firmas almacenadas y devuelve el mismo hash, aunque lleguen votos adicionales después; no reconstruye una decisión distinta a partir de una lista de firmantes más grande. La arista y el outbox se comprueban/reparan idempotentemente dentro de la misma transacción.
 - `recordWatermarkHead`: valida la atestación firmada, confirma que el certificado existe, registra la declaración en la tabla append-only `msr_v2_hwm_attestations` y actualiza la cabeza monotónica. La misma identidad/época/altura no puede registrar dos cabezas distintas.
-- `assessFederationWatermark`: no acepta del navegador la altura local ni una época elegida. Lee la cabeza local de PostgreSQL, selecciona la última época sellada y compara contra atestaciones persistidas de esa época. Devuelve `watermarkClear` y `n5Required`; **no concede autoridad de firma ni una decisión de política**.
+- `assessFederationWatermark`: no acepta del navegador la altura local ni una época elegida. Lee la cabeza local de PostgreSQL, selecciona la última época sellada y compara contra la última atestación persistida de cada par de esa época, evitando que una sola identidad llene el límite con historial. Devuelve `watermarkClear` y `n5Required`; **no concede autoridad de firma ni una decisión de política**. El endpoint que registra atestaciones no declara que N5 esté despejado.
 - `readFederationRuntimeStatus`: presenta recuentos y última época sellada. No demuestra que haya nodos remotos conectados ni que existan siete clústeres en operación.
 - `enqueueBookPiOutbox`: agrega el evento de certificación/HWM en la misma transacción que la evidencia MSR-F; el payload es canónico y su digest no puede cambiarse en una repetición.
 - `leaseBookPiOutbox`, `ackBookPiOutbox` y `failBookPiOutbox`: exponen leasing por worker, expiración, confirmación ligada al propietario y reintentos con estado `dead_letter` tras doce concesiones. La migración 0042 también convierte a `dead_letter` un lease que expiró en su intento 12 aunque el worker haya terminado abruptamente sin ejecutar `fail`.
@@ -35,7 +35,7 @@ El punto de entrada `lib/msr/v2/index.ts` exporta el runtime y sus tipos públic
 
 ## Endpoints
 
-Las rutas mutables requieren sesión, mismo origen, JSON limitado, rate limit y respuestas `no-store`. La sesión controla el acceso HTTP; la autoridad del voto procede de la clave registrada en la época sellada y de la firma Ed25519 verificada.
+Las rutas mutables requieren sesión, mismo origen, JSON limitado, rate limit y respuestas `no-store`. La sesión controla el acceso HTTP; la autoridad del voto procede de la clave registrada en la época sellada y de la firma Ed25519 verificada. Los errores de rollback/equivocación exponen `n5Required`, `signingMustRemainBlocked` y `operatorReviewRequired`; el cliente no debe interpretar una respuesta 2xx de ingestión como autorización para firmar.
 
 | Método y ruta | Función |
 |---|---|
@@ -66,7 +66,7 @@ Las rutas de outbox requieren el bearer token interno `TAMV_BOOKPI_OUTBOX_TOKEN`
 ## Validación y gates de producción
 
 1. Ejecutar 0032 y 0035–0038 desde una base vacía en PostgreSQL y repetir el plan para demostrar cero migraciones pendientes.
-2. Probar votos fuertes concurrentes del mismo validador, votos `eventual_kn` para hijos alternativos, certificados de carril cruzado rechazados y colisiones concurrentes en certificado/arista.
+2. Probar votos fuertes concurrentes del mismo validador, votos `eventual_kn` para hijos alternativos, votos rivales posteriores a la finalización, repetición de certificación con votos adicionales y estabilidad del hash del primer certificado.
 3. Probar firma inválida, época sin sellar, clave no registrada, quórum insuficiente, atestación repetida contradictoria, rollback HWM y ausencia de quórum de pares.
 4. Compilar ambos diarios C con `-Wall -Wextra -Werror`; correr ASan/UBSan e inyectar cola truncada, corrupción intermedia, fallo de sync y escritor concurrente.
 5. Ejecutar migraciones 0039–0042 y verificar el hash/integridad BookPI, filtro explícito por actor incluso cuando RLS se omite, idempotencia por `source_event_id`, rollback conjunto de append + ack y dead-letter por crash después del máximo de leases.
