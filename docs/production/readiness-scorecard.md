@@ -78,3 +78,15 @@ Este marcador mide **lo que el repositorio puede probar de sí mismo**. No es un
 - Un 100 % exigiría, como mínimo: CI verde sobre el commit candidato, migraciones aplicadas y preflight limpio, restauración de backup probada, alertas probadas, smoke test en staging, smoke test en producción y aprobaciones legales firmadas.
 - La ausencia de esos elementos no se compensa con documentación: por eso el suelo y el techo se publican por separado.
 
+
+
+## Estado adicional de release — 15 de diciembre de 2026
+
+La puntuación de **65 % verificado** de esta rúbrica no se recalcula automáticamente a partir de una nueva corrida de CI. Para no mezclar métricas, TAMV registra aparte un índice de puertas críticas del candidato:
+
+- **CI #539 — SHA `921ea9210f9cb58fe4e643688236568bc9fa9512`:** suite 1.427/1.427, TypeScript estricto y build de producción aprobados.
+- **Puertas críticas aprobadas:** 3 de 4 (**75 %**) para el SHA ensayado.
+- **Puerta pendiente:** despliegue integral de Vercel; `desarrollo-tamv-online-network` tiene estado satisfactorio en el check, mientras `tamv-online-open-science` permanece bloqueado por `build-rate-limit`.
+- **Interpretación:** 65 % mide controles de preparación del repositorio; 75 % mide las puertas críticas del release sobre un SHA específico. Ninguna de las dos cifras sustituye la verificación HTTP y operativa del despliegue final.
+
+La evidencia detallada y fechada vive en [`release-gate-status-2026-12-15.json`](release-gate-status-2026-12-15.json) y en [la auditoría del 15-12-2026](../audits/repository-audit-2026-12-15.md). El CI satisfecho no implica que la rama ya esté fusionada a `main`, ni que todos los proyectos Vercel estén desplegados.
