@@ -65,6 +65,8 @@ jobs:
         run: pnpm evolution:check
       - name: Validate reproducible Isabella corpus
         run: pnpm isabella:corpus:check
+      - name: Validate release-gate evidence snapshot
+        run: pnpm release:gates
       - name: Validate audit response contract
         run: pnpm governance:audit-check
       - name: Validate secret boundary
