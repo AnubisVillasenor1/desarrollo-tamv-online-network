@@ -68,6 +68,7 @@ try {
     license: expected.license,
     cliVersion: expected.cliVersion,
     installMode: expected.installMode,
+    verifiedAgainstUpstream: expected.verifiedAgainstUpstream,
     checkedFiles: requiredFiles,
     provenanceManifest: ".agents/skills/auth0/.tamv-provenance.json",
     runtimeAuthProviderChanged: false,
