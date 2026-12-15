@@ -61,7 +61,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 
 **Porcentaje real (evidencia local, no certificación):**
 
-- **Código/funciones construidas:** 71 % (25/35 funciones con implementación en repo; conteo sin ponderar por tamaño/importancia). Fuente: bloque `functional-status`.
+- **Código/funciones construidas:** 69 % (25/36 funciones con implementación en repo; conteo sin ponderar por tamaño/importancia). Fuente: bloque `functional-status`.
 - **Comprobación local (servidor local/pruebas de recorrido):** 23 % (8/35). No equivale a producción.
 - **Preparación declarada de release (conteo mixto):** 65 % verificado + 15 % declarado + 20 % desconocido. Fuente: `docs/production/readiness-scorecard.md` / `npm run progress:report`.
 - **Despliegue/producción confirmado desde este entorno:** 0 % verificable. No hay evidencia en este repo/entorno de despliegue activo verificado; el corte previo documentado en README registró checks CI/Vercel/seguridad en fallo o sin confirmación para el SHA citado; no hay `DATABASE_URL`/acceso operador para validar migraciones ni aplicación real.
