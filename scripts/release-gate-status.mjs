@@ -102,27 +102,27 @@ function main() {
   const args = new Set(process.argv.slice(2));
   const snapshot = readGateSnapshot();
   if (!snapshot) {
-    process.stderr.write(`Missing ${SNAPSHOT_PATH}.\\n`);
+    process.stderr.write(`Missing ${SNAPSHOT_PATH}.\n`);
     process.exitCode = 1;
     return;
   }
   const problems = validateGateSnapshot(snapshot);
   if (problems.length) {
-    process.stderr.write(`Invalid release-gate snapshot:\\n${problems.map((problem) => `- ${problem}`).join("\\n")}\\n`);
+    process.stderr.write(`Invalid release-gate snapshot:\n${problems.map((problem) => `- ${problem}`).join("\n")}\n`);
     process.exitCode = 1;
     return;
   }
   const summary = summarizeGateSnapshot(snapshot);
   if (args.has("--json")) {
-    process.stdout.write(`${JSON.stringify({ snapshot, summary }, null, 2)}\\n`);
+    process.stdout.write(`${JSON.stringify({ snapshot, summary }, null, 2)}\n`);
   } else if (args.has("--check")) {
-    process.stdout.write(`Valid snapshot for ${snapshot.branch}@${snapshot.assessedCommit.slice(0, 7)}: ${summary.passed}/${summary.total} release-critical gates passed (${summary.percent}%).\\n`);
+    process.stdout.write(`Valid snapshot for ${snapshot.branch}@${snapshot.assessedCommit.slice(0, 7)}: ${summary.passed}/${summary.total} release-critical gates passed (${summary.percent}%).\n`);
   } else {
-    process.stdout.write("TAMV release-gate status (dated evidence snapshot)\\n");
-    process.stdout.write(`Observed: ${snapshot.observedAt}; assessed commit: ${snapshot.assessedCommit}; branch: ${snapshot.branch}\\n`);
-    process.stdout.write(`Critical gates: ${summary.passed}/${summary.total} passed (${summary.percent}%) — ${summary.ready ? "READY" : "BLOCKED"}\\n\\n`);
-    for (const gate of snapshot.criticalGates) process.stdout.write(`[${gate.state.toUpperCase()}] ${gate.label}: ${gate.evidence}\\n`);
-    process.stdout.write("\\nThe snapshot does not assert that later commits have passed these gates.\\n");
+    process.stdout.write("TAMV release-gate status (dated evidence snapshot)\n");
+    process.stdout.write(`Observed: ${snapshot.observedAt}; assessed commit: ${snapshot.assessedCommit}; branch: ${snapshot.branch}\n`);
+    process.stdout.write(`Critical gates: ${summary.passed}/${summary.total} passed (${summary.percent}%) — ${summary.ready ? "READY" : "BLOCKED"}\n\n`);
+    for (const gate of snapshot.criticalGates) process.stdout.write(`[${gate.state.toUpperCase()}] ${gate.label}: ${gate.evidence}\n`);
+    process.stdout.write("\nThe snapshot does not assert that later commits have passed these gates.\n");
   }
   if (args.has("--require-ready") && !summary.ready) process.exitCode = 1;
 }
