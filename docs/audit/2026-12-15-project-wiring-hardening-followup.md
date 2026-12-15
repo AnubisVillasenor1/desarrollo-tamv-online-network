@@ -32,6 +32,14 @@ Unit tests validate migration planning, hashes, baseline classification and hist
 
 **Correction:** CI now includes a PostgreSQL 17 service job that installs the frozen dependency graph, runs `pnpm db:bootstrap`, and then asserts that a second read-only `pnpm db:migrate` plan reports zero pending migrations. The existing bootstrap postflight also runs the repository's strict schema preflight.
 
+### P1 — Operation-ledger reads did not validate the full event sequence
+
+The prior reader checked the latest event/version and digest shapes, but did not require a contiguous version sequence, verify predecessor-hash linkage, validate every state transition, or ensure each event used the operation's request digest.
+
+**Correction:** `lib/governance/operation-read.ts` now validates contiguous event versions, allowed state transitions, predecessor hashes, request-digest consistency and final result-digest consistency. Regression tests cover valid chains, broken links, missing versions, digest mismatch and invalid transitions.
+
+**Remaining limitation:** the reader does not recompute each event hash from all persisted fields; the current v1 event-hash payload does not bind every database field (notably `actor_ref`). This remains a ledger-integrity improvement, not an independent cryptographic witness. The ledger still has no production write adapter in this scope; the existing API is read-only.
+
 ## Verification boundary
 
 At audit time, the GitHub Actions API returned zero workflow runs for the repository, despite the CI workflow being active. This is not evidence that the tests passed or failed. The current environment did not provide a connected disposable PostgreSQL server or a working local checkout with dependencies, so the revised bootstrap was not executed here.
