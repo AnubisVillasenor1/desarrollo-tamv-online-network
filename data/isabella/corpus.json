@@ -381,8 +381,8 @@
     },
     {
       "path": "docs/production/readiness-scorecard.md",
-      "sha256": "956d0e6991f7c8d3d4e9e3e71d61a253eee20ce9992a3cadf58c819fb461ca57",
-      "byteLength": 7120,
+      "sha256": "a54c2d358dffc4cbf39ff5e8afb7f9fd92d75649de8f812aa9005b2d1ca5aef9",
+      "byteLength": 8384,
       "tags": [
         "preparacion",
         "evidencia"
@@ -7269,6 +7269,20 @@
         "evidencia"
       ],
       "sha256": "b6344b5b9fb35b0dd52ddea911b862b9bd25b9a7c45a9dd261334e6148a29b76",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-production-readiness-scorecard-md:estado-adicional-de-release-15-de-diciembre-de-2026",
+      "title": "Estado adicional de release — 15 de diciembre de 2026",
+      "documentTitle": "Marcador de preparación para producción",
+      "path": "docs/production/readiness-scorecard.md",
+      "sectionLevel": 2,
+      "text": "## Estado adicional de release — 15 de diciembre de 2026\n\nLa puntuación de **65 % verificado** de esta rúbrica no se recalcula automáticamente a partir de una nueva corrida de CI. Para no mezclar métricas, TAMV registra aparte un índice de puertas críticas del candidato:\n\n- **CI #539 — SHA `921ea9210f9cb58fe4e643688236568bc9fa9512`:** suite 1.427/1.427, TypeScript estricto y build de producción aprobados.\n- **Puertas críticas aprobadas:** 3 de 4 (**75 %**) para el SHA ensayado.\n- **Puerta pendiente:** despliegue integral de Vercel; `desarrollo-tamv-online-network` tiene estado satisfactorio en el check, mientras `tamv-online-open-science` permanece bloqueado por `build-rate-limit`.\n- **Interpretación:** 65 % mide controles de preparación del repositorio; 75 % mide las puertas críticas del release sobre un SHA específico. Ninguna de las dos cifras sustituye la verificación HTTP y operativa del despliegue final.\n\nLa evidencia detallada y fechada vive en [`release-gate-status-2026-12-15.json`](release-gate-status-2026-12-15.json) y en [la auditoría del 15-12-2026](../audits/repository-audit-2026-12-15.md). El CI satisfecho no implica que la rama ya esté fusionada a `main`, ni que todos los proyectos Vercel estén desplegados.",
+      "tags": [
+        "preparacion",
+        "evidencia"
+      ],
+      "sha256": "ab2d23d8b445a199d60feacdf4d384f8fe022ffb3c07ab0bc64f33edd5c6f528",
       "verified": true
     },
     {
