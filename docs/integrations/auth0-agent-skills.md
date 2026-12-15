@@ -32,7 +32,7 @@ pnpm skills:auth0:install
 pnpm skills:auth0:verify
 ```
 
-The install command uses the pinned source and CLI version, copy mode, disabled telemetry, and no generated lockfile. The pinned commit in `package.json` is the version boundary. Update the pin only through a reviewed change that inspects the upstream diff and license, then validates the resulting skill files.
+The install command searches the complete upstream tree (`--full-depth`) because the skill lives at `plugins/auth0/skills/auth0/SKILL.md`; it uses the pinned source and CLI version, copy mode, disabled telemetry, and no generated lockfile. The pinned commit in `package.json` is the version boundary. Update the pin only through a reviewed change that inspects the upstream diff and license, then validates the resulting skill files.
 
 ## Vercel and deployment
 
