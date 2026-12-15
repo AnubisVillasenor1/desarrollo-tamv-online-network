@@ -96,3 +96,8 @@ La deuda P0 de reproducibilidad del corpus, el import TS sin uso y los artefacto
 - **Vercel:** los checks de `tamv-online-open-science` y `desarrollo-tamv-online-network` fallan con `build-rate-limit`; el check de despliegue `tamv-ai` también falla. Team Real del Monte muestra un check de deploy success, pero no se pudo verificar directamente la URL final para todas las superficies. No afirmar producción integral.
 
 El registro estructurado exacto se mantiene en [`release-gate-status-2026-12-15.json`](../production/release-gate-status-2026-12-15.json), con SHA y enlaces de ejecución.
+
+
+## Actualización de seguridad y validación — 2026-12-15T17:50:07.761Z
+
+CodeQL #373 terminó en **éxito** para el candidato de código evaluado: [resultado del análisis]( https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606283308 ). Secret scanning y License/SBOM también permanecen en éxito. Para el SHA probado `38c4b7d9348588f42435a412d1e1e20a1a1c5f5d`, CI #556 y PR CI #557 aprobaron 1.428 pruebas, TypeScript estricto, build de producción, presentación, corpus reproducible y readiness scorecard. El avance continúa en **75 % de puertas críticas (3/4)**; Vercel es el único bloqueo de esa rúbrica y sigue indicando `build-rate-limit` en dos superficies, por lo que no se afirma despliegue integral.
