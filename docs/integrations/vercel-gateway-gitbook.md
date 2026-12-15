@@ -18,7 +18,7 @@ The latest GitHub combined status for `main` commit `d362541855b75561ec48944f8a3
 
 The currently accessible Vercel team is `TAMV Online Network` (`team_QbYxBq0wdGuWTaCKV6U5TL2N`, slug `tamvonlinenetwork`). Its Git deployment context returns `linkedProjects: []`, while the failing GitHub status URLs reference the `tamv-ai` scope. This is a scope discrepancy; the exact build/deployment root cause remains unknown because the tool connection cannot yet read the project that owns those checks.
 
-A fresh single-use team consent request is pending approval: https://vercel.com/sso/session-requests/Xzognb7o_2wnb5J8p_IBtK3kjy8jzJ1e . It expires after 10 minutes and works once. After approval, resolve the project under the authorized team, verify its repository and production branch, and retrieve the failed deployment's events/logs. Do not promote, roll back, reassign domains, or change production aliases until the correct project and failure cause are verified.
+A one-time, ten-minute team-consent request was generated during this audit, but temporary authorization URLs must not be stored in repository content, issue comments, or persistent documentation. Generate a fresh request through the Vercel connector at the moment an authorized team member is ready to approve it. After approval, resolve the project under the authorized team, verify its repository and production branch, and retrieve the failed deployment's events/logs. Do not promote, roll back, reassign domains, or change production aliases until the correct project and failure cause are verified.
 
 ## Gateway for Agents
 
