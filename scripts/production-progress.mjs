@@ -120,6 +120,16 @@ function main() {
       `Preparación declarada: ${report.readiness.verified.percent}% verificado, ${report.readiness.declared?.percent ?? "n/d"}% declarado, ${report.readiness.unknown?.percent ?? "n/d"}% desconocido.\n`,
     );
   }
+  if (report.releaseGates) {
+    const gates = report.releaseGates;
+    process.stdout.write(
+      `Puertas críticas del release (${gates.assessedCommit.slice(0, 7)}; ${gates.observedAt}): ${gates.passed}/${gates.total} aprobadas (${gates.percent}%) — ${gates.ready ? "READY" : "BLOCKED"}.\n`,
+    );
+    process.stdout.write(
+      `Desglose de puertas: ${gates.failed} fallidas, ${gates.notRun} sin ejecutar, ${gates.blocked} bloqueadas, ${gates.unknown} desconocidas.\n`,
+    );
+    process.stdout.write("Este estado corresponde al SHA registrado; no se extrapola automáticamente a commits posteriores.\n");
+  }
   process.stdout.write("\nNo es una certificación ni una medición de producción.\n");
   return 0;
 }
