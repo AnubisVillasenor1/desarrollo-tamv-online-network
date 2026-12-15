@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { pool } from "@/lib/db";
-import { recordFederatedVote, FederationRuntimeError } from "@/lib/msr/v2/federation-runtime";
+import { recordFederatedVote } from "@/lib/msr/v2/federation-runtime";
 import { FEDERATION_NO_STORE, federationProblem, federationRuntimeError, readFederationWriteBody } from "@/lib/msr/v2/federation-http";
 
 export const runtime = "nodejs";
