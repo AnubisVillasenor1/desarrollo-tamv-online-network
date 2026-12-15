@@ -231,3 +231,14 @@ export type {
   BookPiOutboxEventType,
   BookPiOutboxFailureStatus,
 } from "./bookpi-outbox.ts";
+
+/** Compatible BookPI ledger sink and atomic outbox dispatcher. */
+export {
+  BookPiSinkError,
+  dispatchBookPiOutboxBatch,
+} from "./bookpi-sink.ts";
+export type {
+  BookPiDispatchInput,
+  BookPiDispatchItem,
+  BookPiDispatchResult,
+} from "./bookpi-sink.ts";
