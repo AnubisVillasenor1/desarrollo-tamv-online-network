@@ -4,6 +4,7 @@
  * Nunca incluye valores de secretos en el informe. No verifica alcance de red de dependencias externas.
  */
 import { envFlag } from '../lib/env-flags';
+import { isAiGatewayConfigured } from '../inference/provider-policy';
 export type PreflightSeverity = 'ERROR' | 'WARN';
 
 export interface PreflightFinding {
@@ -34,7 +35,6 @@ const PROVIDER_KEYS = [
   'HF_TOKEN_2',
   'OLLAMA_API_KEY',
   'LOCAL_VISION_API_KEY',
-  'AI_GATEWAY_API_KEY',
 ] as const;
 const PLACEHOLDER =
   /^(changeme|change-me|change_me|secret|password|token|test|example|placeholder|todo|xxx+|your[-_ ]?token.*|replace.*)$/i;
@@ -81,7 +81,7 @@ function trimmed(env: Env, name: string): string | undefined {
 
 /** Vercel issues short-lived OIDC for AI Gateway at runtime; CI does not receive that token from `vercel pull`. */
 export function isVercelGatewayConfigured(env: Env): boolean {
-  return envFlag(env, 'VERCEL') && trimmed(env, 'ISABELLA_GATEWAY_MODEL')?.toLowerCase() !== 'off';
+  return envFlag(env, 'VERCEL') && isAiGatewayConfigured(env);
 }
 
 export function runPreflight(env: Env): PreflightReport {
@@ -116,7 +116,7 @@ export function runPreflight(env: Env): PreflightReport {
   }
 
   const configuredProviders = PROVIDER_KEYS.filter((name) => trimmed(env, name) !== undefined);
-  if (configuredProviders.length === 0 && !isVercelGatewayConfigured(env)) {
+  if (configuredProviders.length === 0 && !isAiGatewayConfigured(env)) {
     add(
       'PF-AI-PROVIDER-MISSING',
       production ? 'ERROR' : 'WARN',

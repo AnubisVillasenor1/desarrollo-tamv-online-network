@@ -4,6 +4,7 @@ import { sovereignRag } from './rag';
 import { TtlCache } from './cache';
 import { generateText } from 'ai';
 import { gateway } from '@ai-sdk/gateway';
+import { isAiGatewayConfigured, resolveAiGatewayModel } from './provider-policy';
 import type { IsabellaGenesisRuntime } from '../genesis/runtime';
 import type { GenerationResult } from './types';
 
@@ -68,7 +69,6 @@ const MAX_HISTORY_TURNS = 8;
 const MIN_TOKENS = 16;
 const MAX_TOKENS = 2_048;
 const DEFAULT_TOKENS = 512;
-const DEFAULT_GATEWAY_MODEL = 'nvidia/nemotron-3.5-lightning-free';
 
 class Breaker {
   private failures = 0;
@@ -143,6 +143,7 @@ export class IsabellaFoundationalLLM {
   private readonly now: () => number;
   private readonly timeoutMs: number;
   private readonly gatewayModel: string;
+  private readonly gatewayAllowed: boolean;
   private readonly gatewayGenerate: NonNullable<FoundationalOptions['gatewayGenerate']>;
 
   constructor(
@@ -159,8 +160,14 @@ export class IsabellaFoundationalLLM {
       options.cacheTtlMs ?? 60_000,
       options.cacheMaxEntries ?? 500
     );
-    this.gatewayModel =
-      options.gatewayModel ?? process.env.ISABELLA_GATEWAY_MODEL ?? DEFAULT_GATEWAY_MODEL;
+    this.gatewayModel = options.gatewayModel?.trim() || resolveAiGatewayModel(process.env) || 'off';
+    this.gatewayAllowed =
+      this.gatewayModel !== 'off' &&
+      (options.gatewayGenerate !== undefined ||
+        isAiGatewayConfigured({
+          ...process.env,
+          ISABELLA_GATEWAY_MODEL: this.gatewayModel,
+        }));
     this.gatewayGenerate =
       options.gatewayGenerate ??
       (async ({ system, prompt, maxTokens, signal }) => {
@@ -256,7 +263,7 @@ export class IsabellaFoundationalLLM {
     const attempts: FoundationalAttempt[] = [];
 
     // 0. AI Gateway (si no está desactivado) con el prompt enriquecido completo.
-    if (this.gatewayModel !== 'off') {
+    if (this.gatewayModel !== 'off' && this.gatewayAllowed) {
       if (!this.gatewayBreaker.allow()) {
         attempts.push({ stage: 'gateway', ok: false, reason: 'CIRCUIT_OPEN' });
       } else {

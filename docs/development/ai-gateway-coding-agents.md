@@ -1,23 +1,37 @@
 # AI Gateway for TAMV and coding agents
 
-## Scope
+## Application and service runtimes
 
-TAMV's server-side Isabella agent uses the Vercel AI SDK Gateway provider. The model is selected by `TAMV_ISABELLA_MODEL`; its default preserves the existing `openai/gpt-5-mini` selection. Configure a model ID only after confirming it appears in the live catalog:
+The website's server-side Isabella agent and `services/isabella` both use the Vercel AI SDK Gateway adapter. They have separate model settings and secrets:
+
+| Runtime | Model variable | Default | Paid override |
+| --- | --- | --- | --- |
+| Main website (`lib/isabella-agent.ts`) | `TAMV_ISABELLA_MODEL` | `nvidia/nemotron-3.5-lightning-free` | `TAMV_ISABELLA_ALLOW_PAID_MODEL=true` |
+| Isabella service | `ISABELLA_GATEWAY_MODEL` | `nvidia/nemotron-3.5-lightning-free` | `ALLOW_PAID_PROVIDER_FALLBACK=true` |
+
+The service admits only the explicitly reviewed free model while paid fallbacks are disabled. `off` disables its AI Gateway route. A different or unknown model is treated as potentially billable and is blocked unless the corresponding paid opt-in is explicitly enabled. The service-wide `ALLOW_PAID_PROVIDER_FALLBACK` can also enable other configured paid providers; do not enable it just to test a model without reviewing all provider configuration.
+
+The `-free` model identifier is a configuration allowlist, not proof of current price, availability, or quota. Check the live catalog and provider terms before use:
 
 ```sh
 curl -fsSL https://ai-gateway.vercel.sh/v1/models -H "Authorization: Bearer $AI_GATEWAY_API_KEY"
 ```
 
-For local development, CI, or a non-Vercel server, put an AI Gateway API key in the process environment as `AI_GATEWAY_API_KEY`. On Vercel, use the linked project's OIDC authentication where available and correctly configured. Do not commit keys, print them in logs, expose them with a `NEXT_PUBLIC_` variable, or paste them into source control. A key is not required in the repository merely because the app uses AI Gateway.
+For local development, CI, or a non-Vercel server, configure `AI_GATEWAY_API_KEY` in the process environment. On Vercel, use the linked project's OIDC authentication where available and correctly configured. Do not commit keys, print them in logs, expose them with a `NEXT_PUBLIC_` variable, or paste them into source control. A key is not required in the repository merely because the app uses AI Gateway.
 
 Example local-only environment entries:
 
 ```dotenv
 AI_GATEWAY_API_KEY=
-TAMV_ISABELLA_MODEL=openai/gpt-5-mini
+TAMV_ISABELLA_MODEL=nvidia/nemotron-3.5-lightning-free
+TAMV_ISABELLA_ALLOW_PAID_MODEL=false
+ISABELLA_GATEWAY_MODEL=nvidia/nemotron-3.5-lightning-free
+ALLOW_PAID_PROVIDER_FALLBACK=false
 ```
 
 Leave the key blank in committed templates. Configure the real value in the local secret store or the deployment's encrypted environment settings.
+
+`https://trygateway.sh/app` is not currently an application API integration in this repository. Do not put its credential in `AI_GATEWAY_API_KEY` unless its provider documentation confirms the Vercel AI Gateway endpoint and authentication contract. A separate adapter needs the service API base URL, supported protocol, free model IDs, and authentication-header contract; never share the actual API key in a README or issue.
 
 ## Conductor on macOS with Claude Code
 

@@ -57,6 +57,16 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 - **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.
 - **Documentación y pruebas:** contratos, vectores, pruebas unitarias/de estructura, procedimientos operativos y auditorías fechadas.
 
+## IA generativa y Gateway gratuito
+
+La aplicación web y `services/isabella` usan el adaptador **Vercel AI SDK Gateway**; el panel `https://trygateway.sh/app` no está conectado como API de inferencia en este repositorio. No se debe reutilizar una clave de TryGateway como `AI_GATEWAY_API_KEY` hasta confirmar que su documentación declara compatibilidad con el endpoint y la autenticación de Vercel AI Gateway.
+
+Ambos runtimes usan por defecto el modelo `nvidia/nemotron-3.5-lightning-free`. Isabella permite ese identificador sin habilitar rutas de pago; un modelo distinto o no verificado requiere una autorización de pago explícita. En el sitio web se controla con `TAMV_ISABELLA_ALLOW_PAID_MODEL=true`; en el servicio, `ALLOW_PAID_PROVIDER_FALLBACK=true` habilita también otros proveedores de pago configurados, por lo que no debe activarse solo para probar un modelo. `ISABELLA_GATEWAY_MODEL=off` desactiva la ruta Gateway del servicio.
+
+Configura `AI_GATEWAY_API_KEY` únicamente en el gestor de secretos del entorno o usa OIDC de Vercel si está disponible. Nunca publiques la clave ni la expongas al navegador. El modo gratuito sigue sujeto a disponibilidad, límites y términos del proveedor: verifica el catálogo y las condiciones vigentes antes de cada cambio. Las solicitudes envían el contenido necesario para inferencia al proveedor; no envíes datos sensibles. Si el proveedor no está configurado, rechaza la solicitud o agota su cuota, Isabella puede usar su fallback local, que se identifica como `sovereign-fallback` y no se presenta como respuesta generada por un LLM.
+
+Guía de configuración y verificación: [`docs/development/ai-gateway-coding-agents.md`](docs/development/ai-gateway-coding-agents.md). Para cablear TryGateway se requiere su contrato de API (base URL, protocolo compatible, identificadores gratuitos y esquema de autenticación); no se inventa una integración a partir de la URL del panel.
+
 
 ## Avance real para producción y despliegue
 

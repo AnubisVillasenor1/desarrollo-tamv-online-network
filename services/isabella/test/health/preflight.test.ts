@@ -99,6 +99,24 @@ describe('runPreflight', () => {
     });
     expect(report.findings.map((f) => f.id)).not.toContain('PF-AI-PROVIDER-MISSING');
   });
+  it('does not count a paid or unknown Gateway model unless paid fallback is explicitly enabled', () => {
+    const disabled = runPreflight({
+      NODE_ENV: 'production',
+      GENESIS_ADMIN_API_TOKEN: rand,
+      AI_GATEWAY_API_KEY: rand,
+      ISABELLA_GATEWAY_MODEL: 'provider/unknown-model',
+    });
+    expect(disabled.findings.map((f) => f.id)).toContain('PF-AI-PROVIDER-MISSING');
+
+    const enabled = runPreflight({
+      NODE_ENV: 'production',
+      GENESIS_ADMIN_API_TOKEN: rand,
+      AI_GATEWAY_API_KEY: rand,
+      ISABELLA_GATEWAY_MODEL: 'provider/unknown-model',
+      ALLOW_PAID_PROVIDER_FALLBACK: 'true',
+    });
+    expect(enabled.findings.map((f) => f.id)).not.toContain('PF-AI-PROVIDER-MISSING');
+  });
   it('is lenient in development and warns when the kill switch is engaged', () => {
     const r = runPreflight({ ISA_KILL_SWITCH: '1' });
     expect(r.production).toBe(false);
