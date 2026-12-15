@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
-import { lstat, readFile, writeFile } from "node:fs/promises";
-import { resolve, sep } from "node:path";
+import { spawnSync, execFileSync } from "node:child_process";
+import { lstat, readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
+import { resolve, sep, join } from "node:path";
+import { tmpdir } from "node:os";
 
 const root = resolve(process.cwd(), ".agents/skills/auth0");
 const upstreamCommit = "adac23a644848d902d3d40e38a9ed0e6ac0beb8d";
@@ -47,16 +48,31 @@ const rootStat = await lstat(root);
 if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) {
   throw new Error("Installer did not create a copied .agents/skills/auth0 directory.");
 }
+const upstreamCheckout = await mkdtemp(join(tmpdir(), "tamv-auth0-upstream-"));
 const hashes = {};
-for (const relative of files) {
-  const path = resolve(root, relative);
-  if (path !== root && !path.startsWith(root + sep)) throw new Error("Invalid skill file path: " + relative);
-  const stat = await lstat(path);
-  if (!stat.isFile() || stat.isSymbolicLink() || stat.size === 0) {
-    throw new Error("Missing or invalid installed skill file: " + relative);
+try {
+  execFileSync("git", ["clone", "--filter=blob:none", "--no-checkout", "--depth=1", "--no-tags", "https://github.com/auth0/agent-skills.git", upstreamCheckout], { stdio: "inherit" });
+  execFileSync("git", ["-C", upstreamCheckout, "fetch", "--depth=1", "origin", upstreamCommit], { stdio: "inherit" });
+  execFileSync("git", ["-C", upstreamCheckout, "checkout", "--detach", "FETCH_HEAD"], { stdio: "inherit" });
+  const upstreamRoot = resolve(upstreamCheckout, "plugins/auth0/skills/auth0");
+  for (const relative of files) {
+    const path = resolve(root, relative);
+    if (path !== root && !path.startsWith(root + sep)) throw new Error("Invalid skill file path: " + relative);
+    const stat = await lstat(path);
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.size === 0) {
+      throw new Error("Missing or invalid installed skill file: " + relative);
+    }
+    const installedBytes = await readFile(path);
+    const upstreamBytes = await readFile(resolve(upstreamRoot, relative));
+    const installedHash = createHash("sha256").update(installedBytes).digest("hex");
+    const upstreamHash = createHash("sha256").update(upstreamBytes).digest("hex");
+    if (installedHash !== upstreamHash) {
+      throw new Error("Installed file differs from pinned upstream content: " + relative);
+    }
+    hashes[relative] = installedHash;
   }
-  const content = await readFile(path);
-  hashes[relative] = createHash("sha256").update(content).digest("hex");
+} finally {
+  await rm(upstreamCheckout, { recursive: true, force: true });
 }
 const skill = await readFile(resolve(root, "SKILL.md"), "utf8");
 if (!skill.startsWith("---\nname: auth0\n")) throw new Error("Installed SKILL.md has unexpected frontmatter.");
@@ -72,6 +88,7 @@ const manifest = {
   license,
   cliVersion,
   installMode: "copy",
+  verifiedAgainstUpstream: true,
   files: hashes,
 };
 await writeFile(resolve(root, ".tamv-provenance.json"), JSON.stringify(manifest, null, 2) + "\n", { mode: 0o600 });
