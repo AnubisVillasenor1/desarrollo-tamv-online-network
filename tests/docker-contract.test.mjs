@@ -10,7 +10,7 @@ const compose = await read("docker-compose.yml");
 const latidoDockerfile = await read("services/latido-g/Dockerfile");
 const latidoIgnore = await read("services/latido-g/.dockerignore");
 const packageJson = JSON.parse(await read("package.json"));
-const nodeMajor = String(packageJson.engines?.node ?? "").match(/^(\\d+)/)?.[1];
+const nodeMajor = String(packageJson.engines?.node ?? "").match(/^(\d+)/)?.[1];
 
 test("web image runs as a non-root user, matches the declared Node runtime and never bakes secrets", () => {
   assert.ok(nodeMajor, "package.json must declare a Node major version");
