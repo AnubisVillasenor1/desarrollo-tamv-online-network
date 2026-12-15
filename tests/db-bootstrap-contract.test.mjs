@@ -15,13 +15,15 @@ test("bootstrap delegates to the canonical migration runner with a digest-bound 
     readFile(path.join(root, "scripts/db-migrate.mjs"), "utf8"),
   ]);
 
-  assert.match(bootstrap, /scripts["',\\s]+["']db-migrate\.mjs/u);
-  assert.match(bootstrap, /--bootstrap-only/u);
-  assert.match(bootstrap, /--plan-digest/u);
-  assert.doesNotMatch(bootstrap, /base-schema\.sql/u, "bootstrap must not execute a second schema source");
-  assert.match(migrator, /bootstrapOnly && baselineMode !== "bootstrap"/u);
-  assert.match(migrator, /pg_try_advisory_lock/u);
-  assert.match(migrator, /expectedDigest !== plan\.digest/u);
+  assert.ok(bootstrap.includes('path.join(root, "scripts", "db-migrate.mjs")'));
+  assert.ok(bootstrap.includes("--bootstrap-only"));
+  assert.ok(bootstrap.includes("--plan-digest"));
+  assert.equal(bootstrap.includes("readFile("), false, "bootstrap must not execute a second schema source");
+  assert.equal(bootstrap.includes("baseSql"), false, "bootstrap must not execute a second schema source");
+  assert.equal(bootstrap.includes("client.query("), false, "bootstrap must delegate SQL to the canonical runner");
+  assert.ok(migrator.includes('bootstrapOnly && baselineMode !== "bootstrap"'));
+  assert.ok(migrator.includes("pg_try_advisory_lock"));
+  assert.ok(migrator.includes("expectedDigest !== plan.digest"));
 });
 
 test("the retained Drizzle snapshot is never replayed beside the overlapping 0000 baseline", async () => {
@@ -35,6 +37,6 @@ test("the retained Drizzle snapshot is never replayed beside the overlapping 000
   const overlap = [...snapshotTables].filter((name) => baselineTables.has(name));
 
   assert.ok(overlap.length > 0, "fixture should preserve awareness of the historical overlapping schema sources");
-  assert.doesNotMatch(bootstrap, /database["',\\s]+["']base-schema\.sql/u);
-  assert.match(snapshot, /Never execute it together with migrations/u);
+  assert.equal(bootstrap.includes("database/base-schema.sql"), false);
+  assert.ok(snapshot.includes("Never execute it together with migrations/0000_*.sql"));
 });
