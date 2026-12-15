@@ -1,4 +1,4 @@
-import type { OperationState } from "./ambiguous-write.ts";
+import { assertTransition, type OperationState } from "./ambiguous-write.ts";
 
 export const OPERATION_READ_SCHEMA = "tamv-operation-read/v1" as const;
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -16,6 +16,8 @@ export interface OperationEventReadRecord {
   eventType: string;
   fromState: OperationState | null;
   toState: OperationState;
+  requestDigest: string;
+  resultDigest: string | null;
   previousEventHash: string | null;
   eventHash: string;
   observedAt: string;
@@ -49,7 +51,7 @@ const OPERATION_COLUMNS = `
 
 const EVENT_COLUMNS = `
   operation_version, event_type, from_state, to_state,
-  previous_event_hash, event_hash, observed_at
+  request_digest, result_digest, previous_event_hash, event_hash, observed_at
 `;
 
 function text(row: Record<string, unknown>, key: string): string {
@@ -96,13 +98,33 @@ function mapEvent(row: Record<string, unknown>): OperationEventReadRecord {
   if (!EVENT_TYPES.has(eventType)) throw new TypeError("invalid event_type");
   const toState = state(row.to_state);
   const fromState = row.from_state === null || row.from_state === undefined ? null : state(row.from_state);
+  const requestDigest = digest(row.request_digest, "event request_digest") as string;
+  const resultDigest = digest(row.result_digest, "event result_digest", true);
+  const previousEventHash = digest(row.previous_event_hash, "previous_event_hash", true);
   if ((version === 1) !== (fromState === null)) throw new TypeError("event predecessor mismatch");
+  if ((toState === "COMMITTED") !== (resultDigest !== null)) throw new TypeError("event result digest does not match state");
+  if (version === 1) {
+    if (eventType !== "CREATED" || toState !== "PENDING" || previousEventHash !== null) {
+      throw new TypeError("invalid genesis event");
+    }
+  } else {
+    if (fromState === null || previousEventHash === null) throw new TypeError("event chain predecessor is missing");
+    assertTransition(fromState, toState);
+    const expectedType = toState === "IN_PROGRESS" ? "STARTED"
+      : toState === "COMMITTED" ? "COMMITTED"
+      : toState === "REJECTED" ? "REJECTED"
+      : toState === "RECONCILING" ? "RECONCILIATION_REQUIRED"
+      : "MANUAL_REVIEW";
+    if (eventType !== expectedType) throw new TypeError("event type does not match state transition");
+  }
   return {
     version,
     eventType,
     fromState,
     toState,
-    previousEventHash: digest(row.previous_event_hash, "previous_event_hash", true),
+    requestDigest,
+    resultDigest,
+    previousEventHash,
     eventHash: digest(row.event_hash, "event_hash") as string,
     observedAt: timestamp(row, "observed_at"),
   };
@@ -122,9 +144,22 @@ export function mapOperationRecord(row: Record<string, unknown>, events: Array<R
   if ((operationState === "COMMITTED") !== (committedAt !== null)) throw new TypeError("commit timestamp does not match state");
 
   const mappedEvents = events.map(mapEvent);
-  if (mappedEvents.length === 0) throw new TypeError("operation has no events");
+  if (mappedEvents.length !== version) throw new TypeError("operation event count does not match version");
+  for (let index = 0; index < mappedEvents.length; index += 1) {
+    const event = mappedEvents[index];
+    if (event.version !== index + 1) throw new TypeError("operation event sequence has a gap or duplicate");
+    if (event.requestDigest !== requestDigest) throw new TypeError("event request digest does not match operation");
+    if (index > 0) {
+      const previous = mappedEvents[index - 1];
+      if (event.previousEventHash !== previous.eventHash || event.fromState !== previous.toState) {
+        throw new TypeError("operation event hash chain or state predecessor is broken");
+      }
+    }
+  }
   const latest = mappedEvents[mappedEvents.length - 1];
-  if (latest.version !== version || latest.toState !== operationState) throw new TypeError("latest event does not match operation");
+  if (latest.version !== version || latest.toState !== operationState || latest.resultDigest !== resultDigest) {
+    throw new TypeError("latest event does not match operation");
+  }
 
   return {
     schemaVersion: OPERATION_READ_SCHEMA,
