@@ -148,8 +148,10 @@ async function loadMembership(
 ): Promise<{ membership: Membership; watermarkMembership: WatermarkMembership }> {
   const result = await client.query(
     `SELECT e.federation_id, e.epoch, e.quorum, e.allowed_algs, e.sealed,
+            f.active, f.require_quorum,
             v.validator_id, v.alg, v.public_key
        FROM public.msr_v2_epochs e
+       JOIN public.msr_v2_federations f ON f.federation_id = e.federation_id
        LEFT JOIN public.msr_v2_validators v
          ON v.federation_id = e.federation_id AND v.epoch = e.epoch
       WHERE e.federation_id = $1 AND e.epoch = $2
@@ -161,6 +163,15 @@ async function loadMembership(
   }
 
   const first = result.rows[0];
+  if (first.active !== true) {
+    throw new FederationRuntimeError("MSR_F_FEDERATION_DISABLED", "Federation is inactive; no vote, certificate or HWM mutation is permitted.", 409);
+  }
+  // This runtime never creates unsigned or quorum-free state. A federation
+  // configured not to require a quorum must stay disabled for this interface
+  // until a separately reviewed consistency model is implemented.
+  if (first.require_quorum !== true) {
+    throw new FederationRuntimeError("MSR_F_QUORUM_REQUIRED", "This runtime requires a strict-majority quorum; quorum-free mode is not supported.", 409);
+  }
   const validators: Membership["validators"] = Object.create(null) as Membership["validators"];
   for (const row of result.rows) {
     if (row.validator_id === null || row.validator_id === undefined) continue;
