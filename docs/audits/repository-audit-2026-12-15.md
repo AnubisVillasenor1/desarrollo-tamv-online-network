@@ -81,3 +81,18 @@ La corrección del corpus de Isabella quedó validada por la cadena de pruebas: 
 6. Se retiró el import de tipo no utilizado `QuorumCert` de `lib/msr/v2/federation-runtime.ts`, que TypeScript reveló tras desbloquear las pruebas.
 
 La deuda P0 de reproducibilidad del corpus, el import TS sin uso y los artefactos derivados quedó corregida y comprobada en CI. Continúa abierto el bloqueo de despliegue multi-proyecto y la necesidad de una verificación HTTP del candidato desplegado.
+
+
+## Último corte validado — CI #552/#553, SHA `0b80cb31d3ad1d2c39eff5d1c2ff064afd6dd1a0`
+
+- **Suite automatizada:** 1.428 aprobadas, 0 fallidas.
+- **TypeScript estricto:** aprobado.
+- **Build de producción:** aprobado.
+- **Artefactos deterministas:** comprobación de presentación, corpus de Isabella (505 documentos), registro de puertas y scorecard aprobado.
+- **Pruebas auxiliares:** PostgreSQL/replay safety, GovCard, TTS, Auth0 skill contract, MSR-F edge con ASan/UBSan y auditoría de dependencias, todos en éxito.
+- **Escaneo de secretos y licencia/SBOM:** en éxito. **CodeQL:** pendiente al tiempo de este registro; no se cuenta como aprobado.
+- **Release-critical clearance:** **3/4 = 75 %** sobre este SHA; la única puerta crítica no aprobada es el despliegue integral.
+- **Readiness scorecard:** permanece en 65 % verificado bajo su rúbrica distinta. No se alteró su archivo generado manualmente para incrustar el nuevo porcentaje.
+- **Vercel:** los checks del SHA actual devuelven `build-rate-limit` para los dos proyectos Vercel; el equipo accesible por la conexión Vercel tampoco expone un proyecto enlazado al repo/commit. Un check de despliegue de Team Real del Monte fue success, pero no se verificó directamente la URL final. No declarar producción integral.
+
+El registro estructurado exacto se mantiene en [`release-gate-status-2026-12-15.json`](../production/release-gate-status-2026-12-15.json), con SHA y enlaces de ejecución.
