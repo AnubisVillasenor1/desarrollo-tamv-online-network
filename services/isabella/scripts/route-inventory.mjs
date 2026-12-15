@@ -170,12 +170,12 @@ function collectRouteReferences() {
       }
       if (!inPaths) continue;
 
-      const pathMatch = line.match(/^  (\/[^:]+):\s*$/);
+      const pathMatch = line.match(/^ {2}(\/[^:]+):\s*$/);
       if (pathMatch) {
         currentPath = pathMatch[1].replace(/\{([^}]+)\}/g, ":$1");
         continue;
       }
-      const methodMatch = line.match(/^    (get|post|put|patch|delete):\s*$/i);
+      const methodMatch = line.match(/^ {4}(get|post|put|patch|delete):\s*$/i);
       if (currentPath && methodMatch) {
         record(
           currentPath,
