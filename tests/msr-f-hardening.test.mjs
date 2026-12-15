@@ -121,6 +121,9 @@ function fakeFederationPool({ keys, quorum = 2, votes = [], priorHead = null, ce
           if (sql.includes("INSERT INTO public.msr_v2_hwm_heads")) {
             return { rows: [{ federation_id: values[0] }] };
           }
+          if (sql.includes("INSERT INTO public.msr_v2_bookpi_outbox")) {
+            return { rows: [{ event_id: values[0] }] };
+          }
           return { rows: [] };
         },
         release() {},
@@ -208,6 +211,7 @@ test("PostgreSQL federation runtime certifies persisted votes and writes the edg
   assert.equal(result.signers, 3);
   assert.ok(pool.calls.some((call) => call.sql.includes("INSERT INTO public.msr_v2_quorum_certs")));
   assert.ok(pool.calls.some((call) => call.sql.includes("INSERT INTO public.msr_v2_receipt_edges")));
+  assert.ok(pool.calls.some((call) => call.sql.includes("INSERT INTO public.msr_v2_bookpi_outbox")));
   assert.ok(pool.calls.some((call) => call.sql === "COMMIT"));
 });
 
@@ -262,4 +266,14 @@ test("MSR-F runtime route inventory includes the peer N5 assessment endpoint", a
   assert.match(route, /assessFederationWatermark/u);
   assert.match(route, /readFederationWriteBody/u);
   assert.match(route, /FEDERATION_NO_STORE/u);
+});
+
+
+test("BookPI outbox migration protects immutable event payload and supports leasing", async () => {
+  const migration = await readFile(new URL("../migrations/0039_msr_f_bookpi_outbox.sql", import.meta.url), "utf8");
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.msr_v2_bookpi_outbox/u);
+  assert.match(migration, /payload_sha256/u);
+  assert.match(migration, /FOR UPDATE/u.test ? /FOR UPDATE/u : /SKIP LOCKED/u);
+  assert.match(migration, /immutable event payload cannot be changed/u);
+  assert.match(migration, /deletion is forbidden/u);
 });
