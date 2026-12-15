@@ -141,4 +141,4 @@ test("MSR-F runtime uses serializable transactions and verifies signatures befor
   assert.match(runtime, /MSR_F_EQUIVOCATION/u);
   assert.match(runtime, /pg_advisory_xact_lock/u);
   assert.match(runtime, /MSR_F_N5_ROLLBACK/u);
-});;
+});
