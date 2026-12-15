@@ -253,6 +253,17 @@ pnpm dev
 
 La aplicación local se sirve normalmente en `http://localhost:3000`. La disponibilidad de rutas dependientes de base de datos o servicios externos depende de la configuración del entorno.
 
+### Habilidad de agente Auth0 (opcional)
+
+Para instalar la guía del agente fijada a una revisión upstream específica y verificar los archivos esenciales:
+
+```bash
+pnpm skills:auth0:install
+pnpm skills:auth0:verify
+```
+
+Este paso necesita acceso a npm/GitHub y guarda una copia local bajo `.agents/skills/auth0/`, excluida del versionado. Instala **instrucciones para agentes**, no el proveedor de identidad Auth0 en tiempo de ejecución. La aplicación sigue usando Better Auth; no se migran sesiones, rutas ni configuración de producción.
+
 ### Comprobaciones principales
 
 ```bash

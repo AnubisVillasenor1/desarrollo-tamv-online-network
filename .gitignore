@@ -47,3 +47,6 @@ next-env.d.ts
 # Python caches (services/latido-g)
 __pycache__/
 .pytest_cache/
+
+# Pinned Auth0 agent skill is restored by pnpm skills:auth0:install; do not commit generated third-party copy.
+/.agents/skills/auth0/
