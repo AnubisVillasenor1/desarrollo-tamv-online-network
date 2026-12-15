@@ -279,12 +279,20 @@ test("peer watermark quorum assessment uses latest sealed epoch and persisted lo
   };
   assert.equal(attestations.filter((attestation) => verifyWatermarkAttestation(attestation, directMembership)).length, 2);
   const directAssessment = assessWatermark({
-    local: { epoch: 2, height: 8 },
+    local: { epoch: 2, height: 8, headCertSha256: "a".repeat(64) },
     attestations,
     membership: directMembership,
   });
   assert.equal(directAssessment.validAttestations, 2);
   assert.equal(directAssessment.status, "ROLLBACK_DETECTED");
+
+  const localFork = assessWatermark({
+    local: { epoch: 3, height: 9, headCertSha256: "c".repeat(64) },
+    attestations,
+    membership: directMembership,
+  });
+  assert.equal(localFork.validAttestations, 2);
+  assert.equal(localFork.status, "LOCAL_HEAD_MISMATCH");
   const peerRows = attestations.map((attestation) => ({
     attester_id: attestation.attester,
     epoch: attestation.epoch,
@@ -294,7 +302,7 @@ test("peer watermark quorum assessment uses latest sealed epoch and persisted lo
   }));
   const behindPool = fakeFederationPool({
     keys, quorum: 2,
-    localHead: { epoch: 2, height: 8 },
+    localHead: { epoch: 2, height: 8, head_cert_sha256: "a".repeat(64) },
     peerAttestations: peerRows,
   });
   const behind = await assessFederationWatermark(behindPool, {
@@ -309,11 +317,11 @@ test("peer watermark quorum assessment uses latest sealed epoch and persisted lo
   assert.equal(behind.assessment.status, "ROLLBACK_DETECTED");
   assert.equal(behind.n5Required, true);
   assert.equal(behind.watermarkClear, false);
-  assert.deepEqual(behind.localHead, { epoch: 2, height: 8 });
+  assert.deepEqual(behind.localHead, { epoch: 2, height: 8, headCertSha256: "a".repeat(64) });
 
   const currentPool = fakeFederationPool({
     keys, quorum: 2,
-    localHead: { epoch: 3, height: 9 },
+    localHead: { epoch: 3, height: 9, head_cert_sha256: attestations[0].headCertSha256 },
     peerAttestations: peerRows,
   });
   const current = await assessFederationWatermark(currentPool, {
