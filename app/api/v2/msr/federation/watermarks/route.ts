@@ -25,7 +25,11 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) return federationProblem(422, "MSR_F_WATERMARK_SCHEMA_INVALID", "La marca de agua no cumple el esquema HWM v2.");
   try {
     const result = await recordWatermarkHead(pool, parsed.data);
-    return NextResponse.json({ success: true, data: result, n5: false }, {
+    return NextResponse.json({
+      success: true,
+      data: result,
+      note: "La aceptación de una atestación no equivale a una evaluación HWM. Consulta POST /api/v2/msr/federation/watermarks/assess para conocer n5Required.",
+    }, {
       status: result.status === "inserted" ? 201 : 200,
       headers: { ...FEDERATION_NO_STORE, "Idempotent-Replay": String(result.status === "duplicate") },
     });
