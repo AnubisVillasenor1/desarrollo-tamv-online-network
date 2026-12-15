@@ -10,7 +10,7 @@ The repository's `.github/workflows/ci.yml` workflow is active. It defines quali
 
 The GitHub Actions workflow endpoint reports the workflow as `active`, but `GET /actions/runs?per_page=10` returned `total_count: 0`; commit/event-specific run queries also returned no runs. The workflow definition exists, but successful execution is **not evidenced**. A candidate run must be inspected by exact commit SHA, with all job results and relevant failure logs. Vercel checks are separate and cannot substitute for repository CI.
 
-A dedicated job is being added to install the pinned Auth0 agent skill from upstream commit `adac23a644848d902d3d40e38a9ed0e6ac0beb8d` using `skills@1.11.0`, then verify the copy's metadata and critical Next.js/security/Vercel reference files. It does not configure an Auth0 tenant or change the application's runtime identity provider.
+A dedicated job is being added to install the pinned Auth0 agent skill from upstream commit `adac23a644848d902d3d40e38a9ed0e6ac0beb8d` using `skills@1.11.0`, explicitly targeting Codex, retaining the CLI's default security audit while disabling telemetry with `--no-telemetry`, then verifying the copy's metadata and critical Next.js/security/Vercel reference files. It does not configure an Auth0 tenant or change the application's runtime identity provider.
 
 ## Vercel
 
