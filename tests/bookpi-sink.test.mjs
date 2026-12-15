@@ -70,7 +70,7 @@ function fakePool({ chainValid = true, ackAllowed = true } = {}) {
           }
           if (sql.includes("set_config('app.actor_id'")) return { rows: [] };
           if (sql.includes("pg_advisory_xact_lock")) return { rows: [] };
-          if (sql.includes("bookpi_validate_chain")) return { rows: [{ valid: chainValid, checked_events: persisted.length }] };
+          if (sql.includes("bookpi_validate_actor_chain")) return { rows: [{ valid: chainValid, checked_events: persisted.length }] };
           if (sql.includes("WHERE actor_id=$1 AND meta->>'source_event_id'=$2")) {
             return {
               rows: persisted.filter((row) =>
@@ -187,6 +187,7 @@ test("BookPI sink enforces a separate integrity secret and remains aligned with 
   const serviceSecrets = await readFile(new URL("../services/isabella/src/security/secrets.ts", import.meta.url), "utf8");
   const route = await readFile(new URL("../app/api/v2/msr/federation/bookpi/outbox/[action]/route.ts", import.meta.url), "utf8");
   const migration = await readFile(new URL("../migrations/0040_bookpi_actor_scoped_ledger.sql", import.meta.url), "utf8");
+  const actorValidationMigration = await readFile(new URL("../migrations/0041_bookpi_actor_scoped_chain_validation.sql", import.meta.url), "utf8");
 
   assert.match(serviceCrypto, /SHA3-512\(secret \|\| eventHash\)/u);
   assert.match(serviceCrypto, /eventCore/u);
@@ -196,4 +197,7 @@ test("BookPI sink enforces a separate integrity secret and remains aligned with 
   assert.match(migration, /bookpi_events_actor_sequence/u);
   assert.match(migration, /bookpi_events_source_event_id/u);
   assert.match(migration, /FORCE ROW LEVEL SECURITY/u);
+  assert.match(actorValidationMigration, /bookpi_validate_actor_chain/u);
+  assert.match(actorValidationMigration, /current_setting\('app\.actor_id', true\)/u);
+  assert.match(actorValidationMigration, /WHERE actor_id = expected_actor_id/u);
 });
