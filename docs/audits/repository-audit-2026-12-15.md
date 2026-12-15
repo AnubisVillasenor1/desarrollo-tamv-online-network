@@ -83,16 +83,16 @@ La corrección del corpus de Isabella quedó validada por la cadena de pruebas: 
 La deuda P0 de reproducibilidad del corpus, el import TS sin uso y los artefactos derivados quedó corregida y comprobada en CI. Continúa abierto el bloqueo de despliegue multi-proyecto y la necesidad de una verificación HTTP del candidato desplegado.
 
 
-## Último corte validado — CI #552/#553, SHA `0b80cb31d3ad1d2c39eff5d1c2ff064afd6dd1a0`
+## Último corte validado — CI #556/#557, SHA `38c4b7d9348588f42435a412d1e1e20a1a1c5f5d`
 
 - **Suite automatizada:** 1.428 aprobadas, 0 fallidas.
 - **TypeScript estricto:** aprobado.
 - **Build de producción:** aprobado.
-- **Artefactos deterministas:** comprobación de presentación, corpus de Isabella (505 documentos), registro de puertas y scorecard aprobado.
+- **Artefactos deterministas:** presentación generada, corpus Isabella (505 documentos), registro de puertas y readiness scorecard aprobados.
 - **Pruebas auxiliares:** PostgreSQL/replay safety, GovCard, TTS, Auth0 skill contract, MSR-F edge con ASan/UBSan y auditoría de dependencias, todos en éxito.
-- **Escaneo de secretos y licencia/SBOM:** en éxito. **CodeQL:** pendiente al tiempo de este registro; no se cuenta como aprobado.
-- **Release-critical clearance:** **3/4 = 75 %** sobre este SHA; la única puerta crítica no aprobada es el despliegue integral.
-- **Readiness scorecard:** permanece en 65 % verificado bajo su rúbrica distinta. No se alteró su archivo generado manualmente para incrustar el nuevo porcentaje.
-- **Vercel:** los checks del SHA actual devuelven `build-rate-limit` para los dos proyectos Vercel; el equipo accesible por la conexión Vercel tampoco expone un proyecto enlazado al repo/commit. Un check de despliegue de Team Real del Monte fue success, pero no se verificó directamente la URL final. No declarar producción integral.
+- **Secret scanning y licencia/SBOM:** en éxito. **CodeQL #373:** pendiente al momento del corte; no se cuenta como aprobado.
+- **Avance del release:** **3/4 = 75 %** de puertas críticas aprobadas sobre este SHA; el despliegue integral continúa bloqueado.
+- **Preparación del repositorio:** permanece en **65 % verificado** según su rúbrica independiente. El scorecard es generado y no se edita manualmente para reflejar el porcentaje del release.
+- **Vercel:** los checks de `tamv-online-open-science` y `desarrollo-tamv-online-network` fallan con `build-rate-limit`; el check de despliegue `tamv-ai` también falla. Team Real del Monte muestra un check de deploy success, pero no se pudo verificar directamente la URL final para todas las superficies. No afirmar producción integral.
 
 El registro estructurado exacto se mantiene en [`release-gate-status-2026-12-15.json`](../production/release-gate-status-2026-12-15.json), con SHA y enlaces de ejecución.
