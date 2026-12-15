@@ -137,3 +137,12 @@ La deuda P0 inmediata del corpus y el import TS `QuorumCert` sin uso se cerraron
 **Avance registrado:** 75 % (3 de 4 puertas críticas) sobre el SHA ensayado; el cuarto control permanece bloqueado por el segundo proyecto Vercel `tamv-online-open-science` con `build-rate-limit`. El marcador independiente de preparación del repositorio sigue en 65 % verificado. No son métricas intercambiables, y el repositorio no se considera listo para producción integral hasta que el despliegue quede disponible y verificado.
 
 La auditoría sigue dejando como trabajo P1: pruebas E2E con proveedores/credenciales reales, backups restaurados y alertas ensayadas, aislamiento de ML multi-tenant, borrado/retención/anonimización de cuenta, y un contrato OpenAPI por método/ruta no GET. Las tres colisiones legacy de secuencias 0016, 0017 y 0031 continúan documentadas; no se deben reescribir migraciones históricas aplicadas.
+
+
+## Resultado más reciente — CI #552/#553, 2026-12-15
+
+Para el SHA `0b80cb31d3ad1d2c39eff5d1c2ff064afd6dd1a0`, el CI completo y el CI de la PR finalizaron en éxito: **1.428 pruebas, 0 fallos; TypeScript y build de producción aprobados**. La presentación, el corpus de Isabella, la validación del registro de release y el scorecard pasan en su salida canónica. También pasaron dependencias, PostgreSQL/replay safety, GovCard, TTS, Auth0 y MSR-F edge con sanitizadores. Escaneo de secretos y licencia/SBOM están en éxito; CodeQL queda pendiente mientras siga in progress.
+
+**Porcentaje registrado:** 75 % (3/4 puertas críticas del candidato) por falta de despliegue integral de Vercel; 65 % permanece como preparación verificada del repositorio según su rúbrica original. No son métricas equivalentes.
+
+La brecha abierta principal ya no es la compilación: es el vínculo/cuota del entorno Vercel. Los checks de ambos proyectos fallan con `build-rate-limit`; el acceso Vercel actualmente autorizado no ve un proyecto ligado a ese repositorio/commit. Resolver acceso/cuota y verificar la URL resultante es obligatorio antes de declarar un release completo. Las colisiones históricas de migración 0016, 0017 y 0031 siguen documentadas y no deben modificarse retroactivamente.
