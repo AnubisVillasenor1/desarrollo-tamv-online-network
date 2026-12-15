@@ -1,11 +1,17 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { lstat, readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 
 const skillRoot = resolve(process.cwd(), ".agents/skills/auth0");
 const expected = {
+  source: "https://github.com/auth0/agent-skills",
   upstreamCommit: "adac23a644848d902d3d40e38a9ed0e6ac0beb8d",
+  skill: "auth0",
   version: "2.10.0",
   license: "Apache-2.0",
+  cliVersion: "1.11.0",
+  installMode: "copy",
 };
 const requiredFiles = [
   "SKILL.md",
@@ -17,12 +23,6 @@ const requiredFiles = [
   "references/pattern-common-errors/index.md",
   "references/tooling-cli/index.md",
 ];
-let failed = false;
-
-function fail(message) {
-  console.error("[auth0-skill-check] FAIL: " + message);
-  failed = true;
-}
 
 async function readRegularFile(relativePath) {
   const absolutePath = resolve(skillRoot, relativePath);
@@ -33,35 +33,45 @@ async function readRegularFile(relativePath) {
   if (!stat.isFile() || stat.isSymbolicLink() || stat.size === 0) {
     throw new Error("Expected a non-empty copied regular file: " + relativePath);
   }
-  return await readFile(absolutePath, "utf8");
+  return await readFile(absolutePath);
 }
 
 try {
   const rootStat = await lstat(skillRoot);
-  if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) {
-    throw new Error("Expected .agents/skills/auth0 to be a copied directory, not a symlink.");
+  assert.ok(rootStat.isDirectory() && !rootStat.isSymbolicLink(), "Expected a copied skill directory, not a symlink.");
+  const manifestBytes = await readRegularFile(".tamv-provenance.json");
+  const manifest = JSON.parse(manifestBytes.toString("utf8"));
+  for (const [key, value] of Object.entries(expected)) {
+    assert.equal(manifest[key], value, "Provenance mismatch for " + key);
   }
-  const skill = await readRegularFile("SKILL.md");
-  if (!skill.startsWith("---\nname: auth0\n")) fail("SKILL.md frontmatter does not begin with name: auth0.");
-  if (!skill.includes("license: Apache-2.0")) fail("SKILL.md license is not Apache-2.0.");
-  if (!skill.includes("2.10.0")) fail("SKILL.md version is not 2.10.0.");
-  for (const relativePath of requiredFiles.slice(1)) await readRegularFile(relativePath);
-  if (failed) {
-    process.exitCode = 1;
-  } else {
-    console.log(JSON.stringify({
-      status: "verified",
-      skill: "auth0",
-      upstreamRepository: "https://github.com/auth0/agent-skills",
-      upstreamCommit: expected.upstreamCommit,
-      version: expected.version,
-      license: expected.license,
-      installMode: "copy",
-      checkedFiles: requiredFiles,
-      runtimeAuthProviderChanged: false,
-    }, null, 2));
+  assert.equal(manifest.schemaVersion, 1, "Unsupported provenance schema.");
+  assert.deepEqual(Object.keys(manifest.files ?? {}).sort(), [...requiredFiles].sort(), "Provenance file inventory differs from the required inventory.");
+
+  const skill = (await readRegularFile("SKILL.md")).toString("utf8");
+  assert.ok(skill.startsWith("---\nname: auth0\n"), "SKILL.md frontmatter does not begin with name: auth0.");
+  assert.ok(skill.includes("license: Apache-2.0"), "SKILL.md license is not Apache-2.0.");
+  assert.ok(skill.includes("2.10.0"), "SKILL.md version is not 2.10.0.");
+
+  for (const relativePath of requiredFiles) {
+    const bytes = await readRegularFile(relativePath);
+    const actual = createHash("sha256").update(bytes).digest("hex");
+    assert.equal(manifest.files[relativePath], actual, "SHA-256 mismatch for installed file: " + relativePath);
   }
+
+  console.log(JSON.stringify({
+    status: "verified",
+    skill: expected.skill,
+    source: expected.source,
+    upstreamCommit: expected.upstreamCommit,
+    version: expected.version,
+    license: expected.license,
+    cliVersion: expected.cliVersion,
+    installMode: expected.installMode,
+    checkedFiles: requiredFiles,
+    provenanceManifest: ".agents/skills/auth0/.tamv-provenance.json",
+    runtimeAuthProviderChanged: false,
+  }, null, 2));
 } catch (error) {
-  fail(error instanceof Error ? error.message : String(error));
+  console.error("[auth0-skill-check] FAIL: " + (error instanceof Error ? error.message : String(error)));
   process.exitCode = 1;
 }
