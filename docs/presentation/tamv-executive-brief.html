@@ -7,13 +7,13 @@
   <meta name="tamv:source" content="docs/production/readiness-scorecard.md, docs/production/deployment-verification.json, package.json, tests/">
   <title>TAMV Online Network — informe ejecutivo verificable — guion ejecutivo</title>
   <style>
-    :root { color-scheme: dark; --bg:#0b1020; --fg:#f4f6fb; --muted:#9aa6c0; --accent:#7ad1c3; --line:#243049; }
+    :root { color-scheme: light; --bg:#f7f9fc; --surface:#ffffff; --fg:#14243a; --muted:#56657a; --accent:#1759a8; --line:#d9e2ed; }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
     main { scroll-snap-type: y mandatory; height: 100vh; overflow-y: auto; }
-    .slide { scroll-snap-align: start; min-height: 100vh; padding: 8vh 8vw; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--line); }
-    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem; margin: 0 0 1.2rem; }
-    h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); margin: 0 0 2rem; line-height: 1.15; }
+    .slide { scroll-snap-align: start; min-height: 100vh; padding: 8vh 8vw; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(135deg, var(--surface) 0%, #f0f4fa 100%); border-bottom: 1px solid var(--line); }
+    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem; font-weight: 700; margin: 0 0 1.2rem; }
+    h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); margin: 0 0 2rem; line-height: 1.15; max-width: 22ch; }
     ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .9rem; max-width: 70ch; }
     li { font-size: clamp(1rem, 1.6vw, 1.35rem); line-height: 1.5; }
     .sources { color: var(--muted); font-size: .9rem; margin-top: 2.2rem; }
