@@ -8,6 +8,18 @@ function parseBoolean(value) {
   return String(value ?? '').trim().toLowerCase() === 'true';
 }
 
+/**
+ * GitHub Actions exposes INPUT_<NAME> using the declared input spelling:
+ * hyphens are preserved (for example INPUT_POLICY-JSON). Older callers may
+ * have populated underscore aliases, so accept both without weakening defaults.
+ */
+function readInput(name, env = process.env, fallback = '') {
+  const exactKey = `INPUT_${String(name).toUpperCase()}`;
+  const underscoreKey = `INPUT_${String(name).replace(/[- ]/g, '_').toUpperCase()}`;
+  const value = env[exactKey] ?? env[underscoreKey];
+  return value === undefined || value === null ? fallback : String(value);
+}
+
 function canonicalJson(value) {
   if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
   if (value && typeof value === 'object') {
@@ -55,17 +67,17 @@ function writeOutput(name, value) {
 }
 
 function run() {
-  const capability = process.env.INPUT_CAPABILITY ?? '';
-  const mode = process.env.INPUT_MODE ?? 'enforce';
+  const capability = readInput('capability');
+  const mode = readInput('mode', process.env, 'enforce');
   let policy;
   try {
-    policy = JSON.parse(process.env.INPUT_POLICY_JSON ?? '');
+    policy = JSON.parse(readInput('policy-json'));
   } catch {
     policy = null;
   }
 
   const workspace = path.resolve(process.env.GITHUB_WORKSPACE || process.cwd());
-  const auditDirectory = path.resolve(workspace, process.env.INPUT_AUDIT_DIRECTORY || '.tamv/audit');
+  const auditDirectory = path.resolve(workspace, readInput('audit-directory') || '.tamv/audit');
   if (auditDirectory !== workspace && !auditDirectory.startsWith(workspace + path.sep)) {
     throw new Error('audit-directory must remain inside GITHUB_WORKSPACE');
   }
@@ -75,7 +87,7 @@ function run() {
     : evaluatePolicy({
         capability,
         policy,
-        approvalGranted: parseBoolean(process.env.INPUT_APPROVAL_GRANTED),
+        approvalGranted: parseBoolean(readInput('approval-granted')),
         mode
       });
 
@@ -92,7 +104,7 @@ function run() {
     ref: process.env.GITHUB_REF || 'unknown',
     capability,
     mode,
-    approvalGranted: parseBoolean(process.env.INPUT_APPROVAL_GRANTED),
+    approvalGranted: parseBoolean(readInput('approval-granted')),
     decision: result.decision,
     reason: result.reason,
     policyDigest: policy === null ? null : crypto.createHash('sha256').update(canonicalJson(policy)).digest('hex')
@@ -136,4 +148,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { canonicalJson, evaluatePolicy };
+module.exports = { canonicalJson, evaluatePolicy, readInput };
