@@ -7,14 +7,101 @@ import {
   hlcCompare,
   hlcReceive,
   hlcSend,
+  assessFederationWatermark,
   quorumCertSignableBytes,
+  recordFederatedVote,
   verifyValidatorVote,
+  watermarkSignableBytes,
   verifyFederatedMerkleProof,
   verifyQuorumCert,
 } from "../lib/msr/v2/index.ts";
 
 const vectorsUrl = new URL("./msr/v2/conformance/vectors/cert-vectors.json", import.meta.url);
 const vectors = JSON.parse(await readFile(vectorsUrl, "utf8"));
+
+
+function publicKeyHex(keyPair) {
+  return Buffer.from(keyPair.publicKey.export({ type: "spki", format: "der" })).subarray(-32).toString("hex");
+}
+
+function fakeFederationPool({ members, localHead = null, peerAttestations = [] }) {
+  const votes = [];
+  return {
+    votes,
+    async connect() {
+      return {
+        async query(statement, values = []) {
+          if (/^BEGIN|^SET LOCAL|^COMMIT|^ROLLBACK/u.test(statement)) return { rows: [] };
+          if (statement.includes("SELECT epoch FROM public.msr_v2_epochs")) {
+            return { rows: [{ epoch: 7 }] };
+          }
+          if (statement.includes("SELECT e.federation_id")) {
+            return {
+              rows: members.map((member) => ({
+                federation_id: 1,
+                epoch: 7,
+                quorum: 2,
+                allowed_algs: ["ed25519"],
+                sealed: true,
+                validator_id: member.id,
+                alg: "ed25519",
+                public_key: Buffer.from(member.publicKey, "hex"),
+              })),
+            };
+          }
+          if (statement.includes("FROM public.msr_v2_hwm_heads")) {
+            return { rows: localHead ? [localHead] : [] };
+          }
+          if (statement.includes("FROM public.msr_v2_hwm_attestations")) {
+            return { rows: peerAttestations };
+          }
+          if (statement.includes("INSERT INTO public.msr_v2_votes")) {
+            const [federation, epoch, parent, slot, validator, lane, child, alg, signature] = values;
+            const sameIdentity = (vote) => vote.federation === federation && vote.epoch === epoch &&
+              vote.parent === parent && vote.slot === slot && vote.validator === validator;
+            const exactDuplicate = votes.some((vote) => sameIdentity(vote) &&
+              vote.lane === lane && vote.child === child);
+            const strongConflict = lane === "strong_k1" && votes.some((vote) =>
+              sameIdentity(vote) && vote.lane === "strong_k1");
+            if (exactDuplicate || strongConflict) return { rows: [] };
+            votes.push({ federation, epoch, parent, slot, validator, lane, child, alg, signature: Buffer.from(signature) });
+            return { rows: [{ validator_id: validator }] };
+          }
+          if (statement.includes("SELECT child_hash, lane, alg, signature FROM public.msr_v2_votes")) {
+            const [federation, epoch, parent, slot, validator, lane] = values;
+            return {
+              rows: votes.filter((vote) => vote.federation === federation && vote.epoch === epoch &&
+                vote.parent === parent && vote.slot === slot && vote.validator === validator && vote.lane === lane)
+                .map((vote) => ({
+                  child_hash: vote.child,
+                  lane: vote.lane,
+                  alg: vote.alg,
+                  signature: vote.signature,
+                })),
+            };
+          }
+          throw new Error("Unexpected fake SQL in MSR-F test: " + statement);
+        },
+        release() {},
+      };
+    },
+  };
+}
+
+function signedWatermark(attester, keyPair, height, headHash = "a".repeat(64)) {
+  const body = {
+    v: 2,
+    federation: 1,
+    attester,
+    epoch: 7,
+    height,
+    headCertSha256: headHash,
+  };
+  return {
+    ...body,
+    signature: sign(null, watermarkSignableBytes(body), keyPair.privateKey).toString("hex"),
+  };
+}
 
 test("MSR-F v2 quorum certificates conform to independent Python vectors", () => {
   for (const vector of vectors.cases) {
@@ -142,3 +229,69 @@ test("MSR-F runtime uses serializable transactions and verifies signatures befor
   assert.match(runtime, /pg_advisory_xact_lock/u);
   assert.match(runtime, /MSR_F_N5_ROLLBACK/u);
 });
+
+
+test("eventual_kn persists multiple child votes while strong_k1 locks one child per validator", async () => {
+  const keyPair = generateKeyPairSync("ed25519");
+  const members = [
+    { id: "validator-a", publicKey: publicKeyHex(keyPair) },
+    { id: "validator-b", publicKey: publicKeyHex(generateKeyPairSync("ed25519")) },
+    { id: "validator-c", publicKey: publicKeyHex(generateKeyPairSync("ed25519")) },
+  ];
+  const pool = fakeFederationPool({ members });
+  const makeVote = (lane, child) => {
+    const body = {
+      v: 2, federation: 1, epoch: 7, lane, slot: 4,
+      parent: "genesis", child,
+      hlc: { p: 1_800_000_000_000, l: 1, node: "validator-a" },
+    };
+    const signature = sign(null, quorumCertSignableBytes(body), keyPair.privateKey).toString("hex");
+    return { body, signature: { validator: "validator-a", alg: "ed25519", sig: signature } };
+  };
+
+  assert.equal((await recordFederatedVote(pool, makeVote("strong_k1", "1".repeat(64)))).status, "inserted");
+  await assert.rejects(
+    recordFederatedVote(pool, makeVote("strong_k1", "2".repeat(64))),
+    (error) => error.code === "MSR_F_EQUIVOCATION",
+  );
+
+  assert.equal((await recordFederatedVote(pool, makeVote("eventual_kn", "3".repeat(64)))).status, "inserted");
+  assert.equal((await recordFederatedVote(pool, makeVote("eventual_kn", "4".repeat(64)))).status, "inserted");
+  assert.equal((await recordFederatedVote(pool, makeVote("eventual_kn", "3".repeat(64)))).status, "duplicate");
+  assert.equal(pool.votes.filter((vote) => vote.lane === "eventual_kn").length, 2);
+});
+
+test("N5 assessment uses the database head and peer-signed attestations, not caller-supplied height", async () => {
+  const local = generateKeyPairSync("ed25519");
+  const peerA = generateKeyPairSync("ed25519");
+  const peerB = generateKeyPairSync("ed25519");
+  const members = [
+    { id: "validator-local", publicKey: publicKeyHex(local) },
+    { id: "validator-a", publicKey: publicKeyHex(peerA) },
+    { id: "validator-b", publicKey: publicKeyHex(peerB) },
+  ];
+  const peerAStatement = signedWatermark("validator-a", peerA, 9);
+  const peerBStatement = signedWatermark("validator-b", peerB, 9);
+  const pool = fakeFederationPool({
+    members,
+    localHead: { epoch: 7, height: 8 },
+    peerAttestations: [
+      { attester_id: peerAStatement.attester, epoch: 7, height: 9, head_cert_sha256: peerAStatement.headCertSha256, signature: Buffer.from(peerAStatement.signature, "hex") },
+      { attester_id: peerBStatement.attester, epoch: 7, height: 9, head_cert_sha256: peerBStatement.headCertSha256, signature: Buffer.from(peerBStatement.signature, "hex") },
+    ],
+  });
+
+  const result = await assessFederationWatermark(pool, {
+    federation: 1,
+    validatorId: "validator-local",
+    // Extra attacker-controlled field must be ignored by the runtime.
+    local: { epoch: 99, height: 99 },
+  });
+  assert.equal(result.localHead.epoch, 7);
+  assert.equal(result.localHead.height, 8);
+  assert.equal(result.assessment.status, "ROLLBACK_DETECTED");
+  assert.equal(result.watermarkClear, false);
+  assert.equal(result.n5Required, true);
+  assert.equal(result.membershipEpoch, 7);
+});
+
