@@ -593,6 +593,12 @@ export interface FederationWatermarkAssessmentResult {
   n5Required: boolean;
   membershipEpoch: number;
   localHead: { epoch: number; height: number } | null;
+  peerEvidence: {
+    received: number;
+    validSignatures: number;
+    invalidAttesters: string[];
+    requiredQuorum: number;
+  };
 }
 
 /**
@@ -675,10 +681,22 @@ export async function assessFederationWatermark(
       };
     });
 
-    const assessment = localHead
+    const validAttesters = attestations
+      .filter((attestation) => verifyWatermarkAttestation(attestation, watermarkMembership))
+      .map((attestation) => attestation.attester);
+    const validAttesterSet = new Set(validAttesters);
+    const peerEvidence = {
+      received: attestations.length,
+      validSignatures: validAttesterSet.size,
+      invalidAttesters: attestations
+        .filter((attestation) => !validAttesterSet.has(attestation.attester))
+        .map((attestation) => attestation.attester),
+      requiredQuorum: watermarkMembership.quorum,
+    };
+    const assessment: WatermarkAssessment = localHead
       ? assessWatermark({ local: localHead, attestations, membership: watermarkMembership })
       : {
-          status: "NO_QUORUM_EVIDENCE" as const,
+          status: "NO_QUORUM_EVIDENCE",
           watermark: null,
           attestations: 0,
           validAttestations: 0,
@@ -694,6 +712,7 @@ export async function assessFederationWatermark(
       n5Required: !watermarkClear,
       membershipEpoch: latestEpoch,
       localHead,
+      peerEvidence,
     };
   } catch (error) {
     if (began) {
