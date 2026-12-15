@@ -11,6 +11,7 @@ import {
 const FEDERATION = 3;
 const HEAD_A = "aa".repeat(32);
 const HEAD_B = "bb".repeat(32);
+const localHead = (epoch, height, headCertSha256 = HEAD_A) => ({ epoch, height, headCertSha256 });
 
 function validator() {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
@@ -64,7 +65,7 @@ test("acepta una marca de agua con quórum y detecta rollback local", () => {
   );
 
   const behind = assessWatermark({
-    local: { epoch: 5, height: 8 },
+    local: localHead(5, 8),
     attestations,
     membership: member,
   });
@@ -73,14 +74,14 @@ test("acepta una marca de agua con quórum y detecta rollback local", () => {
   assert.equal(behind.attestations, 3);
 
   const current = assessWatermark({
-    local: { epoch: 5, height: 9 },
+    local: localHead(5, 9),
     attestations,
     membership: member,
   });
   assert.equal(current.status, "OK");
 
   const ahead = assessWatermark({
-    local: { epoch: 6, height: 0 },
+    local: localHead(6, 0),
     attestations,
     membership: member,
   });
@@ -99,7 +100,7 @@ test("sin quórum de atestadores distintos no hay evidencia suficiente", () => {
 
   for (const attestations of [two, duplicated]) {
     const result = assessWatermark({
-      local: { epoch: 5, height: 1 },
+      local: localHead(5, 1),
       attestations,
       membership: member,
     });
@@ -124,7 +125,7 @@ test("una firma alterada o de otra federación no cuenta", () => {
   assert.equal(verifyWatermarkAttestation(third, member), true);
 
   const result = assessWatermark({
-    local: { epoch: 5, height: 1 },
+    local: localHead(5, 1),
     attestations: [tampered, foreign, third],
     membership: member,
   });
@@ -142,11 +143,25 @@ test("dos cabezas con quórum en la misma época y altura implican equivocación
   );
 
   const result = assessWatermark({
-    local: { epoch: 5, height: 9 },
+    local: localHead(5, 9),
     attestations: [...headA, ...headB],
     membership: member,
   });
   assert.equal(result.status, "EQUIVOCATION_DETECTED");
+});
+
+test("la cabeza local y la cabeza respaldada por quórum deben coincidir a igual altura", () => {
+  const { keys, membership: member } = setup();
+  const attestations = ["validator-1", "validator-2", "validator-3"].map((id) =>
+    attest(keys[id], { attester: id, height: 9, headCertSha256: HEAD_A }),
+  );
+  const result = assessWatermark({
+    local: localHead(5, 9, HEAD_B),
+    attestations,
+    membership: member,
+  });
+  assert.equal(result.status, "LOCAL_HEAD_MISMATCH");
+  assert.deepEqual(result.watermark, { epoch: 5, height: 9, headCertSha256: HEAD_A });
 });
 
 test("una atestación de una época futura no se verifica con la membresía actual", () => {
@@ -157,7 +172,7 @@ test("una atestación de una época futura no se verifica con la membresía actu
   assert.equal(verifyWatermarkAttestation(future[0], member), false);
 
   const result = assessWatermark({
-    local: { epoch: member.epoch, height: 9 },
+    local: localHead(member.epoch, 9),
     attestations: future,
     membership: member,
   });
@@ -173,7 +188,7 @@ test("el umbral y la membresía se validan antes de comparar", () => {
 
   for (const threshold of [0, 5]) {
     const result = assessWatermark({
-      local: { epoch: 5, height: 9 },
+      local: localHead(5, 9),
       attestations,
       membership: member,
       threshold,
@@ -182,7 +197,7 @@ test("el umbral y la membresía se validan antes de comparar", () => {
   }
 
   const unknown = assessWatermark({
-    local: { epoch: 5, height: 9 },
+    local: localHead(5, 9),
     attestations: attestations.slice(1),
     membership: { ...member, validators: { "validator-1": member.validators["validator-1"] } },
     threshold: 1,
