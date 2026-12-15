@@ -1,0 +1,57 @@
+# Auditoría técnica del repositorio — 15 de diciembre de 2026
+
+**Repositorio:** `AnubisVillasenor1/desarrollo-tamv-online-network`  
+**SHA base inspeccionado:** `98c3d32849586131ce008a31a0a84100efb83839`  
+**Rama de correcciones:** `audit/production-hardening-2026-12-15`  
+**Alcance:** evidencia de GitHub Actions, el corpus de Isabella, la integración Next.js y el estado de despliegue observable. No equivale a una auditoría legal, pentest ni evaluación completa de todos los sistemas externos.
+
+## Métricas que deben mantenerse separadas
+
+- **Preparación del repositorio:** 65 % verificado según la rúbrica existente `docs/production/readiness-scorecard.md`. Mide controles presentes en el árbol de código, no la aprobación de una entrega.
+- **Puertas críticas del release de `main@98c3d32`:** 0/4 aprobadas (0 % en el corte observado). La suite falló; typecheck y build quedaron sin ejecutar por orden del job; Vercel no pudo generar un nuevo despliegue por `build-rate-limit`.
+- El porcentaje de puertas es **específico del commit evaluado**. No debe extrapolarse a otra rama ni presentarse como porcentaje total de funciones implementadas.
+
+## Hallazgo P0 corregido en la rama
+
+### Corpus de Isabella no reproducible
+
+El CI de `main@98c3d32` falló con **1.422 pruebas aprobadas y una fallida de 1.423**. La prueba `tests/isabella-federation-nanolize.test.mjs:91` informó que el corpus almacenado difería del resultado de `buildCorpus()`. El fallo incluía un manifiesto SHA-256/longitud de `README.md` atrasado y el archivo `AGENTS.md`, que Next.js genera o reescribe como guía de desarrollo.
+
+Cambios implementados en esta rama:
+1. Excluir `AGENTS.md` del corpus de conocimiento: no es una fuente estable de la plataforma, sino una guía generada por el framework.
+2. Regenerar `data/isabella/corpus.json` a partir de los documentos versionados actuales, con los hashes, longitudes UTF-8, secciones y recuentos actualizados.
+3. Añadir una regresión que prohíbe volver a incluir `AGENTS.md` en el manifiesto del corpus.
+4. Añadir `pnpm isabella:corpus:check` a CI antes de ejecutar el conjunto de tests.
+5. Añadir un validador versionado del estado de puertas críticas y mostrarlo en `pnpm progress:report`, separado del porcentaje de preparación del repositorio.
+
+**Estado:** la corrección está en una rama de trabajo. No se considera cerrada hasta que el nuevo SHA termine la suite, typecheck y build en GitHub Actions.
+
+## Estado real del SHA base
+
+| Control | Evidencia observada | Estado del corte |
+|---|---|---|
+| Suite automatizada | Run `49599927643`: 1 fallo, `tests/isabella-federation-nanolize.test.mjs:91` | Fallido |
+| TypeScript estricto | El job se detuvo en la etapa de tests | No ejecutado |
+| Build de producción | El job se detuvo en la etapa de tests | No ejecutado |
+| Secret scanning | Run `49597643340` | Aprobado |
+| CodeQL | Run `49597643259` | Aprobado |
+| Auditoría de dependencias de producción | Job de CI `49597643477` | Aprobado |
+| Pruebas Python de gobernanza | Job de CI `49597643477` | Aprobado |
+| Migraciones/replay safety PostgreSQL en CI | Job de CI `49597643477` | Aprobado para la base desechable de CI; no acredita producción |
+| TTS ledger y MSR-F edge con sanitizadores | Jobs de CI `49597643477` | Aprobados en los targets ejecutados |
+| Instalación/verificación del contrato de skill Auth0 | Job de CI `49597643477` | Aprobado; no acredita credenciales de producción |
+| Vercel | Checks para `desarrollo-tamv-online-network` y `tamv-online-open-science` fallan con `build-rate-limit` | Bloqueado por cuota externa |
+
+## Deuda que sigue abierta
+
+- **P0 — CI del candidato:** obtener una ejecución verde de tests, TypeScript y build sobre el SHA de corrección.
+- **P0 — Vercel:** el límite de builds es un bloqueador externo; no se puede arreglar cambiando TypeScript o rutas. Tras resolver la cuota, desplegar preview y verificar la URL, commit y build evidence.
+- **P1 — E2E con proveedores reales:** autenticación/correo, secretos de plataforma, permisos y migraciones del entorno objetivo requieren configuración y pruebas autorizadas.
+- **P1 — Operación:** restauración de backups, alertas, rollback ensayado y observabilidad con eventos reales no se pueden certificar desde el código fuente.
+- **P1 — Runtime de agentes:** el evaluador de capacidades aún no es un sandbox de herramientas completo, ni un flujo de aprobación durable conectado a BookPI/MSR.
+- **P1 — Cuenta y privacidad:** borrado, retención, anonimización y conservación de auditoría necesitan política aprobada y pruebas de irreversibilidad.
+- **P1 — APIs:** mantener el inventario de Route Handlers enlazado con OpenAPI, autorización, errores y esquemas de respuesta por método.
+
+## Regla de salida a producción
+
+No declarar el proyecto listo porque la compilación pase o porque el marcador de preparación sea 65 %. Deben converger: suite verde, TypeScript, build, revisión de secretos/licencias, migraciones del entorno objetivo, pruebas de staging, despliegue del SHA esperado y verificación posterior al despliegue. El estado observable y su commit quedan registrados en `docs/production/release-gate-status-2026-12-15.json`.
