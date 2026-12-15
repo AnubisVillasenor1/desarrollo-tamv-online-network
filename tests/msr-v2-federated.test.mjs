@@ -246,6 +246,19 @@ test("MSR-F runtime uses serializable transactions and verifies signatures befor
 });
 
 
+test("N5 runtime failures are machine-readable and watermark ingestion does not claim clearance", async () => {
+  const http = await readFile(new URL("../lib/msr/v2/federation-http.ts", import.meta.url), "utf8");
+  const watermarkRoute = await readFile(new URL("../app/api/v2/msr/federation/watermarks/route.ts", import.meta.url), "utf8");
+  const assessmentRoute = await readFile(new URL("../app/api/v2/msr/federation/watermarks/assess/route.ts", import.meta.url), "utf8");
+  assert.match(http, /n5Required: true/u);
+  assert.match(http, /signingMustRemainBlocked: true/u);
+  assert.match(http, /operatorReviewRequired: true/u);
+  assert.match(watermarkRoute, /watermarks\/assess/u);
+  assert.doesNotMatch(watermarkRoute, /n5:\s*false/u);
+  assert.match(assessmentRoute, /n5Required/u);
+});
+
+
 test("eventual_kn persists multiple child votes while strong_k1 locks one child per validator", async () => {
   const keyPair = generateKeyPairSync("ed25519");
   const members = [
