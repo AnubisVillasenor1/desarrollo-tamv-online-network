@@ -6,6 +6,25 @@
 
 Esta carpeta registra una importación versionada de dos espacios de trabajo Undermind vinculados al programa TAMV Online Network. La fuente no expuso una carpeta llamada literalmente `General`, `/General/` ni `/biblioteca/`; el inventario parte de las raíces y carpetas temáticas que la integración sí devolvió.
 
+## Descripción académica de `investigacion-integral`
+
+`investigacion-integral` es el repositorio central de investigación interdisciplinaria sobre las bases científicas, técnicas y sociopolíticas de TAMV e Isabella. Integra búsquedas bibliográficas, registros académicos, textos completos disponibles y documentos de síntesis para relacionar la literatura con preguntas de arquitectura, seguridad, gobernanza, interoperabilidad, procedencia y evaluación. Su función no es acumular referencias, sino organizar una base de conocimiento trazable que permita fundamentar decisiones, identificar vacíos y distinguir lo que la evidencia respalda de lo que sigue siendo una propuesta.
+
+El trabajo se organiza en seis líneas:
+
+1. **Blockchain:** escalabilidad, consenso, privacidad, pruebas de conocimiento cero, interoperabilidad y recuperación.
+2. **Federación:** identidad, contratos de API, procedencia y seguridad de software.
+3. **Gobernanza comunitaria:** plataformas cooperativas y soberanía digital, con atención a contextos latinoamericanos.
+4. **IA, agentes y gobernanza:** seguridad, autorización, evaluación y auditoría de sistemas agénticos.
+5. **Investigación abierta:** publicación de evidencia, reproducibilidad, FAIR/CARE y gobernanza del conocimiento.
+6. **Corpus Isabella:** organización del corpus, recuperación de información y arquitectura de un LLM nativo.
+
+Al corte del **15 de diciembre de 2026**, el espacio principal reúne 19 búsquedas profundas completadas, un mapa maestro de evidencia, una hoja de ruta y documentos de arquitectura y preparación del corpus. El espacio complementario contiene nueve búsquedas de licenciamiento híbrido, propiedad intelectual y gobernanza. Las cifras de referencias son registros, no necesariamente obras únicas: los resultados de búsquedas se solapan entre sí y con las carpetas temáticas. La inclusión de una publicación tampoco implica que se haya leído su texto completo ni que tenga igual fuerza probatoria que las demás.
+
+El criterio rector es mantener explícita la cadena entre **fuente, afirmación, método, contexto, limitación e implicación**. Se distingue entre estudios empíricos y propuestas conceptuales, resultados formales y pruebas de implementación, así como preprints y publicaciones revisadas por pares. También se separa la evidencia que orienta el diseño de TAMV de la evidencia que demostraría que una función está implementada, probada, desplegada o evaluada de manera independiente.
+
+En consecuencia, esta colección es una **base de investigación en desarrollo**, no una revisión sistemática exhaustiva de todo su contenido, una auditoría técnica de los sistemas TAMV ni una certificación de sus resultados. Su propósito es hacer posible una investigación acumulativa, crítica y verificable, y dejar visibles tanto los fundamentos disponibles como las incertidumbres y tareas de validación pendientes.
+
 ## Fuentes
 
 - [Investigación científica aplicada y evolución de producción](https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53)
