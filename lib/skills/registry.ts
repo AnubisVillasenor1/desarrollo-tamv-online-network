@@ -193,7 +193,7 @@ export async function runSkill<TInput, TOutput>(
       auditEvents: [createAuditEvent("skill.failed", skill.id, nowIso(clock), "canRun-error")],
       requiresHumanReview: reviewRequired,
     });
-    return applyOutputGate(skill, failure, [invoked, ...failure.auditEvents], clock, reviewRequired);
+    return applyOutputGate(skill.id, failure, [invoked, ...failure.auditEvents], clock, reviewRequired);
   }
 
   if (!allowed) {
@@ -207,7 +207,7 @@ export async function runSkill<TInput, TOutput>(
       auditEvents: [createAuditEvent("skill.blocked", skill.id, nowIso(clock), "canRun-false")],
       requiresHumanReview: reviewRequired,
     });
-    return applyOutputGate(skill, blocked, [invoked, ...blocked.auditEvents], clock, reviewRequired);
+    return applyOutputGate(skill.id, blocked, [invoked, ...blocked.auditEvents], clock, reviewRequired);
   }
 
   let result: SkillResult<TOutput>;
@@ -231,7 +231,7 @@ export async function runSkill<TInput, TOutput>(
     });
   }
 
-  return applyOutputGate(skill, result, [invoked, ...result.auditEvents], clock, reviewRequired);
+  return applyOutputGate(skill.id, result, [invoked, ...result.auditEvents], clock, reviewRequired);
 }
 
 /** Ejecuta todas las skills de una federación y devuelve un resumen agregado. */
