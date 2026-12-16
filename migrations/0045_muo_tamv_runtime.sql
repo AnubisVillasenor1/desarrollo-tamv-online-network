@@ -1,0 +1,34 @@
+BEGIN;
+
+CREATE TABLE IF NOT EXISTS public.muo_tamv_decisions (
+  sequence BIGINT PRIMARY KEY CHECK (sequence > 0),
+  event_id TEXT NOT NULL UNIQUE,
+  idempotency_key TEXT NOT NULL,
+  actor_user_id TEXT NOT NULL REFERENCES public."user"(id) ON DELETE RESTRICT,
+  actor_ref TEXT NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('read','draft','mutate','publish','financial_settlement','learn','deploy')),
+  mode TEXT NOT NULL CHECK (mode IN ('online','island')),
+  context JSONB NOT NULL CHECK (jsonb_typeof(context) = 'object'),
+  decision JSONB NOT NULL CHECK (jsonb_typeof(decision) = 'object'),
+  evidence_refs TEXT[] NOT NULL CHECK (cardinality(evidence_refs) BETWEEN 1 AND 100),
+  policy_version TEXT NOT NULL,
+  previous_hash TEXT NOT NULL CHECK (previous_hash ~ '^[0-9a-f]{64}$'),
+  event_hash TEXT NOT NULL UNIQUE CHECK (event_hash ~ '^[0-9a-f]{64}$'),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (actor_user_id, idempotency_key)
+);
+
+CREATE INDEX IF NOT EXISTS muo_tamv_decisions_actor_created_idx
+  ON public.muo_tamv_decisions (actor_user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS muo_tamv_decisions_action_created_idx
+  ON public.muo_tamv_decisions (action, created_at DESC);
+
+REVOKE ALL ON TABLE public.muo_tamv_decisions FROM PUBLIC;
+CREATE TRIGGER muo_tamv_decisions_no_mutation
+  BEFORE UPDATE OR DELETE ON public.muo_tamv_decisions
+  FOR EACH ROW EXECUTE FUNCTION public.lgs_reject_audit_mutation();
+CREATE TRIGGER muo_tamv_decisions_no_truncate
+  BEFORE TRUNCATE ON public.muo_tamv_decisions
+  FOR EACH STATEMENT EXECUTE FUNCTION public.lgs_reject_audit_mutation();
+
+COMMIT;
