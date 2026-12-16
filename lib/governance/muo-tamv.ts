@@ -57,9 +57,7 @@ export function evaluateMuoTamv(input: MuoContext): MuoDecision {
   if (input.mode === 'island' && input.requestedAction === 'publish') reasons.push('Modo Isla cannot publish until synchronization and revalidation');
   // Phase 3–6 are explicitly gated: this evaluator never runs speculative candidates, writes BookPI,
   // settles money, trains models, or deploys. It only authorizes a separate, auditable executor.
-  if (input.requestedAction === 'financial_settlement' && !input.authority.scope.includes('financial_settlement')) reasons.push('Financial settlement scope not granted');
-  if (input.requestedAction === 'publish' && !input.authority.scope.includes('publish')) reasons.push('Publish scope not granted');
-  if (input.requestedAction === 'deploy' && !input.authority.scope.includes('deploy')) reasons.push('Deploy scope not granted');
+  if (!input.authority.scope.includes(input.requestedAction)) reasons.push(`Requested action scope not granted: ${input.requestedAction}`);
   return {
     allowed: reasons.length === 0,
     disposition: reasons.length === 0 ? 'ALLOW' : 'REJECT',
