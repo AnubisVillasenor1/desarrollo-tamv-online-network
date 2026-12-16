@@ -6,10 +6,20 @@ const route = await readFile(new URL("../app/api/assistant/route.ts", import.met
 const chat = await readFile(new URL("../components/isabella/isabella-chat.tsx", import.meta.url), "utf8");
 const privacy = await readFile(new URL("../app/privacidad/page.tsx", import.meta.url), "utf8");
 
-test("generative Isabella chat discloses external processing and safe-input boundaries", () => {
+test("generative Isabella chat discloses external processing and blocks unsafe input before sending", () => {
   assert.match(chat, /Vercel AI Gateway/);
   assert.match(chat, /No compartas contraseñas, tokens, datos personales sensibles/i);
   assert.match(chat, /Privacy notice|Aviso de privacidad/);
+  assert.match(chat, /scanForSecrets\\(trimmed\\)/);
+  assert.match(chat, /This message appears to contain a credential/i);
+  assert.match(chat, /Este mensaje parece contener una credencial/i);
+});
+
+test("the assistant endpoint rejects credentials in conversation history before external inference", () => {
+  assert.match(route, /scanForSecrets\\(conversationText\\)/);
+  assert.ok(route.indexOf("scanForSecrets(conversationText)") < route.indexOf("createAgentUIStreamResponse"));
+  assert.match(route, /status: 422/);
+  assert.match(route, /La solicitud contiene una credencial reconocible/);
 });
 
 test("privacy notice describes the actual bounded chat context and external processor", () => {
