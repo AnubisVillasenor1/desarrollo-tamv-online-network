@@ -145,7 +145,7 @@ export async function POST(request: Request): Promise<Response> {
     await client.query("BEGIN");
     transactionOpen = true;
     await client.query("SELECT set_config('app.actor_id', $1, true)", [actorId]);
-    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`muo-tamv:${actorId}`]);
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", ["bookpi:bookpi_events"]);
 
     const chainCheck = await client.query(
       "SELECT valid, checked_events FROM public.bookpi_validate_actor_chain($1, $2)",
