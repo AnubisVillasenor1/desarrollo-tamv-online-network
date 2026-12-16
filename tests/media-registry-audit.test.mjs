@@ -8,7 +8,7 @@ const source = readFileSync(resolve("components/tamv-section-media.tsx"), "utf8"
 
 test("media registry has unique slots, matching kinds, valid sources and existing local files", () => {
   const report = auditMediaRegistry(source, process.cwd());
-  assert.equal(report.ok, true, report.errors.join("\\n"));
+  assert.equal(report.ok, true, report.errors.join("\n"));
   assert.ok(report.slots >= 30, "media inventory should cover images, video and audio slots");
   assert.equal(report.pending, report.slots - report.published);
   assert.ok(report.byKind.image.total > 0);
@@ -17,7 +17,7 @@ test("media registry has unique slots, matching kinds, valid sources and existin
 });
 
 test("audio placeholders are identified as audio rather than incorrectly labeled as images", () => {
-  assert.match(source, /isVideo \\? "video" : isAudio \\? "audio" : "imagen"/u);
+  assert.match(source, /isVideo \? "video" : isAudio \? "audio" : "imagen"/u);
 });
 
 test("audit fails closed when a published local media asset is missing", () => {
