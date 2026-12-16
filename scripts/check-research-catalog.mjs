@@ -9,14 +9,17 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const bibliographyDir = join(root, "docs/research/bibliography");
-const originalArchive = join(bibliographyDir, "investigacion-integral.bib.gz");
-const registerArchive = join(bibliographyDir, "source-register.csv.gz");
+const archiveDir = join(bibliographyDir, "archive");
+const originalArchivePrefix = join(archiveDir, "investigacion-integral.bib.gz");
+const registerArchivePrefix = join(archiveDir, "source-register.csv.gz");
+const ORIGINAL_PARTS = 6;
+const REGISTER_PARTS = 3;
 const supplementPath = join(bibliographyDir, "guide-seed-supplement.bib");
 const ORIGINAL_SHA256 = "7525a146608dc10590a46749f267873f163d481dae21de5651015cbcccd42d79";
 const EXPECTED_ORIGINAL = 248;
@@ -24,12 +27,24 @@ const EXPECTED_SUPPLEMENT = 4;
 const EXPECTED_REGISTER = 252;
 const EXPECTED_SUPPLEMENT_KEYS = ["Boi25", "Fet17", "Phi22", "Shi25"];
 
-function readGzip(path, label) {
-  assert.ok(existsSync(path), `Missing research catalog file: ${label}`);
+function readGzipParts(prefix, partCount, label) {
+  let base64 = "";
+  for (let index = 1; index <= partCount; index += 1) {
+    const partNumber = String(index).padStart(2, "0");
+    const path = `${prefix}.part-${partNumber}.b64`;
+    assert.ok(existsSync(path), `Missing research catalog archive part: ${label} (${partNumber})`);
+    const part = readFileSync(path, "utf8").trim();
+    assert.ok(part.length > 0 && /^[A-Za-z0-9+/]+={0,2}$/u.test(part), `Invalid base64 archive part: ${label} (${partNumber})`);
+    base64 += part;
+  }
+
+  assert.equal(base64.length % 4, 0, `Base64 archive length is not aligned: ${label}`);
+  const compressed = Buffer.from(base64, "base64");
+  assert.equal(compressed.toString("base64"), base64, `Non-canonical base64 archive: ${label}`);
   try {
-    return gunzipSync(readFileSync(path));
+    return gunzipSync(compressed);
   } catch {
-    throw new Error(`Invalid gzip archive: ${label}`);
+    throw new Error(`Invalid or incomplete gzip archive: ${label}`);
   }
 }
 
@@ -84,8 +99,8 @@ function parseCsv(text) {
 }
 
 export function validateResearchCatalog() {
-  const originalBuffer = readGzip(originalArchive, "investigacion-integral.bib.gz");
-  const registerBuffer = readGzip(registerArchive, "source-register.csv.gz");
+  const originalBuffer = readGzipParts(originalArchivePrefix, ORIGINAL_PARTS, "investigacion-integral.bib.gz");
+  const registerBuffer = readGzipParts(registerArchivePrefix, REGISTER_PARTS, "source-register.csv.gz");
   const originalBib = originalBuffer.toString("utf8");
   const registerCsv = registerBuffer.toString("utf8");
   const supplementBib = readFileSync(supplementPath, "utf8");
@@ -143,8 +158,8 @@ export function validateResearchCatalog() {
 }
 
 function extractWorkingCopies() {
-  const original = readGzip(originalArchive, "investigacion-integral.bib.gz");
-  const register = readGzip(registerArchive, "source-register.csv.gz");
+  const original = readGzipParts(originalArchivePrefix, ORIGINAL_PARTS, "investigacion-integral.bib.gz");
+  const register = readGzipParts(registerArchivePrefix, REGISTER_PARTS, "source-register.csv.gz");
   mkdirSync(bibliographyDir, { recursive: true });
   const originalPath = join(bibliographyDir, "investigacion-integral.bib");
   const registerPath = join(bibliographyDir, "source-register.csv");
