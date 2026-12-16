@@ -217,6 +217,18 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
             ? "An open conversation, not a fixed FAQ. Ask follow-ups, explore an idea, or ask for a guided next step. Isabella can consult public TAMV records and the HCU map; she cannot make changes or perform external actions."
             : "Una conversación abierta, no un FAQ cerrado. Haz repreguntas, explora una idea o pide que te guíe con el siguiente paso. Isabella consulta registros públicos de TAMV y el mapa HCU; no puede modificar datos ni ejecutar acciones externas."}
         </p>
+        <aside
+          aria-label={english ? "Privacy and processing notice" : "Aviso de privacidad y procesamiento"}
+          className="mt-3 rounded-lg border border-border bg-slate-50 px-3 py-2.5 text-xs leading-5 text-slate-700"
+        >
+          {english
+            ? "This conversation is processed by an external model through Vercel AI Gateway. Do not share passwords, tokens, sensitive personal data, or confidential information. The application does not create persistent memory from this chat; external processing is subject to the provider’s policies. TAMV tools produce analyses or drafts; they do not grant authority or execute external actions."
+            : "Esta conversación se procesa con un modelo externo mediante Vercel AI Gateway. No compartas contraseñas, tokens, datos personales sensibles ni información confidencial. La aplicación no crea memoria persistente de este chat; el procesamiento externo se rige por las políticas del proveedor. Las herramientas TAMV producen análisis o borradores: no conceden autoridad ni ejecutan acciones externas."}
+          {" "}
+          <a href="/privacidad" className="font-semibold underline underline-offset-2">
+            {english ? "Privacy notice" : "Aviso de privacidad"}
+          </a>
+        </aside>
       </header>
 
       <div className="max-h-[36rem] min-h-72 space-y-4 overflow-y-auto p-4 md:p-5" role="log" aria-live="polite" aria-relevant="additions text">
