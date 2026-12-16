@@ -9,6 +9,7 @@ import { LoaderCircle, Send } from "lucide-react";
 import { ListenButton } from "@/components/shared/listen-button";
 import type { Locale } from "@/lib/i18n";
 import type { IsabellaAnswer } from "@/lib/isabella/answer";
+import { scanForSecrets } from "@/lib/skills/output-gate";
 
 type Reply = IsabellaAnswer & { relatedTopics: Array<{ id: string; title: string }> };
 type Turn = { question: string; reply?: Reply; error?: string };
@@ -171,6 +172,7 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
   const english = locale === "en";
   const pathname = usePathname();
   const [input, setInput] = useState("");
+  const [inputWarning, setInputWarning] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const { messages, sendMessage, status, error, stop } = useChat({
     transport: new DefaultChatTransport({
@@ -187,6 +189,17 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
   function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed || isBusy) return;
+    const conversationText = messages
+      .flatMap((message) => message.parts.map((part) => part.type === "text" ? part.text : ""))
+      .concat(trimmed)
+      .join("\n");
+    if (!scanForSecrets(conversationText).clean) {
+      setInputWarning(english
+        ? "This conversation contains a recognizable credential. Remove it before sending."
+        : "Esta conversación contiene una credencial reconocible. Elimínala antes de enviar.");
+      return;
+    }
+    setInputWarning(null);
     sendMessage({ text: trimmed });
     setInput("");
   }
@@ -217,6 +230,18 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
             ? "An open conversation, not a fixed FAQ. Ask follow-ups, explore an idea, or ask for a guided next step. Isabella can consult public TAMV records and the HCU map; she cannot make changes or perform external actions."
             : "Una conversación abierta, no un FAQ cerrado. Haz repreguntas, explora una idea o pide que te guíe con el siguiente paso. Isabella consulta registros públicos de TAMV y el mapa HCU; no puede modificar datos ni ejecutar acciones externas."}
         </p>
+        <aside
+          aria-label={english ? "Privacy and processing notice" : "Aviso de privacidad y procesamiento"}
+          className="mt-3 rounded-lg border border-border bg-slate-50 px-3 py-2.5 text-xs leading-5 text-slate-700"
+        >
+          {english
+            ? "This conversation is processed by an external model through Vercel AI Gateway. Do not share passwords, tokens, sensitive personal data, or confidential information. The application does not create persistent memory from this chat; external processing is subject to the provider’s policies. TAMV tools produce analyses or drafts; they do not grant authority or execute external actions."
+            : "Esta conversación se procesa con un modelo externo mediante Vercel AI Gateway. No compartas contraseñas, tokens, datos personales sensibles ni información confidencial. La aplicación no crea memoria persistente de este chat; el procesamiento externo se rige por las políticas del proveedor. Las herramientas TAMV producen análisis o borradores: no conceden autoridad ni ejecutan acciones externas."}
+          {" "}
+          <a href="/privacidad" className="font-semibold underline underline-offset-2">
+            {english ? "Privacy notice" : "Aviso de privacidad"}
+          </a>
+        </aside>
       </header>
 
       <div className="max-h-[36rem] min-h-72 space-y-4 overflow-y-auto p-4 md:p-5" role="log" aria-live="polite" aria-relevant="additions text">
@@ -243,6 +268,7 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
           </article>
         ))}
         {isBusy && <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} aria-hidden="true" />{english ? "Thinking and checking relevant sources…" : "Pensando y consultando fuentes pertinentes…"}</p>}
+        {inputWarning && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{inputWarning}</p>}
         {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{english ? "I couldn’t answer just now. Please try again in a moment." : "No pude responder en este momento. Inténtalo de nuevo en un momento."}</p>}
         <div ref={end} />
       </div>
@@ -252,7 +278,10 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
         <textarea
           id="isabella-conversation-input"
           value={input}
-          onChange={(event) => setInput(event.target.value)}
+          onChange={(event) => {
+            setInput(event.target.value);
+            setInputWarning(null);
+          }}
           onKeyDown={onKeyDown}
           rows={3}
           maxLength={6000}
