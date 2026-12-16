@@ -67,7 +67,8 @@
     "pat:import": "node --experimental-strip-types scripts/pat-import.mjs",
     "orcid:csp:preflight": "node --experimental-strip-types scripts/orcid-csp-preflight.mjs",
     "orcid:csp:preflight:json": "node --experimental-strip-types scripts/orcid-csp-preflight.mjs --json",
-    "orcid:csp:preflight:strict": "node --experimental-strip-types scripts/orcid-csp-preflight.mjs --strict"
+    "orcid:csp:preflight:strict": "node --experimental-strip-types scripts/orcid-csp-preflight.mjs --strict",
+    "media:check": "node scripts/check-media-registry.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.198",
