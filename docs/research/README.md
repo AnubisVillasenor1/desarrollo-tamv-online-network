@@ -14,7 +14,7 @@ Every imported artifact records its originating Undermind workspace and source p
 
 | Repository artifact | Origin | Status |
 |---|---|---|
-| [TAMV literature roadmap](./undermind/TAMV-literature-roadmap-v1.md) | Undermind workspace `35383148-1cf7-4662-8e78-a2ce27051a53` | Research synthesis; includes explicit evidence and coverage limitations |
+| [TAMV literature roadmap](./undermind/TAMV-literature-roadmap-v1.md) | Undermind workspace `35383148-1cf7-4662-8e78-a2ce27051a53`, including search `1e30da1b-caab-42ca-b740-6a337165247d` | Initial synthesis plus a dated supplemental review of open infrastructure, FAIR/CARE/TRUST, research-software maturity, AI auditing, federation, and cryptographic evidence; based on the supplied extract, not full-text verification |
 | [Frontiers Vol. II manuscript — English v0.1.1](./undermind/TAMV_Frontiers_Vol_II_Manuscript_EN_v0.1.1.md) | Undermind workspace `5a993225-4386-4dcd-918d-518f6c8ad5e4` | Structured draft; not submission-ready or accepted |
 | [Frontiers Vol. II manuscript — Spanish v0.1.0](./undermind/TAMV_Frontiers_Vol_II_Manuscrito_ES_v0.1.0.md) | Same workspace | Structured draft; author and editorial fields require confirmation |
 | [Sovereign dossier — Frontiers Vol. II v0.2](./undermind/TAMV-Dossier-Soberano-Unificado-Frontiers-Vol-II-v0.2.md) | Same workspace | Research/design dossier; not legal advice or an independent audit |
@@ -23,6 +23,10 @@ Every imported artifact records its originating Undermind workspace and source p
 | [ADR-0006 Quantum Provider Boundary](./undermind/ADR-0006-Quantum-Provider-Boundary.md) | Same workspace | Architecture decision record; does not itself prove provider deployment |
 | [Academic Writing Toolkit citation audit](./reviews/academic-writing-toolkit-citation-audit-2026-12-13.md) | Academic Writing Toolkit | Machine-assisted triage; source-matching limitations documented |
 | [Academic Writing Toolkit citation QA follow-up](./reviews/academic-writing-toolkit-citation-audit-2026-12-15.md) | Academic Writing Toolkit | Targeted citation alignment and reproduced parser limitations; manual review still open |
+
+## User-provided architecture source reviewed
+
+The user-provided “Isabella Villaseñor AI Genesis — Native Governed ML Platform” v2.0.0 blueprint was reviewed and reconciled against repository evidence in [Isabella Native ML Runtime](../architecture/isabella-native-ml-runtime.md#reconciliation-with-the-supplied-native-governed-ml-blueprint). The original DOCX is not committed to this public repository; its SHA-256 and the adopted/proposed/not-verified boundaries are recorded in that review.
 
 ## External source workspaces
 

@@ -56,14 +56,16 @@ test("la migración 0031 es aditiva", () => {
   assert.doesNotMatch(sql, /\bDROP\s+(TABLE|COLUMN)\b|\bTRUNCATE\b|\bDELETE\s+FROM\b/i);
 });
 
-test("el bootstrap delega al migrador canónico que inspecciona la base y revierte transacciones fallidas", () => {
+test("el bootstrap delega al migrador canónico y protege el estado preexistente con comprobación transaccional", () => {
   const bootstrap = read("scripts/db-bootstrap.mjs");
   const runner = read("scripts/db-migrate.mjs");
   assert.match(bootstrap, /db-migrate\.mjs/u);
   assert.match(bootstrap, /--bootstrap-only/u);
+  assert.match(bootstrap, /--plan-digest/u);
   assert.match(bootstrap, /Plan digest/u);
   assert.match(runner, /to_regclass/u);
   assert.match(runner, /information_schema\.tables/u);
+  assert.match(runner, /bootstrapOnly && baselineMode !== "bootstrap"/u);
   assert.match(runner, /BEGIN/u);
   assert.match(runner, /ROLLBACK/u);
   assert.match(runner, /untracked-existing-schema/u);

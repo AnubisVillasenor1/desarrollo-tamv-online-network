@@ -30,7 +30,7 @@ test("budget enforcement requires explicit pricing and an organization budget", 
 
 test("Isabella reserves budget before contacting the external provider and reconciles usage", () => {
   const reservation = gateway.indexOf("reserveAiUsage(usageInput)");
-  const providerCall = gateway.indexOf("callDeepSeek(");
+  const providerCall = gateway.indexOf("const result = await invokeModel(");
   const reconciliation = gateway.indexOf("completeAiUsage(");
   assert.ok(reservation >= 0);
   assert.ok(providerCall > reservation);

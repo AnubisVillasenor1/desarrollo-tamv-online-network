@@ -7275,7 +7275,11 @@ app.post('/api/v1/federation/cross', async (req, res) => {
     );
     res.json({ success: true, data: result });
   } catch (e) {
-    res.status(400).json({ success: false, error: e instanceof Error ? e.message : 'ERROR' });
+    const simulationOnly = e instanceof Error && e.message === 'FEDERATION_RUNTIME_SIMULATION_ONLY';
+    res.status(simulationOnly ? 503 : 400).json({
+      success: false,
+      error: simulationOnly ? 'FEDERATION_RUNTIME_SIMULATION_ONLY' : e instanceof Error ? e.message : 'ERROR',
+    });
   }
 });
 

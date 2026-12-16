@@ -7,6 +7,7 @@
  *   - `src/authority/method-id.ts`  → `YUN_FEDERATIONS` (códigos YUN).
  *   - `src/isabella/engine.ts`      → nombres de producto (Sociológica, …).
  *   - `src/bookpi/royalties.ts`     → `federationId` numérico 1..7.
+ *   - `src/federation/tamv/tamv-federated-runtime.ts` → simulación de dominios internos, no identidades YUN canónicas ni runtime operativo.
  *
  * Este registro es la **fuente única de verdad**: asigna a cada federación un id
  * estable 1..7 (en el orden de `YUN_FEDERATIONS`) y una etiqueta de producto, y
@@ -14,7 +15,7 @@
  * canonicaliza la identidad de las federaciones.
  */
 import { sha256 } from '../skills/canonical-json';
-import { YUN_FEDERATIONS, type YunFederation, type GovernanceTier } from '../authority/method-id';
+import type { YunFederation, GovernanceTier } from '../authority/method-id';
 
 export interface TamvFederation {
   /** Id estable 1..7. */
@@ -31,7 +32,7 @@ export interface TamvFederation {
 
 export const TAMV_FEDERATION_COUNT = 7;
 
-export const TAMV_FEDERATIONS: readonly TamvFederation[] = Object.freeze([
+const federationEntries = [
   {
     id: 1,
     yun: 'IDENTITY',
@@ -81,10 +82,14 @@ export const TAMV_FEDERATIONS: readonly TamvFederation[] = Object.freeze([
     domain: 'resiliencia y continuidad',
     governanceTier: 'CONSTITUTIONAL',
   },
-] satisfies readonly TamvFederation[]);
+] satisfies readonly TamvFederation[];
+
+export const TAMV_FEDERATIONS: readonly TamvFederation[] = Object.freeze(
+  federationEntries.map((federation) => Object.freeze(federation)),
+);
 
 const BY_ID = new Map(TAMV_FEDERATIONS.map((federation) => [federation.id, federation]));
-const BY_YUN = new Map(YUN_FEDERATIONS.map((yun, index) => [yun, TAMV_FEDERATIONS[index]]));
+const BY_YUN = new Map(TAMV_FEDERATIONS.map((federation) => [federation.yun, federation]));
 
 export function isFederationId(value: number): boolean {
   return Number.isInteger(value) && BY_ID.has(value);
@@ -108,7 +113,7 @@ export function listFederations(): readonly TamvFederation[] {
 
 /** Digest determinista del registro (detección de deriva del canon). */
 export const FEDERATION_MANIFEST_DIGEST: string = sha256(
-  TAMV_FEDERATIONS.map((federation) => ({ id: federation.id, yun: federation.yun }))
+  TAMV_FEDERATIONS.map(({ id, yun, name, domain, governanceTier }) => ({ id, yun, name, domain, governanceTier }))
 );
 
 /** Divergencia documentada: nombres alternativos en `src/isabella/engine.ts`. */

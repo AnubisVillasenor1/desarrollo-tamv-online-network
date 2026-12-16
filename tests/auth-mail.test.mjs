@@ -90,6 +90,24 @@ test("auth email sends a bounded server-side request without exposing provider d
   assert.ok(!payload.html.includes('href="https://tamv.online/reset?token=opaque&source=mail"'));
 });
 
+test("Resend domain integration supplies a safe sender and the exact v0 origin", async () => {
+  let payload;
+  await sendAuthMail({
+    kind: "verify-email",
+    to: "user@example.com",
+    actionUrl: "https://preview-example.v0.build/api/auth/verify-email?token=opaque",
+  }, {
+    RESEND_API_KEY: "re_test_key",
+    RESEND_EMAIL_DOMAIN: "mail.example.com",
+    V0_RUNTIME_URL: "https://preview-example.v0.build",
+    NODE_ENV: "development",
+  }, async (_url, options) => {
+    payload = JSON.parse(options.body);
+    return new Response("{}", { status: 200 });
+  });
+  assert.equal(payload.from, "TAMV Online Network <no-reply@mail.example.com>");
+});
+
 test("provider errors expose status only, not upstream response bodies", async () => {
   await assert.rejects(
     sendAuthMail({ kind: "verify-email", to: "user@example.com", actionUrl: "https://tamv.online/verify" }, env, async () => new Response("private upstream diagnostic", { status: 429 })),

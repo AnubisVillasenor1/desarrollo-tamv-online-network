@@ -21,7 +21,7 @@ const template = {
     actions: ["invoke"],
     principals: ["*"],
     tenants: ["tamv"],
-    resources: ["provider:deepseek"],
+    resources: ["provider:vercel-ai-gateway"],
     maxRiskScore: 60,
   }],
 };

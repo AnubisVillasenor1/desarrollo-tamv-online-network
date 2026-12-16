@@ -9,6 +9,7 @@ import {
   predictBinaryClassifier,
   trainBinaryClassifier,
 } from "../lib/isabella/native-ml.ts";
+import { fitNativeTextVectorizer, transformNativeText, NativeTextVectorizerError } from "../lib/isabella/text-vectorizer.ts";
 
 const dataset = () => ({
   territoryId: "tamv-hidalgo",
@@ -104,4 +105,31 @@ test("canonical consent dataset hash is stable and bound to territory, dataset, 
   const changedTerritory = dataset();
   changedTerritory.territoryId = "tamv-other";
   assert.notEqual(hashNativeMLDataset(changedTerritory), hash);
+});
+
+test("native TF-IDF vectorization is deterministic and yields model-ready bounded features", () => {
+  const trainingTexts = [
+    "Gobernanza responsable de inteligencia artificial",
+    "La gobernanza requiere evidencia y revisión humana",
+    "Aprendizaje automático con datos autorizados",
+  ];
+  const first = fitNativeTextVectorizer(trainingTexts, 8);
+  const second = fitNativeTextVectorizer(trainingTexts, 8);
+  assert.deepEqual(first, second);
+  assert.match(first.vectorizerHash, /^[0-9a-f]{64}$/);
+  const vectors = transformNativeText(first, ["GOBERNANZA responsable", "tema completamente distinto"]);
+  assert.equal(vectors.length, 2);
+  assert.equal(vectors[0].length, first.vocabulary.length);
+  assert.ok(vectors[0].every((value) => Number.isFinite(value) && value >= 0));
+  assert.ok(Math.abs(Math.sqrt(vectors[0].reduce((sum, value) => sum + value ** 2, 0)) - 1) < 1e-12);
+  assert.ok(vectors[1].every((value) => value === 0));
+});
+
+test("native TF-IDF rejects oversized vocabulary requests and tampered artifacts", () => {
+  assert.throws(() => fitNativeTextVectorizer(["texto"], 65), (error) => error instanceof NativeTextVectorizerError && error.code === "FEATURE_LIMIT_INVALID");
+  const fitted = fitNativeTextVectorizer(["datos limpios", "evidencia verificable"]);
+  const tampered = { ...fitted, corpusHash: "0".repeat(64) };
+  assert.throws(() => transformNativeText(tampered, ["evidencia"]), (error) => error instanceof NativeTextVectorizerError && error.code === "VECTORIZER_HASH_MISMATCH");
+  const malformed = { ...fitted, vocabulary: [null] };
+  assert.throws(() => transformNativeText(malformed, ["evidencia"]), (error) => error instanceof NativeTextVectorizerError && error.code === "VECTORIZER_SCHEMA_INVALID");
 });

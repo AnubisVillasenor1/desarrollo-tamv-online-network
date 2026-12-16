@@ -16,8 +16,11 @@ describe("TAMV federation registry", () => {
     expect(TAMV_FEDERATIONS.map((f) => f.id)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
-  it("covers every YUN code exactly once", () => {
-    expect(new Set(TAMV_FEDERATIONS.map((f) => f.yun))).toEqual(new Set(YUN_FEDERATIONS));
+  it("matches the authoritative YUN order and exposes an immutable registry", () => {
+    expect(TAMV_FEDERATIONS.map((f) => f.yun)).toEqual(YUN_FEDERATIONS);
+    expect(new Set(TAMV_FEDERATIONS.map((f) => f.yun)).size).toBe(TAMV_FEDERATION_COUNT);
+    expect(Object.isFrozen(TAMV_FEDERATIONS)).toBe(true);
+    expect(TAMV_FEDERATIONS.every((federation) => Object.isFrozen(federation))).toBe(true);
   });
 
   it("resolves by id and by yun code, failing closed on unknown input", () => {

@@ -151,6 +151,9 @@ export function mapOperationRecord(row: Record<string, unknown>, events: Array<R
     if (event.requestDigest !== requestDigest) throw new TypeError("event request digest does not match operation");
     if (index > 0) {
       const previous = mappedEvents[index - 1];
+      if (Date.parse(event.observedAt) < Date.parse(previous.observedAt)) {
+        throw new TypeError("operation event timestamps are not chronological");
+      }
       if (event.previousEventHash !== previous.eventHash || event.fromState !== previous.toState) {
         throw new TypeError("operation event hash chain or state predecessor is broken");
       }

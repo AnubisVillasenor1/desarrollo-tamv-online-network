@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { guardPublicClaim } from "@/lib/governance/claim-guard";
-import { loadDeepSeekConfig } from "@/lib/isabella/model/config";
-import { chatWithDeepSeek } from "@/lib/isabella/model/gateway";
+import { loadModelConfig } from "@/lib/isabella/model/config";
+import { chatWithModel } from "@/lib/isabella/model/gateway";
 import { authorizePatRequest, isFiniteVector, isIdentifier, isRecord, readPatJson } from "@/lib/pat/http";
 import { appendPatAuditEvent, appendPatProcessingEvent, hasPatPolicyConsent, loadPatCorpus, loadPatMap, loadPatProcessingPolicy } from "@/lib/pat/store";
 import { applyMap } from "@/lib/pat/map";
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
     if (synthesize && jurisdiction) {
       const policy = await loadPatProcessingPolicy(map.domain, jurisdiction);
-      const configured = loadDeepSeekConfig(process.env);
+      const configured = loadModelConfig(process.env);
       if (policy && policy.ai_external_processing === true && policy.cross_border_transfer_allowed === true && configured.ok && configured.config) {
         const requiredConsent = policy.legal_basis === "consent";
         const consentGranted = requiredConsent ? await hasPatPolicyConsent(auth.actor.id, map.domain, jurisdiction, policy.version) : true;
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
           const promptParts = ["Estas son hipótesis recuperadas por TAMV PAT. No son hechos verificados."];
           hypotheses.forEach((hypothesis, index) => promptParts.push((index + 1) + ". [score=" + hypothesis.score.toFixed(6) + "] " + hypothesis.text));
           promptParts.push("", "Pregunta:", question, "", "Responde en 1 a 3 oraciones específicas. Mantén el estado epistémico como hipótesis y no inventes evidencia.");
-          const result = await chatWithDeepSeek({ message: promptParts.join("\n"), context,
+          const result = await chatWithModel({ message: promptParts.join("\n"), context,
             dataClasses: Array.isArray(policy.data_classes) ? policy.data_classes : ["internal"],
             consentGranted, humanApproved: false, riskLevel: "medium", purpose: "pat_modality_read", model: configured.config.model }, { config: configured.config });
           if (result.ok) {

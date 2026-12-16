@@ -1,29 +1,18 @@
-/**
- * Contratos del backend de modelo externo de Isabella.
- *
- * El modelo es opcional. Sin credencial configurada, Isabella sigue siendo
- * determinista y local. Ninguna estructura de este archivo se expone al
- * navegador ni transporta la clave del proveedor.
- */
 import type { DataClass, RiskLevel } from "../types.ts";
 
-export type DeepSeekModel = "deepseek-flash" | "deepseek-v4-pro" | "deepseek-chat" | "deepseek-reasoner";
-export type DeepSeekReasoning = "off" | "low" | "medium" | "high";
+export type ModelReasoning = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 
-export interface DeepSeekConfig {
-  apiKey: string;
-  baseUrl: string;
-  model: DeepSeekModel;
+export interface ModelConfig {
+  model: string;
+  maxOutputTokens: number;
   timeoutMs: number;
-  maxTokens: number;
-  reasoning: DeepSeekReasoning;
-  allowedModels: readonly DeepSeekModel[];
+  reasoning: ModelReasoning;
 }
 
 export interface ModelConfigResult {
   ok: boolean;
-  config?: DeepSeekConfig;
-  reason?: "not_configured" | "invalid_config";
+  config?: ModelConfig;
+  reason?: "invalid_config";
   detail?: string;
 }
 
@@ -41,7 +30,7 @@ export interface ModelChatInput {
   humanApproved?: boolean;
   riskLevel?: RiskLevel;
   purpose?: string;
-  model?: DeepSeekModel;
+  model?: string;
   signal?: AbortSignal;
 }
 
@@ -51,6 +40,26 @@ export interface ModelUsage {
   total_tokens: number;
 }
 
+export interface ModelGenerationRequest {
+  model: string;
+  messages: Array<{ role: "system" | "user"; content: string }>;
+  maxOutputTokens: number;
+  reasoning?: Exclude<ModelReasoning, "off">;
+  signal: AbortSignal;
+}
+
+export interface ModelGenerationResponse {
+  text: string;
+  reasoningText?: string;
+  usage?: {
+    inputTokens?: number | null;
+    outputTokens?: number | null;
+    totalTokens?: number | null;
+  };
+}
+
+export type ModelGenerator = (request: ModelGenerationRequest) => Promise<ModelGenerationResponse>;
+
 export interface RedactionSummary {
   categories: string[];
   total_matches: number;
@@ -58,9 +67,9 @@ export interface RedactionSummary {
 }
 
 export interface ModelAudit {
-  provider: "deepseek";
-  model: DeepSeekModel;
-  reasoning: DeepSeekReasoning;
+  provider: "vercel-ai-gateway";
+  model: string;
+  reasoning: ModelReasoning;
   max_tokens: number;
   purpose: string;
   request_digest: string;
@@ -83,7 +92,6 @@ export interface ModelGovernance {
 }
 
 export type ModelErrorCode =
-  | "MODEL_NOT_CONFIGURED"
   | "MODEL_INVALID_CONFIG"
   | "INVALID_MODEL_REQUEST"
   | "GOVERNANCE_BLOCKED"
@@ -107,7 +115,6 @@ export type ModelChatResult =
   | {
       ok: true;
       content: string;
-      reasoningContent?: string;
       usage: ModelUsage;
       audit: ModelAudit;
       governance: ModelGovernance;
@@ -120,32 +127,8 @@ export type ModelChatResult =
       governance?: ModelGovernance;
     };
 
-export interface DeepSeekMessage {
-  role: "system" | "user";
-  content: string;
-}
-
-export interface DeepSeekCallInput {
-  model: DeepSeekModel;
-  messages: DeepSeekMessage[];
-  maxTokens: number;
-  reasoning: DeepSeekReasoning;
-  temperature?: number;
-  signal?: AbortSignal;
-}
-
-export interface DeepSeekCallResult {
-  ok: boolean;
-  content?: string;
-  reasoningContent?: string;
-  usage?: ModelUsage;
-  status?: number;
-  code?: ModelErrorCode;
-  detail?: string;
-}
-
 export interface ModelRuntime {
-  config: DeepSeekConfig;
-  fetchImpl?: typeof fetch;
+  config: ModelConfig;
+  generate?: ModelGenerator;
   now?: () => Date;
 }

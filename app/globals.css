@@ -15,6 +15,11 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-ring: var(--ring);
+  --color-latamv-primary: var(--latamv-primary);
+  --color-latamv-ink: var(--latamv-ink);
+  --color-latamv-paper: var(--latamv-paper);
+  --color-latamv-line: var(--latamv-line);
+  --color-latamv-signal: var(--latamv-signal);
   --color-input: var(--border);
   --color-destructive: #9a473b;
   --color-destructive-foreground: #fffefa;
@@ -50,6 +55,11 @@
   --sans: var(--font-dm-sans), Arial, sans-serif;
   --serif: var(--font-instrument-serif), Georgia, serif;
   --container: 1240px;
+  --latamv-primary: #245957;
+  --latamv-ink: #172b3d;
+  --latamv-paper: #f7f6f2;
+  --latamv-line: #ddd9d0;
+  --latamv-signal: #d6a986;
 }
 
 * { box-sizing: border-box; }

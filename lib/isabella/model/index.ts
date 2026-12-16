@@ -1,16 +1,18 @@
-export { loadDeepSeekConfig, isDeepSeekModel } from "./config.ts";
-export { callDeepSeek } from "./deepseek.ts";
-export { chatWithDeepSeek } from "./gateway.ts";
+export { DEFAULT_ISABELLA_MODEL, isGatewayModelId, loadModelConfig, resolveIsabellaModelId } from "./config.ts";
+export { chatWithModel } from "./gateway.ts";
 export type {
-  DeepSeekConfig,
-  DeepSeekModel,
-  DeepSeekReasoning,
   ModelAudit,
   ModelChatInput,
   ModelChatResult,
+  ModelConfig,
+  ModelConfigResult,
   ModelContextItem,
   ModelErrorCode,
+  ModelGenerationRequest,
+  ModelGenerationResponse,
+  ModelGenerator,
   ModelGovernance,
+  ModelReasoning,
   ModelRuntime,
   ModelUsage,
 } from "./types.ts";

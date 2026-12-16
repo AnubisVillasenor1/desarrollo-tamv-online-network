@@ -1,6 +1,6 @@
 # Registro de deuda técnica — TAMV Online Network
 
-**Corte:** 13 de diciembre de 2026  
+**Corte:** 15 de diciembre de 2026
 **Propósito:** registrar deuda comprobada y separar correcciones de código, configuración de entorno y decisiones que requieren revisión de producto/privacidad.
 
 ## Estado ejecutivo
@@ -14,6 +14,18 @@
 | Cobertura OpenAPI | Parcial: existen especificaciones por superficie, incluida API de ecosistema y PAT | Se define como tarea incremental verificable, no como “documentación” genérica | Inventariar Route Handlers, métodos, auth, errores y esquemas; añadir comprobación automática de rutas nuevas sin contrato |
 | CI remoto | Fallos observados en checks de GitHub/Vercel; la documentación previa atribuye el bloqueo a facturación, pero no se ha verificado desde este cambio | No se modifica el proveedor ni se simula un check verde | Requiere acceso administrativo/facturación y logs de ejecución. Hasta entonces, los checks remotos son bloqueantes y la validación local debe adjuntarse como evidencia separada |
 | services/isabella con dependencias propias | Servicio Node independiente con scripts de build/test/deploy y ciclo de ejecución propio | Se clasifica como límite arquitectónico intencional mientras no exista un plan de migración | No fusionar dependencias a ciegas: primero inventariar imports, runtime, lockfile, secretos, Docker/Kubernetes, despliegue y contratos. La unificación debe tener PR y plan de rollback propios |
+
+## Evidencia de esta revisión local — 2026-12-15
+
+El árbol de trabajo contiene cambios sin commit, por lo que estos resultados no se atribuyen a un SHA publicado:
+
+- `pnpm typecheck`: aprobado.
+- `pnpm test`: suite completa aprobada en esta ejecución.
+- `pnpm audit:gaps`: no reportó hallazgos altos; reportó tres colisiones de prefijo de migraciones históricas documentadas y dos avisos informativos del mismo asset generado durante el build.
+- El endpoint de búsqueda de Isabella y el enrutamiento generativo siguen siendo capacidades distintas; el chat generativo usa Vercel AI Gateway con el modelo configurable `TAMV_ISABELLA_MODEL` y el default actual `openai/gpt-5.4-mini`. El cambio no entrena un modelo fundacional propio ni prueba calidad, coste o despliegue.
+- Build de producción, CI remoto, PostgreSQL desde el proceso web, E2E de correo/recuperación, despliegue y auditoría externa no se verificaron en esta revisión.
+
+Estos resultados reducen incertidumbre local, pero no cierran deuda dependiente de un entorno autorizado ni justifican declarar deuda técnica cero.
 
 ## Cambio de autenticación
 
