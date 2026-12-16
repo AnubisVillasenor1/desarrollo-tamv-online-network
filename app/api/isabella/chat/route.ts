@@ -65,8 +65,9 @@ export async function POST(request: Request) {
 
   // The user-facing Isabella path cannot bypass the same M.U.O. gate used by governance APIs.
   const policyVersion = process.env.MUO_POLICY_VERSION?.trim() ?? "";
+  const allowedMuoLicenses = new Set(["CC-BY-4.0", "Apache-2.0", "AGPL-3.0", "TAMV-PRIVATE", "HYBRID"]);
   const acceptedLicenses = [...new Set(
-    (process.env.MUO_ACCEPTED_LICENSES ?? "").split(",").map((value) => value.trim()).filter(Boolean),
+    (process.env.MUO_ACCEPTED_LICENSES ?? "").split(",").map((value) => value.trim()).filter((value) => allowedMuoLicenses.has(value)),
   )];
   const memberScopes = new Set(
     (process.env.MUO_MEMBER_SCOPES ?? "").split(",").map((value) => value.trim()).filter(Boolean),

@@ -72,7 +72,7 @@ export async function GET(request: Request): Promise<Response> {
   if (!operator) return noStore({ success: false, error: "GOVERNANCE_OPERATOR_REQUIRED" }, 401);
   const adminScopes = [...csvSet(process.env.MUO_ADMIN_SCOPES)];
   const memberScopes = [...csvSet(process.env.MUO_MEMBER_SCOPES)];
-  const acceptedLicenses = [...csvSet(process.env.MUO_ACCEPTED_LICENSES)];
+  const acceptedLicenses = [...csvSet(process.env.MUO_ACCEPTED_LICENSES)].filter((license) => LICENSES.has(license));
   const configured = Boolean(process.env.MUO_POLICY_VERSION?.trim()) &&
     adminScopes.length > 0 && memberScopes.length > 0 && acceptedLicenses.length > 0 &&
     Boolean(process.env.BOOKPI_INTEGRITY_SECRET && process.env.BOOKPI_INTEGRITY_SECRET.length >= 32);

@@ -32,6 +32,8 @@ export function IsabellaConsole() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [muoConsentRequired, setMuoConsentRequired] = useState<{ policyVersion: string; acceptedLicenses: string[] } | null>(null);
+  const [muoLicense, setMuoLicense] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,7 +57,23 @@ export function IsabellaConsole() {
       });
       const payload: unknown = await response.json().catch(() => null);
       if (!payload || typeof payload !== "object") throw new Error("INVALID_RESPONSE");
-      const record = payload as { success?: unknown; error?: unknown; data?: { content?: unknown; governance?: { decision?: unknown; requiresHumanReview?: unknown } } };
+      const record = payload as {
+        success?: unknown;
+        error?: unknown;
+        policyVersion?: unknown;
+        acceptedLicenses?: unknown;
+        data?: { content?: unknown; governance?: { decision?: unknown; requiresHumanReview?: unknown; muo?: unknown } };
+      };
+      if (record.error === "MUO_POLICY_CONSENT_REQUIRED" && typeof record.policyVersion === "string" && Array.isArray(record.acceptedLicenses)) {
+        const licenses = record.acceptedLicenses.filter((item): item is string => typeof item === "string");
+        setMuoConsentRequired({ policyVersion: record.policyVersion, acceptedLicenses: licenses });
+        setMuoLicense(licenses[0] ?? "");
+        setMessages((current) => [...current, {
+          role: "assistant",
+          content: "Antes de continuar, debes registrar tu aceptación explícita de la política M.U.O.-TAMV y la licencia aplicable. Esta aceptación no concede permisos para ejecutar herramientas ni operaciones externas.",
+        }]);
+        return;
+      }
       if (!response.ok || record.success !== true || typeof record.data?.content !== "string") {
         setMessages((current) => [...current, { role: "assistant", content: publicError(typeof record.error === "string" ? record.error : undefined) }]);
         return;
@@ -66,6 +84,35 @@ export function IsabellaConsole() {
       setMessages((current) => [...current, { role: "assistant", content: (record.data!.content as string) + governanceNote }]);
     } catch {
       setError("No se pudo contactar la API de Isabella. Revisa la conexión e inténtalo de nuevo.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function recordMuoConsent() {
+    if (!muoConsentRequired || !muoLicense || pending) return;
+    setPending(true);
+    setError("");
+    try {
+      const response = await fetch("/api/v1/governance/muo-tamv/consent", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          accepted: true,
+          policyVersion: muoConsentRequired.policyVersion,
+          license: muoLicense,
+        }),
+      });
+      const payload = await response.json().catch(() => null) as { success?: unknown; error?: unknown } | null;
+      if (!response.ok || payload?.success !== true) {
+        setError("No fue posible registrar la aceptación M.U.O.-TAMV. Revisa la configuración o vuelve a intentarlo.");
+        return;
+      }
+      setMuoConsentRequired(null);
+      setError("Aceptación M.U.O.-TAMV registrada. Vuelve a enviar tu consulta para que pase por la compuerta de gobernanza.");
+    } catch {
+      setError("No se pudo contactar el servicio de consentimiento M.U.O.-TAMV.");
     } finally {
       setPending(false);
     }
@@ -110,6 +157,34 @@ export function IsabellaConsole() {
           ))}
           {pending && <div className="flex items-center gap-2 text-sm text-slate-500"><LoaderCircle className="animate-spin" size={16} /> Evaluando política y procesando solicitud…</div>}
         </div>
+
+        {muoConsentRequired && (
+          <section aria-labelledby="muo-consent-title" className="space-y-3 border-t border-amber-200 bg-amber-50 p-4 md:p-6">
+            <h3 id="muo-consent-title" className="font-semibold text-amber-950">Consentimiento M.U.O.-TAMV requerido</h3>
+            <p className="text-sm leading-5 text-amber-900">
+              Política vigente: <strong>{muoConsentRequired.policyVersion}</strong>. Selecciona la licencia que aceptas para esta interacción.
+              La aceptación se registra en la base de datos y queda vinculada a tu cuenta; no concede autoridad para ejecutar herramientas.
+            </p>
+            <label className="block text-sm font-medium text-amber-950" htmlFor="muo-license">Licencia de la interacción</label>
+            <select
+              id="muo-license"
+              value={muoLicense}
+              onChange={(event) => setMuoLicense(event.target.value)}
+              disabled={pending}
+              className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm text-slate-950"
+            >
+              {muoConsentRequired.acceptedLicenses.map((license) => <option key={license} value={license}>{license}</option>)}
+            </select>
+            <button
+              type="button"
+              onClick={() => void recordMuoConsent()}
+              disabled={pending || !muoLicense}
+              className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {pending ? "Registrando…" : "Aceptar política y registrar consentimiento"}
+            </button>
+          </section>
+        )}
 
         <form onSubmit={submit} className="space-y-4 border-t border-slate-200 p-4 md:p-6">
           <label htmlFor="isabella-message" className="block text-sm font-medium text-slate-800">Tu consulta</label>
