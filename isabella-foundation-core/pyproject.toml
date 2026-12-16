@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tamv-isabella-foundation-core"
+version = "0.1.0"
+description = "Experimental sovereign foundation-model, TPG provenance and divergence-aware federation core for TAMV."
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10", "cryptography>=42,<47"]
+api = ["fastapi>=0.115,<1", "uvicorn[standard]>=0.30,<1", "httpx>=0.27,<1"]
+train = ["torch>=2.4", "tokenizers>=0.20", "cryptography>=42,<47"]
+all = ["pytest>=8,<10", "cryptography>=42,<47", "fastapi>=0.115,<1", "uvicorn[standard]>=0.30,<1", "httpx>=0.27,<1", "torch>=2.4", "tokenizers>=0.20"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
