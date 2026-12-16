@@ -90,11 +90,14 @@ export function buildIntegrationRegistry(env: Environment): IntegrationRecord[] 
       href: "/estudio", actionLabel: "Explorar investigación",
     },
     {
-      id: "figshare", name: "Figshare", category: "API pública · metadatos", state: "available",
-      stateLabel: "Consulta pública disponible en el buscador de investigación",
-      summary: "El buscador contempla consultas de metadatos públicos de Figshare sin token personal para la búsqueda pública.",
-      detail: "La consulta no confirma acceso a cuentas, cargas privadas, creación de artículos ni sincronización por webhook.",
-      href: "/estudio", actionLabel: "Explorar investigación",
+      id: "figshare", name: "Figshare", category: "Metadatos públicos + API privada de investigación",
+      state: present(env, "FIGSHARE_API_TOKEN") ? "configured" : "available",
+      stateLabel: present(env, "FIGSHARE_API_TOKEN")
+        ? "Token presente; autorización de cuenta y operación real por verificar"
+        : "Búsqueda pública disponible; token de cuenta privada no detectado",
+      summary: "El buscador público de investigación se complementa con una API privada admin-gated para listar artículos de cuenta, consultar un artículo y crear borradores.",
+      detail: "La presencia del token no prueba acceso válido. La integración privada requiere sesión TAMV de administrador, same-origin en mutaciones y rate limiting. No sube archivos ni publica registros.",
+      href: "/portal/integraciones", actionLabel: "Revisar integración",
     },
     {
       id: "social-relay", name: "TAMV Social Relay", category: "Publicación editorial · redes sociales", state: "partial",
