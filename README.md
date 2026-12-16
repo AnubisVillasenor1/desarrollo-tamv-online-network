@@ -339,3 +339,7 @@ TAMV distingue explícitamente entre intención, código, pruebas, integración,
 **Orgullosamente Latinoamericanos**
 
 </div>
+
+### Figshare account integration
+
+TAMV's research search already supports public Figshare metadata. A separate admin-gated private bridge now supports account article listing/lookup and private draft creation; it does not upload files or publish records. See [Figshare private API bridge](docs/integrations/figshare-private-api.md) and [Vercel secret setup](docs/integrations/FIGSHARE-VERCEL-SETUP.md). Configure `FIGSHARE_API_TOKEN` as a server-only Sensitive/Encrypted variable. The current branch is not yet merged or deployment-verified.
