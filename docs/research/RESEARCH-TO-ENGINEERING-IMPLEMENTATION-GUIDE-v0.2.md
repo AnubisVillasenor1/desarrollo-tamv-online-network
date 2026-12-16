@@ -15,7 +15,7 @@ Fuentes de partida:
 - `README.md`: inventario funcional declarado, corte de estado y límites de F1–F7, Isabella, MSR y BookPI.
 - `docs/research/README.md`, `SECTION_EVIDENCE_AND_CITATIONS.md`, `TAMV-RESEARCH-TO-ENGINEERING-ROADMAP-v1.md` y `open-investigations-register.md`: material de investigación y protocolos que ya existían en el repositorio.
 - `docs/architecture/isabella-svp-static-audit.md` y `docs/architecture/isabella-governance-core.md`: estado declarado y límites del gate SVP y del núcleo de gobernanza.
-- `docs/research/bibliography/investigacion-integral.bib`: archivo BibTeX importado del usuario.
+- `docs/research/bibliography/investigacion-integral.bib.gz`: archivo BibTeX importado del usuario, conservado byte por byte en gzip; `pnpm research:catalog:extract` genera una copia de trabajo sin alterar el archivo original.
 - `docs/research/bibliography/guide-seed-supplement.bib`: cuatro fuentes semilla que la guía previa citaba pero que no estaban en el BibTeX importado.
 
 La documentación anterior y el BibTeX se tratan como fuentes de entrada, no como verificación automática de todas sus afirmaciones. La revisión de metadatos de ocho fuentes semilla no equivale a lectura de texto completo. No se importan PDFs porque el archivo recibido contiene referencias BibTeX, no los textos completos ni sus licencias.
@@ -100,7 +100,7 @@ El archivo `claim-ledger-template.csv` contiene el encabezado para iniciar el re
 
 ### 4.1 Importación BibTeX recibida
 
-El archivo importado tiene 248 entradas BibTeX `@article`. El informe detallado está en `bibliography/README.md`; el índice editorial está en `bibliography/source-register.csv`.
+El archivo importado tiene 248 entradas BibTeX `@article`. El original se conserva en `bibliography/investigacion-integral.bib.gz`; el índice editorial se conserva en `bibliography/source-register.csv.gz`. Ejecuta `pnpm research:catalog:extract` para obtener copias de trabajo descomprimidas y `pnpm research:catalog:check` para validar conteos, claves y consistencia del catálogo.
 
 El registro derivado conserva claves y campos del archivo original y añade cuatro fuentes suplementarias porque estaban citadas en la guía previa y faltaban en el BibTeX original:
 
