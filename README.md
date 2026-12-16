@@ -37,7 +37,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 | Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |
 | Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |
 | Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |
-| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |
+| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |\n| Integrar investigación y código con trazabilidad | [Guía de implementación](docs/research/RESEARCH-TO-ENGINEERING-IMPLEMENTATION-GUIDE-v0.2.md) · [Matriz de aceptación](docs/research/implementation-matrix-v0.1.md) · [Catálogo bibliográfico](docs/research/bibliography/README.md) |
 | Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |
 | Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |
 | Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |
@@ -72,7 +72,7 @@ Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo]
 
 **Corte comprobado: 2026-12-16.** Son métricas del repositorio y del proveedor consultado; no son certificación ni porcentaje de funcionalidad en producción.
 
-- **Funciones implementadas:** 25/38 (**66 %**), según el inventario versionado. El conteo no pondera alcance, impacto ni calidad.
+- **Funciones con código declarado:** 25/38 (**66 %**), según el inventario versionado. Este indicador no significa que 25 funciones estén integradas o listas para producción; el conteo no pondera alcance, impacto ni calidad.
 - **Funciones recorridas en servidor local:** 8/38 (**21 %** del inventario). Pruebas automatizadas adicionales no equivalen a recorridos end-to-end.
 - **Lista de preparación para release:** 65/100 puntos verificados, 15/100 declarados y 20/100 desconocidos. El indicador heurístico de 72,5 % no es una probabilidad de éxito ni sustituye los 65 puntos comprobados. Fuente: `docs/production/readiness-scorecard.md` y `pnpm readiness:scorecard:json`.
 - **Preview de Vercel:** hay un deployment en estado **READY / Preview**: [abrir el preview disponible](https://tamv-online-open-science-hmo8tk97y-tamv-online-network.vercel.app). Esto prueba que existe un artefacto de prueba desplegado, no que coincida con el último cambio local, esté aprobado por CI o sea producción.
@@ -82,7 +82,7 @@ Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo]
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-15. **38 funciones**: 25 construidas (**66 %**), de ellas 8 comprobadas en un servidor local (**21 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-15. **38 funciones**: 25 tienen código declarado (**65,8 %; 66 % redondeado**), de ellas 8 cuentan con comprobación en un servidor local (**21 %** del total). Las 25 incluyen 10 funciones con pruebas automatizadas sin recorrido end-to-end y 7 que requieren configurar servicios externos. Cinco funciones son parciales y ocho no están implementadas. Es un inventario sin ponderar por tamaño ni importancia; no mide preparación para producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
