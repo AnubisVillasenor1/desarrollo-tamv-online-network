@@ -25,9 +25,11 @@ CREATE INDEX IF NOT EXISTS muo_tamv_decisions_action_created_idx
   ON public.muo_tamv_decisions (action, created_at DESC);
 
 REVOKE ALL ON TABLE public.muo_tamv_decisions FROM PUBLIC;
+DROP TRIGGER IF EXISTS muo_tamv_decisions_no_mutation ON public.muo_tamv_decisions;
 CREATE TRIGGER muo_tamv_decisions_no_mutation
   BEFORE UPDATE OR DELETE ON public.muo_tamv_decisions
   FOR EACH ROW EXECUTE FUNCTION public.lgs_reject_audit_mutation();
+DROP TRIGGER IF EXISTS muo_tamv_decisions_no_truncate ON public.muo_tamv_decisions;
 CREATE TRIGGER muo_tamv_decisions_no_truncate
   BEFORE TRUNCATE ON public.muo_tamv_decisions
   FOR EACH STATEMENT EXECUTE FUNCTION public.lgs_reject_audit_mutation();
