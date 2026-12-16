@@ -37,6 +37,7 @@ const requestSchema = z.object({
     .refine((refs) => new Set(refs).size === refs.length, "evidenceRefs must be unique"),
 }).strict();
 
+const LICENSES = new Set(["CC-BY-4.0", "Apache-2.0", "AGPL-3.0", "TAMV-PRIVATE", "HYBRID"]);
 const sha256 = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 const sha3_512 = (value: string) => createHash("sha3-512").update(value, "utf8").digest("hex");
 const csvSet = (value: string | undefined) =>
