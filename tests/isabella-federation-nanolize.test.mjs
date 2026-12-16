@@ -91,6 +91,7 @@ test("la skill Nanolize no da por verificada una reducción sin veredicto", asyn
 test("el corpus ampliado responde con la sección pertinente", () => {
   const corpus = JSON.parse(readFileSync(new URL("data/isabella/corpus.json", root), "utf8"));
   assert.deepEqual(corpus, buildCorpus(), "ejecuta pnpm isabella:corpus");
+  assert.equal(corpus.sourceManifest.some((source) => source.path === "AGENTS.md"), false, "el corpus no debe ingerir AGENTS.md generado por Next.js");
   assert.ok(corpus.documents.length >= 24, String(corpus.documents.length));
   const first = (query) => searchCorpus(corpus, { query, limit: 3 }).artifacts;
   assert.ok(first("quién puede silenciar en el foro").some((item) => item.source.includes("foro")));
