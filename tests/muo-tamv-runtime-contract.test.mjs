@@ -7,6 +7,7 @@ const read = (path) => readFileSync(resolve(process.cwd(), path), "utf8");
 const gate = read("app/api/v1/governance/muo-tamv/route.ts");
 const chat = read("app/api/isabella/chat/route.ts");
 const consent = read("app/api/v1/governance/muo-tamv/consent/route.ts");
+const consoleUi = read("components/isabella/isabella-console.tsx");
 const migration = read("migrations/0045_muo_tamv_runtime.sql");
 
 test("authenticated Isabella chat passes through M.U.O. before the model runtime", () => {
@@ -36,4 +37,11 @@ test("M.U.O. chat gate has no permissive bypass for missing operator configurati
   assert.match(chat, /memberScopes\.has\("draft"\)/);
   assert.match(chat, /La compuerta M\.U\.O\.-TAMV no está configurada/);
   assert.match(gate, /MUO_PRODUCTION_REQUIRES_SHARED_POSTGRES_BOOKPI|MUO_AUDIT_CONFIGURATION_REQUIRED/);
+});
+
+test("Isabella console offers an explicit versioned consent flow instead of bypassing the gate", () => {
+  assert.match(consoleUi, /MUO_POLICY_CONSENT_REQUIRED/);
+  assert.match(consoleUi, /fetch\("\/api\/v1\/governance\/muo-tamv\/consent"/);
+  assert.match(consoleUi, /Consentimiento M\.U\.O\.-TAMV requerido/);
+  assert.match(consoleUi, /La aceptación no concede permisos para ejecutar herramientas/);
 });
