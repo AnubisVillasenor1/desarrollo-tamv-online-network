@@ -147,6 +147,12 @@ export async function POST(request: Request): Promise<Response> {
     await client.query("SELECT set_config('app.actor_id', $1, true)", [actorId]);
     await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`muo-tamv:${actorId}`]);
 
+    const chainCheck = await client.query(
+      "SELECT valid, checked_events FROM public.bookpi_validate_actor_chain($1, $2)",
+      [actorId, integritySecret],
+    );
+    if (chainCheck.rows[0]?.valid !== true) throw new Error("BOOKPI_CHAIN_INVALID");
+
     const existing = await client.query(
       "SELECT event_id, decision, event_hash FROM public.muo_tamv_decisions WHERE actor_user_id = $1 AND idempotency_key = $2 LIMIT 1",
       [actorUserId, idempotencyKey],
@@ -177,7 +183,7 @@ export async function POST(request: Request): Promise<Response> {
     const consentResult = acceptedLicenses.has(requestData.license)
       ? await client.query(
           "SELECT 1 FROM public.account_policy_consents WHERE user_id = $1 AND policy_key = $2 AND policy_version = $3 LIMIT 1",
-          [actorUserId, "tamv-governance", policyVersion],
+          [actorUserId, `tamv-governance:${requestData.license}`, policyVersion],
         )
       : { rows: [] as unknown[] };
     const policyAccepted = acceptedLicenses.has(requestData.license) && consentResult.rows.length > 0;
