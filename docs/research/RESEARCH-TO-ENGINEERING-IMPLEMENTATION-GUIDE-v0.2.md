@@ -228,13 +228,14 @@ Ejecutar contra el commit que se propone integrar y guardar la salida íntegra:
 git rev-parse HEAD
 git status --short --branch
 pnpm env:check
-pnpm research:catalog:check
 pnpm typecheck
 pnpm test
 pnpm build
 pnpm msr:v2:vectors:check
 pnpm readiness:scorecard:check
 ```
+
+La comprobación completa del catálogo bibliográfico tiene una precondición adicional: `docs/research/bibliography/investigacion-integral.bib` debe estar versionado y su SHA-256 debe coincidir con `import-manifest.json`. Mientras el manifiesto indique `pending_repository_copy`, ejecuta `pnpm research:catalog:build` y `pnpm research:catalog:check` solo después de incorporar el archivo exacto; antes de ese punto, el resultado correcto es `not_run`/bloqueado, no éxito.
 
 Cuando las precondiciones estén disponibles:
 
