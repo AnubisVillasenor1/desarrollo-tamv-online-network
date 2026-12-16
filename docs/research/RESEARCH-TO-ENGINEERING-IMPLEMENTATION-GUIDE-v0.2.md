@@ -2,7 +2,7 @@
 
 **Versión:** 0.2  
 **Fecha:** 15 de diciembre de 2026  
-**Rama de trabajo:** `feat/research-implementation-2026-12-15`  
+**Rama de trabajo:** `feat/research-integration-2026-12-15`  
 **Destino:** documentación canónica de `docs/research/`  
 **Estado:** guía de integración documental y criterios de aceptación. No es una auditoría independiente ni una certificación de producción.
 
@@ -15,8 +15,9 @@ Fuentes de partida:
 - `README.md`: inventario funcional declarado, corte de estado y límites de F1–F7, Isabella, MSR y BookPI.
 - `docs/research/README.md`, `SECTION_EVIDENCE_AND_CITATIONS.md`, `TAMV-RESEARCH-TO-ENGINEERING-ROADMAP-v1.md` y `open-investigations-register.md`: material de investigación y protocolos que ya existían en el repositorio.
 - `docs/architecture/isabella-svp-static-audit.md` y `docs/architecture/isabella-governance-core.md`: estado declarado y límites del gate SVP y del núcleo de gobernanza.
-- `docs/research/bibliography/archive/investigacion-integral.bib.gz.part-01.b64` … `part-06.b64`: partes base64 del archivo BibTeX comprimido; el extractor concatena y descomprime las partes, conservando byte por byte el contenido original.
-- `docs/research/bibliography/guide-seed-supplement.bib`: cuatro fuentes semilla que la guía previa citaba pero que no estaban en el BibTeX importado.
+- `docs/research/bibliography/investigacion-integral.bib`: ruta canónica esperada para el archivo fuente; todavía no existe en esta rama.
+- `docs/research/bibliography/import-manifest.json`: SHA-256 y estructura esperada del archivo fuente; declara `pending_repository_copy` mientras no se incorpore el original.
+- `docs/research/bibliography/guide-seed-supplement.bib`: cuatro referencias semilla suplementarias, mantenidas por separado para no alterar el BibTeX original.
 
 La documentación anterior y el BibTeX se tratan como fuentes de entrada, no como verificación automática de todas sus afirmaciones. La revisión de metadatos de ocho fuentes semilla no equivale a lectura de texto completo. No se importan PDFs porque el archivo recibido contiene referencias BibTeX, no los textos completos ni sus licencias.
 
@@ -100,7 +101,7 @@ El archivo `claim-ledger-template.csv` contiene el encabezado para iniciar el re
 
 ### 4.1 Importación BibTeX recibida
 
-El archivo importado tiene 248 entradas BibTeX `@article`. El original se conserva en seis partes base64 bajo `bibliography/archive/`; el índice editorial comprimido se conserva en tres partes base64. Ejecuta `pnpm research:catalog:extract` para concatenar, descomprimir y obtener copias de trabajo; `pnpm research:catalog:check` valida base64, gzip, SHA-256, conteos, claves y consistencia del catálogo.
+El archivo BibTeX local aportado se analizó estructuralmente y contiene 248 entradas `@article`, pero el original **todavía no está versionado en esta rama**. El manifiesto conserva su SHA-256 esperado y declara `import_status: pending_repository_copy`. La ruta canónica es `docs/research/bibliography/investigacion-integral.bib`; copia allí el archivo original sin modificarlo. `pnpm research:catalog:build` verifica el hash exacto, el conteo, las claves, las propiedades estructurales registradas en el manifiesto y el suplemento antes de generar `source-register.csv`. `pnpm research:catalog:check` reconstruye el catálogo y comprueba que el CSV versionado no esté desactualizado. Ambos comandos fallan explícitamente mientras falte el archivo o no coincidan el hash y la estructura. No hay un comando `research:catalog:extract` ni partes base64 del original versionadas en esta rama.
 
 El registro derivado conserva claves y campos del archivo original y añade cuatro fuentes suplementarias porque estaban citadas en la guía previa y faltaban en el BibTeX original:
 
@@ -254,4 +255,4 @@ La integración documental queda completa cuando la bibliografía, el registro e
 
 La migración de biblioteca completa no se declara hasta conciliar un export completo de los elementos, deduplicar obras y versiones, revisar licencias y diferenciar metadatos, PDFs, texto leído e ingestión real en runtime. La implementación de F1–F7 no se declara por existir un diagrama; el gate no verifica identidad porque recibe un bit; un hash no es una certificación; un test local no es producción.
 
-**Estado al importar:** 248 registros BibTeX y cuatro referencias semilla suplementarias; los estados de lectura de texto completo, derechos, revisión por pares y operación productiva permanecen pendientes cuando no existe evidencia explícita.
+**Estado de incorporación en esta rama:** el archivo local de entrada contiene 248 registros BibTeX según el análisis estructural previo y hay cuatro referencias semilla separadas en el suplemento. El manifiesto permanece en `pending_repository_copy`; por tanto, el original todavía no está versionado y la generación/verificación reproducible de `source-register.csv` sigue bloqueada hasta incorporar el archivo y validar su SHA-256. Los estados de lectura de texto completo, derechos, revisión por pares y operación productiva siguen pendientes cuando no existe evidencia explícita.
