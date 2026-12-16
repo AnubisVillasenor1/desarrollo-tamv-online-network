@@ -1,0 +1,101 @@
+{
+  "schema": "tamv.isabella.source-integration-register.v1",
+  "reviewed_at": "2026-12-16",
+  "target_repository": "AnubisVillasenor1/desarrollo-tamv-online-network",
+  "target_branch": "feat/isabella-omega-foundation-2026-12-16",
+  "rule": "SPECIFIED != IMPLEMENTED != TESTED != INTEGRATED != VERIFIED != DEPLOYED != PRODUCTION",
+  "sources": [
+    {
+      "repository": "AnubisVillasenor1/desarrollo-tamv-online-network",
+      "branch": "main",
+      "scope": ["ISA-API", "skills registry", "native ML routes", "federated research", "LATAMV gate"],
+      "role": "target_runtime",
+      "review": "selected code and route contracts inspected",
+      "license_status": "repository license must be read per path",
+      "reuse_policy": "preserve existing runtime and central governance"
+    },
+    {
+      "repository": "AnubisVillasenor1/ISABELLA-VERSION-TERMINUS-V6",
+      "branch": "main",
+      "reviewed_artifacts": [
+        {"path": "docs/spec/GENESIS-V6-ARCHITECTURE.md", "blob_sha": "842be6a98257603870a897d1d559066e631f8d45"},
+        {"path": "docs/reference/GOVERNANCE.md", "blob_sha": "9cbd83ffa2037728626497d4299c6c01247c946e"},
+        {"path": "ige-omega/crates/abx/src/crown.rs", "blob_sha": "459797b2c2212a3e03dd46a01a10aa3ace08024f"},
+        {"path": "ige-omega/crates/bookpix/src/ledger.rs", "blob_sha": "ce6ce39f22fd32a67c7ac193febfdab193e68754"}
+      ],
+      "role": "architectural_reference",
+      "license_status": "README says proprietary/all rights reserved",
+      "reuse_policy": "no bulk vendoring; adapt only concepts or code with explicit permission"
+    },
+    {
+      "repository": "AnubisVillasenor1/proyecto-isabella-cero",
+      "branch": "main",
+      "review": "tree index inspected; contains DOCX delivery documents",
+      "role": "design_reference",
+      "license_status": "not confirmed",
+      "reuse_policy": "inspect extracted text and licensing before code/data reuse"
+    },
+    {
+      "repository": "AnubisVillasenor1/compilacion-isabella",
+      "branch": "main",
+      "review": "tree index inspected; includes TXT/DOCX/PDF compilations",
+      "role": "version-discovery",
+      "license_status": "not confirmed",
+      "reuse_policy": "not canonical runtime; compare content and provenance before reuse"
+    },
+    {
+      "repository": "OsoPanda1/DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI",
+      "branch": "main",
+      "reviewed_artifacts": [
+        {"path": "blueprints/arquitectura_unificada.md", "blob_sha": "ee2f1f96d155dc8054c0c74ad1645f48cd6cbc2f"},
+        {"path": "api/isabella-ai/README.md", "blob_sha": "62aad2345a9b3d43fca32bed3debc5869ab3fb4e"},
+        {"path": "api/isabella-ai/openapi.yaml", "blob_sha": "dee69abe637ed20355c2cae6176b68937f7631b9"}
+      ],
+      "role": "historical_blueprint",
+      "license_status": "not confirmed",
+      "reuse_policy": "treat OpenAPI/host/PQ-security statements as proposed until verified"
+    },
+    {
+      "repository": "AnubisVillasenor1/tamv-creator-intelligence",
+      "branch": "main",
+      "reviewed_artifacts": [
+        {"path": "docs/TAMV-CREATOR-OS-UNIFIED-ARCHITECTURE.md", "blob_sha": "c0436a48eb0d8010d63a18da2fe0993011f7c187"},
+        {"path": "docs/CORPUS-CATALOG.md", "blob_sha": "a5e38a71b421b65b6bba10b1cb4a06b16e458b6a"},
+        {"path": "docs/AGENT-ORCHESTRATION.md", "blob_sha": "3d2e61c74243e901cc923288c77135ca7570bbd1"},
+        {"path": "docs/VERIFIABLE-GOVERNANCE.md", "blob_sha": "fbc2e1a4cebbdb2d803ba3cdde9e8ee3e441448b"},
+        {"path": "security-trust/governance-pack-v2/INTEGRATION-BOUNDARY.md", "blob_sha": "6453e0abd110622dc685a4353a0fa6aad1a00916"}
+      ],
+      "role": "governance_patterns_and_skill_contracts",
+      "license_status": "not confirmed",
+      "reuse_policy": "port principles and write new code; do not assume the local corpus is present in target"
+    },
+    {
+      "repository": "OsoPanda1/genesis-digytamv-nexus",
+      "branch": "main",
+      "reviewed_artifacts": [
+        {"path": "src/lib/federation.ts", "blob_sha": "fd1ca359b65fcbab37924c5fe1b62b0c963f0284"},
+        {"path": "src/hooks/useIsabella.ts", "blob_sha": "0b63ab4fe28037dbccb6b26490aa4147de46f609"}
+      ],
+      "role": "legacy_UI_and_federation_concepts",
+      "license_status": "not confirmed",
+      "reuse_policy": "do not reuse pseudo-random identifiers/regex as hash or identity proof; do not treat publishable frontend keys as server identity"
+    },
+    {
+      "repository": "OsoPanda1/isabella-alma-digital",
+      "branch": "main",
+      "role": "uninspected_source",
+      "review": "GitHub connector returned 404 for repository metadata on this account",
+      "license_status": "unknown",
+      "reuse_policy": "do not infer absence or content; retry through an authorized account or provide an accessible path"
+    }
+  ],
+  "not_asserted": [
+    "all source documents have been read",
+    "all binaries have been extracted",
+    "all upstream modules are licensed for copying",
+    "aggregate corpus counts are present in target",
+    "a sovereign foundation model has been trained",
+    "external federation endpoints are operational",
+    "the sidecar is production deployed"
+  ]
+}
