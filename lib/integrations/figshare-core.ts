@@ -39,7 +39,7 @@ export class FigshareApiError extends Error {
 }
 
 function resolveBaseUrl(value?: string): string {
-  const raw = (value ?? process.env.FIGSHARE_API_BASE_URL ?? FIGSHARE_API_BASE_URL).trim().replace(/\/+$/, "");
+  const raw = (value ?? FIGSHARE_API_BASE_URL).trim().replace(/\/+$/, "");
   let url: URL;
   try { url = new URL(raw); } catch { throw new Error("FIGSHARE_BASE_URL_INVALID"); }
   const allowedHost = url.hostname === "api.figshare.com" || url.hostname.endsWith(".figshare.com");
@@ -58,7 +58,7 @@ function validateDraft(input: FigshareDraftInput): FigshareDraftInput {
   const title = input.title.trim();
   const description = input.description.trim();
   if (title.length < 3 || title.length > 200) throw new Error("FIGSHARE_TITLE_INVALID");
-  if (description.length < 10 || description.length > 100_000) throw new Error("FIGSHARE_DESCRIPTION_INVALID");
+  if (description.length < 10 || description.length > 10_000) throw new Error("FIGSHARE_DESCRIPTION_INVALID");
   const defined_type = input.defined_type ?? 3;
   if (!Number.isInteger(defined_type) || defined_type < 1 || defined_type > 100) throw new Error("FIGSHARE_DEFINED_TYPE_INVALID");
   const tags = input.tags ?? [];
