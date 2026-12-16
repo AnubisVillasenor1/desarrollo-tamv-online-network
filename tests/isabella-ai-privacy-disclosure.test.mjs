@@ -17,7 +17,7 @@ test("generative Isabella chat discloses external processing and blocks unsafe i
 
 test("the assistant endpoint rejects credentials in conversation history before external inference", () => {
   assert.match(route, /scanForSecrets\(conversationText\)/);
-  assert.ok(route.indexOf("scanForSecrets(conversationText)") < route.indexOf("createAgentUIStreamResponse"));
+  assert.ok(route.indexOf("scanForSecrets(conversationText)") < route.indexOf("return createAgentUIStreamResponse("));
   assert.match(route, /status: 422/);
   assert.match(route, /La solicitud contiene una credencial reconocible/);
 });
