@@ -10,13 +10,13 @@ test("generative Isabella chat discloses external processing and blocks unsafe i
   assert.match(chat, /Vercel AI Gateway/);
   assert.match(chat, /No compartas contraseñas, tokens, datos personales sensibles/i);
   assert.match(chat, /Privacy notice|Aviso de privacidad/);
-  assert.match(chat, /scanForSecrets\\(trimmed\\)/);
-  assert.match(chat, /This message appears to contain a credential/i);
-  assert.match(chat, /Este mensaje parece contener una credencial/i);
+  assert.match(chat, /scanForSecrets\(conversationText\)/);
+  assert.match(chat, /This conversation contains a recognizable credential/i);
+  assert.match(chat, /Esta conversación contiene una credencial reconocible/i);
 });
 
 test("the assistant endpoint rejects credentials in conversation history before external inference", () => {
-  assert.match(route, /scanForSecrets\\(conversationText\\)/);
+  assert.match(route, /scanForSecrets\(conversationText\)/);
   assert.ok(route.indexOf("scanForSecrets(conversationText)") < route.indexOf("createAgentUIStreamResponse"));
   assert.match(route, /status: 422/);
   assert.match(route, /La solicitud contiene una credencial reconocible/);
