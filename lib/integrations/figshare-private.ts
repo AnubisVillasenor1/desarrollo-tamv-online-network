@@ -11,6 +11,10 @@ export type {
   FigshareDraftInput,
 } from "@/lib/integrations/figshare-core";
 
+export function isFigshareTokenConfigured(): boolean {
+  return (process.env.FIGSHARE_API_TOKEN ?? "").trim().length >= 16;
+}
+
 export function createFigshareClient() {
   return buildFigshareClient({
     token: process.env.FIGSHARE_API_TOKEN ?? "",
