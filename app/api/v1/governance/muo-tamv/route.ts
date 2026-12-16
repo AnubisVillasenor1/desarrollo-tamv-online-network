@@ -127,6 +127,7 @@ export async function POST(request: Request): Promise<Response> {
   const requestData = parsed.data;
   const actorUserId = operator.user.id;
   const actorId = `human:${actorUserId}`;
+  const requestFingerprint = sha256(canonicalizeMerkleRecord(requestData));
   const eventId = `muo-${randomUUID()}`;
   const timestamp = new Date().toISOString();
   const scopes = csvSet(process.env.MUO_ADMIN_SCOPES);
@@ -154,13 +155,18 @@ export async function POST(request: Request): Promise<Response> {
     if (chainCheck.rows[0]?.valid !== true) throw new Error("BOOKPI_CHAIN_INVALID");
 
     const existing = await client.query(
-      "SELECT event_id, decision, event_hash FROM public.muo_tamv_decisions WHERE actor_user_id = $1 AND idempotency_key = $2 LIMIT 1",
+      "SELECT event_id, decision, event_hash, request_digest FROM public.muo_tamv_decisions WHERE actor_user_id = $1 AND idempotency_key = $2 LIMIT 1",
       [actorUserId, idempotencyKey],
     );
     if (existing.rows[0]) {
+      const row = existing.rows[0] as { event_id: string; decision: MuoContext | Record<string, unknown>; event_hash: string; request_digest: string };
+      if (row.request_digest !== requestFingerprint) {
+        await client.query("ROLLBACK");
+        transactionOpen = false;
+        return noStore({ success: false, error: "IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_REQUEST" }, 409);
+      }
       await client.query("COMMIT");
       transactionOpen = false;
-      const row = existing.rows[0] as { event_id: string; decision: MuoContext | Record<string, unknown>; event_hash: string };
       const decision = row.decision as { allowed?: boolean; disposition?: string };
       return noStore({
         success: decision.allowed === true,
@@ -244,9 +250,10 @@ export async function POST(request: Request): Promise<Response> {
       request: requestData,
       decision,
       decisionDigest: digest,
+      requestDigest: requestFingerprint,
     };
     const schemaVersion = "1.0.0";
-    const meta = { source: "muo-tamv-api", idempotencyKey, policyVersion };
+    const meta = { source: "muo-tamv-api", idempotencyKey, policyVersion, requestDigest: requestFingerprint };
     const core = { id: eventId, type: "MUO_TAMV_DECISION", sequence, prevHash: previousHash, timestamp, actorId, header, payload, schemaVersion, meta };
     const canonical = canonicalizeMerkleRecord(core);
     const eventHash = sha256(canonical);
@@ -260,9 +267,9 @@ export async function POST(request: Request): Promise<Response> {
     );
     await client.query(
       `INSERT INTO public.muo_tamv_decisions
-        (sequence, event_id, idempotency_key, actor_user_id, actor_ref, action, mode, context, decision, evidence_refs, policy_version, previous_hash, event_hash, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10::text[],$11,$12,$13,$14)`,
-      [sequence, eventId, idempotencyKey, actorUserId, actorId, requestData.requestedAction, requestData.mode, JSON.stringify(context), JSON.stringify(decision), requestData.evidenceRefs, policyVersion, previousHash, eventHash, timestamp],
+        (sequence, event_id, idempotency_key, actor_user_id, actor_ref, action, mode, context, decision, evidence_refs, policy_version, request_digest, previous_hash, event_hash, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10::text[],$11,$12,$13,$14,$15)`,
+      [sequence, eventId, idempotencyKey, actorUserId, actorId, requestData.requestedAction, requestData.mode, JSON.stringify(context), JSON.stringify(decision), requestData.evidenceRefs, policyVersion, requestFingerprint, previousHash, eventHash, timestamp],
     );
     await client.query("COMMIT");
     transactionOpen = false;
