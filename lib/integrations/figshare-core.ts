@@ -93,6 +93,7 @@ export function buildFigshareClient(options: FigshareClientOptions) {
       },
       signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
+      redirect: "error",
     });
     if (!response.ok) {
       throw new FigshareApiError(response.status, response.status === 401 || response.status === 403
