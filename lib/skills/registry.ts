@@ -4,7 +4,8 @@
  * El ejecutor es deliberadamente conservador:
  *  - una skill que no declara `canRun` no se ejecuta;
  *  - un resultado exitoso sin evidencia verificada se degrada;
- *  - cualquier credencial detectada en la salida bloquea el resultado;
+ *  - cualquier credencial detectada en toda la salida bloquea el resultado;
+ *  - los errores internos nunca se exponen al modelo ni al usuario;
  *  - el riesgo alto o crítico exige revisión humana.
  */
 import {
@@ -13,6 +14,7 @@ import {
   nowIso,
   requiresReviewForRisk,
   validateResult,
+  type SkillAuditEvent,
   type SkillContext,
   type SkillFederation,
   type SkillResult,
@@ -60,11 +62,111 @@ export class SkillRegistry {
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`La skill excedió ${timeoutMs} ms.`)), timeoutMs);
+    timer = setTimeout(() => reject(new Error("Skill execution timed out.")), timeoutMs);
   });
   return Promise.race([promise, timeout]).finally(() => {
     if (timer) clearTimeout(timer);
   }) as Promise<T>;
+}
+
+function blockedSerializationResult<TOutput>(
+  skillId: string,
+  clock: () => Date,
+): SkillResult<TOutput> {
+  return makeResult<TOutput>({
+    skillId,
+    status: "blocked",
+    summary: "La salida de la skill se bloqueó porque no pudo validarse de forma segura.",
+    data: null as TOutput,
+    warnings: ["No se propagó el contenido porque falló la inspección de seguridad."],
+    auditEvents: [createAuditEvent("skill.blocked", skillId, nowIso(clock), "output-serialization")],
+    requiresHumanReview: true,
+  });
+}
+
+/**
+ * Inspecciona exactamente los campos que el adaptador expone al agente.
+ * Incluye evidencia y eventos de auditoría: ambos son contenido de salida y no
+ * deben convertirse en un canal lateral para exfiltrar credenciales.
+ */
+function applyOutputGate<TOutput>(
+  skill: TamvSkill<unknown, TOutput>,
+  result: SkillResult<TOutput>,
+  events: SkillAuditEvent[],
+  clock: () => Date,
+  reviewRequired: boolean,
+): SkillResult<TOutput> {
+  let serialized: string;
+  try {
+    serialized = JSON.stringify({
+      summary: result.summary,
+      data: result.data,
+      evidence: result.evidence,
+      warnings: result.warnings,
+      auditEvents: events,
+    });
+    if (typeof serialized !== "string") {
+      return blockedSerializationResult<TOutput>(skill.id, clock);
+    }
+  } catch {
+    // Circular references, BigInt and hostile serialization hooks fail closed.
+    return blockedSerializationResult<TOutput>(skill.id, clock);
+  }
+
+  const scan = scanForSecrets(serialized);
+  if (!scan.clean) {
+    const labels = [...new Set(scan.findings.map((finding) => finding.label))].join(", ");
+    const safeEvents = redactDeep([
+      ...events,
+      createAuditEvent("skill.blocked", skill.id, nowIso(clock), "output-gate"),
+    ]);
+    return makeResult<TOutput>({
+      skillId: skill.id,
+      status: "blocked",
+      summary: `Salida bloqueada por la puerta de seguridad: ${labels}.`,
+      data: redactDeep(result.data),
+      evidence: redactDeep(result.evidence),
+      warnings: redactDeep([
+        ...result.warnings,
+        "Se detectaron credenciales de alta confianza en la salida; el valor fue redactado.",
+      ]),
+      auditEvents: safeEvents,
+      requiresHumanReview: true,
+    });
+  }
+
+  let problems: string[];
+  try {
+    problems = validateResult(result);
+  } catch {
+    return blockedSerializationResult<TOutput>(skill.id, clock);
+  }
+
+  let status = result.status;
+  const warnings = [...result.warnings];
+  if (problems.length > 0 && status === "success") {
+    status = "partial";
+    warnings.push(...problems);
+  }
+
+  return makeResult<TOutput>({
+    skillId: skill.id,
+    status,
+    summary: redactDeep(result.summary),
+    data: redactDeep(result.data),
+    evidence: redactDeep(result.evidence),
+    warnings: redactDeep(warnings),
+    auditEvents: redactDeep([
+      ...events,
+      createAuditEvent(
+        status === "success" ? "skill.completed" : status === "blocked" ? "skill.blocked" : "skill.completed",
+        skill.id,
+        nowIso(clock),
+        status,
+      ),
+    ]),
+    requiresHumanReview: result.requiresHumanReview || reviewRequired,
+  });
 }
 
 export async function runSkill<TInput, TOutput>(
@@ -81,91 +183,55 @@ export async function runSkill<TInput, TOutput>(
   let allowed = false;
   try {
     allowed = skill.canRun(input, context);
-  } catch (error) {
-    return makeResult<TOutput>({
+  } catch {
+    const failure = makeResult<TOutput>({
       skillId: skill.id,
       status: "failed",
-      summary: `La comprobación previa falló: ${(error as Error).message}`,
+      summary: "No fue posible validar la entrada de la skill; no se ejecutó.",
       data: null as TOutput,
-      warnings: ["canRun lanzó una excepción; la skill no se ejecutó."],
-      auditEvents: [invoked, createAuditEvent("skill.failed", skill.id, nowIso(clock), "canRun-error")],
+      warnings: ["La comprobación previa falló; la skill no se ejecutó."],
+      auditEvents: [createAuditEvent("skill.failed", skill.id, nowIso(clock), "canRun-error")],
       requiresHumanReview: reviewRequired,
     });
+    return applyOutputGate(skill, failure, [invoked, ...failure.auditEvents], clock, reviewRequired);
   }
 
   if (!allowed) {
-    return makeResult<TOutput>({
+    const blocked = makeResult<TOutput>({
       skillId: skill.id,
       status: "blocked",
       summary: `La skill ${skill.id} declinó ejecutarse para esta entrada.`,
       data: null as TOutput,
       evidence: context.evidence ?? [],
       warnings: ["La entrada no cumple las condiciones declaradas por la skill."],
-      auditEvents: [invoked, createAuditEvent("skill.blocked", skill.id, nowIso(clock), "canRun-false")],
+      auditEvents: [createAuditEvent("skill.blocked", skill.id, nowIso(clock), "canRun-false")],
       requiresHumanReview: reviewRequired,
     });
+    return applyOutputGate(skill, blocked, [invoked, ...blocked.auditEvents], clock, reviewRequired);
   }
 
   let result: SkillResult<TOutput>;
   try {
     const run = skill.run(input, context);
-    result = options.timeoutMs && options.timeoutMs > 0 ? await withTimeout(run, options.timeoutMs) : await run;
-  } catch (error) {
-    return makeResult<TOutput>({
+    result = options.timeoutMs && options.timeoutMs > 0
+      ? await withTimeout(run, options.timeoutMs)
+      : await run;
+    if (!result || typeof result !== "object") {
+      throw new TypeError("Skill returned an invalid result.");
+    }
+  } catch {
+    result = makeResult<TOutput>({
       skillId: skill.id,
       status: "failed",
-      summary: `La skill ${skill.id} falló: ${(error as Error).message}`,
+      summary: "La skill no pudo completar la ejecución; el resultado no se considera exitoso.",
       data: null as TOutput,
-      warnings: ["Ejecución interrumpida; no se debe interpretar como éxito."],
-      auditEvents: [invoked, createAuditEvent("skill.failed", skill.id, nowIso(clock), "run-error")],
+      warnings: ["La ejecución se interrumpió; no se debe interpretar como éxito."],
+      auditEvents: [createAuditEvent("skill.failed", skill.id, nowIso(clock), "run-error")],
       requiresHumanReview: reviewRequired,
     });
   }
 
-  const serialized = JSON.stringify({ summary: result.summary, data: result.data, warnings: result.warnings });
-  const scan = scanForSecrets(serialized);
-  const events = [invoked, ...result.auditEvents];
-
-  if (!scan.clean) {
-    const labels = [...new Set(scan.findings.map((finding) => finding.label))].join(", ");
-    return makeResult<TOutput>({
-      skillId: skill.id,
-      status: "blocked",
-      summary: `Salida bloqueada por la puerta de seguridad: ${labels}.`,
-      data: redactDeep(result.data),
-      evidence: result.evidence,
-      warnings: [...result.warnings, "Se detectaron credenciales de alta confianza en la salida; el valor fue redactado."],
-      auditEvents: [...events, createAuditEvent("skill.blocked", skill.id, nowIso(clock), "output-gate")],
-      requiresHumanReview: true,
-    });
-  }
-
-  const problems = validateResult(result);
-  let status = result.status;
-  const warnings = [...result.warnings];
-  if (problems.length > 0 && status === "success") {
-    status = "partial";
-    warnings.push(...problems);
-  }
-
-  return makeResult<TOutput>({
-    skillId: result.skillId,
-    status,
-    summary: redactDeep(result.summary),
-    data: redactDeep(result.data),
-    evidence: result.evidence,
-    warnings,
-    auditEvents: [
-      ...events,
-      createAuditEvent(
-        status === "success" ? "skill.completed" : status === "blocked" ? "skill.blocked" : "skill.completed",
-        skill.id,
-        nowIso(clock),
-        status,
-      ),
-    ],
-    requiresHumanReview: result.requiresHumanReview || reviewRequired,
-  });
+  return applyOutputGate(skill, result, [invoked, ...result.auditEvents], clock, reviewRequired);
 }
 
 /** Ejecuta todas las skills de una federación y devuelve un resumen agregado. */
