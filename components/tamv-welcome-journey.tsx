@@ -1,6 +1,5 @@
-import Image from "next/image"
 import Link from "next/link"
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, MessageCircle, UserRound } from "lucide-react"
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Compass, MessageCircle, UserRound } from "lucide-react"
 import { localizedPath, type Locale } from "@/lib/i18n"
 import styles from "./tamv-welcome-journey.module.css"
 
@@ -106,24 +105,27 @@ export function TamvWelcomeJourney({ locale = "es" }: { locale?: Locale }) {
               <a className={styles.secondaryButton} href="#tamv-benefits">
                 {english ? "See what you gain" : "Conocer mis beneficios"} <ArrowDown aria-hidden="true" />
               </a>
+              <Link className={styles.secondaryButton} href={localizedPath("/guia", locale)}>
+                {english ? "Start the guided tour" : "Iniciar recorrido guiado"} <Compass aria-hidden="true" />
+              </Link>
             </div>
             <p className={styles.microcopy}>
               {english ? "No technical background needed to get started." : "No necesitas experiencia técnica para comenzar."}
             </p>
           </div>
           <figure className={styles.heroVisual}>
-            <Image
-              src="/images/tamv-onboarding-hero.png"
+            <img
+              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Emblema%20TAMV_%20Tecnolog%C3%ADa%20y%20Herencia%20Latinoamericana%20%281%29-4iaGN1bW54kc41YyX2mbdFl9OXMnuw.png"
               alt={english
-                ? "Mexican researchers and students collaborating in a bright studio, with the highlands visible through a window."
-                : "Investigadores y estudiantes mexicanos colaboran en un estudio luminoso, con las montañas visibles por la ventana."}
-              width={1344}
-              height={768}
-              priority
-              sizes="(max-width: 760px) 100vw, 52vw"
+                ? "TAMV emblem: a luminous globe connecting the Americas, Latino heritage, research, technology and open knowledge."
+                : "Emblema TAMV: un globo luminoso que conecta las Américas, la herencia latinoamericana, la investigación, la tecnología y el conocimiento abierto."}
+              width={1672}
+              height={941}
+              fetchPriority="high"
+              decoding="async"
               className={styles.heroImage}
             />
-            <figcaption>{english ? "Many perspectives. A shared place to begin." : "Muchas perspectivas. Un lugar común para empezar."}</figcaption>
+            <figcaption>{english ? "TAMV Online Network · technology rooted in Latin American heritage" : "TAMV Online Network · tecnología con raíces en la herencia latinoamericana"}</figcaption>
           </figure>
         </div>
       </section>

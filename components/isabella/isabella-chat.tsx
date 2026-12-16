@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import { usePathname } from "next/navigation";
 import { LoaderCircle, Send } from "lucide-react";
 
 import { ListenButton } from "@/components/shared/listen-button";
@@ -95,7 +98,7 @@ export function IsabellaChat({ locale }: { locale: Locale }) {
         {turns.map((turn, index) => (
           <div key={index} className="space-y-3">
             <p className="ml-auto w-fit max-w-[90%] break-words rounded-2xl bg-sky-50 px-4 py-2 text-sm text-slate-900">{turn.question}</p>
-            {turn.error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{turn.error}</p>}
+            {turn.error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{turn.error}</p>}
             {turn.reply && (
               <article className="mr-auto max-w-[95%] space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-800">{turn.reply.answer}</p>
@@ -125,11 +128,11 @@ export function IsabellaChat({ locale }: { locale: Locale }) {
             )}
           </div>
         ))}
-        {pending && <p className="flex items-center gap-2 text-sm text-slate-500"><LoaderCircle className="animate-spin" size={16} aria-hidden="true" /> {english ? "Searching sources…" : "Buscando en las fuentes…"}</p>}
+        {pending && <p className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="animate-spin" size={16} aria-hidden="true" /> {english ? "Searching sources…" : "Buscando en las fuentes…"}</p>}
         <div ref={end} />
       </div>
 
-      <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-200 p-4 md:p-5">
+      <form onSubmit={submit} className="flex items-end gap-2 border-t border-border p-4 md:p-5">
         <label htmlFor="isabella-question" className="sr-only">{english ? "Your question" : "Tu pregunta"}</label>
         <textarea
           id="isabella-question"
@@ -145,6 +148,130 @@ export function IsabellaChat({ locale }: { locale: Locale }) {
           <Send size={18} aria-hidden="true" />
         </button>
       </form>
+    </section>
+  );
+}
+
+const conversationalStarters = {
+  es: [
+    "Quiero entender TAMV desde cero; guíame según lo que ya sé.",
+    "Tengo una idea de investigación y no sé por dónde empezar.",
+    "Explícame un tema del sitio con una analogía y luego con más detalle.",
+    "Ayúdame a encontrar fuentes públicas sobre un tema.",
+  ],
+  en: [
+    "I want to understand TAMV from the beginning; guide me from what I know.",
+    "I have a research idea and don’t know where to start.",
+    "Explain a topic from the site with an analogy, then add more detail.",
+    "Help me find public sources about a topic.",
+  ],
+} as const;
+
+export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
+  const english = locale === "en";
+  const pathname = usePathname();
+  const [input, setInput] = useState("");
+  const end = useRef<HTMLDivElement>(null);
+  const { messages, sendMessage, status, error, stop } = useChat({
+    transport: new DefaultChatTransport({
+      api: "/api/assistant",
+      headers: { "x-tamv-current-route": pathname },
+    }),
+  });
+  const isBusy = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [messages, status]);
+
+  function send(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed || isBusy) return;
+    sendMessage({ text: trimmed });
+    setInput("");
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    send(input);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== "Enter" || event.shiftKey) return;
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
+  }
+
+  const suggestions = conversationalStarters[locale];
+  const chip = "rounded-full border border-border bg-card px-3 py-2 text-left text-xs font-semibold text-foreground transition hover:border-primary disabled:opacity-50";
+
+  return (
+    <section aria-labelledby="isabella-conversation-title" className="rounded-2xl border border-border bg-card text-left text-card-foreground shadow-sm">
+      <header className="border-b border-border p-4 md:p-5">
+        <h2 id="isabella-conversation-title" className="font-semibold text-foreground" style={{ fontSize: "1.25rem", lineHeight: 1.3, margin: 0 }}>
+          {english ? "Talk with Isabella" : "Conversa con Isabella"}
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+          {english
+            ? "An open conversation, not a fixed FAQ. Ask follow-ups, explore an idea, or ask for a guided next step. Isabella can consult public TAMV records and the HCU map; she cannot make changes or perform external actions."
+            : "Una conversación abierta, no un FAQ cerrado. Haz repreguntas, explora una idea o pide que te guíe con el siguiente paso. Isabella consulta registros públicos de TAMV y el mapa HCU; no puede modificar datos ni ejecutar acciones externas."}
+        </p>
+      </header>
+
+      <div className="max-h-[36rem] min-h-72 space-y-4 overflow-y-auto p-4 md:p-5" role="log" aria-live="polite" aria-relevant="additions text">
+        {messages.length === 0 && (
+          <div className="space-y-4">
+            <p className="max-w-3xl text-sm leading-relaxed text-foreground">
+              {english
+                ? "Hi, I’m Isabella. Tell me what you’re trying to understand or do. I can adapt the explanation, look up public project material when relevant, and help you work through a question step by step."
+                : "Hola, soy Isabella. Cuéntame qué quieres entender o resolver. Puedo adaptar la explicación, consultar materiales públicos del proyecto cuando ayude y acompañarte paso a paso."}
+            </p>
+            <div className="flex flex-wrap gap-2" aria-label={english ? "Example prompts" : "Ejemplos para iniciar"}>
+              {suggestions.map((suggestion) => (
+                <button key={suggestion} type="button" className={chip} disabled={isBusy} onClick={() => send(suggestion)}>{suggestion}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {messages.map((message) => (
+          <article key={message.id} className={`max-w-[92%] space-y-1 ${message.role === "user" ? "ml-auto text-right" : "mr-auto"}`}>
+            <p className="text-xs font-semibold text-muted-foreground">{message.role === "user" ? (english ? "You" : "Tú") : "Isabella"}</p>
+            <div className={`rounded-2xl px-4 py-3 text-left text-sm leading-6 ${message.role === "user" ? "bg-primary text-primary-foreground" : "border border-border bg-muted text-foreground"}`}>
+              {message.parts.map((part, index) => part.type === "text" ? <p key={`${message.id}-${index}`} className="whitespace-pre-wrap break-words">{part.text}</p> : null)}
+            </div>
+          </article>
+        ))}
+        {isBusy && <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} aria-hidden="true" />{english ? "Thinking and checking relevant sources…" : "Pensando y consultando fuentes pertinentes…"}</p>}
+        {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{english ? "I couldn’t answer just now. Please try again in a moment." : "No pude responder en este momento. Inténtalo de nuevo en un momento."}</p>}
+        <div ref={end} />
+      </div>
+
+      <form onSubmit={submit} className="flex items-end gap-2 border-t border-border p-4 md:p-5">
+        <label htmlFor="isabella-conversation-input" className="sr-only">{english ? "Your message to Isabella" : "Tu mensaje para Isabella"}</label>
+        <textarea
+          id="isabella-conversation-input"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          onKeyDown={onKeyDown}
+          rows={3}
+          maxLength={6000}
+          placeholder={english ? "Ask freely, or continue a previous thought…" : "Pregunta con libertad o continúa una idea anterior…"}
+          className="min-w-0 flex-1 resize-y rounded-xl border border-border bg-background px-4 py-3 text-sm leading-relaxed text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/20"
+        />
+        {isBusy ? (
+          <button type="button" aria-label={english ? "Stop response" : "Detener respuesta"} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border px-3 text-sm font-medium text-foreground hover:bg-muted" onClick={() => stop()}>
+            {english ? "Stop" : "Detener"}
+          </button>
+        ) : (
+          <button type="submit" disabled={!input.trim()} aria-label={english ? "Send message" : "Enviar mensaje"} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary p-3 text-primary-foreground hover:opacity-90 disabled:opacity-50">
+            <Send size={18} aria-hidden="true" />
+          </button>
+        )}
+      </form>
+      <p className="px-4 pb-4 text-xs leading-relaxed text-muted-foreground md:px-5">
+        {english ? "This conversation is temporary and is not saved to your account. Don’t share sensitive personal information." : "Esta conversación es temporal y no se guarda en tu cuenta. No compartas información personal sensible."}
+      </p>
     </section>
   );
 }

@@ -3,7 +3,7 @@ import Link from "next/link"
 import { ArrowUpRight, ShieldAlert } from "lucide-react"
 import { TamvAppShell } from "@/components/tamv-app-shell"
 import { TamvSectionMedia } from "@/components/tamv-section-media"
-import { IsabellaChat } from "@/components/isabella/isabella-chat"
+import { IsabellaConversationalChat } from "@/components/isabella/isabella-chat"
 import { IsabellaCeroWorkbench } from "@/components/isabella/isabella-cero-workbench"
 import { IsabellaSearch } from "@/components/isabella/isabella-search"
 import { LanguageSwitch } from "@/components/shared/language-switch"
@@ -171,7 +171,7 @@ export default async function IsabellaPage({ searchParams }: { searchParams: Sea
       </div>
 
       <div className="not-prose mt-6">
-        <IsabellaChat locale={locale} />
+        <IsabellaConversationalChat locale={locale} />
       </div>
 
       <div className="not-prose mt-6">
