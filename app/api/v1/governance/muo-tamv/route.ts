@@ -50,16 +50,21 @@ function noStore(body: unknown, status = 200): Response {
 }
 
 function roleMayPerform(role: string, action: MuoContext["requestedAction"]): boolean {
-  if (action === "read" || action === "draft") return ["admin", "editor", "reviewer"].includes(role);
+  if (action === "read" || action === "draft") return ["admin", "editor", "reviewer", "member"].includes(role);
   return role === "admin";
 }
 
-async function resolveOperator(request: Request) {
+async function resolveAuthenticatedUser(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) return null;
   const role = await getAppRole(session.user.id);
-  if (!["admin", "editor", "reviewer"].includes(role)) return null;
   return { user: session.user, role };
+}
+
+async function resolveOperator(request: Request) {
+  const actor = await resolveAuthenticatedUser(request);
+  if (!actor || !["admin", "editor", "reviewer"].includes(actor.role)) return null;
+  return actor;
 }
 
 export async function GET(request: Request): Promise<Response> {
@@ -93,9 +98,9 @@ export async function POST(request: Request): Promise<Response> {
   });
   if (limited) return limited;
 
-  let operator: Awaited<ReturnType<typeof resolveOperator>>;
+  let operator: Awaited<ReturnType<typeof resolveAuthenticatedUser>>;
   try {
-    operator = await resolveOperator(request);
+    operator = await resolveAuthenticatedUser(request);
   } catch {
     return noStore({ success: false, error: "SESSION_VERIFICATION_UNAVAILABLE" }, 503);
   }
@@ -182,17 +187,54 @@ export async function POST(request: Request): Promise<Response> {
     );
     const evidenceRows = evidenceResult.rows as Array<{ id: string; hash: string }>;
     const evidenceById = new Map(evidenceRows.map((row) => [row.id, row]));
-    const resolvedEvidence = requestData.evidenceRefs
-      .filter((ref) => evidenceById.has(ref))
-      .map((ref) => evidenceById.get(ref)!);
 
-    const consentResult = acceptedLicenses.has(requestData.license)
+    const consentRefs = requestData.evidenceRefs
+      .filter((ref) => ref.startsWith("account-policy-consent:"))
+      .map((ref) => ref.slice("account-policy-consent:".length));
+    const consentEvidenceResult = consentRefs.length > 0
       ? await client.query(
-          "SELECT 1 FROM public.account_policy_consents WHERE user_id = $1 AND policy_key = $2 AND policy_version = $3 LIMIT 1",
-          [actorUserId, `tamv-governance:${requestData.license}`, policyVersion],
+          `SELECT id, user_id, policy_key, policy_version, policy_path, source, accepted_at
+             FROM public.account_policy_consents
+            WHERE user_id = $1 AND id = ANY($2::text[]) AND policy_version = $3`,
+          [actorUserId, consentRefs, policyVersion],
         )
       : { rows: [] as unknown[] };
-    const policyAccepted = acceptedLicenses.has(requestData.license) && consentResult.rows.length > 0;
+    const consentEvidenceRows = consentEvidenceResult.rows as Array<{
+      id: string;
+      user_id: string;
+      policy_key: string;
+      policy_version: string;
+      policy_path: string;
+      source: string;
+      accepted_at: Date | string;
+    }>;
+    const consentEvidenceByRef = new Map<string, { id: string; hash: string; policyKey: string }>();
+    for (const row of consentEvidenceRows) {
+      const ref = `account-policy-consent:${row.id}`;
+      const acceptedAt = new Date(row.accepted_at).toISOString();
+      const hash = sha256(canonicalizeMerkleRecord({
+        id: row.id,
+        userId: row.user_id,
+        policyKey: row.policy_key,
+        policyVersion: row.policy_version,
+        policyPath: row.policy_path,
+        source: row.source,
+        acceptedAt,
+      }));
+      consentEvidenceByRef.set(ref, { id: ref, hash, policyKey: row.policy_key });
+    }
+
+    const resolvedEvidence = requestData.evidenceRefs.flatMap((ref) => {
+      const bookPiRecord = evidenceById.get(ref);
+      if (bookPiRecord) return [bookPiRecord];
+      const consentRecord = consentEvidenceByRef.get(ref);
+      if (consentRecord && consentRecord.policyKey === `tamv-governance:${requestData.license}`) {
+        return [{ id: consentRecord.id, hash: consentRecord.hash }];
+      }
+      return [];
+    });
+    const policyAccepted = acceptedLicenses.has(requestData.license) &&
+      requestData.evidenceRefs.some((ref) => consentEvidenceByRef.get(ref)?.policyKey === `tamv-governance:${requestData.license}`);
     const roleAllowed = roleMayPerform(operator.role, requestData.requestedAction);
     const context: MuoContext = {
       federation: requestData.federation,
