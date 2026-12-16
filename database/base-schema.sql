@@ -1,9 +1,10 @@
--- Línea base del esquema: SOLO las tablas que ninguna migración de migrations/ crea
--- (autenticación Better Auth y dominios de investigación/HCU declarados en
--- lib/db/schema.ts). Se aplica únicamente sobre una base VACÍA mediante
--- `pnpm db:bootstrap`; no forma parte del libro de migraciones y no debe
--- ejecutarse contra una base existente.
--- Generado con drizzle-kit 0.31.11 (export) a partir de lib/db/schema.ts.
+-- Historical Drizzle schema snapshot generated from lib/db/schema.ts.
+-- IMPORTANT: this file overlaps the immutable 0000 migration and is NOT consumed
+-- by pnpm db:bootstrap. Never execute it together with migrations/0000_*.sql.
+-- New-database bootstrap uses the canonical, checksum-tracked migration runner
+-- (scripts/db-bootstrap.mjs -> scripts/db-migrate.mjs --bootstrap-only).
+-- Retained for schema comparison and review only; not a migration or bootstrap input.
+-- Generated with drizzle-kit 0.31.11 (export) from lib/db/schema.ts.
 
 CREATE TABLE "account" (
 	"id" text PRIMARY KEY NOT NULL,

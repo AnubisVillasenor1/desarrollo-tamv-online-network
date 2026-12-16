@@ -89,6 +89,27 @@ describe("bookpi/storage-jsonl", () => {
     }
   });
 
+  it("treats source_event_id as an idempotency key and rejects a different payload", async () => {
+    const file = tempFile();
+    try {
+      const store = createJsonlStorage(file);
+      const seed = makeSeed({
+        payload: { certificateHash: "a".repeat(64) },
+        meta: { source_event_id: "msr-f/certificate/" + "a".repeat(64) },
+      });
+      const first = await store.appendEvent(seed);
+      const replay = await store.appendEvent(seed);
+      expect(replay.id).toBe(first.id);
+      expect((await store.listEvents())).toHaveLength(1);
+      await expect(store.appendEvent(makeSeed({
+        payload: { certificateHash: "different" },
+        meta: { source_event_id: "msr-f/certificate/" + "a".repeat(64) },
+      }))).rejects.toThrow("BOOKPI_SOURCE_EVENT_ID_REUSED");
+    } finally {
+      rmSync(file, { force: true });
+    }
+  });
+
   it("rechaza contextos derivados explícitos en appendEvent", async () => {
     const file = tempFile();
     try {

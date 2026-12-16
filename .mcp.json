@@ -3,6 +3,10 @@
     "meticulous": {
       "type": "http",
       "url": "https://app.meticulous.ai/api/mcp"
+    },
+    "trygateway": {
+      "type": "http",
+      "url": "https://trygateway.sh/mcp"
     }
   }
 }

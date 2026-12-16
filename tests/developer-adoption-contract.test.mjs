@@ -39,8 +39,9 @@ test("repository reuse, attribution, and contributor templates remain explicit",
   const featureTemplate = read(".github/ISSUE_TEMPLATE/feature_request.yml");
   const researchTemplate = read(".github/ISSUE_TEMPLATE/research_contribution.yml");
   assert.match(page, /Code license status: Apache-2\.0 for original source and CC BY 4\.0 for authored docs|Licencia del código: Apache-2\.0 para código original y CC BY 4\.0 para documentación propia/);
-  assert.match(readme, /Apache-2\.0 en LICENSE|original software under Apache-2\.0|licencia del código.*Apache-2\.0/i);
-  assert.match(readme, /política híbrida en revisión|licenciamiento híbrido|hybrid licensing/i);
+  assert.match(readme, /software original se ofrece bajo Apache-2\.0/i);
+  assert.match(readme, /documentación propia usa CC BY 4\.0/i);
+  assert.match(readme, /terceros conservan sus avisos y condiciones/i);
   assert.match(contributing, /repository's Apache-2\.0 and CC BY 4\.0 files|Apache-2\.0 for original software|Apache-2\.0 para software original|includes root `LICENSE` and `LICENSE-DOCS` files|incluye `LICENSE` y `LICENSE-DOCS`/i);
   assert.match(read("LICENSE"), /Apache License/i);
   assert.match(read("LICENSE-DOCS"), /Creative Commons Attribution 4\.0/i);

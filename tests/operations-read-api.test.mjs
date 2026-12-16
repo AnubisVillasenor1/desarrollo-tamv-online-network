@@ -16,12 +16,12 @@ const operationRow = (overrides = {}) => ({
   tenant_id: "tenant-demo",
   operation_name: "governance.record",
   state: "COMMITTED",
-  version: 2,
+  version: 3,
   request_digest: digest("a"),
   result_digest: digest("b"),
   created_at: "2026-11-30T12:00:00.000Z",
-  updated_at: "2026-11-30T12:00:01.000Z",
-  committed_at: "2026-11-30T12:00:01.000Z",
+  updated_at: "2026-11-30T12:00:02.000Z",
+  committed_at: "2026-11-30T12:00:02.000Z",
   ...overrides,
 });
 
@@ -31,18 +31,33 @@ const eventRows = () => [
     event_type: "CREATED",
     from_state: null,
     to_state: "PENDING",
+    request_digest: digest("a"),
+    result_digest: null,
     previous_event_hash: null,
     event_hash: digest("c"),
     observed_at: "2026-11-30T12:00:00.000Z",
   },
   {
     operation_version: 2,
+    event_type: "STARTED",
+    from_state: "PENDING",
+    to_state: "IN_PROGRESS",
+    request_digest: digest("a"),
+    result_digest: null,
+    previous_event_hash: digest("c"),
+    event_hash: digest("d"),
+    observed_at: "2026-11-30T12:00:00.500Z",
+  },
+  {
+    operation_version: 3,
     event_type: "COMMITTED",
     from_state: "IN_PROGRESS",
     to_state: "COMMITTED",
-    previous_event_hash: digest("c"),
-    event_hash: digest("d"),
-    observed_at: "2026-11-30T12:00:01.000Z",
+    request_digest: digest("a"),
+    result_digest: digest("b"),
+    previous_event_hash: digest("d"),
+    event_hash: digest("e"),
+    observed_at: "2026-11-30T12:00:02.000Z",
   },
 ];
 
@@ -63,9 +78,20 @@ test("maps a committed operation and its append-only event chain", () => {
   assert.equal(record.operationId, "op-demo-001");
   assert.equal(record.state, "COMMITTED");
   assert.equal(record.resultDigest, digest("b"));
-  assert.equal(record.events.length, 2);
-  assert.equal(record.events[1].eventType, "COMMITTED");
-  assert.equal(record.events[1].previousEventHash, digest("c"));
+  assert.equal(record.events.length, 3);
+  assert.equal(record.events[2].eventType, "COMMITTED");
+  assert.equal(record.events[2].previousEventHash, digest("d"));
+  assert.deepEqual(record.events.map((event) => event.observedAt), [
+    "2026-11-30T12:00:00.000Z",
+    "2026-11-30T12:00:00.500Z",
+    "2026-11-30T12:00:02.000Z",
+  ]);
+});
+
+test("rejects a hash-linked event sequence whose timestamps move backwards", () => {
+  const events = eventRows();
+  events[2].observed_at = "2026-11-30T12:00:00.250Z";
+  assert.throws(() => mapOperationRecord(operationRow(), events), /event timestamps are not chronological/u);
 });
 
 test("readOperationById uses parameterized SQL and returns null for an unknown operation", async () => {

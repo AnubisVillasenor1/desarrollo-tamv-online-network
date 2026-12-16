@@ -1,4 +1,4 @@
-import { verifyChainLink, ZERO_HASH } from './crypto';
+import { eventCore, verifyChainLink, ZERO_HASH } from './crypto';
 import { buildBookPiEvent } from './emitter';
 import type { BookPiEventRecord, BookPiEventSeed, BookPiStorage } from './types';
 
@@ -157,6 +157,39 @@ export function createPostgresStorage(
           // Serialize chain-head allocation across concurrent requests; the insert and
           // predecessor lookup commit atomically on the same connection.
           await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`bookpi:${table}`]);
+          const sourceEventId = seed.meta?.source_event_id;
+          if (sourceEventId !== undefined && (typeof sourceEventId !== 'string' || sourceEventId.trim() === '' || sourceEventId.length > 256)) {
+            throw new Error('BOOKPI_SOURCE_EVENT_ID_INVALID');
+          }
+          if (typeof sourceEventId === 'string') {
+            const sourceRows = await client.query(
+              `SELECT ${eventColumns} FROM ${quote(table)}
+                WHERE meta->>'source_event_id' = $1
+                LIMIT 1 FOR KEY SHARE`,
+              [sourceEventId]
+            );
+            const sourceRow = sourceRows.rows[0] as PostgresBookPiRow | undefined;
+            if (sourceRow) {
+              const existing = rowToRecord(sourceRow);
+              const expectedCanonical = eventCore({
+                type: seed.header.type,
+                id: existing.id,
+                sequence: existing.sequence,
+                prevHash: existing.prevHash,
+                timestamp: existing.timestamp,
+                ...(actorId ? { actorId } : {}),
+                header: seed.header,
+                payload: seed.payload,
+                schemaVersion: seed.schemaVersion,
+                meta: seed.meta ?? {},
+              });
+              if (expectedCanonical !== existing.canonical) {
+                throw new Error('BOOKPI_SOURCE_EVENT_ID_REUSED');
+              }
+              return existing;
+            }
+          }
+
           const { rows } = await client.query(
             `SELECT ${eventColumns} FROM ${quote(table)} ORDER BY sequence DESC LIMIT 1`
           );

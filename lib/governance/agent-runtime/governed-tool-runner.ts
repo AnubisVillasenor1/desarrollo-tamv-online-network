@@ -49,6 +49,7 @@ import { redactSensitiveText, safeLabel } from "./redaction.ts";
 const REQUEST_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
 const TOOL_ID = /^[a-z][a-z0-9._:-]{0,79}$/;
 const UTC_MS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const GOVERNANCE_FACTOR_KEYS = ["identity", "authority", "policy", "evidence", "safety"] as const;
 type GateVerdict = Extract<UnifiedDecision["verdict"], "DENY" | "REQUIRE_APPROVAL" | "HOLD">;
 
 export interface MerkleCheckpoint {
@@ -65,6 +66,14 @@ export interface GovernedEffectInput {
   credentialHandles: readonly CredentialHandle[];
 }
 
+export interface GovernanceFactors {
+  identity: boolean;
+  authority: boolean;
+  policy: boolean;
+  evidence: boolean;
+  safety: boolean;
+}
+
 export interface GovernedInvocation {
   requestId: string;
   intentText?: string;
@@ -78,6 +87,8 @@ export interface GovernedInvocation {
   condition?: RuleCondition;
   impact?: ImpactLevel;
   consensusApprovals?: number;
+  /** Assertions supplied by a trusted server-side adapter after its own verification; these values are not cryptographic proof. */
+  governanceFactors?: Partial<GovernanceFactors>;
   credentialRefs?: readonly string[];
   context?: Record<string, unknown>;
   args?: unknown;
@@ -130,6 +141,38 @@ export interface AgentRuntimeOptions {
 
 function unique(values: readonly string[]): string[] {
   return [...new Set(values)];
+}
+
+function canonicalUtcTimestamp(value: string): boolean {
+  if (!UTC_MS.test(value)) return false;
+  const milliseconds = Date.parse(value);
+  return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString() === value;
+}
+
+function normalizeGovernanceFactors(value: unknown): GovernanceFactors {
+  if (value === undefined) {
+    return { identity: false, authority: false, policy: false, evidence: false, safety: false };
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new TypeError("governanceFactors must be an object of explicit Boolean claims");
+  }
+
+  const source = value as Record<string, unknown>;
+  if (Object.keys(source).some((key) => !GOVERNANCE_FACTOR_KEYS.includes(key as typeof GOVERNANCE_FACTOR_KEYS[number]))) {
+    throw new TypeError("governanceFactors contains an unknown factor");
+  }
+  for (const key of GOVERNANCE_FACTOR_KEYS) {
+    if (Object.hasOwn(source, key) && typeof source[key] !== "boolean") {
+      throw new TypeError(`governanceFactors.${key} must be a Boolean`);
+    }
+  }
+  return {
+    identity: source.identity === true,
+    authority: source.authority === true,
+    policy: source.policy === true,
+    evidence: source.evidence === true,
+    safety: source.safety === true,
+  };
 }
 
 function gateDecision(
@@ -227,9 +270,13 @@ export function createAgentGovernanceRuntime(options: AgentRuntimeOptions) {
     if (typeof request.tool !== "string" || !TOOL_ID.test(request.tool)) {
       throw new TypeError("tool is invalid");
     }
-    if (typeof request.evaluatedAt !== "string" || !UTC_MS.test(request.evaluatedAt)) {
-      throw new TypeError("evaluatedAt must be UTC with milliseconds");
+    if (typeof request.evaluatedAt !== "string" || !canonicalUtcTimestamp(request.evaluatedAt)) {
+      throw new TypeError("evaluatedAt must be a valid canonical UTC timestamp with milliseconds");
     }
+    if (request.impact !== undefined && (!Number.isInteger(request.impact) || request.impact < 0 || request.impact > 4)) {
+      throw new TypeError("impact must be an integer between 0 and 4");
+    }
+    const governanceFactors = normalizeGovernanceFactors(request.governanceFactors);
     if (lastEvaluatedAt !== null && request.evaluatedAt < lastEvaluatedAt) {
       throw new TypeError("evaluatedAt cannot move backwards in this runtime");
     }
@@ -281,12 +328,12 @@ export function createAgentGovernanceRuntime(options: AgentRuntimeOptions) {
         jurisdiction: request.jurisdiction ?? "LATAM",
         condition: request.condition ?? "high_impact_action",
         impact: request.impact ?? 2,
-        identity: true,
-        authority: true,
-        policy: true,
-        evidence: true,
-        safety: true,
-        consensusApprovals: request.consensusApprovals ?? 2,
+        identity: governanceFactors.identity,
+        authority: governanceFactors.authority,
+        policy: governanceFactors.policy,
+        evidence: governanceFactors.evidence,
+        safety: governanceFactors.safety,
+        consensusApprovals: request.consensusApprovals ?? 0,
         tool: request.tool,
         paths: (request.paths ?? []).map((path) => safeLabel(path, 120).text),
       },

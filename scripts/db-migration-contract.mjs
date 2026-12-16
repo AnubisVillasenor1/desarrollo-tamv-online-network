@@ -4,6 +4,7 @@ import path from "node:path";
 
 const MIGRATION_PATTERN = /^\d{4}_[a-z0-9_-]+\.sql$/i;
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
+const compareNames = (left, right) => left.localeCompare(right, "en");
 
 // Canonical, immutable registry for historical sequence collisions. Keep filenames
 // unchanged because applied migration ledgers bind each migration by name and SHA-256.
@@ -18,10 +19,6 @@ export const DOCUMENTED_LEGACY_COLLISIONS = Object.freeze([
 export const LEGACY_SEQUENCE_COLLISIONS = new Map(
   DOCUMENTED_LEGACY_COLLISIONS.map(({ sequence, names }) => [sequence, new Set(names)]),
 );
-
-function compareNames(left, right) {
-  return left < right ? -1 : left > right ? 1 : 0;
-}
 
 export function isDocumentedLegacyCollision(sequence, names) {
   const sorted = [...names].sort();

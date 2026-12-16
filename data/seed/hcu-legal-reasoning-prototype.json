@@ -1,0 +1,386 @@
+{
+  "schema": "tamv-hcu-legal-reasoning/v1",
+  "modelVersion": "tamv-hcu-legal-reasoning-prototype-v1",
+  "status": "demonstration-template",
+  "titleEs": "Mapa de razonamiento jurídico",
+  "titleEn": "Legal reasoning map",
+  "descriptionEs": "Plantilla de demostración para reconstruir la relación entre cuestiones procesales, elementos probatorios, reglas, valoraciones y decisión. No representa una sentencia real ni contiene hechos verificados de un expediente.",
+  "descriptionEn": "Demonstration template for reconstructing relationships among procedural issues, evidence, rules, assessments and decision. It does not represent a real judgment or contain verified case facts.",
+  "groups": [
+    {
+      "id": "resources",
+      "labelEs": "Recursos y peticiones",
+      "labelEn": "Appeals and requests",
+      "color": "#4776a8",
+      "order": 1
+    },
+    {
+      "id": "evidence",
+      "labelEs": "Elementos probatorios",
+      "labelEn": "Evidence",
+      "color": "#2f8a80",
+      "order": 2
+    },
+    {
+      "id": "rules",
+      "labelEs": "Normas y estándares",
+      "labelEn": "Rules and standards",
+      "color": "#9b7b36",
+      "order": 3
+    },
+    {
+      "id": "assessment",
+      "labelEs": "Valoraciones judiciales",
+      "labelEn": "Judicial assessments",
+      "color": "#8768a8",
+      "order": 4
+    },
+    {
+      "id": "decision",
+      "labelEs": "Decisión",
+      "labelEn": "Decision",
+      "color": "#b45f72",
+      "order": 5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "request-1",
+      "groupId": "resources",
+      "labelEs": "Petición / motivo de revisión",
+      "labelEn": "Request / ground for review",
+      "kind": "procedural-question",
+      "status": "template",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null,
+        "url": null
+      },
+      "noteEs": "Registrar la pretensión exacta y el pasaje que la formula. No inferir el contenido del recurso.",
+      "noteEn": "Record the exact request and the passage that states it. Do not infer the appeal's contents."
+    },
+    {
+      "id": "evidence-1",
+      "groupId": "evidence",
+      "labelEs": "Elemento probatorio A",
+      "labelEn": "Evidence item A",
+      "kind": "evidence",
+      "status": "unverified",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null,
+        "url": null
+      },
+      "noteEs": "Identificar tipo, origen, cadena de custodia si corresponde y pasaje judicial que lo examina.",
+      "noteEn": "Identify type, origin, chain of custody where relevant, and the judicial passage examining it."
+    },
+    {
+      "id": "evidence-2",
+      "groupId": "evidence",
+      "labelEs": "Elemento probatorio B",
+      "labelEn": "Evidence item B",
+      "kind": "evidence",
+      "status": "unverified",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null,
+        "url": null
+      },
+      "noteEs": "Registrar evidencia coincidente, contradictoria o independiente sin anticipar su fuerza probatoria.",
+      "noteEn": "Record corroborating, conflicting or independent evidence without presupposing its probative weight."
+    },
+    {
+      "id": "rule-1",
+      "groupId": "rules",
+      "labelEs": "Norma aplicable",
+      "labelEn": "Applicable rule",
+      "kind": "legal-rule",
+      "status": "unverified",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null,
+        "url": null
+      },
+      "noteEs": "Citar artículo, ordenamiento, vigencia temporal y pasaje que justifica su aplicación.",
+      "noteEn": "Cite article, statute, temporal validity and passage supporting its application."
+    },
+    {
+      "id": "rule-2",
+      "groupId": "rules",
+      "labelEs": "Estándar probatorio",
+      "labelEn": "Evidentiary standard",
+      "kind": "legal-standard",
+      "status": "unverified",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null,
+        "url": null
+      },
+      "noteEs": "Transcribir el estándar expresado por el tribunal y distinguirlo de la interpretación del analista.",
+      "noteEn": "Transcribe the standard expressed by the court and distinguish it from the analyst's interpretation."
+    },
+    {
+      "id": "assessment-1",
+      "groupId": "assessment",
+      "labelEs": "Valoración individual",
+      "labelEn": "Individual assessment",
+      "kind": "judicial-reasoning",
+      "status": "unverified",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null,
+        "url": null
+      },
+      "noteEs": "Explicar qué inferencia hace el tribunal a partir de cada elemento y con qué límites.",
+      "noteEn": "Explain the inference the court draws from each item and its limits."
+    },
+    {
+      "id": "assessment-2",
+      "groupId": "assessment",
+      "labelEs": "Contraste / valoración conjunta",
+      "labelEn": "Cross-check / joint assessment",
+      "kind": "judicial-reasoning",
+      "status": "unverified",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null,
+        "url": null
+      },
+      "noteEs": "Documentar convergencias, contradicciones no resueltas y respuestas expresas del tribunal.",
+      "noteEn": "Document convergence, unresolved contradictions and the court's express responses."
+    },
+    {
+      "id": "assessment-3",
+      "groupId": "assessment",
+      "labelEs": "Respuesta al argumento",
+      "labelEn": "Response to argument",
+      "kind": "judicial-reasoning",
+      "status": "unverified",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null,
+        "url": null
+      },
+      "noteEs": "Clasificar como admitido, rechazado, parcialmente atendido o innecesario de resolver, siempre con pasaje.",
+      "noteEn": "Classify as accepted, rejected, partly addressed or unnecessary to resolve, always with a supporting passage."
+    },
+    {
+      "id": "decision-1",
+      "groupId": "decision",
+      "labelEs": "Conclusión judicial",
+      "labelEn": "Judicial conclusion",
+      "kind": "decision",
+      "status": "unverified",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null,
+        "url": null
+      },
+      "noteEs": "Registrar literalmente el sentido de la decisión, órgano, fecha y resolutivos verificables.",
+      "noteEn": "Record the exact disposition, court, date and verifiable operative clauses."
+    },
+    {
+      "id": "decision-2",
+      "groupId": "decision",
+      "labelEs": "Relación decisiva por comprobar",
+      "labelEn": "Decisive link to verify",
+      "kind": "analytical-hypothesis",
+      "status": "hypothesis",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null,
+        "url": null
+      },
+      "noteEs": "Hipótesis de lectura, no conclusión: comprobar que la inferencia se sostiene en las razones y el expediente.",
+      "noteEn": "Reading hypothesis, not a conclusion: verify that the inference is supported by the reasoning and record."
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel-1",
+      "sourceId": "request-1",
+      "targetId": "assessment-3",
+      "type": "challenges",
+      "labelEs": "plantea objeción",
+      "labelEn": "raises objection",
+      "status": "template",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null
+      }
+    },
+    {
+      "id": "rel-2",
+      "sourceId": "evidence-1",
+      "targetId": "assessment-1",
+      "type": "evaluated-as",
+      "labelEs": "se valora en",
+      "labelEn": "is assessed in",
+      "status": "template",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null
+      }
+    },
+    {
+      "id": "rel-3",
+      "sourceId": "evidence-2",
+      "targetId": "assessment-1",
+      "type": "evaluated-as",
+      "labelEs": "se valora en",
+      "labelEn": "is assessed in",
+      "status": "template",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null
+      }
+    },
+    {
+      "id": "rel-4",
+      "sourceId": "evidence-1",
+      "targetId": "assessment-2",
+      "type": "compared-with",
+      "labelEs": "se contrasta en",
+      "labelEn": "is cross-checked in",
+      "status": "template",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null
+      }
+    },
+    {
+      "id": "rel-5",
+      "sourceId": "evidence-2",
+      "targetId": "assessment-2",
+      "type": "compared-with",
+      "labelEs": "se contrasta en",
+      "labelEn": "is cross-checked in",
+      "status": "template",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null
+      }
+    },
+    {
+      "id": "rel-6",
+      "sourceId": "rule-1",
+      "targetId": "assessment-1",
+      "type": "normative-ground",
+      "labelEs": "fundamento normativo",
+      "labelEn": "normative ground",
+      "status": "template",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null
+      }
+    },
+    {
+      "id": "rel-7",
+      "sourceId": "rule-2",
+      "targetId": "assessment-2",
+      "type": "standard-applied",
+      "labelEs": "estándar aplicado",
+      "labelEn": "standard applied",
+      "status": "template",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null
+      }
+    },
+    {
+      "id": "rel-8",
+      "sourceId": "assessment-3",
+      "targetId": "decision-1",
+      "type": "judicial-response",
+      "labelEs": "respuesta judicial",
+      "labelEn": "judicial response",
+      "status": "template",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null
+      }
+    },
+    {
+      "id": "rel-9",
+      "sourceId": "assessment-2",
+      "targetId": "decision-2",
+      "type": "supports-hypothesis",
+      "labelEs": "posible ruta argumental",
+      "labelEn": "possible reasoning path",
+      "status": "hypothesis",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null
+      }
+    },
+    {
+      "id": "rel-10",
+      "sourceId": "decision-2",
+      "targetId": "decision-1",
+      "type": "requires-verification",
+      "labelEs": "requiere comprobarse contra",
+      "labelEn": "must be checked against",
+      "status": "hypothesis",
+      "source": {
+        "documentId": null,
+        "page": null,
+        "paragraph": null,
+        "quote": null
+      }
+    }
+  ],
+  "methodologicalRules": [
+    "La posición circular organiza la lectura; no representa cronología ni causalidad.",
+    "El tamaño o grado de un nodo mide conectividad, no fuerza probatoria ni corrección jurídica.",
+    "Toda relación que pretenda describir una sentencia real debe enlazar a un pasaje localizable.",
+    "Distinguir texto de la resolución, interpretación del analista e hipótesis generada por IA.",
+    "No generar argumentos jurídicos ni jurisprudencia para uso real sin verificación de fuentes oficiales y revisión profesional.",
+    "No inferir culpabilidad, inocencia ni hechos a partir de centralidad, conteo de aristas o visualización."
+  ],
+  "methodologicalRulesEn": [
+    "Circular position organizes reading; it does not represent chronology or causality.",
+    "Node size or degree measures connectivity, not probative force or legal correctness.",
+    "Every relationship describing a real judgment must link to a locatable passage.",
+    "Distinguish the judgment text, analyst interpretation and AI-generated hypothesis.",
+    "Do not generate legal arguments or case law for real use without official-source verification and professional review.",
+    "Do not infer guilt, innocence or facts from centrality, edge count or visualization."
+  ]
+}

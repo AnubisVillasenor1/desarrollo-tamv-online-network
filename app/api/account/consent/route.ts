@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth"
+import { verifyAccountPolicyProof } from "@/lib/account-policy-proof"
 import { db } from "@/lib/db"
 import { accountPolicyConsents } from "@/lib/db/schema"
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic"
 const consentSchema = z.object({
   accepted: z.literal(true),
   policyVersion: z.literal(ACCOUNT_POLICY_VERSION),
+  proof: z.string().min(1).max(2_048),
 }).strict()
 
 export async function POST(request: Request) {
@@ -22,7 +24,7 @@ export async function POST(request: Request) {
   } catch {
     return apiError("La autenticación no está disponible en este momento. Reintenta.", 503)
   }
-  if (!session?.user) return apiError("Inicia sesión para registrar la aceptación de la política.", 401)
+  if (!session?.user || !session.user.emailVerified) return apiError("Verifica tu correo e inicia sesión para registrar la aceptación.", 401)
 
   let body: unknown
   try {
@@ -33,6 +35,9 @@ export async function POST(request: Request) {
 
   const parsed = consentSchema.safeParse(body)
   if (!parsed.success) return apiError("La versión de la política no es válida o no se confirmó su aceptación.", 400)
+  if (!verifyAccountPolicyProof(parsed.data.proof, session.user.email)) {
+    return apiError("La confirmación venció o no corresponde a esta cuenta.", 403)
+  }
 
   try {
     await db.insert(accountPolicyConsents).values({

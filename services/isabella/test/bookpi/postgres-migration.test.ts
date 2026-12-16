@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const initialMigration = readFileSync(resolve(root, "infra/db/migrations/001_create_bookpi_events.sql"), "utf8");
 const hardeningMigration = readFileSync(resolve(root, "infra/db/migrations/002_bookpi_canonical_immutability.sql"), "utf8");
-const migration = initialMigration + "\n" + hardeningMigration;
+const sourceDedupeMigration = readFileSync(resolve(root, "infra/db/migrations/006_bookpi_source_event_dedupe.sql"), "utf8");
+const migration = initialMigration + "\n" + hardeningMigration + "\n" + sourceDedupeMigration;
 
 describe("BookPI PostgreSQL migration contract", () => {
   it("creates the complete schema required by the runtime adapter", () => {
@@ -24,6 +25,12 @@ describe("BookPI PostgreSQL migration contract", () => {
     expect(migration).toMatch(/ALTER TABLE bookpi_events ENABLE ROW LEVEL SECURITY/i);
     expect(migration).toMatch(/CREATE POLICY bookpi_actor_read[\s\S]*current_setting\('app\.actor_id', true\)/i);
     expect(migration).toMatch(/CREATE POLICY bookpi_actor_append[\s\S]*current_setting\('app\.actor_id', true\)/i);
+  });
+
+  it("deduplicates durable source events and rejects invalid source identifiers", () => {
+    expect(migration).toMatch(/idx_bookpi_events_source_event_id/);
+    expect(migration).toMatch(/meta->>'source_event_id'/);
+    expect(migration).toMatch(/BOOKPI_SOURCE_EVENT_ID_INVALID/);
   });
 
   it("requires canonical content on insert and denies mutation privileges", () => {

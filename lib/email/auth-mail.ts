@@ -10,6 +10,8 @@ export type AuthMailEnvironment = Readonly<{
   RESEND_API_KEY?: string;
   AUTH_EMAIL_FROM?: string;
   AUTH_EMAIL_REPLY_TO?: string;
+  RESEND_EMAIL_DOMAIN?: string;
+  V0_RUNTIME_URL?: string;
   BETTER_AUTH_URL?: string;
   APP_URL?: string;
   VERCEL_PROJECT_PRODUCTION_URL?: string;
@@ -38,6 +40,7 @@ function resolveConfiguredOrigin(env: AuthMailEnvironment): URL | null {
       ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
       : undefined,
     env.VERCEL_URL ? `https://${env.VERCEL_URL}` : undefined,
+    env.V0_RUNTIME_URL,
   ];
 
   for (const candidate of candidates) {
@@ -82,16 +85,25 @@ function assertActionUrl(value: string, env: AuthMailEnvironment): URL {
   return url;
 }
 
+function resolveSender(env: AuthMailEnvironment): string | null {
+  const configuredSender = env.AUTH_EMAIL_FROM?.trim()
+  if (configuredSender) return configuredSender
+
+  const domain = env.RESEND_EMAIL_DOMAIN?.trim().toLowerCase()
+  if (!domain || !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) return null
+  return `TAMV Online Network <no-reply@${domain}>`
+}
+
 export async function sendAuthMail(
   input: AuthMailInput,
   env: AuthMailEnvironment = process.env,
   fetcher: typeof fetch = fetch,
 ): Promise<void> {
   const apiKey = env.RESEND_API_KEY?.trim();
-  const from = env.AUTH_EMAIL_FROM?.trim();
+  const from = resolveSender(env);
   if (!apiKey || !from) {
     throw new AuthMailConfigurationError(
-      "Email delivery is not configured. Set RESEND_API_KEY and AUTH_EMAIL_FROM before enabling email verification or password recovery.",
+      "Email delivery is not configured. Set RESEND_API_KEY and either AUTH_EMAIL_FROM or a verified RESEND_EMAIL_DOMAIN.",
     );
   }
 

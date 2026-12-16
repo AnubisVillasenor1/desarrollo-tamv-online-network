@@ -2,44 +2,108 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { chatWithDeepSeek, loadDeepSeekConfig } from "../lib/isabella/model/index.ts";
+import { DEFAULT_ISABELLA_MODEL, chatWithModel, loadModelConfig } from "../lib/isabella/model/index.ts";
 
-const { config } = loadDeepSeekConfig({ DEEPSEEK_API_KEY: "x".repeat(32) });
+const loaded = loadModelConfig({});
+assert.equal(loaded.ok, true);
+const config = loaded.config;
 
-function recorder() {
+function recorder(response = { text: "ok", usage: { inputTokens: 14, outputTokens: 3, totalTokens: 17 } }) {
   const sent = [];
-  const fetchImpl = async (_url, init) => {
-    sent.push(init.body);
-    return new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] }));
+  const generate = async (request) => {
+    sent.push(request);
+    return response;
   };
-  return { sent, fetchImpl };
+  return { sent, generate };
 }
 
-test("el modelo externo no recibe correos ni parámetros sensibles de URL", async () => {
-  const { sent, fetchImpl } = recorder();
-  const result = await chatWithDeepSeek(
+test("AI Gateway usa el modelo del servidor y elimina PII y parámetros de URL", async () => {
+  const { sent, generate } = recorder();
+  const result = await chatWithModel(
     {
       message: "escribe a persona@ejemplo.org",
       context: [{ title: "t", text: "copia a a@b.com", url: "https://x.test/p?token=VALOR&q=1" }],
     },
-    { config, fetchImpl },
+    { config, generate },
   );
   assert.equal(result.ok, true);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].model, DEFAULT_ISABELLA_MODEL);
+  const serializedPrompt = JSON.stringify(sent[0].messages);
   for (const leaked of ["persona@ejemplo.org", "a@b.com", "VALOR"]) {
-    assert.equal(sent[0].includes(leaked), false, leaked);
+    assert.equal(serializedPrompt.includes(leaked), false, leaked);
   }
+  assert.equal(result.audit.provider, "vercel-ai-gateway");
   assert.equal(result.audit.redaction_summary.stripped_query_params_in_urls, 1);
+  assert.deepEqual(result.usage, { prompt_tokens: 14, completion_tokens: 3, total_tokens: 17 });
 });
 
 test("los datos personales sin consentimiento no salen", async () => {
-  const { sent, fetchImpl } = recorder();
-  const result = await chatWithDeepSeek({ message: "dato", dataClasses: ["personal"] }, { config, fetchImpl });
+  const { sent, generate } = recorder();
+  const result = await chatWithModel({ message: "dato", dataClasses: ["personal"] }, { config, generate });
   assert.equal(result.ok, false);
   assert.equal(sent.length, 0);
 });
 
-test("sin credencial el modelo queda deshabilitado", () => {
-  assert.equal(loadDeepSeekConfig({}).reason, "not_configured");
+test("el cliente no puede seleccionar un modelo distinto al configurado por el servidor", async () => {
+  const { sent, generate } = recorder();
+  const result = await chatWithModel(
+    { message: "hola", model: "google/gemini-3.5-flash" },
+    { config, generate },
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.code, "INVALID_MODEL_REQUEST");
+  assert.equal(sent.length, 0);
+});
+
+test("AI Gateway no requiere claves de proveedor en la configuración de Isabella", () => {
+  assert.equal(loaded.ok, true);
+  assert.equal(loaded.config.model, DEFAULT_ISABELLA_MODEL);
+  assert.equal(loadModelConfig({ TAMV_ISABELLA_MODEL: "https://api.example.test/model" }).ok, false);
+});
+
+test("el razonamiento interno del proveedor no se devuelve en la respuesta pública", async () => {
+  const { generate } = recorder({
+    text: "respuesta",
+    reasoningText: "razonamiento interno que no debe salir",
+    usage: { inputTokens: 5, outputTokens: 2, totalTokens: 7 },
+  });
+  const result = await chatWithModel({ message: "hola" }, { config, generate });
+  assert.equal(result.ok, true);
+  assert.equal(result.audit.has_reasoning_content, true);
+  assert.equal("reasoningContent" in result, false);
+  assert.equal(JSON.stringify(result).includes("razonamiento interno"), false);
+});
+
+test("las respuestas que contienen claves privadas se descartan", async () => {
+  const { generate } = recorder({
+    text: "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----",
+  });
+  const result = await chatWithModel({ message: "hola" }, { config, generate });
+  assert.equal(result.ok, false);
+  assert.equal(result.code, "SECRET_MATERIAL");
+});
+
+test("una solicitud ya cancelada no llega al proveedor", async () => {
+  const { sent, generate } = recorder();
+  const controller = new AbortController();
+  controller.abort();
+  const result = await chatWithModel({ message: "hola", signal: controller.signal }, { config, generate });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 499);
+  assert.equal(sent.length, 0);
+});
+
+test("el modelo clasifica límites del proveedor sin exponer el error remoto", async () => {
+  const generate = async () => {
+    const error = new Error("provider detail must not be returned");
+    error.statusCode = 429;
+    throw error;
+  };
+  const result = await chatWithModel({ message: "hola" }, { config, generate });
+  assert.equal(result.ok, false);
+  assert.equal(result.code, "MODEL_RATE_LIMITED");
+  assert.equal(JSON.stringify(result).includes("provider detail"), false);
 });
 
 test("el código del modelo y la memoria no contiene caracteres de control", () => {

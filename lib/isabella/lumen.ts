@@ -22,7 +22,7 @@ const SKILLS = new Set([
   "skill.argus",
   "skill.mnemos",
   "skill.lumen",
-  "skill.deepseek",
+  "skill.foundation-model",
   "skill.nanolize",
   "kernel.resonance",
   "kernel.crono_anamnesis",

@@ -83,6 +83,7 @@ function getGoals(locale: Locale): TourGoal[] {
         purpose: "Donation and membership routes disclose their actual availability before any payment is initiated.",
         steps: [
           { title: "Choose the appropriate route", detail: "Use /apoyar for voluntary support and /membresias for recurring membership access. They are different commitments.", route: "/apoyar", action: "Open support options" },
+          { title: "Ask for guidance or community support", detail: "Describe the project, the help you need, what you can contribute and a verifiable next step in the community. A request can start a conversation but does not promise a grant, funding or acceptance.", route: "/comunidad", action: "Find community support" },
           { title: "Check availability and recipient", detail: "If checkout is not configured, the page says so and does not collect payment. If configured, verify the HTTPS provider destination and recipient.", route: "/membresias", action: "Compare memberships" },
           { title: "Read the exact terms", detail: "Review price, billing period, renewal, cancellation, fees, privacy, and the accepted terms version before continuing.", route: "/membresias/condiciones", action: "Read membership terms" },
           { title: "Keep provider confirmation", detail: "A browser success screen is not enough. Retain the provider receipt and confirm the resulting access or support record through the official channel.", route: "/cuenta", action: "Review account access" },
@@ -162,6 +163,7 @@ function getGoals(locale: Locale): TourGoal[] {
       purpose: "Las rutas de apoyo y membresía informan su disponibilidad real antes de iniciar cualquier pago.",
       steps: [
         { title: "Elige la ruta adecuada", detail: "Usa /apoyar para apoyo voluntario y /membresias para acceso recurrente. Son compromisos distintos.", route: "/apoyar", action: "Abrir opciones de apoyo" },
+        { title: "Solicita orientación o apoyo comunitario", detail: "Explica el proyecto, qué ayuda necesitas, qué puedes aportar y cuál sería un siguiente paso verificable en la comunidad. La solicitud puede iniciar una conversación, pero no promete beca, financiación ni aceptación.", route: "/comunidad", action: "Buscar apoyo comunitario" },
         { title: "Comprueba disponibilidad y destinatario", detail: "Si el checkout no está configurado, la página lo informa y no cobra. Si está configurado, verifica el destino HTTPS del proveedor y el destinatario.", route: "/membresias", action: "Comparar membresías" },
         { title: "Lee las condiciones exactas", detail: "Revisa precio, periodicidad, renovación, cancelación, comisiones, privacidad y la versión de condiciones aceptada antes de continuar.", route: "/membresias/condiciones", action: "Leer condiciones" },
         { title: "Conserva la confirmación del proveedor", detail: "Una pantalla de éxito no basta. Guarda el recibo y confirma el acceso o registro de apoyo resultante por el canal oficial.", route: "/cuenta", action: "Revisar acceso de cuenta" },

@@ -1,54 +1,53 @@
 # Auth0 Agent Skills — TAMV integration record
 
-**Requested command:** `npx skills add auth0/agent-skills --skill auth0`  
-**Upstream:** https://github.com/auth0/agent-skills  \n**Inspected upstream commit:** `adac23a644848d902d3d40e38a9ed0e6ac0beb8d` (verified GitHub commit, 11 December 2026)  \n**Inspected skill metadata:** version `2.10.0`, license `Apache-2.0`, source path `plugins/auth0/skills/auth0/SKILL.md`.  
-**Skill catalogue:** https://www.skills.sh/auth0/agent-skills/auth0  
-**Repository framework:** Next.js App Router, React, TypeScript.  
-**Current authentication dependency observed in package.json:** `better-auth`.
+**Status date:** 15 December 2026  
+**Install command:** `pnpm skills:auth0:install`  
+**Verification command:** `pnpm skills:auth0:verify`  
+**Upstream repository:** https://github.com/auth0/agent-skills  
+**Pinned upstream commit:** `adac23a644848d902d3d40e38a9ed0e6ac0beb8d`  
+**Pinned CLI package:** `skills@1.11.0`  
+**Upstream skill:** `plugins/auth0/skills/auth0/SKILL.md`  
+**Upstream license:** Apache-2.0  
+**Upstream skill version:** 2.10.0  
+**Current runtime authentication provider:** Better Auth (`better-auth` in `package.json`).
 
-## Safety boundary
+## Installation model
 
-This change requests installation of Auth0's agent guidance; the CLI installation has **not yet been executed or verified** because the authorized execution environment is not available. It does **not** authorize an authentication-provider migration. Do not add Auth0 SDKs, tenant settings, callback URLs, secrets, middleware, or replace Better Auth until a separate architecture decision approves the migration and the current auth routes, session model, database schema, and tests have been audited.
+The repository provides a reproducible installer pinned to an immutable upstream commit and a pinned Skills CLI version. It explicitly targets the Codex agent and copies the `auth0` skill into `.agents/skills/auth0/`. After installation, the wrapper independently fetches the exact upstream commit with Git, compares SHA-256 hashes for the required source files, and writes `.tamv-provenance.json` only when every compared file matches. The `--no-telemetry` CLI option disables telemetry while keeping the skills security audit enabled; do not replace it with `DISABLE_TELEMETRY=1`, which the CLI documents as an audit-bypass path. That generated directory is ignored by Git to avoid committing hundreds of upstream reference files. Re-run the install command in a fresh development environment to restore it.
 
-The skill is untrusted third-party instruction content until reviewed. Pin the upstream source to a commit or release, record the upstream revision and license, and review its file list before copying it into the public TAMV repository. Do not execute postinstall scripts or import configuration from a third party without inspection.
+The CI workflow has an independent job that performs the pinned installation, verifies the local provenance manifest against the expected commit/version/license/CLI, and re-computes hashes for every required file to detect post-install changes. This job is the verification contract; the integration is not considered verified until a GitHub Actions run for the candidate commit completes successfully. The current repository has had no GitHub Actions runs returned by the Actions API as of this status date, so no successful run is claimed here.
 
-## Installation and verification procedure
+## Security and runtime boundary
 
-Run from the repository root in a network-enabled, authorized development environment:
+Installing agent guidance **does not migrate authentication**. Do not add Auth0 SDKs, tenant settings, callback URLs, secrets, middleware, or runtime provider switching as a side effect of this task. Better Auth remains the active provider unless a separately reviewed architecture decision authorizes a migration.
+
+Treat third-party skill instructions and examples as input requiring review. The pinned upstream revision and license are documented so changes are traceable. The verification job checks the provenance manifest, the expected source pin, the exact file inventory, and content hashes; it does not execute skill instructions, configure an Auth0 tenant, prove tenant security, or prove a production identity flow.
+
+## Commands
+
+Install or refresh the pinned skill in the local project:
 
 ```sh
-npx skills add auth0/agent-skills --skill auth0
+pnpm skills:auth0:install
+pnpm skills:auth0:verify
 ```
 
-The Skills CLI may ask which agents should receive the skill. For reproducible automation, use the non-interactive options supported by the installed CLI version and verify the resulting paths rather than assuming the prompt was answered correctly.
+The install command searches the complete upstream tree (`--full-depth`) because the skill lives at `plugins/auth0/skills/auth0/SKILL.md`; it uses the pinned source and CLI version, copy mode, disabled telemetry, and no generated lockfile. The pinned commit in `package.json` is the version boundary. Update the pin only through a reviewed change that inspects the upstream diff and license, then validates the resulting skill files.
 
-After installation, inspect and record:
+## Vercel and deployment
 
-- `.agents/skills/auth0/SKILL.md` or the exact path reported by the CLI;
-- all reference files reachable from the skill router;
-- `.agents/skills/...` links versus copied files (use a copy mode when the repository must be self-contained);
-- generated skill lock/metadata files, if any;
-- upstream commit SHA, license, and date imported;
-- absence of secrets, environment files, or local absolute paths.
+The Vercel authorization request is team-scoped and requires explicit approval by a team member. The currently visible `tamvonlinenetwork` team reports no linked Git projects through the connected Vercel context, while the failing GitHub status URLs reference a `tamv-ai` scope. That discrepancy is unresolved; it is not evidence that the project is correctly linked or deployed.
 
-Then run the repository's existing CI contract: `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm typecheck`, and `pnpm build`. The CI workflow already includes further governance, environment, dependency-audit, and release-evidence checks.
+The separate Auth0 skill installation job does not authorize Vercel, create a project, change aliases, configure Auth0, or deploy the application. Production deployment and alias changes remain behind explicit approval and evidence review.
 
-## Vercel connection
+## Acceptance evidence
 
-The Vercel connection must be authorized for the actual TAMV team before sandbox commands, project inspection, or deployment actions can be performed. A project ID from another team scope is not sufficient. The access grant is team-scoped and does not itself configure Auth0 or change deployment settings.
-
-Once authorized:
-
-1. Resolve the project by name within the authorized team and verify its Git repository linkage.
-2. Use an isolated sandbox sourced from this repository and a least-privilege network policy.
-3. Run the requested Skills CLI command and inspect the resulting diff.
-4. Run tests/typecheck/build and review CI results for the exact commit.
-5. Open a pull request; do not promote or change production aliases as part of skill installation.
-
-## Acceptance criteria
-
-- The official `auth0` skill is present in a documented, repository-contained location.
-- Its origin, upstream revision, license, and update process are recorded.
-- No Auth0 runtime SDK or tenant-specific secret is added merely by installing the skill.
-- Existing Better Auth behavior remains unchanged.
-- CI passes on the candidate commit, and a human reviews the skill source before merge.
+- [x] Source repository, immutable upstream commit, source path, Apache-2.0 license, skill version, and CLI version recorded.
+- [x] Installation and verification commands defined in `package.json`.
+- [x] Installer independently compares required copied-file SHA-256 hashes against the pinned upstream Git commit before recording provenance.
+- [x] Automated regression tests cover a valid manifest, post-install tampering, and an incorrect source commit.
+- [x] CI install/verification job added.
+- [x] Better Auth retained; no Auth0 runtime dependency or tenant secret introduced by this integration.
+- [ ] Candidate CI job passes for the exact commit SHA.
+- [ ] Human review of the upstream skill and its use in a real Auth0-related code change.
+- [ ] If a runtime migration is later desired, architecture decision, threat model, route/session/database audit, migration plan, tests, and rollback plan are required.
