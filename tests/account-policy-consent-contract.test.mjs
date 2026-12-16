@@ -8,6 +8,8 @@ const schema = readFileSync(resolve(process.cwd(), "lib/db/schema.ts"), "utf8");
 const migration = readFileSync(resolve(process.cwd(), "migrations/0010_account_policy_consents.sql"), "utf8");
 const route = readFileSync(resolve(process.cwd(), "app/api/account/consent/route.ts"), "utf8");
 const form = readFileSync(resolve(process.cwd(), "components/auth-form.tsx"), "utf8");
+const proofRoute = readFileSync(resolve(process.cwd(), "app/api/account/consent/proof/route.ts"), "utf8");
+const confirmation = readFileSync(resolve(process.cwd(), "components/portal/consent-confirmation.tsx"), "utf8");
 
 test("account policy consent has a stable, explicit version marker", () => {
   assert.match(policy, /TAMV-PRIVACY-PARTICIPATION-2026-12-01-v1/);
@@ -30,9 +32,13 @@ test("consent endpoint enforces same-origin, authenticated session and server-si
   assert.doesNotMatch(route, /acceptedAt:\s*parsed\.data/);
 });
 
-test("registration persists policy acceptance after account creation and allows retry without duplicate signup", () => {
-  assert.match(form, /fetch\("\/api\/account\/consent"/);
-  assert.match(form, /const retryingConsent = isSignUp && consentPending/);
-  assert.match(form, /Retry policy record|Reintentar registro de aceptación/);
+test("registration obtains a version-bound proof and persists consent after email verification", () => {
+  assert.match(form, /fetch\("\/api\/account\/consent\/proof"/);
+  assert.match(form, /consent_proof_unavailable/);
+  assert.match(form, /verificationCallback/);
   assert.match(form, /ACCOUNT_POLICY_VERSION/);
+  assert.match(proofRoute, /policyVersion: z\.literal\(ACCOUNT_POLICY_VERSION\)/);
+  assert.match(confirmation, /fetch\("\/api\/account\/consent"/);
+  assert.match(confirmation, /if \(!response\.ok\) throw new Error\("consent_confirmation_failed"\)/);
+  assert.match(confirmation, /setError\("No pudimos registrar la aceptación\. Vuelve a intentarlo\."/);
 });
