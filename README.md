@@ -37,7 +37,8 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 | Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |
 | Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |
 | Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |
-| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |\n| Integrar investigación y código con trazabilidad | [Guía de implementación](docs/research/RESEARCH-TO-ENGINEERING-IMPLEMENTATION-GUIDE-v0.2.md) · [Matriz de aceptación](docs/research/implementation-matrix-v0.1.md) · [Catálogo bibliográfico](docs/research/bibliography/README.md) |
+| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |
+| Integrar investigación y código con trazabilidad | [Guía de implementación](docs/research/RESEARCH-TO-ENGINEERING-IMPLEMENTATION-GUIDE-v0.2.md) · [Matriz de aceptación](docs/research/implementation-matrix-v0.1.md) · [Catálogo bibliográfico](docs/research/bibliography/README.md) |
 | Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |
 | Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |
 | Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |
