@@ -189,10 +189,14 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
   function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed || isBusy) return;
-    if (!scanForSecrets(trimmed).clean) {
+    const conversationText = messages
+      .flatMap((message) => message.parts.map((part) => part.type === "text" ? part.text : ""))
+      .concat(trimmed)
+      .join("\n");
+    if (!scanForSecrets(conversationText).clean) {
       setInputWarning(english
-        ? "This message appears to contain a credential. Remove it before sending."
-        : "Este mensaje parece contener una credencial. Elimínala antes de enviar.");
+        ? "This conversation contains a recognizable credential. Remove it before sending."
+        : "Esta conversación contiene una credencial reconocible. Elimínala antes de enviar.");
       return;
     }
     setInputWarning(null);
