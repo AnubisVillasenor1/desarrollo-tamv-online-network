@@ -6,10 +6,12 @@
 
 ## Archivos
 
-- `investigacion-integral.bib`: copia de la fuente BibTeX original, sin corregir silenciosamente sus metadatos.
+- `investigacion-integral.bib.gz`: archivo original del usuario, conservado byte por byte en gzip. El SHA-256 publicado corresponde al BibTeX descomprimido.
 - `guide-seed-supplement.bib`: cuatro fuentes mencionadas en la guía previa pero ausentes del archivo original.
-- `source-register.csv`: catálogo editorial derivado de los dos BibTeX; cada fila conserva la clave local y el estado de metadatos, texto completo, PDF, licencia y validación.
+- `source-register.csv.gz`: catálogo editorial derivado de ambos BibTeX; conserva clave, origen, título, año, identificador y estados de revisión.
 - `claim-ledger-template.csv`: encabezado para vincular afirmaciones con fuentes, código, commit y pruebas.
+
+Para extraer copias de trabajo sin alterar los archivos comprimidos, ejecuta `pnpm research:catalog:extract`. Para validar archivos, conteos, claves y correspondencia entre BibTeX y CSV, ejecuta `pnpm research:catalog:check`. El comando de validación también corre en CI.
 
 ## Resultado estructural de la importación
 
@@ -26,7 +28,7 @@
 | Suplementos de la guía previa | 4 (`Shi25`, `Boi25`, `Fet17`, `Phi22`) |
 | Registros en el catálogo resultante | 252 |
 
-Las 248 entradas originales se guardan intactas. Los cuatro suplementos se mantienen en archivo separado para que el origen de cada registro sea auditable. El título repetido no se deduplica automáticamente: puede corresponder a una versión distinta o a metadatos duplicados y requiere revisión.
+Las 248 entradas originales se guardan intactas en el archivo gzip; `pnpm research:catalog:extract` materializa una copia BibTeX sin modificar los bytes de origen. Los cuatro suplementos se mantienen en archivo separado para que el origen de cada registro sea auditable. El título repetido no se deduplica automáticamente: puede corresponder a una versión distinta o a metadatos duplicados y requiere revisión.
 
 ## Validación de metadatos
 
@@ -40,7 +42,7 @@ Notas específicas:
 - `Sta25c`, `Wil16` y `Car21`: metadatos cotejados contra arXiv, PubMed y la página editorial.
 - `Soi21`: la entrada del archivo conserva año 2021, mientras la página editorial del DOI señala primera publicación en línea el 4 de enero de 2022. Revisar si se está citando el preprint o la versión editorial antes de corregir el año.
 
-El resto del catálogo permanece `not_checked` en validación externa. Un DOI sintácticamente válido no acredita que autor, título, año, venue y DOI correspondan entre sí.
+El resto del catálogo permanece `not_checked` en validación externa. Un DOI sintácticamente válido no acredita que autor, título, año, venue y DOI correspondan entre sí. `metadata_validation_status=web_metadata_crosschecked` en cuatro registros suplementarios y en las fuentes semilla cotejadas significa cotejo de metadatos, no revisión de texto completo.
 
 ## Lo que no se afirma
 
