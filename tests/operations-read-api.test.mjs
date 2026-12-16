@@ -46,7 +46,7 @@ const eventRows = () => [
     result_digest: null,
     previous_event_hash: digest("c"),
     event_hash: digest("d"),
-    observed_at: "2026-11-30T12:00:01.000Z",
+    observed_at: "2026-11-30T12:00:00.500Z",
   },
   {
     operation_version: 3,
@@ -81,6 +81,17 @@ test("maps a committed operation and its append-only event chain", () => {
   assert.equal(record.events.length, 3);
   assert.equal(record.events[2].eventType, "COMMITTED");
   assert.equal(record.events[2].previousEventHash, digest("d"));
+  assert.deepEqual(record.events.map((event) => event.observedAt), [
+    "2026-11-30T12:00:00.000Z",
+    "2026-11-30T12:00:00.500Z",
+    "2026-11-30T12:00:02.000Z",
+  ]);
+});
+
+test("rejects a hash-linked event sequence whose timestamps move backwards", () => {
+  const events = eventRows();
+  events[2].observed_at = "2026-11-30T12:00:00.250Z";
+  assert.throws(() => mapOperationRecord(operationRow(), events), /event timestamps are not chronological/u);
 });
 
 test("readOperationById uses parameterized SQL and returns null for an unknown operation", async () => {

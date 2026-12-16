@@ -1,0 +1,1869 @@
+<!-- Imported from Undermind workspace 5a993225-4386-4dcd-918d-518f6c8ad5e4; original path: /Document_3.txt; imported 2026-12-15. -->
+
+ISABELLA GENESIS TERMINUS V6
+
+Infraestructura Cognitiva Soberana para Ciencia Abierta, Gobernanza de IA, Evidencia Verificable e Innovación Federada
+
+
+
+Marco Conceptual · Arquitectura de Referencia · Metodología · Gobernanza · Seguridad · Open Science · Ecosistema Tecnológico
+
+“No somos el futuro. Somos la fuerza del presente, que propone desde Latinoamérica”
+
+Edwin Oswaldo C. Trejo CEO TAMV ONLINE - 
+
+
+
+
+
+
+
+
+
+PORTADA INSTITUCIONALISABELLA TERMINUS V6 - TINA 
+
+INICIATIVA
+
+Isabella Terminus Research ProgramInfraestructura Cognitiva Soberana para Ciencia Abierta. Gobernanza de IA. Evidencia Verificable. Innovación FederadaMarco Conceptual | Arquitectura | Metodología Gobernanza | Seguridad | Open Science | Tech LATAMAutor principal:Edwin Oswaldo Castillo Trejo (Anubis Villaseñor)Arquitecto de Sistemas Cognitivos SoberanosInvestigador IndependienteDiseñador de Infraestructuras de IA FederadaPromotor de Ciencia Abierta y Gobernanza TecnológicaORCID: 0009-0008-5050-1539ISNI: 0000000531699229Documento: IGT-V6-RF-2026Versión: 1.0 — Canonical Release Octubre 2026Idioma: Español Edición secundaria: EnglishLicencia: CC BY-SA 4.0Clasificación: White Paper · Reference Framework ·               Scientific Governance Framework
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"Conocimiento soberano que surge del dato verificable, evoluciona hacia evidencia científica, tecnológica y social, y se convierte en el fundamento de una ciencia abierta, reproducible, interoperable, auditable y universalmente reutilizable."
+
+TAMV ONLINE Tecnología Avanzada Mexicana Versátil 
+
+Castillo Trejo, E. O. (2026). Isabella Genesis Terminus V6: Infraestructura Cognitiva Soberana para Ciencia Abierta, Gobernanza de Inteligencia Artificial y Conocimiento Verificable. White Paper Técnico. Isabella AI Genesis Initiative. DOI: 10.xxxx/isabella.genesis.v6.2026. ORCID: 0009-0008-5050-1539.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Declaración de autoría
+
+Este documento presenta el marco conceptual, filosófico, metodológico, arquitectónico y operativo del ecosistema Isabella Genesis Terminus V6. Formaliza sus principios de gobernanza, seguridad, evidencia verificable, soberanía tecnológica y alineación con iniciativas internacionales de Ciencia Abierta, interoperabilidad científica y preservación del conocimiento.
+
+El documento no sustituye una certificación FAIR formal, una auditoría de seguridad independiente ni una evaluación regulatoria. Su función es establecer una arquitectura de referencia, un marco de gobernanza y una hoja de ruta operativa para el desarrollo, evaluación y adopción institucional del ecosistema.
+
+
+
+Declaración de visión
+
+Isabella Genesis tiene como propósito contribuir al desarrollo de una infraestructura cognitiva soberana capaz de ampliar la capacidad investigadora, fortalecer la trazabilidad del conocimiento, facilitar la cooperación interdisciplinaria y promover modelos de inteligencia artificial compatibles con los principios de transparencia, auditabilidad, reproducibilidad y gobernanza responsable.
+
+
+
+Palabras clave
+
+Isabella Genesis · Artificial Intelligence · Open Science · Scientific Governance · Knowledge Graphs · Digital Sovereignty · Evidence-Based AI · Computational Trust · Federated Architecture · Scientific Reproducibility · FAIR Data · Research Infrastructure · AI Governance · Knowledge Engineering · Digital Public Goods · Data Provenance · Responsible AI
+
+
+
+
+
+Resumen ejecutivo
+
+Isabella Genesis Terminus V6 se propone como una Infraestructura Cognitiva Soberana de Conocimiento: una plataforma federada para coordinar datos científicos, agentes de inteligencia artificial, políticas de acceso, evidencia, identidad, seguridad y ejecución verificable.
+
+Su propósito no es sustituir los sistemas de investigación existentes, sino integrarlos bajo una capa común de gobernanza cognitiva. En este modelo, universidades, centros de investigación, laboratorios, agencias públicas y ecosistemas de innovación pueden conservar la custodia de sus datos, mientras Isabella facilita su descubrimiento, comprensión, validación, reutilización y preservación.
+
+La tesis central es que el conocimiento científico debe tratarse como infraestructura crítica. Al igual que la identidad digital, la seguridad de la información o la integridad financiera, el conocimiento requiere controles explícitos de procedencia, autorización, trazabilidad, responsabilidad y auditoría. No basta con almacenar datos: es necesario garantizar que puedan ser comprendidos, verificados y reutilizados de forma confiable a lo largo del tiempo.
+
+En ese modelo, cada dato, inferencia, decisión y resultado debe poder responder cinco preguntas fundamentales:
+
+¿De dónde proviene?¿Qué evidencia lo sustenta?¿Qué política autorizó su uso?¿Quién es responsable?¿Cómo puede auditarse o reproducirse?
+
+Estas preguntas constituyen el núcleo epistemológico y operativo de Isabella. No son únicamente principios éticos: se convierten en requisitos técnicos verificables, registrables en un ledger de evidencia y evaluables mediante auditoría institucional.
+
+1. El problema: conocimiento abundante, confianza insuficiente
+
+La ciencia contemporánea produce un volumen creciente de datos, publicaciones, modelos, código, sensores, repositorios y resultados derivados de inteligencia artificial. Sin embargo, ese crecimiento no se traduce automáticamente en mayor conocimiento utilizable.
+
+Persisten al menos cinco problemas estructurales:
+
+Problema
+
+Consecuencia científica
+
+Fragmentación de fuentes
+
+Dificulta el descubrimiento y la síntesis
+
+Metadatos incompletos
+
+Reduce la reutilización y la interoperabilidad
+
+Falta de procedencia
+
+Impide evaluar calidad, origen y confiabilidad
+
+Opacidad algorítmica
+
+Debilita la confianza en resultados generados por IA
+
+Dependencia tecnológica externa
+
+Afecta soberanía, continuidad y control institucional
+
+
+
+El problema no es únicamente técnico. Es epistemológico: sin trazabilidad, una afirmación generada por IA no puede distinguirse de una hipótesis no validada. Sin gobernanza, la capacidad técnica no equivale a autoridad legítima. Y sin evidencia, la automatización puede amplificar errores en lugar de amplificar conocimiento.
+
+2. La respuesta: una infraestructura cognitiva soberana
+
+Isabella se propone como una capa de coordinación entre datos, personas, instituciones, modelos y agentes. Su función no es centralizar todo el conocimiento, sino federarlo: permitir que cada institución conserve el control de sus recursos mientras participa en un ecosistema común de descubrimiento, validación y reutilización.
+
+#
+
+Etapa
+
+Pregunta clave
+
+Producto
+
+1
+
+Datos institucionales
+
+¿Qué recurso existe y quién lo custodia?
+
+Recurso soberano identificado
+
+2
+
+Metadatos FAIR+
+
+¿Es comprensible y reutilizable?
+
+Objeto FAIR+
+
+3
+
+Grafo de conocimiento
+
+¿Cómo se relaciona con otro conocimiento?
+
+Red semántica contextualizada
+
+4
+
+Agentes científicos gobernados
+
+¿Qué puede inferirse de forma acotada?
+
+Análisis o hipótesis trazable
+
+5
+
+Evidencia verificable
+
+¿Qué sustenta la afirmación?
+
+EvidenceID y procedencia
+
+6
+
+Decisión humana informada
+
+¿Quién valida y asume responsabilidad?
+
+Decisión autorizada
+
+7
+
+Publicación, preservación y reutilización
+
+¿Cómo se conserva y reutiliza?
+
+Conocimiento abierto y duradero
+
+
+
+Este enfoque permite que el conocimiento circule sin que la soberanía desaparezca. Los datos permanecen en su fuente legítima; Isabella indexa metadatos, media el acceso, aplica políticas y registra la evidencia de cada interacción.
+
+3. Las cinco preguntas fundacionales
+
+3.1 ¿De dónde proviene?
+
+Todo objeto científico debe tener un origen identificable y persistente. Esto incluye:
+
+Autoría humana o institucional.
+
+Fuente de datos.
+
+Método de generación.
+
+Versión del recurso.
+
+Identificador persistente, como DOI, ORCID, ROR o Handle.
+
+Fecha de creación y modificación.
+
+Sistema o repositorio de origen.
+
+La procedencia no es un metadato accesorio: es la condición que permite distinguir un resultado científico de una afirmación sin respaldo.
+
+3.2 ¿Qué evidencia lo sustenta?
+
+Toda inferencia debe estar vinculada a evidencia recuperable. Esta puede provenir de:
+
+Publicaciones revisadas por pares.
+
+Datasets versionados.
+
+Código reproducible.
+
+Resultados experimentales.
+
+Fuentes institucionales.
+
+Métodos documentados.
+
+Validaciones cruzadas.
+
+Un agente de Isabella no debe emitir conclusiones científicas si no puede enlazar su afirmación con evidencia verificable. Cuando la evidencia es insuficiente, la respuesta correcta no es especular: es declarar explícitamente esa insuficiencia.
+
+3.3 ¿Qué política autorizó su uso?
+
+El acceso y uso de datos deben regirse por políticas explícitas, versionadas y auditables. Una política debe definir:
+
+Quién puede acceder.
+
+Qué recurso puede utilizar.
+
+Qué acción puede realizar.
+
+Con qué finalidad.
+
+Bajo qué restricciones éticas y legales.
+
+Durante qué periodo.
+
+Con qué obligaciones de auditoría.
+
+Esto evita que la capacidad técnica de un modelo o agente se confunda con autorización para usar, compartir, entrenar o publicar información.
+
+3.4 ¿Quién es responsable?
+
+La IA puede ejecutar, recomendar, clasificar, sintetizar o proponer hipótesis. Sin embargo, la responsabilidad final no puede transferirse a un sistema automatizado.
+
+Isabella separa responsabilidades entre:
+
+Actor
+
+Responsabilidad
+
+Investigador
+
+Formulación, interpretación y validación científica
+
+Institución
+
+Custodia, gobernanza y cumplimiento
+
+Agente de IA
+
+Ejecución acotada y trazable
+
+Policy Engine
+
+Aplicación de reglas de acceso y uso
+
+Evidence Office
+
+Integridad, procedencia y auditoría
+
+Supervisor humano
+
+Aprobación de decisiones de alto impacto
+
+
+
+Este principio evita la “responsabilidad difusa”: cada acción debe poder atribuirse a un actor, una política y una evidencia concreta.
+
+3.5 ¿Cómo puede auditarse o reproducirse?
+
+Toda operación relevante debe dejar un rastro verificable:
+
+#
+
+Etapa
+
+Pregunta clave
+
+Producto final
+
+1
+
+Consulta
+
+¿Qué se desea investigar?
+
+Consulta estructurada
+
+2
+
+Fuentes recuperadas
+
+¿Qué evidencia está autorizada?
+
+Fuentes versionadas
+
+3
+
+Modelo o agente utilizado
+
+¿Qué capacidad ejecuta el análisis?
+
+Agente y modelo identificados
+
+4
+
+Política aplicada
+
+¿Está autorizado el uso?
+
+Decisión de política
+
+5
+
+Resultado generado
+
+¿Qué se concluye o propone?
+
+Salida científica
+
+6
+
+Hash de integridad
+
+¿Puede demostrarse que no fue alterado?
+
+Hashes verificables
+
+7
+
+EvidenceID
+
+¿Cómo se identifica la evidencia?
+
+Identificador persistente
+
+8
+
+Registro auditable
+
+¿Cómo se audita y reproduce?
+
+Registro inmutable
+
+
+
+La reproducibilidad no exige que un resultado sea idéntico en sistemas no deterministas, pero sí exige que puedan reconstruirse las condiciones, fuentes, versiones, políticas y decisiones que condujeron a él.
+
+4. Anclaje en FAIR
+
+La propuesta se articula con los principios FAIR formulados por Wilkinson et al. (2016), que establecen que los objetos de investigación deben ser Findable, Accessible, Interoperable y Reusable, tanto para personas como para máquinas.[dash.harvard]
+
+Principio FAIR
+
+Aplicación en Isabella
+
+Findable
+
+Identificadores persistentes, catálogos federados y metadatos ricos
+
+Accessible
+
+Protocolos estándar, autenticación y condiciones de acceso claras
+
+Interoperable
+
+RDF, ontologías, vocabularios comunes y APIs documentadas
+
+Reusable
+
+Licencias, procedencia, versionado, documentación y contexto
+
+
+
+FAIR no equivale a “abierto para todos”. Un dataset puede ser FAIR y, al mismo tiempo, estar restringido por razones de privacidad, ética, seguridad o propiedad intelectual. Isabella adopta FAIR como base, pero añade controles de soberanía, evidencia y gobernanza.
+
+5. Anclaje en W3C PROV
+
+La propuesta incorpora el modelo W3C PROV, desarrollado por el W3C Provenance Working Group coordinado por Luc Moreau y Paul Groth. PROV define un modelo interoperable para representar entidades, actividades y agentes involucrados en la producción de datos y recursos.
+
+En Isabella, PROV permite expresar relaciones como:
+
+Cadena
+
+Interpretación
+
+Dataset ← Actividad
+
+El dataset no aparece de forma anónima: proviene de un proceso documentado
+
+Actividad ← Agente
+
+El proceso fue ejecutado por una capacidad técnica identificable
+
+Agente ← Política
+
+La capacidad técnica estuvo limitada por reglas institucionales
+
+Política ← Supervisor
+
+La gobernanza conservó supervisión y responsabilidad humana
+
+
+
+Esto convierte la procedencia en una estructura semántica consultable, no en un simple registro de logs.
+
+6. Anclaje en AI4People
+
+La dimensión ética se ancla en AI4People, iniciativa liderada académicamente por Luciano Floridi, que articula principios para una “Good AI Society” y recomendaciones para el desarrollo responsable de la IA en Europa.
+
+Isabella adopta cinco principios operativos:
+
+Principio
+
+Implementación
+
+Beneficencia
+
+La IA debe ampliar capacidad científica y social
+
+No maleficencia
+
+Debe prevenir daño, sesgo y uso indebido
+
+Autonomía
+
+La decisión humana debe conservarse en decisiones relevantes
+
+Justicia
+
+El acceso y los beneficios deben ser equitativos
+
+Explicabilidad
+
+Toda salida debe poder explicarse y auditarse
+
+
+
+Estos principios no son declaraciones abstractas: se traducen en políticas de acceso, controles de riesgo, registros de auditoría, revisión humana y mecanismos de revocación.
+
+7. Posicionamiento de Isabella
+
+Isabella no se posiciona como un reemplazo del investigador ni como una autoridad autónoma. Se posiciona como una capa cognitiva de amplificación responsable.
+
+Su función es:
+
+Conectar conocimiento disperso.
+
+Ejecutar agentes gobernados.
+
+Conservar procedencia.
+
+Producir evidencia auditable.
+
+Facilitar la colaboración federada.
+
+Fortalecer la reproducibilidad científica.
+
+Apoyar decisiones humanas informadas.
+
+Preservar el capital intelectual institucional.
+
+En términos formales:
+
+Isabella ≠ Autoridad científicaIsabella ≠ Sustituto del investigadorIsabella ≠ Sistema autónomo de decisiónIsabella = Capa cognitiva soberana           de coordinación, evidencia           y gobernanza del conocimiento
+
+8. Resultado esperado
+
+El resultado esperado es una red federada de conocimiento en la que cada recurso científico pueda ser:
+
+EncontradoComprendidoValidadoCitadoAuditadoPreservadoReutilizado
+
+Bajo este modelo, la inteligencia artificial deja de ser una caja negra aplicada sobre datos científicos y se convierte en una infraestructura de confianza: un sistema que amplifica la capacidad humana sin diluir la responsabilidad, la soberanía ni la rigor científico.
+
+
+
+Formulación final extendida:
+
+Isabella Genesis Terminus V6 se propone como una Infraestructura Cognitiva Soberana de Conocimiento: una plataforma federada para coordinar datos científicos, agentes de inteligencia artificial, políticas de acceso, evidencia, identidad, seguridad y ejecución verificable. Su tesis central es que el conocimiento científico debe tratarse como infraestructura crítica: cada dato, inferencia, decisión y resultado debe poder responder dónde proviene, qué evidencia lo sustenta, qué política autorizó su uso, quién es responsable y cómo puede auditarse o reproducirse. La propuesta se articula con FAIR, W3C PROV y AI4People como marcos internacionales de reutilización, procedencia y ética de la IA. Isabella no sustituye al investigador ni actúa como autoridad autónoma: opera como una capa cognitiva de amplificación responsable, capaz de conectar conocimiento, ejecutar agentes gobernados, conservar procedencia y producir evidencia auditable.
+
+
+
+
+
+Índice
+
+Introducción y problema científico
+
+Fundamentos filosóficos
+
+Estado del arte y anclaje académico
+
+Definición formal de Isabella V6
+
+Arquitectura de referencia
+
+Capa de datos federados soberanos
+
+Capa semántica y FAIR+
+
+Arquitectura de agentes científicos
+
+Gobernanza, autoridad y cumplimiento
+
+Evidencia, procedencia y confianza computacional
+
+Seguridad Zero Trust científica
+
+Preservación permanente del conocimiento
+
+Interoperabilidad semántica
+
+Metodología ISA-FLOW
+
+Economía del conocimiento y sostenibilidad
+
+Indicadores, riesgos y auditoría
+
+Gobernanza institucional
+
+Roadmap de implementación
+
+Limitaciones y declaración de alcance
+
+Conclusión
+
+Referencias y anclajes internacionales
+
+
+
+1. Introducción y problema científico
+
+1.1 Contexto
+
+La ciencia contemporánea enfrenta una paradoja: nunca ha producido tantos datos, pero gran parte de ellos permanece fragmentada, pobremente documentada, difícil de reutilizar o incompatible entre dominios, instituciones y jurisdicciones.
+
+El problema no es únicamente de almacenamiento. Es un problema de utilidad cognitiva: los datos existen, pero no siempre pueden ser descubiertos, comprendidos, integrados, validados, citados ni reutilizados de forma confiable.
+
+1.2 El déficit de trazabilidad
+
+Los sistemas de IA generativa han ampliado la capacidad de síntesis y exploración, pero también han introducido riesgos de opacidad, alucinación, pérdida de procedencia y dependencia de infraestructura externa.
+
+En un entorno científico, una respuesta sin evidencia no es conocimiento: es una hipótesis no verificada. Por ello, Isabella establece que ninguna inferencia debe existir sin:
+
+Fuente identificable.
+
+Contexto de recuperación.
+
+Política aplicada.
+
+Agente responsable.
+
+Evidencia verificable.
+
+Registro auditable.
+
+1.3 La necesidad de soberanía
+
+La soberanía digital no se reduce a almacenar datos en servidores locales. Implica control sobre:
+
+Custodia.
+
+Acceso.
+
+Procesamiento.
+
+Reutilización.
+
+Portabilidad.
+
+Auditoría.
+
+Revocación.
+
+Continuidad institucional.
+
+1.4 Tesis central
+
+Isabella Genesis Terminus V6 propone transformar la inteligencia artificial en una infraestructura de gobernanza del conocimiento, capaz de convertir datos dispersos en evidencia verificable, conocimiento reutilizable y decisiones auditables.
+
+
+
+2. Fundamentos filosóficos
+
+2.1 Axioma I: el conocimiento es infraestructura
+
+El dato no es un recurso pasivo. Es un activo estratégico cuyo valor depende de su contexto, procedencia, calidad, licencia y capacidad de reutilización.
+
+Dato → Información  → Conocimiento   → Inteligencia    → Decisión     → Acción      → Valor científico y público
+
+Cada objeto de conocimiento debe conservar:
+
+Procedencia.
+
+Contexto.
+
+Evidencia.
+
+Responsabilidad.
+
+Licencia.
+
+Reutilización.
+
+2.2 Axioma II: toda decisión debe ser explicable
+
+Ninguna inferencia debería existir sin motivación, evidencia, procedencia, validación y auditoría.
+
+Isabella separa explícitamente:
+
+Conocimiento ≠ InferenciaInferencia ≠ DecisiónDecisión ≠ AutoridadAutoridad ≠ EjecuciónEjecución ≠ Evidencia
+
+2.3 Axioma III: la IA amplifica, no sustituye, la responsabilidad humana
+
+La IA puede aumentar capacidad analítica, productividad y descubrimiento. Sin embargo, la autoridad ética, la responsabilidad final y la decisión de alto impacto permanecen bajo supervisión humana.
+
+Este principio coincide con el marco AI4People, que propone que el desarrollo y adopción de la IA deben guiarse por principios éticos explícitos y recomendaciones operativas para una “Good AI Society”.
+
+2.4 Axioma IV: la soberanía del conocimiento es un derecho institucional
+
+Universidades, centros de investigación, laboratorios y gobiernos deben conservar control sobre custodia, acceso, portabilidad, auditoría y destino de sus datos.
+
+2.5 Axioma V: la ciencia es un ecosistema abierto, pero gobernado
+
+Abrir no significa eliminar controles. Significa establecer reglas explícitas de acceso, atribución, privacidad, seguridad y reutilización.
+
+
+
+3. Estado del arte y anclaje académico
+
+3.1 FAIR: la base de la reutilización científica
+
+Wilkinson et al. (2016) publicaron los principios FAIR en Scientific Data, estableciendo que los objetos de investigación deben ser Findable, Accessible, Interoperable y Reusable tanto para humanos como para máquinas.[pmc.ncbi.nlm.nih][dash.harvard]
+
+FAIR no equivale a “abierto para todos”. Un dataset puede ser FAIR y, al mismo tiempo, estar restringido por privacidad, ética, seguridad o propiedad intelectual.
+
+3.2 W3C PROV: procedencia interoperable
+
+La procedencia es información sobre entidades, actividades y personas involucradas en producir un dato o recurso, y permite evaluar su calidad, confiabilidad y confianza.
+
+El modelo PROV del W3C permite representar e intercambiar procedencia en entornos heterogéneos mediante formatos como RDF y XML. Moreau y Groth, co-líderes del W3C Provenance Working Group, desarrollaron la base conceptual y técnica de esta familia de especificaciones.
+
+En Isabella, PROV se adopta como estándar de procedencia para vincular:
+
+Entity: dataset, paper, model, resultActivity: ingestion, curation, inference, validationAgent: researcher, institution, AI agent, policy engine
+
+3.3 AI4People y la IA responsable
+
+Floridi y el AI4People Scientific Committee propusieron un marco ético para una “Good AI Society”, con cinco principios y veinte recomendaciones para el desarrollo responsable de la IA.
+
+Isabella adopta esos principios como base de su capa ética:
+
+Beneficencia.
+
+No maleficencia.
+
+Autonomía.
+
+Justicia.
+
+Explicabilidad.
+
+Floridi y Cowls (2019) además sintetizan un marco unificado de cinco principios para la IA en sociedad, reconociendo que los principios éticos son interdependientes y requieren implementación operativa.
+
+3.4 Open Science y EOSC
+
+La European Open Science Cloud busca un entorno abierto y confiable donde investigadores puedan publicar, encontrar y reutilizar datos, herramientas y servicios, vinculándolos conforme a FAIR.
+
+Isabella se diseña como un servicio compatible con EOSC, no como una isla tecnológica.
+
+3.5 IA regulada en Europa
+
+El AI Act europeo establece un enfoque basado en riesgo y contempla obligaciones para sistemas de alto riesgo en áreas como gestión de riesgos, calidad de datos, registro, transparencia, supervisión humana, exactitud, robustez, ciberseguridad, gestión de calidad y evaluación de conformidad.
+
+Isabella debe diseñarse para producir evidencia técnica que facilite dichas obligaciones.
+
+
+
+4. Definición formal de Isabella V6
+
+4.1 Definición
+
+Isabella AI Genesis Terminus V6 es una infraestructura cognitiva federada, soberana y auditable para la coordinación de conocimiento científico, la ejecución gobernada de agentes de IA y la producción de evidencia verificable.
+
+4.2 No es
+
+Un chatbot aislado.
+
+Un modelo fundacional cerrado.
+
+Un buscador semántico simple.
+
+Un sistema sin control de acceso.
+
+Una plataforma que centraliza datos institucionales por defecto.
+
+Una autoridad autónoma de decisión científica.
+
+4.3 Sí es
+
+Una capa cognitiva sobre datos FAIR.
+
+Un plano de control para agentes de IA.
+
+Un sistema de procedencia y evidencia.
+
+Una red federada de conocimiento.
+
+Una infraestructura de gobernanza científica.
+
+Una plataforma de preservación y reutilización.
+
+4.4 Invariante arquitectónico
+
+CAPABILITY ≠ AUTHORITYAUTHORITY ≠ EXECUTIONEXECUTION ≠ EVIDENCEEVIDENCE ≠ LEARNINGLEARNING ≠ PRODUCTION
+
+Este principio evita que un sistema con capacidad técnica adquiera automáticamente autoridad para actuar, decidir o publicar.
+
+
+
+5. Arquitectura de referencia
+
+5.1 Arquitectura de siete capas
+
+┌─────────────────────────────────────────────────────────┐│                 CAPA 7: PRESERVACIÓN                    ││   Archivo científico · Vaults · Portabilidad · Legacy  │└────────────────────────────┬────────────────────────────┘                             │┌────────────────────────────▼────────────────────────────┐│             CAPA 6: ECONOMÍA DEL CONOCIMIENTO           ││  Marketplace · Licencias · Incentivos · Ledger soberano │└────────────────────────────┬────────────────────────────┘                             │┌────────────────────────────▼────────────────────────────┐│                CAPA 5: EVIDENCIA Y CONFIANZA            ││  Procedencia · Firmas · Auditoría · Verificación        │└────────────────────────────┬────────────────────────────┘                             │┌────────────────────────────▼────────────────────────────┐│                   CAPA 4: GOBERNANZA                    ││  Políticas · Identidad · Autorización · Kill Switch     │└────────────────────────────┬────────────────────────────┘                             │┌────────────────────────────▼────────────────────────────┐│             CAPA 3: AGENTES Y RAZONAMIENTO              ││  Investigación · Síntesis · Validación · Hipótesis      │└────────────────────────────┬────────────────────────────┘                             │┌────────────────────────────▼────────────────────────────┐│              CAPA 2: SEMÁNTICA Y CONOCIMIENTO           ││  Ontologías · Grafos · Metadatos · PID · Vocabularios   │└────────────────────────────┬────────────────────────────┘                             │┌────────────────────────────▼────────────────────────────┐│             CAPA 1: DATOS FEDERADOS SOBERANOS           ││  Universidades · Repositorios · Sensores · APIs         │└─────────────────────────────────────────────────────────┘
+
+5.2 Planos funcionales
+
+Plano
+
+Función
+
+Experience Plane
+
+Interfaces, chat, voz, experiencias multimodales
+
+Cognitive Plane
+
+Inferencia, memoria, agentes y razonamiento
+
+Governance Plane
+
+Políticas, autorización, scopes y kill switch
+
+Trust Plane
+
+Identidad, procedencia, auditoría y criptografía
+
+Economic Plane
+
+Marketplace, monetización, ledger y pagos
+
+Preservation Plane
+
+Archivo, migración, preservación y portabilidad
+
+
+
+6. Capa de datos federados soberanos
+
+6.1 Principio de federación
+
+Los datos permanecen en su fuente institucional.Isabella indexa, comprende y media su uso.
+
+No se centralizan datos sensibles salvo autorización explícita, base legal y finalidad definida.
+
+6.2 Fuentes compatibles
+
+Repositorios institucionales.
+
+Publicaciones científicas.
+
+Datasets abiertos y restringidos.
+
+Bases biomédicas.
+
+Datos climáticos y ambientales.
+
+Repositorios de software.
+
+Patentes.
+
+Sensores e IoT científico.
+
+APIs gubernamentales.
+
+Infraestructuras EOSC.
+
+6.3 Nodo federado mínimo
+
+Cada institución puede operar un nodo con:
+
+Almacén de datos propio.
+
+Índice de metadatos.
+
+Motor de políticas local.
+
+Registro de procedencia.
+
+Identidad federada.
+
+API de interoperabilidad.
+
+Capacidad de revocación.
+
+6.4 Contrato de nodo soberano
+
+1. Identidad institucional verificable.2. Catálogo de recursos con PID.3. Metadatos FAIR+.4. Política de acceso y uso por IA.5. Registro de procedencia.6. API documentada.7. Mecanismo de revocación.8. Preservación configurable.
+
+
+
+7. Capa semántica y FAIR+
+
+7.1 FAIR clásico
+
+Wilkinson et al. definieron FAIR como un conjunto de principios para maximizar el valor añadido de los objetos digitales de investigación mediante su descubrimiento, acceso, interoperabilidad y reutilización.[pmc.ncbi.nlm.nih][dash.harvard]
+
+7.2 FAIR+ Isabella
+
+Isabella extiende FAIR con cuatro atributos operativos:
+
+Extensión
+
+Requisito
+
+Verifiable
+
+Toda afirmación puede validarse contra evidencia
+
+Auditable
+
+Toda acción conserva registro inmutable
+
+Sovereign
+
+La custodia y el control permanecen en la fuente
+
+Ethical
+
+El uso se limita por finalidad, consentimiento y riesgo
+
+FAIR+ = FAIR + Verifiable + Auditable + Sovereign + Ethical
+
+7.3 Research Object
+
+Todo recurso se representa como un objeto científico unificado.
+
+{  "id": "urn:uuid:0d81...",  "type": "Dataset",  "title": "Serie temporal de calidad del aire",  "persistent_identifier": "doi:10.5281/zenodo.XXXXXXX",  "creators": [    {      "name": "Investigadora Ejemplo",      "orcid": "0000-0002-XXXX-XXXX"    }  ],  "license": "CC-BY-4.0",  "access_level": "RESTRICTED",  "jurisdiction": "EU",  "provenance": {    "method": "Sensores calibrados",    "source_system": "institutional-repository",    "created_at": "2026-01-12T10:00:00Z"  },  "fair_plus": {    "findable": 0.96,    "accessible": 0.91,    "interoperable": 0.88,    "reusable": 0.93,    "verifiable": 0.95,    "auditable": 1.00,    "sovereign": 0.97,    "ethical": 0.94  },  "ai_policy": {    "indexing": true,    "inference": true,    "training": false,    "attribution_required": true  }}
+
+7.4 Ontologías y vocabularios
+
+Isabella debe soportar:
+
+RDF.
+
+OWL.
+
+SKOS.
+
+SHACL.
+
+SPARQL.
+
+JSON-LD.
+
+DataCite Metadata Schema.
+
+Dublin Core.
+
+schema.org.
+
+
+
+8. Arquitectura de agentes científicos
+
+8.1 Principio de diseño
+
+Un agente científico no es un modelo.Es una unidad de capacidad gobernada,con identidad, permisos, memoria, herramientas,límites, evidencia y responsabilidad asignable.
+
+8.2 Envolvente de agente soberano
+
+┌───────────────────────────────────────────────┐│              Scientific Agent Envelope        │├───────────────────────────────────────────────┤│ Identity        → DID / ORCID / Service ID    ││ Policy Context  → Purpose · Scope · Jurisdiction││ Capability      → Tools · Models · APIs       ││ Memory          → Episodic · Semantic · Working││ Reasoning       → Planner · Critic · Verifier ││ Evidence        → Sources · Hashes · PROV     ││ Execution       → Sandbox · Quota · Kill Switch││ Audit           → TraceID · EvidenceID · Log  │└───────────────────────────────────────────────┘
+
+8.3 Catálogo de agentes
+
+Agente
+
+Función
+
+Herramientas
+
+Control crítico
+
+Discovery Agent
+
+Localiza papers, datasets, código y expertos
+
+Search, PID resolver, repository APIs
+
+Fuentes autorizadas
+
+Curation Agent
+
+Normaliza y enriquece metadatos
+
+Ontologías, validadores, NLP
+
+Revisión humana
+
+Provenance Agent
+
+Reconstruye origen y derivaciones
+
+PROV, ledger, hash chain
+
+Integridad inmutable
+
+Verification Agent
+
+Contrasta afirmaciones con evidencia
+
+Retrieval, citation checker, fact graph
+
+No afirmar sin fuente
+
+Reproducibility Agent
+
+Evalúa datos, código, entorno y resultados
+
+Containers, notebooks, CI
+
+Ejecución aislada
+
+Hypothesis Agent
+
+Genera hipótesis exploratorias
+
+Graph reasoning, simulation
+
+Etiqueta “no concluyente”
+
+Privacy Agent
+
+Detecta datos sensibles y aplica minimización
+
+PII detector, consent engine
+
+Denegación por defecto
+
+Licensing Agent
+
+Interpreta derechos y restricciones
+
+License parser, rights statements
+
+Registro legal
+
+Policy Agent
+
+Aplica reglas institucionales y europeas
+
+OPA/Rego, ABAC, audit log
+
+Decisión explicable
+
+Impact Agent
+
+Mide reutilización, citas y adopción
+
+Metrics, altmetrics, usage events
+
+Métricas verificables
+
+Contradiction Agent
+
+Detecta conflictos entre fuentes
+
+Claim extraction, NLI
+
+Evidencia de conflicto
+
+Synthesis Agent
+
+Genera síntesis con citas
+
+RAG, summarization
+
+Citas obligatorias
+
+8.4 Ciclo VERITAS
+
+1. PLAN   El agente define objetivo, fuentes y límites.2. RETRIEVE   Recupera solo recursos autorizados y versionados.3. EXTRACT   Extrae afirmaciones, métodos, datos y limitaciones.4. VERIFY   Contrasta evidencia, detecta conflictos y evalúa calidad.5. REASON   Formula inferencias acotadas y explicables.6. CERTIFY   Genera EvidenceID, hashes, citas y procedencia.7. ACT   Ejecuta solo acciones autorizadas.8. AUDIT   Registra entrada, salida, política y resultado.
+
+8.5 Regla de no alucinación
+
+Un agente no puede emitir una conclusión científica sin al menos una de estas condiciones:
+
+Fuente recuperada y citada.
+
+Dataset accesible y versionado.
+
+Método reproducible.
+
+Resultado validado.
+
+Autoridad competente identificada.
+
+Si no hay evidencia suficiente:
+
+{  "status": "INSUFFICIENT_EVIDENCE",  "answer": "No es posible emitir una conclusión confiable con la evidencia disponible.",  "required_evidence": [    "dataset_versioned",    "peer_reviewed_source",    "reproducible_method"  ]}
+
+8.6 Consenso multi-agente
+
+Agente A propone afirmación        ↓Agente B busca evidencia contraria        ↓Agente C evalúa calidad metodológica        ↓Agente D verifica procedencia        ↓Supervisor humano valida si el riesgo es alto        ↓Resultado certificado con EvidenceID
+
+
+
+9. Gobernanza, autoridad y cumplimiento
+
+9.1 Modelo de autorización
+
+Sujeto + Recurso + Acción + Finalidad + Contexto + Política                    ↓             Decisión de acceso
+
+9.2 Política como código
+
+package isabella.scientific.accessdefault allow = falseallow {    input.subject.kyc_verified == true    input.subject.affiliation_verified == true    input.resource.access_level == "OPEN"}allow {    input.subject.kyc_verified == true    input.subject.ethics_approval == true    input.action == "READ"    input.purpose == "epidemiological-research"    input.resource.ai_policy.training == false}deny {    input.resource.personal_data == true    input.purpose != "approved-research-purpose"}
+
+9.3 Ejemplo de política
+
+{  "policy_id": "scientific-data-access-v6",  "subject": "researcher:@university.eu",  "resource": "dataset:sensitive-health",  "action": "READ",  "purpose": "epidemiological-research",  "conditions": {    "kyc_verified": true,    "ethics_approval": true,    "data_minimization": true,    "no_model_training": true,    "audit_logging": true  },  "decision": "ALLOW",  "valid_until": "2027-01-01T00:00:00Z"}
+
+9.4 Kill Switch
+
+Todo agente debe tener mecanismos de detención:
+
+STOP_AGENTREVOKE_SESSIONFREEZE_WORKFLOWQUARANTINE_DATASETDISABLE_MODEL_ACCESSESCALATE_HUMAN_REVIEW
+
+9.5 Supervisión humana
+
+La supervisión humana es obligatoria para:
+
+Publicación científica.
+
+Acceso a datos sensibles.
+
+Decisiones clínicas o jurídicas.
+
+Entrenamiento con datos personales.
+
+Acciones irreversibles.
+
+Resultados con confianza baja.
+
+El AI Act exige que los sistemas de alto riesgo permitan supervisión humana efectiva, con capacidad de comprender salidas, intervenir y anular el sistema.[ai-act-service-desk.ec.europa][artificialintelligenceact]
+
+
+
+10. Evidencia, procedencia y confianza computacional
+
+10.1 Cadena de evidencia
+
+Pregunta  ↓Consulta semántica  ↓Fuentes recuperadas  ↓Razonamiento del agente  ↓Respuesta  ↓Citas verificables  ↓Hash de procedencia  ↓Registro inmutable
+
+10.2 Registro de evidencia
+
+{  "evidence_id": "urn:uuid:91ac...",  "trace_id": "trace:8f2a...",  "timestamp": "2026-10-19T12:00:00Z",  "actor": {    "type": "AI_AGENT",    "id": "verification-agent-v6"  },  "input": {    "query_hash": "sha256:...",    "sources": [      "doi:10.1000/example-a",      "doi:10.1000/example-b"    ]  },  "policy": {    "id": "scientific-inference-v6",    "version": "2026.10"  },  "output": {    "claim": "Los resultados sugieren una asociación, no causalidad.",    "confidence": 0.78,    "limitations": [      "Estudios observacionales",      "Heterogeneidad metodológica"    ]  },  "integrity": {    "previous_hash": "sha256:...",    "evidence_hash": "sha256:...",    "signature": "ed25519:..."  }}
+
+10.3 Ledger de evidencia
+
+El ledger debe ser:
+
+Append-only.
+
+Hash-chained.
+
+Firmado criptográficamente.
+
+Exportable.
+
+Verificable por terceros.
+
+Compatible con auditoría institucional.
+
+10.4 Principio de confianza computacional
+
+La confianza no se declara.La confianza se demuestra mediante evidencia,procedencia, verificación y auditoría.
+
+
+
+11. Seguridad Zero Trust científica
+
+11.1 Principio
+
+Nunca confiar.Siempre verificar.Siempre registrar.
+
+11.2 Capas de defensa
+
+Capa
+
+Controles
+
+Identidad
+
+OIDC, MFA, ORCID, JWT, RBAC, ABAC
+
+Criptografía
+
+TLS 1.3, AES-256, Ed25519, hashing
+
+Aislamiento
+
+Sandbox por agente, dataset y modelo
+
+Autorización
+
+Scopes, finalidad, delegación y expiración
+
+Evidencia
+
+Ledger inmutable, TraceID, EvidenceID
+
+Operación
+
+Rate limiting, kill switch, monitoreo
+
+Recuperación
+
+Backups, DR, pruebas de restauración
+
+11.3 Aislamiento de agentes
+
+Cada agente debe ejecutarse con:
+
+Identidad propia.
+
+Permisos mínimos.
+
+Memoria acotada.
+
+Acceso restringido a datasets.
+
+Cuota de cómputo.
+
+Registro de acciones.
+
+Capacidad de revocación inmediata.
+
+
+
+12. Preservación permanente del conocimiento
+
+12.1 Principio
+
+Preservar no es guardar archivos.Es garantizar que un objeto científico pueda serencontrado, interpretado, validado y reutilizadoen el futuro, incluso si cambia la tecnología.
+
+12.2 Modelo OAIS
+
+OAIS —Open Archival Information System— es el modelo de referencia internacional para la preservación digital a largo plazo. ISO 14721 lo define como un archivo compuesto por una organización, personas y sistemas que asumen la responsabilidad de preservar información y ponerla a disposición de una comunidad designada.[iso][ccsds]
+
+Paquete
+
+Función
+
+SIP
+
+Submission Information Package
+
+AIP
+
+Archival Information Package
+
+DIP
+
+Dissemination Information Package
+
+12.3 Arquitectura de preservación
+
+┌────────────────────────────────────────────┐│              Preservation Layer            │├────────────────────────────────────────────┤│  Ingest      → SIP: Submission Information ││  Validation  → Formato, virus, integridad  ││  Identification → PID, checksum, version   ││  Preservation Planning → Migration policy  ││  Storage     → Hot · Cool · Cold · Vault    ││  Access      → DIP: Dissemination Information││  Audit       → PREMIS · PROV · Fixity      │└────────────────────────────────────────────┘
+
+12.4 Estrategia 3-2-1-1
+
+3 copias2 medios distintos1 copia externa1 copia inmutable o aislada
+
+12.5 Políticas de retención
+
+Activo
+
+Retención
+
+Logs operativos
+
+30–180 días
+
+Registros de auditoría
+
+5–10 años
+
+Evidencia de decisiones
+
+Permanente
+
+Datasets científicos críticos
+
+Permanente
+
+Modelos y versiones
+
+Según impacto y trazabilidad
+
+Datos personales
+
+Según minimización y base legal
+
+
+
+13. Interoperabilidad semántica
+
+13.1 Pila semántica
+
+Capa
+
+Estándar
+
+Función
+
+Identificación
+
+DOI, ORCID, ROR, Handle, ARK
+
+Identidad persistente
+
+Metadatos
+
+DataCite, Dublin Core, schema.org
+
+Descripción común
+
+Datos
+
+CSV, JSON, Parquet, NetCDF, HDF5
+
+Intercambio técnico
+
+Semántica
+
+RDF, OWL, SKOS, SHACL
+
+Ontologías y validación
+
+Procedencia
+
+W3C PROV
+
+Origen, actividad y agentes
+
+Acceso
+
+OAuth 2.1, OIDC, ODRL
+
+Autorización y derechos
+
+Consulta
+
+SPARQL, GraphQL controlado, OpenAPI
+
+Interfaz de consumo
+
+Preservación
+
+OAIS, PREMIS
+
+Ciclo de vida y archivo
+
+13.2 Perfil de interoperabilidad
+
+Todo recurso debe exponer:
+
+1. PID resoluble2. Metadatos DataCite3. Licencia legible por máquina4. Política de uso por IA5. Bundle PROV6. Checksum y versión7. Endpoint documentado8. Mecanismo de revocación
+
+13.3 Ejemplo RDF/PROV
+
+@prefix prov: <http://www.w3.org/ns/prov#> .@prefix dcterms: <http://purl.org/dc/terms/> .@prefix schema: <https://schema.org/> .<urn:uuid:dataset-001> a schema:Dataset ;    dcterms:title "Serie temporal de calidad del aire" ;    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;    prov:wasGeneratedBy <urn:uuid:activity-sensor-ingestion> ;    prov:wasAttributedTo <https://orcid.org/0000-0002-XXXX-XXXX> .<urn:uuid:activity-sensor-ingestion> a prov:Activity ;    prov:used <urn:uuid:sensor-network> ;    prov:wasAssociatedWith <urn:uuid:research-institution> .
+
+
+
+14. Metodología ISA-FLOW
+
+1. INGESTA   Captura de datos, papers, código y sensores.2. CURACIÓN   Limpieza, normalización, metadatos y enriquecimiento.3. VALIDACIÓN   Calidad, consistencia, licencias y procedencia.4. VERITAS   Verificación cruzada, evidencia y certificación.5. RAZONAMIENTO   Agentes, hipótesis, síntesis y modelos.6. GOBERNANZA   Políticas, permisos, finalidad y riesgo.7. EVIDENCIA   TraceID, EvidenceID, hashes y auditoría.8. PUBLICACIÓN   Repositorios, APIs, ciencia abierta y atribución.9. PRESERVACIÓN   Archivo, migración, vaults y portabilidad.10. REUTILIZACIÓN   Investigación, educación, industria y política pública.
+
+
+
+15. Economía del conocimiento y sostenibilidad
+
+15.1 Principio
+
+Núcleo científico abierto+ Servicios soberanos sostenibles+ Incentivos a contribuidores= Ecosistema duradero
+
+15.2 Flujos de valor
+
+Flujo
+
+Modelo
+
+Membresías institucionales
+
+Acceso a infraestructura y soporte
+
+APIs científicas
+
+Pay-per-use o cuota académica
+
+Marketplace de skills
+
+Reparto dinámico por reputación
+
+Agentes certificados
+
+Licenciamiento controlado
+
+Data spaces
+
+Intermediación conforme y consentida
+
+Servicios de curación FAIR
+
+Contratos institucionales
+
+Certificaciones
+
+Formación y acreditación
+
+White Label
+
+Despliegues soberanos institucionales
+
+15.3 Ledger económico
+
+Toda transacción debe registrar:
+
+Origen del recursoLicenciaContribuidorInstituciónMontoImpuestoComisiónPolítica aplicadaEvidenceIDJournal contable
+
+
+
+16. Indicadores, riesgos y auditoría
+
+16.1 Cuadro de mando ejecutivo
+
+Dominio
+
+Indicador
+
+Verde
+
+Amarillo
+
+Rojo
+
+Responsable
+
+Frecuencia
+
+Ciencia
+
+Reproducibilidad
+
+>95%
+
+85–95%
+
+<85%
+
+Director Científico
+
+Trimestral
+
+Ciencia
+
+Trazabilidad
+
+100%
+
+95–99%
+
+<95%
+
+Evidence Office
+
+Mensual
+
+Ciencia
+
+Integridad de datos
+
+>99.9%
+
+98–99.9%
+
+<98%
+
+Data Steward
+
+Semanal
+
+IA
+
+Tasa de alucinación
+
+<3%
+
+3–8%
+
+>8%
+
+AI Quality Lead
+
+Semanal
+
+IA
+
+Explicabilidad
+
+>98%
+
+90–98%
+
+<90%
+
+AI Governance
+
+Mensual
+
+Open Science
+
+Cumplimiento FAIR+
+
+>90%
+
+75–90%
+
+<75%
+
+Data Governance
+
+Trimestral
+
+Soberanía
+
+Procesamiento soberano
+
+>80%
+
+60–80%
+
+<60%
+
+CTO
+
+Trimestral
+
+Seguridad
+
+Incidentes críticos
+
+0
+
+1
+
+>1
+
+CISO
+
+Diario
+
+Seguridad
+
+Disponibilidad
+
+>99.95%
+
+99–99.95%
+
+<99%
+
+SRE
+
+Diario
+
+Economía
+
+Sostenibilidad
+
+Positiva
+
+Estable
+
+Negativa
+
+CFO
+
+Mensual
+
+16.2 Matriz de riesgos
+
+Dominio
+
+Riesgo
+
+Impacto
+
+Control principal
+
+Ciencia
+
+Información no verificable
+
+Muy alto
+
+Verification Agent + evidencia obligatoria
+
+Ciencia
+
+Resultados irreproducibles
+
+Crítico
+
+Reproducibility Engine + versionado
+
+IA
+
+Alucinaciones
+
+Alto
+
+Citas obligatorias y consenso multi-agente
+
+IA
+
+Sesgo algorítmico
+
+Alto
+
+Auditoría y datasets de calidad
+
+Privacidad
+
+Reidentificación
+
+Crítico
+
+Minimización y control de acceso
+
+Seguridad
+
+Exfiltración
+
+Crítico
+
+Zero Trust, cifrado y aislamiento
+
+Gobernanza
+
+Uso no autorizado
+
+Crítico
+
+Policy Engine y auditoría
+
+Preservación
+
+Pérdida de conocimiento
+
+Crítico
+
+3-2-1-1 y vaults inmutables
+
+
+
+17. Gobernanza institucional
+
+17.1 Estructura
+
+┌────────────────────────────────────────────┐│   European Open Science Governance Board   │└──────────────────────┬─────────────────────┘                       │┌──────────────────────▼─────────────────────┐│        Isabella Sovereign Council          ││  Ciencia · Ética · Técnica · Legal · SOC   │└──────────────────────┬─────────────────────┘                       │┌──────────┬───────────┼────────────┬─────────┐│          │           │            │         │┌──────▼───┐ ┌─────▼─────┐ ┌────▼─────┐ ┌─▼──────────┐│ Research │ │ Ethics &  │ │ Security │ │ Data       ││ Board    │ │ Privacy   │ │ Board    │ │ Stewards   │└──────────┘ └───────────┘ └──────────┘ └────────────┘
+
+17.2 Matriz RACI
+
+Actividad
+
+Comité Científico
+
+Director IA
+
+Data Steward
+
+Seguridad
+
+Auditoría
+
+Validación de datasets
+
+A
+
+C
+
+R
+
+I
+
+I
+
+Evaluación de evidencia
+
+A
+
+C
+
+R
+
+I
+
+C
+
+Revisión FAIR+
+
+A
+
+I
+
+R
+
+I
+
+C
+
+Trazabilidad
+
+C
+
+I
+
+R
+
+I
+
+A
+
+Respuesta a incidentes
+
+I
+
+C
+
+I
+
+R
+
+A
+
+Publicación científica
+
+A
+
+C
+
+C
+
+I
+
+C
+
+R: Responsible · A: Accountable · C: Consulted · I: Informed
+
+
+
+18. Roadmap de implementación
+
+Fase 1 — Núcleo soberano
+
+Identidad federada.
+
+Ledger de evidencia.
+
+Modelo Research Object.
+
+Policy Engine.
+
+API Gateway endurecido.
+
+Fase 2 — FAIR+ y semántica
+
+Knowledge Graph.
+
+Evaluador FAIR+.
+
+Metadatos DataCite.
+
+Procedencia W3C PROV.
+
+Catálogo federado.
+
+Fase 3 — Agentes científicos
+
+Discovery, Curation, Verification y Reproducibility Agents.
+
+Sandbox por agente.
+
+Consenso multi-agente.
+
+Human-in-the-loop.
+
+Fase 4 — Federación europea
+
+Conectores EOSC.
+
+Data spaces institucionales.
+
+Identidad ORCID / eduGAIN.
+
+Portabilidad y revocación.
+
+Fase 5 — Excelencia soberana
+
+Certificación Isabella FAIR+ Sovereign.
+
+Auditoría externa.
+
+Preservación permanente.
+
+Gobernanza comunitaria.
+
+Métricas públicas de impacto.
+
+
+
+19. Limitaciones y declaración de alcance
+
+Este documento establece una arquitectura de referencia y un marco de gobernanza. No constituye:
+
+Certificación FAIR formal.
+
+Auditoría de seguridad independiente.
+
+Asesoría jurídica o fiscal.
+
+Evaluación de conformidad regulatoria.
+
+Garantía de ausencia de sesgo, error o alucinación.
+
+Autorización para procesar datos personales o sensibles.
+
+Toda implementación debe validarse mediante pruebas técnicas, revisión ética, auditoría independiente y cumplimiento normativo aplicable.
+
+
+
+20. Conclusión
+
+Isabella Genesis Terminus V6 debe posicionarse como una Infraestructura Cognitiva Soberana para la Ciencia Abierta: no como una IA que reemplaza al investigador, sino como una red federada que amplifica su capacidad de descubrir, validar, explicar, preservar y reutilizar conocimiento.
+
+Su diferenciador no es generar texto, sino garantizar que cada resultado pueda responder:
+
+¿De dónde proviene?¿Qué evidencia lo sustenta?¿Qué política autorizó su uso?¿Quién es responsable?¿Cómo puede auditarse o reproducirse?
+
+La convergencia entre FAIR, EOSC, W3C PROV, AI4People y los requisitos de trazabilidad y supervisión humana del AI Act proporciona una base normativa y técnica sólida para esta evolución.[pmc.ncbi.nlm.nih]
+
+La visión final es precisa:
+
+Isabella: Red Federada de Conocimiento Gobernable,donde cada dato, inferencia, decisión y resultadopuede ser explicado, auditado, preservado y reutilizado.
+
+
+
+21. Referencias y anclajes internacionales
+
+Referencias académicas fundamentales
+
+Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., et al. (2016). The FAIR Guiding Principles for scientific data management and stewardship. Scientific Data, 3, 160018. https://doi.org/10.1038/sdata.2016.18[pmc.ncbi.nlm.nih][dash.harvard]
+
+Moreau, L., & Groth, P. (2013). Provenance: An Introduction to PROV. Morgan & Claypool.
+
+World Wide Web Consortium. (2013). PROV Model Primer. W3C. https://www.w3.org/TR/prov-primer/
+
+World Wide Web Consortium. (2013). PROV-Overview. W3C. https://www.w3.org/TR/prov-overview/
+
+Floridi, L., Cowls, J., Beltrametti, M., et al. (2018). AI4People—An Ethical Framework for a Good AI Society. Minds and Machines, 28, 689–707. https://doi.org/10.1007/s11023-018-9482-5
+
+Floridi, L., & Cowls, J. (2019). A Unified Framework of Five Principles for AI in Society. Harvard Data Science Review, 1(1).
+
+Marco europeo e institucional
+
+European Commission. Open Science. https://research-and-innovation.ec.europa.eu/strategy/strategy-research-and-innovation/our-digital-future/open-science_en
+
+European Commission. European Open Science Cloud (EOSC). https://research-and-innovation.ec.europa.eu/strategy/strategy-research-and-innovation/our-digital-future/open-science/european-open-science-cloud-eosc_en
+
+European Commission. AI Act | Shaping Europe’s digital future. https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+
+European Commission. Standardisation of the AI Act. https://digital-strategy.ec.europa.eu/en/policies/ai-act-standardisation
+
+CEN-CENELEC. Artificial Intelligence — JTC 21. https://www.cencenelec.eu/areas-of-work/cen-cenelec-topics/artificial-intelligence/
+
+GO FAIR. FAIR Principles. https://www.go-fair.org/fair-principles/
+
+FAIR-IMPACT. Expanding FAIR solutions across EOSC. https://fair-impact.eu/fair-impact-expanding-fair-solutions-across-eosc
+
+EOSC Association. FAIR-IMPACT. https://eosc.eu/horizon-europe-projects/fair-impact
+
+FAIR Digital Objects Conference. FAIR Digital Objects. https://bdva.eu/events/3rd-fair-digital-objects-conference/
+
+FAIR-IMPACT. OAIS version 3 — What does it mean for repositories? https://fair-impact.eu/events/fair-impact-events/oais-version-3-what-does-it-mean-repositories
+
+ISO. ISO 14721:2012 — Space data and information transfer systems — Open archival information system (OAIS) reference model. https://www.iso.org/standard/57284.html[iso]
+
+CCSDS. Reference Model for an Open Archival Information System (OAIS). https://ccsds.org/Pubs/650x0m3.pdf[ccsds]
+
+European Commission. AI Act Service Desk — Article 14: Human oversight. https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-14[ai-act-service-desk.ec.europa]
+
+
+
+Estado final del documento:
+
+Canonical Technical Draft — Public Release Candidate
+
+Próxima revisión: anual o ante cambios regulatorios, arquitectónicos o de estándares científicos relevantes.

@@ -36,12 +36,11 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 | Revisar MSR, recibos y evidencia criptográfica | [MSR: estado y límites](#msr-y-bookpi) · [Arquitectura MSR v2](docs/architecture/msr-v2.md) |
 | Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |
 | Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |
-| Revisar Isabella, modelo y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Modelo unificado y pasarela](docs/architecture/isabella-unified-model.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) · [Controles de facturación de IA](docs/architecture/ai-usage-billing-controls.md) |
+| Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |
 | Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |
 | Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |
 | Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |
 | Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |
-| Revisar investigación sobre ciencia abierta, gobernanza e Isabella | [Síntesis y hoja de ruta de Undermind](docs/research/undermind/TAMV-literature-roadmap-v1.md#9-síntesis-complementaria-infraestructura-abierta-gobernanza-y-evidencia-de-madurez) · [Índice de investigación](docs/research/README.md) |
 | Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |
 | Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |
 | Reportar una vulnerabilidad | [Política de seguridad](SECURITY.md) |
@@ -51,7 +50,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 - **Aplicación web:** Next.js App Router, React y TypeScript; interfaz institucional bilingüe y módulos de comunidad, investigación y conocimiento.
 - **Datos y persistencia:** PostgreSQL, Drizzle ORM y migraciones versionadas. La presencia de esquemas no significa que estén aplicados a una base remota.
 - **Identidad y acceso:** Better Auth, autorización por sesión y controles de API. Cada flujo debe validarse por ruta y entorno.
-- **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza y controles de afirmaciones; ISA-API añade chat generativo mediante AI SDK + Vercel AI Gateway, con modelo configurado en servidor y controles de LUMEN, consentimiento y presupuesto. El estado de cada capacidad se distingue de su despliegue o certificación.
+- **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza, controles de afirmaciones y superficies de integración con servicios opcionales.
 - **Isabella / SVP (real, local):** `lib/isabella/svp-gate.ts` y `lib/isabella/static-audit.ts` implementan la compuerta `ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY` y auditoría AST sin ejecutar código candidato (reglas: `eval/Function/exec` dinámico, audio FFT simulado con `Math.random()`, bloqueo económico). CLI: `pnpm isabella:static-audit`; endpoint: `POST /api/isabella/svp/audit` (same-origin, rate-limit, body cap). No verifica identidad externa ni sustituye auditoría humana/externa.
 - **MSR / BookPI:** recibos verificables, firma Ed25519, canonicalización, árboles Merkle, checkpoints y componentes de gobernanza con distintos niveles de madurez.
 - **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada. Incluye además endpoints compute-only de gobernanza/especificación HCU (sin DB ni efectos externos): GET /api/v1/hcu/spec, POST /api/v1/hcu/lint, POST /api/v1/hcu/replay (same-origin, rate-limit, body cap). Implementan una especificación propuesta L01-L14, linter determinista de afirmaciones y replay de estados/evidencia-antes-del-efecto; no certifican cumplimiento ni runtime desplegado. La referencia técnica documenta que `WEBINSTITUCIONAL-TAMVONLINE/.../graph.js` es una fuente separada y no se sincroniza automáticamente con la aplicación.
@@ -81,15 +80,15 @@ Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo]
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-15. **35 funciones**: 26 construidas (**74 %**), de ellas 8 comprobadas en un servidor local (**23 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-15. **38 funciones**: 25 construidas (**66 %**), de ellas 8 comprobadas en un servidor local (**21 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
-| Comprobada en un servidor local | 8 | 23 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 29 % |
-| Implementada, requiere configurar un servicio externo | 8 | 23 % |
-| Parcial | 2 | 6 % |
-| No implementada | 7 | 20 % |
+| Comprobada en un servidor local | 8 | 21 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 26 % |
+| Implementada, requiere configurar un servicio externo | 7 | 18 % |
+| Parcial | 5 | 13 % |
+| No implementada | 8 | 21 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -98,7 +97,7 @@ Revisado el 2026-12-15. **35 funciones**: 26 construidas (**74 %**), de ellas 8 
 | Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Cuentas | Recuperación de contraseña y verificación de correo | Implementada, requiere configurar un servicio externo | `lib/auth.ts; Resend required; E2E pending` |
+| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |
 | Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
 | Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
 | Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
@@ -128,13 +127,12 @@ Revisado el 2026-12-15. **35 funciones**: 26 construidas (**74 %**), de ellas 8 
 | Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |
 | Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |
 | Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |
+| Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Parcial | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates` |
+| Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Parcial | `migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks` |
+| Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
 <!-- functional-status:end -->
 
 ## Estado técnico y límites
-
-### Estado funcional por capacidad
-
-El inventario funcional completo se publica una sola vez en la sección «Estado funcional declarado» y se genera desde `data/production/functional-status.json`.
 
 
 
@@ -194,17 +192,8 @@ Este registro describe solo el trabajo y las comprobaciones de esta rama; no es 
 
 **Madurez de esta entrega:** código `draft`; pruebas unitarias locales aprobadas; integración PostgreSQL desde el proceso web y autenticación **pendientes por la cadena TLS**; producción y revisión humana **no verificadas**.
 
-### Verificación del checkout actual — 2026-12-15
+### Inventario funcional
 
-Esta evidencia corresponde al árbol de trabajo local de esta revisión, que aún contiene cambios sin commit; no debe atribuirse a un SHA publicado.
-
-- `pnpm typecheck`: aprobado, sin errores de TypeScript.
-- `pnpm test`: suite completa aprobada en esta ejecución.
-- `pnpm audit:gaps`: 0 hallazgos altos; 3 hallazgos medios de colisiones de prefijo en migraciones históricas protegidas; 2 informativos sobre un asset generado en build (reportado dos veces por el auditor). Las colisiones no se “corrigen” renombrando migraciones ya posiblemente aplicadas.
-- `pnpm knowledge:validate`: registro válido; quedan 16 advertencias de revisión de licencia o resolución de URL canónica.
-- Aún no verificados en este corte: build de producción, CI remoto, despliegue, E2E con PostgreSQL/Resend y revisión de seguridad independiente.
-
-No es posible declarar deuda técnica cero: las limitaciones de configuración externa, las decisiones de privacidad/retención y la validación de producción siguen abiertas. El [registro de deuda](docs/architecture/technical-debt-register.md) conserva propietarios y condiciones de cierre.
 
 
 ## Inicio rápido
@@ -289,6 +278,10 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 ## Documentación canónica
 
 - [Índice general de documentación](docs/README.md)
+- [Archivo de investigación importado desde Undermind](research/undermind/README.md)
+- [Catálogo bibliográfico consultable en la plataforma](https://desarrollo-tamv-online-network.vercel.app/estudio/biblioteca) — la ruta estará disponible tras un despliegue válido de esta rama.
+- [Índice bibliográfico JSON](research/undermind/library/references-index.json)
+- [Inventario de documentos fuente y límites de privacidad](research/undermind/source-file-index.md)
 - [Índice canónico de la enciclopedia de conocimiento](docs/encyclopedia/README.md)
 - [Referencia técnica detallada](docs/overview/technical-reference.md)
 - [Registro priorizado de deuda técnica](docs/architecture/technical-debt-register.md)
