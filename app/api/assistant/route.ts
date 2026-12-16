@@ -3,6 +3,7 @@ import { z } from "zod"
 import { isabellaAgent } from "@/lib/isabella-agent"
 import { isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
 import { TAMV_LEARNING_PATHS } from "@/lib/tamv-learning-curriculum"
+import { scanForSecrets } from "@/lib/skills/output-gate"
 import { enforcePublicRateLimit } from "../../../lib/rate-limit/server.ts"
 
 export const maxDuration = 30
@@ -75,6 +76,18 @@ export async function POST(request: Request) {
   const totalCharacters = recentMessages.reduce((total, message) =>
     total + message.parts.reduce((partTotal, part) => part.type === "text" ? partTotal + part.text.length : partTotal, 0), 0)
   if (totalCharacters > 24_000) return Response.json({ error: "Chat request is too long" }, { status: 413 })
+
+  // Defense in depth: do not forward recognizable high-confidence credentials
+  // from either user or assistant history to the external model provider.
+  const conversationText = recentMessages
+    .flatMap((message) => message.parts.map((part) => part.type === "text" ? part.text : ""))
+    .join("\n")
+  if (!scanForSecrets(conversationText).clean) {
+    return Response.json(
+      { error: "La solicitud contiene una credencial reconocible. Elimínala antes de enviar el mensaje a Isabella." },
+      { status: 422, headers: { "Cache-Control": "no-store" } },
+    )
+  }
 
   // Accept only a route in the curated catalogue; arbitrary header text is never treated as instructions.
   const requestedRoute = request.headers.get("x-tamv-current-route")
