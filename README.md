@@ -100,8 +100,10 @@ Revisado el 2026-12-15. **38 funciones**: 25 tienen código declarado (**65,8 %;
 | Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |
+| Cuentas | Recuperación de contraseña y verificación de correo | Parcial | `app/forgot-password, app/reset-password, lib/auth.ts, tests/account-settings-recovery-contract.test.mjs` |
 | Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
+| Cuentas | Ajustes autenticados del nombre visible del perfil | Parcial | `app/ajustes, components/account-settings-form.tsx, tests/account-settings-recovery-contract.test.mjs` |
+| Multimedia | Recursos contextuales: imágenes, videos y reproductor de audio | Parcial | `components/tamv-section-media.tsx, public/visuals, tests/media-publication-integrity.test.mjs` |
 | Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
 | Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
 | Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |

@@ -89,6 +89,8 @@ export const auth = withRuntimeGuard(betterAuth({
   baseURL: authRuntime.baseURL,
   emailAndPassword: {
     enabled: true,
+    // A successful password reset must invalidate all outstanding sessions.
+    revokeSessionsOnPasswordReset: true,
     autoSignIn: false,
     requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
