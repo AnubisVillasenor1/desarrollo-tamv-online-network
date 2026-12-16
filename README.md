@@ -73,7 +73,7 @@ Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo]
 
 **Corte comprobado: 2026-12-16.** Son métricas del repositorio y del proveedor consultado; no son certificación ni porcentaje de funcionalidad en producción.
 
-- **Funciones con código declarado:** 25/38 (**66 %**), según el inventario versionado. Este indicador no significa que 25 funciones estén integradas o listas para producción; el conteo no pondera alcance, impacto ni calidad.
+- **Funciones con código declarado:** 25/38 (**65,8 %; 66 % redondeado**), según el inventario versionado. No significa que estén integradas, probadas de extremo a extremo o listas para producción.
 - **Funciones recorridas en servidor local:** 8/38 (**21 %** del inventario). Pruebas automatizadas adicionales no equivalen a recorridos end-to-end.
 - **Lista de preparación para release:** 65/100 puntos verificados, 15/100 declarados y 20/100 desconocidos. El indicador heurístico de 72,5 % no es una probabilidad de éxito ni sustituye los 65 puntos comprobados. Fuente: `docs/production/readiness-scorecard.md` y `pnpm readiness:scorecard:json`.
 - **Preview de Vercel:** hay un deployment en estado **READY / Preview**: [abrir el preview disponible](https://tamv-online-open-science-hmo8tk97y-tamv-online-network.vercel.app). Esto prueba que existe un artefacto de prueba desplegado, no que coincida con el último cambio local, esté aprobado por CI o sea producción.
@@ -83,7 +83,7 @@ Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo]
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-15. **38 funciones**: 25 tienen código declarado (**65,8 %; 66 % redondeado**), de ellas 8 cuentan con comprobación en un servidor local (**21 %** del total). Las 25 incluyen 10 funciones con pruebas automatizadas sin recorrido end-to-end y 7 que requieren configurar servicios externos. Cinco funciones son parciales y ocho no están implementadas. Es un inventario sin ponderar por tamaño ni importancia; no mide preparación para producción.
+Revisado el 2026-12-15. **38 funciones**: 25 tienen código declarado (**65,8 %; 66 % redondeado**), de ellas 8 cuentan con comprobación en servidor local (**21 %** del total). Las 25 incluyen 10 con pruebas automatizadas sin recorrido end-to-end y 7 que requieren configurar servicios externos. Cinco son parciales y ocho no están implementadas. Es un inventario sin ponderar por tamaño ni importancia y no mide preparación para producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
@@ -100,8 +100,10 @@ Revisado el 2026-12-15. **38 funciones**: 25 tienen código declarado (**65,8 %;
 | Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |
+| Cuentas | Recuperación de contraseña y verificación de correo | Parcial | `app/forgot-password, app/reset-password, lib/auth.ts, tests/account-settings-recovery-contract.test.mjs` |
 | Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
+| Cuentas | Ajustes autenticados del nombre visible del perfil | Parcial | `app/ajustes, components/account-settings-form.tsx, tests/account-settings-recovery-contract.test.mjs` |
+| Multimedia | Recursos contextuales: imágenes, videos y reproductor de audio | Parcial | `components/tamv-section-media.tsx, public/visuals, tests/media-publication-integrity.test.mjs` |
 | Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
 | Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
 | Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |

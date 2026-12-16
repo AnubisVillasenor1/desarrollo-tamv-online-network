@@ -61,6 +61,8 @@ jobs:
         run: |
           node --check next.config.mjs
           find scripts -type f -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
+      - name: Validate media registry and local asset integrity
+        run: pnpm media:check
       - name: Validate evolution traceability registry
         run: pnpm evolution:check
       - name: Validate audit response contract

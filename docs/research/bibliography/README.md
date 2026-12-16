@@ -1,56 +1,70 @@
 # Catálogo bibliográfico y procedencia
 
 **Corte de importación:** 2026-12-15  
-**Fuente original:** archivo de usuario `investigacion-integral.bib`  
-**SHA-256 del archivo original:** `7525a146608dc10590a46749f267873f163d481dae21de5651015cbcccd42d79`
+**Archivo fuente aportado:** `investigacion-integral.bib`  
+**SHA-256 del archivo fuente:** `7525a146608dc10590a46749f267873f163d481dae21de5651015cbcccd42d79`  
+**Estado de incorporación del archivo original:** pendiente de copiar al repositorio; el archivo local no se considera versionado por el solo hecho de conocer su hash.
 
 ## Archivos
 
-- `archive/investigacion-integral.bib.gz.part-01.b64` … `part-06.b64`: partes base64 del archivo gzip original. Concatenadas en orden y descomprimidas, preservan byte por byte el BibTeX del usuario. El SHA-256 publicado corresponde al BibTeX descomprimido.
-- `guide-seed-supplement.bib`: cuatro fuentes mencionadas en la guía previa pero ausentes del archivo original.
-- `archive/source-register.csv.gz.part-01.b64` … `part-03.b64`: partes base64 del catálogo CSV comprimido, derivado de ambos BibTeX; conserva clave, origen, título, año, identificador y estados de revisión.
-- `claim-ledger-template.csv`: encabezado para vincular afirmaciones con fuentes, código, commit y pruebas.
+- `guide-seed-supplement.bib`: cuatro fuentes citadas por la guía previa, ausentes de la bibliografía original y mantenidas aparte para conservar su procedencia.
+- `import-manifest.json`: SHA-256 esperado, conteos estructurales y estado explícito de importación.
+- `source-register.csv`: salida derivada que genera `pnpm research:catalog:build` cuando el archivo original esté en la ruta canónica.
+- `claim-ledger-template.csv`: plantilla para relacionar afirmaciones con fuentes, pasajes, código, commit, pruebas y entorno.
 
-Para extraer copias de trabajo sin alterar los archivos archivados, ejecuta `pnpm research:catalog:extract`. El comando concatena las partes `.b64`, valida base64/gzip y materializa `investigacion-integral.bib` y `source-register.csv`. Para validar las nueve partes, el SHA-256 original, los conteos, claves y correspondencia entre BibTeX y CSV, ejecuta `pnpm research:catalog:check`. El comando de validación también corre en CI.
+## Procedimiento de importación
 
-## Resultado estructural de la importación
+1. Copia el archivo original sin editarlo a `docs/research/bibliography/investigacion-integral.bib`.
+2. Comprueba que el SHA-256 coincida con el valor del manifiesto.
+3. Ejecuta `pnpm research:catalog:build` para generar `source-register.csv`.
+4. Ejecuta `pnpm research:catalog:check` para reconstruir el registro y comparar el resultado con el archivo versionado.
+5. Revisa las discrepancias de metadatos antes de usar una referencia en una publicación.
+
+Comandos:
+
+```bash
+sha256sum docs/research/bibliography/investigacion-integral.bib
+pnpm research:catalog:build
+pnpm research:catalog:check
+```
+
+El builder falla explícitamente cuando el archivo fuente no está presente o su hash no coincide. No reporta una importación exitosa por el hecho de que exista el suplemento.
+
+## Resultado estructural observado en el archivo local aportado
 
 | Indicador | Resultado |
 |---|---:|
-| Entradas originales | 248 |
-| Claves BibTeX repetidas en el archivo original | 0 |
+| Entradas BibTeX originales | 248 |
+| Claves duplicadas en el original | 0 |
 | Entradas originales con DOI | 219 |
 | Entradas originales con URL y sin DOI | 29 |
 | Entradas sin DOI ni URL | 0 |
-| DOI repetidos en el archivo original | 0 |
+| DOI repetidos | 0 |
 | Entradas sin año | 1 (`Tru00`) |
-| Títulos repetidos con claves distintas | 1 par (`Nis23`, `Tre26`) |
-| Suplementos de la guía previa | 4 (`Shi25`, `Boi25`, `Fet17`, `Phi22`) |
-| Registros en el catálogo resultante | 252 |
+| Títulos repetidos bajo claves diferentes | 1 par (`Nis23`, `Tre26`) |
+| Suplementos de la guía | 4 |
+| Total esperado del registro | 252 |
 
-Las 248 entradas originales se guardan intactas en partes base64 del archivo gzip; el validador confirma el SHA-256 del BibTeX descomprimido y `pnpm research:catalog:extract` materializa una copia sin modificar los bytes de origen. Los cuatro suplementos se mantienen en archivo separado para que el origen de cada registro sea auditable. El título repetido no se deduplica automáticamente: puede corresponder a una versión distinta o a metadatos duplicados y requiere revisión.
+El total 252 representa registros bibliográficos, no obras únicas. El título repetido no se deduplica automáticamente porque podría corresponder a versiones diferentes o a metadatos duplicados.
 
-## Validación de metadatos
+## Cuatro fuentes semilla suplementarias
 
-Se realizó cotejo web de metadatos de ocho fuentes semilla: Shi25, Boi25, Sta25c, Fet17, Phi22, Soi21, Wil16 y Car21. Esto no equivale a comprobar todas las 248 referencias ni a leer el texto completo.
+- `Shi25`: Progent: Programmable Privilege Control for LLM Agents, arXiv:2504.11703.
+- `Boi25`: DoomArena: A framework for Testing AI Agents Against Evolving Security Threats, arXiv:2504.14064.
+- `Fet17`: The Web SSO Standard OpenID Connect: In-depth Formal Security Analysis and Security Guidelines, DOI 10.1109/CSF.2017.20.
+- `Phi22`: OAuch: Exploring Security Compliance in the OAuth 2.0 Ecosystem, DOI 10.1145/3545948.3545955.
 
-Notas específicas:
+Estos cuatro registros se mantienen separados del BibTeX original. El suplemento no sustituye la verificación de la ficha editorial en el momento de citar.
 
-- `Shi25`: el registro arXiv identifica el trabajo como *Progent: Programmable Privilege Control for LLM Agents*.
-- `Boi25`: el registro de proyecto/arXiv identifica *DoomArena: A framework for Testing AI Agents Against Evolving Security Threats* y su lista de autores.
-- `Fet17` y `Phi22`: títulos, autores, conferencia y DOI cotejados contra IEEE y la ficha de OAuch/RAID.
-- `Sta25c`, `Wil16` y `Car21`: metadatos cotejados contra arXiv, PubMed y la página editorial.
-- `Soi21`: la entrada del archivo conserva año 2021, mientras la página editorial del DOI señala primera publicación en línea el 4 de enero de 2022. Revisar si se está citando el preprint o la versión editorial antes de corregir el año.
+## Notas de validación y límites
 
-El resto del catálogo permanece `not_checked` en validación externa. Un DOI sintácticamente válido no acredita que autor, título, año, venue y DOI correspondan entre sí. `metadata_validation_status=web_metadata_crosschecked` en cuatro registros suplementarios y en las fuentes semilla cotejadas significa cotejo de metadatos, no revisión de texto completo.
+Se cotejaron metadatos de ocho fuentes semilla (`Shi25`, `Boi25`, `Sta25c`, `Fet17`, `Phi22`, `Soi21`, `Wil16`, `Car21`). Ese trabajo no equivale a revisar las 248 referencias ni a leer los textos completos.
 
-## Lo que no se afirma
+- `Soi21` conserva el año del registro original; la ficha editorial indica primera publicación en línea el 4 de enero de 2022. Verificar si se cita preprint o versión editorial.
+- El resto del catálogo permanece pendiente de cotejo externo.
+- No se afirma que todas las referencias sean revisadas por pares.
+- No se afirma disponibilidad de PDF, lectura de texto completo ni permiso de almacenamiento o redistribución.
+- La cifra de 4,282 elementos de biblioteca mencionada en la investigación previa requiere un export íntegro y una conciliación independiente.
+- Esta bibliografía no equivale al corpus de runtime Isabella y no demuestra ingestión de textos por el runtime.
 
-- No se afirma que todos los registros sean obras únicas.
-- No se afirma que todas las obras sean revisadas por pares.
-- No se afirma que se hayan leído los resúmenes o textos completos.
-- No se afirma disponibilidad ni permiso de redistribución de los PDFs.
-- No se afirma que los 4,282 elementos mencionados en el workspace estén migrados.
-- No se equipara este catálogo con el corpus de runtime Isabella ni con un conteo de PDFs.
-
-Antes de una publicación académica, comprobar la ficha del editor, versión, DOI, año, autoría, tipo de publicación, licencia y cualquier diferencia. Cuando un PDF no pueda almacenarse legalmente, conservar metadatos, URL persistente y notas con atribución.
+No copiar PDFs completos a este repositorio hasta verificar licencia y permisos. En ausencia de permiso, conservar metadatos, DOI/URL, notas y síntesis breve con atribución.
