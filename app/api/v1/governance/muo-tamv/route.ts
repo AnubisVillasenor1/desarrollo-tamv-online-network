@@ -70,9 +70,11 @@ async function resolveOperator(request: Request) {
 export async function GET(request: Request): Promise<Response> {
   const operator = await resolveOperator(request).catch(() => null);
   if (!operator) return noStore({ success: false, error: "GOVERNANCE_OPERATOR_REQUIRED" }, 401);
-  const scopes = [...csvSet(process.env.MUO_ADMIN_SCOPES)];
+  const adminScopes = [...csvSet(process.env.MUO_ADMIN_SCOPES)];
+  const memberScopes = [...csvSet(process.env.MUO_MEMBER_SCOPES)];
   const acceptedLicenses = [...csvSet(process.env.MUO_ACCEPTED_LICENSES)];
-  const configured = Boolean(process.env.MUO_POLICY_VERSION?.trim()) && scopes.length > 0 && acceptedLicenses.length > 0 &&
+  const configured = Boolean(process.env.MUO_POLICY_VERSION?.trim()) &&
+    adminScopes.length > 0 && memberScopes.length > 0 && acceptedLicenses.length > 0 &&
     Boolean(process.env.BOOKPI_INTEGRITY_SECRET && process.env.BOOKPI_INTEGRITY_SECRET.length >= 32);
   return noStore({
     success: true,
@@ -80,7 +82,8 @@ export async function GET(request: Request): Promise<Response> {
     version: "1.1.0",
     configured,
     policyVersion: process.env.MUO_POLICY_VERSION?.trim() || null,
-    configuredActions: scopes,
+    configuredActions: adminScopes,
+    memberActions: memberScopes,
     acceptedLicenses,
     timeUpClear: process.env.TIME_UP_STATUS?.trim().toUpperCase() === "CLEAR",
     emergencyHalt: ["1", "true", "yes", "halted"].includes((process.env.TAMV_EMERGENCY_HALT ?? "").trim().toLowerCase()),

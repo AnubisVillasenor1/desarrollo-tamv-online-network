@@ -68,7 +68,10 @@ export async function POST(request: Request) {
   const acceptedLicenses = [...new Set(
     (process.env.MUO_ACCEPTED_LICENSES ?? "").split(",").map((value) => value.trim()).filter(Boolean),
   )];
-  if (!policyVersion || acceptedLicenses.length === 0) {
+  const memberScopes = new Set(
+    (process.env.MUO_MEMBER_SCOPES ?? "").split(",").map((value) => value.trim()).filter(Boolean),
+  );
+  if (!policyVersion || acceptedLicenses.length === 0 || !memberScopes.has("draft")) {
     return apiError("La compuerta M.U.O.-TAMV no está configurada.", 503);
   }
 
@@ -112,6 +115,9 @@ export async function POST(request: Request) {
   const gateHeaders = new Headers(request.headers);
   gateHeaders.set("Content-Type", "application/json");
   gateHeaders.set("Origin", new URL(request.url).origin);
+  gateHeaders.delete("Content-Length");
+  gateHeaders.delete("Content-Encoding");
+  gateHeaders.delete("Transfer-Encoding");
   gateHeaders.set("Idempotency-Key", `isabella-chat:${session.user.id}:${randomUUID()}`);
   const gateRequest = new Request(new URL("/api/v1/governance/muo-tamv", request.url), {
     method: "POST",

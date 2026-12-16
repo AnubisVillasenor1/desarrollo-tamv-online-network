@@ -10,7 +10,7 @@
 
 ## Configuración
 
-Configurar desde el gestor de secretos de despliegue: `MUO_POLICY_VERSION`, `MUO_ADMIN_SCOPES`, `MUO_ACCEPTED_LICENSES`, `TIME_UP_STATUS`, `TAMV_EMERGENCY_HALT` y `BOOKPI_INTEGRITY_SECRET` (mínimo 32 caracteres). La identidad procede de Better Auth y el rol de la tabla `user`; el consentimiento se verifica en `account_policy_consents` para `policy_key=tamv-governance:<license>` y la versión exacta. El consentimiento se registra mediante `POST /api/v1/governance/muo-tamv/consent`, con la versión vigente y la licencia aceptadas explícitamente.
+Configurar desde el gestor de secretos de despliegue: `MUO_POLICY_VERSION`, `MUO_ADMIN_SCOPES`, `MUO_MEMBER_SCOPES`, `MUO_ACCEPTED_LICENSES`, `TIME_UP_STATUS`, `TAMV_EMERGENCY_HALT` y `BOOKPI_INTEGRITY_SECRET` (mínimo 32 caracteres). La identidad procede de Better Auth y el rol de la tabla `user`; el consentimiento se verifica en `account_policy_consents` para `policy_key=tamv-governance:<license>` y la versión exacta. El consentimiento se registra mediante `POST /api/v1/governance/muo-tamv/consent`, con la versión vigente y la licencia aceptadas explícitamente.
 
 Antes de adjudicar, la ruta verifica íntegramente la cadena BookPI del actor con `bookpi_validate_actor_chain`. La evidencia se resuelve únicamente contra eventos BookPI visibles para el actor autenticado (`actor_id = human:<userId>`). Referencias ausentes o ajenas a ese actor causan REJECT. En Modo Isla no se permite publicar.
 

@@ -33,7 +33,7 @@ test("M.U.O. resolves consent evidence and validates BookPI before appending", (
 });
 
 test("M.U.O. chat gate has no permissive bypass for missing operator configuration", () => {
-  assert.match(chat, /if \(!policyVersion \|\| acceptedLicenses\.length === 0\)/);
+  assert.match(chat, /memberScopes\.has\("draft"\)/);
   assert.match(chat, /La compuerta M\.U\.O\.-TAMV no está configurada/);
   assert.match(gate, /MUO_PRODUCTION_REQUIRES_SHARED_POSTGRES_BOOKPI|MUO_AUDIT_CONFIGURATION_REQUIRED/);
 });
