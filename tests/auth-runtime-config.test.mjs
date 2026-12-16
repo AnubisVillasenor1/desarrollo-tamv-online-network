@@ -55,6 +55,18 @@ test("Vercel origins are accepted as canonical HTTPS fallbacks", () => {
   assert.doesNotThrow(() => assertAuthRuntimeConfig(candidate));
 });
 
+test("development uses the exact v0 runtime URL when it is the only canonical origin", () => {
+  const candidate = env({
+    NODE_ENV: "development",
+    APP_URL: undefined,
+    BETTER_AUTH_URL: undefined,
+    VERCEL_URL: undefined,
+    VERCEL_PROJECT_PRODUCTION_URL: undefined,
+    V0_RUNTIME_URL: "https://preview-example.v0.build",
+  });
+  assert.equal(resolveAuthBaseURL(candidate), "https://preview-example.v0.build");
+});
+
 test("development permits localhost HTTP but never exposes the secret", () => {
   const candidate = env({ NODE_ENV: "development", APP_URL: "http://localhost:3000", BETTER_AUTH_SECRET: undefined });
   assert.equal(resolveAuthBaseURL(candidate), "http://localhost:3000");

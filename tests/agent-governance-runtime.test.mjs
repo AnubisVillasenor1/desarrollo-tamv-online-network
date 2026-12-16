@@ -19,6 +19,10 @@ import { parseUnifiedGovernanceCard } from "../lib/governance/unified-card.ts";
 
 const AT = "2026-11-30T00:00:00.000Z";
 const AT2 = "2026-11-30T00:00:01.000Z";
+const TRUSTED_GOVERNANCE_CONTEXT = {
+  governanceFactors: { identity: true, authority: true, policy: true, evidence: true, safety: true },
+  consensusApprovals: 2,
+};
 
 function card(overrides = {}) {
   return parseUnifiedGovernanceCard({
@@ -152,6 +156,7 @@ test("unclassified intent is denied, recorded and never executes an effect", asy
     intentText: "Haz algo indeterminado",
     tool: "tool.web.read",
     evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
     effect: () => {
       called = true;
       return "should-not-run";
@@ -170,10 +175,60 @@ test("unclassified intent is denied, recorded and never executes an effect", asy
   assert.ok(result.merkle.leafCount >= 1);
 });
 
+test("missing governance factors and quorum never inherit truth from request context", async () => {
+  const governed = runtime();
+  let called = false;
+  const result = await governed.invoke({
+    requestId: "implicit-authority-1",
+    intentText: "Investiga la fuente",
+    tool: "tool.web.read",
+    evaluatedAt: AT,
+    context: {
+      identity: true,
+      authority: true,
+      policy: true,
+      evidence: true,
+      safety: true,
+      consensusApprovals: 99,
+    },
+    effect: () => {
+      called = true;
+      return "must-not-run";
+    },
+  });
+  assert.equal(result.decision.verdict, "DENY");
+  assert.equal(result.executed, false);
+  assert.equal(called, false);
+});
+
+test("rejects malformed timestamps, impact levels, and governance factor claims", async () => {
+  const governed = runtime();
+  const request = {
+    requestId: "invalid-governance-input-1",
+    intentText: "Investiga la fuente",
+    tool: "tool.web.read",
+    evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
+  };
+  await assert.rejects(
+    governed.invoke({ ...request, requestId: "invalid-date-1", evaluatedAt: "2026-02-31T00:00:00.000Z" }),
+    /valid canonical UTC timestamp/u,
+  );
+  await assert.rejects(
+    governed.invoke({ ...request, requestId: "invalid-impact-1", impact: 99 }),
+    /impact must be an integer between 0 and 4/u,
+  );
+  await assert.rejects(
+    governed.invoke({ ...request, requestId: "invalid-factor-1", governanceFactors: { identity: "true" } }),
+    /governanceFactors.identity must be a Boolean/u,
+  );
+});
+
 test("tool and path scopes fail closed before any effect", async () => {
   const governed = runtime();
   let called = 0;
   const base = {
+    ...TRUSTED_GOVERNANCE_CONTEXT,
     intentText: "Investiga la fuente",
     evaluatedAt: AT,
     effect: () => {
@@ -208,6 +263,7 @@ test("the kill switch denies an otherwise allowed action until explicitly resume
     intentText: "Investiga la fuente",
     tool: "tool.web.read",
     evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
   });
   assert.equal(halted.decision.verdict, "DENY");
   assert.equal(halted.decision.matchedRuleId, "CAP-KILL-SWITCH");
@@ -219,6 +275,7 @@ test("the kill switch denies an otherwise allowed action until explicitly resume
     intentText: "Investiga la fuente",
     tool: "tool.web.read",
     evaluatedAt: AT2,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
     effect: () => {
       called = true;
       return "ok";
@@ -242,6 +299,7 @@ test("credential-requiring tools fail closed and injected material is never seri
     tool: "tool.mail.send",
     credentialRefs: ["mail-ref"],
     evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
   });
   assert.equal(denied.decision.verdict, "DENY");
   assert.equal(denied.decision.matchedRuleId, "CAP-CREDENTIAL-UNAVAILABLE");
@@ -259,6 +317,7 @@ test("credential-requiring tools fail closed and injected material is never seri
     tool: "tool.mail.send",
     credentialRefs: ["mail-ref"],
     evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
     effect: ({ credentialHandles }) => `token=${credentialHandles[0].material} mail=someone@example.test`,
   });
 
@@ -288,6 +347,7 @@ test("escaped credential material is never serialized in effect summaries", asyn
     tool: "tool.mail.send",
     credentialRefs: ["mail-ref"],
     evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
     effect: ({ credentialHandles }) => ({ nested: [credentialHandles[0].material] }),
   });
 
@@ -308,6 +368,7 @@ test("budget exhaustion denies the next reservation", async () => {
     tool: "tool.web.read",
     estimatedCostUsd: 0.1,
     evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
   });
   assert.equal(first.decision.verdict, "ALLOW");
   assert.equal(first.budget.calls, 1);
@@ -318,6 +379,7 @@ test("budget exhaustion denies the next reservation", async () => {
     tool: "tool.web.read",
     estimatedCostUsd: 0.1,
     evaluatedAt: AT2,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
   });
   assert.equal(second.decision.verdict, "DENY");
   assert.equal(second.decision.matchedRuleId, "CAP-BUDGET");
@@ -334,6 +396,7 @@ test("human approval downgrades ALLOW, queues it and blocks the effect", async (
     intentText: "Procesa el pago con checkout",
     tool: "tool.billing.charge",
     evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
     effect: () => {
       called = true;
       return "charged";
@@ -438,6 +501,7 @@ test("a constructor cannot resume a required kill switch", async () => {
     intentText: "Investiga la fuente",
     tool: "tool.web.read",
     evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
     effect: () => {
       called = true;
       return "should-not-run";
@@ -456,6 +520,7 @@ test("request IDs are single-use and evaluation time cannot move backwards", asy
     intentText: "Investiga la fuente",
     tool: "tool.web.read",
     evaluatedAt: AT2,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
   };
   assert.equal((await governed.invoke(request)).decision.verdict, "ALLOW");
   await assert.rejects(governed.invoke(request), /already used/);

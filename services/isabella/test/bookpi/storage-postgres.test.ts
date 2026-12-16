@@ -118,3 +118,39 @@ describe("BookPI PostgreSQL adapter contract", () => {
   });
 
 });
+
+
+  it("deduplicates a BookPI source event id and rejects reuse with different content", async () => {
+    let persisted: Record<string, unknown> | null = null;
+    let insertCount = 0;
+    const pool: PostgresLike = {
+      query: async (sql, values = []) => {
+        if (sql.includes("meta->>'source_event_id'")) {
+          return { rows: persisted ? [persisted] : [] };
+        }
+        if (sql.includes("ORDER BY sequence DESC LIMIT 1")) {
+          return { rows: persisted ? [persisted] : [] };
+        }
+        if (sql.startsWith("INSERT INTO")) {
+          insertCount += 1;
+          persisted = {
+            id: values[0], type: values[1], sequence: values[2], prev_hash: values[3],
+            timestamp: values[4], actor_id: values[5], payload: values[6],
+            schema_version: values[7], meta: values[8], header: values[9],
+            hash: values[10], integrity: values[11], canonical: values[12],
+          };
+        }
+        return { rows: [] };
+      },
+    };
+    const storage = createPostgresStorage(pool);
+    const seed = makeSeed({ meta: { source_event_id: "msr-f/certificate/" + "a".repeat(64) } });
+    const first = await storage.appendEvent(seed);
+    const replay = await storage.appendEvent(seed);
+    expect(insertCount).toBe(1);
+    expect(replay.id).toBe(first.id);
+    await expect(storage.appendEvent(makeSeed({
+      payload: { different: true },
+      meta: { source_event_id: "msr-f/certificate/" + "a".repeat(64) },
+    }))).rejects.toThrow("BOOKPI_SOURCE_EVENT_ID_REUSED");
+  });

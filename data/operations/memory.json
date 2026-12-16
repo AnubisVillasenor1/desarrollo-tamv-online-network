@@ -211,17 +211,17 @@
       "last_reviewed": "2026-11-30"
     },
     {
-      "id": "ops:isabella:deepseek-governed-gateway",
+      "id": "ops:isabella:foundation-model-gateway",
       "kind": "fact",
-      "topic": "Modelo externo opcional y gobernado",
-      "statement": "Isabella conserva su modo determinista por defecto. El backend DeepSeek es opcional, exige credencial, valida modelo y host, evalúa la acción con LUMEN, exige aprobación humana para datos restringidos, redacta secretos y correos, y devuelve auditoría con digests. No ejecuta herramientas ni persiste la conversación.",
+      "topic": "Pasarela de modelo fundacional gobernada",
+      "statement": "ISA-API y el agente web usan AI SDK con Vercel AI Gateway y un modelo provider/model configurado en servidor. LUMEN, consentimiento, aprobación para datos restringidos, redacción de entradas y salidas, reserva de presupuesto y auditoría preceden o acompañan la inferencia. El chat interno no ejecuta herramientas ni persiste conversaciones; el razonamiento interno no se devuelve. Las tarifas deben corresponder al modelo seleccionado.",
       "status": "verified",
       "sensitivity": "public",
       "owner_action": false,
-      "source": { "collection": "tamv-repo", "ref": "2026-11-30", "captured_at": "2026-11-30" },
-      "evidence": ["lib/isabella/model/gateway.ts", "tests/isabella-model.test.mjs", "docs/architecture/isabella-model-gateway.md"],
-      "tags": ["isabella", "modelo", "gobernanza", "deepseek"],
-      "last_reviewed": "2026-11-30"
+      "source": { "collection": "tamv-repo", "ref": "2026-12-15", "captured_at": "2026-12-15" },
+      "evidence": ["lib/isabella/model/gateway.ts", "tests/isabella-model.test.mjs", "docs/architecture/isabella-unified-model.md", "docs/architecture/ai-usage-billing-controls.md"],
+      "tags": ["isabella", "modelo", "gobernanza", "ai-gateway"],
+      "last_reviewed": "2026-12-15"
     },
     {
       "id": "ops:isabella:mediate-403",

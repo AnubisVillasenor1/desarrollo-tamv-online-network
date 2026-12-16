@@ -77,3 +77,10 @@ test('TTL cache expires entries', async () => {
   const cache = new TTLCache({ ttlMs: 10 }); cache.set('k', {ok:true});
   await new Promise(r => setTimeout(r, 20)); assert.equal(cache.get('k'), undefined);
 });
+
+test('TTL cache rejects oversized values and unbounded capacities', () => {
+  const cache = new TTLCache();
+  cache.set('large', 'x'.repeat(128 * 1024 + 1));
+  assert.equal(cache.get('large'), undefined);
+  assert.throws(() => new TTLCache({ maxEntries: 501 }), /invalid_cache_capacity/);
+});

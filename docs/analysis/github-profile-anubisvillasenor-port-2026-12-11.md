@@ -89,7 +89,7 @@ Desde `services/isabella`:
 ```text
 node node_modules/vitest/vitest.mjs run test/commerce/social-wall.test.ts test/routes/social-wall.test.ts
 pnpm --dir services/isabella exec tsc --noEmit
-node scripts/route-inventory.mjs
+node services/isabella/scripts/route-inventory.mjs
 ```
 
 Desde la raíz:

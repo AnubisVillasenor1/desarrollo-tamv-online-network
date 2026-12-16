@@ -23,6 +23,7 @@ export type AuthEnvironment = Readonly<{
   BETTER_AUTH_URL?: string | undefined;
   VERCEL_URL?: string | undefined;
   VERCEL_PROJECT_PRODUCTION_URL?: string | undefined;
+  V0_RUNTIME_URL?: string | undefined;
   BETTER_AUTH_SECRET?: string | undefined;
 }>;
 
@@ -65,6 +66,7 @@ export function resolveAuthBaseURL(env: AuthEnvironment): string | null {
     env.BETTER_AUTH_URL,
     env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined,
     env.VERCEL_URL ? `https://${env.VERCEL_URL}` : undefined,
+    env.V0_RUNTIME_URL,
   ];
   for (const candidate of candidates) {
     const origin = normalizeOrigin(candidate, allowLocalhost);

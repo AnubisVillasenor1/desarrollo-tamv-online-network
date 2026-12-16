@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const REPO_ROOT = process.cwd();
+const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const SRC_DIR = path.join(REPO_ROOT, "src");
 const TYPES_FILE = path.join(REPO_ROOT, "src", "inference", "types.ts");
 const API_BLUEPRINT = path.join(REPO_ROOT, "docs", "spec", "BLUEPRINT-API-v4.2.0.md");
@@ -170,12 +170,12 @@ function collectRouteReferences() {
       }
       if (!inPaths) continue;
 
-      const pathMatch = line.match(/^  (\/[^:]+):\s*$/);
+      const pathMatch = line.match(/^ {2}(\/[^:]+):\s*$/);
       if (pathMatch) {
         currentPath = pathMatch[1].replace(/\{([^}]+)\}/g, ":$1");
         continue;
       }
-      const methodMatch = line.match(/^    (get|post|put|patch|delete):\s*$/i);
+      const methodMatch = line.match(/^ {4}(get|post|put|patch|delete):\s*$/i);
       if (currentPath && methodMatch) {
         record(
           currentPath,

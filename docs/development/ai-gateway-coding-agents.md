@@ -1,5 +1,7 @@
 # AI Gateway for TAMV and coding agents
 
+> This is **Vercel AI Gateway** for model inference. It is separate from TryGateway, the SSH/MCP remote-server service described in [the TryGateway guide](trygateway-remote-server.md).
+
 ## Scope
 
 TAMV's server-side Isabella agent uses the Vercel AI SDK Gateway provider. The model is selected by `TAMV_ISABELLA_MODEL`; its default preserves the existing `openai/gpt-5-mini` selection. Configure a model ID only after confirming it appears in the live catalog:

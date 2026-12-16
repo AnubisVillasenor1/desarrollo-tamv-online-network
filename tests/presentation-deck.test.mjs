@@ -53,6 +53,17 @@ test("el renderizado HTML escapa contenido no confiable", () => {
   assert.ok(!html.includes("<script>alert(1)</script>"));
   assert.match(html, /&lt;script&gt;/);
   assert.match(html, /scroll-snap-type/);
+  assert.match(html, /color-scheme: light/);
+  assert.match(html, /--bg:#f7f9fc/);
+  assert.doesNotMatch(html, /color-scheme: dark|--bg:#0b1020/);
+});
+
+test("parseScorecard rejects missing rows, mixed denominators, and non-conserving totals", () => {
+  const valid = read("docs/production/readiness-scorecard.md");
+  assert.equal(parseScorecard(valid).verified.points, 65);
+  assert.equal(parseScorecard(valid.replace("| Ausente | 0 / 100 | 0 % |", "")), null);
+  assert.equal(parseScorecard(valid.replace("| Ausente | 0 / 100 | 0 % |", "| Ausente | 0 / 99 | 0 % |")), null);
+  assert.equal(parseScorecard(valid.replace("| Ausente | 0 / 100 | 0 % |", "| Ausente | 1 / 100 | 1 % |")), null);
 });
 
 test("el Markdown conserva fuentes y declara los límites", () => {

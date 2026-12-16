@@ -168,11 +168,19 @@ export class WANClient extends EventEmitter {
 
     if (typeof file === 'string') {
       // URL or base64
-      if (file.startsWith('http')) {
-        // Fetch and upload
-        const response = await fetch(file);
+      if (/^https?:\/\//i.test(file)) {
+        const sourceUrl = new URL(file);
+        const trustedOrigin = new URL(this.config.spaceUrl).origin;
+        if (sourceUrl.origin !== trustedOrigin) {
+          throw new Error('IMAGE_URL_ORIGIN_NOT_ALLOWED');
+        }
+        // Avoid following a redirect to a host that has not passed the origin check.
+        const response = await fetch(sourceUrl, { redirect: 'manual' });
+        if (!response.ok) throw new Error(`IMAGE_URL_FETCH_FAILED: ${response.status}`);
         const blob = await response.blob();
         formData.append('files', blob, filename);
+      } else if (/^[a-z][a-z\d+.-]*:/i.test(file)) {
+        throw new Error('IMAGE_URL_SCHEME_NOT_ALLOWED');
       } else {
         // Assume base64
         const buffer = Buffer.from(file, 'base64');

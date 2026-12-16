@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { authorizeEvolutionApi } from "../governance/evolution-api-auth.ts";
+import { evaluateCapability, type CapabilityEnvironment } from "./agent-capability-policy.ts";
 import { authorizeIsabellaCapability, type IsabellaGovernanceContext, type IsabellaGovernanceResult } from "../governance/isabella-policy-gate.ts";
 import {
   MEMORY_KINDS,
@@ -28,7 +29,7 @@ import { simulate, validateArgusInput } from "./argus.ts";
 import { LATIDO_TOY_MAX_STEPS, latidoHealth, latidoToyRun } from "./latido.ts";
 import { evaluateAction, routeIntent } from "./lumen.ts";
 import { aesthetic, antifragile, meshPlan, planWorkflow, resonance, timeUp } from "./kernel.ts";
-import { chatWithDeepSeek, loadDeepSeekConfig } from "./model/index.ts";
+import { chatWithModel, loadModelConfig } from "./model/index.ts";
 import type { ModelChatInput, ModelRuntime } from "./model/index.ts";
 import type {
   ArgusInput,
@@ -177,14 +178,14 @@ export function isabellaManifest() {
   return {
     name: "ISA-API",
     version: "v.GENESIS",
-    modelDependency: "optional",
+    modelDependency: "vercel-ai-gateway",
     skills: [
       { id: "skill.orion", name: "ORION", purpose: "Arqueología cognitiva sobre el corpus local." },
       { id: "skill.sophia", name: "SOPHIA", purpose: "Síntesis extractiva con citas y vacíos." },
       { id: "skill.argus", name: "ARGUS", purpose: "Simulación heurística de impacto y riesgo." },
       { id: "skill.mnemos", name: "MNEMOS", purpose: "Memoria canónica con evidencia y hash." },
       { id: "skill.lumen", name: "LUMEN", purpose: "Gobernanza constitucional fail-closed." },
-      { id: "skill.deepseek", name: "DeepSeek", purpose: "Modelo externo opcional, gobernado y sin herramientas." },
+      { id: "skill.foundation-model", name: "Foundation model gateway", purpose: "Inferencia externa configurable, gobernada y sin herramientas." },
       { id: "skill.nanolize", name: "Nanolize", purpose: "Análisis estático de reducciones de código; no ejecuta código." },
       { id: "skill.latido", name: "LATIDO-G", purpose: "Sidecar de simulación zero-order y gobernanza criptográfica; desactivado sin configuración." },
     ],
@@ -215,8 +216,8 @@ export function isabellaManifest() {
       "POST nanolize/analyze",
     ],
     limits: [
-      "El modo por defecto es determinista y local: no usa red ni modelos generativos.",
-      "model/chat requiere DEEPSEEK_API_KEY o un runtime inyectado; sin credencial responde 503.",
+      "Las rutas de búsqueda y memoria son locales y deterministas; model/chat usa un modelo externo mediante Vercel AI Gateway.",
+      "model/chat selecciona el TAMV_ISABELLA_MODEL configurado en servidor; el cliente no puede cambiarlo ni enviar claves de proveedor.",
       "operations/search devuelve memoria versionada con su estado; no es una sonda en vivo.",
       "No sustituye revisión humana ni certificación externa.",
       "La memoria en proceso no es durable; la durabilidad pertenece a MSR/BookPI.",
@@ -247,19 +248,45 @@ export async function handleIsabellaRequest(
     return error(governance.status, governance.code, governance.reason);
   }
 
+  // Apply the TAMV capability policy at internal read-only dispatch boundaries
+  // not covered by the signed LATAMV effectful-route map. The internal bearer
+  // token is verified above; scope and purpose are assigned server-side.
+  const guardedCapability =
+    method === "POST" && route === "orion/search"
+      ? { id: "knowledge.search" as const, scope: "knowledge:read", purpose: "isabella-orion-search" }
+      : method === "POST" && route === "mnemos/verify"
+        ? { id: "evidence.verify" as const, scope: "evidence:verify", purpose: "isabella-mnemos-verify" }
+        : method === "GET" && path[0] === "mnemos" && path[1] === "record" && Boolean(path[2])
+          ? { id: "memory.read" as const, scope: "memory:read", purpose: "isabella-mnemos-read" }
+          : null;
+  if (guardedCapability) {
+    const configuredEnvironment = env.NODE_ENV;
+    const environment: CapabilityEnvironment =
+      configuredEnvironment === "production"
+        ? "production"
+        : configuredEnvironment === "test"
+          ? "test"
+          : "development";
+    const capabilityDecision = evaluateCapability(guardedCapability.id, {
+      authenticated: true,
+      grantedScopes: [guardedCapability.scope],
+      purpose: guardedCapability.purpose,
+      environment,
+    });
+    if (!capabilityDecision.allowed) {
+      return error(403, `CAPABILITY_POLICY_${capabilityDecision.reasonCode}`, capabilityDecision.reason);
+    }
+  }
+
   try {
     if (method === "POST" && route === "model/chat") {
-      const configured =
-        options.model ??
-        (() => {
-          const loaded = loadDeepSeekConfig(env);
-          return loaded.ok && loaded.config ? { config: loaded.config } : null;
-        })();
+      const loaded = options.model ? null : loadModelConfig(env);
+      const configured = options.model ?? (loaded?.ok && loaded.config ? { config: loaded.config } : null);
       if (!configured) {
         return error(
           503,
-          "MODEL_NOT_CONFIGURED",
-          "Configura DEEPSEEK_API_KEY para habilitar el modelo externo de Isabella.",
+          "MODEL_INVALID_CONFIG",
+          loaded?.detail ?? "TAMV_ISABELLA_MODEL no tiene una configuración válida.",
         );
       }
       const body = await readBody(request);
@@ -287,7 +314,7 @@ export async function handleIsabellaRequest(
             ? (body.value.model as ModelChatInput["model"])
             : undefined,
       };
-      const result = await chatWithDeepSeek(input, configured);
+      const result = await chatWithModel(input, configured);
       if (!result.ok) {
         return json(result.status, {
           success: false,
@@ -300,7 +327,7 @@ export async function handleIsabellaRequest(
         success: true,
         traceId,
         data: {
-          provider: "deepseek",
+          provider: "vercel-ai-gateway",
           model: result.audit.model,
           content: result.content,
           usage: result.usage,

@@ -77,3 +77,11 @@ La política se entrega por `LATAMV_GOVERNANCE_POLICY_JSON` y el manifiesto de c
 
 
 La puerta de política también exige que las dos firmas Ed25519 válidas procedan de claves activas de federaciones LATAMV distintas; dos claves de una sola federación no satisfacen el quórum de instalación.
+
+## Pasarela del modelo fundacional
+
+La API generativa interna y el agente web comparten `TAMV_ISABELLA_MODEL` y usan el AI SDK con Vercel AI Gateway. El valor es un identificador `provider/model` validado en servidor; el cliente no puede seleccionar otro modelo. En el runtime compatible de Vercel, la autenticación de Gateway la proporciona la plataforma y la aplicación no guarda claves de proveedor.
+
+`lib/isabella/model/gateway.ts` conserva la secuencia fail-closed: validación → LUMEN (`skill.foundation-model`, recurso `provider:vercel-ai-gateway`) → consentimiento y aprobación humana para datos restringidos → redacción de entradas → reserva de presupuesto si está activa → inferencia con reintentos automáticos deshabilitados → conciliación de uso y auditoría. Las salidas también se redactan o descartan si contienen material sensible. El endpoint no ejecuta herramientas, no persiste la conversación y no devuelve el texto de razonamiento interno.
+
+Los límites se configuran con `TAMV_ISABELLA_MAX_OUTPUT_TOKENS`, `TAMV_ISABELLA_TIMEOUT_MS` y `TAMV_ISABELLA_REASONING`; no se requiere una clave de proveedor ni configuración de host específica. Si se cambia el modelo, el operador debe comprobar que las tarifas `TAMV_AI_*` coincidan con ese modelo antes de activar la imposición de presupuesto. La síntesis de PAT usa la misma pasarela sólo cuando la política permite procesamiento externo y transferencia jurisdiccional, y cuando el consentimiento exigido está presente. Las políticas LATAMV firmadas que aún nombren `provider:deepseek` no autorizan este nuevo recurso; antes de activar la ruta en un entorno gobernado, el titular debe emitir y desplegar una política firmada con `provider:vercel-ai-gateway` y una revisión que respete `LATAMV_GOVERNANCE_MIN_REVISION`.

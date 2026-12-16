@@ -24,13 +24,13 @@ test("legacy landing-page body is not rendered beside the new console", () => {
   assert.doesNotMatch(home, /<HomeVisualBand/);
   assert.match(consoleSource, /className="sovereign-hero" id="consola-soberana"/);
   assert.doesNotMatch(consoleSource, /id="inicio"/);
-  assert.equal((home.match(/id="inicio"/g) ?? []).length, 1);
+  assert.equal((home.match(/id="inicio"/g) ?? []).length, 0);
   assert.match(consoleSource, /id="contacto"/);
   assert.match(fingerprint, /sovereign-footer-integrity container" id="contacto"/);
 });
 
-test("page metadata identifies the product as TAMV Living Atlas in Spanish and English", async () => {
+test("page metadata identifies the institutional product in Spanish and English", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /TAMV Living Atlas — Sovereign digital infrastructure/);
-  assert.match(page, /TAMV Living Atlas — Infraestructura digital soberana/);
+  assert.match(page, /TAMV — Learn, research and create together/);
+  assert.match(page, /TAMV — Aprende, investiga y crea en comunidad/);
 });

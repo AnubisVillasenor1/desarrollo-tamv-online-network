@@ -36,6 +36,7 @@ services:
       - ./infra/db/migrations/003_commerce_tenant_isolation_rls.sql:/docker-entrypoint-initdb.d/10-003_commerce_tenant_isolation_rls.sql:ro
       - ./infra/db/migrations/004_commerce_webhook_idempotency.sql:/docker-entrypoint-initdb.d/10-004_commerce_webhook_idempotency.sql:ro
       - ./infra/db/migrations/005_commerce_persistent_subscriptions.sql:/docker-entrypoint-initdb.d/10-005_commerce_persistent_subscriptions.sql:ro
+      - ./infra/db/migrations/006_bookpi_source_event_dedupe.sql:/docker-entrypoint-initdb.d/10-006_bookpi_source_event_dedupe.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U isabella_admin -d isabella_db"]
       interval: 10s

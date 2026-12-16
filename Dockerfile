@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
-# TAMV Online Network: imagen de la aplicación Next.js (App Router, Node 22).
+# TAMV Online Network: imagen de la aplicación Next.js (App Router, Node 24).
 # Build:  docker build -t tamv/web .
 # Run:    ver docker-compose.yml (postgres + latido-g + web). Los secretos NUNCA se hornean en la imagen.
 
-FROM node:22-bookworm-slim AS base
+FROM node:24-bookworm-slim AS base
 ENV NEXT_TELEMETRY_DISABLED=1 PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 # Activa la versión exacta declarada en package.json para que --frozen-lockfile
 # no falle por diferencias de versión de pnpm en el entorno de build.

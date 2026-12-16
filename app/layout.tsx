@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { DocumentLanguage } from '@/components/shared/document-language'
 import { AnalyticsConsent } from '@/components/privacy/analytics-consent'
+import { TamvSoundProvider } from '@/components/shared/tamv-sound-control'
 import { getSiteOrigin } from '@/lib/seo'
 import './globals.css'
 import './memberships.css'
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
     title: 'TAMV Online Network — El futuro digital necesita raíces',
     description:
       'Investigación, tecnología y memoria territorial desde México y Latinoamérica.',
-    images: [{ url: '/tamv-official.jpg', alt: 'Logotipo oficial de TAMV Online Network' }],
+    images: [{ url: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Designer%20%282%29-PAOVju6OuDpAL74SbPrvSP3K7mV3bT.png', alt: 'Emblema oficial de TAMV Open Science' }],
   },
   twitter: {
     card: 'summary',
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
     description: 'Investigación, tecnología y memoria territorial desde México.',
   },
   icons: {
-    icon: [{ url: '/tamv-official.jpg', type: 'image/jpeg' }],
+    icon: [{ url: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Designer%20%282%29-PAOVju6OuDpAL74SbPrvSP3K7mV3bT.png', type: 'image/png' }],
   },
 }
 
@@ -71,11 +72,13 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="es" className={`${sans.variable} ${serif.variable} bg-background`} suppressHydrationWarning>
       <body className="antialiased">
-        <Suspense fallback={null}><DocumentLanguage /></Suspense>
-        {children}
-        {process.env.NODE_ENV === "production" && <AnalyticsConsent />}
+        <TamvSoundProvider>
+          <Suspense fallback={null}><DocumentLanguage /></Suspense>
+          {children}
+          {process.env.NODE_ENV === "production" && <AnalyticsConsent />}
+        </TamvSoundProvider>
       </body>
     </html>
   )

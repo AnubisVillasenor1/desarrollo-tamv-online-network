@@ -74,12 +74,28 @@ function validBody(body: unknown): body is ReceiptBody {
     Number.isSafeInteger(body.epoch) && Number(body.epoch) >= 0 &&
     (body.lane === "strong_k1" || body.lane === "eventual_kn") &&
     Number.isSafeInteger(body.slot) && Number(body.slot) >= 0 &&
-    (body.lane !== "strong_k1" || body.slot === 0) &&
     (body.parent === "genesis" || (typeof body.parent === "string" && HASH.test(body.parent))) &&
     typeof body.child === "string" && HASH.test(body.child) &&
     Number.isSafeInteger(hlc.p) && Number(hlc.p) >= 0 &&
     Number.isSafeInteger(hlc.l) && Number(hlc.l) >= 0 &&
     typeof hlc.node === "string" && hlc.node.length > 0 && hlc.node.length <= 128;
+}
+
+/** Canonical bytes shared by validator vote signing and verification. */
+export function quorumCertSignableBytes(body: ReceiptBody): Buffer {
+  if (!validBody(body)) throw new TypeError("Invalid MSR-F receipt body");
+  return Buffer.concat([MSR_F_DOMAIN, Buffer.from(canonicalizeStrict(body), "utf8")]);
+}
+
+/** Verify one validator's vote without lowering the certificate quorum rule. */
+export function verifyValidatorVote(body: ReceiptBody, signature: SigEntry, membership: Membership): boolean {
+  if (!validBody(body) || !membership || body.federation !== membership.federation ||
+      body.epoch !== membership.epoch || !signature || signature.alg !== "ed25519" ||
+      typeof signature.validator !== "string" || typeof signature.sig !== "string") return false;
+  const validator = membership.validators?.[signature.validator];
+  const allowed = new Set(membership.allowedAlgs ?? ["ed25519"]);
+  return !!validator && validator.alg === signature.alg && allowed.has(signature.alg) &&
+    verifyEd25519Hex(validator.pub, quorumCertSignableBytes(body), signature.sig);
 }
 
 function validPublicKeyHex(value: unknown): value is string {
@@ -126,7 +142,7 @@ export function verifyQuorumCert(cert: QuorumCert, membership: Membership): Veri
 
   let message: Buffer;
   try {
-    message = Buffer.concat([MSR_F_DOMAIN, Buffer.from(canonicalizeStrict(body), "utf8")]);
+    message = quorumCertSignableBytes(body);
   } catch {
     return { ok: false, reason: "BAD_BODY" };
   }

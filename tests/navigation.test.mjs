@@ -131,11 +131,12 @@ test("public research page loads its catalog independently from the federated se
   assert.match(topicCatalog, /Retry catalog/);
 });
 
-test("supplied homepage banner is the first main element and is not hidden by legacy rules", () => {
-  assert.match(home, /<main id="contenido" lang=\{locale\}>\s*<section id="inicio" className="tamv-hero-banner"/);
+test("supplied homepage banner remains visible and is not hidden by legacy rules", () => {
+  assert.match(home, /<main id="contenido" lang=\{locale\}>[\s\S]*<section className="tamv-hero-banner"/);
   assert.match(home, /src="\/tamv-hero-banner\.jpg"/);
   assert.match(home, /fetchPriority="high"/);
-  assert.match(globals, /main#contenido > :not\(\.sovereign-hero\):not\(\.sovereign-workspace\):not\(\.tamv-hero-banner\)/);
+  assert.match(globals, /main#contenido\s*>\s*:not\(/);
+  assert.match(globals, /:not\(\.tamv-hero-banner\)/);
   assert.match(pearl, /@keyframes tamv-hero-reveal/);
   assert.match(pearl, /@keyframes tamv-hero-drift/);
   assert.match(pearl, /@media \(prefers-reduced-motion: reduce\)/);

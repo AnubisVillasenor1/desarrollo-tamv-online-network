@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { ArrowUpRight, Menu, Search, UserRound, X } from "lucide-react"
+import { ArrowUpRight, Compass, Menu, Search, UserRound, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { TamvDonationCTA } from "@/components/shared/tamv-donation-cta"
@@ -10,6 +10,7 @@ import { authClient } from "@/lib/auth-client"
 import { localizedPath, type Locale } from "@/lib/i18n"
 import { discoveryNavigation, isNavigationPathActive, navigationLabel, primaryNavigation } from "@/lib/navigation"
 import { TamvAssistant } from "@/components/tamv-assistant"
+import { notifyTamvInteraction, TamvSoundControl } from "@/components/shared/tamv-sound-control"
 
 export function TamvSiteHeader({ locale = "es" }: { locale?: Locale }) {
   const pathname = usePathname()
@@ -45,10 +46,10 @@ export function TamvSiteHeader({ locale = "es" }: { locale?: Locale }) {
 
   return <>
     <header className="site-header" lang={locale}>
-      <div className="utility-bar"><div className="container utility-inner"><span>{english ? "RESEARCH · TECHNOLOGY · LIVING MEMORY" : "INVESTIGACIÓN · TECNOLOGÍA · MEMORIA VIVA"}</span><span>{english ? "MINERAL DEL MONTE · HIDALGO · MEXICO" : "MINERAL DEL MONTE · HIDALGO · MÉXICO"}</span></div></div>
+      <div className="utility-bar"><div className="container utility-inner"><span>{english ? "RESEARCH · TECHNOLOGY · LIVING MEMORY" : "INVESTIGACIÓN · TECNOLOGÍA · MEMORIA VIVA"}</span><div className="utility-actions"><span>{english ? "MINERAL DEL MONTE · HIDALGO · MEXICO" : "MINERAL DEL MONTE · HIDALGO · MÉXICO"}</span><TamvSoundControl locale={locale} /></div></div></div>
       <div className="container header-inner">
-        <Link className="brand-lockup" href={homeHash} aria-label={english ? "TAMV Online Network, home" : "TAMV Online Network, inicio"} onClick={closeMenu}><span className="brand-mark" aria-hidden="true" /><span className="brand-type"><strong>TAMV</strong><small>ONLINE NETWORK</small></span></Link>
-        <form className="header-search" action={`${localizedPath("/investigacion", locale)}#buscador-federado`} method="get" role="search"><label className="sr-only" htmlFor="tamv-global-search">{english ? "Search public research metadata" : "Buscar metadatos públicos de investigación"}</label><Search aria-hidden="true" /><input type="hidden" name="lang" value={locale} /><input id="tamv-global-search" type="search" name="q" minLength={3} maxLength={180} required autoComplete="off" placeholder={english ? "Search research…" : "Buscar investigación…"} /><button type="submit" aria-label={english ? "Submit search" : "Enviar búsqueda"}>{english ? "Search" : "Buscar"}</button></form>
+        <Link className="brand-lockup" href={homeHash} aria-label={english ? "TAMV Online Network, home" : "TAMV Online Network, inicio"} onClick={closeMenu}><img className="brand-mark" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Designer%20%282%29-PAOVju6OuDpAL74SbPrvSP3K7mV3bT.png" alt="" aria-hidden="true" /><span className="brand-type"><strong>TAMV</strong><small>ONLINE NETWORK</small></span></Link>
+        <form className="header-search" action={`${localizedPath("/investigacion", locale)}#buscador-federado`} method="get" role="search" onSubmit={() => notifyTamvInteraction()}><label className="sr-only" htmlFor="tamv-global-search">{english ? "Search public research metadata" : "Buscar metadatos públicos de investigación"}</label><Search aria-hidden="true" /><input type="hidden" name="lang" value={locale} /><input id="tamv-global-search" type="search" name="q" minLength={3} maxLength={180} required autoComplete="off" placeholder={english ? "Search research…" : "Buscar investigación…"} /><button type="submit" aria-label={english ? "Submit search" : "Enviar búsqueda"}>{english ? "Search" : "Buscar"}</button></form>
         <nav className={`primary-navigation${menuOpen ? " is-open" : ""}`} id="primary-navigation" aria-label={english ? "Main navigation" : "Navegación principal"}>
           <div className="nav-links">
             {primaryNavigation.map((link) => <Link key={link.href} href={localizedPath(link.href, locale)} aria-current={isNavigationPathActive(pathname, link.href) ? "page" : undefined} onClick={closeMenu}>{navigationLabel(link, locale)}</Link>)}
@@ -67,6 +68,7 @@ export function TamvSiteHeader({ locale = "es" }: { locale?: Locale }) {
           </div>
           <div className="nav-secondary">
             <TamvDonationCTA locale={locale} variant="compact" />
+            <Link className="nav-help" href={localizedPath("/guia", locale)} onClick={closeMenu}><Compass aria-hidden="true" />{english ? "Guided tour" : "Recorrido guiado"}</Link>
             <Link className="nav-contact" href={contactHash} onClick={closeMenu}>{english ? "Contact" : "Contacto"} <ArrowUpRight aria-hidden="true" /></Link>
           </div>
         </nav>

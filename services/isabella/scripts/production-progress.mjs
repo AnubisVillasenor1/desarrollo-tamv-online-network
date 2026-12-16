@@ -39,7 +39,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
-const ROOT = process.cwd();
+const ROOT = path.resolve(import.meta.dirname, "..");
 const EVIDENCE_FILE = path.join(ROOT, 'docs/status/production-progress-evidence.json');
 const ROUTE_INVENTORY = 'docs/api/route-inventory.json';
 const CAPABILITY_REGISTRY = 'src/lib/lib/capability-registry.ts';

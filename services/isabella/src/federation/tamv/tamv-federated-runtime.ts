@@ -1,16 +1,11 @@
 /**
- * TAMV Federated Runtime Ω - Heptafederated Cognitive Mesh
- * state: engine-generated
- * Part of ISABELLA-Q Ω Cognitive Architecture
+ * Experimental in-memory cognitive-domain simulation; not a production federation runtime.
  *
- * Implements 7 federations with consensus, memory mesh, experts, policy, telemetry:
- * 1. IDENTITY - Identity & Access Federation
- * 2. COGNITION - Reasoning & Inference Federation
- * 3. MEMORY - Knowledge & Memory Federation
- * 4. GOVERNANCE - Policy & Compliance Federation
- * 5. VALUE - Economics & Settlement Federation
- * 6. EXPERIENCE - Interface & Interaction Federation
- * 7. SECURITY - Threat & Protection Federation
+ * The domain labels below are internal subsystem names, not the canonical seven YUN
+ * federation identities in `src/federation/registry.ts`. This prototype has no network
+ * transport, durable consensus log, configured stable node identity, or authenticated
+ * message signatures. Its health and telemetry must never be represented as operational
+ * evidence. Persistent federated receipts use the separate MSR-F runtime.
  */
 
 import { EventEmitter } from 'node:events';
@@ -90,6 +85,7 @@ export interface FederationMessage {
   readonly to?: string; // undefined = broadcast
   readonly payload: unknown;
   readonly timestamp: number;
+  /** Unkeyed prototype digest; this field is not an authenticated signature. */
   readonly signature: string;
   readonly metadata: Record<string, unknown>;
 }
@@ -223,6 +219,8 @@ export interface RoutingPolicy {
 }
 
 export interface TelemetrySnapshot {
+  readonly mode: "simulation";
+  readonly observed: false;
   readonly federationId: FederationId;
   readonly timestamp: number;
   readonly metrics: FederationMetrics;
@@ -264,9 +262,7 @@ export interface ConsensusStatus {
   readonly lastBlockTime: number;
 }
 
-/**
- * Consensus Engine (Raft-based)
- */
+/** Raft-shaped in-memory prototype; this is not a production consensus implementation. */
 export class ConsensusEngine extends EventEmitter {
   private state: FederationState;
   private config: FederationConfig;
@@ -288,7 +284,7 @@ export class ConsensusEngine extends EventEmitter {
       lastApplied: 0,
     };
 
-    this.startElectionTimer();
+    // No election timer starts without an authenticated network transport.
   }
 
   private startElectionTimer(): void {
@@ -483,11 +479,12 @@ export class ConsensusEngine extends EventEmitter {
   }
 
   private sign(payload: unknown): string {
+    // Deterministic unkeyed digest for local simulation only; it proves no signer identity.
     return createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 32);
   }
 
   private getSelfId(): string {
-    // In production, would be configured
+    // A new ephemeral ID is generated per call; this cannot identify a stable network node.
     return `node-${this.config.id}-${randomBytes(6).toString('hex')}`;
   }
 
@@ -645,9 +642,8 @@ export class FederationRuntime extends EventEmitter {
     this.emit('sync:requested', message.payload);
   }
 
-  private async processRequest(payload: unknown): Promise<unknown> {
-    // Federation-specific processing
-    return { success: true, federation: this.config.id };
+  private async processRequest(_payload: unknown): Promise<never> {
+    throw new Error('FEDERATION_RUNTIME_SIMULATION_ONLY');
   }
 
   private sendResponse(original: FederationMessage, payload: unknown): void {
@@ -665,34 +661,23 @@ export class FederationRuntime extends EventEmitter {
     this.emit('message:outbound', response);
   }
 
-  async handleCrossFederationRequest(request: CrossFederationRequest): Promise<unknown> {
-    // Process cross-federation request
-    return this.processRequest(request.payload);
+  async handleCrossFederationRequest(_request: CrossFederationRequest): Promise<never> {
+    throw new Error('FEDERATION_RUNTIME_SIMULATION_ONLY');
   }
 
   async sendCrossFederationRequest(
-    targetFederation: FederationId,
-    operation: string,
-    payload: unknown,
-    routing: RoutingPolicy
-  ): Promise<unknown> {
-    const request: CrossFederationRequest = {
-      id: `xreq_${++this.requestIdCounter}_${randomBytes(8).toString('hex')}`,
-      sourceFederation: this.config.id,
-      targetFederation,
-      operation,
-      payload,
-      routing,
-      timestamp: Date.now(),
-    };
-
-    this.emit('cross_federation:outbound', request);
-    // In production, would route through mesh
-    return { success: true };
+    _targetFederation: FederationId,
+    _operation: string,
+    _payload: unknown,
+    _routing: RoutingPolicy
+  ): Promise<never> {
+    throw new Error('FEDERATION_RUNTIME_SIMULATION_ONLY');
   }
 
   getTelemetrySnapshot(): TelemetrySnapshot {
     return {
+      mode: "simulation",
+      observed: false,
       federationId: this.config.id,
       timestamp: Date.now(),
       metrics: {
@@ -704,11 +689,11 @@ export class FederationRuntime extends EventEmitter {
         resourceUtilization: { cpu: 0, memory: 0, disk: 0, network: 0 },
       },
       health: {
-        status: 'healthy',
+        status: 'degraded',
         nodeCount: this.nodes.size,
-        activeNodes: Array.from(this.nodes.values()).filter((n) => n.status === 'active').length,
-        syncStatus: 'synced',
-        issues: [],
+        activeNodes: 0,
+        syncStatus: 'lagging',
+        issues: ['simulation-only: no authenticated transport, live node heartbeats, or durable consensus log'],
       },
       consensus: {
         algorithm: this.config.consensus.algorithm,
@@ -716,7 +701,7 @@ export class FederationRuntime extends EventEmitter {
         leader: this.consensus.getLeader(),
         committedIndex: this.consensus.getState().commitIndex,
         pendingProposals: 0,
-        lastBlockTime: Date.now(),
+        lastBlockTime: 0,
       },
     };
   }
@@ -741,9 +726,7 @@ export class FederationRuntime extends EventEmitter {
 
 type MessageHandler = (message: FederationMessage) => Promise<void>;
 
-/**
- * Heptafederated Mesh - 7 Federation Orchestrator
- */
+/** In-memory federation-domain simulator; it does not orchestrate operational federations. */
 export class HeptafederatedMesh extends EventEmitter {
   readonly registry: FederationRegistry;
   readonly federations: Map<FederationId, FederationRuntime> = new Map();
@@ -953,28 +936,13 @@ export class HeptafederatedMesh extends EventEmitter {
   }
 
   async executeCrossFederation(
-    source: FederationId,
-    target: FederationId,
-    operation: string,
-    payload: unknown,
-    routing?: Partial<RoutingPolicy>
-  ): Promise<unknown> {
-    const request: CrossFederationRequest = {
-      id: `xreq_${randomBytes(12).toString('hex')}`,
-      sourceFederation: source,
-      targetFederation: target,
-      operation,
-      payload,
-      routing: {
-        priority: 'normal',
-        timeoutMs: 30000,
-        retry: true,
-        ...routing,
-      },
-      timestamp: Date.now(),
-    };
-
-    return this.registry.routeCrossFederation(request);
+    _source: FederationId,
+    _target: FederationId,
+    _operation: string,
+    _payload: unknown,
+    _routing?: Partial<RoutingPolicy>
+  ): Promise<never> {
+    throw new Error('FEDERATION_RUNTIME_SIMULATION_ONLY');
   }
 
   getFederation(id: FederationId): FederationRuntime | undefined {
@@ -990,24 +958,24 @@ export class HeptafederatedMesh extends EventEmitter {
   }
 
   getMeshHealth(): {
-    overall: 'healthy' | 'degraded' | 'unhealthy';
+    mode: 'simulation';
+    operational: false;
+    overall: 'degraded';
     federations: Record<FederationId, FederationHealth>;
   } {
     const federations: Record<FederationId, FederationHealth> = {} as Record<
       FederationId,
       FederationHealth
     >;
-    let overall: 'healthy' | 'degraded' | 'unhealthy' = 'healthy';
+    const overall = 'degraded' as const;
 
     for (const [id, fed] of this.federations) {
       const snapshot = fed.getTelemetrySnapshot();
       federations[id] = snapshot.health;
 
-      if (snapshot.health.status === 'unhealthy') overall = 'unhealthy';
-      else if (snapshot.health.status === 'degraded' && overall === 'healthy') overall = 'degraded';
     }
 
-    return { overall, federations };
+    return { mode: 'simulation', operational: false, overall, federations };
   }
 
   shutdown(): void {
@@ -1025,12 +993,10 @@ interface MeshConfig {
   readonly maxConcurrentCrossRequests: number;
 }
 
-/**
- * Default TAMV Heptafederated Mesh
- */
+/** Default in-memory TAMV federation-domain simulation. */
 export const defaultTamvMesh = new HeptafederatedMesh({
-  name: 'ISABELLA-Q-Ω Heptafederated Mesh',
-  version: '1.0.0',
+  name: 'ISABELLA-Q-Ω federation-domain simulation',
+  version: 'simulation-only',
   crossFederationTimeout: 30000,
   maxConcurrentCrossRequests: 1000,
 });

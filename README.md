@@ -38,7 +38,9 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 | Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |
 | Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |
 | Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |
-| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) |
+| Integrar investigación y código con trazabilidad | [Guía de implementación](docs/research/RESEARCH-TO-ENGINEERING-IMPLEMENTATION-GUIDE-v0.2.md) · [Matriz de aceptación](docs/research/implementation-matrix-v0.1.md) · [Catálogo bibliográfico](docs/research/bibliography/README.md) |
+| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |
+| Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |
 | Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |
 | Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |
 | Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |
@@ -50,35 +52,46 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 - **Datos y persistencia:** PostgreSQL, Drizzle ORM y migraciones versionadas. La presencia de esquemas no significa que estén aplicados a una base remota.
 - **Identidad y acceso:** Better Auth, autorización por sesión y controles de API. Cada flujo debe validarse por ruta y entorno.
 - **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza, controles de afirmaciones y superficies de integración con servicios opcionales.
+- **Skills de agente TAMV:** 41 skills de skills.sh instaladas como guía para agentes de desarrollo en `.agents/skills/` y `.claude/skills/`, con `skills-lock.json` para trazabilidad del origen e integridad de contenido. Son instrucciones de agente; no se presentan como capacidades ejecutables ni quedan conectadas automáticamente al runtime de Isabella. El material conserva licencia AGPL-3.0-only y atribución del paquete.
 - **Isabella / SVP (real, local):** `lib/isabella/svp-gate.ts` y `lib/isabella/static-audit.ts` implementan la compuerta `ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY` y auditoría AST sin ejecutar código candidato (reglas: `eval/Function/exec` dinámico, audio FFT simulado con `Math.random()`, bloqueo económico). CLI: `pnpm isabella:static-audit`; endpoint: `POST /api/isabella/svp/audit` (same-origin, rate-limit, body cap). No verifica identidad externa ni sustituye auditoría humana/externa.
 - **MSR / BookPI:** recibos verificables, firma Ed25519, canonicalización, árboles Merkle, checkpoints y componentes de gobernanza con distintos niveles de madurez.
-- **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada. Incluye además endpoints compute-only de gobernanza/especificación HCU (sin DB ni efectos externos): GET /api/v1/hcu/spec, POST /api/v1/hcu/lint, POST /api/v1/hcu/replay (same-origin, rate-limit, body cap). Implementan una especificación propuesta L01-L14, linter determinista de afirmaciones y replay de estados/evidencia-antes-del-efecto; no certifican cumplimiento ni runtime desplegado.
+- **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada. Incluye además endpoints compute-only de gobernanza/especificación HCU (sin DB ni efectos externos): GET /api/v1/hcu/spec, POST /api/v1/hcu/lint, POST /api/v1/hcu/replay (same-origin, rate-limit, body cap). Implementan una especificación propuesta L01-L14, linter determinista de afirmaciones y replay de estados/evidencia-antes-del-efecto; no certifican cumplimiento ni runtime desplegado. La referencia técnica documenta que `WEBINSTITUCIONAL-TAMVONLINE/.../graph.js` es una fuente separada y no se sincroniza automáticamente con la aplicación.
 - **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.
 - **Documentación y pruebas:** contratos, vectores, pruebas unitarias/de estructura, procedimientos operativos y auditorías fechadas.
 
+## Acceso remoto de desarrollo con TryGateway
 
-## Avance real para producción y despliegue
+El proyecto incluye una configuración MCP opcional para TryGateway en `.mcp.json` (Claude Code) y `.cursor/mcp.json` (Cursor). TryGateway proporciona acceso remoto a servidores mediante SSH/MCP; **no es un proveedor de inferencia ni reemplaza Vercel AI Gateway**, que se documenta por separado en [AI Gateway para Isabella y agentes de código](docs/development/ai-gateway-coding-agents.md).
 
-**Porcentaje real (evidencia local, no certificación):**
+La configuración solo registra el endpoint `https://trygateway.sh/mcp`: no inicia sesiones SSH, no contiene credenciales y no demuestra que exista un servidor conectado. Al habilitar el servidor MCP, revisa las herramientas solicitadas por el cliente y autentícate únicamente mediante el flujo oficial de TryGateway. Limita la conexión al servidor y a los permisos necesarios. No guardes contraseñas, claves privadas, tokens ni datos de conexión en el repositorio; administra secretos desde el almacén seguro del proveedor.
 
-- **Código/funciones construidas:** 68 % (25/37 funciones con implementación en repo; conteo sin ponderar por tamaño/importancia). Fuente: bloque `functional-status`.
-- **Comprobación local (servidor local/pruebas de recorrido):** 23 % (8/35). No equivale a producción.
-- **Preparación declarada de release (conteo mixto):** 65 % verificado + 15 % declarado + 20 % desconocido. Fuente: `docs/production/readiness-scorecard.md` / `npm run progress:report`.
-- **Despliegue/producción confirmado desde este entorno:** 0 % verificable. No hay evidencia en este repo/entorno de despliegue activo verificado; el corte previo documentado en README registró checks CI/Vercel/seguridad en fallo o sin confirmación para el SHA citado; no hay `DATABASE_URL`/acceso operador para validar migraciones ni aplicación real.
+Según la documentación de TryGateway compartida para esta integración, el plan gratuito ofrece hasta 3 servidores, 4 trabajos simultáneos de hasta 1 hora, 25 GiB de almacenamiento, 5 análisis bajo demanda al día y 3 programaciones (máximo una ejecución por hora). También indica retención de archivos por 24 horas y análisis automático de malware. Estos límites pueden cambiar; confirma los vigentes en tu cuenta antes de planificar tareas.
 
-**Lectura práctica:** hay base de código y pruebas locales sustanciales (typecheck/tests/presentation/build ejecutables localmente), pero el proyecto **no se declara listo para producción** hasta pasar CI/seguridad en el SHA candidato, verificar despliegue real, variables/servicios externos y migraciones con backup/plan aprobados.
+Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo](docs/development/trygateway-remote-server.md). La configuración MCP del repositorio no acredita conexión, pruebas remotas ni despliegue; cada operador debe autenticar su propia cuenta y comprobar explícitamente el servidor de destino.
+
+## Avance real para pruebas y despliegue
+
+**Corte comprobado: 2026-12-16.** Son métricas del repositorio y del proveedor consultado; no son certificación ni porcentaje de funcionalidad en producción.
+
+- **Funciones con código declarado:** 25/38 (**65,8 %; 66 % redondeado**), según el inventario versionado. No significa que estén integradas, probadas de extremo a extremo o listas para producción.
+- **Funciones recorridas en servidor local:** 8/38 (**21 %** del inventario). Pruebas automatizadas adicionales no equivalen a recorridos end-to-end.
+- **Lista de preparación para release:** 65/100 puntos verificados, 15/100 declarados y 20/100 desconocidos. El indicador heurístico de 72,5 % no es una probabilidad de éxito ni sustituye los 65 puntos comprobados. Fuente: `docs/production/readiness-scorecard.md` y `pnpm readiness:scorecard:json`.
+- **Preview de Vercel:** hay un deployment en estado **READY / Preview**: [abrir el preview disponible](https://tamv-online-open-science-hmo8tk97y-tamv-online-network.vercel.app). Esto prueba que existe un artefacto de prueba desplegado, no que coincida con el último cambio local, esté aprobado por CI o sea producción.
+- **CI del SHA revisado antes de este cambio (`2d42b97`):** el flujo CI falla en la comprobación de entorno porque `RESEND_EMAIL_DOMAIN` se usa pero falta en `.env.example`; el escaneo de secretos reporta 13 coincidencias en el corpus de Isabella asociadas a referencias que parecen identificadores de commits y necesitan clasificación explícita. Otros checks de ese SHA incluyen resultados exitosos y fallidos; consulta el SHA candidato antes de liberar.
+
+**¿Se puede desplegar para pruebas? Sí:** el proyecto ya dispone de un deployment Preview y este cambio se enviará a la rama de trabajo para generar/actualizar su preview. **No se recomienda promoción a producción todavía.** Antes hacen falta: comprobar que el Preview corresponde al SHA candidato, resolver el escaneo de secretos sin ocultar hallazgos reales, obtener CI completo verde y verificar en staging las variables, proveedor de correo/modelo, conexión y migraciones de base de datos con respaldo y plan de rollback. La aplicación tiene entorno y rutas para probar, pero la aprobación de release sigue pendiente.
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-15. **37 funciones**: 25 construidas (**68 %**), de ellas 8 comprobadas en un servidor local (**22 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-15. **38 funciones**: 25 tienen código declarado (**65,8 %; 66 % redondeado**), de ellas 8 cuentan con comprobación en servidor local (**21 %** del total). Las 25 incluyen 10 con pruebas automatizadas sin recorrido end-to-end y 7 que requieren configurar servicios externos. Cinco son parciales y ocho no están implementadas. Es un inventario sin ponderar por tamaño ni importancia y no mide preparación para producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
-| Comprobada en un servidor local | 8 | 22 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 27 % |
-| Implementada, requiere configurar un servicio externo | 7 | 19 % |
-| Parcial | 5 | 14 % |
-| No implementada | 7 | 19 % |
+| Comprobada en un servidor local | 8 | 21 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 26 % |
+| Implementada, requiere configurar un servicio externo | 7 | 18 % |
+| Parcial | 5 | 13 % |
+| No implementada | 8 | 21 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -119,9 +132,16 @@ Revisado el 2026-12-15. **37 funciones**: 25 construidas (**68 %**), de ellas 8 
 | Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |
 | Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |
 | Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |
+| Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Parcial | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates` |
+| Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Parcial | `migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks` |
+| Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
 <!-- functional-status:end -->
 
 ## Estado técnico y límites
+
+
+
+**Vigencia del registro siguiente:** es una auditoría histórica del SHA que identifica; no representa el estado actual del checkout ni del despliegue. Para decidir un release, consulta los checks del SHA exacto que se publicará.
 
 **Corte de referencia:** rama `main`, commit `f35f3f6320aa797a3f0de55c2ee513b5db7d64e2` (13 de diciembre de 2026; incorpora la unificación HCU). Los checks consultados para este SHA muestran fallos en CI, CodeQL, escaneo de secretos, SBOM/licencias y estado de Vercel. Por tanto, este corte **no se declara aprobado para producción**. La revisión detallada de MSR inspeccionó también el commit inmediatamente anterior `030d4c593737c47c7a5201809c75c228c4be96f8`; los mismos grupos de checks aparecían fallidos. Consulta los checks del SHA que pretendas liberar y vuelve a ejecutar los controles.
 
@@ -157,6 +177,30 @@ Usamos estas distinciones en todo el proyecto:
 
 No se debe ascender una capacidad de nivel solo porque exista una ruta, migración, prueba de contrato o documento. Los informes fechados son snapshots históricos, no evidencia automática del estado actual.
 
+### Avance real de esta iteración — 2026-12-13
+
+Este registro describe solo el trabajo y las comprobaciones de esta rama; no es un porcentaje de producción ni sustituye el inventario histórico anterior.
+
+| Frente | Avance observado | Evidencia y límite |
+|---|---|---|
+| Isabella Cero v3 | Implementado como evaluación local de TypeScript AST (`typescript-ast@5.9.3`), DIKW declarado, explicación XAI y clasificación DIGITAL / PAI integrada / PAI distribuida. | `lib/isabella/cero-v3-evaluator.ts`, `app/api/isabella/cero-v3/evaluate/route.ts` y mesa bilingüe en `app/isabella`. El alias usa la API AST estable de TypeScript 5.9; el compilador raíz sigue en TypeScript 7. La salida permanece `REVIEW` o `DENY`, `ALLOW=0`; nunca concede autoridad, ejecuta, persiste ni acciona hardware. |
+| Tiempo de contención | TIME UP local en hallazgos bloqueantes. | No envía correo ni webhook; no se conectó un canal externo. |
+| Revisión estática | 10 pruebas específicas de Cero v3 y 4 del resolver de DB: **14/14 aprobadas** en la ejecución del 2026-12-13. | `tests/isabella-cero-v3.test.mjs`, `tests/database-url.test.mjs`; cubren bloqueo de `eval`, mutación económica, egress, audio sintético, PAI sin interlock, entradas inválidas y determinismo del digest. |
+| TypeScript del checkout raíz | `pnpm exec tsc --noEmit`: **0 errores** en la ejecución del 2026-12-13. | No se declara build de producción ni certificación. El lint no se ejecutó: ESLint no está instalado en el paquete raíz. |
+| PostgreSQL / autenticación | El resolver ahora prioriza `DATABASE_URL` y usa `POSTGRES_URL`, `POSTGRES_PRISMA_URL` y `POSTGRES_URL_NON_POOLING` como alternativas. | `DATABASE_URL` no estaba presente. Supabase reporta `ACTIVE_HEALTHY` y `SELECT 1` vía MCP funciona; la conexión Node del preview sigue fallando con `SELF_SIGNED_CERT_IN_CHAIN`, y `GET /api/auth/get-session` sigue en HTTP 500. No se desactivó la validación TLS ni se afirma que el login esté reparado. |
+| MSR-F | Se reutilizó el diario WAL C ya presente en `edge/msr-f/`, sin duplicar los archivos adjuntos. | Sus pruebas y el límite anti-rollback ya están en el repositorio; el adaptador Zephyr sigue requiriendo SDK/placa para validación de hardware. |
+| SQL adjunto 0029 | **No aplicado**. | El propio archivo lo declara no verificado; no se ejecutó DDL ni se cambió el esquema remoto. |
+| Riesgo cuántico | Tratado solo como preparación defensiva y estado PQC honesto. | No se implementan recuperación de claves ni procedimientos de ataque. El runtime sigue declarando PQC no disponible / solo algoritmos clásicos. |
+| ProgramGen | Se adoptó su disciplina de construcción y aceptación verificable para la revisión estática. | No se creó un pipeline de generación de corpus, entrenamiento ni ejecución autónoma de agentes. |
+
+**Comprobación amplia:** `pnpm test` ejecutó la suite del repositorio y dejó 4 fallos en expectativas antiguas de la portada (`tests/home-media-visibility.test.mjs`, `tests/navigation.test.mjs` y dos casos de `tests/tamv-living-atlas-home.test.mjs`). No corresponden al evaluador Cero v3; permanecen pendientes de reconciliar con la portada actual. `pnpm env:check` y `pnpm presentation:check` pasan.
+
+**Madurez de esta entrega:** código `draft`; pruebas unitarias locales aprobadas; integración PostgreSQL desde el proceso web y autenticación **pendientes por la cadena TLS**; producción y revisión humana **no verificadas**.
+
+### Inventario funcional
+
+
+
 ## Inicio rápido
 
 ### Requisitos
@@ -175,6 +219,17 @@ pnpm dev
 
 La aplicación local se sirve normalmente en `http://localhost:3000`. La disponibilidad de rutas dependientes de base de datos o servicios externos depende de la configuración del entorno.
 
+### Habilidad de agente Auth0 (opcional)
+
+Para instalar la guía del agente fijada a una revisión upstream específica y verificar los archivos esenciales:
+
+```bash
+pnpm skills:auth0:install
+pnpm skills:auth0:verify
+```
+
+Este paso necesita acceso a npm/GitHub y guarda una copia local bajo `.agents/skills/auth0/`, excluida del versionado. Instala **instrucciones para agentes**, no el proveedor de identidad Auth0 en tiempo de ejecución. La aplicación sigue usando Better Auth; no se migran sesiones, rutas ni configuración de producción.
+
 ### Comprobaciones principales
 
 ```bash
@@ -192,7 +247,9 @@ Para comprobar el foro y páginas en un servidor local, revisa también `pnpm sm
 
 ### Base de datos y migraciones
 
-Antes de aplicar migraciones:
+Para crear una base PostgreSQL completamente vacía, ejecuta `pnpm db:bootstrap`. Este comando genera un plan de sólo lectura y delega al migrador canónico; bajo advisory lock vuelve a comprobar el digest y rechaza cualquier esquema que no sea una base vacía. No ejecutes `database/base-schema.sql` junto con las migraciones: el snapshot comparte tablas con `0000_familiar_speedball.sql` y se conserva sólo para comparación.
+
+Para una base existente, antes de aplicar migraciones:
 
 ```bash
 pnpm db:preflight
@@ -226,6 +283,11 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 ## Documentación canónica
 
 - [Índice general de documentación](docs/README.md)
+- [Archivo de investigación importado desde Undermind](research/undermind/README.md)
+- [Catálogo bibliográfico consultable en la plataforma](https://desarrollo-tamv-online-network.vercel.app/estudio/biblioteca) — la ruta estará disponible tras un despliegue válido de esta rama.
+- [Índice bibliográfico JSON](research/undermind/library/references-index.json)
+- [Inventario de documentos fuente y límites de privacidad](research/undermind/source-file-index.md)
+- [Índice canónico de la enciclopedia de conocimiento](docs/encyclopedia/README.md)
 - [Referencia técnica detallada](docs/overview/technical-reference.md)
 - [Registro priorizado de deuda técnica](docs/architecture/technical-debt-register.md)
 - [OpenAPI de búsqueda léxica de Isabella](docs/api/openapi-isabella-search-v1.yaml)
@@ -247,9 +309,9 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 
 El código fuente original se publica bajo Apache-2.0 en LICENSE (licencia del código original). La documentación propia se publica bajo CC BY 4.0 en `LICENSE-DOCS` cuando aplica; otros activos mantienen licencias por alcance según `LICENSES.md`. Este licenciamiento híbrido se declara por alcance y no implica cesión automática de derechos sobre activos marcados como restringidos.
 
-El código fuente original se publica bajo Apache-2.0 en `LICENSE` (licencia del código original). La documentación propia se publica bajo CC BY 4.0 en `LICENSE-DOCS` cuando aplica; otros activos mantienen licencias por alcance según `LICENSES.md`.
+El software original se ofrece bajo Apache-2.0 (consulta [LICENSE](LICENSE)); la documentación propia usa CC BY 4.0 (consulta [LICENSE-DOCS](LICENSE-DOCS)). ODbL-1.0 solo aplica a datasets identificados expresamente, y los activos de terceros conservan sus avisos y condiciones. Revisa [LICENSES.md](LICENSES.md), [LICENSES/README.md](LICENSES/README.md) y los avisos de cada archivo antes de reutilizar o redistribuir contenido. Esta política por tipo de activo no concede licencias sobre materiales de terceros ni implica derechos sobre datos no identificados. Los distintos tipos de activos no deben asumirse cubiertos por una licencia única.
 
-El repositorio contiene distintos tipos de activos. No asumas que todo tiene una única licencia: el software, la documentación, los datos y los activos de terceros pueden tener condiciones diferentes. Revisa [LICENSE](LICENSE), [LICENSES.md](LICENSES.md), [LICENSES/README.md](LICENSES/README.md) y los avisos de cada archivo antes de reutilizar o redistribuir contenido.
+Los perfiles, DOI y referencias de indexación no se interpretan como certificación de OpenAIRE ni como aval institucional. La referencia al Servidor MCP de investigación alphaXiv describe una superficie técnica documentada; por sí sola no acredita credenciales, conexión activa ni despliegue.
 
 Las contribuciones deben seguir [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) y [GOVERNANCE.md](GOVERNANCE.md). Para vulnerabilidades, sigue [SECURITY.md](SECURITY.md) y evita publicar secretos, datos personales o detalles explotables antes de coordinar su corrección.
 

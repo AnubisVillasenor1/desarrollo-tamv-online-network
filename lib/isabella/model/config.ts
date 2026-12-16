@@ -1,123 +1,71 @@
-/**
- * Carga y valida la configuración del backend DeepSeek.
- *
- * La configuración es fail-closed: una URL fuera del proveedor permitido, un
- * modelo desconocido, enteros con notación no decimal o una clave inválida se
- * rechazan. El detalle del error nunca incluye la clave.
- */
-import type {
-  DeepSeekConfig,
-  DeepSeekModel,
-  DeepSeekReasoning,
-  ModelConfigResult,
-} from "./types.ts";
+import type { ModelConfig, ModelConfigResult, ModelReasoning } from "./types.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
-const ALLOWED_HOST = "api.deepseek.com";
-export const DEFAULT_ALLOWED_MODELS: readonly DeepSeekModel[] = [
-  "deepseek-flash",
-  "deepseek-v4-pro",
-  "deepseek-chat",
-  "deepseek-reasoner",
-];
-const REASONING: readonly DeepSeekReasoning[] = ["off", "low", "medium", "high"];
-const STRICT_INT = /^[0-9]+$/u;
+export const DEFAULT_ISABELLA_MODEL = "openai/gpt-5.4-mini";
+const REASONING_LEVELS: readonly ModelReasoning[] = ["off", "minimal", "low", "medium", "high", "xhigh", "max"];
+const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._:-]{0,127}$/iu;
+const STRICT_INTEGER = /^[0-9]+$/u;
 
-function parseStrictInteger(value: string | undefined, fallback: number, min: number, max: number): number | null {
-  if (value === undefined) return fallback;
-  const trimmed = value.trim();
-  if (trimmed === "") return fallback;
-  if (!STRICT_INT.test(trimmed)) return null;
-  const parsed = Number.parseInt(trimmed, 10);
-  if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) return null;
-  return parsed;
+export function isGatewayModelId(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 200 && MODEL_ID_PATTERN.test(value);
 }
 
-function normalizeBaseUrl(value: string | undefined): string | null {
-  const raw = value?.trim() || `https://${ALLOWED_HOST}`;
-  let url: URL;
+export function resolveIsabellaModelId(env: Env = process.env): string {
+  const model = env.TAMV_ISABELLA_MODEL?.trim() || DEFAULT_ISABELLA_MODEL;
+  if (!isGatewayModelId(model) || /[\u0000-\u0020\u007f]/u.test(model)) {
+    throw new Error("TAMV_ISABELLA_MODEL must be a valid provider/model ID supported by Vercel AI Gateway.");
+  }
+  return model;
+}
+
+function parseInteger(value: string | undefined, fallback: number, minimum: number, maximum: number): number | null {
+  if (value === undefined || value.trim() === "") return fallback;
+  const normalized = value.trim();
+  if (!STRICT_INTEGER.test(normalized)) return null;
+  const parsed = Number(normalized);
+  return Number.isSafeInteger(parsed) && parsed >= minimum && parsed <= maximum ? parsed : null;
+}
+
+export function loadModelConfig(env: Env): ModelConfigResult {
+  let model: string;
   try {
-    url = new URL(raw);
+    model = resolveIsabellaModelId(env);
   } catch {
-    return null;
-  }
-  if (url.protocol !== "https:") return null;
-  if (url.hostname !== ALLOWED_HOST) return null;
-  if (url.port !== "") return null;
-  if (url.username || url.password) return null;
-  if (url.search || url.hash) return null;
-  const path = url.pathname.replace(/\/+$/u, "");
-  if (path !== "" && path !== "/") return null;
-  return `https://${ALLOWED_HOST}`;
-}
-
-export function loadDeepSeekConfig(env: Env): ModelConfigResult {
-  const apiKey = env.DEEPSEEK_API_KEY?.trim() ?? "";
-  if (apiKey === "") {
-    return { ok: false, reason: "not_configured", detail: "DEEPSEEK_API_KEY no está configurada." };
-  }
-  if (apiKey.length < 20 || /\s/u.test(apiKey)) {
-    return { ok: false, reason: "invalid_config", detail: "DEEPSEEK_API_KEY es inválida o demasiado corta." };
-  }
-
-  const baseUrl = normalizeBaseUrl(env.DEEPSEEK_BASE_URL);
-  if (!baseUrl) {
     return {
       ok: false,
       reason: "invalid_config",
-      detail: "DEEPSEEK_BASE_URL debe ser https://api.deepseek.com sin ruta, puerto, credenciales ni parámetros.",
+      detail: "TAMV_ISABELLA_MODEL debe ser un identificador provider/model válido de Vercel AI Gateway.",
     };
   }
 
-  const modelValue = (env.DEEPSEEK_MODEL?.trim().toLowerCase() || "deepseek-flash") as DeepSeekModel;
-  if (!DEFAULT_ALLOWED_MODELS.includes(modelValue)) {
+  const maxOutputTokens = parseInteger(env.TAMV_ISABELLA_MAX_OUTPUT_TOKENS, 1_024, 64, 8_192);
+  if (maxOutputTokens === null) {
     return {
       ok: false,
       reason: "invalid_config",
-      detail: `DEEPSEEK_MODEL debe ser uno de: ${DEFAULT_ALLOWED_MODELS.join(", ")}.`,
+      detail: "TAMV_ISABELLA_MAX_OUTPUT_TOKENS debe ser un entero decimal entre 64 y 8192.",
     };
   }
 
-  const timeoutMs = parseStrictInteger(env.DEEPSEEK_TIMEOUT_MS, 30_000, 1_000, 120_000);
+  const timeoutMs = parseInteger(env.TAMV_ISABELLA_TIMEOUT_MS, 30_000, 1_000, 120_000);
   if (timeoutMs === null) {
     return {
       ok: false,
       reason: "invalid_config",
-      detail: "DEEPSEEK_TIMEOUT_MS debe ser un entero decimal entre 1000 y 120000.",
+      detail: "TAMV_ISABELLA_TIMEOUT_MS debe ser un entero decimal entre 1000 y 120000.",
     };
   }
 
-  const maxTokens = parseStrictInteger(env.DEEPSEEK_MAX_TOKENS, 1_024, 64, 8_192);
-  if (maxTokens === null) {
+  const reasoningValue = (env.TAMV_ISABELLA_REASONING?.trim().toLowerCase() || "off") as ModelReasoning;
+  if (!REASONING_LEVELS.includes(reasoningValue)) {
     return {
       ok: false,
       reason: "invalid_config",
-      detail: "DEEPSEEK_MAX_TOKENS debe ser un entero decimal entre 64 y 8192.",
+      detail: `TAMV_ISABELLA_REASONING debe ser uno de: ${REASONING_LEVELS.join(", ")}.`,
     };
   }
 
-  const reasoningValue = (env.DEEPSEEK_REASONING?.trim().toLowerCase() || "off") as DeepSeekReasoning;
-  if (!REASONING.includes(reasoningValue)) {
-    return {
-      ok: false,
-      reason: "invalid_config",
-      detail: `DEEPSEEK_REASONING debe ser uno de: ${REASONING.join(", ")}.`,
-    };
-  }
-
-  const config: DeepSeekConfig = {
-    apiKey,
-    baseUrl,
-    model: modelValue,
-    timeoutMs,
-    maxTokens,
-    reasoning: reasoningValue,
-    allowedModels: DEFAULT_ALLOWED_MODELS,
-  };
+  const config: ModelConfig = { model, maxOutputTokens, timeoutMs, reasoning: reasoningValue };
   return { ok: true, config };
-}
-
-export function isDeepSeekModel(value: unknown, allowed: readonly DeepSeekModel[] = DEFAULT_ALLOWED_MODELS): value is DeepSeekModel {
-  return typeof value === "string" && allowed.includes(value.trim().toLowerCase() as DeepSeekModel);
 }

@@ -16,7 +16,7 @@ test("public corpus search exists as a bounded, same-origin, rate-limited POST r
   assert.match(route, /loadCorpus\(\)/);
   assert.match(route, /searchCorpus\(corpus/);
   assert.doesNotMatch(route, /auth\.api\.getSession/);
-  assert.doesNotMatch(route, /chatWithDeepSeek|DEEPSEEK_API_KEY/);
+  assert.doesNotMatch(route, /chatWithModel|loadModelConfig|TAMV_ISABELLA_MODEL/);
 });
 
 test("public corpus search widget is wired to the route and offers speech playback", () => {
