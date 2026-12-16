@@ -13,7 +13,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -31,7 +31,7 @@ const FIELDS = [
   "license_status","metadata_validation_status","notes",
 ];
 
-function parseBibTeX(source, label) {
+export function parseBibTeX(source, label) {
   const entries = [];
   const startPattern = /@([A-Za-z][A-Za-z0-9_-]*)\s*([({])\s*([^,\s]+)\s*,/g;
   let match;
@@ -121,7 +121,7 @@ function makeRow(entry) {
     year: f.year ?? "",
     venue: f.journal ?? f.booktitle ?? f.publisher ?? "",
     doi: f.doi ?? "",
-    url: f.url ?? f.eprint ? (f.url ?? `https://arxiv.org/abs/${f.eprint}`) : "",
+    url: f.url || (f.eprint ? `https://arxiv.org/abs/${f.eprint}` : ""),
     peer_review_status: "not_assessed",
     abstract_reviewed: "not_assessed",
     full_text_reviewed: "not_assessed",
