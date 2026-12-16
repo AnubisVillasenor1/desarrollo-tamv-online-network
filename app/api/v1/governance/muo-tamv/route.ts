@@ -139,8 +139,8 @@ export async function POST(request: Request): Promise<Response> {
   const requestFingerprint = sha256(canonicalizeMerkleRecord(requestData));
   const eventId = `muo-${randomUUID()}`;
   const timestamp = new Date().toISOString();
-  const scopes = csvSet(process.env.MUO_ADMIN_SCOPES);
-  const acceptedLicenses = csvSet(process.env.MUO_ACCEPTED_LICENSES);
+  const scopes = csvSet(operator.role === "admin" ? process.env.MUO_ADMIN_SCOPES : process.env.MUO_MEMBER_SCOPES);
+  const acceptedLicenses = new Set([...csvSet(process.env.MUO_ACCEPTED_LICENSES)].filter((license) => LICENSES.has(license)));
   const emergencyHalt = ["1", "true", "yes", "halted"].includes(
     (process.env.TAMV_EMERGENCY_HALT ?? "").trim().toLowerCase(),
   );
