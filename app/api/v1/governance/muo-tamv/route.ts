@@ -33,7 +33,8 @@ const requestSchema = z.object({
   ]),
   license: z.enum(["CC-BY-4.0", "Apache-2.0", "AGPL-3.0", "TAMV-PRIVATE", "HYBRID"]),
   requestedAction: z.enum(["read", "draft", "mutate", "publish", "financial_settlement", "learn", "deploy"]),
-  evidenceRefs: z.array(z.string().trim().min(1).max(200)).min(1).max(100),
+  evidenceRefs: z.array(z.string().trim().min(1).max(200)).min(1).max(100)
+    .refine((refs) => new Set(refs).size === refs.length, "evidenceRefs must be unique"),
 }).strict();
 
 const sha256 = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
@@ -66,7 +67,7 @@ export async function GET(request: Request): Promise<Response> {
   if (!operator) return noStore({ success: false, error: "GOVERNANCE_OPERATOR_REQUIRED" }, 401);
   const scopes = [...csvSet(process.env.MUO_ADMIN_SCOPES)];
   const acceptedLicenses = [...csvSet(process.env.MUO_ACCEPTED_LICENSES)];
-  const configured = Boolean(process.env.MUO_POLICY_VERSION?.trim()) &&
+  const configured = Boolean(process.env.MUO_POLICY_VERSION?.trim()) && scopes.length > 0 && acceptedLicenses.length > 0 &&
     Boolean(process.env.BOOKPI_INTEGRITY_SECRET && process.env.BOOKPI_INTEGRITY_SECRET.length >= 32);
   return noStore({
     success: true,
@@ -76,6 +77,8 @@ export async function GET(request: Request): Promise<Response> {
     policyVersion: process.env.MUO_POLICY_VERSION?.trim() || null,
     configuredActions: scopes,
     acceptedLicenses,
+    timeUpClear: process.env.TIME_UP_STATUS?.trim().toUpperCase() === "CLEAR",
+    emergencyHalt: ["1", "true", "yes", "halted"].includes((process.env.TAMV_EMERGENCY_HALT ?? "").trim().toLowerCase()),
     auditBackend: "PostgreSQL bookpi_events + muo_tamv_decisions",
     execution: "adjudication-and-audit-only; no downstream action is executed by this endpoint",
   });

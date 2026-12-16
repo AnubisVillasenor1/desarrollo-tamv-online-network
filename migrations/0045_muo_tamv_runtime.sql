@@ -1,7 +1,7 @@
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS public.muo_tamv_decisions (
-  sequence BIGINT PRIMARY KEY CHECK (sequence > 0),
+  sequence BIGINT NOT NULL CHECK (sequence > 0),
   event_id TEXT NOT NULL UNIQUE,
   idempotency_key TEXT NOT NULL,
   actor_user_id TEXT NOT NULL REFERENCES public."user"(id) ON DELETE RESTRICT,
@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS public.muo_tamv_decisions (
   previous_hash TEXT NOT NULL CHECK (previous_hash ~ '^[0-9a-f]{64}$'),
   event_hash TEXT NOT NULL UNIQUE CHECK (event_hash ~ '^[0-9a-f]{64}$'),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (actor_user_id, sequence),
   UNIQUE (actor_user_id, idempotency_key)
 );
 
