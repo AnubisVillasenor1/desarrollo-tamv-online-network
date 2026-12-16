@@ -9,6 +9,7 @@ import { LoaderCircle, Send } from "lucide-react";
 import { ListenButton } from "@/components/shared/listen-button";
 import type { Locale } from "@/lib/i18n";
 import type { IsabellaAnswer } from "@/lib/isabella/answer";
+import { scanForSecrets } from "@/lib/skills/output-gate";
 
 type Reply = IsabellaAnswer & { relatedTopics: Array<{ id: string; title: string }> };
 type Turn = { question: string; reply?: Reply; error?: string };
@@ -171,6 +172,7 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
   const english = locale === "en";
   const pathname = usePathname();
   const [input, setInput] = useState("");
+  const [inputWarning, setInputWarning] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const { messages, sendMessage, status, error, stop } = useChat({
     transport: new DefaultChatTransport({
@@ -187,6 +189,13 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
   function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed || isBusy) return;
+    if (!scanForSecrets(trimmed).clean) {
+      setInputWarning(english
+        ? "This message appears to contain a credential. Remove it before sending."
+        : "Este mensaje parece contener una credencial. Elimínala antes de enviar.");
+      return;
+    }
+    setInputWarning(null);
     sendMessage({ text: trimmed });
     setInput("");
   }
@@ -255,6 +264,7 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
           </article>
         ))}
         {isBusy && <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} aria-hidden="true" />{english ? "Thinking and checking relevant sources…" : "Pensando y consultando fuentes pertinentes…"}</p>}
+        {inputWarning && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{inputWarning}</p>}
         {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{english ? "I couldn’t answer just now. Please try again in a moment." : "No pude responder en este momento. Inténtalo de nuevo en un momento."}</p>}
         <div ref={end} />
       </div>
@@ -264,7 +274,10 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
         <textarea
           id="isabella-conversation-input"
           value={input}
-          onChange={(event) => setInput(event.target.value)}
+          onChange={(event) => {
+            setInput(event.target.value);
+            setInputWarning(null);
+          }}
           onKeyDown={onKeyDown}
           rows={3}
           maxLength={6000}
