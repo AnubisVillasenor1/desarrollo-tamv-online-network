@@ -90,7 +90,7 @@ function blockedSerializationResult<TOutput>(
  * deben convertirse en un canal lateral para exfiltrar credenciales.
  */
 function applyOutputGate<TOutput>(
-  skill: TamvSkill<unknown, TOutput>,
+  skillId: string,
   result: SkillResult<TOutput>,
   events: SkillAuditEvent[],
   clock: () => Date,
@@ -106,11 +106,11 @@ function applyOutputGate<TOutput>(
       auditEvents: events,
     });
     if (typeof serialized !== "string") {
-      return blockedSerializationResult<TOutput>(skill.id, clock);
+      return blockedSerializationResult<TOutput>(skillId, clock);
     }
   } catch {
     // Circular references, BigInt and hostile serialization hooks fail closed.
-    return blockedSerializationResult<TOutput>(skill.id, clock);
+    return blockedSerializationResult<TOutput>(skillId, clock);
   }
 
   const scan = scanForSecrets(serialized);
@@ -118,10 +118,10 @@ function applyOutputGate<TOutput>(
     const labels = [...new Set(scan.findings.map((finding) => finding.label))].join(", ");
     const safeEvents = redactDeep([
       ...events,
-      createAuditEvent("skill.blocked", skill.id, nowIso(clock), "output-gate"),
+      createAuditEvent("skill.blocked", skillId, nowIso(clock), "output-gate"),
     ]);
     return makeResult<TOutput>({
-      skillId: skill.id,
+      skillId: skillId,
       status: "blocked",
       summary: `Salida bloqueada por la puerta de seguridad: ${labels}.`,
       data: redactDeep(result.data),
@@ -139,7 +139,7 @@ function applyOutputGate<TOutput>(
   try {
     problems = validateResult(result);
   } catch {
-    return blockedSerializationResult<TOutput>(skill.id, clock);
+    return blockedSerializationResult<TOutput>(skillId, clock);
   }
 
   let status = result.status;
@@ -150,7 +150,7 @@ function applyOutputGate<TOutput>(
   }
 
   return makeResult<TOutput>({
-    skillId: skill.id,
+    skillId: skillId,
     status,
     summary: redactDeep(result.summary),
     data: redactDeep(result.data),
@@ -160,7 +160,7 @@ function applyOutputGate<TOutput>(
       ...events,
       createAuditEvent(
         status === "success" ? "skill.completed" : status === "blocked" ? "skill.blocked" : "skill.completed",
-        skill.id,
+        skillId,
         nowIso(clock),
         status,
       ),
