@@ -225,7 +225,7 @@ export async function runSkill<TInput, TOutput>(
       status: "failed",
       summary: "La skill no pudo completar la ejecución; el resultado no se considera exitoso.",
       data: null as TOutput,
-      warnings: ["La ejecución se interrumpió; no se debe interpretar como éxito."],
+      warnings: ["La ejecución fue interrumpida; no se debe interpretar como éxito."],
       auditEvents: [createAuditEvent("skill.failed", skill.id, nowIso(clock), "run-error")],
       requiresHumanReview: reviewRequired,
     });
