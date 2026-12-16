@@ -6,12 +6,12 @@
 
 ## Archivos
 
-- `investigacion-integral.bib.gz`: archivo original del usuario, conservado byte por byte en gzip. El SHA-256 publicado corresponde al BibTeX descomprimido.
+- `archive/investigacion-integral.bib.gz.part-01.b64` … `part-06.b64`: partes base64 del archivo gzip original. Concatenadas en orden y descomprimidas, preservan byte por byte el BibTeX del usuario. El SHA-256 publicado corresponde al BibTeX descomprimido.
 - `guide-seed-supplement.bib`: cuatro fuentes mencionadas en la guía previa pero ausentes del archivo original.
-- `source-register.csv.gz`: catálogo editorial derivado de ambos BibTeX; conserva clave, origen, título, año, identificador y estados de revisión.
+- `archive/source-register.csv.gz.part-01.b64` … `part-03.b64`: partes base64 del catálogo CSV comprimido, derivado de ambos BibTeX; conserva clave, origen, título, año, identificador y estados de revisión.
 - `claim-ledger-template.csv`: encabezado para vincular afirmaciones con fuentes, código, commit y pruebas.
 
-Para extraer copias de trabajo sin alterar los archivos comprimidos, ejecuta `pnpm research:catalog:extract`. Para validar archivos, conteos, claves y correspondencia entre BibTeX y CSV, ejecuta `pnpm research:catalog:check`. El comando de validación también corre en CI.
+Para extraer copias de trabajo sin alterar los archivos archivados, ejecuta `pnpm research:catalog:extract`. El comando concatena las partes `.b64`, valida base64/gzip y materializa `investigacion-integral.bib` y `source-register.csv`. Para validar las nueve partes, el SHA-256 original, los conteos, claves y correspondencia entre BibTeX y CSV, ejecuta `pnpm research:catalog:check`. El comando de validación también corre en CI.
 
 ## Resultado estructural de la importación
 
@@ -28,7 +28,7 @@ Para extraer copias de trabajo sin alterar los archivos comprimidos, ejecuta `pn
 | Suplementos de la guía previa | 4 (`Shi25`, `Boi25`, `Fet17`, `Phi22`) |
 | Registros en el catálogo resultante | 252 |
 
-Las 248 entradas originales se guardan intactas en el archivo gzip; `pnpm research:catalog:extract` materializa una copia BibTeX sin modificar los bytes de origen. Los cuatro suplementos se mantienen en archivo separado para que el origen de cada registro sea auditable. El título repetido no se deduplica automáticamente: puede corresponder a una versión distinta o a metadatos duplicados y requiere revisión.
+Las 248 entradas originales se guardan intactas en partes base64 del archivo gzip; el validador confirma el SHA-256 del BibTeX descomprimido y `pnpm research:catalog:extract` materializa una copia sin modificar los bytes de origen. Los cuatro suplementos se mantienen en archivo separado para que el origen de cada registro sea auditable. El título repetido no se deduplica automáticamente: puede corresponder a una versión distinta o a metadatos duplicados y requiere revisión.
 
 ## Validación de metadatos
 
