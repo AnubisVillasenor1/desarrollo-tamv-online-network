@@ -23,6 +23,7 @@ export function buildIntegrationRegistry(env: Environment): IntegrationRecord[] 
     && (stripeMode === "test" || stripeMode === "live")
   const stripePartial = present(env, "STRIPE_SECRET_KEY") || present(env, "STRIPE_WEBHOOK_SECRET")
     || stripeMode !== "disabled"
+  const figshareTokenReady = typeof env.FIGSHARE_API_TOKEN === "string" && env.FIGSHARE_API_TOKEN.trim().length >= 16
   const gatewayReady = present(env, "VERCEL_OIDC_TOKEN")
     || allPresent(env, ["NEON_AI_GATEWAY_BASE_URL", "NEON_AI_GATEWAY_TOKEN"])
   return [
@@ -91,8 +92,8 @@ export function buildIntegrationRegistry(env: Environment): IntegrationRecord[] 
     },
     {
       id: "figshare", name: "Figshare", category: "Metadatos públicos + API privada de investigación",
-      state: present(env, "FIGSHARE_API_TOKEN") ? "configured" : "available",
-      stateLabel: present(env, "FIGSHARE_API_TOKEN")
+      state: figshareTokenReady ? "configured" : "available",
+      stateLabel: figshareTokenReady
         ? "Token presente; autorización de cuenta y operación real por verificar"
         : "Búsqueda pública disponible; token de cuenta privada no detectado",
       summary: "El buscador público de investigación se complementa con una API privada admin-gated para listar artículos de cuenta, consultar un artículo y crear borradores.",
