@@ -350,7 +350,7 @@ export function TamvSectionMedia({ area, locale = "es" }: { area: TamvMediaArea;
                     role="img"
                     aria-label={en
                       ? `${slot.id}, reserved ${slot.kind} slot for ${title}. Not published yet.`
-                      : `${slot.id}, espacio reservado para ${isVideo ? "video" : "imagen"} de ${title}. Pendiente de publicación.`}
+                      : `${slot.id}, espacio reservado para ${isVideo ? "video" : isAudio ? "audio" : "imagen"} de ${title}. Pendiente de publicación.`}
                   >
                     <span className={styles.slotId}>{slot.id}</span>
                     <span className={styles.slotStatus}>{kindLabel}</span>
