@@ -81,6 +81,8 @@ jobs:
         run: pnpm presentation:check
       - name: Audit institutional static site locales
         run: node WEBINSTITUCIONAL-TAMVONLINE/tools/i18n.mjs audit
+      - name: Validate research bibliography and source register
+        run: pnpm research:catalog:check
       - name: Authorize test capability and write governance receipt
         id: tamv-governance
         uses: ./.github/actions/tamv-governance-gate
