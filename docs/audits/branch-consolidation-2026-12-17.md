@@ -1,0 +1,57 @@
+# TAMV branch consolidation audit — 2026-12-17
+
+## Scope and method
+
+Repository: `AnubisVillasenor1/desarrollo-tamv-online-network`  
+Default branch at audit time: `main`  
+Observed main SHA: `e563cb1838cd7dba404f42e321fa5ea75904be4c`  
+Branch protection: all seven branches returned `protected: false` in the branch listing. This is a governance risk: protect `main`, require CI and review, and prevent force-push/deletion of the release branch.
+
+The table is based on GitHub's compare endpoint against `main`, not on branch names or age alone. Ahead/behind counts can change as `main` advances. No branch deletion was executed by this audit.
+
+## Branch inventory and decision
+
+| Branch | Ahead | Behind | Files changed in compare | Decision |
+|---|---:|---:|---:|---|
+| `main` | — | — | — | **KEEP** — canonical integration branch; enable protection. |
+| `feat/undermind-full-knowledge-migration-2026-12-17` | 146 | 2 | 139 | **KEEP / IMPLEMENT** — PR #28 open, draft. Large import; review CI and source completeness, then merge only after gates. |
+| `feat/isabella-omega-foundation-2026-12-16` | 0 | 16 | 0 | **DELETE CANDIDATE** — no unique commits versus main in current comparison. Confirm no open PR, deployment alias or external automation depends on the name before deletion. |
+| `feat/research-implementation-2026-12-15` | 0 | 117 | 0 | **DELETE CANDIDATE** — no unique commits versus main in current comparison. Confirm no external dependency before deletion. |
+| `feat/research-integration-2026-12-15` | 0 | 43 | 0 | **DELETE CANDIDATE** — no unique commits versus main in current comparison. Confirm no external dependency before deletion. |
+| `v0/anubisvillasenor-b041e74b` | 0 | 188 | 0 | **DELETE CANDIDATE** — fully behind main in current comparison. Check tags/releases/aliases first. |
+| `v0/revision-gobernanza-ux` | 13 | 246 | 57 | **KEEP / TRIAGE** — divergent branch with unique commits and marketplace/auth/profile/UI changes. Do not delete. Cherry-pick or port reviewed commits into a fresh branch from main, test, then archive/delete only after reconciliation. |
+
+The ahead/behind figures above were returned by GitHub on 2026-12-17. They are snapshots, not permanent facts.
+
+## Pull requests and preservation
+
+- PR #28 — [Undermind research corpus migration](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/28): open, draft, 139 changed files at audit time. Keep the branch.
+- PR #27 — isolated PQC bridge: merged.
+- PR #26 — MSR outbox delivery/recovery: merged.
+- Another open PR covers account linking and Isabella chat fallback; inspect its diff and checks before merging. Do not treat its existence as proof of production readiness.
+
+## Safe branch deletion procedure
+
+The current GitHub connection exposes branch listing and compare operations but no branch-delete action. Therefore this audit does **not** claim to have deleted any branch. A maintainer should delete only the four deletion candidates after checking:
+
+1. No open PR, release tag, deployment alias, environment setting, cron, or external automation references the branch.
+2. `git merge-base --is-ancestor <branch> main` succeeds and `git rev-list --left-right --count main...<branch>` reports zero commits unique to the branch.
+3. Any needed branch-only commits have been archived as patches or tags.
+4. Delete the remote ref through GitHub's branch UI/API, not by changing a local branch alone.
+
+Example read-only checks:
+
+```bash
+git fetch origin --prune
+git merge-base --is-ancestor origin/feat/research-integration-2026-12-15 origin/main
+git rev-list --left-right --count origin/main...origin/feat/research-integration-2026-12-15
+```
+
+## Consolidation policy
+
+- One short-lived feature branch per independently reviewable workstream.
+- Rebase/update from current `main` before final CI, then test the exact candidate SHA.
+- Never merge solely because a branch is old, nor delete a divergent branch by name.
+- Keep Undermind ingestion, Red Hat integration and Isabella ML runtime changes separately reviewable if they have different external prerequisites.
+- Treat research documents as evidence inputs, not as automatic permission to train on data or redistribute full text.
+- Require PR, tests, CI, migration plan, secret scan and deployment verification for production promotion.
