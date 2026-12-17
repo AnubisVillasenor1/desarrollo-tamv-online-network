@@ -372,3 +372,20 @@ La auditoría de ramas comparó todas las ramas visibles con `main`. El informe 
 Las métricas publicadas en el apartado anterior proceden del último inventario previo, con corte 2026-12-16: 25/38 capacidades con código declarado (65,8 %), 8/38 recorridas en servidor local (21 %) y marcador de preparación 65/100 verificado. **No se aumenta esa ponderación por añadir documentos, un adaptador sin endpoint confirmado o pruebas todavía no ejecutadas en el SHA candidato.** La cifra deberá recalcularse tras ejecutar `pnpm progress:report`, `pnpm readiness:scorecard:json`, `pnpm test`, `pnpm typecheck` y `pnpm build` sobre el mismo commit y registrar resultados de staging/producción por separado.
 
 Estado de esta rama: cambios sujetos a revisión; no equivale a despliegue productivo ni a entrenamiento de un modelo fundacional propio de Isabella.
+
+
+### Isabella / ORION — conexión del corpus de investigación
+
+Se añadieron 35 fuentes técnicas seleccionadas de la migración de Undermind al registro de fuentes de `scripts/build-isabella-corpus.mjs`: los 28 informes de búsqueda profunda y siete documentos de investigación/arquitectura elegidos. El workflow regenera `data/isabella/corpus.json`, valida sus hashes y prueba que la recuperación incluya las fuentes nuevas. La ejecución 50113418333 aprobó las pruebas del importador, el corpus ORION, el adaptador OAuth Red Hat y el manifiesto SHA-256.
+
+La selección excluye deliberadamente CV, cartas personales/de afiliación, PDF sin bytes y manuscritos no aprobados. El índice de recuperación permite a Isabella consultar contexto documental local con rutas y hashes; **no entrena por sí mismo el LLM generativo ni convierte el clasificador binario nativo en un modelo fundacional**. El entrenamiento continúa sujeto al contrato de consentimiento y revisión descrito en [runtime ML nativo](docs/architecture/isabella-native-ml-runtime.md).
+
+### Evidencia más reciente de CI
+
+- Ejecución dirigida: [50113418333](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50113418333) — pruebas de migración, generación y prueba del corpus Isabella, pruebas OAuth Red Hat y generación del manifiesto de hashes: **aprobadas** en ese SHA.
+- Escaneo de secretos: aprobado en el último SHA revisado.
+- CI integral: pendiente de resultado final en el SHA más reciente.
+- CodeQL: en ejecución en la última consulta.
+- Checks de Vercel: fallidos por límite de compilaciones de la cuenta; no constituyen una compilación de aplicación aprobada.
+- La PR #28 permanece Draft y GitHub reporta que no está lista para fusionarse; debe actualizarse contra `main` y volver a validar antes de cerrar.
+
