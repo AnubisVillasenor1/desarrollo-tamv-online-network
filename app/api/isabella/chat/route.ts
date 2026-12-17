@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { accountPolicyConsents } from "@/lib/db/schema";
 import { classifyTamvIntent } from "@/lib/tamv-intent-classifier";
 import { POST as adjudicateMuoTamv } from "@/app/api/v1/governance/muo-tamv/route";
+import { POST as enqueueFederatedIsabellaChat } from "@/app/api/v1/federation/isabella/chat/route";
 import { handleIsabellaRequest } from "@/lib/isabella/api";
 import { isGatewayModelId } from "@/lib/isabella/model/config";
 import { apiError, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
@@ -30,6 +31,11 @@ const chatSchema = z.object({
 }).strict();
 
 export async function POST(request: Request) {
+  // Gradual cutover: the authenticated console keeps the legacy path until all
+  // seven domains, keys, Gateway credentials and node heartbeats are verified.
+  if (process.env.TAMV_ISABELLA_FEDERATED_EXECUTION === "true") {
+    return enqueueFederatedIsabellaChat(request);
+  }
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
 
   const limited = await enforcePublicRateLimit(request, {
