@@ -90,16 +90,16 @@ function resolveSender(env: AuthMailEnvironment): string | null {
   const configuredSender = env.AUTH_EMAIL_FROM?.trim()
   if (configuredSender) {
     if (domain) {
-      if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(domain)) return null
-      const match = configuredSender.match(/<([^<>\\s]+@([^<>\\s]+))>$/) ?? configuredSender.match(/^([^<>\\s]+@([^<>\\s]+))$/)
+      if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) return null
+      const match = configuredSender.match(/<([^<>\s]+@([^<>\s]+))>$/) ?? configuredSender.match(/^([^<>\s]+@([^<>\s]+))$/)
       const senderDomain = match?.[2]?.toLowerCase()
       if (!senderDomain || senderDomain !== domain) return null
     }
     return configuredSender
   }
 
-  if (!domain || !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(domain)) return null
-  return `TAMV Online Network <no-reply@${domain}>`
+  if (!domain || !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) return null
+  return \`TAMV Online Network <no-reply@\${domain}>\`
 }
 
 export async function sendAuthMail(
