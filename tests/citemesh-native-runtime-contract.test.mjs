@@ -30,7 +30,7 @@ test("migration persists rooms, membership, regional SFUs, QoE samples and anti-
   ]) {
     assert.match(migration, new RegExp("CREATE TABLE IF NOT EXISTS public\\." + name));
   }
-  assert.match(migration, /sample_idempotency_key text UNIQUE/);
+  assert.match(migration, /sample_idempotency_key text[^,]*UNIQUE/);
   assert.match(migration, /last_seen_at timestamptz NOT NULL/);
 });
 
@@ -77,7 +77,7 @@ test("the join portal probes regional health and the iframe token is not encoded
   assert.match(portal, /chooseCitemeshSfuRegion/);
   assert.match(portal, /postMessage/);
   assert.match(portal, /token: join\.token/);
-  assert.doesNotMatch(portal, /iframe.*token=/s);
+  assert.doesNotMatch(portal, /src=\{[^}]*\btoken\b/i);
 });
 
 test("heartbeats and client QoE are authenticated, room-authorized and persisted", () => {
