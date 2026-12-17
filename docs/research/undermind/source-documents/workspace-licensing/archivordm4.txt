@@ -1,0 +1,2469 @@
+---
+source_system: Undermind
+source_workspace_id: 5a993225-4386-4dcd-918d-518f6c8ad5e4
+source_path: "/archivordm4.txt"
+source_sha256: pending_local_import_hash
+license_status: unknown_unverified
+---
+
+                     ARCHIVO HISTORICO RDM DIGITAL HUB
+
+    INVESTIGACION Y RECOLECCION DE DATOS HISTORICOS 
+
+                         REAL DEL MONTE HIDALGO, MEXICO.
+
+
+
+
+
+Agosto 10de 2026 
+
+Autor: Edwin Oswaldo Castillo Trejo
+
+
+
+“Un pueblo que se niega a permanecer en el olvido, que grita desde lo mas profundo de sus minas, relata entre su frio y neblina, la historia que sigue viva entre sus calles y avenidas”
+
+
+
+Parte 1: identidad, territorio e historia
+
+
+
+Real del Monte, Hidalgo: Expediente Integral de Patrimonio, Identidad y Desarrollo Territorial
+
+Introducción General
+
+Real del Monte —denominación turística y tradicional de Mineral del Monte— constituye uno de los asentamientos históricos de mayor complejidad cultural y patrimonial en el centro de México. Su identidad no es unidimensional ni estática, sino el resultado de una estratificación histórica multicapa en la que se superponen y entrelazan: raíces indígenas prehispánicas, organización colonial de la minería de plata, migración británica de Cornualles durante el siglo XIX, religiosidad popular católica y metodista, memoria obrera y sindical, cocina minera adaptada, ecosistemas de alta montaña y una economía turística contemporánea fundamentada en el patrimonio industrial.
+
+Fue incorporado al programa Pueblos Mágicos el 27 de octubre de 2004 y forma parte del Corredor de la Montaña de Hidalgo, una ruta turística que agrupa poblaciones con vocación minera, arquitectónica y natural.
+
+
+
+1. Fundamentación Académica y Marco Conceptual
+
+1.1 Real del Monte como paisaje cultural minero
+
+La noción de paisaje cultural (UNESCO, 1992) permite comprender Real del Monte más allá de la imagen de un pueblo pintoresco o destino gastronómico. El territorio no es simplemente un escenario donde ocurrieron eventos históricos; es un archivo material y simbólico que registra de forma estratificada:
+
+Sistemas de extracción y beneficio de minerales desde el siglo XVI.
+
+Tecnologías de bombeo, desagüe y ventilación de origen británico.
+
+Organización del trabajo, jerarquías laborales y relaciones patronales.
+
+Patrones de asentamiento en laderas y adaptación arquitectónica al clima.
+
+Infraestructura religiosa, civil, industrial y funeraria.
+
+Caminos, senderos, rutas de comercio y redes de provisión.
+
+Transformaciones ecológicas, paisajísticas y urbanas.
+
+El antiguo distrito minero de Real del Monte y Pachuca es una de las pocas regiones del país que conserva vestigios de más de cuatro siglos de actividad minera ininterrumpida en la extracción de oro y plata, incluyendo antecedentes prehispánicos de trabajo en obsidiana y materiales líticos.
+
+1.2 Estratificación histórica de la identidad
+
+La identidad realmontense puede entenderse como la superposición de cinco estratos históricos que se interpenetran y generan tensiones, continuidades y transformaciones:
+
+Estrato 1: Indígena y prehispánico
+
+Presencia de grupos otomíes, nahuas y otras comunidades originarias de la Sierra de Pachuca.
+
+Conocimiento ancestral de los recursos minerales, forestales, acuíferos y rutas de montaña.
+
+Sistemas de intercambio regional y uso de obsidiana, basalto y otros materiales locales.
+
+Memoria toponímica, territorial y cosmovisión vinculada con la montaña.
+
+La investigación del patrimonio industrial sugiere que los últimos mineros de la obsidiana prehispánica pudieron ser los primeros trabajadores en las minas de plata coloniales, estableciendo una continuidad laboral entre épocas que rara vez se documenta con esta claridad en otros sitios mineros mexicanos.
+
+Estrato 2: Novohispano y colonial (siglos XVI–XVIII)
+
+Minería de plata bajo la Corona española y el sistema de reales de minas.
+
+Organización de haciendas de beneficio, patios, hornos y sistemas hidráulicos.
+
+Sistemas de trabajo forzado (repartimiento) y libre (asentamientos mineros).
+
+Construcción de iglesias, capillas, conventos y espacios de devoción católica.
+
+Formación de una élite minera, comercial y administrativa.
+
+Desarrollo de una cultura del riesgo, la solidaridad obrera y la devoción protectora.
+
+La minería novohispana no fue una actividad aislada. Requirió una red amplia de caminos, recuas, provisiones, herramientas, agua, madera, hornos, patios de beneficio y sistemas administrativos que transformaron profundamente el paisaje y la organización social.
+
+Estrato 3: Británico y cornish (siglo XIX)
+
+Llegada de mineros, ingenieros, técnicos y administradores de Cornualles a partir de 1824–1825.
+
+Introducción de tecnología de vapor, bombas de agua y maquinaria moderna.
+
+Construcción de casas de máquinas, chimeneas y arquitectura industrial de origen británico.
+
+Formación de comunidades británicas cohesionadas con espacios propios (cementerio, iglesias, escuelas).
+
+Práctica del fútbol soccer y establecimiento del metodismo en la región.
+
+Introducción del cornish pasty, origen directo del paste hidalguense.
+
+La embajada mexicana en Londres ha promocionado a Real del Monte como "Mexico's Little Cornwall" desde 2007, reconociendo la singularidad de esta conexión histórica y cultural.
+
+Estrato 4: Obrero, sindical y de memoria laboral (siglos XVIII–XXI)
+
+Organización de trabajadores mineros en cuadrillas y gremios.
+
+Conflictos laborales, huelgas y negociaciones colectivas (incluyendo la huelga de 1766).
+
+Memoria de accidentes, enfermedades profesionales y muertes subterráneas.
+
+Solidaridad entre cuadrillas, familias y comunidades mineras.
+
+Rituales religiosos vinculados con el trabajo subterráneo y la protección divina.
+
+Narrativas de resistencia, negociación y transmisión intergeneracional de oficios.
+
+La tradición minera representa un símbolo de identidad para generaciones de hidalguenses que encuentran en el trabajo de las minas parte esencial de su pasado y memoria colectiva.
+
+Estrato 5: Turístico, patrimonial y contemporáneo (siglo XXI)
+
+Incorporación al programa Pueblos Mágicos (2004) y ratificación posterior.
+
+Desarrollo de una economía de servicios culturales, gastronómicos y turísticos.
+
+Creación de museos, recorridos interpretativos, festivales y eventos culturales.
+
+Gastronomía del paste como marca territorial y producto emblemático.
+
+Turismo de naturaleza, ecoturismo y actividades de montaña.
+
+Presión sobre el patrimonio, la vida cotidiana y los ecosistemas locales.
+
+El patrimonio industrial de Real del Monte está contribuyendo a que la población pueda seguir viviendo de la minería, aunque ya no haya minas en explotación, mediante la reutilización de sitios y la creación de experiencias turísticas basadas en la memoria laboral.
+
+
+
+2. Marco Teórico y Metodológico
+
+2.1 Paisaje cultural y patrimonio industrial
+
+La investigación se fundamenta en tres marcos conceptuales interrelacionados:
+
+Paisaje cultural (UNESCO, 1992): el territorio como resultado de la interacción entre naturaleza y cultura a lo largo del tiempo, donde las comunidades humanas moldean y son moldeadas por su entorno.
+
+Patrimonio industrial (TICCIH, 2003): los vestigios materiales e inmateriales de la actividad industrial como fuente de memoria, identidad y desarrollo sostenible, incluyendo edificios, maquinaria, paisajes y prácticas sociales.
+
+Memoria colectiva (Halbwachs, 1950; Assmann, 1995): las narrativas, rituales, prácticas y espacios que una comunidad utiliza para recordar, transmitir y resignificar su historia.
+
+El patrimonio industrial minero del antiguo distrito de Pachuca y Real del Monte incluye edificios civiles y religiosos que deben su origen a esta actividad, y su estudio permite vincular proyectos de conservación con el desarrollo regional sostenible.
+
+2.2 Enfoque multidisciplinario
+
+La investigación integra perspectivas de:
+
+Historia económica y social: minería, trabajo, migración, comercio y formación de élites.
+
+Arquitectura y urbanismo: edificios, trazado urbano, paisaje construido y adaptación climática.
+
+Antropología cultural: rituales, festividades, leyendas, memoria oral y transmisión de saberes.
+
+Geografía física: clima, relieve, vegetación, hidrología y riesgos naturales.
+
+Estudios turísticos: oferta, demanda, ocupación, gestión de destinos y capacidad de carga.
+
+Gastronomía y patrimonio alimentario: recetas, técnicas, ingredientes y transmisión intergeneracional.
+
+Ecología y conservación: ecosistemas de montaña, biodiversidad y manejo sostenible.
+
+2.3 Fuentes y niveles de evidencia
+
+La investigación distingue rigurosamente entre:
+
+Fuentes primarias: documentos de archivo, planos, fotografías, objetos, testimonios orales, registros parroquiales, contratos laborales.
+
+Fuentes secundarias: libros, artículos académicos, tesis, informes institucionales (INEGI, INAH, SECTUR).
+
+Fuentes terciarias: guías turísticas, sitios web promocionales, artículos periodísticos, blogs.
+
+Cada afirmación histórica se sitúa en su nivel correspondiente de evidencia, evitando convertir leyendas, relatos turísticos o afirmaciones promocionales en hechos documentados.
+
+
+
+3. Estructura del Expediente Integral
+
+Esta investigación se presenta como un expediente amplio y modular, diseñado para servir como referencia académica, insumo para políticas públicas y base para proyectos educativos y culturales.
+
+Primera entrega: Bases fundamentales
+
+Geografía física y paisaje.
+
+Historia prehispánica, colonial y contemporánea.
+
+Patrimonio material e inmaterial.
+
+Identidad, memoria y estratificación cultural.
+
+Mitos, leyendas y narrativas populares.
+
+Segundas entregas temáticas (capítulos independientes)
+
+Gastronomía y cultura del paste.
+
+Oficios, artesanías y platería.
+
+Ecoturismo y turismo de naturaleza.
+
+Leyendas, mitos y dichos mineros.
+
+Festividades, calendario ritual y eventos.
+
+Servicios, movilidad y experiencia turística.
+
+Rutas interpretativas y gestión cultural.
+
+Impacto de la migración cornish en la arquitectura.
+
+Historia de la huelga minera y el movimiento obrero.
+
+Origen y evolución culinaria de los pastes.
+
+Análisis comparativo de oferta turística en Pueblos Mágicos de Hidalgo.
+
+Itinerarios interactivos y propuestas de desarrollo.
+
+
+
+4. Contribución Esperada y Alcance
+
+La investigación busca contribuir a:
+
+Documentar rigurosamente la historia minera, la migración cornish y la formación de la identidad local.
+
+Proteger el patrimonio industrial mediante inventarios, diagnósticos y propuestas de conservación.
+
+Fortalecer la identidad local mediante la recuperación de memorias, oficios y narrativas comunitarias.
+
+Mejorar la gestión turística con datos, indicadores, propuestas de capacidad de carga y turismo sostenible.
+
+Promover el turismo de calidad que beneficie a la población local y preserve el patrimonio.
+
+Crear puentes académicos entre México y Cornualles (Reino Unido) para estudios comparativos de patrimonio industrial.
+
+Desarrollar productos culturales de alta calidad: museos, rutas interpretativas, festivales, publicaciones y archivos digitales.
+
+Real del Monte no es únicamente un destino turístico o un Pueblo Mágico. Es un laboratorio de patrimonio industrial, un archivo de memoria obrera, un espacio de encuentro entre culturas y un paisaje cultural vivo que merece una investigación rigurosa, respetuosa y comprometida con su futuro sostenible.
+
+
+
+5. Notas Metodológicas sobre Citas y Referencias
+
+Todas las afirmaciones históricas, geográficas y culturales incluidas en este expediente están respaldadas por fuentes verificables:
+
+INEGI: datos geográficos, climáticos, demográficos y de establecimientos turísticos.
+
+INAH: patrimonio histórico, industrial y cultural.
+
+SECTUR: programa Pueblos Mágicos y promoción turística.
+
+UAEH y revistas académicas: investigaciones sobre minería, patrimonio y turismo.
+
+Fuentes periodísticas y turísticas: eventos, festividades y oferta contemporánea.
+
+Las leyendas, mitos y narrativas populares se presentan como patrimonio oral, no como hechos históricos verificables.
+
+
+
+1. Ficha de identidad
+
+Elemento
+
+Información
+
+Nombre oficial
+
+Mineral del Monte
+
+Nombre tradicional y turístico
+
+Real del Monte
+
+Estado
+
+Hidalgo, México
+
+Región
+
+Corredor de la Montaña
+
+Entorno regional
+
+Cercano a Pachuca, Mineral del Chico, Omitlán de Juárez y Huasca de Ocampo
+
+Altitud municipal
+
+Aproximadamente entre 2,200 y 3,100 metros sobre el nivel del mar
+
+Altitud de la cabecera
+
+Cerca de 2,760 metros sobre el nivel del mar, según fuentes turísticas y periodísticas
+
+Pueblos Mágicos
+
+Incorporado en 2004
+
+Actividad histórica dominante
+
+Minería de plata
+
+Herencias culturales principales
+
+Minería, arquitectura inglesa, cultura cornish, pastes, fútbol, platería y memoria obrera
+
+Clima general
+
+Semifrío o templado subhúmedo, con lluvias en verano
+
+Paisaje
+
+Montañas, bosques de oyamel y pino, barrancas, laderas, neblina y calles inclinadas
+
+Rasgo distintivo
+
+Fusión de tradición minera mexicana con influencia británica
+
+
+
+El compendio geográfico municipal del INEGI ubica a Mineral del Monte entre los paralelos 20°05’ y 20°13’ de latitud norte y los meridianos 98°36’ y 98°43’ de longitud oeste. El municipio presenta altitudes de entre 2,200 y 3,100 metros, una condición decisiva para su clima frío, su vegetación y su arquitectura adaptada a la montaña.
+
+La Secretaría de Turismo federal identifica entre sus atractivos la Parroquia de Nuestra Señora de la Asunción, la Iglesia de la Santa Veracruz, el Museo de Sitio Mina de Acosta, el Panteón Inglés y el Museo de Medicina Laboral.
+
+
+
+2. El nombre y la identidad territorial
+
+2.1 Mineral del Monte y Real del Monte
+
+Conviene distinguir entre:
+
+Mineral del Monte, denominación oficial del municipio.
+
+Real del Monte, nombre histórico, turístico y de uso cotidiano.
+
+Real de Minas del Monte, una forma histórica vinculada con la organización minera colonial.
+
+Magotsi, nombre prehispánico que la Secretaría de Turismo relaciona con la lengua otomí.
+
+La explicación turística oficial señala que antes de la conquista el lugar era conocido como Magotsi, término interpretado a partir de “ma”, altura, y “gohtsi”, paso, portillo o portezuelo. La interpretación conecta el asentamiento con su posición como paso de montaña entre distintas regiones del actual Hidalgo y el centro de México.
+
+El vocablo “Real” pertenece a la tradición colonial española. En los centros mineros novohispanos, la palabra podía señalar una relación con la Corona, con la jurisdicción real o con una zona minera bajo autoridad de la monarquía. Posteriormente, “Mineral del Monte” enfatizó la naturaleza minera del territorio, mientras que “Real del Monte” permaneció como la expresión más reconocible para visitantes y habitantes.
+
+2.2 Una identidad compuesta
+
+La identidad local no procede de una sola raíz. Puede entenderse como la combinación de cinco capas:
+
+Capa indígena: caminos de montaña, memoria otomí, conocimiento del territorio y permanencia de comunidades originarias.
+
+Capa novohispana: minería de plata, iglesias, organización colonial, haciendas de beneficio y devociones católicas.
+
+Capa británica: tecnología minera, arquitectura industrial, cementerio, fútbol, metodismo y gastronomía cornish.
+
+Capa obrera: trabajo subterráneo, huelgas, accidentes, solidaridad entre trabajadores y memoria de las familias mineras.
+
+Capa turística contemporánea: Pueblo Mágico, gastronomía del paste, festivales, recorridos de minas, artesanías y turismo de montaña.
+
+Por ello, Real del Monte no debe presentarse únicamente como un “pueblo pintoresco”. Es también un paisaje cultural minero, un archivo vivo de migraciones y una comunidad que ha transformado una economía extractiva histórica en una economía de servicios culturales y turísticos.
+
+
+
+3. Geografía física y paisaje
+
+3.1 Ubicación y relieve
+
+Mineral del Monte se localiza en la Sierra de Pachuca, dentro de una zona montañosa de alta elevación. Sus pendientes, quebradas y caminos sinuosos explican buena parte de su fisonomía urbana: calles inclinadas, viviendas agrupadas en laderas, cambios bruscos de nivel, miradores naturales y una relación visual constante con los cerros.
+
+El municipio colinda con zonas relacionadas con Pachuca de Soto, Mineral de la Reforma, Omitlán de Juárez y Mineral del Chico. La carretera que comunica la región forma parte de una red turística que enlaza varios pueblos de montaña y permite construir recorridos culturales y ecoturísticos regionales.
+
+3.2 Altitud
+
+La altura es uno de los elementos más importantes de la experiencia local:
+
+Genera temperaturas bajas durante buena parte del año.
+
+Favorece la presencia de neblina y humedad.
+
+Condiciona la agricultura y la vegetación.
+
+Exige soluciones arquitectónicas contra el frío.
+
+Influye en la gastronomía, particularmente en la importancia de alimentos calientes, horneados y energéticos.
+
+Puede afectar a visitantes no acostumbrados a la altura, especialmente durante caminatas o recorridos prolongados.
+
+Real del Monte suele ser descrito como uno de los Pueblos Mágicos más altos de México. La prensa turística sitúa la cabecera alrededor de los 2,760 metros sobre el nivel del mar.
+
+3.3 Clima
+
+El compendio municipal del INEGI reporta rangos de temperatura de aproximadamente 10 a 14 °C y precipitaciones de 500 a 1,100 milímetros, con predominio del clima semifrío subhúmedo con lluvias en verano. También aparecen zonas de clima templado subhúmedo con lluvias estivales.
+
+La climatología local puede resumirse así:
+
+Periodo
+
+Características habituales
+
+Primavera
+
+Temperaturas frescas, cambios rápidos, días soleados y posibilidad de lluvia
+
+Verano
+
+Mayor nubosidad y lluvias; caminos y senderos pueden volverse resbaladizos
+
+Otoño
+
+Descenso progresivo de temperatura, neblina y noches frías
+
+Invierno
+
+Frío más intenso, especialmente durante la noche y la madrugada; posibilidad de heladas en zonas altas
+
+
+
+Estos rangos son valores municipales generales y no sustituyen una estación meteorológica localizada en la cabecera. Para proyectos de infraestructura, turismo o protección civil se debería utilizar información diaria y horaria de estaciones oficiales, además de mapas de riesgo por lluvia, deslaves, heladas y escurrimientos.
+
+3.4 Vegetación y ecosistemas
+
+La región de la Sierra de Pachuca incluye bosques de coníferas y zonas de transición ecológica. En el entorno del Panteón Inglés se documenta la presencia de un bosque de oyamel, que refuerza la atmósfera de aislamiento, humedad y solemnidad del sitio.
+
+Los ecosistemas regionales pueden incluir:
+
+Bosques de oyamel.
+
+Bosques de pino.
+
+Encinares.
+
+Matorrales de montaña.
+
+Pastizales y áreas perturbadas.
+
+Vegetación secundaria vinculada con caminos, minas abandonadas y expansión urbana.
+
+La relación entre minería y ecosistemas es compleja. La misma actividad que produjo riqueza y patrimonio dejó socavones, terreros, alteraciones del suelo, posibles residuos mineros y cambios en los cauces. Por eso, cualquier programa de ecoturismo debe incorporar evaluación ambiental, señalización de riesgos, control de acceso a minas y manejo responsable de residuos.
+
+
+
+4. Línea histórica general
+
+4.1 Periodo prehispánico
+
+Antes de la consolidación colonial, la montaña ya era un espacio de tránsito, intercambio y aprovechamiento de recursos. El nombre Magotsi, asociado con altura y paso, sugiere que el territorio era reconocido por su posición estratégica.
+
+La historia prehispánica de Real del Monte no debe reducirse a la idea de que “la minería comenzó con los españoles”. Las sociedades originarias conocían los materiales de la región, los caminos, los bosques, las fuentes de agua y las condiciones climáticas. Sin embargo, la explotación minera colonial introdujo una escala, una organización laboral y una orientación económica completamente distintas.
+
+4.2 Minería novohispana
+
+La explotación de vetas de plata se desarrolló desde el siglo XVI. Durante el periodo virreinal, Real del Monte se convirtió en una zona relevante del sistema minero de la Nueva España.
+
+La minería no funcionaba de forma aislada. Dependía de una red amplia de:
+
+Minas y socavones.
+
+Haciendas de beneficio.
+
+Caminos de recuas.
+
+Provisión de madera, alimentos y herramientas.
+
+Mano de obra especializada y no especializada.
+
+Comerciantes, arrieros y administradores.
+
+Sistemas de desagüe y ventilación.
+
+Centros urbanos y religiosos.
+
+El beneficio de minerales requería agua, energía, hornos, patios, herramientas y conocimientos técnicos. Por eso, el paisaje histórico realmontense debe entenderse como un sistema minero territorial, no solamente como un conjunto de túneles.
+
+4.3 La veta Vizcaína y la expansión minera
+
+Las vetas de la región, particularmente la llamada Veta Vizcaína, fueron determinantes en la expansión minera. Las fuentes locales señalan que las minas se trabajaron desde el siglo XVI y que la explotación tuvo momentos de especial intensidad durante los siglos posteriores.
+
+El problema técnico más importante era el agua subterránea. Las minas profundas se inundaban, lo que obligó a desarrollar sistemas de bombeo, desagüe y ventilación. Esta dificultad sería decisiva para la llegada de capital y tecnología británica en el siglo XIX.
+
+4.4 La huelga de 1766
+
+Uno de los episodios históricos más relevantes es el conflicto minero de 1766, considerado por diversas fuentes como la primera huelga de América o uno de los primeros movimientos obreros documentados del continente.
+
+El conflicto se relacionó con la reducción de salarios, el aumento de cargas de trabajo y la eliminación o modificación de prácticas laborales que los trabajadores consideraban parte de sus derechos. Las fuentes señalan que Pedro Romero de Terreros intentó aumentar la rentabilidad de la explotación mediante cambios que afectaban a los mineros, lo que provocó una fuerte reacción.
+
+Este episodio debe analizarse con cuidado: la expresión “primera huelga de América” es una fórmula de divulgación histórica muy extendida, pero las categorías modernas de huelga, movimiento obrero y negociación laboral no siempre coinciden exactamente con las formas de protesta del siglo XVIII. Aun así, su importancia histórica es indiscutible porque revela:
+
+La existencia de una clase trabajadora minera organizada.
+
+La tensión entre empresarios, autoridades y trabajadores.
+
+La importancia de los sistemas tradicionales de remuneración.
+
+La capacidad colectiva de los mineros para desafiar decisiones patronales.
+
+La dimensión política de la economía minera.
+
+4.5 La llegada de los mineros de Cornualles
+
+En 1824 llegaron a la región mineros e ingenieros procedentes de Cornualles, Inglaterra, contratados para impulsar la explotación minera con tecnología avanzada para su época. La llegada británica transformó la economía, la arquitectura, las prácticas laborales y la cultura cotidiana de Real del Monte.
+
+Su influencia se manifestó en:
+
+Máquinas de vapor.
+
+Sistemas de bombeo.
+
+Casas de máquinas.
+
+Métodos de explotación y organización técnica.
+
+Arquitectura industrial.
+
+Iglesias y espacios religiosos.
+
+Cementerio británico.
+
+Práctica del fútbol.
+
+Introducción del cornish pasty, origen del paste local.
+
+Presencia de apellidos, costumbres y redes familiares británicas.
+
+La migración cornish no sustituyó completamente a la población local. Más bien produjo una interacción compleja entre trabajadores extranjeros, mineros mexicanos, comerciantes, familias, autoridades y comunidades religiosas.
+
+4.6 El fútbol en México
+
+Real del Monte suele reconocerse como uno de los lugares donde se introdujo el fútbol soccer a México, asociado a los mineros británicos. La tradición local sostiene que allí se disputó uno de los primeros partidos del país. La Secretaría de Turismo presenta esta herencia como parte de la identidad histórica del municipio.
+
+Más allá de la precisión sobre cuál fue exactamente el primer partido formal, el valor cultural del relato está en mostrar cómo una actividad laboral produjo una práctica deportiva que posteriormente se volvió central en la identidad nacional mexicana.
+
+La historia del fútbol realmontense representa un ejemplo de transferencia cultural no institucional: no llegó mediante una academia deportiva o una política de Estado, sino a través de trabajadores migrantes que llevaron sus costumbres al espacio cotidiano.
+
+4.7 El siglo XIX y la consolidación industrial
+
+Durante el siglo XIX, Real del Monte adquirió una imagen urbana particular. A la arquitectura colonial y religiosa se sumaron:
+
+Chimeneas.
+
+Casas de máquinas.
+
+Almacenes.
+
+Viviendas asociadas a compañías mineras.
+
+Espacios administrativos.
+
+Infraestructura de transporte.
+
+Cementerios y templos de comunidades extranjeras.
+
+El patrimonio industrial de la zona incluye casas de máquinas de tipo cornish, cuya tecnología de vapor marcó el paisaje minero del siglo XIX. Investigaciones del INAH han señalado la importancia de reutilizar y conservar estos espacios como patrimonio industrial.
+
+4.8 Revolución mexicana
+
+Durante la Revolución, la posición geográfica de Real del Monte y el valor de sus minas lo convirtieron en un punto estratégico. Las fuentes turísticas señalan que en 1914 fuerzas vinculadas con Pancho Villa atacaron y controlaron temporalmente la población.
+
+La memoria revolucionaria local se relaciona con:
+
+El control de rutas de montaña.
+
+La importancia económica de la plata.
+
+La presencia de fuerzas federales.
+
+La inestabilidad política regional.
+
+El impacto de la guerra en familias, comercio y producción minera.
+
+Este periodo merece un estudio específico basado en archivos municipales, prensa histórica, documentos militares, testimonios familiares y fuentes regionales, porque la narrativa turística suele resumirlo en pocos episodios.
+
+4.9 Declive minero y recuperación turística
+
+El cierre o debilitamiento de operaciones mineras generó desempleo, migración y pérdida de centralidad económica. Como ocurrió en otros pueblos mineros, el abandono parcial alimentó la imagen de “pueblo fantasma”.
+
+La designación como Pueblo Mágico reorientó parte de la economía hacia:
+
+Restaurantes y pastelerías.
+
+Hoteles y casas de huéspedes.
+
+Recorridos históricos.
+
+Museos.
+
+Venta de plata y artesanías.
+
+Festivales.
+
+Turismo de fin de semana.
+
+Actividades de montaña.
+
+La recuperación turística, sin embargo, no significa que todos los problemas mineros hayan desaparecido. Persisten retos relacionados con:
+
+Conservación de inmuebles.
+
+Seguridad de minas abandonadas.
+
+Gestión de residuos.
+
+Presión vehicular.
+
+Saturación en temporadas altas.
+
+Homogeneización de la oferta comercial.
+
+Pérdida de oficios tradicionales.
+
+Aumento del costo de vivienda y renta.
+
+Equilibrio entre turismo y vida cotidiana.
+
+
+
+5. Patrimonio cultural
+
+5.1 Patrimonio material
+
+El patrimonio material de Real del Monte puede organizarse en seis categorías:
+
+A. Patrimonio religioso
+
+Parroquia de Nuestra Señora de la Asunción.
+
+Iglesia de la Santa Veracruz.
+
+Santuarios y capillas.
+
+Altares, imágenes y objetos de devoción.
+
+Procesiones y espacios ceremoniales.
+
+La arquitectura religiosa expresa la continuidad del catolicismo colonial y la apropiación comunitaria de los espacios sagrados.
+
+B. Patrimonio minero
+
+Socavones.
+
+Tiros y bocaminas.
+
+Terreros.
+
+Casas de máquinas.
+
+Sistemas de bombeo.
+
+Herramientas.
+
+Vías y estructuras de transporte.
+
+Haciendas de beneficio.
+
+Archivos empresariales.
+
+Viviendas de trabajadores y administradores.
+
+La Mina de Acosta es uno de los principales espacios de interpretación histórica. El INAH la incorpora en recorridos culturales enfocados en la historia minera de Real del Monte.
+
+C. Patrimonio funerario
+
+El Panteón Inglés es uno de los lugares más reconocibles de la población. Está ubicado en un entorno boscoso y conserva tumbas de personas vinculadas con la comunidad británica y la historia minera. Estudios del INAH lo consideran parte del patrimonio industrial y de la memoria histórica regional.
+
+El cementerio no debe verse únicamente como atractivo fotográfico. Es:
+
+Archivo genealógico.
+
+Espacio de memoria migratoria.
+
+Testimonio de estratificación social.
+
+Paisaje funerario británico.
+
+Lugar de narración comunitaria.
+
+Evidencia de la diversidad religiosa y cultural de la minería.
+
+D. Patrimonio urbano
+
+Calles empedradas.
+
+Fachadas coloridas.
+
+Techos inclinados.
+
+Plazas y portales.
+
+Viviendas de tradición colonial.
+
+Edificios comerciales.
+
+Miradores.
+
+Nomenclatura histórica.
+
+La imagen urbana es resultado de la topografía, el clima, la minería y la influencia británica. La pendiente no es un accidente secundario: organiza la circulación, las visuales, la relación entre barrios y la experiencia turística.
+
+E. Patrimonio museístico
+
+Entre los espacios más relevantes se encuentran:
+
+Museo de Sitio Mina de Acosta.
+
+Museo de Medicina Laboral.
+
+Museo del Paste.
+
+Espacios de interpretación del Panteón Inglés.
+
+Colecciones particulares relacionadas con minería, plata y vida cotidiana.
+
+F. Patrimonio documental
+
+También forman parte del patrimonio:
+
+Libros parroquiales.
+
+Registros de defunción.
+
+Planos mineros.
+
+Fotografías familiares.
+
+Herramientas.
+
+Contratos laborales.
+
+Recetas.
+
+Testimonios orales.
+
+Relatos de accidentes y rescates.
+
+Carteles de festividades.
+
+Periódicos y anuncios comerciales.
+
+Una política cultural completa debe proteger estos materiales, aunque no sean monumentos visibles.
+
+
+
+6. Patrimonio inmaterial e identidad
+
+6.1 La memoria minera
+
+La memoria minera se expresa en historias familiares, apellidos, fotografías, objetos, canciones, recorridos y relatos de peligro. En muchas comunidades mineras, la mina no es solamente un lugar de trabajo: es una institución social que organiza la vida familiar, los horarios, los rituales, las jerarquías y la percepción del territorio.
+
+En Real del Monte, la memoria minera aparece en frases como:
+
+“La mina daba de comer.”
+
+“Todos teníamos un familiar minero.”
+
+“El cerro está hueco.”
+
+“La riqueza estaba debajo de la casa.”
+
+“El frío se mete hasta los huesos.”
+
+“El minero entra, pero no sabe si regresa.”
+
+Estas expresiones deben documentarse con entrevistas locales, porque su forma exacta puede variar entre barrios y generaciones.
+
+6.2 La cultura del riesgo
+
+El trabajo minero produjo una cultura particular del riesgo:
+
+Conocimiento de los sonidos de la montaña.
+
+Identificación de derrumbes y filtraciones.
+
+Uso de lámparas y herramientas.
+
+Solidaridad entre cuadrillas.
+
+Rituales religiosos antes de entrar.
+
+Respeto por los compañeros fallecidos.
+
+Relatos de apariciones y presencias subterráneas.
+
+La tradición oral minera mezcla datos técnicos con símbolos religiosos y sobrenaturales. En esa mezcla se encuentran algunas de las leyendas más persistentes del lugar.
+
+6.3 Herencia cornish
+
+La herencia de Cornualles es visible en tres grandes ámbitos:
+
+Tecnológico: máquinas de vapor, bombeo y arquitectura industrial.
+
+Cultural: fútbol, cementerio, iglesias, apellidos y prácticas comunitarias.
+
+Gastronómico: el pasty, transformado localmente en el paste.
+
+La influencia británica no debe describirse como una simple “importación”. El paste, por ejemplo, adquirió nuevos rellenos, formas de venta, tamaños y significados al integrarse con la cocina hidalguense.
+
+6.4 El paste como símbolo identitario
+
+El paste es probablemente el emblema cultural más potente de Real del Monte. Surgió de la adaptación mexicana del cornish pasty, alimento práctico para los mineros de Cornualles. La tradición explica que la orilla gruesa permitía sujetar el alimento con las manos sucias sin tocar directamente el relleno, aunque este detalle debe presentarse como explicación tradicional y no como hecho universalmente demostrado para todos los pasties históricos.
+
+El paste local pasó de una receta asociada con carne y papa a una familia gastronómica mucho más amplia:
+
+Papa con carne.
+
+Frijol.
+
+Mole rojo.
+
+Mole verde.
+
+Tinga.
+
+Pollo.
+
+Queso.
+
+Piña.
+
+Arroz con leche.
+
+Rellenos regionales y combinaciones contemporáneas.
+
+Su importancia supera la alimentación:
+
+Es producto turístico.
+
+Es fuente de empleo.
+
+Es patrimonio familiar.
+
+Es tema de festivales.
+
+Es elemento de orgullo local.
+
+Es vehículo de memoria migratoria.
+
+Es una marca territorial.
+
+El Festival Internacional del Paste se celebra anualmente desde 2009, y la Secretaría de Turismo lo presenta como un espacio que vincula gastronomía, memoria minera y herencia cultural de Real del Monte.
+
+
+
+7. Arte, artesanías y oficios
+
+7.1 Platería
+
+La platería constituye uno de los oficios más asociados con la región minera. La oferta incluye:
+
+Anillos.
+
+Pulseras.
+
+Brazaletes.
+
+Aretes.
+
+Dijes.
+
+Cadenas.
+
+Reproducciones de monumentos.
+
+Objetos decorativos.
+
+Piezas con símbolos mineros.
+
+Algunas fuentes describen técnicas de repujado y producción de joyería vinculadas con la tradición minera.
+
+Para proteger la autenticidad del oficio sería conveniente distinguir entre:
+
+Piezas fabricadas localmente.
+
+Piezas ensambladas o revendidas.
+
+Producción artesanal individual.
+
+Producción semiindustrial.
+
+Joyería de plata certificada.
+
+Productos de fantasía con apariencia de plata.
+
+Una estrategia de identidad territorial podría incorporar sellos de origen, fichas de artesano, trazabilidad del material y códigos QR con historias de los talleres.
+
+7.2 Textiles y lana
+
+El clima frío favorece la producción y comercialización de:
+
+Prendas de lana.
+
+Bufandas.
+
+Gorros.
+
+Guantes.
+
+Suéteres.
+
+Cobijas.
+
+Textiles tejidos.
+
+Accesorios de invierno.
+
+Las prendas de lana son parte de la relación entre artesanía, clima y turismo. No son sólo recuerdos: responden a una necesidad práctica de visitantes y habitantes.
+
+7.3 Madera, palma y fibras
+
+En los comercios regionales se mencionan objetos de madera y palma, así como artículos decorativos y utilitarios. La producción puede incluir:
+
+Figuras.
+
+Marcos.
+
+Cajas.
+
+Recuerdos.
+
+Canastas.
+
+Adornos.
+
+Utensilios.
+
+El análisis de estos productos requiere diferenciar qué se fabrica realmente en Mineral del Monte y qué llega desde otros municipios de Hidalgo o estados vecinos.
+
+7.4 Talabartería y cabestrería
+
+También se documentan trabajos de cuero y artículos de cabestrería, como:
+
+Riendas.
+
+Bozales.
+
+Correas.
+
+Cuartas.
+
+Toquillas.
+
+Corbatas de charro.
+
+Artículos para caballos.
+
+Estos oficios conectan la montaña minera con la cultura ecuestre, el transporte tradicional y la vida rural regional.
+
+7.5 Artesanía alimentaria
+
+La producción de pastes, dulces, galletas y panes debe considerarse una forma de artesanía alimentaria. Su valor reside en:
+
+Recetas familiares.
+
+Técnicas manuales.
+
+Formado y repulgue.
+
+Horneado.
+
+Selección de ingredientes.
+
+Transmisión entre generaciones.
+
+Adaptación a gustos actuales.
+
+El riesgo principal es la estandarización excesiva: cuando el producto se fabrica sólo para volumen turístico, puede perder diversidad, historia y relación con el territorio.
+
+
+
+8. Gastronomía local y regional
+
+8.1 El paste
+
+El paste es el alimento central de la identidad gastronómica realmontense. Su estructura básica es una masa horneada con relleno, pero cada establecimiento puede desarrollar variantes propias.
+
+Desde el punto de vista cultural, el paste reúne cuatro historias:
+
+La alimentación de los trabajadores.
+
+La migración cornish.
+
+La adaptación a ingredientes mexicanos.
+
+La creación de una economía turística contemporánea.
+
+8.2 Otros alimentos y bebidas
+
+La gastronomía turística y regional puede incluir:
+
+Barbacoa.
+
+Tamales.
+
+Sopas y caldos para clima frío.
+
+Quesos y productos lácteos.
+
+Dulces de leche.
+
+Galletas.
+
+Pan tradicional.
+
+Bebidas calientes.
+
+Café.
+
+Chocolate.
+
+Atole.
+
+Preparaciones con hongos y productos de bosque, cuando su recolección sea legal y segura.
+
+No todo alimento vendido en Real del Monte es exclusivamente originario del municipio. La cocina local debe entenderse dentro de la gastronomía de montaña de Hidalgo, donde circulan ingredientes, recetas y técnicas entre comunidades cercanas.
+
+8.3 Gastronomía como sistema económico
+
+El paste y los alimentos turísticos sostienen una cadena que incluye:
+
+Productores de harina.
+
+Comerciantes de carne, papa y vegetales.
+
+Panaderos.
+
+Personal de cocina.
+
+Vendedores ambulantes y establecidos.
+
+Restaurantes.
+
+Transporte.
+
+Mercados.
+
+Festivales.
+
+Servicios de hospedaje.
+
+Una investigación económica rigurosa debería medir cuánto empleo directo e indirecto genera la gastronomía y qué proporción de los insumos se produce localmente.
+
+
+
+9. Festividades y calendario cultural
+
+La Secretaría de Turismo identifica varias celebraciones relevantes:
+
+Celebración
+
+Periodo aproximado
+
+Significado
+
+Fiesta de fin de año
+
+31 de diciembre
+
+Reunión pública, música, venta de alimentos y fuegos artificiales
+
+Feria del Dulce Nombre
+
+Enero
+
+Fiesta religiosa, procesión y actividades comunitarias
+
+Festival de la Plata
+
+Junio
+
+Reconocimiento de la labor minera y de la tradición platera
+
+Festival Internacional del Paste
+
+Octubre
+
+Gastronomía, herencia cornish y promoción turística
+
+9.1 Fiesta del Dulce Nombre
+
+Esta celebración combina religiosidad popular, procesión, convivencia comunitaria y comercio temporal. Su valor no está únicamente en el programa oficial, sino en la participación de familias, mayordomías, músicos, vendedores y devotos.
+
+9.2 Festival de la Plata
+
+El Festival de la Plata vincula la memoria minera con el oficio artesanal. Puede funcionar como espacio para:
+
+Exhibiciones.
+
+Venta de joyería.
+
+Demostraciones de técnicas.
+
+Reconocimiento a trabajadores.
+
+Talleres para jóvenes.
+
+Conferencias sobre patrimonio.
+
+Actividades de diseño contemporáneo.
+
+9.3 Festival Internacional del Paste
+
+Este festival tiene una doble función:
+
+Celebrar la identidad gastronómica.
+
+Convertir la memoria migratoria en producto turístico.
+
+La participación de panaderos británicos o de representantes de Cornualles refuerza el vínculo internacional, aunque la versión local del paste ya posee una identidad propia y no debe considerarse una simple copia del producto inglés.
+
+9.4 Tradiciones religiosas
+
+Además de las festividades principales, la vida cultural incluye:
+
+Procesiones.
+
+Novenarios.
+
+Fiestas patronales.
+
+Música de banda.
+
+Cohetes.
+
+Venta de comida.
+
+Altares.
+
+Promesas religiosas.
+
+Reuniones familiares.
+
+La investigación posterior debe identificar con precisión las fechas, barrios participantes, imágenes veneradas y organizaciones comunitarias responsables.
+
+
+
+10. Mitos, leyendas y narrativas populares
+
+Las leyendas de Real del Monte se relacionan principalmente con tres ambientes: la mina, el cementerio y la montaña.
+
+10.1 El espíritu de la mina
+
+Una figura recurrente en las tradiciones mineras mexicanas es la presencia de un espíritu protector o castigador del subsuelo, relacionado con el “dueño de la mina”, el “diablo minero” o una entidad que exige respeto. Estos relatos suelen explicar:
+
+Accidentes.
+
+Desapariciones.
+
+Ruidos bajo tierra.
+
+Vetas inesperadamente ricas.
+
+Prohibiciones de conducta.
+
+Necesidad de respetar el cerro.
+
+No debe afirmarse automáticamente que una versión específica sea “la leyenda oficial de Real del Monte”. La tradición oral varía entre narradores y barrios.
+
+10.2 Richard Bell y el Panteón Inglés
+
+Una de las historias más conocidas del Panteón Inglés se relaciona con Richard Bell, payaso inglés que habría llegado a Real del Monte y cuya tumba se convirtió en uno de los puntos narrativos más visitados. La tradición sostiene que fue enterrado mirando en dirección distinta a Inglaterra debido a su relación conflictiva con sus compatriotas.
+
+La historia combina biografía, memoria funeraria y teatralidad. Su fuerza cultural no depende sólo de comprobar cada detalle, sino de la manera en que la comunidad la transmite y la integra al recorrido del cementerio.
+
+10.3 La neblina y los aparecidos
+
+La neblina, el frío, los caminos boscosos y el aislamiento del cementerio crean un escenario propicio para relatos de:
+
+Sombras entre los árboles.
+
+Campanas que se escuchan sin origen visible.
+
+Pasos de mineros.
+
+Luces en la montaña.
+
+Mujeres vestidas de blanco.
+
+Procesiones nocturnas.
+
+Voces provenientes de socavones.
+
+Estos relatos deben tratarse como patrimonio oral, no como hechos verificables. Su valor está en documentar la imaginación local y la manera en que la comunidad interpreta espacios difíciles de habitar.
+
+
+
+11. Servicios y experiencia turística
+
+11.1 Servicios para visitantes
+
+La economía turística incluye:
+
+Hoteles.
+
+Posadas.
+
+Cabañas y alojamientos rurales.
+
+Restaurantes.
+
+Pastelerías.
+
+Cafeterías.
+
+Guías locales.
+
+Recorridos en minas.
+
+Museos.
+
+Tiendas de plata.
+
+Comercios de artesanías.
+
+Transporte regional.
+
+Estacionamientos.
+
+Servicios para eventos.
+
+Fotografía y experiencias temáticas.
+
+La página turística municipal presenta Real del Monte como destino con eventos, atractivos, pastes, recorridos y leyendas.
+
+11.2 Atractivos principales
+
+Una ruta básica puede incluir:
+
+Centro histórico.
+
+Parroquia de Nuestra Señora de la Asunción.
+
+Iglesia de la Santa Veracruz.
+
+Mina de Acosta.
+
+Museo de Medicina Laboral.
+
+Panteón Inglés.
+
+Museo del Paste.
+
+Talleres de platería.
+
+Pastelerías tradicionales.
+
+Miradores y caminos de montaña.
+
+11.3 Turismo cultural
+
+El turismo cultural debe explicar procesos, no sólo mostrar edificios. Una visita de calidad debería responder:
+
+¿Cómo funcionaba una mina?
+
+¿Quiénes trabajaban en ella?
+
+¿Cómo se extraía y beneficiaba la plata?
+
+¿Qué problemas laborales existían?
+
+¿Cómo llegaron los cornish?
+
+¿Qué transformaciones dejó la tecnología británica?
+
+¿Cómo nació el paste local?
+
+¿Qué familias conservan oficios?
+
+¿Qué patrimonio está en riesgo?
+
+11.4 Turismo de memoria
+
+Real del Monte tiene condiciones excepcionales para un turismo de memoria:
+
+Memoria minera.
+
+Memoria obrera.
+
+Memoria migratoria.
+
+Memoria religiosa.
+
+Memoria familiar.
+
+Memoria industrial.
+
+Memoria gastronómica.
+
+Esta perspectiva evita convertir el pueblo en un decorado. El visitante comprende que cada calle y cada edificio están relacionados con personas, conflictos, trabajo y transformaciones históricas.
+
+
+
+12. Ecoturismo y turismo de naturaleza
+
+El ecoturismo realmontense debe integrarse con los bosques y paisajes del Corredor de la Montaña, pero sin confundir cualquier actividad al aire libre con ecoturismo responsable.
+
+12.1 Actividades potenciales
+
+Senderismo interpretativo.
+
+Observación de aves.
+
+Fotografía de paisaje.
+
+Recorridos botánicos.
+
+Caminatas entre bosques.
+
+Ciclismo de montaña en rutas autorizadas.
+
+Observación de neblina y paisajes serranos.
+
+Turismo geológico.
+
+Interpretación de antiguos caminos mineros.
+
+Campamentos regulados en zonas permitidas.
+
+12.2 Principios de operación
+
+Un programa ecoturístico serio debería incluir:
+
+Capacidad de carga por sendero.
+
+Señalización de riesgos.
+
+Prohibición de entrar a minas no aseguradas.
+
+Manejo de residuos.
+
+Protección de fuentes de agua.
+
+No extracción de flora, fauna, minerales o piezas históricas.
+
+Guías capacitados.
+
+Participación de propietarios y comunidades.
+
+Protocolos de emergencia.
+
+Respeto a zonas de conservación.
+
+Control de vehículos todo terreno.
+
+12.3 Riesgos ambientales
+
+Los principales riesgos potenciales son:
+
+Erosión de senderos.
+
+Deslizamientos.
+
+Incendios forestales.
+
+Contaminación por residuos mineros.
+
+Tala ilegal.
+
+Compactación del suelo.
+
+Alteración de hábitats.
+
+Basura en temporadas de alta afluencia.
+
+Daño a estructuras mineras.
+
+Ingreso no controlado a túneles.
+
+El patrimonio minero y el patrimonio natural están conectados. La apertura de una mina para turismo debe considerar estabilidad estructural, ventilación, calidad del aire, agua, iluminación, evacuación y responsabilidad civil.
+
+
+
+13. Diagnóstico de identidad
+
+Fortalezas
+
+Historia minera de gran profundidad.
+
+Influencia cornish singular en México.
+
+Paste como producto emblemático.
+
+Arquitectura y paisaje urbano reconocibles.
+
+Panteón Inglés y minas como atractivos diferenciados.
+
+Cercanía con Pachuca y la Ciudad de México.
+
+Clima de montaña.
+
+Integración al Corredor de la Montaña.
+
+Amplio potencial para turismo cultural y de naturaleza.
+
+Debilidades
+
+Riesgo de saturación turística en fines de semana.
+
+Dependencia de una oferta gastronómica repetitiva.
+
+Comercialización de artesanías no siempre producidas localmente.
+
+Pérdida de oficios mineros y metalúrgicos.
+
+Falta de documentación homogénea sobre leyendas y tradiciones.
+
+Vulnerabilidad de inmuebles históricos.
+
+Riesgos de minas abandonadas.
+
+Presión sobre estacionamientos y movilidad.
+
+Posible desplazamiento de habitantes por la valorización turística.
+
+Oportunidades
+
+Archivo digital de memoria minera.
+
+Rutas temáticas por barrios y oficios.
+
+Certificación de pastes y artesanías locales.
+
+Turismo científico y geológico.
+
+Programas de educación patrimonial.
+
+Observatorio de turismo y capacidad de carga.
+
+Señalética bilingüe español-inglés.
+
+Cooperativas de guías y artesanos.
+
+Integración con Mineral del Chico, Omitlán y Huasca.
+
+Experiencias inmersivas con realidad aumentada sobre minería.
+
+Amenazas
+
+Folclorización de la cultura local.
+
+Falsificación de piezas de plata.
+
+Destrucción de estructuras mineras.
+
+Incendios y cambio climático.
+
+Pérdida de biodiversidad.
+
+Homogeneización comercial.
+
+Uso irresponsable de leyendas como espectáculo.
+
+Accidentes en minas o senderos.
+
+Turismo masivo sin beneficio equitativo para la población.
+
+
+
+14. Criterios para una investigación rigurosa
+
+Para convertir este expediente en una investigación académica o plataforma digital de referencia, conviene clasificar las fuentes en niveles:
+
+Nivel 1: fuentes oficiales
+
+INEGI para geografía, clima, población y cartografía.
+
+Secretaría de Turismo federal para Pueblo Mágico, atractivos y festividades.
+
+INAH para patrimonio histórico, museos y estudios de minería.
+
+Gobierno municipal para eventos, servicios y reglamentos.
+
+Gobierno estatal para rutas y promoción turística.
+
+Nivel 2: fuentes académicas
+
+Artículos sobre patrimonio industrial.
+
+Estudios antropológicos de la minería.
+
+Investigaciones históricas sobre Cornualles.
+
+Tesis universitarias.
+
+Estudios de arquitectura, paisaje y conservación.
+
+Nivel 3: memoria local
+
+Entrevistas a mineros jubilados.
+
+Familias de panaderos y pasteleros.
+
+Artesanos de plata.
+
+Cronistas.
+
+Sacerdotes y organizadores de fiestas.
+
+Guías de minas y cementerios.
+
+Comerciantes y habitantes de barrios.
+
+Nivel 4: fuentes turísticas y periodísticas
+
+Son útiles para conocer eventos, narrativas populares y cambios recientes, pero deben contrastarse con fuentes oficiales y académicas.
+
+Regla esencial
+
+Debe distinguirse entre:
+
+Hecho documentado.
+
+Tradición oral.
+
+Relato turístico.
+
+Interpretación histórica.
+
+Afirmación promocional.
+
+Dato pendiente de verificación.
+
+Esa distinción es particularmente importante para expresiones como “la primera huelga de América”, “el primer partido de fútbol de México”, “el pueblo más alto del país” y las leyendas del Panteón Inglés.
+
+
+
+15. Estructura propuesta para el expediente total
+
+El entregable completo puede organizarse en los siguientes capítulos:
+
+Perfil ejecutivo de Real del Monte.
+
+Historia prehispánica y colonial.
+
+Minería, plata y tecnología.
+
+Huelga de 1766 y memoria obrera.
+
+Migración cornish y relaciones México-Reino Unido.
+
+Arquitectura religiosa, civil e industrial.
+
+Panteón Inglés y patrimonio funerario.
+
+Arte, artesanías y oficios.
+
+Gastronomía y cultura del paste.
+
+Festividades y calendario ritual.
+
+Mitos, leyendas y dichos mineros.
+
+Música, danza, literatura y expresiones populares.
+
+Geografía física, clima y biodiversidad.
+
+Turismo cultural.
+
+Ecoturismo y turismo de aventura.
+
+Servicios, movilidad y accesibilidad.
+
+Economía local y cadena de valor turística.
+
+Educación, juventud y transmisión de saberes.
+
+Riesgos patrimoniales y ambientales.
+
+Inventario de atractivos y rutas.
+
+Directorio de instituciones y servicios.
+
+Propuesta de museo digital y archivo oral.
+
+Estrategia de desarrollo turístico sostenible.
+
+Glosario minero y local.
+
+Cronología documentada.
+
+Bibliografía y matriz de fuentes.
+
+La base documental ya permite afirmar que Real del Monte debe estudiarse como una ciudad minera de montaña con patrimonio industrial, herencia indígena, influencia cornish y economía turística contemporánea, no solamente como destino gastronómico o postal colonial. Su principal valor está en la conexión entre territorio, trabajo, migración, memoria, cocina, religión, paisaje y adaptación comunitaria.
+
+Seguimientos Guía interactiva: itinerario de 3 días en Real del Monte que cubre rutas mineras, talleres de paste y senderismo en el Corredor de la Montaña Computer ​ Informe de inteligencia turística: análisis comparativo de la oferta de servicios, festividades y ocupación hotelera en Real del Monte vs otros Pueblos Mágicos de Hidalgo Computer ​ Impacto de la migración de Cornualles en la arquitectura Historia de la huelga minera y el movimiento obrero El origen de los pastes y su evolución culinaria
+
+Completados 4 pasos
+
+Seguimiento: dossier turístico e histórico de Real del Monte
+
+Este seguimiento integra cinco productos: un itinerario de tres días, una comparación de la oferta turística con otros Pueblos Mágicos de Hidalgo, y tres estudios históricos sobre la migración cornish, la huelga minera y la evolución del paste. La ocupación hotelera municipal comparable no está publicada de forma homogénea para todos los Pueblos Mágicos; por ello, separo cuidadosamente los datos disponibles de las inferencias.
+
+1. Itinerario interactivo de tres días
+
+Día 1: Centro histórico y memoria minera
+
+Tema: conocer la formación urbana, religiosa y obrera de Real del Monte.
+
+Hora
+
+Actividad
+
+Experiencia
+
+08:30–09:30
+
+Desayuno con paste tradicional
+
+Paste de papa con carne, frijol o variante dulce
+
+09:45–11:00
+
+Recorrido por el centro histórico
+
+Plaza principal, calles inclinadas, portales, fachadas y comercio tradicional
+
+11:00–12:00
+
+Parroquia de Nuestra Señora de la Asunción
+
+Historia religiosa, arquitectura y relación con la comunidad minera
+
+12:00–13:00
+
+Iglesia de la Santa Veracruz
+
+Devoción, arquitectura y transformación urbana
+
+13:00–14:30
+
+Comida regional
+
+Barbacoa, caldo, tamales, hongos de temporada o cocina de montaña
+
+15:00–17:00
+
+Museo de Medicina Laboral
+
+Accidentes, enfermedades profesionales, herramientas y condiciones de trabajo
+
+17:00–18:30
+
+Ruta de plazas, talleres y comercios
+
+Joyería de plata, lana, talabartería y productos alimentarios
+
+19:00–20:30
+
+Cena y recorrido nocturno opcional
+
+Leyendas mineras y relatos del centro, con guía local acreditado
+
+Ruta sugerida: Plaza principal → Parroquia de Nuestra Señora de la Asunción → Iglesia de la Santa Veracruz → espacios de comercio histórico → Museo de Medicina Laboral.
+
+El primer día debe explicar que Real del Monte no es únicamente una población colonial pintoresca. La arquitectura, las calles y los museos son resultado de una economía minera que organizó viviendas, oficios, movilidad, religión y jerarquías sociales. La investigación de la UAEH describe el sistema turístico local como la articulación entre bienes, servicios, planta turística, infraestructura y superestructura; el nombramiento de Pueblo Mágico en 2004 impulsó el crecimiento de visitantes y la derrama económica.
+
+Día 2: Minas, Cornualles y el paste
+
+Tema: comprender la tecnología minera y la influencia británica.
+
+Hora
+
+Actividad
+
+Experiencia
+
+08:30–09:30
+
+Desayuno
+
+Paste tradicional y bebida caliente
+
+10:00–12:00
+
+Museo de Sitio Mina de Acosta
+
+Socavón, herramientas, tecnología, extracción y vida laboral
+
+12:00–13:00
+
+Interpretación del paisaje minero
+
+Terreros, bocaminas, casas de máquinas y cambios del cerro
+
+13:00–14:30
+
+Comida
+
+Paste, sopa o platillo regional
+
+15:00–16:30
+
+Taller de elaboración de paste
+
+Preparación de masa, relleno, repulgue, horneado y degustación
+
+16:30–17:30
+
+Museo o espacio dedicado al paste
+
+Migración cornish, adaptación culinaria y patrimonio gastronómico
+
+18:00–19:00
+
+Charla sobre el fútbol y la comunidad británica
+
+Transferencia cultural mediante trabajadores migrantes
+
+19:00–20:30
+
+Cena
+
+Comparación entre paste tradicional y variantes contemporáneas
+
+Preguntas interactivas para el visitante:
+
+¿Qué problemas técnicos obligaban a bombear agua de las minas?
+
+¿Qué diferencia existe entre un socavón, un tiro y una galería?
+
+¿Qué partes del paste son de origen cornish y cuáles son adaptaciones mexicanas?
+
+¿Qué elementos de la arquitectura local recuerdan a Cornualles?
+
+¿Qué relatos familiares se conservan sobre los mineros?
+
+La Mina de Acosta es uno de los principales espacios para interpretar la historia minera de la localidad. El INAH incorpora a Real del Monte en recorridos culturales relacionados con la minería novohispana, la tecnología y la memoria industrial.
+
+El paste llegó con los mineros de Cornualles durante el siglo XIX, especialmente en el contexto de la llegada de trabajadores e ingenieros británicos a la región a partir de 1824–1825. La receta se adaptó a ingredientes, gustos y formas de consumo mexicanas.
+
+Día 3: Panteón Inglés y senderismo
+
+Tema: memoria migratoria, paisaje de montaña y ecoturismo.
+
+Hora
+
+Actividad
+
+Experiencia
+
+08:00–09:00
+
+Desayuno ligero
+
+Alimento caliente, fruta y bebida
+
+09:30–11:00
+
+Panteón Inglés
+
+Tumbas, memoria cornish, paisaje funerario y genealogía
+
+11:00–12:00
+
+Observación del bosque
+
+Oyamel, pino, encino, humedad, neblina y aves
+
+12:00–13:00
+
+Caminata interpretativa
+
+Relación entre bosque, agua, minería y asentamiento
+
+13:30–15:00
+
+Comida
+
+Cocina regional
+
+15:00–17:30
+
+Senderismo en el Corredor de la Montaña
+
+Ruta autorizada hacia zonas de bosque y miradores
+
+17:30–18:30
+
+Cierre en un mirador
+
+Fotografía, reflexión y registro de aprendizajes
+
+19:00
+
+Regreso o cena de despedida
+
+Compra responsable de artesanías y productos locales
+
+El Panteón Inglés debe visitarse como un espacio funerario y de memoria, no sólo como escenario fotográfico. Los estudios del INAH lo consideran parte del patrimonio industrial y de la memoria histórica regional; su ubicación en un bosque de pinos y oyameles refuerza la relación entre migración, muerte, paisaje y minería.
+
+Reglas de senderismo:
+
+Usar únicamente rutas autorizadas.
+
+No entrar en bocaminas o túneles sin supervisión profesional.
+
+Evitar caminatas con lluvia intensa, niebla densa o riesgo de deslave.
+
+Llevar calzado con suela de tracción.
+
+No extraer plantas, piedras, minerales ni piezas históricas.
+
+Transportar los residuos fuera del sendero.
+
+Contratar guías locales capacitados.
+
+Confirmar previamente horarios, clima y condiciones de acceso.
+
+El itinerario puede convertirse en una aplicación interactiva con geolocalización, audioguías, mapas históricos, fichas de patrimonio, testimonios de habitantes y un sistema de “pasaporte minero” que otorgue insignias por completar las rutas.
+
+
+
+2. Informe de inteligencia turística comparativa
+
+2.1 Alcance y limitaciones
+
+No existe una serie pública, reciente y homogénea que permita comparar directamente la ocupación hotelera anual de cada Pueblo Mágico de Hidalgo con el mismo método, periodo, categoría y universo de establecimientos. Por tanto:
+
+Los datos de establecimientos sirven como indicador de oferta, no de demanda.
+
+La ocupación debe analizarse con registros mensuales de cuartos disponibles, cuartos ocupados, tarifas y estacionalidad.
+
+Las plataformas de reserva no representan todo el mercado, porque excluyen hospedaje informal, visitas de un solo día y reservaciones directas.
+
+Las cifras históricas de INEGI disponibles para comparación municipal corresponden al cierre de 2018, no a 2026.
+
+2.2 Oferta formal de hospedaje
+
+El cuadro de INEGI basado en el Sistema de Información Turística Estatal registró, al 31 de diciembre de 2018, 28 establecimientos de hospedaje en Mineral del Monte, frente a 69 en Huasca de Ocampo y 41 en Mineral del Chico.
+
+Municipio
+
+Establecimientos registrados
+
+Lectura turística
+
+Huasca de Ocampo
+
+69
+
+Mayor diversidad y volumen formal; fuerte presencia de cabañas y turismo de naturaleza
+
+Mineral del Chico
+
+41
+
+Oferta asociada con bosque, senderismo, campismo y paisaje serrano
+
+Mineral del Monte
+
+28
+
+Mercado más compacto, patrimonial, gastronómico y de escapadas de fin de semana
+
+Huichapan
+
+19
+
+Turismo histórico, termal y de arquitectura colonial
+
+Tecozautla
+
+32
+
+Mayor peso del turismo termal y vacacional
+
+Zempoala
+
+4
+
+Oferta más limitada y dependiente de eventos o visitas de corta duración
+
+Acaxochitlán
+
+13
+
+Naturaleza, cultura indígena y turismo rural
+
+Metztitlán
+
+8
+
+Naturaleza, paisaje semidesértico y turismo especializado
+
+Zimapán
+
+9
+
+Cañones, presas, aventura y turismo de naturaleza
+
+Los datos muestran que Real del Monte no posee la mayor planta hotelera del estado, pero sí una oferta relativamente concentrada en una localidad pequeña. Eso puede producir dos fenómenos simultáneos: buena ocupación en fines de semana y festividades, pero menor utilización entre semana.
+
+2.3 Comparación de producto turístico
+
+Dimensión
+
+Real del Monte
+
+Huasca de Ocampo
+
+Mineral del Chico
+
+Huichapan
+
+Tecozautla
+
+Producto central
+
+Minería, paste, arquitectura y memoria cornish
+
+Prismas, haciendas, naturaleza y aventura
+
+Bosque, senderismo y paisaje
+
+Arquitectura, historia y balnearios
+
+Aguas termales y descanso
+
+Tipo de visitante
+
+Excursionista cultural, gastronómico y familiar
+
+Familiar, naturaleza y escapada de fin de semana
+
+Aventura, campismo y naturaleza
+
+Cultural, termal y regional
+
+Vacacional y termal
+
+Estancia probable
+
+Corta, de uno o dos días
+
+Mayor posibilidad de fin de semana
+
+Fin de semana y estancias de naturaleza
+
+Corta o media
+
+Media, especialmente en temporadas cálidas
+
+Diferenciador
+
+Paste y herencia británica
+
+Prismas basálticos y haciendas
+
+Bosque de montaña
+
+Arquitectura colonial y balnearios
+
+Aguas termales
+
+Vulnerabilidad
+
+Saturación del centro y presión vehicular
+
+Sobrecarga en atractivos naturales
+
+Deterioro de senderos y presión ambiental
+
+Menor visibilidad nacional
+
+Consumo intensivo de agua y dependencia vacacional
+
+2.4 Festividades y demanda
+
+En Real del Monte, las festividades con mayor capacidad de activar demanda son:
+
+Fiesta del Dulce Nombre.
+
+Festival de la Plata.
+
+Festival Internacional del Paste.
+
+Periodos vacacionales.
+
+Fines de semana largos.
+
+Celebraciones de fin de año.
+
+Eventos regionales del Corredor de la Montaña.
+
+La Secretaría de Turismo identifica el Festival de la Plata en junio y el Festival Internacional del Paste en octubre, además de fiestas religiosas y celebraciones de fin de año.
+
+La demanda no es uniforme:
+
+Alta: festivales, puentes, vacaciones de verano, otoño y diciembre.
+
+Media: fines de semana ordinarios con clima favorable.
+
+Baja: días entre semana fuera de vacaciones, especialmente con lluvia intensa o frío extremo.
+
+En 2025 se reportó una ocupación cercana al 85% en Pachuca y Real del Monte durante un evento de gran escala, lo que confirma que las actividades extraordinarias pueden incrementar rápidamente la demanda; sin embargo, esa cifra no debe extrapolarse a la ocupación anual normal.
+
+2.5 Diagnóstico competitivo
+
+Ventaja de Real del Monte: posee una identidad más específica y reconocible que muchos destinos que compiten principalmente por paisaje. La combinación de minas, pastes, arquitectura británica, cementerio y clima frío produce una experiencia difícil de replicar.
+
+Desventaja: una visita de pocas horas puede ser suficiente para muchos turistas. Si el destino no desarrolla recorridos nocturnos, talleres, senderismo guiado, eventos de temporada y experiencias de estancia prolongada, una parte importante de los visitantes puede no pasar la noche.
+
+Oportunidad prioritaria: transformar el destino de “visita rápida para comer un paste” en una experiencia de dos o tres días.
+
+2.6 Indicadores que deberían medirse
+
+Para un verdadero observatorio de inteligencia turística se recomienda registrar mensualmente:
+
+Ocupación hotelera.
+
+Número de habitaciones disponibles.
+
+Estancia promedio.
+
+Tarifa diaria promedio.
+
+RevPAR.
+
+Visitantes por atractivo.
+
+Visitantes de ida y vuelta.
+
+Procedencia de turistas.
+
+Gasto promedio.
+
+Uso de estacionamientos.
+
+Venta de pastes.
+
+Ocupación en festividades.
+
+Quejas y tiempos de espera.
+
+Empleo generado.
+
+Porcentaje de compras a proveedores locales.
+
+
+
+3. Impacto de la migración de Cornualles en la arquitectura
+
+3.1 Contexto migratorio
+
+La migración cornish comenzó a intensificarse después de la Independencia mexicana, cuando las minas requerían capital, tecnología y trabajadores especializados. La Compañía de Caballeros Aventureros de las Minas de Real del Monte buscó trabajadores y maquinaria en Cornualles; la primera oleada llegó a México alrededor de 1824–1825.
+
+La migración se relacionó con:
+
+Crisis de la minería del estaño en Cornualles.
+
+Demanda mexicana de tecnología de desagüe.
+
+Necesidad de reactivar minas inundadas.
+
+Circulación global de capital y conocimiento minero.
+
+Formación de comunidades británicas cohesionadas.
+
+3.2 Elementos arquitectónicos
+
+La influencia cornish y británica puede analizarse en los siguientes componentes:
+
+Techos inclinados
+
+Los techos inclinados, asociados con la arquitectura británica, resultaban adecuados para lluvia, humedad y nieve ocasional. La BBC identifica estos techos como uno de los signos visibles de la herencia cornish en Real del Monte.
+
+Casas de máquinas
+
+Las casas de máquinas alojaban equipos de vapor y sistemas de bombeo. No eran edificios decorativos: constituían infraestructura productiva esencial.
+
+Las investigaciones patrimoniales señalan la permanencia de casas de máquinas cornish en el distrito minero, entre ellas las relacionadas con Acosta, Corteza y San Pedro La Rabia.
+
+Arquitectura industrial
+
+La arquitectura industrial incorporó:
+
+Muros robustos.
+
+Grandes vanos para maquinaria.
+
+Chimeneas.
+
+Espacios de mantenimiento.
+
+Estructuras de hierro.
+
+Plataformas y sistemas de transmisión.
+
+Integración con bocaminas y terreros.
+
+Cementerio
+
+El Panteón Inglés representa la creación de un espacio funerario propio para una comunidad migrante. Su ubicación, orientación, distribución y vegetación conforman un paisaje diferente de los cementerios católicos tradicionales.
+
+Espacios religiosos y educativos
+
+La influencia británica también alcanzó la arquitectura metodista en Pachuca y la comarca minera. El legado regional incluye la Escuela Metodista y el Templo Metodista Episcopal, ejemplos de estilos románico y neogótico en la capital hidalguense.
+
+3.3 No fue una sustitución arquitectónica
+
+La influencia cornish no reemplazó la arquitectura local. Se produjo una hibridación:
+
+Elemento local
+
+Aporte británico
+
+Resultado
+
+Calles de montaña
+
+Necesidades de transporte minero
+
+Trazado urbano funcional y accidentado
+
+Casas coloniales
+
+Techos y soluciones constructivas británicas
+
+Arquitectura híbrida
+
+Minería novohispana
+
+Vapor y bombeo
+
+Patrimonio industrial moderno
+
+Catolicismo local
+
+Iglesias y comunidades metodistas
+
+Diversidad religiosa
+
+Cocina regional
+
+Cornish pasty
+
+Paste hidalguense
+
+Vida obrera mexicana
+
+Costumbres deportivas británicas
+
+Introducción del fútbol
+
+3.4 Impacto social
+
+La arquitectura también produjo segregaciones y jerarquías. Las compañías, técnicos y administradores podían ocupar espacios distintos a los trabajadores mexicanos. El estudio del patrimonio debe preguntar:
+
+¿Quién construyó los edificios?
+
+¿Quién podía vivir en ellos?
+
+¿Qué edificios eran de la empresa?
+
+¿Qué espacios eran comunitarios?
+
+¿Qué familias conservaron las viviendas?
+
+¿Qué transformaciones sufrieron después del declive minero?
+
+El legado británico es real, pero debe integrarse a la historia de los trabajadores mexicanos, indígenas, mestizos, arrieros, comerciantes y familias que hicieron posible la operación cotidiana de la minería.
+
+
+
+4. Historia de la huelga minera y el movimiento obrero
+
+4.1 Antecedentes laborales
+
+La minería de plata dependía de una organización compleja. Existían trabajadores de diferentes especialidades, sistemas de pago, turnos, cargas de mineral, herramientas y relaciones jerárquicas.
+
+La estructura laboral incluía, entre otros:
+
+Barreteros o trabajadores de extracción.
+
+Picadores.
+
+Acarreadores.
+
+Operadores de desagüe.
+
+Fundidores.
+
+Trabajadores de beneficio.
+
+Herreros.
+
+Carpinteros.
+
+Capataces.
+
+Administradores.
+
+Arrieros y proveedores.
+
+El estudio del INAH sobre minería y población analiza precisamente la relación entre la estructura ocupacional de los trabajadores y el proceso productivo entre 1791 y 1865.
+
+4.2 El conflicto de 1766
+
+La huelga de 1766 se produjo durante la administración de Pedro Romero de Terreros, propietario y empresario minero. Las demandas se relacionaron con:
+
+Reducción de jornales.
+
+Eliminación o modificación del “partido”.
+
+Aumento de cargas de trabajo.
+
+Cambios en prácticas laborales previamente aceptadas.
+
+Mayor control patronal.
+
+Pérdida de incentivos económicos.
+
+La historiografía de Doris M. Ladd estudia las luchas de los mineros de Real del Monte entre 1766 y 1775. Su obra muestra que no se trató de un episodio aislado, sino de un ciclo de conflictos, negociación, represión y persistencia de demandas.
+
+4.3 El sistema del partido
+
+El “partido” era un mecanismo mediante el cual los trabajadores podían obtener una parte del mineral extraído o de su valor, de acuerdo con reglas específicas del sistema minero. No debe traducirse simplemente como “bono” o “salario adicional”, porque formaba parte de una cultura laboral más amplia.
+
+Cuando la empresa intentó eliminarlo o reducirlo, los mineros no percibieron únicamente una disminución monetaria. También vieron afectado un principio de reciprocidad que consideraban legítimo dentro de la organización del trabajo.
+
+4.4 Organización de los trabajadores
+
+Las fuentes historiográficas señalan que grupos de picadores comenzaron a reunirse durante junio y julio de 1766 para organizar demandas, establecer peticiones y buscar una vía de negociación.
+
+Esto demuestra que los trabajadores:
+
+Compartían información.
+
+Identificaban agravios comunes.
+
+Elegían representantes o interlocutores.
+
+Construían solidaridad.
+
+Reconocían la relación entre remuneración y carga de trabajo.
+
+Utilizaban la acción colectiva como instrumento de negociación.
+
+4.5 ¿Fue la primera huelga de América?
+
+La expresión “primera huelga de América” o “primera huelga del Nuevo Mundo” aparece frecuentemente en la promoción histórica de Real del Monte. Es una formulación poderosa, pero debe manejarse con precisión.
+
+Lo que sí puede afirmarse con seguridad es que:
+
+Fue un conflicto laboral minero de gran importancia en el siglo XVIII.
+
+Involucró acción colectiva organizada.
+
+Se desarrolló en las minas de Pachuca y Real del Monte.
+
+Tuvo continuidad durante varios años.
+
+Se convirtió en uno de los antecedentes más importantes de la historia laboral mexicana.
+
+Revela formas de negociación y resistencia anteriores al sindicalismo moderno.
+
+La comparación internacional con otras protestas laborales coloniales exige revisar archivos y definiciones. No todas las acciones colectivas premodernas pueden clasificarse con las mismas categorías que una huelga industrial contemporánea.
+
+4.6 Legado del movimiento obrero
+
+La memoria de 1766 es importante porque conecta Real del Monte con temas contemporáneos:
+
+Derechos laborales.
+
+Salario justo.
+
+Seguridad ocupacional.
+
+Distribución de la riqueza.
+
+Participación de los trabajadores.
+
+Responsabilidad empresarial.
+
+Regulación de industrias extractivas.
+
+Organización comunitaria.
+
+Por eso, el episodio no debe presentarse sólo como una anécdota turística. Puede convertirse en eje de un museo de historia del trabajo o de una ruta educativa sobre derechos laborales.
+
+
+
+5. Origen y evolución culinaria de los pastes
+
+5.1 El antecedente cornish
+
+El cornish pasty era un alimento horneado, portátil y energético relacionado con la cultura minera de Cornualles. Su forma permitía transportar un relleno dentro de una cubierta de masa.
+
+Los mineros cornish llevaron esta tradición a México durante el siglo XIX. La presencia de trabajadores británicos en las minas de Real del Monte está documentada desde la llegada de la compañía y de las primeras oleadas migratorias de 1824–1825.
+
+5.2 Adaptación local
+
+El paste realmontense no es idéntico al producto cornish original. Su evolución ocurrió mediante sustituciones y combinaciones:
+
+Tradición cornish
+
+Adaptación hidalguense
+
+Rellenos de carne y vegetales
+
+Papa con carne, frijol, mole, tinga y otros guisos
+
+Alimento para trabajadores
+
+Producto familiar, callejero y turístico
+
+Masa como recipiente portátil
+
+Masa con estilos propios de panadería local
+
+Consumo minero
+
+Venta en establecimientos, festivales y rutas gastronómicas
+
+Receta comunitaria
+
+Marcas familiares y variantes comerciales
+
+La transformación culinaria demuestra que la migración no sólo transporta recetas: transporta técnicas, utensilios, horarios de comida y formas de organizar el trabajo.
+
+5.3 La función minera
+
+La explicación tradicional sostiene que el paste era adecuado para la jornada subterránea porque podía llevarse fácilmente, se consumía sin cubiertos y la orilla podía sujetarse con las manos. Esta historia es parte esencial de la identidad gastronómica, aunque algunos detalles deben contrastarse con fuentes históricas específicas para evitar convertir una explicación promocional en una certeza absoluta.
+
+5.4 Evolución de sabores
+
+La evolución local produjo tres grandes familias:
+
+Pastes salados tradicionales
+
+Papa con carne.
+
+Papa con poro o cebolla.
+
+Frijol.
+
+Mole.
+
+Tinga.
+
+Pollo.
+
+Queso.
+
+Chorizo o guisos regionales.
+
+Pastes dulces
+
+Piña.
+
+Manzana.
+
+Arroz con leche.
+
+Crema.
+
+Chocolate.
+
+Mermeladas.
+
+Frutas de temporada.
+
+Pastes contemporáneos
+
+Rellenos vegetarianos.
+
+Opciones picantes.
+
+Combinaciones gourmet.
+
+Versiones de temporada.
+
+Productos pequeños para degustación.
+
+Presentaciones congeladas o empacadas.
+
+La existencia de nuevas variantes no significa necesariamente pérdida de autenticidad. La tradición culinaria permanece viva precisamente porque puede adaptarse. El problema aparece cuando la innovación elimina la memoria del producto o cuando se presenta como tradicional algo que no tiene relación con la historia local.
+
+5.5 Festival y patrimonialización
+
+El Festival Internacional del Paste comenzó en 2009 y convirtió la receta en una plataforma de promoción cultural, turística y económica. La Secretaría de Turismo señala que el paste representa la historia, la memoria minera y la riqueza cultural de Real del Monte.
+
+El festival cumple funciones de:
+
+Promoción gastronómica.
+
+Encuentro entre productores.
+
+Intercambio con Cornualles.
+
+Transmisión de técnicas.
+
+Generación de ventas.
+
+Activación hotelera.
+
+Reforzamiento de la marca Pueblo Mágico.
+
+5.6 Propuesta de salvaguardia
+
+Para proteger el paste como patrimonio vivo se recomienda:
+
+Documentar recetas familiares.
+
+Registrar variaciones por establecimiento.
+
+Crear un archivo oral de panaderos.
+
+Impulsar talleres para jóvenes.
+
+Identificar ingredientes locales.
+
+Diseñar una marca colectiva.
+
+Reconocer a productores históricos.
+
+Evitar el uso no autorizado de nombres tradicionales.
+
+Publicar fichas de trazabilidad.
+
+Mantener al menos una línea de paste tradicional junto con las variantes modernas.
+
+
+
+6. Conclusión operativa
+
+Real del Monte tiene una ventaja competitiva excepcional: sus atractivos no están aislados, sino conectados por una misma historia. La mina explica la migración; la migración explica la arquitectura y el fútbol; la minería explica el paste; el paste activa festivales; los festivales impulsan hospedaje; el bosque amplía la estancia; y la memoria obrera da profundidad a todo el recorrido.
+
+La estrategia turística más sólida sería pasar de un modelo centrado en “visitar, comer y regresar” a uno basado en estancias interpretativas de dos o tres días, con:
+
+Rutas mineras.
+
+Talleres gastronómicos.
+
+Visitas patrimoniales.
+
+Senderismo seguro.
+
+Narración oral.
+
+Actividades nocturnas.
+
+Hospedaje local.
+
+Compras certificadas.
+
+Participación de artesanos y familias.
+
+Medición continua de impactos.
+
+La principal cautela metodológica es no inventar cifras de ocupación ni presentar leyendas como hechos históricos. Para completar el informe de inteligencia turística se requiere una segunda fase con datos mensuales de SECTUR Hidalgo, DATATUR, DENUE, registros municipales, plataformas de hospedaje y entrevistas a prestadores de servicios.
+
+
+
+
+
+
