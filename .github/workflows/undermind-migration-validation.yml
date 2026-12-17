@@ -30,3 +30,14 @@ jobs:
         run: node --check scripts/import-undermind-knowledge.mjs
       - name: Run importer unit tests
         run: node --test tests/undermind-import.test.mjs
+      - name: Hash migrated source documents
+        run: |
+          mkdir -p .artifacts
+          node --check scripts/hash-undermind-source-corpus.mjs
+          node scripts/hash-undermind-source-corpus.mjs --out .artifacts/undermind-source-hashes.json
+      - name: Upload destination integrity manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: undermind-source-integrity-manifest
+          path: .artifacts/undermind-source-hashes.json
+          if-no-files-found: error
