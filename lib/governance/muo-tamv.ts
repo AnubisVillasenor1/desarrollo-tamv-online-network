@@ -30,7 +30,13 @@ export type MuoDecision = {
   disposition: 'ALLOW' | 'REJECT';
   phase: 1 | 2 | 3 | 4 | 5 | 6;
   reasons: string[];
-  context: Pick<MuoContext, 'federation' | 'level' | 'sublevel' | 'mode' | 'intent'>;
+  context: {
+    federation: Federation | undefined;
+    level: Level | undefined;
+    sublevel: Sublevel | undefined;
+    mode: MuoContext['mode'] | undefined;
+    intent: MuoContext['intent'] | undefined;
+  };
   invariants: {
     capabilityIsNotAuthority: true;
     executionRequiresEvidence: true;
@@ -39,31 +45,41 @@ export type MuoDecision = {
   };
 };
 
-const validId = (value: string | undefined, pattern: RegExp) => !!value && pattern.test(value);
-export function evaluateMuoTamv(input: MuoContext): MuoDecision {
+const validId = (value: unknown, pattern: RegExp) => typeof value === 'string' && pattern.test(value);
+export function evaluateMuoTamv(input: MuoContext | null | undefined): MuoDecision {
+  const ctx = (input && typeof input === 'object' ? input : {}) as Partial<MuoContext>;
+  const identity = ctx.identity;
+  const authority = ctx.authority;
+  const policy = ctx.policy;
+  const evidence = ctx.evidence;
+  const safety = ctx.safety;
   const reasons: string[] = [];
   // Phase 1: route the context. Runtime checks are repeated rather than trusting caller types.
-  if (!(FEDERATIONS as readonly string[]).includes(input.federation)) reasons.push('F1–F7 federation is invalid');
-  if (!(LEVELS as readonly string[]).includes(input.level)) reasons.push('L0–L10 level is invalid');
-  if (!(SUBLEVELS as readonly string[]).includes(input.sublevel)) reasons.push('P0–P10 sublevel is invalid');
+  if (!(FEDERATIONS as readonly string[]).includes(ctx.federation as string)) reasons.push('F1–F7 federation is invalid');
+  if (!(LEVELS as readonly string[]).includes(ctx.level as string)) reasons.push('L0–L10 level is invalid');
+  if (!(SUBLEVELS as readonly string[]).includes(ctx.sublevel as string)) reasons.push('P0–P10 sublevel is invalid');
   // Phase 2: fail-closed authorization gate.
-  if (!input.identity?.authenticated || !input.identity.subjectId?.trim()) reasons.push('IDENTITY missing or unauthenticated');
-  if (!input.authority?.granted || !Array.isArray(input.authority.scope) || input.authority.scope.length === 0) reasons.push('AUTHORITY missing or out of scope');
-  if (!input.policy?.accepted || !input.policy.policyVersion?.trim()) reasons.push('POLICY not accepted or version not specified');
-  if (!input.evidence?.present || !Array.isArray(input.evidence.refs) || input.evidence.refs.length === 0) reasons.push('EVIDENCE missing references');
-  if (!Array.isArray(input.evidence?.hashes) || input.evidence.hashes.length === 0 ||
-      input.evidence.hashes.some(hash => !validId(hash, /^[a-f0-9]{64}$/i))) reasons.push('EVIDENCE hashes missing or not SHA-256-shaped');
-  if (!input.safety?.passed || !input.safety?.timeUpClear) reasons.push('SAFETY/TIME UP gate failed');
-  if (input.mode === 'island' && input.requestedAction === 'publish') reasons.push('Modo Isla cannot publish until synchronization and revalidation');
+  if (!identity?.authenticated || typeof identity.subjectId !== 'string' || !identity.subjectId.trim()) reasons.push('IDENTITY missing or unauthenticated');
+  if (!authority?.granted || !Array.isArray(authority.scope) || authority.scope.length === 0 ||
+      authority.scope.some(scope => typeof scope !== 'string' || !scope.trim())) reasons.push('AUTHORITY missing or out of scope');
+  if (!policy?.accepted || typeof policy.policyVersion !== 'string' || !policy.policyVersion.trim()) reasons.push('POLICY not accepted or version not specified');
+  if (!evidence?.present || !Array.isArray(evidence.refs) || evidence.refs.length === 0 ||
+      evidence.refs.some(ref => typeof ref !== 'string' || !ref.trim())) reasons.push('EVIDENCE missing references');
+  if (!Array.isArray(evidence?.hashes) || evidence.hashes.length === 0 ||
+      evidence.hashes.some(hash => !validId(hash, /^[a-f0-9]{64}$/i))) reasons.push('EVIDENCE hashes missing or not SHA-256-shaped');
+  if (!safety?.passed || !safety.timeUpClear) reasons.push('SAFETY/TIME UP gate failed');
+  if (ctx.mode === 'island' && ctx.requestedAction === 'publish') reasons.push('Modo Isla cannot publish until synchronization and revalidation');
   // Phase 3–6 are explicitly gated: this evaluator never runs speculative candidates, writes BookPI,
   // settles money, trains models, or deploys. It only authorizes a separate, auditable executor.
-  if (!input.authority.scope.includes(input.requestedAction)) reasons.push(`Requested action scope not granted: ${input.requestedAction}`);
+  if (!Array.isArray(authority?.scope) || !authority.scope.includes(ctx.requestedAction as MuoContext['requestedAction'])) {
+    reasons.push(`Requested action scope not granted: ${ctx.requestedAction ?? 'unknown'}`);
+  }
   return {
     allowed: reasons.length === 0,
     disposition: reasons.length === 0 ? 'ALLOW' : 'REJECT',
     phase: reasons.length === 0 ? 3 : 2,
     reasons,
-    context: { federation: input.federation, level: input.level, sublevel: input.sublevel, mode: input.mode, intent: input.intent },
+    context: { federation: ctx.federation, level: ctx.level, sublevel: ctx.sublevel, mode: ctx.mode, intent: ctx.intent },
     invariants: {
       capabilityIsNotAuthority: true,
       executionRequiresEvidence: true,
