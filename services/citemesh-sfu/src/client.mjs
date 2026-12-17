@@ -168,7 +168,9 @@ function findCandidatePairRows(stats) {
 function connectToSfu(token, targetRoomId, region) {
   return new Promise((resolve, reject) => {
     const target = new URL(region.wsUrl);
-    if (target.origin !== window.location.origin || target.pathname !== "/ws") {
+    const expectedSocketProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    if (target.protocol !== expectedSocketProtocol || target.host !== window.location.host ||
+        target.pathname !== "/ws" || target.search || target.hash) {
       reject(new Error("SFU_ENDPOINT_MISMATCH"));
       return;
     }
@@ -582,7 +584,9 @@ window.addEventListener("message", async (event) => {
     showError("CITEMESH_SFU_URL_INVALID", "La URL regional no es válida.");
     return;
   }
-  if (wsUrl.origin !== window.location.origin || wsUrl.pathname !== "/ws") {
+  const expectedSocketProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  if (wsUrl.protocol !== expectedSocketProtocol || wsUrl.host !== window.location.host ||
+      wsUrl.pathname !== "/ws" || wsUrl.search || wsUrl.hash) {
     showError("CITEMESH_SFU_ORIGIN_MISMATCH", "La señalización debe pertenecer al origen regional que sirve esta interfaz.");
     return;
   }
