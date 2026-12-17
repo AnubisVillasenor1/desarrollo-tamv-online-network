@@ -56,6 +56,17 @@ interface Section {
   /** Primera sección del documento: suele contener la definición. */
   intro: boolean;
   length: number;
+  /** Encabezado normalizado, precomputado para la coincidencia exacta. */
+  normalizedHeading: string | null;
+  /** Unidades citables con sus raíces; se calculan una vez, bajo demanda. */
+  units: Array<{ text: string; order: number; present: Set<string> }> | null;
+}
+
+interface AnswerIndex {
+  sections: Section[];
+  /** Frecuencia documental por raíz: antes se reescaneaban todas las secciones por término y consulta. */
+  documentFrequency: Map<string, number>;
+  averageLength: number;
 }
 
 /** Palabras de la pregunta que no ayudan a localizar evidencia. */
@@ -97,9 +108,9 @@ export function questionTerms(question: string): Array<{ word: string; stem: str
   return terms;
 }
 
-const indexCache = new WeakMap<Corpus, Section[]>();
+const indexCache = new WeakMap<Corpus, AnswerIndex>();
 
-function buildIndex(corpus: Corpus): Section[] {
+function buildIndex(corpus: Corpus): AnswerIndex {
   const cached = indexCache.get(corpus);
   if (cached) return cached;
   const sections: Section[] = [];
@@ -129,12 +140,41 @@ function buildIndex(corpus: Corpus): Section[] {
         ownStems: new Set(match && !match[0].startsWith("# ") ? stems(heading ?? "") : []),
         intro: first,
         length: Math.max(all.length, 1),
+        normalizedHeading: heading ? normalizeText(heading) : null,
+        units: null,
       });
       first = false;
     }
   }
-  indexCache.set(corpus, sections);
-  return sections;
+  const documentFrequency = new Map<string, number>();
+  let totalLength = 0;
+  for (const section of sections) {
+    totalLength += section.length;
+    for (const root of section.stems.keys()) {
+      documentFrequency.set(root, (documentFrequency.get(root) ?? 0) + 1);
+    }
+  }
+  const index: AnswerIndex = {
+    sections,
+    documentFrequency,
+    averageLength: totalLength / Math.max(sections.length, 1),
+  };
+  indexCache.set(corpus, index);
+  return index;
+}
+
+/** Calienta el índice extractivo; devuelve el número de secciones indexadas. */
+export function warmAnswerIndex(corpus: Corpus): number {
+  return buildIndex(corpus).sections.length;
+}
+
+function sectionUnits(section: Section): NonNullable<Section["units"]> {
+  section.units ??= citableUnits(section.body).map((text, order) => ({
+    text,
+    order,
+    present: new Set(stems(text)),
+  }));
+  return section.units;
 }
 
 function plain(markdown: string): string {
@@ -276,19 +316,18 @@ export function answerQuestion(corpus: Corpus, question: string, previousQuestio
     return reply("no_evidence", "No identifico un tema en la pregunta. Menciona qué quieres consultar.", { followUps: STARTERS });
   }
 
-  const sections = buildIndex(corpus);
-  const average = sections.reduce((sum, section) => sum + section.length, 0) / Math.max(sections.length, 1);
+  const { sections, documentFrequency, averageLength: average } = buildIndex(corpus);
   const idf = new Map(terms.map((term) => {
-    const frequency = sections.filter((section) => section.stems.has(term.stem)).length;
+    const frequency = documentFrequency.get(term.stem) ?? 0;
     return [term.stem, Math.log(1 + (sections.length - frequency + 0.5) / (frequency + 0.5))];
   }));
-  const unknown = terms.filter((term) => !sections.some((section) => section.stems.has(term.stem)));
+  const unknown = terms.filter((term) => !documentFrequency.has(term.stem));
 
   const definition = /^(que es|que son|what is)\b/u.test(normalizeText(question));
   const asked = ` ${normalizeText(question)} `;
   /** La pregunta es literalmente el encabezado: esa sección es la respuesta. */
   const isExact = (section: Section) =>
-    section.heading !== null && normalizeText(section.heading).includes(" ") && asked.includes(` ${normalizeText(section.heading)} `);
+    section.normalizedHeading !== null && section.normalizedHeading.includes(" ") && asked.includes(` ${section.normalizedHeading} `);
   const ranked = sections
     .map((section) => {
       let score = 0;
@@ -315,9 +354,8 @@ export function answerQuestion(corpus: Corpus, question: string, previousQuestio
 
   for (const { section, score } of ranked.slice(0, 6)) {
     if (sources.length >= 3 || statements.length >= 5 || score < best * 0.55) break;
-    const all = citableUnits(section.body)
-      .map((text, order) => {
-        const present = new Set(stems(text));
+    const all = sectionUnits(section)
+      .map(({ text, order, present }) => {
         const hits = terms.filter((term) => present.has(term.stem));
         return { text, order, hits, score: hits.reduce((sum, term) => sum + (idf.get(term.stem) ?? 0), 0) };
       })

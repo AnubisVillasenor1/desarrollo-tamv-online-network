@@ -34,7 +34,8 @@ test("HCU immersive control invokes browser fullscreen and keeps an expanded fal
 
 test("HCU motion respects reduced-motion preferences and provides user-triggered narration", () => {
   assert.match(canvas, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
-  assert.match(canvas, /setMotion\(!preference\.matches\)/);
+  assert.match(canvas, /motionAfterPreferenceChange\(playingRef\.current, preference\.matches\)/);
+  assert.doesNotMatch(canvas, /initialPlaying/);
   assert.match(canvas, /SpeechSynthesisUtterance/);
   assert.match(canvas, /aria-pressed=\{speaking\}/);
   assert.match(canvas, /disabled=\{!speechAvailable\}/);

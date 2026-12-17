@@ -114,3 +114,38 @@ test("provider errors expose status only, not upstream response bodies", async (
     (error) => error instanceof Error && error.message === "Auth email delivery failed with provider status 429." && !error.message.includes("private upstream diagnostic"),
   );
 });
+
+test("configured sender must match the verified Resend domain", async () => {
+  await assert.rejects(
+    sendAuthMail({
+      kind: "verify-email",
+      to: "user@example.com",
+      actionUrl: "https://visitarealdelmonte.online/api/auth/verify-email?token=opaque",
+    }, {
+      RESEND_API_KEY: "re_test_key",
+      RESEND_EMAIL_DOMAIN: "visitarealdelmonte.online",
+      AUTH_EMAIL_FROM: "TAMV <no-reply@other.example>",
+      APP_URL: "https://visitarealdelmonte.online",
+      NODE_ENV: "production",
+    }, async () => new Response("{}", { status: 200 })),
+    AuthMailConfigurationError,
+  );
+});
+
+test("visitarealdelmonte sender is generated from the configured domain", async () => {
+  let payload;
+  await sendAuthMail({
+    kind: "verify-email",
+    to: "user@example.com",
+    actionUrl: "https://visitarealdelmonte.online/api/auth/verify-email?token=opaque",
+  }, {
+    RESEND_API_KEY: "re_test_key",
+    RESEND_EMAIL_DOMAIN: "visitarealdelmonte.online",
+    APP_URL: "https://visitarealdelmonte.online",
+    NODE_ENV: "production",
+  }, async (_url, options) => {
+    payload = JSON.parse(options.body);
+    return new Response("{}", { status: 200 });
+  });
+  assert.equal(payload.from, "TAMV Online Network <no-reply@visitarealdelmonte.online>");
+});

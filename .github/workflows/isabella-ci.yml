@@ -5,11 +5,37 @@ on:
     branches: [main, develop]
     paths:
       - "services/isabella/**"
+      - "lib/**"
+      - "components/**"
+      - "services/**"
+      - "security/**"
+      - "edge/**"
+      - "tamv-msr/**"
+      - "govcard_unified/**"
+      - "isabella-foundation-core/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - ".github/actions/**"
       - ".github/workflows/isabella-ci.yml"
   pull_request:
     branches: [main, develop]
     paths:
       - "services/isabella/**"
+      - "lib/**"
+      - "components/**"
+      - "services/**"
+      - "security/**"
+      - "edge/**"
+      - "tamv-msr/**"
+      - "govcard_unified/**"
+      - "isabella-foundation-core/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - ".github/actions/**"
       - ".github/workflows/isabella-ci.yml"
   workflow_dispatch:
 

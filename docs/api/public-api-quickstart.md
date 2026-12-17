@@ -8,7 +8,7 @@ Use the deployed application origin approved for your environment, or `http://lo
 
 ## Machine-readable contract
 
-The public API is described in the [OpenAPI 3.1 specification](/openapi.yaml), also served as the repository file `public/openapi.yaml`. It documents the public read endpoints only; session-authenticated write routes are intentionally not advertised as anonymous integration endpoints.
+The public API is described in the OpenAPI 3.1 specification served by the application at the absolute path `/openapi.yaml` (an application route, not a repository-relative link), whose repository file is [`public/openapi.yaml`](../../public/openapi.yaml). It documents the public read endpoints only; session-authenticated write routes are intentionally not advertised as anonymous integration endpoints.
 
 ## First requests
 

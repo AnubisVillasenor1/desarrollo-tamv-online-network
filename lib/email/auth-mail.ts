@@ -23,7 +23,8 @@ export class AuthMailConfigurationError extends Error {
   override readonly name = "AuthMailConfigurationError";
 }
 
-function escapeHtmlAttribute(value: string): string {
+/** Escapa texto para interpolarlo en HTML de correo (atributos y contenido). */
+export function escapeHtmlAttribute(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -85,13 +86,26 @@ function assertActionUrl(value: string, env: AuthMailEnvironment): URL {
   return url;
 }
 
-function resolveSender(env: AuthMailEnvironment): string | null {
-  const configuredSender = env.AUTH_EMAIL_FROM?.trim()
-  if (configuredSender) return configuredSender
-
+/**
+ * Remitente Resend válido según el entorno, o null si no hay remitente
+ * configurado o no coincide con el dominio verificado. Compartido por el
+ * correo de autenticación y el de notificaciones para no divergir.
+ */
+export function resolveResendSender(env: AuthMailEnvironment): string | null {
   const domain = env.RESEND_EMAIL_DOMAIN?.trim().toLowerCase()
+  const configuredSender = env.AUTH_EMAIL_FROM?.trim()
+  if (configuredSender) {
+    if (domain) {
+      if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) return null
+      const match = configuredSender.match(/<([^<>\s]+@([^<>\s]+))>$/) ?? configuredSender.match(/^([^<>\s]+@([^<>\s]+))$/)
+      const senderDomain = match?.[2]?.toLowerCase()
+      if (!senderDomain || senderDomain !== domain) return null
+    }
+    return configuredSender
+  }
+
   if (!domain || !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) return null
-  return `TAMV Online Network <no-reply@${domain}>`
+  return "TAMV Online Network <no-reply@" + domain + ">"
 }
 
 export async function sendAuthMail(
@@ -100,7 +114,7 @@ export async function sendAuthMail(
   fetcher: typeof fetch = fetch,
 ): Promise<void> {
   const apiKey = env.RESEND_API_KEY?.trim();
-  const from = resolveSender(env);
+  const from = resolveResendSender(env);
   if (!apiKey || !from) {
     throw new AuthMailConfigurationError(
       "Email delivery is not configured. Set RESEND_API_KEY and either AUTH_EMAIL_FROM or a verified RESEND_EMAIL_DOMAIN.",

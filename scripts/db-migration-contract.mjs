@@ -166,3 +166,100 @@ export function createMigrationPlan({
     alreadyApplied: plannedMigrations.filter((migration) => migration.applied),
   };
 }
+
+/**
+ * Removes top-level transaction-control statements (BEGIN / COMMIT /
+ * ROLLBACK / START TRANSACTION / END) from migration SQL before execution.
+ *
+ * Historical migrations 0035-0047 wrap themselves in `BEGIN; ... COMMIT;`.
+ * Executed verbatim inside the migrator's own transaction, the inner COMMIT
+ * confirms that transaction early and leaves the tracker INSERT outside it:
+ * if the insert fails or the process dies in between, the migration is
+ * applied but unregistered and gets replayed on retry. Stripping the
+ * wrappers restores migration+tracker atomicity without rewriting history:
+ * the file on disk and its SHA-256 in the ledger stay untouched; only the
+ * executed text is normalized.
+ *
+ * plpgsql BEGIN...END inside dollar-quoted bodies, string literals and
+ * comments are preserved verbatim.
+ */
+export function stripTransactionControl(sql) {
+  if (typeof sql !== "string") throw new Error("Migration SQL must be a string.");
+  const controlPattern = /^(?:BEGIN|COMMIT|ROLLBACK|START\s+TRANSACTION|END)(?:\s+(?:TRANSACTION|WORK))?\s*;/iu;
+  const dollarOpenPattern = /^\$[A-Za-z_][A-Za-z0-9_]*\$|^\$\$/u;
+  let out = "";
+  let stripped = 0;
+  let dollarTag = null;
+  let lastSignificant = "";
+  let index = 0;
+  while (index < sql.length) {
+    if (dollarTag) {
+      if (sql.startsWith(dollarTag, index)) {
+        out += dollarTag;
+        index += dollarTag.length;
+        dollarTag = null;
+        lastSignificant = "$";
+      } else {
+        out += sql[index];
+        index += 1;
+      }
+      continue;
+    }
+    const char = sql[index];
+    if (char === "-" && sql[index + 1] === "-") {
+      const end = sql.indexOf("\n", index);
+      const stop = end === -1 ? sql.length : end;
+      out += sql.slice(index, stop);
+      index = stop;
+      continue;
+    }
+    if (char === "/" && sql[index + 1] === "*") {
+      const end = sql.indexOf("*/", index + 2);
+      const stop = end === -1 ? sql.length : end + 2;
+      out += sql.slice(index, stop);
+      index = stop;
+      continue;
+    }
+    if (char === "'") {
+      let cursor = index + 1;
+      while (cursor < sql.length) {
+        if (sql[cursor] === "'") {
+          if (sql[cursor + 1] === "'") {
+            cursor += 2;
+            continue;
+          }
+          cursor += 1;
+          break;
+        }
+        cursor += 1;
+      }
+      out += sql.slice(index, cursor);
+      index = cursor;
+      lastSignificant = "'";
+      continue;
+    }
+    if (char === "$") {
+      const match = dollarOpenPattern.exec(sql.slice(index));
+      if (match) {
+        dollarTag = match[0];
+        out += match[0];
+        index += match[0].length;
+        lastSignificant = "$";
+        continue;
+      }
+    }
+    if ((lastSignificant === "" || lastSignificant === ";") && /[A-Za-z]/u.test(char)) {
+      const match = controlPattern.exec(sql.slice(index));
+      if (match) {
+        stripped += 1;
+        index += match[0].length;
+        lastSignificant = ";";
+        continue;
+      }
+    }
+    out += char;
+    if (!/\s/u.test(char)) lastSignificant = char;
+    index += 1;
+  }
+  return { sql: out, stripped };
+}

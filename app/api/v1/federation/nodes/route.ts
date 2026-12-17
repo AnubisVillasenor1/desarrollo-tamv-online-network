@@ -26,14 +26,14 @@ export async function GET(request: Request): Promise<Response> {
   if (operator instanceof Response) return operator;
   try {
     const result = await pool.query(
-      \`SELECT n.node_id, n.federation_code, n.key_thumbprint, n.status,
+      `SELECT n.node_id, n.federation_code, n.key_thumbprint, n.status,
               n.capabilities, n.agent_version, n.created_at, n.last_seen_at, n.revoked_at,
               d.display_name
          FROM public.tamv_federation_nodes n
          JOIN public.tamv_federation_domains d
            ON d.profile_id = n.profile_id AND d.federation_code = n.federation_code
         WHERE n.profile_id = $1
-        ORDER BY n.federation_code, n.node_id\`,
+        ORDER BY n.federation_code, n.node_id`,
       ["tamv-hepta-operational-v2"],
     );
     return NextResponse.json({ success: true, data: result.rows }, { headers: FEDERATION_NO_STORE });

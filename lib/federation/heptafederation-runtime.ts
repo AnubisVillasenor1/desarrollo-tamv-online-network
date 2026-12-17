@@ -28,7 +28,6 @@ export const FEDERATION_DOMAINS = [
 const MAX_SIGNED_BODY_BYTES = 64 * 1024;
 const MAX_CLOCK_SKEW_MS = 2 * 60 * 1000;
 const NONCE_TTL_MS = 10 * 60 * 1000;
-const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
 export class FederationRuntimeError extends Error {
   constructor(readonly code: string, message: string, readonly status = 409) {

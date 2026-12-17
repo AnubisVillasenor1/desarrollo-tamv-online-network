@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { Locale } from "@/lib/i18n"
 import { getHcuSecurityLevel, HCU_SECURITY_LEVELS } from "@/lib/hcu/security-state"
+import { clampHcuZoom, cycleVisibleAtomId, motionAfterPreferenceChange, pinchZoomTarget } from "@/lib/hcu/map-navigation"
 import { pointOnRoute, ringPoint, routeForDomain, satellitePosition, SHELL_RINGS, SHELL_SATELLITES, type ShellRingId, type ShellSatellite } from "@/lib/hcu/user-shell"
 
 type Domain = {
@@ -110,17 +111,22 @@ function buildWorldLayout(graph: Graph) {
     domains.push(node)
     byId.set(domain.id, node)
   })
+  const domainIndexById = new Map(graph.domains.map((domain, index) => [domain.id, index]))
+  const atomCountByDomain = new Map<string, number>()
+  for (const atom of graph.atoms) atomCountByDomain.set(atom.domainId, (atomCountByDomain.get(atom.domainId) ?? 0) + 1)
+  const localIndexByDomain = new Map<string, number>()
   const sortedAtoms = [...graph.atoms].sort((a, b) => {
-    const da = graph.domains.findIndex((domain) => domain.id === a.domainId)
-    const db = graph.domains.findIndex((domain) => domain.id === b.domainId)
+    const da = domainIndexById.get(a.domainId) ?? -1
+    const db = domainIndexById.get(b.domainId) ?? -1
     return da - db || a.nameEs.localeCompare(b.nameEs)
   })
   sortedAtoms.forEach((atom, index) => {
     const domainNode = byId.get(atom.domainId)
     if (!domainNode) return
-    const localIndex = atoms.filter((item) => item.domainId === atom.domainId).length
-    const atomDomainIndex = graph.domains.findIndex((domain) => domain.id === atom.domainId)
-    const angle = (localIndex / Math.max(1, graph.atoms.filter((item) => item.domainId === atom.domainId).length)) * Math.PI * 2 + atomDomainIndex * 0.24
+    const localIndex = localIndexByDomain.get(atom.domainId) ?? 0
+    localIndexByDomain.set(atom.domainId, localIndex + 1)
+    const atomDomainIndex = domainIndexById.get(atom.domainId) ?? 0
+    const angle = (localIndex / Math.max(1, atomCountByDomain.get(atom.domainId) ?? 1)) * Math.PI * 2 + atomDomainIndex * 0.24
     const orbit = 43 + (localIndex % 5) * 10
     const node: WorldNode = {
       id: atom.id,
@@ -215,8 +221,9 @@ export function Hcu3DCanvas({
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const syncMotionPreference = () => setMotion(!preference.matches)
-    syncMotionPreference()
+    // Sin autoplay: la preferencia de movimiento reducido solo pausa; el
+    // movimiento arranca únicamente con el control explícito del usuario.
+    const syncMotionPreference = () => setMotion(motionAfterPreferenceChange(playingRef.current, preference.matches))
     preference.addEventListener("change", syncMotionPreference)
     return () => preference.removeEventListener("change", syncMotionPreference)
   }, [])
@@ -275,6 +282,8 @@ export function Hcu3DCanvas({
     let tick = 0
     let disposed = false
     let drag: { x: number; y: number; distance: number; pointerId: number } | null = null
+    const activePointers = new Map<number, { x: number; y: number }>()
+    let pinch: { startDistance: number; startZoom: number } | null = null
     let screenNodes: WorldNode[] = []
     let screenEdges: ScreenEdge[] = []
     let screenSatellites: Array<{ satellite: ShellSatellite; x: number; y: number; r: number }> = []
@@ -968,11 +977,26 @@ export function Hcu3DCanvas({
     }
 
     const onPointerDown = (event: PointerEvent) => {
-      drag = { x: event.clientX, y: event.clientY, distance: 0, pointerId: event.pointerId }
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
       canvas.setPointerCapture?.(event.pointerId)
+      if (activePointers.size === 2) {
+        // Segundo dedo: pasa de órbita a pinch-zoom y cancela la selección por toque.
+        const [first, second] = [...activePointers.values()]
+        pinch = { startDistance: Math.hypot(first.x - second.x, first.y - second.y), startZoom: camera.targetZoom }
+        drag = null
+      } else if (activePointers.size === 1) {
+        drag = { x: event.clientX, y: event.clientY, distance: 0, pointerId: event.pointerId }
+      }
       shell.classList.add("is-hcu-3d-dragging")
     }
     const onPointerMove = (event: PointerEvent) => {
+      if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      if (pinch && activePointers.size >= 2) {
+        const [first, second] = [...activePointers.values()]
+        camera.targetZoom = pinchZoomTarget(pinch.startZoom, pinch.startDistance, Math.hypot(first.x - second.x, first.y - second.y))
+        requestRender()
+        return
+      }
       if (drag && drag.pointerId === event.pointerId) {
         const dx = event.clientX - drag.x
         const dy = event.clientY - drag.y
@@ -1002,6 +1026,14 @@ export function Hcu3DCanvas({
       }
     }
     const onPointerUp = (event: PointerEvent) => {
+      activePointers.delete(event.pointerId)
+      if (pinch) {
+        if (activePointers.size < 2) pinch = null
+        drag = null
+        if (!activePointers.size) shell.classList.remove("is-hcu-3d-dragging")
+        requestRender()
+        return
+      }
       shell.classList.remove("is-hcu-3d-dragging")
       if (!drag || drag.pointerId !== event.pointerId) return
       const wasDragged = drag.distance > 7
@@ -1011,7 +1043,7 @@ export function Hcu3DCanvas({
     }
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
-      camera.targetZoom = clamp(camera.targetZoom * (event.deltaY < 0 ? 1.09 : 0.92), 0.5, 2.5)
+      camera.targetZoom = clampHcuZoom(camera.targetZoom * (event.deltaY < 0 ? 1.09 : 0.92))
       requestRender()
     }
     const onKeyDown = (event: KeyboardEvent) => {
@@ -1019,8 +1051,14 @@ export function Hcu3DCanvas({
       else if (event.key === "ArrowRight") { camera.targetRy += 0.12; event.preventDefault() }
       else if (event.key === "ArrowUp") { camera.targetRx = clamp(camera.targetRx - 0.10, -1.25, 1.25); event.preventDefault() }
       else if (event.key === "ArrowDown") { camera.targetRx = clamp(camera.targetRx + 0.10, -1.25, 1.25); event.preventDefault() }
-      else if (event.key === "+" || event.key === "=") { camera.targetZoom = clamp(camera.targetZoom * 1.12, 0.5, 2.5); event.preventDefault() }
-      else if (event.key === "-" || event.key === "_") { camera.targetZoom = clamp(camera.targetZoom * 0.89, 0.5, 2.5); event.preventDefault() }
+      else if (event.key === "+" || event.key === "=") { camera.targetZoom = clampHcuZoom(camera.targetZoom * 1.12); event.preventDefault() }
+      else if (event.key === "-" || event.key === "_") { camera.targetZoom = clampHcuZoom(camera.targetZoom * 0.89); event.preventDefault() }
+      else if (event.key === "PageDown" || event.key === "PageUp") {
+        const current = propsRef.current
+        const nextId = cycleVisibleAtomId(current.visibleAtomIds, current.selection?.kind === "atom" ? current.selection.id : null, event.key === "PageDown" ? 1 : -1)
+        if (nextId) current.onSelect({ kind: "atom", id: nextId })
+        event.preventDefault()
+      }
       else if (event.key === "Escape") { propsRef.current.onSelect(null); event.preventDefault() }
       requestRender()
     }
@@ -1048,12 +1086,8 @@ export function Hcu3DCanvas({
     canvas.addEventListener("keydown", onKeyDown)
 
     resize()
+    // Un solo fotograma estático inicial; sin autoplay de movimiento.
     requestRender()
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const initialPlaying = !motionQuery.matches
-    playingRef.current = initialPlaying
-    setPlaying(initialPlaying)
-    if (initialPlaying) requestRender()
 
     return () => {
       disposed = true
@@ -1146,7 +1180,7 @@ export function Hcu3DCanvas({
   }
   function zoomBy(factor: number) {
     const camera = cameraRef.current
-    camera.targetZoom = clamp(camera.targetZoom * factor, 0.5, 2.5)
+    camera.targetZoom = clampHcuZoom(camera.targetZoom * factor)
     requestRenderRef.current?.()
   }
   function resetCamera() {
@@ -1155,6 +1189,7 @@ export function Hcu3DCanvas({
     propsRef.current.onSelect(null)
     requestRenderRef.current?.()
   }
+  const atomById = useMemo(() => new Map(graph.atoms.map((atom) => [atom.id, atom])), [graph.atoms])
   const sourceCoverage = graph.edges.length
     ? Math.round((graph.edges.filter((edge) => Boolean(edge.sourceUrl && /^https?:\/\//i.test(edge.sourceUrl))).length / graph.edges.length) * 100)
     : null
@@ -1179,8 +1214,8 @@ export function Hcu3DCanvas({
         role="img"
         tabIndex={0}
         aria-label={english
-          ? "Interactive 3D HCU knowledge field. Drag to orbit, use the wheel to zoom, arrows to rotate, and select a domain, atom or relationship to inspect it."
-          : "Campo de conocimiento HCU tridimensional e interactivo. Arrastra para orbitar, usa la rueda para acercar, las flechas para rotar y selecciona un dominio, átomo o relación para inspeccionarlo."}
+          ? "Interactive 3D HCU knowledge field. Drag to orbit, use the wheel or a two-finger pinch to zoom, arrows to rotate, Page Up and Page Down to cycle visible nodes, and select a domain, atom or relationship to inspect it. The record index below offers the same records without the canvas."
+          : "Campo de conocimiento HCU tridimensional e interactivo. Arrastra para orbitar, usa la rueda o el pellizco de dos dedos para acercar, las flechas para rotar, Re Pág y Av Pág para recorrer los nodos visibles, y selecciona un dominio, átomo o relación para inspeccionarlo. El índice de registros siguiente ofrece los mismos registros sin usar el lienzo."}
       />
       <div className="hcu-3d-corner hcu-3d-corner--tl" aria-hidden="true">
         <span>{english ? "ORBITAL FIELD" : "CAMPO ORBITAL"}</span>
@@ -1212,7 +1247,7 @@ export function Hcu3DCanvas({
         <li><b>4</b> {english ? "The user receives only what passed" : "El usuario recibe solo lo que pasó"}</li>
         <li className="hcu-3d-flowkey-note">{english ? "Conceptual model of the flow, not live traffic." : "Modelo conceptual del flujo, no tráfico en vivo."}</li>
       </ol>
-      <p className="hcu-3d-instructions">{english ? "Drag · orbit 3D | Wheel / + − · zoom | Arrow keys · rotate | Select · inspect" : "Arrastra · orbita 3D | Rueda / + − · zoom | Flechas · rota | Selecciona · inspecciona"}</p>
+      <p className="hcu-3d-instructions">{english ? "Drag · orbit 3D | Wheel / pinch / + − · zoom | Arrow keys · rotate | PgUp/PgDn · cycle nodes | Select · inspect" : "Arrastra · orbita 3D | Rueda / pellizco / + − · zoom | Flechas · rota | Re/Av Pág · recorre nodos | Selecciona · inspecciona"}</p>
     </div>
 
     <div className="hcu-3d-control-deck">
@@ -1226,7 +1261,7 @@ export function Hcu3DCanvas({
         <button type="button" className={layers.routes ? "is-active" : ""} aria-pressed={layers.routes} onClick={() => toggleLayer("routes")}>{english ? "Data routes to user" : "Rutas de datos al usuario"}</button>
       </div>
       <div className="hcu-3d-camera-controls" role="group" aria-label={english ? "Camera controls" : "Controles de cámara"}>
-        <button type="button" aria-pressed={playing} onClick={() => setMotion(!playing)}>{playing ? (english ? "Pause field" : "Pausar campo") : (english ? "Resume motion" : "Reanudar movimiento")}</button>
+        <button type="button" aria-pressed={playing} onClick={() => setMotion(!playing)}>{playing ? (english ? "Pause field" : "Pausar campo") : (english ? "Start motion" : "Iniciar movimiento")}</button>
         <button type="button" aria-pressed={speaking} disabled={!speechAvailable} onClick={toggleNarration} title={!speechAvailable ? (english ? "Speech synthesis is not available in this browser" : "Este navegador no ofrece síntesis de voz") : undefined}>{speaking ? (english ? "Stop narration" : "Detener narración") : (english ? "Listen to description" : "Escuchar descripción")}</button>
         <button type="button" aria-pressed={showLabels} onClick={() => { setShowLabels((value) => !value); requestRenderRef.current?.() }}>{showLabels ? (english ? "Hide labels" : "Ocultar etiquetas") : (english ? "Show labels" : "Mostrar etiquetas")}</button>
         <button type="button" onClick={() => zoomBy(0.88)} aria-label={english ? "Zoom out" : "Alejar"}>−</button>
@@ -1256,11 +1291,11 @@ export function Hcu3DCanvas({
           <h4 id="hcu-record-relations-title">{english ? "Declared relationships" : "Relaciones declaradas"}</h4>
           <ul>{graph.edges.map((edge) => {
             const source = edge.sourceAtomIds.map((id) => {
-              const atom = graph.atoms.find((item) => item.id === id)
+              const atom = atomById.get(id)
               return atom ? localized(atom.nameEs, atom.nameEn, locale) : id
             }).join(" + ")
             const target = edge.targetAtomIds.map((id) => {
-              const atom = graph.atoms.find((item) => item.id === id)
+              const atom = atomById.get(id)
               return atom ? localized(atom.nameEs, atom.nameEn, locale) : id
             }).join(" + ")
             return <li key={edge.id}><button type="button" aria-pressed={selection?.kind === "edge" && selection.id === edge.id} onClick={() => onNavigateRecord({ kind: "edge", id: edge.id })}>{source} {edge.sign > 0 ? "→" : "⊣"} {target} · {edge.evidenceStatus.toLowerCase().includes("hypoth") ? english ? "Hypothesis" : "Hipótesis" : edge.evidenceStatus}</button></li>

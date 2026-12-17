@@ -18,8 +18,8 @@ test("active HCU explorer defaults to the interactive 3D field and preserves ana
 
 test("3D field binds to the current graph, selected record and active filters", () => {
   const graph = read("components/hcu/hcu-graph.tsx")
-  assert.match(graph, /visibleAtomIds=\{\[\.\.\.visibleAtomIds\]\}/)
-  assert.match(graph, /visibleEdgeIds=\{\[\.\.\.visibleEdgeIds\]\}/)
+  assert.match(graph, /visibleAtomIds=\{visibleAtomIdList\}/)
+  assert.match(graph, /visibleEdgeIds=\{visibleEdgeIdList\}/)
   assert.match(graph, /domainFilter=\{domainFilter === "all" \? "" : domainFilter\}/)
   assert.match(graph, /selection=\{selection\}/)
   assert.match(graph, /onSelect=\{setSelection\}/)
