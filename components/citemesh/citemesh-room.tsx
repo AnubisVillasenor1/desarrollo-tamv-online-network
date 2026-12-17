@@ -72,6 +72,14 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
   useEffect(() => {
     let disposed = false;
     async function prepare() {
+      setJoin(null);
+      setCandidates([]);
+      setCandidateIndex(0);
+      setConnected(false);
+      setQuality(null);
+      setQualityTier(null);
+      initSentForNode.current.clear();
+      lastPersistedAt.current = 0;
       setLoading(true);
       setError("");
       setStatus("Emitiendo credencial temporal y comprobando nodos SFU…");
@@ -226,7 +234,7 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
     return () => window.removeEventListener("message", onMessage);
   }, [selected, selectedOrigin, join, roomId, candidateIndex, candidates.length]);
 
-  if (loading) {
+  if (loading || join?.room.roomId !== roomId) {
     return <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-600">{status}</div>;
   }
 
