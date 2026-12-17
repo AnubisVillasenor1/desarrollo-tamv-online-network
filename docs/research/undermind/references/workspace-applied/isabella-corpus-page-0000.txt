@@ -1,0 +1,221 @@
+# Reference inventory — isabella-corpus — offset 0
+
+Workspace: 35383148-1cf7-4662-8e78-a2ce27051a53
+Folder: /investigacion-integral/isabella-native-llm-corpus/
+Source URL: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2Fisabella-native-llm-corpus%2F
+
+Status: source listing preserved; DOI/license verification pending.
+
+~~~text
+/investigacion-integral/isabella-native-llm-corpus/
+  📝 CORPUS-200-READINESS.md
+  Papers (showing 1-50 of 200):
+    [Den23b] Investigating Data Contamination in Modern Benchmarks for Large Language Models (2023)
+    North American Chapter of the Association for Computational Linguistics, pp. 8706-8719
+    By Chunyuan Deng, ..., and Arman Cohan - 233 citations - 76 cit./yr
+    Full text ✓
+    [Wan24o] Parameter-efficient fine-tuning in large language models: a survey of methodologies (2024)
+    Artificial Intelligence Review
+    By Lu-Ping Wang, ..., and Fei Yang - 243 citations - 113 cit./yr
+    Full text ✓
+    [Zen24b] The Good and The Bad: Exploring Privacy Issues in Retrieval-Augmented Generation (RAG) (2024)
+    Annual Meeting of the Association for Computational Linguistics, pp. 4505-4524
+    By Sheng-Lai Zeng, ..., and Ji-Liang Tang - 304 citations - 108 cit./yr
+    Full text ✓
+    [Sch19c] CCMatrix: Mining Billions of High-Quality Parallel Sentences on the Web (2019)
+    Annual Meeting of the Association for Computational Linguistics, pp. 6490-6500
+    By Holger Schwenk, ..., and Angela Fan - 348 citations - 49 cit./yr
+    Full text ✓
+    [Xio23] Effective Long-Context Scaling of Foundation Models (2023)
+    North American Chapter of the Association for Computational Linguistics, pp. 4643-4663
+    By Wenhan Xiong, ..., and Hao Ma - 379 citations - 118 cit./yr
+    Full text ✓
+    [Dod21c] Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus (2021)
+    Conference on Empirical Methods in Natural Language Processing, pp. 1286-1305
+    By Jesse Dodge, ..., and William Agnew - 835 citations - 147 cit./yr
+    Full text ✓
+    [Wen19b] CCNet: Extracting High Quality Monolingual Datasets from Web Crawl Data (2019)
+    International Conference on Language Resources and Evaluation, pp. 4003-4012
+    By Guillaume Wenzek, ..., and E. Grave - 926 citations - 130 cit./yr
+    Full text ✓
+    [San21c] ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction (2021)
+    North American Chapter of the Association for Computational Linguistics, pp. 3715-3734
+    By Keshav Santhanam, ..., and M. Zaharia - 1041 citations - 207 cit./yr
+    Full text ✓
+    [Gao23d] Enabling Large Language Models to Generate Text with Citations (2023)
+    Conference on Empirical Methods in Natural Language Processing, pp. 6465-6488
+    By Tianyu Gao, ..., and Danqi Chen - 1071 citations - 300 cit./yr
+    Full text ✓
+    [Jia23d] Active Retrieval Augmented Generation (2023)
+    Conference on Empirical Methods in Natural Language Processing, pp. 7969-7992
+    By Zhengbao Jiang, ..., and Graham Neubig - 1058 citations - 294 cit./yr
+    Full text ✓
+    [Lee21b] Deduplicating Training Data Makes Language Models Better (2021)
+    Annual Meeting of the Association for Computational Linguistics, pp. 8424-8445
+    By Katherine Lee, ..., and Nicholas Carlini - 1114 citations - 205 cit./yr
+    Full text ✓
+    [Iza21] Unsupervised Dense Information Retrieval with Contrastive Learning (2021)
+    Trans. Mach. Learn. Res.
+    By Gautier Izacard, ..., and E. Grave - 1937 citations - 387 cit./yr
+    Full text ✓
+    [Yig26] Evaluating RAG Reliability under Clean, Misleading, and Mixed Retrieval (2026)
+    ArXiv
+    By Sevgi Yigit-Sert - 1 citations - 1.9 cit./yr
+    Full text ✓
+    [Liu26j] Representation Collapse in Sequential Post-Training of Large Language Models (2026)
+    ArXiv
+    By Yi-Chen Liu, ..., and Wei Sun - 2 citations - 3.6 cit./yr
+    Full text ✓
+    [Xu26f] A Survey of Secure Retrieval-Augmented Generation (2026)
+    Findings of the Association for Computational Linguistics: EMNLP 2026
+    By Yu-Ming Xu, ..., and Lei Chen - 3 citations - 4.3 cit./yr
+    Full text ✓
+    [Pal26b] Security and Privacy in Retrieval-Augmented Generation: Architectures, Threats, Defenses, and Future Directions for Building Trustworthy Systems (2026)
+    ArXiv
+    By Balamurugan Palanisamy, ..., and R. Buyya - 3 citations - 6.0 cit./yr
+    Full text ✓
+    [Che26x] Is Conformal Factuality for RAG-based LLMs Robust? Novel Metrics and Systematic Insights (2026)
+    ArXiv
+    By Yi Chen, ..., and Ramya Korlakai Vinayak - 2 citations - 2.7 cit./yr
+    Full text ✓
+    [Kri25] Where to Begin: Efficient Pretraining via Subnetwork Selection and Distillation (2025)
+    ArXiv
+    By Arjun Krishnakumar, ..., and Aaron Klein - 3 citations - 2.5 cit./yr
+    Full text ✓
+    [Tho26b] Semantic Chameleon: Corpus-Dependent Poisoning Attacks and Defenses in RAG Systems (2026)
+    ArXiv
+    By S. Thornton - 4 citations - 5.2 cit./yr
+    Full text ✓
+    [Gow25] What Drives Cross-lingual Ranking? Retrieval Approaches with Multilingual Language Models (2025)
+    ArXiv
+    By Roksana Goworek, Olivia Macmillan-Scott, E. B. Ozyigit - 3 citations - 2.8 cit./yr
+    Full text ✓
+    [Jin25b] The Journey Matters: Average Parameter Count over Pre-training Unifies Sparse and Dense Scaling Laws (2025)
+    ArXiv
+    By Tian Jin, ..., and G. Dziugaite - 4 citations - 2.1 cit./yr
+    Full text ✓
+    [Yu25g] Scaling LLM Pre-training with Vocabulary Curriculum (2025)
+    ArXiv
+    By Fangyuan Yu - 4 citations - 2.2 cit./yr
+    Full text ✓
+    [Kan25g] Boomerang Distillation Enables Zero-Shot Model Size Interpolation (2025)
+    ArXiv
+    By Sara Kangaslahti, ..., and David Alvarez-Melis - 4 citations - 3.3 cit./yr
+    Full text ✓
+    [Sal26d] A Layered Security Framework Against Prompt Injection in RAG-Based Chatbots (2026)
+    ArXiv
+    By G. Saleem, ..., and Ali Hassan - 4 citations - 8.0 cit./yr
+    Full text ✓
+    [Zha23j] A Survey of Large Language Models (2023)
+    Frontiers Comput. Sci., pp. 2012627
+    By W. Zhao, ..., and Ji-Rong Wen - 5448 citations - 1466 cit./yr
+    Full text ✓
+    [Ken25] A Review of Developmental Interpretability in Large Language Models (2025)
+    ArXiv
+    By I. Kendiukhov - 5 citations - 3.8 cit./yr
+    Full text ✓
+    [Gup26f] BioACE: An Automated Framework for Biomedical Answer and Citation Evaluations (2026)
+    Arxiv, pp. 105113 - 105113
+    By Deepak Gupta, Davis Bartels, Dina Demner-Fushman - 5 citations - 5.8 cit./yr
+    Full text ✓
+    [Nas26] How LLMs Cite and Why It Matters: A Cross-Model Audit of Reference Fabrication in AI-Assisted Academic Writing and Methods to Detect Phantom Citations (2026)
+    ArXiv
+    By M. Naser - 5 citations - 5.8 cit./yr
+    Full text ✓
+    [Mar26e] The Judge Who Never Admits: Hidden Shortcuts in LLM-based Evaluation (2026)
+    ArXiv
+    By Arash Marioriyad, ..., and Mahdieh Soleymani Baghshah - 6 citations - 7.0 cit./yr
+    Full text ✓
+    [Yan25q] Feature Alignment and Representation Transfer in Knowledge Distillation for Large Language Models (2025)
+    ArXiv
+    By Jun-Jie Yang, ..., and Ming Liu - 6 citations - 3.6 cit./yr
+    Full text ✓
+    [Hay25] Optimal Embedding Learning Rate in LLMs: The Effect of Vocabulary Size (2025)
+    ArXiv
+    By Soufiane Hayou, Liyuan Liu - 6 citations - 4.0 cit./yr
+    Full text ✓
+    [Haj25b] A Systematic Literature Review of Retrieval-Augmented Generation: Methods, Applications, and Future Research Directions (2025)
+    Journal of Applied Computer Science and Technology
+    By Muhammad Rizky Hajar, E. Utami, Alva Hendi Muhammad - 6 citations - 6.0 cit./yr
+    Full text ✓
+    [Zha25u] RAG Safety: Exploring Knowledge Poisoning Attacks to Retrieval-Augmented Generation (2025)
+    ArXiv
+    By Tianzhe Zhao, ..., and Qi-Ka Lin - 8 citations - 5.6 cit./yr
+    Full text ✓
+    [Zho25g] Provably Secure Retrieval-Augmented Generation (2025)
+    ArXiv
+    By Peng-Cheng Zhou, Ying-Lun Feng, Zhong-Liang Yang - 7 citations - 5.1 cit./yr
+    Full text ✓
+    [Qi26b] Benchmarking Knowledge-Extraction Attack and Defense on Retrieval-Augmented Generation (RAG) (2026)
+    Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2
+    By Zhi-Sheng Qi, ..., and Yu Wang - 8 citations - 9.4 cit./yr
+    Full text ✓
+    [Mu26] Towards Secure Retrieval-Augmented Generation: A Comprehensive Review of Threats, Defenses and Benchmarks (2026)
+    ArXiv
+    By Yan-Ming Mu, ..., and Yu-Ling Liu - 7 citations - 9.5 cit./yr
+    Full text ✓
+    [Sax25b] Generation-Time vs. Post-hoc Citation: A Holistic Evaluation of LLM Attribution (2025)
+    ArXiv
+    By Yash Saxena, ..., and Manas Gaur - 7 citations - 5.7 cit./yr
+    Full text ✓
+    [Das26c] FACTUM: Mechanistic Detection of Citation Hallucination in Long-Form RAG (2026)
+    ArXiv
+    By M. Dassen, ..., and Kevin Duh - 7 citations - 7.5 cit./yr
+    Full text ✓
+    [Che26y] Rethinking Evaluation for LLM Hallucination Detection: A Desiderata, A New RAG-based Benchmark, New Insights (2026)
+    ArXiv
+    By Wenbo Chen, ..., and L. Akoglu - 7 citations - 12 cit./yr
+    Full text ✓
+    [Kar20c] Dense Passage Retrieval for Open-Domain Question Answering (2020)
+    Conference on Empirical Methods in Natural Language Processing, pp. 6769-6781
+    By Vladimir Karpukhin, ..., and Wen-tau Yih - 8242 citations - 1233 cit./yr
+    Full text ✓
+    [Mus25b] Make Large Language Models Efficient: A Review (2025)
+    IEEE Access, pp. 154466-154490
+    By Aman Mussa, Zhanseit Tuimebayev, M. Mansurova - 8 citations - 4.2 cit./yr
+    Full text ✓
+    [Gan26e] Rethinking Hallucinations: Correctness, Consistency, and Prompt Multiplicity (2026)
+    ArXiv
+    By Prakhar Ganesh, Reza Shokri, Golnoosh Farnadi - 10 citations - 11 cit./yr
+    Full text ✓
+    [Sou26c] DenseOn with the LateOn: Fully Open Dense and Late-Interaction Models for Multilingual, Long-Context, and Code Search (2026)
+    ArXiv
+    By Raphaël Sourty, ..., and Amélie Chatelain - 8 citations - 16 cit./yr
+    Full text ✓
+    [Gle25] Scalable Parameter and Memory Efficient Pretraining for LLM: Recent Algorithmic Advances and Benchmarking (2025)
+    ArXiv
+    By Athanasios Glentis, ..., and Mingyi Hong - 9 citations - 5.8 cit./yr
+    Full text ✓
+    [Sha25m] POISONCRAFT: Practical Poisoning of Retrieval-Augmented Generation for Large Language Models (2025)
+    ArXiv
+    By Yang-Guang Shao, ..., and Jun-Zheng Shi - 9 citations - 5.6 cit./yr
+    Full text ✓
+    [Pat25g] RAGPart & RAGMask: Retrieval-Stage Defenses Against Corpus Poisoning in Retrieval-Augmented Generation (2025)
+    ArXiv
+    By Pankayaraj Pathmanathan, ..., and Fu-Rong Huang - 9 citations - 9.3 cit./yr
+    Full text ✓
+    [Mas26] SD-RAG: A Prompt-Injection-Resilient Framework for Selective Disclosure in Retrieval-Augmented Generation (2026)
+    ArXiv
+    By Aiman Al Masoud, Marco Arazzi, Antonino Nocera - 9 citations - 9.8 cit./yr
+    Full text ✓
+    [Sul24] Domain-specific Question Answering with Hybrid Search (2024)
+    ArXiv
+    By Dewang Sultania, ..., and Michael Friedrich - 10 citations - 4.9 cit./yr
+    Full text ✓
+    [Wan25z] Knowledge Graph Combined with Retrieval-Augmented Generation for Enhancing LMs Reasoning: A Survey (2025)
+    Academic Journal of Science and Technology
+    By Haitao Wang, Yang Shi - 9 citations - 4.9 cit./yr
+    Full text ✓
+    [Hua24i] Towards Practical Tool Usage for Continually Learning LLMs (2024)
+    ArXiv
+    By Jerry Huang, ..., and A. P. Sarath Chandar - 12 citations - 4.5 cit./yr
+    Full text ✓
+
+Full text symbols - ✓ Full text available; X No full text available; … Full text download in progress
+
+Use detail_level='full' for abstracts and expanded details.
+
+When presenting papers in your reply, fetch their DOIs with get_reference_info (include=['links']) and present cite keys as [[cite_key]](https://doi.org/<DOI>). Use the Link returned by get_reference_info for papers without a DOI.
+
+When mentioning this folder to the user, include its web-app link: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=<its URL-encoded path> (folder paths end with '/')
+~~~
