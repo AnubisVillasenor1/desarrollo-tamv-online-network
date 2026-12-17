@@ -1,0 +1,221 @@
+# Reference inventory — isabella-corpus — offset 100
+
+Workspace: 35383148-1cf7-4662-8e78-a2ce27051a53
+Folder: /investigacion-integral/isabella-native-llm-corpus/
+Source URL: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2Fisabella-native-llm-corpus%2F
+
+Status: source listing preserved; DOI/license verification pending.
+
+~~~text
+/investigacion-integral/isabella-native-llm-corpus/
+  📝 CORPUS-200-READINESS.md
+  Papers (showing 101-150 of 200):
+    [Xu24f] ALiiCE: Evaluating Positional Fine-grained Citation Generation (2024)
+    ArXiv
+    By Yilong Xu, ..., and Xue-Qi Cheng - 26 citations - 10 cit./yr
+    Full text ✓
+    [Las21] A Study on Token Pruning for ColBERT (2021)
+    ArXiv
+    By Carlos Lassance, ..., and Stéphane Clinchant - 27 citations - 5.4 cit./yr
+    Full text ✓
+    [Tur23b] CCpdf: Building a High Quality Corpus for Visually Rich Documents from Web Crawl Data (2023)
+    ArXiv
+    By Michal Turski, ..., and F. Graliński - 27 citations - 7.4 cit./yr
+    Full text ✓
+    [Luc24] AboutMe: Using Self-Descriptions in Webpages to Document the Effects of English Pretraining Data Filters (2024)
+    ArXiv
+    By Li Lucy, ..., and Jesse Dodge - 27 citations - 9.2 cit./yr
+    Full text ✓
+    [Hon24b] The Hallucinations Leaderboard - An Open Effort to Measure Hallucinations in Large Language Models (2024)
+    ArXiv
+    By Giwon Hong, ..., and Pasquale Minervini - 28 citations - 10 cit./yr
+    Full text ✓
+    [Lit22] Parameter-Efficient Neural Reranking for Cross-Lingual and Multilingual Retrieval (2022)
+    ArXiv
+    By Robert Litschko, Ivan Vulic, Goran Glavas - 28 citations - 6.0 cit./yr
+    Full text ✓
+    [Yu25f] OpenCSG Chinese Corpus: A Series of High-quality Chinese Datasets for LLM Training (2025)
+    ArXiv
+    By Yijiong Yu, ..., and Ji Pei - 28 citations - 15 cit./yr
+    Full text ✓
+    [Lan25c] Common Corpus: The Largest Collection of Ethical Data for LLM Pre-Training (2025)
+    ArXiv
+    By P. Langlais, ..., and Ivan P. Yamshchikov - 31 citations - 20 cit./yr
+    Full text ✓
+    [Zha25t] Benchmarking Poisoning Attacks against Retrieval-Augmented Generation (2025)
+    ArXiv
+    By Baolei Zhang, ..., and Zhe-Li Liu - 32 citations - 20 cit./yr
+    Full text ✓
+    [Wal24c] Correctness is not Faithfulness in RAG Attributions (2024)
+    ArXiv
+    By Jonas Wallat, ..., and Avishek Anand - 30 citations - 15 cit./yr
+    Full text ✓
+    [Zha24t] HijackRAG: Hijacking Attacks against Retrieval-Augmented Large Language Models (2024)
+    ArXiv
+    By Yu-Chen Zhang, ..., and Jian-Wei Yin - 33 citations - 15 cit./yr
+    Full text ✓
+    [Zha24x] Towards Fine-Grained Citation Evaluation in Generated Text: A Comparative Analysis of Faithfulness Metrics (2024)
+    ArXiv
+    By Weijia Zhang, ..., and E. Kanoulas - 33 citations - 13 cit./yr
+    Full text ✓
+    [Clo24] Backdoored Retrievers for Prompt Injection Attacks on Retrieval Augmented Generation of Large Language Models (2024)
+    ArXiv
+    By Cody Clop, Yannick Teglia - 34 citations - 16 cit./yr
+    Full text ✓
+    [Ngu25c] Recycling the Web: A Method to Enhance Pre-training Data Quality and Quantity for Language Models (2025)
+    ArXiv
+    By Thao Nguyen, ..., and Xian Li - 36 citations - 23 cit./yr
+    Full text ✓
+    [Pen24f] Data Extraction Attacks in Retrieval-Augmented Generation via Backdoors (2024)
+    ArXiv
+    By Yue-Feng Peng, ..., and Amir Houmansadr - 35 citations - 17 cit./yr
+    Full text ✓
+    [Pen24g] Pre-training Distillation for Large Language Models: A Design Space Exploration (2024)
+    ArXiv
+    By Hao Peng, ..., and Juan-Zi Li - 36 citations - 17 cit./yr
+    Full text ✓
+    [Li23f] Towards Verifiable Generation: A Benchmark for Knowledge-aware Language Model Attribution (2023)
+    ArXiv
+    By Xinze Li, ..., and Aixin Sun - 36 citations - 11 cit./yr
+    Full text ✓
+    [Zha24z] CitaLaw: Enhancing LLM with Citations in Legal Domain (2024)
+    ArXiv
+    By Ke-Pu Zhang, ..., and Jun Xu - 36 citations - 18 cit./yr
+    Full text ✓
+    [Li25ac] Predictable Scale: Part I - Optimal Hyperparameter Scaling Law in Large Language Model Pretraining (2025)
+    ArXiv
+    By Houyi Li, ..., and Da-Xin Jiang - 38 citations - 20 cit./yr
+    Full text ✓
+    [Che25n] Secure Retrieval-Augmented Generation Against Poisoning Attacks (2025)
+    2025 IEEE International Conference on Big Data (BigData), pp. 1799-1806
+    By Zirui Cheng, ..., and Ming-Hong Fang - 38 citations - 33 cit./yr
+    Full text ✓
+    [Li23e] SLIM: Sparsified Late Interaction for Multi-Vector Retrieval with Inverted Indexes (2023)
+    Proceedings of the 46th International ACM SIGIR Conference on Research and Development in Information Retrieval
+    By Minghan Li, ..., and Jimmy Lin - 40 citations - 10 cit./yr
+    Full text ✓
+    [Kan25e] The Common Pile v0.1: An 8TB Dataset of Public Domain and Openly Licensed Text (2025)
+    ArXiv
+    By Nikhil Kandpal, ..., and Tyler Murray - 41 citations - 27 cit./yr
+    Full text ✓
+    [Ste24c] Rag and Roll: An End-to-End Evaluation of Indirect Prompt Manipulations in LLM-based Application Frameworks (2024)
+    ArXiv
+    By Gianluca De Stefano, Lea Schönherr, Giancarlo Pellegrino - 40 citations - 17 cit./yr
+    Full text ✓
+    [Din23f] The Efficiency Spectrum of Large Language Models: An Algorithmic Survey (2023)
+    ArXiv
+    By Tian-Yu Ding, ..., and Lu-Ming Liang - 44 citations - 14 cit./yr
+    Full text ✓
+    [Tam25] Benchmarking LLM Faithfulness in RAG with Evolving Leaderboards (2025)
+    ArXiv
+    By Manveer Singh Tamber, ..., and Jimmy Lin - 45 citations - 28 cit./yr
+    Full text ✓
+    [Wan25w] Ultra-FineWeb: Efficient Data Filtering and Verification for High-Quality LLM Training Data (2025)
+    ArXiv
+    By Yu-Dong Wang, ..., and Zhi-Yuan Liu - 46 citations - 29 cit./yr
+    Full text ✓
+    [Zha25s] Practical Poisoning Attacks against Retrieval-Augmented Generation (2025)
+    Proceedings of the 31st ACM Symposium on Access Control Models and Technologies
+    By Baolei Zhang, ..., and Ming-Hong Fang - 50 citations - 29 cit./yr
+    Full text ✓
+    [Pan17] Building a Web-Scale Dependency-Parsed Corpus from CommonCrawl (2017)
+    ArXiv
+    By Alexander Panchenko, ..., and Chris Biemann - 50 citations - 5.4 cit./yr
+    Full text ✓
+    [Mar23g] Data Portraits: Recording Foundation Model Training Data (2023)
+    ArXiv
+    By Marc Marone, Benjamin Van Durme - 51 citations - 13 cit./yr
+    Full text ✓
+    [Jha24] Jina-ColBERT-v2: A General-Purpose Multilingual Late Interaction Retriever (2024)
+    ArXiv
+    By Rohan Jha, ..., and Han Xiao - 53 citations - 23 cit./yr
+    Full text ✓
+    [Hua25e] LLM-JEPA: Large Language Models Meet Joint Embedding Predictive Architectures (2025)
+    ArXiv
+    By Hai Huang, Yann LeCun, Randall Balestriero - 56 citations - 44 cit./yr
+    Full text ✓
+    [Lin22b] A Dense Representation Framework for Lexical and Semantic Matching (2022)
+    ACM Transactions on Information Systems, pp. 1 - 29
+    By Sheng-Chieh Lin, Jimmy Lin - 54 citations - 12 cit./yr
+    Full text ✓
+    [Dod21b] Documenting the English Colossal Clean Crawled Corpus (2021)
+    ArXiv
+    By Jesse Dodge, ..., and Matt Gardner - 54 citations - 9.1 cit./yr
+    Full text ✓
+    [Din24b] A Survey on RAG Meets LLMs: Towards Retrieval-Augmented Large Language Models (2024)
+    ArXiv
+    By Yu-Juan Ding, ..., and Qing Li - 55 citations - 19 cit./yr
+    Full text ✓
+    [Xie23] Efficient Continual Pre-training for Building Domain Specific Large Language Models (2023)
+    ArXiv
+    By Yong Xie, Karan Aggarwal, Aitzaz Ahmad - 59 citations - 19 cit./yr
+    Full text ✓
+    [Zha25r] Traceback of Poisoning Attacks to Retrieval-Augmented Generation (2025)
+    Proceedings of the ACM on Web Conference 2025
+    By Baolei Zhang, ..., and Zhe-Li Liu - 61 citations - 37 cit./yr
+    Full text ✓
+    [Wan25ac] Survey on Factuality in Large Language Models (2025)
+    ACM Computing Surveys, pp. 1 - 37
+    By Cunxiang Wang, ..., and Yue Zhang - 61 citations - 40 cit./yr
+    Full text ✓
+    [Wal25c] Correctness is not Faithfulness in Retrieval Augmented Generation Attributions (2025)
+    Proceedings of the 2025 International ACM SIGIR Conference on Innovative Concepts and Theories in Information Retrieval (ICTIR)
+    By Jonas Wallat, ..., and Avishek Anand - 64 citations - 45 cit./yr
+    Full text ✓
+    [Pre24] CiteME: Can Language Models Accurately Cite Scientific Claims? (2024)
+    ArXiv
+    By O. Press, ..., and M. Bethge - 65 citations - 27 cit./yr
+    Full text ✓
+    [And24d] Is My Data in Your Retrieval Database? Membership Inference Attacks Against Retrieval Augmented Generation (2024)
+    ArXiv
+    By Maya Anderson, Guy Amit, Abigail Goldsteen - 66 citations - 26 cit./yr
+    Full text ✓
+    [Gan25b] Retrieval Augmented Generation Evaluation in the Era of Large Language Models: A Comprehensive Survey (2025)
+    ArXiv
+    By Ao-Ran Gan, ..., and Guo-Ping Hu - 68 citations - 41 cit./yr
+    Full text ✓
+    [Ni25] Towards Trustworthy Retrieval Augmented Generation for Large Language Models: A Survey (2025)
+    ACM Computing Surveys, pp. 1 - 36
+    By B. Ni, ..., and Tyler Derr - 75 citations - 40 cit./yr
+    Full text ✓
+    [Ma21] A Replication Study of Dense Passage Retriever (2021)
+    ArXiv
+    By Xueguang Ma, ..., and Jimmy Lin - 79 citations - 14 cit./yr
+    Full text ✓
+    [Tan25g] End-to-End Test-Time Training for Long Context (2025)
+    ArXiv
+    By Arnuv Tandon, ..., and Yu Sun - 82 citations - 85 cit./yr
+    Full text ✓
+    [Han24e] Automating Systematic Literature Reviews with Retrieval-Augmented Generation: A Comprehensive Overview (2024)
+    Applied Sciences
+    By Bing-Lan Han, T. Sušnjak, A. Mathrani - 84 citations - 38 cit./yr
+    Full text ✓
+    [Rog21] Changing the World by Changing the Data (2021)
+    ArXiv
+    By Anna Rogers - 84 citations - 15 cit./yr
+    Full text ✓
+    [Sha25k] Retrieval-Augmented Generation: A Comprehensive Survey of Architectures, Enhancements, and Robustness Frontiers (2025)
+    ArXiv
+    By C. Sharma - 88 citations - 57 cit./yr
+    Full text ✓
+    [Che24n] TrojanRAG: Retrieval-Augmented Generation Can Be Backdoor Driver in Large Language Models (2024)
+    ArXiv
+    By Peng-Zhou Cheng, ..., and Gong-Shen Liu - 90 citations - 35 cit./yr
+    Full text ✓
+    [Zhu24c] RAGEval: Scenario Specific RAG Evaluation Dataset Generation Framework (2024)
+    ArXiv
+    By Kunlun Zhu, ..., and Mao-Song Sun - 90 citations - 38 cit./yr
+    Full text ✓
+    [Wan22f] ColBERT-PRF: Semantic Pseudo-Relevance Feedback for Dense Passage and Document Retrieval (2022)
+    ACM Transactions on the Web, pp. 1 - 39
+    By Xiao Wang, ..., and I. Ounis - 91 citations - 22 cit./yr
+    Full text ✓
+
+Full text symbols - ✓ Full text available; X No full text available; … Full text download in progress
+
+Use detail_level='full' for abstracts and expanded details.
+
+When presenting papers in your reply, fetch their DOIs with get_reference_info (include=['links']) and present cite keys as [[cite_key]](https://doi.org/<DOI>). Use the Link returned by get_reference_info for papers without a DOI.
+
+When mentioning this folder to the user, include its web-app link: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=<its URL-encoded path> (folder paths end with '/')
+~~~
