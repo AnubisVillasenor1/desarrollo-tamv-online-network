@@ -80,7 +80,10 @@
     "research:catalog:build": "node scripts/build-research-catalog.mjs",
     "research:catalog:check": "node scripts/build-research-catalog.mjs --check",
     "undermind:import": "node scripts/import-undermind-knowledge.mjs",
-    "undermind:hash": "node scripts/hash-undermind-source-corpus.mjs"
+    "undermind:hash": "node scripts/hash-undermind-source-corpus.mjs",
+    "redhat:preflight": "node scripts/redhat-preflight.mjs",
+    "redhat:preflight:network": "node scripts/redhat-preflight.mjs --network",
+    "redhat:test": "node --test tests/redhat-oauth-client.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.201",
