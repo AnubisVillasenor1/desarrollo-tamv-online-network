@@ -43,8 +43,8 @@ El endpoint devuelve el thumbprint SHA-256. Conserva ese valor en el inventario 
 | `TAMV_NODE_PRIVATE_KEY_FILE` | Ruta local al PEM privado Ed25519. |
 | `TAMV_FEDERATION_POLL_INTERVAL_MS` | Intervalo de consulta, entre 1 y 30 segundos. |
 | `TAMV_FEDERATION_EXECUTOR_TIMEOUT_MS` | Timeout de ejecutores externos, entre 5 y 120 segundos. |
-| `TAMV_ISABELLA_EXECUTOR_URL` | Endpoint HTTPS fijo de ISA-API; habilita `isabella.inference`. |
-| `TAMV_ISABELLA_EXECUTOR_TOKEN` | Token server-only para el endpoint ISA-API. |
+| `TAMV_ISABELLA_EXECUTOR_MODEL` | ID exacto `provider/model` de Vercel AI Gateway; habilita `isabella.inference`. |
+| `TAMV_ISABELLA_EXECUTOR_TOKEN` | API key server-only de Vercel AI Gateway. |
 | `TAMV_KNOWLEDGE_EXECUTOR_URL` | Endpoint HTTPS fijo del servicio de conocimiento; habilita `knowledge.lookup`. |
 | `TAMV_KNOWLEDGE_EXECUTOR_TOKEN` | Token server-only para el servicio de conocimiento. |
 
