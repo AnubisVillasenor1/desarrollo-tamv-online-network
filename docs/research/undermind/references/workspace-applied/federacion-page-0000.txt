@@ -1,0 +1,66 @@
+# Undermind reference inventory — federacion-page-0000
+
+Workspace: 35383148-1cf7-4662-8e78-a2ce27051a53
+Folder: /investigacion-integral/federacion/
+Source URL: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2Ffederacion%2F
+
+Status: source listing preserved; DOI/license verification pending.
+
+~~~text
+/investigacion-integral/federacion/
+  🔍 Open-source security assessment and verifiable software provenance
+  🔍 Interoperabilidad federada, identidad y contratos de API
+  Papers (showing 1-11 of 11):
+    [Nut25] Reimagining Public Services – Cloud Infrastructure as the Backbone of Modern Governance (2025)
+    European Journal of Computer Science and Information Technology
+    By Tejasvi Nuthalapati
+    Full text ✓
+    [Tsa25] GraphQLer: Enhancing GraphQL Security with Context-Aware API Testing (2025)
+    Proceedings of the 41st IEEE/ACM International Conference on Automated Software Engineering
+    By Omar Tsai, ..., and M. A. Tayebi - 4 citations - 2.4 cit./yr
+    Full text ✓
+    [Zah25] Assumptions to Evidence: Evaluating Security Practices Adoption and Their Impact on Outcomes in the npm Ecosystem (2025)
+    Unknown Journal
+    By Nusrat Zahan, Imranur Rahman, Laurie Williams - 1 citations - 0.6 cit./yr
+    Full text ✓
+    [Bui26] Three-layer Gateway-Centric Hardening for Course Registration System based on Microservices Architecture (2026)
+    Procedia Computer Science
+    By Minh-Quan Viet Bui, Van Long Nguyen Huu
+    Full text X
+    [Bos26d] Evaluating CI/CD Security Best Practices in the GitHub Actions Documentation (2026)
+    International Symposium on Empirical Software Engineering and Measurement, pp. 15:1-15:20
+    By Lukas Boschanski, Marco Vieira
+    Full text ✓
+    [Bis26] Towards Confidential Smart Policies Using Fully Homomorphic Encryption (2026)
+    Proceedings of the 22nd International Conference on Web Information Systems and Technologies
+    By S. Bistarelli, ..., and Francesco Santini
+    Full text X
+    [And26b] Machine-Checked Dual-Write Recovery from a Committed Log (2026)
+    ArXiv
+    By Andreas Andreakis - 2 citations - 2.2 cit./yr
+    Full text ✓
+    [Ali26d] Auth Invariant Tester: Temporal Authorization Correctness Verification for Distributed Systems (2026)
+    Unknown Journal
+    By Zeeshan Ali
+    Full text X
+    [Ulc26] Ranljivosti pri implementaciji standarda WebAuthn (2026)
+    Uporabna informatika
+    By Sven Ulčar, M. Pesek
+    Full text ✓
+    [Pra26b] Mind the Gap: How SBOM Specification Ambiguities Lead to Divergent Software Bills of Materials. An Empirical Tool Study (2026)
+    Unknown Journal
+    By A. Prado, ..., and O. Barais
+    Full text ✓
+    [Ngu26c] TrustBOM: A Scalable Architecture for Confidentiality-Preserving SBOMs Across Organizations (2026)
+    ArXiv
+    By Van Thang Nguyen, ..., and S. Tai - 1 citations - 2.0 cit./yr
+    Full text ✓
+
+Full text symbols - ✓ Full text available; X No full text available; … Full text download in progress
+
+Use detail_level='full' for abstracts and expanded details.
+
+When presenting papers in your reply, fetch their DOIs with get_reference_info (include=['links']) and present cite keys as [[cite_key]](https://doi.org/<DOI>). Use the Link returned by get_reference_info for papers without a DOI.
+
+When mentioning this folder to the user, include its web-app link: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=<its URL-encoded path> (folder paths end with '/')
+~~~
