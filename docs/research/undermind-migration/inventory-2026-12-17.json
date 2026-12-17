@@ -101,11 +101,35 @@
     "uniqueReferences": "not yet enumerated",
     "pdfBytesTransferred": 0
   },
-  "migrationState": "inventory_started_content_migration_pending",
+  "migrationState": "partial_content_migration_committed_on_feature_branch",
   "caveats": [
     "Folder paper counts may overlap.",
     "Not all file/search content has been exported.",
     "No unique reference count is claimed.",
-    "No source item was modified or deleted."
-  ]
-}\n
+    "No source item was modified or deleted.",
+    "Reference metadata batches preserve source connector responses; the same work may occur in multiple folders or searches.",
+    "The 495 folder reference rows and 239 top-ranked search-reference rows are counts of records requested/copied, not unique scholarly works.",
+    "A PDF source file is represented by a metadata-only record; PDF bytes and SHA-256 have not been transferred."
+  ],
+  "completedInThisBranch": {
+    "sourceDocumentsTextCopied": 69,
+    "deepSearchReportsCopied": 28,
+    "folderReferenceListingsCopied": 14,
+    "folderReferenceMetadataRecordsRequested": 495,
+    "topRankedSearchReferenceMetadataRecordsRequested": 239,
+    "pdfBytesTransferred": 0,
+    "pdfMetadataRecords": 1
+  },
+  "verification": {
+    "sourceInventoryEnumerated": true,
+    "searchReportContentCopied": true,
+    "sourceDocumentsCopied": true,
+    "folderReferencePagesCopied": true,
+    "doiMetadataRetrievedForListedFolderReferences": true,
+    "sourceToDestinationUniqueReferenceReconciliation": false,
+    "pdfByteHashesVerified": false,
+    "licenseRightsVerified": false,
+    "automatedTestsExecuted": false,
+    "productionDeployment": false
+  }
+}
