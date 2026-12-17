@@ -45,12 +45,12 @@ export async function GET(request: Request, context: RouteContext): Promise<Resp
     // any result to the caller.
     await client.query("SELECT set_config('app.tamv_federation_code', '*', true)");
     const result = await client.query(
-      \`SELECT job_id, federation_code, task_type, requested_by, status, attempts,
+      `SELECT job_id, federation_code, task_type, requested_by, status, attempts,
               max_attempts, result, result_sha256, error_code,
               created_at, updated_at, completed_at
          FROM public.tamv_federation_jobs
         WHERE profile_id = $1 AND job_id = $2
-        LIMIT 1\`,
+        LIMIT 1`,
       ["tamv-hepta-operational-v2", jobId],
     );
     await client.query("COMMIT");

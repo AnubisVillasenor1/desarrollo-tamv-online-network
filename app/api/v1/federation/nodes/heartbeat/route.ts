@@ -27,9 +27,9 @@ export async function POST(request: Request): Promise<Response> {
     const parsed = schema.safeParse(authenticated.body);
     if (!parsed.success) return federationProblem(422, "NODE_HEARTBEAT_SCHEMA_INVALID", "El heartbeat no coincide con el contrato.");
     await pool.query(
-      \`UPDATE public.tamv_federation_nodes
+      `UPDATE public.tamv_federation_nodes
           SET agent_version = $3, capabilities = $4::jsonb
-        WHERE profile_id = $1 AND node_id = $2 AND status = 'active'\`,
+        WHERE profile_id = $1 AND node_id = $2 AND status = 'active'`,
       [
         "tamv-hepta-operational-v2",
         authenticated.node.nodeId,

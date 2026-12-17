@@ -21,9 +21,9 @@
 
 ## TAMV Online Network
 
-TAMV Online Network es una iniciativa tecnológica independiente nacida en Real del Monte (Mineral del Monte), Hidalgo, México. Este repositorio reúne la aplicación web, APIs, herramientas de gobernanza, sistemas de evidencia, datos de conocimiento, migraciones y documentación técnica de TAMV.
+TAMV Online Network es una iniciativa tecnológica independiente nacida en Real del Monte (Mineral del Monte), Hidalgo, México. La denominación oficial del ecosistema es **METAVERSO TAMV**; UTAMV funciona exclusivamente como academia y red de ciencia abierta, sin RVOE ni emisión de títulos o cédulas profesionales estatales. Este repositorio reúne la aplicación web, APIs, herramientas de gobernanza, sistemas de evidencia, datos de conocimiento, migraciones y documentación técnica de TAMV.
 
-El mapa histórico de F1–F7 permanece documentado en `docs/architecture/federation-reconciliation.md`. Esta rama incorpora además el perfil operativo versionado `tamv-hepta-operational-v2`: F1 Identidad y Soberanía; F2 Gobernanza y Políticas; F3 Cómputo e Infraestructura; F4 Conocimiento y Memoria; F5 Sistemas Cognitivos; F6 Red y Economía; F7 Aplicaciones e Interacción. El código de control plane, los nodos Ed25519, la cola PostgreSQL y el agente F5 están en esta rama; **no significa que la migración esté aplicada ni que los siete nodos estén activos**. La activación sólo se acredita con deployment, migración 0047, claves registradas y heartbeats observados en cada federación. Una ruta o una configuración no prueban por sí solas un despliegue operativo.
+El mapa histórico de F1–F7 permanece documentado en `docs/architecture/federation-reconciliation.md`. **Divergencia vigente (auditoría 2026-12-17):** coexisten al menos tres taxonomías F1–F7 en uso (áreas canónicas del repositorio, perfil operativo v2 e Isabella funcional) además de seis variantes históricas; ninguna equivalencia entre ellas está aprobada. La tabla de variantes y la decisión pendiente de Edwin están en `docs/architecture/federation-reconciliation.md` §6. Este repositorio incorpora además el perfil operativo versionado `tamv-hepta-operational-v2`: F1 Identidad y Soberanía; F2 Gobernanza y Políticas; F3 Cómputo e Infraestructura; F4 Conocimiento y Memoria; F5 Sistemas Cognitivos; F6 Red y Economía; F7 Aplicaciones e Interacción. El código de control plane, los nodos Ed25519, la cola PostgreSQL y el agente F5 están en este repositorio (`main` en `2b8348c` al corte de la auditoría 2026-12-17; solape anotado con la PR #33 draft heptafederado v2/F5, no tocada por esta auditoría); **no significa que la migración esté aplicada ni que los siete nodos estén activos**. La activación sólo se acredita con deployment, migración 0047, claves registradas y heartbeats observados en cada federación. Una ruta o una configuración no prueban por sí solas un despliegue operativo.
 
 ## Navegación rápida
 
@@ -51,7 +51,7 @@ El mapa histórico de F1–F7 permanece documentado en `docs/architecture/federa
 
 Esta rama incorpora un plano de control PostgreSQL para siete dominios lógicos, alta y revocación de nodos Ed25519, heartbeat firmado, nonces anti-replay, cola de tareas con leases/reintentos, evidencia encadenada por federación y siete instancias opcionales Docker Compose. Isabella F5 dispone de una ruta de chat asíncrono que conserva sesión, consentimiento y decisión M.U.O. antes de encolar inferencia; el nodo F5 llama a Vercel AI Gateway con un modelo explícito.
 
-**Estado de liberación:** el código y los tests están versionados en esta rama. La migración 0047, el despliegue del control plane, la configuración del AI Gateway, el registro de claves y la ejecución real de los siete nodos siguen siendo puertas operativas separadas. El endpoint de estado declara una federación viva sólo tras recibir un heartbeat reciente; nunca infiere disponibilidad por la existencia de un servicio o una clave.
+**Estado de liberación:** el código y los tests están versionados en este repositorio. La migración 0047, el despliegue del control plane, la configuración del AI Gateway, el registro de claves y la ejecución real de los siete nodos siguen siendo puertas operativas separadas. El endpoint de estado declara una federación viva sólo tras recibir un heartbeat reciente; nunca infiere disponibilidad por la existencia de un servicio o una clave.
 
 Manual de operación: [runtime heptafederado v2](docs/architecture/tamv-heptafederation-runtime-v2.md).
 
@@ -62,7 +62,7 @@ Manual de operación: [runtime heptafederado v2](docs/architecture/tamv-heptafed
 - **Identidad y acceso:** Better Auth, autorización por sesión y controles de API. Cada flujo debe validarse por ruta y entorno.
 - **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza, controles de afirmaciones y superficies de integración con servicios opcionales.
 - **Skills de agente TAMV:** 41 skills de skills.sh instaladas como guía para agentes de desarrollo en `.agents/skills/` y `.claude/skills/`, con `skills-lock.json` para trazabilidad del origen e integridad de contenido. Son instrucciones de agente; no se presentan como capacidades ejecutables ni quedan conectadas automáticamente al runtime de Isabella. El material conserva licencia AGPL-3.0-only y atribución del paquete.
-- **Isabella / SVP (real, local):** `lib/isabella/svp-gate.ts` y `lib/isabella/static-audit.ts` implementan la compuerta `ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY` y auditoría AST sin ejecutar código candidato (reglas: `eval/Function/exec` dinámico, audio FFT simulado con `Math.random()`, bloqueo económico). CLI: `pnpm isabella:static-audit`; endpoint: `POST /api/isabella/svp/audit` (same-origin, rate-limit, body cap). No verifica identidad externa ni sustituye auditoría humana/externa.
+- **Isabella / SVP (real, local):** `lib/isabella/svp-gate.ts` y `lib/isabella/static-audit.ts` implementan la compuerta `ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY` y auditoría AST sin ejecutar código candidato (reglas: `eval/Function/exec` dinámico, audio FFT simulado con `Math.random()`, bloqueo económico). CLI: `pnpm isabella:static-audit`; endpoint: `POST /api/isabella/svp/audit` (same-origin, rate-limit, body cap). No verifica identidad externa ni sustituye auditoría humana/externa. Un sexto factor CROWN `V = VALIDITY` circula como **propuesta no aprobada** por Edwin: no forma parte de la fórmula implementada ni debe presentarse como cerrado.
 - **MSR / BookPI:** recibos verificables, firma Ed25519, canonicalización, árboles Merkle, checkpoints y componentes de gobernanza con distintos niveles de madurez.
 - **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada. Incluye además endpoints compute-only de gobernanza/especificación HCU (sin DB ni efectos externos): GET /api/v1/hcu/spec, POST /api/v1/hcu/lint, POST /api/v1/hcu/replay (same-origin, rate-limit, body cap). Implementan una especificación propuesta L01-L14, linter determinista de afirmaciones y replay de estados/evidencia-antes-del-efecto; no certifican cumplimiento ni runtime desplegado. La referencia técnica documenta que `WEBINSTITUCIONAL-TAMVONLINE/.../graph.js` es una fuente separada y no se sincroniza automáticamente con la aplicación.
 - **Servicios auxiliares:** piloto de nodo MSR, ledger TTS, diario de borde, scripts de mantenimiento, comprobaciones de seguridad y utilidades de evidencia.
@@ -281,7 +281,7 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 | `scripts/` | Validación, migraciones, evidencia, mantenimiento y herramientas operativas |
 | `tests/` | Pruebas automatizadas y contratos |
 | `data/` | Corpus y registros declarativos del proyecto |
-| `services/isabella/` | Servicio Isabella con dependencias y ciclo propios |
+| `services/isabella/` | Servicio Isabella con dependencias y ciclo propios; **propietario, todos los derechos reservados** (ver `services/isabella/LICENSE`), no cubierto por Apache-2.0 ni open-source |
 | `tamv-msr/` | Piloto MSR auxiliar y componentes relacionados |
 | `edge/msr-f/` | Diario de borde en C y pruebas de host |
 | `docs/` | Especificaciones, arquitectura, auditorías, contratos y procedimientos |
@@ -291,7 +291,7 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 
 - [Índice general de documentación](docs/README.md)
 - [Archivo de investigación importado desde Undermind](research/undermind/README.md)
-- [Catálogo bibliográfico consultable en la plataforma](https://desarrollo-tamv-online-network.vercel.app/estudio/biblioteca) — la ruta estará disponible tras un despliegue válido de esta rama.
+- [Catálogo bibliográfico consultable en la plataforma](https://desarrollo-tamv-online-network.vercel.app/estudio/biblioteca) — disponibilidad sujeta a un despliegue válido y verificado del SHA candidato; no se afirma que el despliegue actual lo sirva.
 - [Índice bibliográfico JSON](research/undermind/library/references-index.json)
 - [Inventario de documentos fuente y límites de privacidad](research/undermind/source-file-index.md)
 - [Índice canónico de la enciclopedia de conocimiento](docs/encyclopedia/README.md)
@@ -316,7 +316,7 @@ Revisa el plan, el digest, la base de destino, el respaldo y el procedimiento de
 
 El código fuente original se publica bajo Apache-2.0 en LICENSE (licencia del código original). La documentación propia se publica bajo CC BY 4.0 en `LICENSE-DOCS` cuando aplica; otros activos mantienen licencias por alcance según `LICENSES.md`. Este licenciamiento híbrido se declara por alcance y no implica cesión automática de derechos sobre activos marcados como restringidos.
 
-El software original se ofrece bajo Apache-2.0 (consulta [LICENSE](LICENSE)); la documentación propia usa CC BY 4.0 (consulta [LICENSE-DOCS](LICENSE-DOCS)). ODbL-1.0 solo aplica a datasets identificados expresamente, y los activos de terceros conservan sus avisos y condiciones. Revisa [LICENSES.md](LICENSES.md), [LICENSES/README.md](LICENSES/README.md) y los avisos de cada archivo antes de reutilizar o redistribuir contenido. Esta política por tipo de activo no concede licencias sobre materiales de terceros ni implica derechos sobre datos no identificados. Los distintos tipos de activos no deben asumirse cubiertos por una licencia única.
+Excepción expresa: `services/isabella/` es propietario (todos los derechos reservados, `services/isabella/LICENSE`) y no se ofrece bajo Apache-2.0 ni como open-source. El resto del software original se ofrece bajo Apache-2.0 (consulta [LICENSE](LICENSE)); la documentación propia usa CC BY 4.0 (consulta [LICENSE-DOCS](LICENSE-DOCS)). ODbL-1.0 solo aplica a datasets identificados expresamente, y los activos de terceros conservan sus avisos y condiciones. Revisa [LICENSES.md](LICENSES.md), [LICENSES/README.md](LICENSES/README.md) y los avisos de cada archivo antes de reutilizar o redistribuir contenido. Esta política por tipo de activo no concede licencias sobre materiales de terceros ni implica derechos sobre datos no identificados. Los distintos tipos de activos no deben asumirse cubiertos por una licencia única.
 
 Los perfiles, DOI y referencias de indexación no se interpretan como certificación de OpenAIRE ni como aval institucional. La referencia al Servidor MCP de investigación alphaXiv describe una superficie técnica documentada; por sí sola no acredita credenciales, conexión activa ni despliegue.
 
@@ -349,7 +349,7 @@ TAMV distingue explícitamente entre intención, código, pruebas, integración,
 
 ### Figshare account integration
 
-TAMV's research search already supports public Figshare metadata. A separate admin-gated private bridge now supports account article listing/lookup and private draft creation; it does not upload files or publish records. See [Figshare private API bridge](docs/integrations/figshare-private-api.md) and [Vercel secret setup](docs/integrations/FIGSHARE-VERCEL-SETUP.md). Configure `FIGSHARE_API_TOKEN` as a server-only Sensitive/Encrypted variable. The current branch is not yet merged or deployment-verified.
+TAMV's research search already supports public Figshare metadata. A separate admin-gated private bridge now supports account article listing/lookup and private draft creation; it does not upload files or publish records. See [Figshare private API bridge](docs/integrations/figshare-private-api.md) and [Vercel secret setup](docs/integrations/FIGSHARE-VERCEL-SETUP.md). Configure `FIGSHARE_API_TOKEN` as a server-only Sensitive/Encrypted variable. Deployment verification of the current `main` for this bridge is not recorded here; do not infer it from the code's presence.
 
 
 ---
@@ -394,24 +394,24 @@ La selección excluye deliberadamente CV, cartas personales/de afiliación, PDF 
 - CI integral: pendiente de resultado final en el SHA más reciente.
 - CodeQL: en ejecución en la última consulta.
 - Checks de Vercel: fallidos por límite de compilaciones de la cuenta; no constituyen una compilación de aplicación aprobada.
-- La PR #28 permanece Draft y GitHub reporta que no está lista para fusionarse; debe actualizarse contra `main` y volver a validar antes de cerrar.
+- Snapshot 2026-12-17 (superado por el registro posterior de esta misma sección): la PR #28 permanecía Draft y GitHub reportaba que no estaba lista para fusionarse. El estado actual de la PR no se reverificó en la auditoría documental del 2026-12-17.
 
 
 
 ## Métricas técnicas recalculadas — 2026-12-17
 
-**Fuente:** workflow [50114026629](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50114026629), sobre el SHA de código `d5cfcb78ce611fc14d72ea6cba5546265743e904`. La rama recibió después el commit generado del corpus; CI integral y CodeQL deben concluir sobre el SHA final antes de promoverlo.
+**Fuente original:** workflow [50114026629](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50114026629), sobre el SHA de código `d5cfcb78ce611fc14d72ea6cba5546265743e904`. **Recálculo documental 2026-12-17 sobre `main` `2b8348c`** (conteos de árbol, reproducibles con `git ls-tree -r --name-only 2b8348c` y `pnpm counts:derive` en un checkout limpio de ese SHA): las cifras de inventario siguientes sustituyen a las del workflow, que quedaron obsoletas. CI integral y CodeQL deben concluir sobre el SHA final antes de promoverlo.
 
 | Indicador de repositorio | Valor observado | Interpretación |
 |---|---:|---|
 | Capacidades del registro Isabella | 3/20 implementadas (15 %); 12/20 parciales (60 %); 5/20 no implementadas (25 %) | Registro `data/isabella/capabilities.json`, revisado el 10 de diciembre. No equivale a producción. |
-| Route handlers | 160 | Conteo estático de rutas; no demuestra que todas respondan correctamente. |
-| Migraciones SQL | 49 | Archivos versionados; tres colisiones heredadas están documentadas. No implica que estén aplicadas en producción. |
-| Archivos de pruebas | 232 | Inventario de archivos; no es el número de pruebas que pasan. |
-| Secciones del corpus Isabella/ORION | 1.825 | Corpus generado desde documentos versionados; la integridad local no certifica verdad, derechos o cobertura completa. |
+| Route handlers (`app/**/route.ts`) | 169 | Conteo estático de rutas; no demuestra que todas respondan correctamente. |
+| Migraciones SQL | 51 | Archivos versionados; tres colisiones heredadas están documentadas. No implica que estén aplicadas en producción. |
+| Archivos de pruebas (`tests/*.test.mjs`) | 234 | Inventario de archivos; no es el número de pruebas que pasan. |
+| Documentos del corpus Isabella/ORION (`data/isabella/corpus.json: documents[]`) | 1.828 | Corpus generado desde documentos versionados; la integridad local no certifica verdad, derechos o cobertura completa. |
 | Marcador de preparación | 65/100 verificado, 15/100 declarado, 20/100 desconocido | El techo basado en verificado + declarado es 80/100. El valor heurístico de 72,5 no es probabilidad ni porcentaje de producción. |
 | Puertas de release | 3/4 aprobadas; 1 bloqueada (75 %) | La puerta global sigue en `ready: false`; no se autoriza promoción. |
-| Variables de entorno | 126 documentadas; 0 sin documentar | `pnpm env:check` pasó en el workflow dirigido. Los valores de producción no se han leído ni validado por este chequeo. |
+| Variables de entorno | 153 claves únicas documentadas en `.env.example` de `2b8348c` (154 líneas de asignación; `GITHUB_WEBHOOK_SECRET` aparece duplicada) | El «0 sin documentar» procede del workflow dirigido anterior y debe re-ejecutarse con `pnpm env:check` sobre el SHA candidato; Los valores de producción no se han leído ni validado por este chequeo. |
 
 El inventario funcional de 38 funciones descrito en la sección anterior es una métrica distinta y conserva su último estado documentado de 25/38 con código declarado (65,8 %) y 8/38 comprobadas localmente (21 %). No se debe combinar con las 20 capacidades de Isabella ni con el marcador ponderado de 100 puntos.
 
