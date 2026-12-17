@@ -91,6 +91,8 @@ export const msrOutbox = pgTable(
     payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
     status: varchar("status", { length: 32 }).notNull().default("pending"),
     retryCount: bigint("retry_count", { mode: "number" }).notNull().default(0),
+    claimedAt: timestamptz("claimed_at"),
+    lastErrorCode: varchar("last_error_code", { length: 64 }),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
     dispatchedAt: timestamptz("dispatched_at"),
   },
