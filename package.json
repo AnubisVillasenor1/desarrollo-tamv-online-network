@@ -74,7 +74,9 @@
     "skills:auth0:verify": "node scripts/check-auth0-agent-skill.mjs",
     "msr-f:postgres:integration": "node --experimental-strip-types scripts/msr-f-postgres-integration.mjs",
     "derived:build": "pnpm presentation:build && pnpm isabella:corpus",
-    "derived:check": "pnpm presentation:check && pnpm isabella:corpus:check"
+    "derived:check": "pnpm presentation:check && pnpm isabella:corpus:check",
+    "research:catalog:build": "node scripts/build-research-catalog.mjs",
+    "research:catalog:check": "node scripts/build-research-catalog.mjs --check"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.201",

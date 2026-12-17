@@ -61,6 +61,8 @@ jobs:
         run: |
           node --check next.config.mjs
           find scripts -type f -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
+      - name: Validate media registry and local asset integrity
+        run: pnpm media:check
       - name: Validate evolution traceability registry
         run: pnpm evolution:check
       - name: Validate generated presentation
@@ -85,6 +87,8 @@ jobs:
         run: pnpm deploy:verify:check
       - name: Audit institutional static site locales
         run: node WEBINSTITUCIONAL-TAMVONLINE/tools/i18n.mjs audit
+      - name: Validate research bibliography and source register
+        run: pnpm research:catalog:check
       - name: Authorize test capability and write governance receipt
         id: tamv-governance
         uses: ./.github/actions/tamv-governance-gate

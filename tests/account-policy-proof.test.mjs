@@ -14,7 +14,9 @@ test("policy proof is bound to the verified account email and current policy", (
 test("policy proof rejects tampering, expiry, and invalid signing configuration", () => {
   const proof = createAccountPolicyProof("person@example.com", env, acceptedAt);
   const [payload, signature] = proof.split(".");
-  const changedSignature = `${payload}.${signature.slice(0, -1)}${signature.endsWith("A") ? "B" : "A"}`;
+  const base64url = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+  const finalCharacter = base64url[base64url.indexOf(signature.at(-1)) | 1]
+  const changedSignature = `${payload}.${signature.slice(0, -1)}${finalCharacter}`;
   assert.equal(verifyAccountPolicyProof(changedSignature, "person@example.com", env, acceptedAt + 1_000), false);
   assert.equal(verifyAccountPolicyProof(proof, "person@example.com", env, acceptedAt + 30 * 60 * 1000), false);
   assert.equal(verifyAccountPolicyProof(proof, "person@example.com", {}, acceptedAt + 1_000), false);

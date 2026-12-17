@@ -1,0 +1,333 @@
+{
+  "skills": {
+    "tamv-accessibility-review": {
+      "computedHash": "11f1574aefddd8ffd775b46d5b107b8e2cbea567113243009200b66844818aea",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:30b629ae07d43c1ea6f75527bac25dc107085e3b8cbc5f742c6d05117ccf05d3"
+    },
+    "tamv-audience-research": {
+      "computedHash": "6eea39635530eae77f49230142905bb49e50f42eace5e9ff83809cb1a744b5dd",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:f22a40a97da6aaceacbb72756b4c60b1fe1234a9d438df159543d54f5a9890e4"
+    },
+    "tamv-audio-intelligence": {
+      "computedHash": "9671ec9d3f638bb5e47678ac57dbf3bc892aca328f343def1992a7dd963efd7a",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:b9b9434dd391df81148e0cca9186efc360c3c6ff840eae50c46a0155c2d5e73b"
+    },
+    "tamv-audiocore-dsp": {
+      "computedHash": "c770040b672d26b823311697d0628da146b1a5caba2dd328c9c67b6aae1b6054",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:399b2c253b3cac1d192e019d49420a7df7a9076a9ca5e55f6f0a12a715fa5efb"
+    },
+    "tamv-brand-voice": {
+      "computedHash": "4dbf1535211b43a1d11d3a9487441a367013e3e975f5b734b805715969154b46",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:639bc17adcaafe09456f0254685ef207af9e21ff33ca370f079b4c30fd019e8b"
+    },
+    "tamv-bullmq-redis": {
+      "computedHash": "1f323bcc33af40a8f12252737b95d513844bf9afa395dea5a4aaf09e9c3d05e4",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:2a6d8541ba5a18f0ae7b897ab3305161d06f201e08681fbe532cc1bcc3c37e19"
+    },
+    "tamv-campaign-measurement": {
+      "computedHash": "cbc79e61e7acf145ca3814d5f58d685602ea9f7418647b8e66f1271087e65687",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:a6968cd06ab8fb2a86f32c145460b5212caa40b650903ee7cd3fce79a4d4dcad"
+    },
+    "tamv-channel-adaptation": {
+      "computedHash": "7aab8c8fa63d09dc94037a0b22f8e0b77b56166676bd4b134a8adad8a2049893",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:c42ab696261cb369b41abcc884b42e3fea6b14baedffd3369c55f992f13c8b07"
+    },
+    "tamv-community-care": {
+      "computedHash": "c6ff60e3aa48f558a2c8ae1dcee15918e4ab4004c2a9eaf6bc217e9ebfc74846",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:727a2b59c8066219c8a343bb8623479ed9bb882713e73717e3a3d3757c343144"
+    },
+    "tamv-consent-ledger": {
+      "computedHash": "5285acf072f96768c3126a48a6072d0bc8f47d340233786b2360ba7f8c7da81f",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:5b2097c7a830ced2e9a50b57a85c70ea98470d45e8e75b87838d54f2c051d59d"
+    },
+    "tamv-content-review": {
+      "computedHash": "7e55547173261081ab629bb8c4bb9e5a1599dae0111b57be2ddb54454aec974e",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:87e2581b8e3c09519768f580c2d626c0ad82effb399c9e11d2d5110b2b5dda25"
+    },
+    "tamv-conversion-optimizer": {
+      "computedHash": "b6938ceeb0c0d2ae2e67d45c41d2ee5ba8b161dfd959b874030466823a80c3d0",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:0d87197c74342f41e0de477c211017b3d82bdb581dd35c58c76d93aad83f0e59"
+    },
+    "tamv-core-governance": {
+      "computedHash": "93e5c8167dbedd243bf58522a0be899b9351b25f164e0d6e80dbed63bded904e",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:c980ba6c3ac177505966e8d7d6fc8e99e05346f3188ffbb8baf3387557148ba4"
+    },
+    "tamv-creator-growth": {
+      "computedHash": "d6176647827c74fd5ea5e6db8d93265a0ef04951985b996e43173045ba768a58",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:b9fdd34356c758cb14ed6715ef7350b16769ba664c4d8b957db1ed6f33e26363"
+    },
+    "tamv-creator-os": {
+      "computedHash": "2aeba94db692da1c2782861d487a1ac517c2e15d9a38cd9c8dd6ba819a02f46c",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:6be47d3384fd0d3c4d896057d5e3cf192bf1bd2919c113f4edfe742cbbc237c4"
+    },
+    "tamv-editorial-calendar": {
+      "computedHash": "c00bc84869a8222f0d267e15b639cf88d3819118e48c2be1f207fe2f6088122b",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:69bbf42cf58f54725466fbd4fdd4c190c6d89d3f22bcf91d8ec1bfbed8003891"
+    },
+    "tamv-experiment-design": {
+      "computedHash": "4f17d5282d5c6af197c8f7a99001af42fdc45587ceb6cddf0b1d9fe701e226d3",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:2285c1ea68c8cea586e0ce9ca2d248490912e67dde00f8400406bcb8382e57c1"
+    },
+    "tamv-growth-engine": {
+      "computedHash": "58926b138f32a177ac7ad7489a8302b1fa407eb616b631ac71fa54a347d7a721",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:42e8a22febd372feb755a92c52c89a268e4ef7d6d9214423535eb9e41395392d"
+    },
+    "tamv-launch-strategist": {
+      "computedHash": "04ab22a5041734ca3c667dc15f5106606991d4f56a1de31e6dcabbc5561f5d1c",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:002310cfd6b29a3823d7a8da9540ffa9acefb252ff6c8dbc1f0eb933e24a8934"
+    },
+    "tamv-learning-path": {
+      "computedHash": "8277a360947acc2fd853b959f32b9410ec044a4a3ce4b0b4b823e066ecb83332",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:e2c213c021e2db4fabd1ae751f3d7517883f0e8640e6f028d56ee5f0a83524c4"
+    },
+    "tamv-lesson-design": {
+      "computedHash": "ed09e4858bc9bdf80e17931b5b92c03e970849c60f7391baff1bd32cf0db9b1a",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:9a08ecdbaa006c451a5b956f7e4be1028f5abc89f9a4b3e5a3707be93b14acf0"
+    },
+    "tamv-license-authority": {
+      "computedHash": "38479247253e3e87cb58a2ac2286d297749e1ec80ce2167835fdf1b508897660",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:9fcb5e10a77ee96021ab4fcff2d3787b28ba7ddbce3e91c934b7e5b02c7ad4ba"
+    },
+    "tamv-marketing-growth": {
+      "computedHash": "38b239b69f7f84b20cfc34d6d0052fcea498d52930d71fd9d8b54b9dfbac0105",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:e2f881d8ddf2842ed35e5fbcc84b3000dd77c8992c092dec302c6ac569a8290d"
+    },
+    "tamv-metadata-provenance": {
+      "computedHash": "0551ba826b549bd62e278a34fc0898331660181220c33ab914087be7f17be3d5",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:1a900b11037ec6ab95da3daaa1e01ddadc0efdd83a9321447d5405cd8dc270b8"
+    },
+    "tamv-monetization-advisor": {
+      "computedHash": "6bdcaaca38a849281ee8bae54138dbf6311fe88f750568dca21b49f14d024cea",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:ff2a1fe3fe8772523cfa7e516f8f84db389efc6c0222abfbb2ced1de51ab616b"
+    },
+    "tamv-musicgen-local": {
+      "computedHash": "e9cf2c31fc7f98ff43392dec04bf22e5d0993c693083ea8d6d73ad819d555343",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:b8cb12419a17919674db19786d83b3d44d240dd800d1f88cc4708707c0d7b652"
+    },
+    "tamv-nextjs-supabase-builder": {
+      "computedHash": "3a54e2f02e6432fd5f745a365c25ce8e56b0e3ec2dc70ff82a956fedf3d29d6a",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:13cae188dbcbc2061821250c9fc31878101cdbb646c7b1dcff81c33ecf4df7c7"
+    },
+    "tamv-play-and-go-architect": {
+      "computedHash": "c913910f297cf2760681d16198740cf8b57ae5ab0e6c22be183aa270d546a7eb",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:02eae463ab8d3ac2b8a831aefbf5b4cd85ed09b0eb7a04ca6419b76d9b5f6304"
+    },
+    "tamv-practice-coach": {
+      "computedHash": "fcf25555870027d8a73efd7363af925bcd84420fdfdad0b642af95eeb130ec66",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:b23e77419b116c2b1f34ff5659c4485c56c29f3ccde54325064cae555d68e343"
+    },
+    "tamv-privacy-minimization": {
+      "computedHash": "73d60c5166e833befff315b2535e90010a1da505e7750dd2d63f8e8be43757d1",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:28e49b35550b943bd0ed62e98d05d3099893551732ab800298ccf9f60f6cc98a"
+    },
+    "tamv-quality-gate": {
+      "computedHash": "b75bca2ffd51c6b74de462944d60b94d88b139ade2315342e366eeb1dccbaa47",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:bd5e1b36b9709662deec79885de636b1478cbd74708f777aadb8e62ffdb6940a"
+    },
+    "tamv-release-readiness": {
+      "computedHash": "727f0fc8d69194db12f43f889ec356c9fee0e4fa9a4ca7a1719613ace5c4aad7",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:1e91abb3f09e51c4ce8fc3803cb7afe2bc8e0307dd7e58b8be21e06cb787e47e"
+    },
+    "tamv-retention-insights": {
+      "computedHash": "aa0b9fb179028271633daf60732da9285b80a8da7dcb3172d169e4b77e428b0d",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:27e43fdae1ad1d724b51070d101bb8b7a8d601277c2fb367d187fd2ebac3ab24"
+    },
+    "tamv-rights-safety-guard": {
+      "computedHash": "8de7d1bb6d1e22ee4b71551e653aae49b85873936fe934e6d45c62156255b37d",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:8d763ff17ebd839b79c523bd1ac9f4326e7366acc9eaa5b18fd7cf9364616105"
+    },
+    "tamv-seo-discoverability": {
+      "computedHash": "665688beaab7830846bd1585304bd3ad1ed177c60b64019b8c338a2c005aa58b",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:cd06bf127285586bb5b9bcab983391cc8f3567345bcf2de824969dd583eb719a"
+    },
+    "tamv-sovereign-platform": {
+      "computedHash": "b3795d9cd4fab8b2e18cbbe77adf1c3b21796d51e85d1e1d3651540817c8308d",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:3c3103e8cbc5ff32719f389e0e5f820555424a05c3f3fab0f7f61dbe25a28775"
+    },
+    "tamv-storytelling": {
+      "computedHash": "e135b9486fcc5b422691ec6dc0ea2d1be79ea65994172ec57a09a803dd20eaeb",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:b57287ace7c13cccf843060c2060530961925ebf2ea2294e5eb0321adef232d1"
+    },
+    "tamv-supabase-rls-security": {
+      "computedHash": "f66194bb1721439e6f5c8ad214413e6dbf7c2006fe77600f13e3cc2f75904b46",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:dd0fe42589802b02aa43566ac6f1f91135e1d004112a2108ede7e923feb52d47"
+    },
+    "tamv-support-assistant": {
+      "computedHash": "e3b915bbb701c933b4b4e6b8876dc14ee28898a84d315bf94c9c7188118d3e15",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:f0d12cc32dd46aaee37fdb40fa719aedd47a65fa2b7589f996026715f0016b64"
+    },
+    "tamv-voice-identity": {
+      "computedHash": "519ccc5c1edba4dcdba782ad01ba04790cafeed711f7e8c79618787a49cc0e4c",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:926545237e437bfc23830b993e314a484b0bace4ac6706ea17c1437d128c713e"
+    },
+    "tamv-workflow-orchestrator": {
+      "computedHash": "4f8a93403baf853195aa7d7a3c9873a42f28a99a9c83d50fedf817cd585cee2b",
+      "installMode": "copy",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/mVfDzGTeWCQQHQFD",
+      "wellKnownDigest": "sha256:239bc4c1ed197c218f4e3da02528ae6597a9cad1bf0b6d1ad6e3d745c92cc230"
+    }
+  },
+  "version": 2
+}

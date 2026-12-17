@@ -65,3 +65,31 @@ Never paste DATABASE_URL, tokens, cookies, user records, or raw private logs int
 ## Immediate stop conditions
 
 Stop rollout and use the incident process if there is suspected credential exposure, unauthorized cross-user data access, publication without consent, unexpected schema drift, integrity-check failure, or evidence that the deployed commit differs from the approved candidate.
+
+## Candidate verification sequence (TAMV functional consolidation)
+
+Run from a clean checkout of the exact candidate commit using Node 24 and the pinned pnpm version. Keep production credentials out of local shells and logs.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm media:check
+pnpm test
+pnpm typecheck
+pnpm audit --prod --audit-level high
+pnpm evolution:check
+pnpm governance:audit-check
+pnpm governance:ledger-check --self-test
+pnpm security:secrets
+pnpm audit:gaps --strict
+pnpm env:check
+pnpm readiness:scorecard:check
+pnpm deploy:verify:check
+pnpm build
+```
+
+The media registry gate checks that each published asset maps to a declared slot of the same kind, remote source references use HTTPS, and repository-local files exist. Pending slots are permitted and must remain visibly pending; the gate must not fabricate audio/video sources or count a placeholder as a published asset.
+
+A release candidate is **not accepted** unless all mandatory checks complete successfully on the exact commit. A missing check run is not a pass. Review dependency-audit findings and resolve or explicitly document an approved exception with owner and expiry. Execute database preflight against the named target before applying migrations; apply migrations only after backup and restore evidence, reviewed migration plan, and explicit operator approval. Run smoke tests against staging and verify the deployed commit SHA before production promotion.
+
+This sequence is a release procedure, not proof that these commands have already run. Store CI links and sanitized outputs in the release evidence record. Never promote a candidate solely because a local build passed.
+

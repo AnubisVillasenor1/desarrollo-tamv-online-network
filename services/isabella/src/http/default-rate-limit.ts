@@ -51,6 +51,29 @@ export function normalizeRouteBucket(path: string): string {
     .join('/');
 }
 
+export interface DefaultApiRequestRateLimitDeps {
+  readonly limiter: FixedWindowConsumer;
+  /** Clave del cliente. Detrás de un balanceador sin `TRUST_PROXY`, req.ip es la del proxy. */
+  readonly clientKey: (req: Request) => string;
+}
+
+/** Techo global para lecturas y demás solicitudes API; OPTIONS queda libre para CORS. */
+export function createDefaultApiRequestRateLimit(deps: DefaultApiRequestRateLimitDeps) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.path.startsWith('/api/')) return next();
+    if (req.method === 'OPTIONS') return next();
+    const decision = deps.limiter.consume('api-request:' + deps.clientKey(req));
+    if (decision.allowed) return next();
+    res.setHeader('Retry-After', String(Math.max(1, Math.ceil(decision.retryAfterMs / 1000))));
+    res.status(429).json({
+      success: false,
+      error: 'RATE_LIMIT_EXCEEDED',
+      scope: 'default-api-request',
+      retryAfterMs: decision.retryAfterMs,
+    });
+  };
+}
+
 export interface DefaultApiRateLimitDeps {
   readonly limiter: FixedWindowConsumer;
   /** Clave del cliente. Detrás de un balanceador sin `TRUST_PROXY`, `req.ip` es la del proxy. */

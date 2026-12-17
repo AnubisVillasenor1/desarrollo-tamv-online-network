@@ -61,6 +61,7 @@ export function verifyAccountPolicyProof(
     const secret = getSigningSecret(env)
     const expectedSignature = Buffer.from(sign(encodedPayload, secret), "base64url")
     const actualSignature = Buffer.from(suppliedSignature, "base64url")
+    if (actualSignature.toString("base64url") !== suppliedSignature) return false
     if (expectedSignature.length !== actualSignature.length || !timingSafeEqual(expectedSignature, actualSignature)) return false
 
     const payload = JSON.parse(Buffer.from(encodedPayload, "base64url").toString("utf8")) as Partial<ProofPayload>

@@ -18,7 +18,7 @@ The authenticated route /portal/integraciones exposes a conservative registry of
 | GitHub collaboration | Signed pull-request webhook receiver, delivery deduplication and staging-repository policy | Installation in GitHub settings, valid production secrets, successful end-to-end delivery |
 | ORCID | OAuth account-linking flow with server-side token handling | Production client registration, live round-trip verification, validation of all works, or publication to ORCID |
 | Zenodo | Public metadata search through the research search path | Deposit creation, file uploads, private account access, or a Zenodo webhook |
-| Figshare | Public metadata search through the research search path | Authenticated write access, article uploads, or webhook delivery |
+| Figshare | Public metadata search plus an admin-gated private account API for listing/reading articles and creating private drafts | Valid account token, uploads, publication, webhook delivery or DOI issuance; configuration is not live-connectivity proof |
 | Social Relay | Canonical publication records and an authenticated editorial center | Automated posting to each social network, OAuth scopes, or successful platform-side publication |
 | GitHub Discussions / open-source forums | GitHub pull-request collaboration workflow exists separately | Discussions events, Discourse integration, cross-forum moderation, or universal forum support |
 | Neon / PostgreSQL | The main TAMV app uses a shared `pg` pool and Drizzle over `DATABASE_URL` | Live connectivity, applied migrations, or production readiness from environment-variable presence alone |
@@ -50,3 +50,7 @@ The HCU CSS layer increases contrast for quarantined nodes, model assumptions, s
 ## Validation boundary
 
 The registry is a status report, not a live health monitor. It checks only whether expected variable names have non-empty values and whether code paths exist; it does not transmit credentials to providers. This change does not apply database migrations, create external provider applications, install webhooks, issue social posts, upload datasets, change ORCID records, or deploy to production.
+
+## Figshare private API bridge
+
+The main TAMV app now has admin-gated server routes for Figshare account status, article listing/lookup and private draft creation. See [the API contract and limits](figshare-private-api.md) and [Vercel environment setup](FIGSHARE-VERCEL-SETUP.md). The route requires an authenticated TAMV administrator; mutating requests require same-origin and a stricter rate limit. It does not upload files or publish items. The integration registry only reports whether the server-side token variable is present, not whether Figshare accepted it.

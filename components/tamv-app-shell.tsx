@@ -17,7 +17,7 @@ export function TamvAppShell({ children, locale = "es", vertical }: { children: 
     <div className="container app-support-slot"><TamvDonationCTA locale={locale} variant="inline" /></div>
     <footer className="site-footer" lang={locale}>
       <div className="container footer-main">
-        <Link className="footer-brand" href={localizedPath("/", locale)} aria-label={english ? "TAMV Online Network, home" : "TAMV Online Network, inicio"}><span className="brand-mark" aria-hidden="true" /><span><strong>TAMV</strong><small>ONLINE NETWORK</small></span></Link>
+        <Link className="footer-brand" href={localizedPath("/", locale)} aria-label={english ? "TAMV Online Network, home" : "TAMV Online Network, inicio"}><img className="brand-mark" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Designer%20%282%29-PAOVju6OuDpAL74SbPrvSP3K7mV3bT.png" alt="" aria-hidden="true" /><span><strong>TAMV</strong><small>ONLINE NETWORK</small></span></Link>
         <p>{english ? <>Research · Technology · Living memory<br />Independent initiative, originating in Hidalgo, Mexico.</> : <>Investigación · Tecnología · Memoria viva<br />Iniciativa independiente, con origen en Hidalgo, México.</>}</p>
         <nav className="footer-links" aria-label={english ? "Institutional links" : "Enlaces institucionales"}>
           <Link href={localizedPath("/estudio", locale)}>{english ? "Study & research" : "Estudio e investigación"}</Link>
@@ -25,6 +25,7 @@ export function TamvAppShell({ children, locale = "es", vertical }: { children: 
           <Link href={localizedPath("/foro", locale)}>{english ? "Community forum" : "Foro comunitario"}</Link>
           <Link href={localizedPath("/sign-up", locale)}>{english ? "Create account" : "Crear cuenta"}</Link>
           <Link href={localizedPath("/sign-in", locale)}>{english ? "Sign in" : "Iniciar sesión"}</Link>
+          <Link href={localizedPath("/ajustes", locale)}>{english ? "Account settings" : "Ajustes de cuenta"}</Link>
           <Link href={localizedPath("/origenes", locale)}>{english ? "Origins" : "Orígenes"}</Link>
           <Link href={localizedPath("/quienes-somos", locale)}>{english ? "Institutional identity" : "Identidad institucional"}</Link>
           <Link href={localizedPath("/investigacion", locale)}>{english ? "Research" : "Investigación"}</Link>

@@ -20,7 +20,11 @@ import { searchDomains } from './infra/vercel-domains';
 import { profitablePrice, profitGuard } from './economy/profit-guard';
 import { sovereignRag } from './inference/rag';
 import { boundedBudgetMs, DeadlineBudget, hedgedFirst } from './inference/deadline';
-import { createDefaultApiRateLimit, parseDefaultRateLimit } from './http/default-rate-limit';
+import {
+  createDefaultApiRateLimit,
+  createDefaultApiRequestRateLimit,
+  parseDefaultRateLimit,
+} from './http/default-rate-limit';
 import {
   correlationIdMiddleware,
   failureCode,
@@ -1644,6 +1648,15 @@ function enforceRateLimit(
   }
   return true;
 }
+
+// Rate-limit reads and writes across every API route as a bounded per-IP backstop.
+// OPTIONS is exempt inside the middleware so browser CORS preflights remain unaffected.
+app.use(
+  createDefaultApiRequestRateLimit({
+    limiter: new FixedWindowRateLimiter(600, 60_000),
+    clientKey: (req: Request) => req.ip || 'unknown',
+  })
+);
 
 registerPersistentChatRoutes(app, appDb, new FixedWindowRateLimiter(90, 60_000));
 
