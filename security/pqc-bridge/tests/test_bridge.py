@@ -4,7 +4,7 @@ from tamv_bridge import validate_url,scan_text,ingest,build_manifest
 
 def test_url_allowlist():
     validate_url("https://github.com/org/repo.git")
-    for url in ("file:///tmp/repo","https://evil.example/repo","https://u:p@github.com/org/repo"):
+    for url in ("file:///tmp/repo","https://evil.example/repo","https://u:p@github.com/org/repo","https://github.com/../etc","https://github.com"):
         with pytest.raises(PermissionError): validate_url(url)
 
 def test_scan():
