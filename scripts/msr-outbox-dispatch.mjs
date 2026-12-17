@@ -60,7 +60,7 @@ async function claimBatch(pool, batchSize, maxAttempts) {
   try {
     await client.query("BEGIN");
     const result = await client.query(
-      \`WITH candidates AS (
+      `WITH candidates AS (
          SELECT id FROM public.msr_outbox
           WHERE (status IN ('pending', 'failed')
             OR (status = 'processing' AND claimed_at < now() - ($3::int * interval '1 minute')))
@@ -73,15 +73,15 @@ async function claimBatch(pool, batchSize, maxAttempts) {
               status = 'processing', claimed_at = now(), last_error_code = NULL
          FROM candidates
         WHERE o.id = candidates.id
-       RETURNING o.id, o.receipt_id, o.event_type, o.payload, o.retry_count\`,
+       RETURNING o.id, o.receipt_id, o.event_type, o.payload, o.retry_count`,
       [batchSize, maxAttempts, LEASE_MINUTES],
     );
     await client.query(
-      \`UPDATE public.msr_outbox
+      `UPDATE public.msr_outbox
           SET status = 'failed', last_error_code = 'MAX_ATTEMPTS_EXCEEDED'
         WHERE status = 'processing'
           AND claimed_at < now() - ($1::int * interval '1 minute')
-          AND retry_count >= $2\`,
+          AND retry_count >= $2`,
       [LEASE_MINUTES, maxAttempts],
     );
     await client.query("COMMIT");
@@ -95,17 +95,17 @@ async function claimBatch(pool, batchSize, maxAttempts) {
 async function setOutcome(pool, id, outcome) {
   if (outcome.ok) {
     await pool.query(
-      \`UPDATE public.msr_outbox
+      `UPDATE public.msr_outbox
           SET status = 'dispatched', dispatched_at = now(), claimed_at = NULL, last_error_code = NULL
-        WHERE id = $1 AND status = 'processing'\`,
+        WHERE id = $1 AND status = 'processing'`,
       [id],
     );
     return;
   }
   await pool.query(
-    \`UPDATE public.msr_outbox
+    `UPDATE public.msr_outbox
         SET status = 'failed', retry_count = retry_count + 1, claimed_at = NULL, last_error_code = $2
-      WHERE id = $1 AND status = 'processing'\`,
+      WHERE id = $1 AND status = 'processing'`,
     [id, outcome.code],
   );
 }
@@ -130,7 +130,7 @@ async function deliver(config, row) {
       },
       body,
     });
-    return response.ok ? { ok: true } : { ok: false, code: \`SINK_HTTP_\${response.status}\` };
+    return response.ok ? { ok: true } : { ok: false, code: `SINK_HTTP_${response.status}` };
   } catch (error) {
     return { ok: false, code: error?.name === "TimeoutError" ? "SINK_TIMEOUT" : "SINK_UNREACHABLE" };
   }
@@ -152,14 +152,14 @@ export async function dispatchOnce(config) {
   } finally { await pool.end(); }
 }
 
-const invokedPath = process.argv[1] ? new URL(\`file://\${process.argv[1]}\`).pathname : "";
+const invokedPath = process.argv[1] ? new URL(`file://${process.argv[1]}`).pathname : "";
 if (process.argv[1] && new URL(import.meta.url).pathname === invokedPath) {
   try {
     const result = await dispatchOnce(configFromEnv());
-    process.stdout.write(\`\${JSON.stringify({ ok: result.failed === 0, ...result })}\\n\`);
+    process.stdout.write(`${JSON.stringify({ ok: result.failed === 0, ...result })}\n`);
     if (result.failed > 0) process.exitCode = 1;
   } catch (error) {
-    process.stderr.write(\`\${JSON.stringify({ ok: false, error: error instanceof Error ? error.message : "unknown error" })}\\n\`);
+    process.stderr.write(`${JSON.stringify({ ok: false, error: error instanceof Error ? error.message : "unknown error" })}\n`);
     process.exitCode = 1;
   }
 }
