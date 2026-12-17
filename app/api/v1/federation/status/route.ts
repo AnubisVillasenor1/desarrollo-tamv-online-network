@@ -13,6 +13,9 @@ export async function GET(request: Request): Promise<Response> {
     const federations = await readFederationRuntimeStatus();
     const totalNodes = federations.reduce((sum, item) => sum + Number(item.registeredNodes ?? 0), 0);
     const liveNodes = federations.reduce((sum, item) => sum + Number(item.liveNodes ?? 0), 0);
+    const missingLiveFederations = federations
+      .filter((item) => Number(item.liveNodes ?? 0) < 1)
+      .map((item) => String(item.code));
     return NextResponse.json({
       success: true,
       data: {
@@ -22,7 +25,11 @@ export async function GET(request: Request): Promise<Response> {
         registeredNodes: totalNodes,
         liveNodes,
         allFederationsPresent: federations.length === 7,
-        operational: federations.length === 7 && liveNodes >= 7,
+        allFederationsLive: federations.length === 7 && missingLiveFederations.length === 0,
+        missingLiveFederations,
+        // A healthy deployment needs >=1 live node in EVERY federation,
+        // not merely seven nodes that may all belong to the same domain.
+        operational: federations.length === 7 && missingLiveFederations.length === 0,
         federations,
       },
     }, { headers: FEDERATION_NO_STORE });
