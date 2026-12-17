@@ -143,6 +143,18 @@ export async function POST(request: Request): Promise<Response> {
   const data = parsed.data;
   const httpUrl = new URL(data.publicHttpUrl);
   const wsUrl = new URL(data.publicWsUrl);
+  const allowedSfuOrigins = new Set(
+    (process.env.CITEMESH_SFU_ORIGINS ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean),
+  );
+  if (allowedSfuOrigins.size === 0) {
+    return problem(503, "CITEMESH_SFU_ORIGINS_NOT_CONFIGURED", "El registro regional está cerrado hasta configurar CITEMESH_SFU_ORIGINS.");
+  }
+  if (!allowedSfuOrigins.has(httpUrl.origin)) {
+    return problem(403, "CITEMESH_SFU_ORIGIN_NOT_ALLOWED", "El nodo anunció un origen SFU que no está aprobado por TAMV.");
+  }
   if (
     httpUrl.protocol !== "https:" ||
     wsUrl.protocol !== "wss:" ||
