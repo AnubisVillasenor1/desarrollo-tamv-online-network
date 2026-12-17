@@ -621,6 +621,7 @@ function createMeshPipe(room, peerNodeId) {
     pipeId: null,
     remotePipeId: null,
     connected: false,
+    transportConnected: false,
     connecting: null,
     consumers: new Map(),
     mirrors: new Set(),
@@ -678,8 +679,7 @@ async function syncProducerToPeer(room, record, pipeState) {
         roomId: room.id,
         pipeId: pipeState.remotePipeId,
         originProducerId: record.producer.id,
-        ownerUserId: record.ownerUserId,
-        kind: record.producer.kind,
+            kind: record.producer.kind,
         rtpParameters: consumer.rtpParameters,
         appData: { mediaSource: record.producer.kind },
       },
@@ -718,12 +718,18 @@ async function ensurePeerPipe(room, peer) {
       !isPlainObject(remotePipe.srtpParameters)) {
     throw new Error("MESH_REMOTE_PIPE_INVALID");
   }
-  await state.transport.connect({
-    ip: peer.meshAddress,
-    port: remotePipe.port,
-    srtpParameters: remotePipe.srtpParameters,
-  });
-  state.remotePipeId = remotePipe.pipeId;
+  if (state.remotePipeId && state.remotePipeId !== remotePipe.pipeId) {
+    throw new Error("MESH_REMOTE_PIPE_CHANGED_RETRY_REQUIRED");
+  }
+  if (!state.transportConnected) {
+    await state.transport.connect({
+      ip: peer.meshAddress,
+      port: remotePipe.port,
+      srtpParameters: remotePipe.srtpParameters,
+    });
+    state.transportConnected = true;
+    state.remotePipeId = remotePipe.pipeId;
+  }
   const localSrtp = state.transport.srtpParameters;
   if (!isPlainObject(localSrtp)) throw new Error("MESH_LOCAL_SRTP_NOT_AVAILABLE");
   await callPeer(
@@ -929,6 +935,9 @@ async function handleInternalRequest(req, res, pathname, origin) {
       const peer = peerRecord(sourceNodeId);
       if (!state || state.pipeId !== body.pipeId || !peer) throw new Error("MESH_PIPE_NOT_FOUND");
       if (state.remoteConnected) {
+        if (state.remotePipeId !== body.peerPipeId || state.remotePort !== body.port) {
+          throw new Error("MESH_PIPE_ALREADY_CONNECTED_TO_OTHER_ENDPOINT");
+        }
         sendJson(res, 200, { success: true, data: { connected: true, alreadyConnected: true } }, origin);
         return;
       }
@@ -938,6 +947,7 @@ async function handleInternalRequest(req, res, pathname, origin) {
         srtpParameters: body.srtpParameters,
       });
       state.remotePipeId = typeof body.peerPipeId === "string" ? body.peerPipeId : null;
+      state.remotePort = body.port;
       state.remoteConnected = true;
       state.connected = true;
       room.lastActivityAt = Date.now();
