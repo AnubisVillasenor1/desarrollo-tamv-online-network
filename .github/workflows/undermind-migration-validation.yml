@@ -1,51 +1,59 @@
-name: Undermind migration validation
+name: Undermind and Red Hat integration validation
 
 on:
   pull_request:
     paths:
       - "scripts/import-undermind-knowledge.mjs"
-      - "lib/integrations/redhat/**"
-      - "scripts/redhat-preflight.mjs"
-      - "tests/redhat-oauth-client.test.mjs"
-      - ".env.example"
       - "scripts/hash-undermind-source-corpus.mjs"
-      - "package.json"
-      - "tests/undermind-import.test.mjs"
       - "scripts/build-isabella-corpus.mjs"
+      - "scripts/redhat-preflight.mjs"
+      - "lib/integrations/redhat/**"
+      - "tests/undermind-import.test.mjs"
       - "tests/isabella-corpus.test.mjs"
-      - "data/isabella/corpus.json"
+      - "tests/redhat-oauth-client.test.mjs"
       - "docs/research/undermind/deep-searches/**"
       - "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/**"
+      - "data/isabella/corpus.json"
+      - "package.json"
+      - ".env.example"
       - ".github/workflows/undermind-migration-validation.yml"
   push:
     branches:
       - "feat/undermind-full-knowledge-migration-2026-12-17"
     paths:
       - "scripts/import-undermind-knowledge.mjs"
-      - "lib/integrations/redhat/**"
-      - "scripts/redhat-preflight.mjs"
-      - "tests/redhat-oauth-client.test.mjs"
-      - ".env.example"
       - "scripts/hash-undermind-source-corpus.mjs"
-      - "package.json"
+      - "scripts/build-isabella-corpus.mjs"
+      - "scripts/redhat-preflight.mjs"
+      - "lib/integrations/redhat/**"
       - "tests/undermind-import.test.mjs"
+      - "tests/isabella-corpus.test.mjs"
+      - "tests/redhat-oauth-client.test.mjs"
+      - "docs/research/undermind/deep-searches/**"
+      - "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/**"
+      - "data/isabella/corpus.json"
+      - "package.json"
+      - ".env.example"
       - ".github/workflows/undermind-migration-validation.yml"
 
 permissions:
   contents: write
 
 jobs:
-  validate-importer:
+  validate-research-and-integrations:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Syntax-check importer
-        run: node --check scripts/import-undermind-knowledge.mjs
-      - name: Run importer unit tests
+      - name: Syntax-check import and integration tools
+        run: |
+          node --check scripts/import-undermind-knowledge.mjs
+          node --check scripts/hash-undermind-source-corpus.mjs
+          node --check scripts/redhat-preflight.mjs
+      - name: Test Undermind importer
         run: node --test tests/undermind-import.test.mjs
       - name: Rebuild Isabella retrieval corpus from reviewed sources
         run: node scripts/build-isabella-corpus.mjs
@@ -53,12 +61,9 @@ jobs:
         run: node --experimental-strip-types --test tests/isabella-corpus.test.mjs
       - name: Test Red Hat OAuth adapter
         run: node --test tests/redhat-oauth-client.test.mjs
-      - name: Syntax-check Red Hat preflight
-        run: node --check scripts/redhat-preflight.mjs
       - name: Hash migrated source documents
         run: |
           mkdir -p .artifacts
-          node --check scripts/hash-undermind-source-corpus.mjs
           node scripts/hash-undermind-source-corpus.mjs --out .artifacts/undermind-source-hashes.json
       - name: Commit deterministic corpus update on branch pushes
         if: github.event_name == 'push'
