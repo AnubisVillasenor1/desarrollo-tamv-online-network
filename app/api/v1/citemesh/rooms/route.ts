@@ -41,7 +41,7 @@ export async function GET(request: Request): Promise<Response> {
          LEFT JOIN public.citemesh_room_members m
            ON m.room_id = r.room_id AND m.user_id = $1
         WHERE r.status = 'active'
-          AND (r.created_by = $1 OR m.user_id = $1 OR r.visibility = 'public' OR r.visibility = 'unlisted')
+          AND (r.created_by = $1 OR m.user_id = $1 OR r.visibility = 'public')
         ORDER BY r.created_at DESC
         LIMIT 50\`,
       [session.user.id],
