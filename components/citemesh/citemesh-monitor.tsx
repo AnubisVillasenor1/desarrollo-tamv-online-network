@@ -50,7 +50,8 @@ type MonitorState = {
     liveNodes: number;
     degradedNodes: number;
     unhealthyOrStaleNodes: number;
-    activeRooms: number;
+    availableRooms: number;
+    activeRegionalRoomInstances: number;
     activeParticipants: number;
     activeProducers: number;
     meshPeerLinks: number;
@@ -150,7 +151,7 @@ export function CitemeshMonitor() {
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
               { label: "Nodos vivos", value: data.summary.liveNodes + " / " + data.summary.totalNodes, detail: "Heartbeats recientes" },
-              { label: "Salas activas", value: String(data.summary.activeRooms), detail: "Persistidas en TAMV" },
+              { label: "Salas registradas", value: String(data.summary.availableRooms), detail: "Disponibles para nuevas llamadas" },
               { label: "Participantes", value: String(data.summary.activeParticipants), detail: "Conexiones locales a los SFU vivos" },
               { label: "Enlaces de malla", value: String(data.summary.meshPeerLinks), detail: "Relays regionales conectados" },
             ].map((item) => (
@@ -166,7 +167,11 @@ export function CitemeshMonitor() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-lg font-semibold text-slate-950">Nodos regionales</h3>
               <span className={"rounded-full border px-3 py-1.5 text-xs font-semibold " + (data.summary.federatedMeshReady ? statusClass("healthy") : statusClass("degraded"))}>
-                {data.summary.federatedMeshReady ? "Registro regional vivo" : "Malla incompleta o con heartbeats stale"}
+                {data.summary.federatedMeshReady
+                ? (data.summary.meshPeerLinks > 0
+                  ? "Relays interregionales activos"
+                  : "Regiones vivas; sin relay de medios en curso")
+                : "Menos de dos regiones vivas o enlaces pendientes"}
               </span>
             </div>
             {data.nodes.length === 0 ? (
