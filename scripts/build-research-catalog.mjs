@@ -30,13 +30,13 @@ function readOriginalBibliography() {
   // Reassemble in memory; never silently substitute the four-entry supplement.
   const archiveDir = join(bibliographyDir, "archive");
   const parts = readdirSync(archiveDir)
-    .map((name) => ({ name, match: /^investigacion-integral\\.bib\\.gz\\.part-(\\d+)\\.b64$/u.exec(name) }))
+    .map((name) => ({ name, match: /^investigacion-integral\.bib\.gz\.part-(\d+)\.b64$/u.exec(name) }))
     .filter((item) => item.match)
     .sort((left, right) => Number(left.match[1]) - Number(right.match[1]));
   if (parts.length === 0) {
     throw new Error(`Original bibliography not found: ${ORIGINAL_PATH}; no ordered source archive parts were found under ${archiveDir}.`);
   }
-  const encoded = parts.map(({ name }) => readFileSync(join(archiveDir, name), "utf8").replace(/\\s+/gu, "")).join("");
+  const encoded = parts.map(({ name }) => readFileSync(join(archiveDir, name), "utf8").replace(/\s+/gu, "")).join("");
   const compressed = Buffer.from(encoded, "base64");
   return gunzipSync(compressed).toString("utf8");
 }
