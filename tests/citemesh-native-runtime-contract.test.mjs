@@ -84,6 +84,10 @@ test("heartbeats and client QoE are authenticated, room-authorized and persisted
   assert.match(heartbeatApi, /CITEMESH_CONTROL_PLANE_SECRET/);
   assert.match(heartbeatApi, /CITEMESH_HEARTBEAT_REPLAYED/);
   assert.match(heartbeatApi, /CITEMESH:INTERNAL:V1/);
+  assert.match(heartbeatApi, /CITEMESH_SFU_ORIGINS/);
+  assert.match(heartbeatApi, /CITEMESH_SFU_ORIGIN_NOT_ALLOWED/);
+  assert.match(roomApi, /public_http_url = ANY\(\$1::text\[\]\)/);
+  assert.match(roomApi, /CITEMESH_SFU_ORIGINS/);
   assert.match(heartbeatApi, /last_seen_at/);
   assert.match(telemetryApi, /auth\.api\.getSession/);
   assert.match(telemetryApi, /citemesh_room_members/);
