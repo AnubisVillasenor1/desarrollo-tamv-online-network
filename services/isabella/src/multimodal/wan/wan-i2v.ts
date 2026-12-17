@@ -167,25 +167,14 @@ export class WANClient extends EventEmitter {
     const formData = new FormData();
 
     if (typeof file === 'string') {
-      // URL or base64
-      if (/^https?:\/\//i.test(file)) {
-        const sourceUrl = new URL(file);
-        const trustedOrigin = new URL(this.config.spaceUrl).origin;
-        if (sourceUrl.origin !== trustedOrigin) {
-          throw new Error('IMAGE_URL_ORIGIN_NOT_ALLOWED');
-        }
-        // Avoid following a redirect to a host that has not passed the origin check.
-        const response = await fetch(sourceUrl, { redirect: 'manual' });
-        if (!response.ok) throw new Error(`IMAGE_URL_FETCH_FAILED: ${response.status}`);
-        const blob = await response.blob();
-        formData.append('files', blob, filename);
-      } else if (/^[a-z][a-z\d+.-]*:/i.test(file)) {
+      // Only base64 payloads are accepted as strings.
+      // Reject URI-like inputs to prevent SSRF via server-side fetch.
+      if (/^[a-z][a-z\d+.-]*:/i.test(file)) {
         throw new Error('IMAGE_URL_SCHEME_NOT_ALLOWED');
-      } else {
-        // Assume base64
-        const buffer = Buffer.from(file, 'base64');
-        formData.append('files', new Blob([new Uint8Array(buffer)]), filename);
       }
+
+      const buffer = Buffer.from(file, 'base64');
+      formData.append('files', new Blob([new Uint8Array(buffer)]), filename);
     } else {
       formData.append('files', new Blob([new Uint8Array(file)]), filename);
     }
