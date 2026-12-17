@@ -719,6 +719,8 @@ async function ensurePeerPipe(room, peer) {
     throw new Error("MESH_REMOTE_PIPE_INVALID");
   }
   if (state.remotePipeId && state.remotePipeId !== remotePipe.pipeId) {
+    try { state.transport.close(); } catch { /* stale pipe cleanup */ }
+    room.meshPipes.delete(peer.nodeId);
     throw new Error("MESH_REMOTE_PIPE_CHANGED_RETRY_REQUIRED");
   }
   if (!state.transportConnected) {
@@ -729,6 +731,7 @@ async function ensurePeerPipe(room, peer) {
     });
     state.transportConnected = true;
     state.remotePipeId = remotePipe.pipeId;
+    state.remotePort = remotePipe.port;
   }
   const localSrtp = state.transport.srtpParameters;
   if (!isPlainObject(localSrtp)) throw new Error("MESH_LOCAL_SRTP_NOT_AVAILABLE");
@@ -744,6 +747,9 @@ async function ensurePeerPipe(room, peer) {
     },
   );
   state.connected = true;
+  state.remoteConnected = true;
+  state.lastProbeAt = Date.now();
+  state.probeFailures = 0;
   peerLatencyMs.set(peer.nodeId, Date.now() - started);
   emit("media.mesh.pipe.connected", {
     roomId: room.id,
@@ -941,13 +947,23 @@ async function handleInternalRequest(req, res, pathname, origin) {
         sendJson(res, 200, { success: true, data: { connected: true, alreadyConnected: true } }, origin);
         return;
       }
-      await state.transport.connect({
-        ip: peer.meshAddress,
-        port: body.port,
-        srtpParameters: body.srtpParameters,
-      });
-      state.remotePipeId = typeof body.peerPipeId === "string" ? body.peerPipeId : null;
-      state.remotePort = body.port;
+      if (state.transportConnected) {
+        // Both regions may initiate a room link at the same time. If this
+        // transport already connected to that exact peer, accept the reciprocal
+        // handshake instead of calling PipeTransport.connect() twice.
+        if (state.remotePipeId !== body.peerPipeId || state.remotePort !== body.port) {
+          throw new Error("MESH_PIPE_ALREADY_CONNECTED_TO_OTHER_ENDPOINT");
+        }
+      } else {
+        await state.transport.connect({
+          ip: peer.meshAddress,
+          port: body.port,
+          srtpParameters: body.srtpParameters,
+        });
+        state.remotePipeId = typeof body.peerPipeId === "string" ? body.peerPipeId : null;
+        state.remotePort = body.port;
+        state.transportConnected = true;
+      }
       state.remoteConnected = true;
       state.connected = true;
       room.lastActivityAt = Date.now();
