@@ -610,40 +610,55 @@ export async function completeFederationJob(input: {
 }
 
 export async function readFederationRuntimeStatus(): Promise<Array<Record<string, unknown>>> {
-  const result = await pool.query(
-    `SELECT d.federation_code, d.display_name, d.responsibility, d.status,
-            count(DISTINCT n.node_id) FILTER (
-              WHERE n.status = 'active' AND n.last_seen_at >= clock_timestamp() - interval '90 seconds'
-            )::integer AS live_nodes,
-            count(DISTINCT n.node_id) FILTER (WHERE n.status = 'active')::integer AS registered_nodes,
-            count(DISTINCT j.job_id) FILTER (WHERE j.status IN ('queued','retry_wait'))::integer AS queued_jobs,
-            count(DISTINCT j.job_id) FILTER (WHERE j.status = 'leased')::integer AS leased_jobs,
-            count(DISTINCT j.job_id) FILTER (WHERE j.status = 'dead_letter')::integer AS dead_letter_jobs,
-            h.last_sequence AS evidence_sequence, h.last_digest AS evidence_head
-       FROM public.tamv_federation_domains d
-       LEFT JOIN public.tamv_federation_nodes n
-         ON n.profile_id = d.profile_id AND n.federation_code = d.federation_code
-       LEFT JOIN public.tamv_federation_jobs j
-         ON j.profile_id = d.profile_id AND j.federation_code = d.federation_code
-       LEFT JOIN public.tamv_federation_event_heads h
-         ON h.profile_id = d.profile_id AND h.federation_code = d.federation_code
-      WHERE d.profile_id = $1
-      GROUP BY d.federation_code, d.display_name, d.responsibility, d.status,
-               h.last_sequence, h.last_digest
-      ORDER BY d.federation_code`,
-    [FEDERATION_PROFILE_ID],
-  );
-  return result.rows.map((row) => ({
-    code: row.federation_code,
-    name: row.display_name,
-    responsibility: row.responsibility,
-    status: row.status,
-    liveNodes: Number(row.live_nodes),
-    registeredNodes: Number(row.registered_nodes),
-    queuedJobs: Number(row.queued_jobs),
-    leasedJobs: Number(row.leased_jobs),
-    deadLetterJobs: Number(row.dead_letter_jobs),
-    evidenceSequence: Number(row.evidence_sequence ?? 0),
-    evidenceHead: row.evidence_head ?? null,
-  }));
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN READ ONLY");
+    // The jobs table uses FORCE ROW LEVEL SECURITY. This server-side status
+    // aggregation is an administrative cross-domain read, so scope it explicitly
+    // inside this transaction rather than relying on a connection default.
+    await setDomainScope(client, "*");
+    const result = await client.query(
+      `SELECT d.federation_code, d.display_name, d.responsibility, d.status,
+              count(DISTINCT n.node_id) FILTER (
+                WHERE n.status = 'active' AND n.last_seen_at >= clock_timestamp() - interval '90 seconds'
+              )::integer AS live_nodes,
+              count(DISTINCT n.node_id) FILTER (WHERE n.status = 'active')::integer AS registered_nodes,
+              count(DISTINCT j.job_id) FILTER (WHERE j.status IN ('queued','retry_wait'))::integer AS queued_jobs,
+              count(DISTINCT j.job_id) FILTER (WHERE j.status = 'leased')::integer AS leased_jobs,
+              count(DISTINCT j.job_id) FILTER (WHERE j.status = 'dead_letter')::integer AS dead_letter_jobs,
+              h.last_sequence AS evidence_sequence, h.last_digest AS evidence_head
+         FROM public.tamv_federation_domains d
+         LEFT JOIN public.tamv_federation_nodes n
+           ON n.profile_id = d.profile_id AND n.federation_code = d.federation_code
+         LEFT JOIN public.tamv_federation_jobs j
+           ON j.profile_id = d.profile_id AND j.federation_code = d.federation_code
+         LEFT JOIN public.tamv_federation_event_heads h
+           ON h.profile_id = d.profile_id AND h.federation_code = d.federation_code
+        WHERE d.profile_id = $1
+        GROUP BY d.federation_code, d.display_name, d.responsibility, d.status,
+                 h.last_sequence, h.last_digest
+        ORDER BY d.federation_code`,
+      [FEDERATION_PROFILE_ID],
+    );
+    await client.query("COMMIT");
+    return result.rows.map((row) => ({
+      code: row.federation_code,
+      name: row.display_name,
+      responsibility: row.responsibility,
+      status: row.status,
+      liveNodes: Number(row.live_nodes),
+      registeredNodes: Number(row.registered_nodes),
+      queuedJobs: Number(row.queued_jobs),
+      leasedJobs: Number(row.leased_jobs),
+      deadLetterJobs: Number(row.dead_letter_jobs),
+      evidenceSequence: Number(row.evidence_sequence ?? 0),
+      evidenceHead: row.evidence_head ?? null,
+    }));
+  } catch (error) {
+    try { await client.query("ROLLBACK"); } catch { /* preserve original */ }
+    if (error instanceof FederationRuntimeError) throw error;
+    throw new FederationRuntimeError("FEDERATION_STATUS_QUERY_FAILED", "No se pudo consultar el estado de las siete federaciones.", 503);
+  } finally {
+    client.release();
+  }
 }
