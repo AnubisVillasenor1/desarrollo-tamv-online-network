@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "tamv.undermind.reference-metadata.v1",
+  "source": {
+    "system": "Undermind",
+    "workspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+    "folder": "/investigacion-integral/federacion/",
+    "offset": 0
+  },
+  "citeKeys": [
+    "Nut25",
+    "Tsa25",
+    "Zah25",
+    "Bui26",
+    "Bos26d",
+    "Bis26",
+    "And26b",
+    "Ali26d",
+    "Ulc26",
+    "Pra26b",
+    "Ngu26c"
+  ],
+  "sourceResult": "[Nut25] Reimagining Public Services – Cloud Infrastructure as the Backbone of Modern Governance (2025)\nEuropean Journal of Computer Science and Information Technology\nBy Tejasvi Nuthalapati\nDOI: 10.37745/ejcsit.2013/vol13n271226\nFull text ✓\n\n[Tsa25] GraphQLer: Enhancing GraphQL Security with Context-Aware API Testing (2025)\nProceedings of the 41st IEEE/ACM International Conference on Automated Software Engineering\nBy Omar Tsai, ..., and M. A. Tayebi - 4 citations - 2.4 cit./yr\nDOI: 10.1145/3832783.3834496\nFull text ✓\n\n[Zah25] Assumptions to Evidence: Evaluating Security Practices Adoption and Their Impact on Outcomes in the npm Ecosystem (2025)\nUnknown Journal\nBy Nusrat Zahan, Imranur Rahman, Laurie Williams - 1 citations - 0.6 cit./yr\nNo DOI found. Link: https://arxiv.org/abs/2504.14026\nFull text ✓\n\n[Bui26] Three-layer Gateway-Centric Hardening for Course Registration System based on Microservices Architecture (2026)\nProcedia Computer Science\nBy Minh-Quan Viet Bui, Van Long Nguyen Huu\nDOI: 10.1016/j.procs.2026.05.115\nFull text X\n\n[Bos26d] Evaluating CI/CD Security Best Practices in the GitHub Actions Documentation (2026)\nInternational Symposium on Empirical Software Engineering and Measurement, pp. 15:1-15:20\nBy Lukas Boschanski, Marco Vieira\nDOI: 10.4230/lipics.esem.2026.15\nFull text ✓\n\n[Bis26] Towards Confidential Smart Policies Using Fully Homomorphic Encryption (2026)\nProceedings of the 22nd International Conference on Web Information Systems and Technologies\nBy S. Bistarelli, ..., and Francesco Santini\nDOI: 10.5220/0015524000004983\nFull text X\n\n[And26b] Machine-Checked Dual-Write Recovery from a Committed Log (2026)\nArXiv\nBy Andreas Andreakis - 2 citations - 2.2 cit./yr\nDOI: 10.48550/arXiv.2608.00501\nFull text ✓\n\n[Ali26d] Auth Invariant Tester: Temporal Authorization Correctness Verification for Distributed Systems (2026)\nUnknown Journal\nBy Zeeshan Ali\nDOI: 10.22541/au.176790800.08611684/v1\nFull text X\n\n[Ulc26] Ranljivosti pri implementaciji standarda WebAuthn (2026)\nUporabna informatika\nBy Sven Ulčar, M. Pesek\nDOI: 10.31449/upinf.293\nFull text ✓\n\n[Pra26b] Mind the Gap: How SBOM Specification Ambiguities Lead to Divergent Software Bills of Materials. An Empirical Tool Study (2026)\nUnknown Journal\nBy A. Prado, ..., and O. Barais\nNo DOI found. Link: https://arxiv.org/abs/2609.19920\nFull text ✓\n\n[Ngu26c] TrustBOM: A Scalable Architecture for Confidentiality-Preserving SBOMs Across Organizations (2026)\nArXiv\nBy Van Thang Nguyen, ..., and S. Tai - 1 citations - 2.0 cit./yr\nDOI: 10.48550/arXiv.2609.21419\nFull text ✓\n\nFull text symbols - ✓ Full text available; X No full text available; … Full text download in progress\n\nUse detail_level='full' for abstracts and expanded details.\n\nLocations:\n📁 investigacion-integral/  [Bis26]  … and 259 more\n    ├── 📁 blockchain-evolution/\n    │   ├── 🔍 Blockchain interoperability, governance, auditability and recovery  [And26b]  … and 257 more\n    │   └── 🔍 Zero knowledge, privacy and post-quantum blockchain prototypes  [Bis26]  … and 342 more\n    ├── 📁 federacion/  [Bui26, Ulc26, Tsa25, Ngu26c, And26b, Ali26d, Nut25, Pra26b, Zah25, Bis26, Bos26d]\n    │   ├── 🔍 Interoperabilidad federada, identidad y contratos de API  [Bui26, Ali26d]  … and 249 more\n    │   └── 🔍 Open-source security assessment and verifiable software provenance  [Zah25, Pra26b]  … and 253 more\n    ├── 📁 investigacion-abierta/\n    │   └── 🔍 TAMV Verifiable Governance and Reproducible Digital Twins  [Ngu26c, And26b]  … and 269 more\n    ├── 🔍 Arquitecturas soberanas, gobernanza IA y ecosistemas digitales  [Tsa25, Ulc26, Nut25, Bos26d, Ali26d]  … and 561 more\n    └── 📝 Mapa maestro de evidencia  [Bos26d]  … and 30 more\n\nWhen using cite keys in your reply to the user, format as [[cite_key]](url), where url is https://doi.org/<DOI> for the DOI shown above (or the exact Link shown for papers without one), separating multiple with commas. In workspace files, keep bare [cite_key] markers with no URLs.",
+  "verification": {
+    "doiVerified": false,
+    "licenseVerified": false,
+    "sourceCompletenessVerified": false
+  }
+}

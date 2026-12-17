@@ -1,0 +1,73 @@
+# Reference inventory — investigacion-integral — offset 250
+
+Workspace: 35383148-1cf7-4662-8e78-a2ce27051a53
+Folder: /investigacion-integral/
+Source URL: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F
+
+Status: source listing preserved; DOI/license verification pending.
+
+~~~text
+/investigacion-integral/
+  📁 blockchain-evolution/
+  📁 federacion/
+  📁 gobernanza-comunitaria/
+  📁 ia-agentes-y-gobernanza/
+  📁 investigacion-abierta/
+  📁 isabella-native-llm-corpus/
+  📝 Mapa maestro de evidencia
+  📝 Guía manual de integración de investigación TAMV
+  📝 TAMV-literature-roadmap-v1.md
+  🔍 Open Science governance and transparent AI infrastructure
+  🔍 Isabella native LLM corpus and retrieval architecture
+  🔍 Arquitecturas soberanas, gobernanza IA y ecosistemas digitales
+  🔍 IA confiable, agentes y seguridad de producción
+  Papers (showing 251-260 of 260):
+    [Arm10] 6.4.2 Applying Technical Readiness Levels to Software: New Thoughts and Examples (2010)
+    INCOSE International Symposium
+    By J. R. Armstrong - 9 citations - 0.5 cit./yr
+    Full text X
+    [Ara19] LA Referencia: uma contribuição para o ecossistema de ciência aberta na América Latina (2019)
+    Unknown Journal
+    By Izabel Antonina de Araújo, Luciana Gonçalves Silva Souza, Camila Mariana Aparecida da Silva - 1 citations - 0.1 cit./yr
+    Full text X
+    [App25] Expanding ML-Documentation Standards For Better Security (2025)
+    2025 IEEE 33rd International Requirements Engineering Conference Workshops (REW), pp. 275-282
+    By Cara Ellen Appel - 1 citations - 0.7 cit./yr
+    Full text ✓
+    [Anz20] An environment for sustainable research software in Germany and beyond: current state, open challenges, and call for action (2020)
+    F1000Research
+    By H. Anzt, ..., and R. Weeber - 88 citations - 13 cit./yr
+    Full text ✓
+    [Ama13] Rede Federada de Repositórios Institucionais de Publicações Científicas em Acesso Aberto LA Referencia : a integração da produção científica regional . (2013)
+    Unknown Journal
+    By B. Amaro, ..., and S. Nakano
+    Full text X
+    [Ali26e] Auditing the Algorithmic Leviathan: A Tiered Accountability and Reporting Standards Framework for Democratic Public Administration (2026)
+    Standards
+    By Haris Alibašić - 1 citations - 2.0 cit./yr
+    Full text X
+    [Ald16] How Should We Measure the Relationship Between Code Quality and Software Sustainability ? (2016)
+    Unknown Journal
+    By Aseel Aldabjan, R. Haines - 10 citations - 0.9 cit./yr
+    Full text X
+    [Adk22] Prescriptive and Descriptive Approaches to Machine-Learning Transparency (2022)
+    CHI Conference on Human Factors in Computing Systems Extended Abstracts
+    By David Adkins, ..., and Polina Zvyagina - 18 citations - 3.9 cit./yr
+    Full text ✓
+    [Ade21] Scaling Small; Or How to Envision New Relationalities for Knowledge Production (2021)
+    Unknown Journal
+    By J. Adema, Samuel A. Moore - 20 citations - 3.5 cit./yr
+    Full text ✓
+    [Ada16] Modern Release Engineering in a Nutshell -- Why Researchers Should Care (2016)
+    2016 IEEE 23rd International Conference on Software Analysis, Evolution, and Reengineering (SANER), pp. 78-90
+    By B. Adams, S. Mcintosh - 122 citations - 11 cit./yr
+    Full text X
+
+Full text symbols - ✓ Full text available; X No full text available; … Full text download in progress
+
+Use detail_level='full' for abstracts and expanded details.
+
+When presenting papers in your reply, fetch their DOIs with get_reference_info (include=['links']) and present cite keys as [[cite_key]](https://doi.org/<DOI>). Use the Link returned by get_reference_info for papers without a DOI.
+
+When mentioning this folder to the user, include its web-app link: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=<its URL-encoded path> (folder paths end with '/')
+~~~

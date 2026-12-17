@@ -83,7 +83,7 @@ Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo]
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-15. **38 funciones**: 25 tienen código declarado (**65,8 %; 66 % redondeado**), de ellas 8 cuentan con comprobación en servidor local (**21 %** del total). Las 25 incluyen 10 con pruebas automatizadas sin recorrido end-to-end y 7 que requieren configurar servicios externos. Cinco son parciales y ocho no están implementadas. Es un inventario sin ponderar por tamaño ni importancia y no mide preparación para producción.
+Revisado el 2026-12-15. **38 funciones**: 25 construidas (**66 %**), de ellas 8 comprobadas en un servidor local (**21 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
@@ -100,10 +100,8 @@ Revisado el 2026-12-15. **38 funciones**: 25 tienen código declarado (**65,8 %;
 | Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Cuentas | Recuperación de contraseña y verificación de correo | Parcial | `app/forgot-password, app/reset-password, lib/auth.ts, tests/account-settings-recovery-contract.test.mjs` |
+| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |
 | Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
-| Cuentas | Ajustes autenticados del nombre visible del perfil | Parcial | `app/ajustes, components/account-settings-form.tsx, tests/account-settings-recovery-contract.test.mjs` |
-| Multimedia | Recursos contextuales: imágenes, videos y reproductor de audio | Parcial | `components/tamv-section-media.tsx, public/visuals, tests/media-publication-integrity.test.mjs` |
 | Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
 | Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
 | Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |
@@ -343,3 +341,92 @@ TAMV distingue explícitamente entre intención, código, pruebas, integración,
 ### Figshare account integration
 
 TAMV's research search already supports public Figshare metadata. A separate admin-gated private bridge now supports account article listing/lookup and private draft creation; it does not upload files or publish records. See [Figshare private API bridge](docs/integrations/figshare-private-api.md) and [Vercel secret setup](docs/integrations/FIGSHARE-VERCEL-SETUP.md). Configure `FIGSHARE_API_TOKEN` as a server-only Sensitive/Encrypted variable. The current branch is not yet merged or deployment-verified.
+
+
+---
+
+## Ingeniería y consolidación — corte 2026-12-17
+
+### Migración de conocimiento Undermind
+
+La importación de conocimiento se está revisando en la [PR #28](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/28). El estado es **parcial / Draft**: 69 documentos de texto y 28 informes de búsqueda profunda registrados, junto con snapshots de 495 entradas de carpetas y 239 registros adicionales de referencias destacadas. Estas cifras son registros, no obras únicas; no se afirma que todos los PDF, referencias o resultados paginados estén transferidos. Véanse el [inventario de migración](docs/research/undermind-migration/inventory-2026-12-17.json) y el [procedimiento y limitaciones](docs/research/undermind-migration/README.md).
+
+### Integración Red Hat
+
+Se añadió un adaptador genérico OAuth 2.0 client-credentials, preflight y pruebas en:
+- `lib/integrations/redhat/client.mjs`
+- `scripts/redhat-preflight.mjs`
+- `tests/redhat-oauth-client.test.mjs`
+- [Contrato de integración Red Hat](docs/integrations/redhat-oauth.md)
+
+Comandos: `pnpm redhat:preflight`, `pnpm redhat:preflight:network` y `pnpm redhat:test`. El adaptador **no equivale a una conexión Red Hat ya verificada**. Se requiere identificar el producto/API concreto y configurar `REDHAT_TOKEN_URL`, `REDHAT_API_BASE_URL`, scopes y credenciales server-only. No se debe inferir el servicio correcto solo a partir del Client ID/Client Secret. Nunca colocar el secreto en Git ni en variables `NEXT_PUBLIC_*`.
+
+### Estado de ramas y deuda técnica
+
+La auditoría de ramas comparó todas las ramas visibles con `main`. El informe con conteos ahead/behind y decisiones está en [auditoría de consolidación de ramas](docs/audits/branch-consolidation-2026-12-17.md). Cuatro ramas sin commits únicos respecto de `main` son candidatas a eliminación después de verificar PR, alias, tags y automatizaciones; `v0/revision-gobernanza-ux` tiene cambios divergentes que deben preservarse; la rama de Undermind se conserva mientras se revisa la PR. Esta integración no eliminó ramas.
+
+### Ponderación real de producción
+
+Las métricas publicadas en el apartado anterior proceden del último inventario previo, con corte 2026-12-16: 25/38 capacidades con código declarado (65,8 %), 8/38 recorridas en servidor local (21 %) y marcador de preparación 65/100 verificado. **No se aumenta esa ponderación por añadir documentos, un adaptador sin endpoint confirmado o pruebas todavía no ejecutadas en el SHA candidato.** La cifra deberá recalcularse tras ejecutar `pnpm progress:report`, `pnpm readiness:scorecard:json`, `pnpm test`, `pnpm typecheck` y `pnpm build` sobre el mismo commit y registrar resultados de staging/producción por separado.
+
+Estado de esta rama: cambios sujetos a revisión; no equivale a despliegue productivo ni a entrenamiento de un modelo fundacional propio de Isabella.
+
+
+### Isabella / ORION — conexión del corpus de investigación
+
+Se añadieron 35 fuentes técnicas seleccionadas de la migración de Undermind al registro de fuentes de `scripts/build-isabella-corpus.mjs`: los 28 informes de búsqueda profunda y siete documentos de investigación/arquitectura elegidos. El workflow regenera `data/isabella/corpus.json`, valida sus hashes y prueba que la recuperación incluya las fuentes nuevas. La ejecución 50113418333 aprobó las pruebas del importador, el corpus ORION, el adaptador OAuth Red Hat y el manifiesto SHA-256.
+
+La selección excluye deliberadamente CV, cartas personales/de afiliación, PDF sin bytes y manuscritos no aprobados. El índice de recuperación permite a Isabella consultar contexto documental local con rutas y hashes; **no entrena por sí mismo el LLM generativo ni convierte el clasificador binario nativo en un modelo fundacional**. El entrenamiento continúa sujeto al contrato de consentimiento y revisión descrito en [runtime ML nativo](docs/architecture/isabella-native-ml-runtime.md).
+
+### Evidencia más reciente de CI
+
+- Ejecución dirigida: [50113418333](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50113418333) — pruebas de migración, generación y prueba del corpus Isabella, pruebas OAuth Red Hat y generación del manifiesto de hashes: **aprobadas** en ese SHA.
+- Escaneo de secretos: aprobado en el último SHA revisado.
+- CI integral: pendiente de resultado final en el SHA más reciente.
+- CodeQL: en ejecución en la última consulta.
+- Checks de Vercel: fallidos por límite de compilaciones de la cuenta; no constituyen una compilación de aplicación aprobada.
+- La PR #28 permanece Draft y GitHub reporta que no está lista para fusionarse; debe actualizarse contra `main` y volver a validar antes de cerrar.
+
+
+
+## Métricas técnicas recalculadas — 2026-12-17
+
+**Fuente:** workflow [50114026629](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50114026629), sobre el SHA de código `d5cfcb78ce611fc14d72ea6cba5546265743e904`. La rama recibió después el commit generado del corpus; CI integral y CodeQL deben concluir sobre el SHA final antes de promoverlo.
+
+| Indicador de repositorio | Valor observado | Interpretación |
+|---|---:|---|
+| Capacidades del registro Isabella | 3/20 implementadas (15 %); 12/20 parciales (60 %); 5/20 no implementadas (25 %) | Registro `data/isabella/capabilities.json`, revisado el 10 de diciembre. No equivale a producción. |
+| Route handlers | 160 | Conteo estático de rutas; no demuestra que todas respondan correctamente. |
+| Migraciones SQL | 49 | Archivos versionados; tres colisiones heredadas están documentadas. No implica que estén aplicadas en producción. |
+| Archivos de pruebas | 232 | Inventario de archivos; no es el número de pruebas que pasan. |
+| Secciones del corpus Isabella/ORION | 1.825 | Corpus generado desde documentos versionados; la integridad local no certifica verdad, derechos o cobertura completa. |
+| Marcador de preparación | 65/100 verificado, 15/100 declarado, 20/100 desconocido | El techo basado en verificado + declarado es 80/100. El valor heurístico de 72,5 no es probabilidad ni porcentaje de producción. |
+| Puertas de release | 3/4 aprobadas; 1 bloqueada (75 %) | La puerta global sigue en `ready: false`; no se autoriza promoción. |
+| Variables de entorno | 126 documentadas; 0 sin documentar | `pnpm env:check` pasó en el workflow dirigido. Los valores de producción no se han leído ni validado por este chequeo. |
+
+El inventario funcional de 38 funciones descrito en la sección anterior es una métrica distinta y conserva su último estado documentado de 25/38 con código declarado (65,8 %) y 8/38 comprobadas localmente (21 %). No se debe combinar con las 20 capacidades de Isabella ni con el marcador ponderado de 100 puntos.
+
+**Cambio de ponderación de esta entrega:** no se incrementó el porcentaje de preparación para producción. La ampliación del corpus y las pruebas dirigidas sí están verificadas; el servicio Red Hat no tiene todavía token/API real comprobados, el build-rate-limit de Vercel bloquea la evidencia de preview y la PR sigue sin estar lista para fusionarse. Se actualizará el porcentaje únicamente cuando las puertas bloqueadas cambien de estado con evidencia en el SHA candidato.
+
+
+## Estado consolidado de ramas y migración — 17 de diciembre de 2026
+
+La auditoría de ramas se registra en [`docs/audits/branch-consolidation-2026-12-17.md`](docs/audits/branch-consolidation-2026-12-17.md).
+
+- **Conservar y corregir:** `feat/undermind-full-knowledge-migration-2026-12-17`. PR #28 está abierta como Draft; GitHub ya la reporta mergeable tras reconciliar `main`, pero sigue bloqueada para promoción por CI/CodeQL pendientes.
+- **Candidatas a eliminación, tras comprobar dependencias externas:** `feat/isabella-omega-foundation-2026-12-16`, `feat/research-implementation-2026-12-15`, `feat/research-integration-2026-12-15`, `v0/anubisvillasenor-b041e74b`. No tienen commits únicos respecto a `main`.
+- **Revisión manual obligatoria:** `v0/revision-gobernanza-ux`, divergente con 13 commits únicos y 57 archivos cambiados. No borrar sin seleccionar y portar las mejoras útiles.
+- Se cerró la PR duplicada #183 en el repositorio `OsoPanda1`; sus commits y la rama fuente se conservaron. La PR canónica para el destino solicitado sigue siendo [#28](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/28).
+
+**Última corrección CI:** el job de compilación había fallado porque el guion ejecutivo HTML/Markdown estaba desactualizado. Ambos archivos se regeneraron a partir de sus fuentes versionadas. El SHA candidato anterior a la actualización del informe de ramas fue `f1ab26bd10210b1dc0cdfdc41ddb52537f245767`; el informe actualizado provoca una nueva ejecución, por lo que el resultado final de CI/CodeQL debe confirmarse en el HEAD posterior. Secret scanning pasó en `f1ab26b`.
+
+**Migración Undermind: parcial, no cerrada.** El inventario registra 69 documentos de texto, 28 informes de búsqueda, 495 entradas bibliográficas de carpeta y 239 referencias destacadas adicionales. Los recuentos son registros y no obras únicas. La ingesta de 35 fuentes seleccionadas en el corpus de recuperación de Isabella no equivale a entrenamiento de modelo. La exportación exhaustiva de todos los resultados, la transferencia binaria del PDF y la reconciliación de obras únicas siguen pendientes. Los originales permanecen intactos.
+
+**Red Hat:** el cliente OAuth 2.0 genérico y las pruebas están implementados. No se ha confirmado una adquisición real de token ni una llamada autorizada a un servicio Red Hat, porque falta fijar el producto/API concreto, los endpoints y el scope mínimo. No se inspeccionaron ni expusieron valores secretos. La existencia de variables en el entorno de despliegue no se da por probada.
+
+**Preparación de release sin incremento:** 65/100 verificado, 15/100 declarado y 20/100 desconocido; 3/4 puertas aprobadas y la puerta global sigue bloqueada (`ready=false`). Las pruebas dirigidas aprobadas en una revisión anterior no sustituyen la CI integral del HEAD actual. No hay build/deployment Vercel satisfactorio confirmado para esta rama.
+
+
+**Corrección de migraciones después de integrar `main`:** el bootstrap PostgreSQL detectó que la nueva migración de leases compartía el prefijo `0037` con una migración existente. Se renumeró a `migrations/0046_msr_outbox_delivery_leases.sql` y se actualizaron las referencias documentales. La ejecución que detectó la colisión no aplicó migraciones. La resolución queda pendiente de un bootstrap verde sobre el HEAD final.
+
+**Último SHA de referencia:** `046bdb2a49f06c184720fc553241dee1ec5fbfad`. En esa revisión, CI estaba pendiente, CodeQL y secret scanning en ejecución; el CI del SHA anterior falló por la colisión `0037` y el contador desactualizado de la presentación. Ambos defectos se corrigieron en commits posteriores, así que sus resultados deben juzgarse únicamente en el SHA final y no se presuponen aprobados.

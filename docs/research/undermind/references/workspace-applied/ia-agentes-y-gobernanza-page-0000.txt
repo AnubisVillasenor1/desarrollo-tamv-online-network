@@ -1,0 +1,64 @@
+# Undermind reference inventory — ia-agentes-y-gobernanza-page-0000
+
+Workspace: 35383148-1cf7-4662-8e78-a2ce27051a53
+Folder: /investigacion-integral/ia-agentes-y-gobernanza/
+Source URL: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2Fia-agentes-y-gobernanza%2F
+
+Status: source listing preserved; DOI/license verification pending.
+
+~~~text
+/investigacion-integral/ia-agentes-y-gobernanza/
+  Papers (showing 1-11 of 11):
+    [Lej25] RealHarm: A Collection of Real-World Language Model Application Failures (2025)
+    ArXiv
+    By Pierre Lejeune, ..., and Matteo Dora - 14 citations - 8.4 cit./yr
+    Full text ✓
+    [Shi25] Progent: Securing AI Agents with Privilege Control (2025)
+    Unknown Journal
+    By Tian-Neng Shi, ..., and D. Song - 269 citations - 161 cit./yr
+    Full text ✓
+    [Sta25c] Audit Cards: Contextualizing AI Evaluations (2025)
+    ArXiv
+    By Leon Staufer, ..., and Stephen Casper - 13 citations - 7.8 cit./yr
+    Full text ✓
+    [Boi25] DoomArena: A framework for Testing AI Agents Against Evolving Security Threats (2025)
+    ArXiv
+    By Léo Boisvert, ..., and K. Dvijotham - 38 citations - 23 cit./yr
+    Full text ✓
+    [Bas26] Security in Generative AI Systems: A Comprehensive Literature Review (2026)
+    ITEGAM- Journal of Engineering and Technology for Industrial Applications (ITEGAM-JETIA
+    By M. Basheer, E. Darney
+    Full text ✓
+    [Anu26] Enterprise Agentic AI Lifecycle Governance: A Control-Driven Framework from Design to Decommissioning (2026)
+    International Journal of Artificial Intelligence, Data Science, and Machine Learning
+    By Sandeep Kumar Anuguthala - 1 citations - 1.1 cit./yr
+    Full text ✓
+    [Aga26] DPACT: A Framework for Identity, Accountability, and Task-Scoped Authority in Autonomous AI Agent Systems (2026)
+    SSRN Electronic Journal
+    By Sahil Agarwal
+    Full text X
+    [Sur26b] Authorization Architectures for Tool-Using AI Agents (2026)
+    ArXiv
+    By Rakesh Kumar Surapani, ..., and Praveena Padi - 2 citations - 4.0 cit./yr
+    Full text ✓
+    [Wu26] ASLEval: Measuring Privacy Exposure Displacement in LLM Agent Sessions (2026)
+    ArXiv
+    By Guo-Xin Wu, ..., and Chen Hou
+    Full text ✓
+    [Pau26b] Governance-as-Code: Translating EU AI Act Technical Requirements into Executable Compliance Pipelines for Generative AI Systems (2026)
+    ArXiv
+    By Rudrendu Kumar Paul, Sourav Nandy - 1 citations - 2.0 cit./yr
+    Full text ✓
+    [Che26t] Brain API: An Intent-Aware Control Plane for Policy-Governed Agentic Systems (2026)
+    ArXiv
+    By Alexander Chernov
+    Full text ✓
+
+Full text symbols - ✓ Full text available; X No full text available; … Full text download in progress
+
+Use detail_level='full' for abstracts and expanded details.
+
+When presenting papers in your reply, fetch their DOIs with get_reference_info (include=['links']) and present cite keys as [[cite_key]](https://doi.org/<DOI>). Use the Link returned by get_reference_info for papers without a DOI.
+
+When mentioning this folder to the user, include its web-app link: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=<its URL-encoded path> (folder paths end with '/')
+~~~

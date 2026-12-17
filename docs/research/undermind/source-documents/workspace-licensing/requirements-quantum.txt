@@ -1,0 +1,14 @@
+---
+source_system: Undermind
+source_workspace_id: 5a993225-4386-4dcd-918d-518f6c8ad5e4
+source_path: "/requirements-quantum.txt"
+source_sha256: pending_local_import_hash
+license_status: unknown_unverified
+---
+
+# Optional quantum bridge dependencies for Isabella GenesisAI
+pennylane>=0.45,<0.47
+pennylane-catalyst>=0.15,<0.17
+
+
+

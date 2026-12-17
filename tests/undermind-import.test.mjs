@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+const script=path.resolve("scripts/import-undermind-knowledge.mjs");
+test("requires explicit bundle",()=>{const r=spawnSync(process.execPath,[script],{encoding:"utf8"});assert.equal(r.status,2);});
+test("hashes records and preserves DOI duplicate candidates",()=>{const d=mkdtempSync(path.join(os.tmpdir(),"tamv-undermind-"));try{const input=path.join(d,"b.json"),out=path.join(d,"out");writeFileSync(input,JSON.stringify({schemaVersion:"tamv.undermind.bundle.v1",records:[{kind:"reference",source:{citeKey:"A24"},metadata:{doi:"https://doi.org/10.1234/X"},content:"abstract"},{kind:"reference",source:{citeKey:"B24"},metadata:{doi:"10.1234/x"},content:"abstract"}]}));const r=spawnSync(process.execPath,[script,"--input",input,"--out",out],{encoding:"utf8"});assert.equal(r.status,0,r.stderr);const m=JSON.parse(readFileSync(path.join(out,"manifest.json"),"utf8"));const rows=readFileSync(path.join(out,"records.jsonl"),"utf8").trim().split("\n").map(JSON.parse);assert.equal(m.recordsWritten,2);assert.equal(m.duplicateCandidates,2);assert.equal(rows[0].metadata.doi,"10.1234/x");assert.equal(rows[0].metadata.licenseStatus,"unknown");assert.equal(rows[0].verification.sourceVerified,false);}finally{rmSync(d,{recursive:true,force:true});}});
+test("rejects unsupported record kinds",()=>{const d=mkdtempSync(path.join(os.tmpdir(),"tamv-undermind-"));try{const input=path.join(d,"b.json");writeFileSync(input,JSON.stringify({records:[{kind:"alien"}]}));const r=spawnSync(process.execPath,[script,"--input",input,"--dry-run"],{encoding:"utf8"});assert.equal(r.status,1);assert.match(r.stderr,/not supported/);}finally{rmSync(d,{recursive:true,force:true});}});

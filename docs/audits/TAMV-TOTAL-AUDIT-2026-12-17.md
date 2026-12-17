@@ -25,7 +25,7 @@ Cada capacidad se clasifica por separado: documentada, implementada, probada, in
 
 ## 3. Primera implementación realizada en esta rama
 
-- migrations/0037_msr_outbox_delivery_leases.sql: añade campos para recuperar leases abandonados y registrar códigos de fallo acotados.
+- migrations/0046_msr_outbox_delivery_leases.sql: añade campos para recuperar leases abandonados y registrar códigos de fallo acotados.
 - lib/db/schema/msr-v2.ts: alinea el esquema Drizzle con la migración.
 - scripts/msr-outbox-dispatch.mjs: worker de una ejecución con reclamación transaccional FOR UPDATE SKIP LOCKED, recuperación de leases, límite de lote/reintentos, timeout y entrega HTTPS firmada con HMAC-SHA-256.
 - tests/msr-outbox-dispatch.test.mjs: pruebas unitarias de configuración, URL HTTPS, integridad de firma y rechazo de alteraciones.
@@ -99,3 +99,8 @@ El worker no se ejecuta automáticamente, no configura un destino productivo y n
 | Despliegue de producción del SHA de esta rama | No acreditado |
 
 **Conclusión:** esta entrega cierra una brecha de implementación concreta del outbox y establece un registro de hallazgos accionables. No cierra toda la deuda técnica de TAMV. La siguiente prioridad de código es un registro confiable de políticas y una evaluación fail-closed integrada con los puntos de decisión, seguida por las pruebas PostgreSQL de concurrencia y los controles de retención.
+
+
+### Corrección posterior de migración — 2026-12-17
+
+La integración con `main` reveló una colisión de secuencia: `0037_msr_outbox_delivery_leases.sql` compartía el número `0037` con `0037_msr_v2_hwm_attestation_index.sql`. El bootstrap de PostgreSQL detuvo el proceso antes de aplicar migraciones. Se renumeró la migración de leases a `0046_msr_outbox_delivery_leases.sql` y se eliminó el nombre duplicado de la rama, conservando el contenido y su historial Git. El bootstrap debe volver a ejecutarse en CI sobre el nuevo HEAD para acreditar la corrección; no se declara resuelta hasta que esa ejecución pase.

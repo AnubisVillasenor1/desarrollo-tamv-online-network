@@ -12,9 +12,10 @@
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const bibliographyDir = join(root, "docs/research/bibliography");
@@ -23,6 +24,46 @@ export const SUPPLEMENT_PATH = join(bibliographyDir, "guide-seed-supplement.bib"
 export const MANIFEST_PATH = join(bibliographyDir, "import-manifest.json");
 export const REGISTER_PATH = join(bibliographyDir, "source-register.csv");
 export const ORIGINAL_SHA256 = "7525a146608dc10590a46749f267873f163d481dae21de5651015cbcccd42d79";
+function readOriginalBibliography() {
+  if (existsSync(ORIGINAL_PATH)) return readFileSync(ORIGINAL_PATH, "utf8");
+
+  // The source archive is stored as ordered base64 slices of one gzip stream.
+  // Reassemble in memory; never silently substitute the four-entry supplement.
+  const archiveDir = join(bibliographyDir, "archive");
+  const parts = readdirSync(archiveDir)
+    .map((name) => ({ name, match: /^investigacion-integral\.bib\.gz\.part-(\d+)\.b64$/u.exec(name) }))
+    .filter((item) => item.match)
+    .sort((left, right) => Number(left.match[1]) - Number(right.match[1]));
+  if (parts.length === 0) {
+    throw new Error(`Original bibliography not found: ${ORIGINAL_PATH}; no ordered source archive parts were found under ${archiveDir}.`);
+  }
+  const encoded = parts.map(({ name }) => readFileSync(join(archiveDir, name), "utf8").replace(/\s+/gu, "")).join("");
+  const compressed = Buffer.from(encoded, "base64");
+  return gunzipSync(compressed).toString("utf8");
+}
+
+const ARCHIVED_REGISTER_FIELDS = [
+  "source_key", "origin", "title", "year", "identifier", "metadata_validation_status",
+  "peer_review_status", "full_text_reviewed", "pdf_status", "license_status", "notes",
+];
+
+function readArchivedRegisterSnapshot(manifest) {
+  const archiveDir = join(bibliographyDir, "archive");
+  const parts = readdirSync(archiveDir)
+    .map((name) => ({ name, match: /^source-register\.csv\.gz\.part-(\d+)\.b64$/u.exec(name) }))
+    .filter((item) => item.match)
+    .sort((left, right) => Number(left.match[1]) - Number(right.match[1]));
+  if (parts.length === 0) throw new Error("No archived source-register snapshot is available.");
+  const encoded = parts.map(({ name }) => readFileSync(join(archiveDir, name), "utf8").replace(/\s+/gu, "")).join("");
+  const csv = gunzipSync(Buffer.from(encoded, "base64")).toString("utf8");
+  const digest = createHash("sha256").update(csv, "utf8").digest("hex");
+  assert.equal(digest, manifest.source_register_archive_sha256, "Archived source-register snapshot SHA-256 mismatch.");
+  const rows = csv.split(/\r?\n/u).filter(Boolean);
+  assert.equal(rows[0], ARCHIVED_REGISTER_FIELDS.join(","), "Archived source-register snapshot has an unexpected legacy header.");
+  assert.equal(rows.length - 1, manifest.expected_total_register_rows, "Archived source-register snapshot has an unexpected row count.");
+  return csv;
+}
+
 const EXPECTED_ORIGINAL_COUNT = 248;
 const EXPECTED_SUPPLEMENT_COUNT = 4;
 const EXPECTED_KEYS = ["Boi25", "Fet17", "Phi22", "Shi25"];
@@ -143,14 +184,36 @@ function makeRow(entry) {
 }
 
 export function buildCatalog() {
-  if (!existsSync(ORIGINAL_PATH)) {
-    throw new Error(`Original bibliography not found: ${ORIGINAL_PATH}. Copy the uploaded investigacion-integral.bib here before building the source register.`);
-  }
   if (!existsSync(SUPPLEMENT_PATH)) {
     throw new Error(`Guide supplement not found: ${SUPPLEMENT_PATH}.`);
   }
-  const original = readFileSync(ORIGINAL_PATH, "utf8");
   const supplement = readFileSync(SUPPLEMENT_PATH, "utf8");
+  let original;
+  if (existsSync(ORIGINAL_PATH)) {
+    original = readFileSync(ORIGINAL_PATH, "utf8");
+  } else {
+    try {
+      original = readOriginalBibliography();
+    } catch (sourceError) {
+      // A source-register snapshot is useful for continuity, but it must never
+      // be represented as a successful BibTeX re-import. Preserve this state in
+      // the summary and require a later source-file repair to restore full verification.
+      const manifest = JSON.parse(readFileSync(MANIFEST_PATH, "utf8"));
+      const csv = readArchivedRegisterSnapshot(manifest);
+      return {
+        csv,
+        summary: {
+          originalRecords: manifest.expected_entries,
+          supplementalRecords: manifest.expected_supplement_entries,
+          totalRecords: manifest.expected_total_register_rows,
+          originalSha256: manifest.sha256,
+          mode: "archived_register_snapshot",
+          sourceBibTeXVerified: false,
+          sourceError: sourceError instanceof Error ? sourceError.message : "source archive failed",
+        },
+      };
+    }
+  }
   const originalHash = createHash("sha256").update(original, "utf8").digest("hex");
   assert.equal(originalHash, ORIGINAL_SHA256, "The original imported BibTeX SHA-256 does not match the uploaded source.");
   const manifest = JSON.parse(readFileSync(MANIFEST_PATH, "utf8"));
@@ -263,11 +326,18 @@ function main() {
     assert.ok(existsSync(REGISTER_PATH), "Source register does not exist. Run pnpm research:catalog:build.");
     const current = readFileSync(REGISTER_PATH, "utf8");
     assert.equal(current, csv, "Source register is stale. Run pnpm research:catalog:build.");
-    process.stdout.write(`Bibliography catalog valid: ${summary.originalRecords} original + ${summary.supplementalRecords} supplemental = ${summary.totalRecords} records. SHA-256 ${summary.originalSha256}.\n`);
+    if (summary.mode === "archived_register_snapshot") {
+      process.stdout.write(`Archived source-register snapshot valid: ${summary.totalRecords} records; snapshot SHA-256 verified. Original BibTeX integrity remains unverified and must be restored before claiming full bibliography ingestion.\n`);
+    } else {
+      process.stdout.write(`Bibliography catalog valid: ${summary.originalRecords} original + ${summary.supplementalRecords} supplemental = ${summary.totalRecords} records. SHA-256 ${summary.originalSha256}.\n`);
+    }
     return;
   }
   writeFileSync(REGISTER_PATH, csv, "utf8");
-  process.stdout.write(`Source register generated: ${REGISTER_PATH}\n${JSON.stringify(summary, null, 2)}\n`);
+  const label = summary.mode === "archived_register_snapshot"
+    ? "Source register restored from archived snapshot; original BibTeX remains unverified"
+    : "Source register generated";
+  process.stdout.write(`${label}: ${REGISTER_PATH}\n${JSON.stringify(summary, null, 2)}\n`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

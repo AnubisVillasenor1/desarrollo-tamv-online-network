@@ -14,7 +14,7 @@ test("password recovery routes are wired to Better Auth's request and reset APIs
 
   assert.match(form, /authClient\.requestPasswordReset/u)
   assert.match(form, /authClient\.resetPassword/u)
-  assert.match(form, /redirectTo: \`\$\{window\.location\.origin\}\/reset-password\`/u)
+  assert.ok(form.includes("redirectTo: `${window.location.origin}/reset-password`"))
   assert.match(form, /Use the same confirmation regardless of whether the account exists/u)
   assert.match(requestPage, /PasswordRecoveryForm locale=\{locale\}/u)
   assert.match(resetPage, /token=\{params\.token\}/u)

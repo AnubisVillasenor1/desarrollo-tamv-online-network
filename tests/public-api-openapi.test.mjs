@@ -197,6 +197,9 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/v1/pat/audit",
     "/api/v1/pat/maps",
     "/api/v1/pat/privacy/requests",
+    "/api/integrations/figshare/status",
+    "/api/integrations/figshare/articles",
+    "/api/integrations/figshare/articles/[id]",
   ]);
 
   const allGets = getRoutes().sort();

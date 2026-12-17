@@ -1,0 +1,233 @@
+# Reference inventory batch — investigacion-integral — offset 100
+
+Source workspace: 35383148-1cf7-4662-8e78-a2ce27051a53
+Source folder: /investigacion-integral/
+Source application: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F
+
+Status: source listing captured; DOI and license not independently verified.
+
+~~~text
+/investigacion-integral/
+  📁 blockchain-evolution/
+  📁 federacion/
+  📁 gobernanza-comunitaria/
+  📁 ia-agentes-y-gobernanza/
+  📁 investigacion-abierta/
+  📁 isabella-native-llm-corpus/
+  📝 Mapa maestro de evidencia
+  📝 Guía manual de integración de investigación TAMV
+  📝 TAMV-literature-roadmap-v1.md
+  🔍 Open Science governance and transparent AI infrastructure
+  🔍 Isabella native LLM corpus and retrieval architecture
+  🔍 Arquitecturas soberanas, gobernanza IA y ecosistemas digitales
+  🔍 IA confiable, agentes y seguridad de producción
+  Papers (showing 101-150 of 260):
+    [Mok23b] Auditing large language models: a three-layered approach (2023)
+    AI and Ethics, pp. 1085 - 1115
+    By Jakob Mökander, ..., and L. Floridi - 453 citations - 118 cit./yr
+    Full text ✓
+    [Mok23] Auditing of AI: Legal, Ethical and Technical Approaches (2023)
+    Digital Society
+    By Jakob Mökander - 156 citations - 50 cit./yr
+    Full text ✓
+    [Mok22] Operationalising AI governance through ethics-based auditing: an industry case study (2022)
+    Ai and Ethics, pp. 451 - 468
+    By Jakob Mökander, L. Floridi - 137 citations - 30 cit./yr
+    Full text ✓
+    [Mok19] Enabling Findable, Accessible, Interoperable, and Reusable (FAIR) Data (2019)
+    Unknown Journal
+    By M. Mokrane, J. Recker - 6 citations - 0.8 cit./yr
+    Full text X
+    [Mit18] Model Cards for Model Reporting (2018)
+    Proceedings of the Conference on Fairness, Accountability, and Transparency
+    By Margaret Mitchell, ..., and T. Gebru - 3907 citations - 476 cit./yr
+    Full text ✓
+    [Min22] Continuous Auditing of Artificial Intelligence: a Conceptualization and Assessment of Tools and Frameworks (2022)
+    Digital Society
+    By Matti Minkkinen, Joakim Laine, Matti Mäntymäki - 93 citations - 22 cit./yr
+    Full text ✓
+    [Min18] The Sustainability of Polycentric Information Commons (2018)
+    MIS Q.
+    By Vitali Mindel, L. Mathiassen, A. Rai - 61 citations - 6.9 cit./yr
+    Full text X
+    [Mel25d] "A Blocklist is a Boundary": Tensions between Community Protection and Mutual Aid on Federated Social Networks (2025)
+    Proceedings of the ACM on Human-Computer Interaction, pp. 1 - 30
+    By Erika Melder, Ada Lerner, M. A. DeVito - 11 citations - 6.8 cit./yr
+    Full text ✓
+    [Mei25] Machine Learning Models Have a Supply Chain Problem (2025)
+    ArXiv
+    By S. Meiklejohn, ..., and Ilia Shumailov - 16 citations - 10 cit./yr
+    Full text ✓
+    [Mck24] Recommendations for a Global AI Auditing Framework: Summary of Standards and Features (2024)
+    Unknown Journal
+    By C. McKinley, ..., and Philip N. Howard
+    Full text ✓
+    [Mcg19] Can we transform scholarly communication with open source and community‐owned infrastructure? (2019)
+    Learned Publishing
+    By Alison McGonagle-O'Connell, Kristen Ratan - 3 citations - 0.4 cit./yr
+    Full text X
+    [Mcg16] Polycentric Governance in Theory and Practice: Dimensions of Aspiration and Practical Limitations (2016)
+    Unknown Journal
+    By Michael Mcginnis - 66 citations - 6.0 cit./yr
+    Full text X
+    [Mcc24b] A comprehensive survey and classification of evaluation criteria for trustworthy artificial intelligence (2024)
+    AI and Ethics, pp. 1973 - 1994
+    By Louise McCormack, M. Bendechache - 16 citations - 7.3 cit./yr
+    Full text ✓
+    [Mar22c] GAFAI: Proposal of a Generalized Audit Framework for AI (2022)
+    GI-Jahrestagung, pp. 1247-1256
+    By Thora Markert, Fabian Langer, Vasilios Danos - 6 citations - 1.2 cit./yr
+    Full text ✓
+    [Mar22b] How does software fit into the FDO landscape? (2022)
+    Research Ideas and Outcomes
+    By Carlos Martínez-Ortiz, ..., and F. Psomopoulos
+    Full text ✓
+    [Man24] Cooperativismo de plataformas e federações de cooperativas: unindo forças na busca por soberania digital e autonomia no trabalho no contexto Norte-Sul (2024)
+    Liinc em Revista
+    By Felipe Gomes Mano
+    Full text ✓
+    [Mam26b] Decentralised Trust Layers for the Web: Towards Transparent AI-Powered Platforms (2026)
+    Companion Proceedings of the ACM Web Conference 2026
+    By Q. Mamun, Md. Rafiqul Islam
+    Full text X
+    [Loz21] Emergent Transportation “Platforms” in Latin America: Online Communities and Their Governance Models (2021)
+    Frontiers in Human Dynamics
+    By Luis H. Lozano-Paredes - 8 citations - 1.4 cit./yr
+    Full text ✓
+    [Lin24c] Biomedical Data Repository Concepts and Management Principles (2024)
+    Scientific Data
+    By Dawei Lin, ..., and Susan N. Wright - 22 citations - 8.8 cit./yr
+    Full text ✓
+    [Lin20] The TRUST Principles for digital repositories (2020)
+    Scientific Data
+    By Dawei Lin, ..., and J. Westbrook - 357 citations - 54 cit./yr
+    Full text ✓
+    [Lia24f] Systematic analysis of 32,111 AI model cards characterizes documentation practice in AI (2024)
+    Nature Machine Intelligence, pp. 744 - 753
+    By Weixin Liang, ..., and James Y. Zou - 48 citations - 19 cit./yr
+    Full text X
+    [Li25g] TROV - A Model and Vocabulary for Describing Transparent Research Objects (2025)
+    Int. J. Digit. Curation, pp. 7
+    By Meng Li, ..., and Mandy Gooch
+    Full text ✓
+    [Ler23] Microservice API Evolution in Practice: A Study on Strategies and Challenges (2023)
+    ArXiv
+    By Alexander Lercher, ..., and Martin Pinzger - 80 citations - 26 cit./yr
+    Full text ✓
+    [Leo23] Recording provenance of workflow runs with RO-Crate (2023)
+    PLOS ONE
+    By Simone Leo, ..., and Stian Soiland-Reyes - 93 citations - 31 cit./yr
+    Full text ✓
+    [Leo17] Blockchain: properties and misconceptions (2017)
+    Unknown Journal, pp. 286-300
+    By Daniel de Leon, ..., and Frederick T. Sheldon - 119 citations - 13 cit./yr
+    Full text X
+    [Leb13] PROV-O: The PROV Ontology (2013)
+    Unknown Journal
+    By Timothy Lebo, ..., and Jun Zhao - 924 citations - 68 cit./yr
+    Full text X
+    [Lan23] Open Science Infrastructure (2023)
+    Unknown Journal
+    By P. Langlais
+    Full text ✓
+    [Lam24] A Framework for Assurance Audits of Algorithmic Systems (2024)
+    Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency
+    By Khoa Lam, ..., and Ali Hasan - 62 citations - 21 cit./yr
+    Full text ✓
+    [Lai24d] Ethics-based AI auditing: A systematic literature review on conceptualizations of ethical principles and knowledge contributions to stakeholders (2024)
+    Inf. Manag., pp. 103969
+    By Joakim Laine, Matti Minkkinen, Matti Mäntymäki - 134 citations - 51 cit./yr
+    Full text X
+    [Lad22] SoK: Taxonomy of Attacks on Open-Source Software Supply Chains (2022)
+    2023 IEEE Symposium on Security and Privacy (SP), pp. 1509-1526
+    By Piergiorgio Ladisa, ..., and O. Barais - 395 citations - 84 cit./yr
+    Full text ✓
+    [Kon22] AI Documentation: A path to accountability (2022)
+    Journal of Responsible Technology
+    By Florian Königstorfer, S. Thalmann - 66 citations - 15 cit./yr
+    Full text X
+    [Koe20] Assessment report on 'FAIRness of services' (2020)
+    Unknown Journal
+    By H. Koers, ..., and Christine Staiger - 8 citations - 1.2 cit./yr
+    Full text X
+    [Koc23] A sustainable infrastructure concept for improved accessibility, reusability, and archival of research software (2023)
+    ArXiv
+    By Timo Koch, ..., and B. Flemisch - 2 citations - 0.5 cit./yr
+    Full text ✓
+    [Kim26i] Toward Third-Party Assurance of AI Systems: Design Requirements, Prototype, and Early Testing (2026)
+    The 2026 ACM Conference on Fairness, Accountability, and Transparency
+    By Rachel M. Kim, ..., and Rayid Ghani - 3 citations - 3.4 cit./yr
+    Full text ✓
+    [Kho13] Is It All Lost? A Study of Inactive Open Source Projects (2013)
+    International Conference on Open Source Systems, pp. 61-79
+    By Jymit Khondhu, A. Capiluppi, Klaas-Jan Stol - 51 citations - 3.8 cit./yr
+    Full text ✓
+    [Kha19] Sharing interoperable workflow provenance: A review of best practices and their practical application in CWLProv (2019)
+    GigaScience
+    By Farah Zaib Khan, ..., and M. Crusoe - 103 citations - 14 cit./yr
+    Full text ✓
+    [Kha18b] CWLProv: Interoperable Retrospective Provenance Capture and Computational Analysis Sharing (2018)
+    Unknown Journal
+    By Farah Zaib Khan, ..., and M. Crusoe - 2 citations - 0.2 cit./yr
+    Full text X
+    [Ket26] The path to FAIR research models: lessons learned (2026)
+    Geoscientific Model Development
+    By A. Kettner, Leslie Hsu, Brandon Serna
+    Full text ✓
+    [Kat21c] Taking a fresh look at FAIR for research software (2021)
+    Patterns
+    By Daniel S. Katz, Morane Gruenpeter, Tom Honeyman - 5 citations - 0.9 cit./yr
+    Full text ✓
+    [Kat21b] A Fresh Look at FAIR for Research Software (2021)
+    ArXiv
+    By D. Katz, ..., and C. Goble - 30 citations - 5.1 cit./yr
+    Full text ✓
+    [Kas24] How do platform co-ops work? Social empowerment challenges from the implementation of CoopCycle in Argentina (2024)
+    International Review of Applied Economics, pp. 441 - 458
+    By D. Kasparian - 6 citations - 2.9 cit./yr
+    Full text X
+    [Kar25c] Reproducible scientific simulations using ideas from distributed ledger technology (2025)
+    Electron. Commun. Eur. Assoc. Softw. Sci. Technol.
+    By A. Karnad
+    Full text ✓
+    [Kao25] Constant-Size Cryptographic Evidence Structures for Regulated AI Workflows (2025)
+    ArXiv
+    By Leo Kao - 1 citations - 0.9 cit./yr
+    Full text ✓
+    [Kam25c] AI auditing through performance appraisals: A practice-informed approach (2025)
+    AI Soc., pp. 3275-3284
+    By B. Kamphorst, ..., and M. Schäfer - 1 citations - 0.9 cit./yr
+    Full text ✓
+    [Kal25c] Why Johnny Adopts Identity-Based Software Signing: A Usability Case Study of Sigstore (2025)
+    USENIX Security Symposium, pp. 5433-5452
+    By Kelechi G. Kalu, ..., and James C. Davis - 6 citations - 3.3 cit./yr
+    Full text ✓
+    [Kal22b] Provenance documentation to enable explainable and trustworthy AI: A literature review (2022)
+    Data Intelligence, pp. 139-162
+    By Amruta Kale, ..., and Xiao-Gang Ma - 93 citations - 19 cit./yr
+    Full text ✓
+    [Kad25c] Auditable AI Pipelines: Logging and Verifiability in ML Workflows (2025)
+    Innovative Journal of Applied Science
+    By Krishna Mohan Kadambala - 2 citations - 1.0 cit./yr
+    Full text ✓
+    [Joh25] The adoption of digital commons in platform cooperative governance mechanisms (2025)
+    Crosspoint - Revista de Estudos Interdisciplinares em Comunicação
+    By Chalene Johansson, Tales Tomaz, A. van Paassen
+    Full text ✓
+    [Joh22] Economics and equity in the development of Open Research Europe (2022)
+    Septentrio Conference Series
+    By Rob Johnson
+    Full text ✓
+    [Jim17] Four simple recommendations to encourage best practices in research software (2017)
+    F1000Research
+    By R. Jiménez, ..., and S. Crouch - 149 citations - 16 cit./yr
+    Full text ✓
+
+Full text symbols - ✓ Full text available; X No full text available; … Full text download in progress
+
+Use detail_level='full' for abstracts and expanded details.
+
+When presenting papers in your reply, fetch their DOIs with get_reference_info (include=['links']) and present cite keys as [[cite_key]](https://doi.org/<DOI>). Use the Link returned by get_reference_info for papers without a DOI.
+
+When mentioning this folder to the user, include its web-app link: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=<its URL-encoded path> (folder paths end with '/')
+~~~
