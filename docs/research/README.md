@@ -10,6 +10,20 @@ A research artifact is not implementation evidence. Preserve the distinction:
 
 Every imported artifact records its originating Undermind workspace and source path in an HTML comment at the beginning of the file. That metadata is provenance for the import, not an endorsement of every claim in the source.
 
+## Research-to-engineering integration package
+
+The new implementation package translates the existing research and architecture records into verifiable acceptance criteria. It extends, rather than replaces, the current research roadmap and open-investigations register.
+
+- [Research-to-engineering implementation guide v0.2](./RESEARCH-TO-ENGINEERING-IMPLEMENTATION-GUIDE-v0.2.md): corrected reading of the 38-function inventory, evidence states, source provenance, rights, SVP, MSR/BookPI/MSR-F, F1–F7, HCU, corpus and manual validation sequence.
+- [Implementation acceptance matrix v0.1](./implementation-matrix-v0.1.md): engineering questions, affected surfaces, acceptance evidence and explicit limits for each subsystem.
+- [Evidence and source-review method](./evidence-method.md): distinctions between research source types, evidence maturity, agent evaluation, cryptographic claims and audit cards.
+- [Bibliography import and provenance](./bibliography/README.md): original BibTeX archive, four supplemental references, source-register counts and validation limits.
+- [Claim ledger template](./bibliography/claim-ledger-template.csv): template for connecting claims to source passages, code, commit, tests and environment.
+
+### Bibliography archive and validation
+
+The user's original `investigacion-integral.bib` is preserved byte-for-byte in six base64 parts under `bibliography/archive/`; the compressed source register is preserved in three base64 parts under the same folder. Four guide references absent from the uploaded bibliography are maintained separately in `bibliography/guide-seed-supplement.bib`. `pnpm research:catalog:extract` concatenates and decompresses the parts into working copies; `pnpm research:catalog:check` validates canonical base64, gzip integrity, original SHA-256, 248+4 record counts and key alignment. The check is part of CI. Catalog rows do not imply unique scholarly works, peer review, full-text reading, PDF rights or runtime ingestion.
+
 ## Imported source artifacts
 
 | Repository artifact | Origin | Status |

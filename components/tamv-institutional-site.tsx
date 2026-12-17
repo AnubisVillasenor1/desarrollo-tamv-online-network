@@ -130,7 +130,7 @@ export function TamvInstitutionalSite({ locale = "es" }: { locale?: Locale }) {
       <footer className="site-footer" lang={locale}>
         <div className="container footer-main">
           <a className="footer-brand" href={english ? "/?lang=en#inicio" : "/#inicio"} aria-label={english ? "TAMV Online Network, back to top" : "TAMV Online Network, volver al inicio"}>
-            <span className="brand-mark" aria-hidden="true" />
+            <img className="brand-mark" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Designer%20%282%29-PAOVju6OuDpAL74SbPrvSP3K7mV3bT.png" alt="" aria-hidden="true" />
             <span><strong>TAMV</strong><small>ONLINE NETWORK</small></span>
           </a>
           <p>

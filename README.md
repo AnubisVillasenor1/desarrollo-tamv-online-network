@@ -38,6 +38,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 | Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |
 | Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |
 | Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |
+| Integrar investigación y código con trazabilidad | [Guía de implementación](docs/research/RESEARCH-TO-ENGINEERING-IMPLEMENTATION-GUIDE-v0.2.md) · [Matriz de aceptación](docs/research/implementation-matrix-v0.1.md) · [Catálogo bibliográfico](docs/research/bibliography/README.md) |
 | Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |
 | Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |
 | Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |
@@ -51,6 +52,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 - **Datos y persistencia:** PostgreSQL, Drizzle ORM y migraciones versionadas. La presencia de esquemas no significa que estén aplicados a una base remota.
 - **Identidad y acceso:** Better Auth, autorización por sesión y controles de API. Cada flujo debe validarse por ruta y entorno.
 - **Isabella / LATAMV:** respuestas locales basadas en fuentes, gobernanza, controles de afirmaciones y superficies de integración con servicios opcionales.
+- **Skills de agente TAMV:** 41 skills de skills.sh instaladas como guía para agentes de desarrollo en `.agents/skills/` y `.claude/skills/`, con `skills-lock.json` para trazabilidad del origen e integridad de contenido. Son instrucciones de agente; no se presentan como capacidades ejecutables ni quedan conectadas automáticamente al runtime de Isabella. El material conserva licencia AGPL-3.0-only y atribución del paquete.
 - **Isabella / SVP (real, local):** `lib/isabella/svp-gate.ts` y `lib/isabella/static-audit.ts` implementan la compuerta `ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY` y auditoría AST sin ejecutar código candidato (reglas: `eval/Function/exec` dinámico, audio FFT simulado con `Math.random()`, bloqueo económico). CLI: `pnpm isabella:static-audit`; endpoint: `POST /api/isabella/svp/audit` (same-origin, rate-limit, body cap). No verifica identidad externa ni sustituye auditoría humana/externa.
 - **MSR / BookPI:** recibos verificables, firma Ed25519, canonicalización, árboles Merkle, checkpoints y componentes de gobernanza con distintos niveles de madurez.
 - **HCU:** exploración de conocimiento y relaciones declaradas. Las visualizaciones descriptivas no constituyen evidencia causal ni predicción validada. Incluye además endpoints compute-only de gobernanza/especificación HCU (sin DB ni efectos externos): GET /api/v1/hcu/spec, POST /api/v1/hcu/lint, POST /api/v1/hcu/replay (same-origin, rate-limit, body cap). Implementan una especificación propuesta L01-L14, linter determinista de afirmaciones y replay de estados/evidencia-antes-del-efecto; no certifican cumplimiento ni runtime desplegado. La referencia técnica documenta que `WEBINSTITUCIONAL-TAMVONLINE/.../graph.js` es una fuente separada y no se sincroniza automáticamente con la aplicación.
@@ -67,20 +69,21 @@ Según la documentación de TryGateway compartida para esta integración, el pla
 
 Guía de configuración y uso seguro: [TryGateway para servidores de desarrollo](docs/development/trygateway-remote-server.md). La configuración MCP del repositorio no acredita conexión, pruebas remotas ni despliegue; cada operador debe autenticar su propia cuenta y comprobar explícitamente el servidor de destino.
 
-## Avance real para producción y despliegue
+## Avance real para pruebas y despliegue
 
-**Porcentaje real (evidencia local, no certificación):**
+**Corte comprobado: 2026-12-16.** Son métricas del repositorio y del proveedor consultado; no son certificación ni porcentaje de funcionalidad en producción.
 
-- **Código/funciones construidas:** 71 % (25/35 funciones con implementación en repo; conteo sin ponderar por tamaño/importancia). Fuente: bloque `functional-status`.
-- **Comprobación local (servidor local/pruebas de recorrido):** 23 % (8/35). No equivale a producción.
-- **Preparación declarada de release (conteo mixto):** 65 % verificado + 15 % declarado + 20 % desconocido. Fuente: `docs/production/readiness-scorecard.md` / `npm run progress:report`.
-- **Despliegue/producción confirmado desde este entorno:** 0 % verificable. No hay evidencia en este repo/entorno de despliegue activo verificado; el corte previo documentado en README registró checks CI/Vercel/seguridad en fallo o sin confirmación para el SHA citado; no hay `DATABASE_URL`/acceso operador para validar migraciones ni aplicación real.
+- **Funciones con código declarado:** 25/38 (**65,8 %; 66 % redondeado**), según el inventario versionado. No significa que estén integradas, probadas de extremo a extremo o listas para producción.
+- **Funciones recorridas en servidor local:** 8/38 (**21 %** del inventario). Pruebas automatizadas adicionales no equivalen a recorridos end-to-end.
+- **Lista de preparación para release:** 65/100 puntos verificados, 15/100 declarados y 20/100 desconocidos. El indicador heurístico de 72,5 % no es una probabilidad de éxito ni sustituye los 65 puntos comprobados. Fuente: `docs/production/readiness-scorecard.md` y `pnpm readiness:scorecard:json`.
+- **Preview de Vercel:** hay un deployment en estado **READY / Preview**: [abrir el preview disponible](https://tamv-online-open-science-hmo8tk97y-tamv-online-network.vercel.app). Esto prueba que existe un artefacto de prueba desplegado, no que coincida con el último cambio local, esté aprobado por CI o sea producción.
+- **CI del SHA revisado antes de este cambio (`2d42b97`):** el flujo CI falla en la comprobación de entorno porque `RESEND_EMAIL_DOMAIN` se usa pero falta en `.env.example`; el escaneo de secretos reporta 13 coincidencias en el corpus de Isabella asociadas a referencias que parecen identificadores de commits y necesitan clasificación explícita. Otros checks de ese SHA incluyen resultados exitosos y fallidos; consulta el SHA candidato antes de liberar.
 
-**Lectura práctica:** hay base de código y pruebas locales sustanciales (typecheck/tests/presentation/build ejecutables localmente), pero el proyecto **no se declara listo para producción** hasta pasar CI/seguridad en el SHA candidato, verificar despliegue real, variables/servicios externos y migraciones con backup/plan aprobados.
+**¿Se puede desplegar para pruebas? Sí:** el proyecto ya dispone de un deployment Preview y este cambio se enviará a la rama de trabajo para generar/actualizar su preview. **No se recomienda promoción a producción todavía.** Antes hacen falta: comprobar que el Preview corresponde al SHA candidato, resolver el escaneo de secretos sin ocultar hallazgos reales, obtener CI completo verde y verificar en staging las variables, proveedor de correo/modelo, conexión y migraciones de base de datos con respaldo y plan de rollback. La aplicación tiene entorno y rutas para probar, pero la aprobación de release sigue pendiente.
 ## Estado funcional declarado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-15. **38 funciones**: 25 construidas (**66 %**), de ellas 8 comprobadas en un servidor local (**21 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-15. **38 funciones**: 25 tienen código declarado (**65,8 %; 66 % redondeado**), de ellas 8 cuentan con comprobación en servidor local (**21 %** del total). Las 25 incluyen 10 con pruebas automatizadas sin recorrido end-to-end y 7 que requieren configurar servicios externos. Cinco son parciales y ocho no están implementadas. Es un inventario sin ponderar por tamaño ni importancia y no mide preparación para producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
@@ -97,8 +100,10 @@ Revisado el 2026-12-15. **38 funciones**: 25 construidas (**66 %**), de ellas 8 
 | Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |
+| Cuentas | Recuperación de contraseña y verificación de correo | Parcial | `app/forgot-password, app/reset-password, lib/auth.ts, tests/account-settings-recovery-contract.test.mjs` |
 | Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
+| Cuentas | Ajustes autenticados del nombre visible del perfil | Parcial | `app/ajustes, components/account-settings-form.tsx, tests/account-settings-recovery-contract.test.mjs` |
+| Multimedia | Recursos contextuales: imágenes, videos y reproductor de audio | Parcial | `components/tamv-section-media.tsx, public/visuals, tests/media-publication-integrity.test.mjs` |
 | Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
 | Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
 | Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |
@@ -334,3 +339,7 @@ TAMV distingue explícitamente entre intención, código, pruebas, integración,
 **Orgullosamente Latinoamericanos**
 
 </div>
+
+### Figshare account integration
+
+TAMV's research search already supports public Figshare metadata. A separate admin-gated private bridge now supports account article listing/lookup and private draft creation; it does not upload files or publish records. See [Figshare private API bridge](docs/integrations/figshare-private-api.md) and [Vercel secret setup](docs/integrations/FIGSHARE-VERCEL-SETUP.md). Configure `FIGSHARE_API_TOKEN` as a server-only Sensitive/Encrypted variable. The current branch is not yet merged or deployment-verified.
