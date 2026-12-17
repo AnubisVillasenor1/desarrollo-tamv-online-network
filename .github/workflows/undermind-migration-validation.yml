@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "scripts/import-undermind-knowledge.mjs"
+      - "scripts/hash-undermind-source-corpus.mjs"
+      - "package.json"
       - "tests/undermind-import.test.mjs"
       - ".github/workflows/undermind-migration-validation.yml"
   push:
