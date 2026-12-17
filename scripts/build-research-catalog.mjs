@@ -12,7 +12,7 @@
  */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -23,6 +23,24 @@ export const SUPPLEMENT_PATH = join(bibliographyDir, "guide-seed-supplement.bib"
 export const MANIFEST_PATH = join(bibliographyDir, "import-manifest.json");
 export const REGISTER_PATH = join(bibliographyDir, "source-register.csv");
 export const ORIGINAL_SHA256 = "7525a146608dc10590a46749f267873f163d481dae21de5651015cbcccd42d79";
+function readOriginalBibliography() {
+  if (existsSync(ORIGINAL_PATH)) return readFileSync(ORIGINAL_PATH, "utf8");
+
+  // The source archive is stored as ordered base64 slices of one gzip stream.
+  // Reassemble in memory; never silently substitute the four-entry supplement.
+  const archiveDir = join(bibliographyDir, "archive");
+  const parts = readdirSync(archiveDir)
+    .map((name) => ({ name, match: /^investigacion-integral\\.bib\\.gz\\.part-(\\d+)\\.b64$/u.exec(name) }))
+    .filter((item) => item.match)
+    .sort((left, right) => Number(left.match[1]) - Number(right.match[1]));
+  if (parts.length === 0) {
+    throw new Error(`Original bibliography not found: ${ORIGINAL_PATH}; no ordered source archive parts were found under ${archiveDir}.`);
+  }
+  const encoded = parts.map(({ name }) => readFileSync(join(archiveDir, name), "utf8").replace(/\\s+/gu, "")).join("");
+  const compressed = Buffer.from(encoded, "base64");
+  return gunzipSync(compressed).toString("utf8");
+}
+
 const EXPECTED_ORIGINAL_COUNT = 248;
 const EXPECTED_SUPPLEMENT_COUNT = 4;
 const EXPECTED_KEYS = ["Boi25", "Fet17", "Phi22", "Shi25"];
@@ -143,13 +161,10 @@ function makeRow(entry) {
 }
 
 export function buildCatalog() {
-  if (!existsSync(ORIGINAL_PATH)) {
-    throw new Error(`Original bibliography not found: ${ORIGINAL_PATH}. Copy the uploaded investigacion-integral.bib here before building the source register.`);
-  }
   if (!existsSync(SUPPLEMENT_PATH)) {
     throw new Error(`Guide supplement not found: ${SUPPLEMENT_PATH}.`);
   }
-  const original = readFileSync(ORIGINAL_PATH, "utf8");
+  const original = readOriginalBibliography();
   const supplement = readFileSync(SUPPLEMENT_PATH, "utf8");
   const originalHash = createHash("sha256").update(original, "utf8").digest("hex");
   assert.equal(originalHash, ORIGINAL_SHA256, "The original imported BibTeX SHA-256 does not match the uploaded source.");
