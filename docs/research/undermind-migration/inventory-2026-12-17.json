@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "tamv.undermind.inventory.v1",
+  "generatedAt": "2026-12-17",
+  "sourceSystem": "Undermind",
+  "accountLabel": "Primary",
+  "workspaces": [
+    {
+      "workspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+      "title": "TAMV Online Network — Investigación científica aplicada y evolución de producción",
+      "filesReported": 11,
+      "deepSearchesReported": 19,
+      "folders": [
+        {
+          "path": "/investigacion-integral/",
+          "paperCountReported": 260
+        },
+        {
+          "path": "/investigacion-integral/blockchain-evolution/",
+          "deepSearches": 3
+        },
+        {
+          "path": "/investigacion-integral/federacion/",
+          "paperCountReported": 11,
+          "deepSearches": 2
+        },
+        {
+          "path": "/investigacion-integral/gobernanza-comunitaria/",
+          "paperCountReported": 6,
+          "deepSearches": 1
+        },
+        {
+          "path": "/investigacion-integral/ia-agentes-y-gobernanza/",
+          "paperCountReported": 11
+        },
+        {
+          "path": "/investigacion-integral/investigacion-abierta/",
+          "paperCountReported": 7,
+          "deepSearches": 9
+        },
+        {
+          "path": "/investigacion-integral/isabella-native-llm-corpus/",
+          "paperCountReported": 200
+        }
+      ],
+      "deepSearches": [
+        "Open Science governance and transparent AI infrastructure",
+        "Isabella native LLM corpus and retrieval architecture",
+        "TAMV encyclopedia evidence audit and socio-technical governance",
+        "TAMV Secure Encyclopedia Membership and Knowledge Commons",
+        "TAMV Encyclopedia Architecture and Evidence Publishing",
+        "TAMV Verifiable Governance and Reproducible Digital Twins",
+        "TAMV Open Knowledge Multi-Universe Architecture",
+        "Enciclopedia TAMV — trazabilidad académica y consolidación",
+        "Blockchain interoperability, governance, auditability and recovery",
+        "Zero knowledge, privacy and post-quantum blockchain prototypes",
+        "Blockchain architecture and scalability prototypes 2022–2026",
+        "Open-source security assessment and verifiable software provenance",
+        "Accessible multimedia web experience and visual storytelling",
+        "TAMV web research evidence and source citations",
+        "Gobernanza de plataformas comunitarias y soberanía digital latinoamericana",
+        "Infraestructura científica abierta, procedencia y evaluación verificable",
+        "Interoperabilidad federada, identidad y contratos de API",
+        "IA confiable, agentes y seguridad de producción",
+        "Arquitecturas soberanas, gobernanza IA y ecosistemas digitales"
+      ]
+    },
+    {
+      "workspaceId": "5a993225-4386-4dcd-918d-518f6c8ad5e4",
+      "title": "TAMV Online Network — investigación profunda de licenciamiento híbrido, IP y gobernanza",
+      "filesReported": 59,
+      "deepSearchesReported": 9,
+      "folders": [
+        {
+          "path": "/",
+          "filesReported": 58,
+          "deepSearches": 8
+        },
+        {
+          "path": "/blockchain-evolution-2026/",
+          "files": 1,
+          "deepSearches": 1
+        }
+      ],
+      "deepSearches": [
+        "Blockchain consensus and scaling 2022-2026",
+        "Latin America — digital sovereignty, AI regulation, data law and territorial governance",
+        "Frontiers Vol II — metaverse ethics, Web3 governance and legal frameworks",
+        "Ética de agentes Web3 y TAMV",
+        "TAMV quantum feasibility",
+        "TAMV y soberania digital",
+        "Dual licensing, governance and license enforcement",
+        "Datos, bases de datos, contenidos, IA y afiliaciones",
+        "Licencias de software híbridas y compatibilidad"
+      ]
+    }
+  ],
+  "totals": {
+    "workspaces": 2,
+    "filesReported": 70,
+    "deepSearchesReported": 28,
+    "uniqueReferences": "not yet enumerated",
+    "pdfBytesTransferred": 0
+  },
+  "migrationState": "inventory_started_content_migration_pending",
+  "caveats": [
+    "Folder paper counts may overlap.",
+    "Not all file/search content has been exported.",
+    "No unique reference count is claimed.",
+    "No source item was modified or deleted."
+  ]
+}\n
