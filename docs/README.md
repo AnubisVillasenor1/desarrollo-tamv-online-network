@@ -23,6 +23,7 @@ This index organizes repository sources. Documentation describes contracts, deci
 - [Production integration knowledge v1](architecture/tamv-production-integration-v1.md): layers, module inventory with verified status, endpoint mapping, algorithm specs marked as spec, security and SLO targets.
 - [Isabella unified model v1](architecture/isabella-unified-model.md): one runtime (ISA-API), LATIDO-G as internal sidecar, Terminus kept as reference, and what remains unverified.
 - [Docker operations v1](operations/docker.md): app and sidecar images, compose stack, secrets, local start and limits.
+- [TAMV heptafederation runtime v2](architecture/tamv-heptafederation-runtime-v2.md): PostgreSQL control plane, Ed25519 node identities, job leases, F5 Isabella Gateway integration, seven-node Compose overlay, deployment and verification steps.
 - [Production runbooks and checklist v1](operations/production-runbooks-v1.md): incident, audit, canary/rollback, and a script index that separates existing scripts from missing ones.
 - [MSR Blockchain whitepaper v1 (draft)](institutional/msr-whitepaper-v1.md): vision draft, not approved, with open placeholders and guarantees pending evidence.
 
@@ -50,6 +51,7 @@ This index organizes repository sources. Documentation describes contracts, deci
 | Area | Canonical entry point | Scope |
 |---|---|---|
 | Architecture/contracts | `architecture/` | Modules, boundaries, federation, HCU, Isabella, MSR. |
+| Federation runtime | `architecture/tamv-heptafederation-runtime-v2.md` + `services/federation-node/` | Seven operational domains, signed nodes, task queue, F5 Isabella. |
 | Public API | `api/` | OpenAPI and consumer guidance. |
 | Identity/collaboration | `collaboration/` | APIs, architecture, security, operation, pilot. |
 | Community/research | `community/` and `research/` | Participation, governance proposals, reproducibility and research records. |

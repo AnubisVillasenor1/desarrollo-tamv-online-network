@@ -23,7 +23,7 @@
 
 TAMV Online Network es una iniciativa tecnológica independiente nacida en Real del Monte (Mineral del Monte), Hidalgo, México. Este repositorio reúne la aplicación web, APIs, herramientas de gobernanza, sistemas de evidencia, datos de conocimiento, migraciones y documentación técnica de TAMV.
 
-La expresión **F1–F7** identifica un modelo federativo documentado; no demuestra siete redes independientes operando en producción. Del mismo modo, una ruta, una prueba estática, una insignia, un DOI o una configuración no prueban por sí solos que un servicio externo esté conectado, que una función esté desplegada o que exista certificación independiente.
+El mapa histórico de F1–F7 permanece documentado en `docs/architecture/federation-reconciliation.md`. Esta rama incorpora además el perfil operativo versionado `tamv-hepta-operational-v2`: F1 Identidad y Soberanía; F2 Gobernanza y Políticas; F3 Cómputo e Infraestructura; F4 Conocimiento y Memoria; F5 Sistemas Cognitivos; F6 Red y Economía; F7 Aplicaciones e Interacción. El código de control plane, los nodos Ed25519, la cola PostgreSQL y el agente F5 están en esta rama; **no significa que la migración esté aplicada ni que los siete nodos estén activos**. La activación sólo se acredita con deployment, migración 0047, claves registradas y heartbeats observados en cada federación. Una ruta o una configuración no prueban por sí solas un despliegue operativo.
 
 ## Navegación rápida
 
@@ -35,6 +35,7 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 | Instalar, ejecutar y validar localmente | [Inicio rápido](#inicio-rápido) |
 | Revisar MSR, recibos y evidencia criptográfica | [MSR: estado y límites](#msr-y-bookpi) · [Arquitectura MSR v2](docs/architecture/msr-v2.md) |
 | Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |
+| Operar F1–F7 con nodos digitales | [Runtime heptafederado v2](docs/architecture/tamv-heptafederation-runtime-v2.md) · [Agente de nodos](services/federation-node/README.md) |
 | Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |
 | Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |
 | Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |
@@ -45,6 +46,14 @@ La expresión **F1–F7** identifica un modelo federativo documentado; no demues
 | Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |
 | Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |
 | Reportar una vulnerabilidad | [Política de seguridad](SECURITY.md) |
+
+## Runtime heptafederado operativo v2
+
+Esta rama incorpora un plano de control PostgreSQL para siete dominios lógicos, alta y revocación de nodos Ed25519, heartbeat firmado, nonces anti-replay, cola de tareas con leases/reintentos, evidencia encadenada por federación y siete instancias opcionales Docker Compose. Isabella F5 dispone de una ruta de chat asíncrono que conserva sesión, consentimiento y decisión M.U.O. antes de encolar inferencia; el nodo F5 llama a Vercel AI Gateway con un modelo explícito.
+
+**Estado de liberación:** el código y los tests están versionados en esta rama. La migración 0047, el despliegue del control plane, la configuración del AI Gateway, el registro de claves y la ejecución real de los siete nodos siguen siendo puertas operativas separadas. El endpoint de estado declara una federación viva sólo tras recibir un heartbeat reciente; nunca infiere disponibilidad por la existencia de un servicio o una clave.
+
+Manual de operación: [runtime heptafederado v2](docs/architecture/tamv-heptafederation-runtime-v2.md).
 
 ## Qué contiene el repositorio
 
