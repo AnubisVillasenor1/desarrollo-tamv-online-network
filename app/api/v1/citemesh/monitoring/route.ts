@@ -118,7 +118,8 @@ export async function GET(request: Request): Promise<Response> {
     });
 
     const liveNodes = nodes.filter((node) => node.heartbeatFresh);
-    const activeRooms = Number(roomResult.rows[0]?.active_rooms ?? 0);
+    const availableRooms = Number(roomResult.rows[0]?.active_rooms ?? 0);
+    const activeRegionalRoomInstances = liveNodes.reduce((sum, node) => sum + node.activeRooms, 0);
     const activeParticipants = liveNodes.reduce((sum, node) => sum + node.participants, 0);
     const activeProducers = liveNodes.reduce((sum, node) => sum + node.producers, 0);
     const meshPeerLinks = liveNodes.reduce((sum, node) => {
@@ -153,12 +154,14 @@ export async function GET(request: Request): Promise<Response> {
           liveNodes: liveNodes.length,
           degradedNodes: liveNodes.filter((node) => node.effectiveHealth === "degraded").length,
           unhealthyOrStaleNodes: nodes.filter((node) => node.effectiveHealth === "unhealthy").length,
-          activeRooms,
+          availableRooms,
+          activeRegionalRoomInstances,
           activeParticipants,
           activeProducers,
           meshPeerLinks,
-          federatedMeshReady: liveNodes.length > 0 && nodes.length === liveNodes.length &&
-            nodes.every((node) => node.effectiveHealth !== "unhealthy"),
+          federatedMeshReady: liveNodes.length >= 2 && nodes.length === liveNodes.length &&
+            nodes.every((node) => node.effectiveHealth !== "unhealthy") &&
+            (activeRegionalRoomInstances === 0 || meshPeerLinks > 0),
         },
         nodes,
         qualityByRegion,
