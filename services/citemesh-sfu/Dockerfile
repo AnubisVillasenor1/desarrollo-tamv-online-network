@@ -1,7 +1,6 @@
 FROM node:24-bookworm-slim
 
 ENV NODE_ENV=production \
-    NODE_OPTIONS=--disable-proto=throw \
     MEDIASOUP_FORCE_WORKER_PREBUILT_DOWNLOAD=true \
     TMPDIR=/tmp
 
@@ -19,7 +18,8 @@ COPY services/citemesh-sfu/public ./public
 COPY services/isabella/src/fabric/citemesh.ts /app/services/isabella/src/fabric/citemesh.ts
 COPY services/isabella/src/fabric/citemesh-media-mesh.ts /app/services/isabella/src/fabric/citemesh-media-mesh.ts
 
-RUN npm run build:client \
+RUN npm run check \
+    && npm run build \
     && groupadd --system --gid 10001 citemesh \
     && useradd --system --uid 10001 --gid citemesh --home-dir /nonexistent --shell /usr/sbin/nologin citemesh \
     && chown -R citemesh:citemesh /app/services/citemesh-sfu
@@ -30,4 +30,4 @@ EXPOSE 8080/tcp
 EXPOSE 40000-49999/udp
 
 STOPSIGNAL SIGTERM
-CMD ["node", "--experimental-strip-types", "src/server.mjs"]
+CMD ["node", "dist/server.mjs"]
