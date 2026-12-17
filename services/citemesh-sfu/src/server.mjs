@@ -119,15 +119,33 @@ function loadConfig() {
   if (wsUrl.protocol !== "wss:" && !(isLocal && wsUrl.protocol === "ws:")) {
     throw new Error("CONFIG_PUBLIC_WS_URL_MUST_BE_WSS");
   }
+  if (wsUrl.origin !== httpUrl.origin || wsUrl.pathname !== "/ws" || wsUrl.search || wsUrl.hash) {
+    throw new Error("CONFIG_PUBLIC_WS_URL_MUST_MATCH_HTTP_ORIGIN_AND_END_IN_WS");
+  }
 
   const joinTokenSecret = requiredEnv("CITEMESH_JOIN_TOKEN_SECRET", 32);
   const controlPlaneUrl = optionalEnv("CITEMESH_CONTROL_PLANE_URL");
+  if (process.env.NODE_ENV === "production" && !controlPlaneUrl) {
+    throw new Error("CONFIG_REQUIRED_CITEMESH_CONTROL_PLANE_URL");
+  }
+  if (controlPlaneUrl) {
+    const controlUrl = new URL(controlPlaneUrl);
+    if (controlUrl.protocol !== "https:" || controlUrl.search || controlUrl.hash) {
+      throw new Error("CONFIG_CONTROL_PLANE_URL_MUST_BE_HTTPS");
+    }
+  }
   const controlPlaneSecret = controlPlaneUrl ? requiredEnv("CITEMESH_CONTROL_PLANE_SECRET", 32) : "";
   const peers = parsePeerRegistry(optionalEnv("CITEMESH_MESH_PEERS_JSON"), nodeId);
   const meshSharedSecret = peers.length ? requiredEnv("CITEMESH_MESH_SHARED_SECRET", 32) : "";
   const announcedAddress = requiredEnv("CITEMESH_ANNOUNCED_ADDRESS");
-  const meshAdvertisedAddress = requiredEnv("CITEMESH_MESH_ADVERTISED_ADDRESS");
+  if (/[\\/@\\s]/u.test(announcedAddress) || announcedAddress.length > 253) {
+    throw new Error("CONFIG_INVALID_CITEMESH_ANNOUNCED_ADDRESS");
+  }
   const allowedOrigins = parseAllowedOrigins();
+  const metricsToken = optionalEnv("CITEMESH_METRICS_TOKEN");
+  if (process.env.NODE_ENV === "production" && metricsToken.length < 32) {
+    throw new Error("CONFIG_REQUIRED_CITEMESH_METRICS_TOKEN");
+  }
   return Object.freeze({
     nodeId,
     region,
@@ -137,7 +155,6 @@ function loadConfig() {
     bindIp: optionalEnv("CITEMESH_RTC_BIND_IP", "0.0.0.0"),
     announcedAddress,
     meshBindIp: optionalEnv("CITEMESH_MESH_BIND_IP", "0.0.0.0"),
-    meshAdvertisedAddress,
     httpPort: parsePositiveInt("CITEMESH_HTTP_PORT", 8080, 1, 65535),
     rtcMinPort: parsePositiveInt("CITEMESH_RTC_MIN_PORT", 40000, 1024, 65534),
     rtcMaxPort: parsePositiveInt("CITEMESH_RTC_MAX_PORT", 49999, 1025, 65535),
@@ -151,7 +168,7 @@ function loadConfig() {
     meshSharedSecret,
     peers,
     allowedOrigins,
-    metricsToken: optionalEnv("CITEMESH_METRICS_TOKEN"),
+    metricsToken,
     parentOrigins: allowedOrigins,
     heartbeatIntervalMs: parsePositiveInt("CITEMESH_HEARTBEAT_INTERVAL_MS", 15000, 5000, 60000),
     logLevel: optionalEnv("CITEMESH_LOG_LEVEL", "info"),
