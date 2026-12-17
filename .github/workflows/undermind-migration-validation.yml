@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - "scripts/import-undermind-knowledge.mjs"
+      - "lib/integrations/redhat/**"
+      - "scripts/redhat-preflight.mjs"
+      - "tests/redhat-oauth-client.test.mjs"
+      - ".env.example"
       - "scripts/hash-undermind-source-corpus.mjs"
       - "package.json"
       - "tests/undermind-import.test.mjs"
@@ -13,6 +17,10 @@ on:
       - "feat/undermind-full-knowledge-migration-2026-12-17"
     paths:
       - "scripts/import-undermind-knowledge.mjs"
+      - "lib/integrations/redhat/**"
+      - "scripts/redhat-preflight.mjs"
+      - "tests/redhat-oauth-client.test.mjs"
+      - ".env.example"
       - "tests/undermind-import.test.mjs"
       - ".github/workflows/undermind-migration-validation.yml"
 
@@ -32,6 +40,10 @@ jobs:
         run: node --check scripts/import-undermind-knowledge.mjs
       - name: Run importer unit tests
         run: node --test tests/undermind-import.test.mjs
+      - name: Test Red Hat OAuth adapter
+        run: node --test tests/redhat-oauth-client.test.mjs
+      - name: Syntax-check Red Hat preflight
+        run: node --check scripts/redhat-preflight.mjs
       - name: Hash migrated source documents
         run: |
           mkdir -p .artifacts
