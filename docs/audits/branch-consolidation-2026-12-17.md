@@ -104,3 +104,14 @@ At that SHA:
 2. Wait for CI/CodeQL on the current candidate SHA; address any new failures rather than bypassing gates.
 3. Review the 13 unique commits in `v0/revision-gobernanza-ux` before porting or retiring that branch.
 4. Confirm no deployment, Vercel alias, workflow, or external automation depends on any branch marked delete candidate before manual deletion.
+
+
+## Reconciliation of main completed — 2026-12-17
+
+A two-parent merge commit was created without force-pushing or dropping either side:
+- Migration branch parent: `149c4e0de6268855d3df7698d32ff4c3e01973d0`
+- `main` parent: `e563cb1838cd7dba404f42e321fa5ea75904be4c`
+- Merge commit: `f80bbe7e7974253844c936ab07f750c3032223e3`
+- Main's 17 changed paths were reconciled into the branch. `.env.example` and `package.json` were merged to preserve both the M.U.O./Red Hat/Undermind configuration and MSR outbox configuration.
+- GitHub compare now reports branch `ahead 178 / behind 0`; PR #28 is reported mergeable by the latest query. It remains Draft pending final checks.
+- The merge commit itself has no GitHub Actions run registered yet. The prior full CI run on `149c4e0` was still in progress; therefore no CI/CodeQL result is claimed for `f80bbe7`.
