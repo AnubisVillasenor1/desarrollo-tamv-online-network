@@ -146,7 +146,7 @@ export async function POST(request: Request): Promise<Response> {
   if (
     httpUrl.protocol !== "https:" ||
     wsUrl.protocol !== "wss:" ||
-    wsUrl.origin !== httpUrl.origin ||
+    wsUrl.host !== httpUrl.host ||
     wsUrl.pathname !== "/ws" ||
     wsUrl.search !== "" ||
     wsUrl.hash !== ""
