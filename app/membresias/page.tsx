@@ -40,7 +40,7 @@ export default async function MembershipsPage({ searchParams }: { searchParams: 
   const locale = resolveLocale(params.lang)
   const english = locale === "en"
   const liveCheckoutReady = isLiveMembershipCheckoutReady()
-  const checkoutNotice = params.checkout === "success"
+  const checkoutNotice = !liveCheckoutReady ? null : params.checkout === "success"
     ? (english ? "Payment submitted. Access activates only after Stripe confirms the subscription through the signed webhook." : "Pago enviado. El acceso se activa únicamente cuando Stripe confirma la suscripción mediante el webhook firmado.")
     : params.checkout === "cancelled"
       ? (english ? "Checkout was cancelled. No membership activation was recorded from this return." : "Cancelaste el checkout. Este regreso no registra la activación de ninguna membresía.")
