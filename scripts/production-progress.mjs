@@ -16,6 +16,7 @@ import { pathToFileURL } from "node:url";
 
 import { collectRouteInventory } from "./route-inventory.mjs";
 import { DOCUMENTED_LEGACY_COLLISIONS } from "./db-migration-contract.mjs";
+import { readGateSnapshot, summarizeGateSnapshot } from "./release-gate-status.mjs";
 
 const MIGRATION_PATTERN = /^\d{4}_[a-z0-9_-]+\.sql$/iu;
 
@@ -82,6 +83,16 @@ export function buildProgressReport(root = process.cwd(), options = {}) {
       corpusDocuments: corpusDocuments(root),
     },
     readiness: parseReadiness(root),
+    releaseGates: (() => {
+      const snapshot = readGateSnapshot(root);
+      return snapshot ? {
+        observedAt: snapshot.observedAt,
+        branch: snapshot.branch,
+        assessedCommit: snapshot.assessedCommit,
+        assessmentScope: snapshot.assessmentScope,
+        ...summarizeGateSnapshot(snapshot),
+      } : null;
+    })(),
   };
 }
 
@@ -108,6 +119,16 @@ function main() {
     process.stdout.write(
       `Preparación declarada: ${report.readiness.verified.percent}% verificado, ${report.readiness.declared?.percent ?? "n/d"}% declarado, ${report.readiness.unknown?.percent ?? "n/d"}% desconocido.\n`,
     );
+  }
+  if (report.releaseGates) {
+    const gates = report.releaseGates;
+    process.stdout.write(
+      `Puertas críticas del release (${gates.assessedCommit.slice(0, 7)}; ${gates.observedAt}): ${gates.passed}/${gates.total} aprobadas (${gates.percent}%) — ${gates.ready ? "READY" : "BLOCKED"}.\n`,
+    );
+    process.stdout.write(
+      `Desglose de puertas: ${gates.failed} fallidas, ${gates.notRun} sin ejecutar, ${gates.blocked} bloqueadas, ${gates.unknown} desconocidas.\n`,
+    );
+    process.stdout.write("Este estado corresponde al SHA registrado; no se extrapola automáticamente a commits posteriores.\n");
   }
   process.stdout.write("\nNo es una certificación ni una medición de producción.\n");
   return 0;

@@ -22,7 +22,7 @@ const SOURCES = [
   { path: "README.md", tags: ["institucional", "vision", "estado"] },
   { path: "docs/history/unificacion-hub-2026-11-23.md", tags: ["federacion", "arquitectura", "historico"] },
   { path: "SECURITY.md", tags: ["seguridad", "divulgacion"] },
-  { path: "AGENTS.md", tags: ["agentes", "gobernanza"] },
+  // AGENTS.md is generated/rewritten by the installed Next.js toolchain; it is not stable, reviewed research content.
   { path: "CITATION.cff", tags: ["cita", "academia"] },
   { path: "docs/production/readiness-scorecard.md", tags: ["preparacion", "evidencia"] },
   { path: "docs/production/deployment-verification.md", tags: ["despliegue", "smoke"] },
