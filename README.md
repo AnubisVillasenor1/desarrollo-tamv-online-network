@@ -409,3 +409,21 @@ La selección excluye deliberadamente CV, cartas personales/de afiliación, PDF 
 El inventario funcional de 38 funciones descrito en la sección anterior es una métrica distinta y conserva su último estado documentado de 25/38 con código declarado (65,8 %) y 8/38 comprobadas localmente (21 %). No se debe combinar con las 20 capacidades de Isabella ni con el marcador ponderado de 100 puntos.
 
 **Cambio de ponderación de esta entrega:** no se incrementó el porcentaje de preparación para producción. La ampliación del corpus y las pruebas dirigidas sí están verificadas; el servicio Red Hat no tiene todavía token/API real comprobados, el build-rate-limit de Vercel bloquea la evidencia de preview y la PR sigue sin estar lista para fusionarse. Se actualizará el porcentaje únicamente cuando las puertas bloqueadas cambien de estado con evidencia en el SHA candidato.
+
+
+## Estado consolidado de ramas y migración — 17 de diciembre de 2026
+
+La auditoría de ramas se registra en [`docs/audits/branch-consolidation-2026-12-17.md`](docs/audits/branch-consolidation-2026-12-17.md).
+
+- **Conservar y corregir:** `feat/undermind-full-knowledge-migration-2026-12-17`. PR #28 está abierta como Draft; no es mergeable todavía.
+- **Candidatas a eliminación, tras comprobar dependencias externas:** `feat/isabella-omega-foundation-2026-12-16`, `feat/research-implementation-2026-12-15`, `feat/research-integration-2026-12-15`, `v0/anubisvillasenor-b041e74b`. No tienen commits únicos respecto a `main`.
+- **Revisión manual obligatoria:** `v0/revision-gobernanza-ux`, divergente con 13 commits únicos y 57 archivos cambiados. No borrar sin seleccionar y portar las mejoras útiles.
+- Se cerró la PR duplicada #183 en el repositorio `OsoPanda1`; sus commits y la rama fuente se conservaron. La PR canónica para el destino solicitado sigue siendo [#28](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/28).
+
+**Última corrección CI:** el job de compilación había fallado porque el guion ejecutivo HTML/Markdown estaba desactualizado. Ambos archivos se regeneraron a partir de sus fuentes versionadas. El SHA candidato anterior a la actualización del informe de ramas fue `f1ab26bd10210b1dc0cdfdc41ddb52537f245767`; el informe actualizado provoca una nueva ejecución, por lo que el resultado final de CI/CodeQL debe confirmarse en el HEAD posterior. Secret scanning pasó en `f1ab26b`.
+
+**Migración Undermind: parcial, no cerrada.** El inventario registra 69 documentos de texto, 28 informes de búsqueda, 495 entradas bibliográficas de carpeta y 239 referencias destacadas adicionales. Los recuentos son registros y no obras únicas. La ingesta de 35 fuentes seleccionadas en el corpus de recuperación de Isabella no equivale a entrenamiento de modelo. La exportación exhaustiva de todos los resultados, la transferencia binaria del PDF y la reconciliación de obras únicas siguen pendientes. Los originales permanecen intactos.
+
+**Red Hat:** el cliente OAuth 2.0 genérico y las pruebas están implementados. No se ha confirmado una adquisición real de token ni una llamada autorizada a un servicio Red Hat, porque falta fijar el producto/API concreto, los endpoints y el scope mínimo. No se inspeccionaron ni expusieron valores secretos. La existencia de variables en el entorno de despliegue no se da por probada.
+
+**Preparación de release sin incremento:** 65/100 verificado, 15/100 declarado y 20/100 desconocido; 3/4 puertas aprobadas y la puerta global sigue bloqueada (`ready=false`). Las pruebas dirigidas aprobadas en una revisión anterior no sustituyen la CI integral del HEAD actual. No hay build/deployment Vercel satisfactorio confirmado para esta rama.
