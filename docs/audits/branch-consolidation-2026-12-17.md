@@ -14,7 +14,7 @@ The table is based on GitHub's compare endpoint against `main`, not on branch na
 | Branch | Ahead | Behind | Files changed in compare | Decision |
 |---|---:|---:|---:|---|
 | `main` | — | — | — | **KEEP** — canonical integration branch; enable protection. |
-| `feat/undermind-full-knowledge-migration-2026-12-17` | 163 | 2 | 149 | **KEEP / IMPLEMENT** — PR #28 open, draft. Large import; review CI and source completeness, then merge only after gates. |
+| `feat/undermind-full-knowledge-migration-2026-12-17` | 170 | 2 | 149 | **KEEP / IMPLEMENT** — PR #28 open, draft. Large import; review CI and source completeness, then merge only after gates. |
 | `feat/isabella-omega-foundation-2026-12-16` | 0 | 16 | 0 | **DELETE CANDIDATE** — no unique commits versus main in current comparison. Confirm no open PR, deployment alias or external automation depends on the name before deletion. |
 | `feat/research-implementation-2026-12-15` | 0 | 117 | 0 | **DELETE CANDIDATE** — no unique commits versus main in current comparison. Confirm no external dependency before deletion. |
 | `feat/research-integration-2026-12-15` | 0 | 43 | 0 | **DELETE CANDIDATE** — no unique commits versus main in current comparison. Confirm no external dependency before deletion. |
@@ -25,7 +25,8 @@ The ahead/behind figures above were returned by GitHub on 2026-12-17. They are s
 
 ## Pull requests and preservation
 
-- PR #28 — [Undermind research corpus migration](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/28): open, draft, 139 changed files at audit time. Keep the branch.
+- PR #28 — [Undermind research corpus migration in the fork](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/28): open, draft, 149 changed files; GitHub currently reports `mergeable=false`. Keep the branch while resolving the base divergence.
+- PR #183 — [same Undermind branch targeting upstream](https://github.com/OsoPanda1/desarrollo-tamv-online-network/pull/183): open and not draft; GitHub reports `mergeable=true` against upstream `main`. This is the same head branch targeting a different repository, not a second independent implementation. Decide which repository is canonical before merging either PR; do not merge both blindly.
 - PR #27 — isolated PQC bridge: merged.
 - PR #26 — MSR outbox delivery/recovery: merged.
 - Another open PR covers account linking and Isabella chat fallback; inspect its diff and checks before merging. Do not treat its existence as proof of production readiness.
@@ -55,3 +56,10 @@ git rev-list --left-right --count origin/main...origin/feat/research-integration
 - Keep Undermind ingestion, Red Hat integration and Isabella ML runtime changes separately reviewable if they have different external prerequisites.
 - Treat research documents as evidence inputs, not as automatic permission to train on data or redistribute full text.
 - Require PR, tests, CI, migration plan, secret scan and deployment verification for production promotion.
+
+
+## Latest state after the Red Hat / Isabella corpus tranche
+
+- Targeted workflow [50114026629](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50114026629) passed importer tests, corpus generation/tests, Red Hat OAuth tests, progress/readiness reports, environment-variable audit and SHA-256 manifest generation. `pnpm env:check` equivalent reported 126 documented variables and zero undocumented variables after the six MUO/TIME-UP names were added to `.env.example`.
+- The generated corpus was refreshed by the workflow; the latest branch head after the README update was `a3701834275579f4a377fdb9a159ac2b3f398590`. CI/CodeQL still need final confirmation on the latest head.
+- Current readiness snapshot: 65/100 verified, 15/100 declared, 20/100 unknown; 3/4 release gates passed and one blocked. The readiness report still says `ready: false`.
