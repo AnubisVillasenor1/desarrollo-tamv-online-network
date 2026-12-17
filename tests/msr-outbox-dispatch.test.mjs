@@ -32,7 +32,7 @@ test("HMAC signature verifies exact body and timestamp and rejects tampering", (
   const body = '{"eventId":"42","eventType":"MSR_RECEIPT_ISSUED"}';
   const signature = signPayload(secret, timestamp, body);
   assert.equal(verifyPayloadSignature(secret, timestamp, body, signature), true);
-  assert.equal(verifyPayloadSignature(secret, timestamp, \`\${body} \`, signature), false);
+  assert.equal(verifyPayloadSignature(secret, timestamp, `${body} `, signature), false);
   assert.equal(verifyPayloadSignature(secret, "1797500001", body, signature), false);
   assert.equal(verifyPayloadSignature(secret, timestamp, body, "bad"), false);
 });
