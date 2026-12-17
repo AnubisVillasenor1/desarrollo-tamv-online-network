@@ -44,6 +44,8 @@
     "nanolize": "node scripts/nanolize.mjs",
     "isabella:corpus": "node scripts/build-isabella-corpus.mjs",
     "isabella:corpus:check": "node scripts/build-isabella-corpus.mjs --check",
+    "isabella:drift": "node scripts/check-isabella-drift.mjs",
+    "isabella:drift:update": "node scripts/check-isabella-drift.mjs --update",
     "isabella:static-audit": "node --experimental-strip-types scripts/tamv-static-audit.mjs",
     "corpus:inventory": "node scripts/inventory-external-corpus.mjs",
     "msr:node": "node --experimental-strip-types scripts/msr-node.mjs",
@@ -74,7 +76,9 @@
     "skills:auth0:verify": "node scripts/check-auth0-agent-skill.mjs",
     "msr-f:postgres:integration": "node --experimental-strip-types scripts/msr-f-postgres-integration.mjs",
     "derived:build": "pnpm presentation:build && pnpm isabella:corpus",
-    "derived:check": "pnpm presentation:check && pnpm isabella:corpus:check"
+    "derived:check": "pnpm presentation:check && pnpm isabella:corpus:check",
+    "research:catalog:build": "node scripts/build-research-catalog.mjs",
+    "research:catalog:check": "node scripts/build-research-catalog.mjs --check"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.201",

@@ -72,6 +72,8 @@ export function TamvAssistant({ locale = "es" }: { locale?: Locale }) {
     event.currentTarget.form?.requestSubmit()
   }
 
+  if (pathname === "/isabella") return null
+
   return (
     <div className="isabella-assistant" lang={locale}>
       <button

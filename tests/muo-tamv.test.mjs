@@ -15,3 +15,18 @@ test('missing identity rejects fail-closed',()=>assert.equal(evaluateMuoTamv({..
 test('invalid hash rejects',()=>assert.equal(evaluateMuoTamv({...valid,evidence:{present:true,refs:['ref'],hashes:['bad']}}).disposition,'REJECT'));
 test('island mode rejects external publication',()=>assert.equal(evaluateMuoTamv({...valid,mode:'island',requestedAction:'publish',authority:{granted:true,scope:['publish']}}).disposition,'REJECT'));
 test('publish requires explicit scope',()=>assert.equal(evaluateMuoTamv({...valid,requestedAction:'publish'}).disposition,'REJECT'));
+test('null input rejects without throwing',()=>{
+ assert.doesNotThrow(()=>evaluateMuoTamv(null));
+ assert.equal(evaluateMuoTamv(null).disposition,'REJECT');
+});
+test('malformed authority scope rejects without throwing',()=>{
+ for (const authority of [null, {granted:true,scope:null}, {granted:true,scope:['']}, {granted:true,scope:[42]}]) {
+  assert.doesNotThrow(()=>evaluateMuoTamv({...valid,authority}));
+  assert.equal(evaluateMuoTamv({...valid,authority}).disposition,'REJECT');
+ }
+});
+test('malformed evidence references reject',()=>{
+ for (const refs of [[], [''], [null], [42], ['valid', '']]) {
+  assert.equal(evaluateMuoTamv({...valid,evidence:{...valid.evidence,refs}}).disposition,'REJECT');
+ }
+});

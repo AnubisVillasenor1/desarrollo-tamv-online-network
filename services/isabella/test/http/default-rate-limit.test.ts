@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Request, Response } from 'express';
 import {
   createDefaultApiRateLimit,
+  createDefaultApiRequestRateLimit,
   normalizeRouteBucket,
   parseDefaultRateLimit,
 } from '../../src/http/default-rate-limit';
@@ -73,6 +74,29 @@ describe('normalizeRouteBucket', () => {
   it('conserva segmentos legibles y de versión', () => {
     expect(normalizeRouteBucket('/api/v1/isa/pipeline')).toBe('/api/v1/isa/pipeline');
     expect(normalizeRouteBucket('/api/v1/cognition/route')).toBe('/api/v1/cognition/route');
+  });
+});
+
+describe('createDefaultApiRequestRateLimit', () => {
+  it('applies one per-client budget to API requests while allowing CORS preflights', () => {
+    const middleware = createDefaultApiRequestRateLimit({
+      limiter: new FixedWindowRateLimiter(2, 60_000),
+      clientKey: (request) => request.ip || 'unknown',
+    });
+    const next = vi.fn();
+    middleware(req('GET', '/api/v1/temporal/versions'), res(), next);
+    middleware(req('GET', '/api/v1/gameover/passports'), res(), next);
+    expect(next).toHaveBeenCalledTimes(2);
+
+    const blocked = res();
+    middleware(req('GET', '/api/v1/temporal/versions'), blocked, next);
+    expect(next).toHaveBeenCalledTimes(2);
+    expect(captured(blocked).status).toBe(429);
+    expect(captured(blocked).body.scope).toBe('default-api-request');
+
+    middleware(req('OPTIONS', '/api/v1/temporal/versions'), res(), next);
+    middleware(req('GET', '/health'), res(), next);
+    expect(next).toHaveBeenCalledTimes(4);
   });
 });
 

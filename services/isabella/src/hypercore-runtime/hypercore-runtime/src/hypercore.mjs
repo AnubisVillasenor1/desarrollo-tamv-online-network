@@ -61,9 +61,21 @@ function makeCacheKey(request, policyVersion, systemVersion = 'isabella-core-v1'
   return `${request.tenantId}:${request.risk}:${policyVersion}:${systemVersion}:${promptHash}`;
 }
 
+const MAX_CACHE_ENTRIES = 500;
+const MAX_CACHE_VALUE_BYTES = 128 * 1024;
+
 export class TTLCache {
   #items = new Map();
-  constructor({ maxEntries = 500, ttlMs = 15000 } = {}) { this.maxEntries = maxEntries; this.ttlMs = ttlMs; }
+  constructor({ maxEntries = MAX_CACHE_ENTRIES, ttlMs = 15000 } = {}) {
+    if (!Number.isSafeInteger(maxEntries) || maxEntries < 1 || maxEntries > MAX_CACHE_ENTRIES) {
+      throw new RangeError('invalid_cache_capacity');
+    }
+    if (!Number.isFinite(ttlMs) || ttlMs < 1 || ttlMs > 24 * 60 * 60 * 1000) {
+      throw new RangeError('invalid_cache_ttl');
+    }
+    this.maxEntries = maxEntries;
+    this.ttlMs = ttlMs;
+  }
   get(key) {
     const item = this.#items.get(key);
     if (!item) return undefined;
@@ -71,11 +83,20 @@ export class TTLCache {
     return structuredClone(item.value);
   }
   set(key, value, ttlMs = this.ttlMs) {
+    if (typeof key !== 'string' || key.length > 512) return;
+    if (!Number.isFinite(ttlMs) || ttlMs < 1) return;
+    let serialized;
+    try {
+      serialized = JSON.stringify(value);
+    } catch {
+      return;
+    }
+    if (serialized === undefined || Buffer.byteLength(serialized, 'utf8') > MAX_CACHE_VALUE_BYTES) return;
     if (this.#items.size >= this.maxEntries && !this.#items.has(key)) {
       const oldest = this.#items.keys().next().value;
       if (oldest !== undefined) this.#items.delete(oldest);
     }
-    this.#items.set(key, { value: structuredClone(value), expiresAt: Date.now() + Math.max(1, ttlMs) });
+    this.#items.set(key, { value: structuredClone(value), expiresAt: Date.now() + ttlMs });
   }
   clear() { this.#items.clear(); }
 }
