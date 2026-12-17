@@ -284,6 +284,26 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
             allowFullScreen
             sandbox="allow-scripts allow-same-origin"
             referrerPolicy="no-referrer"
+            onLoad={() => {
+              if (!iframeRef.current || !selectedOrigin || !join ||
+                  initSentForNode.current.has(selected.node.nodeId)) return;
+              // load fires after the regional module client has executed. This
+              // recovers the init handshake if the child's first "ready" event
+              // beat React's message-listener effect.
+              initSentForNode.current.add(selected.node.nodeId);
+              iframeRef.current.contentWindow?.postMessage({
+                type: "citemesh.init",
+                token: join.token,
+                roomId,
+                region: {
+                  nodeId: selected.node.nodeId,
+                  region: selected.node.region,
+                  wsUrl: selected.node.wsUrl,
+                  measuredRttMs: selected.measuredRttMs,
+                },
+              }, selectedOrigin);
+              setStatus("Token temporal entregado al nodo " + selected.node.nodeId + " por postMessage.");
+            }}
             className="block h-[780px] w-full border-0"
           />
         </div>
