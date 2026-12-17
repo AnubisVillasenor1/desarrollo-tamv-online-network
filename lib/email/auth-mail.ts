@@ -99,7 +99,7 @@ function resolveSender(env: AuthMailEnvironment): string | null {
   }
 
   if (!domain || !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) return null
-  return \`TAMV Online Network <no-reply@\${domain}>\`
+  return "TAMV Online Network <no-reply@" + domain + ">"
 }
 
 export async function sendAuthMail(
