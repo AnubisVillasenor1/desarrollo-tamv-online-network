@@ -65,3 +65,17 @@ The current `lib/msr/v2/canonical.ts` explicitly describes its implementation as
 4. Verify same-key/same-request replay, same-key/different-request conflict, rollback when outbox insertion fails, authenticated owner isolation, and key rotation.
 5. Publish a trusted public-key manifest and independently verify an emitted receipt before describing it as publicly verifiable.
 6. Add checkpoint signature verification and an operational outbox worker before describing this as a signed, externally witnessed Merkle ledger. Distributed blockchain claims also require independent operators, a chosen consensus protocol and failure/recovery evidence.
+
+## Outbox delivery worker — hardening branch
+
+A one-shot dispatcher is now implemented in `scripts/msr-outbox-dispatch.mjs` and exposed as `pnpm msr:outbox:dispatch`. Migration `0037_msr_outbox_delivery_leases.sql` adds lease timestamps and bounded error codes so stale claims can be recovered after a worker crash.
+
+- The dispatcher is opt-in: without `MSR_OUTBOX_SINK_URL` and `MSR_OUTBOX_HMAC_SECRET`, it refuses to run.
+- Sink URLs must use HTTPS and may not contain embedded credentials or fragments.
+- Each event is sent with an HMAC-SHA-256 signature over `timestamp + "." + exact request body`, plus a stable `X-TAMV-Event-Id`.
+- The receiver must verify the signature and deduplicate the event ID. Delivery is **at-least-once**, not exactly-once; a remote success followed by a local update failure can cause a retry.
+- Failures use bounded diagnostics (HTTP status class, timeout or unreachable) rather than persisting response bodies or potentially sensitive remote errors.
+- This worker does not make the endpoint a policy evaluator, does not create distributed consensus, and does not imply that any production sink is configured.
+- Apply migration 0037 only through the repository migration runner after reviewing the migration plan. Run the focused test `pnpm exec node --test tests/msr-outbox-dispatch.test.mjs` and full CI before enabling a scheduled worker.
+
+Production activation remains blocked until a real receiver is provisioned, its HMAC verification and replay window are tested, migration 0037 is applied in staging, and delivery/recovery behavior is exercised against PostgreSQL.
