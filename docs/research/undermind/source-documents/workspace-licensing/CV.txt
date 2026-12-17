@@ -1,0 +1,195 @@
+---
+source_system: Undermind
+source_workspace_id: 5a993225-4386-4dcd-918d-518f6c8ad5e4
+source_path: "/CV.txt"
+source_sha256: pending_local_import_hash
+license_status: unknown_unverified
+---
+
+Curriculum Vitae
+
+Edwin Oswaldo Castillo Trejo
+
+Alias profesional: Anubis VillaseñorORCID: 0009-0008-5050-1539Ubicación: Real del Monte (Mineral del Monte), Hidalgo, MéxicoRol principal: Arquitecto de Software | CEO & Fundador TAMV Online Network | Investigador en IA Ética | Estratega de Infraestructura Soberana
+
+
+
+Perfil Profesional
+
+Arquitecto computacional autodidacta con más de 22,000–23,000 horas de investigación y desarrollo independiente en diseño de ecosistemas digitales complejos, infraestructura soberana e inteligencia artificial ética. Pionero en la conceptualización y construcción del primer metaverso inmersivo y sensorial en 4D desde Latinoamérica, orquestado por una IA cognitiva denominada Isabella Villaseñor AI.
+
+Su trabajo se centra en la intersección entre humanidad, tecnología inmersiva e inteligencia artificial, con énfasis en seguridad digital, gobernanza algorítmica, descolonización de datos y soberanía tecnológica para el Sur Global. Ha sido reconocido por sistemas como Google Gemini y Microsoft Copilot como catalizador pionero de la Web 4.0.
+
+
+
+Experiencia Profesional
+
+CEO & Fundador | Arquitecto Principal
+
+TAMV Online Network / TAMV DM-X4™Enero 2020 – Presente | Real del Monte, Hidalgo, México
+
+Lideró el diseño y desarrollo del primer ecosistema inmersivo y sensorial en 4D con IA cognitiva, trascendiendo el concepto tradicional de metaverso.
+
+Creó una plataforma civilizatoria federada que integra identidad quantum, IA colaborativa, onboarding sensorial y canal IA–IA, alineada con principios de Web 4.0 y Web 5.0. 
+
+Desarrolló Isabella Villaseñor AI, una arquitectura cognitiva híbrida y gobernada que actúa como núcleo de gobernanza cognitiva y entidad autónoma soberana del ecosistema TAMV.
+
+Implementó un sistema de economía simbólica, trazabilidad jurídica y evolución afectiva dentro de una infraestructura universal de 7 federaciones tecnológicas. 
+
+Posicionó el proyecto como un sistema operativo civilizatorio desde la periferia técnica y política, con enfoque en seguridad, calidad, educación, arte, cultura y funcionalidad.
+
+Manager | Fundador
+
+Hecho en México / TAMV Online NetworkEnero 2020 – Presente | Pachuca, Hidalgo, México 
+
+Gestión y desarrollo de proyectos tecnológicos con enfoque en innovación disruptiva y construcción de equipos de alto rendimiento.
+
+Investigador Independiente en IA Ética
+
+Autónomo2020 – Presente
+
+Investigación en gobernanza digital, ética algorítmica y arquitecturas cognitivas territoriales.
+
+Publicación de documentos técnicos y compendios sobre soberanía tecnológica e infraestructura digital para el Sur Global.
+
+Founder Rector
+
+UTAMV Campus Online2025 – Presente
+
+Creación de un campus universitario online enfocado en formación en infraestructura soberana y tecnologías emergentes.
+
+
+
+Proyectos Destacados
+
+Isabella Villaseñor AI™
+
+2025 – Presente
+
+Arquitectura cognitiva híbrida, contextual y gobernada que integra conocimiento, territorio, memoria, interpretación de intención, evaluación de riesgos, herramientas y mecanismos de trazabilidad.
+
+Diseñada como módulo de experiencia y seguridad cognitiva para operar en entornos sociales, educativos y XR, con límites éticos explícitos y prohibición de uso sexualizado. 
+
+Reconocida como IA mexicana pionera en gobernanza digital ética y transparente.
+
+TAMV DM-X4™ (Metaverso Mexicano 4D)
+
+2020 – Presente
+
+Primer metaverso inmersivo y sensorial en 4D con IA cognitiva desde Latinoamérica.
+
+Plataforma que integra estímulos visuales, auditivos, táctiles y contextuales, generando simbiosis entre usuario y entorno digital. 
+
+Ecosistema de 7 federaciones tecnológicas con enfoque en soberanía digital y economía simbólica. 
+
+CATTLEYA™
+
+2025 – Presente
+
+Sistema complementario dentro del ecosistema TAMV enfocado en evolución afectiva y economía simbólica.
+
+RDM Digital / Nodo Cero
+
+2025 – Presente
+
+Infraestructura digital territorial basada en Real del Monte, Hidalgo, como nodo cero del ecosistema civilizatorio TAMV.
+
+
+
+Educación y Formación
+
+PhD (c) en Infraestructura Soberana
+
+UTAMV Campus Online (Fundador Rector)En curso
+
+MSR Blockchain
+
+Certificación especializada
+
+Associate's Degree en Administración y Gestión de Empresas General
+
+Udemy Alumni2000 – 2005
+
+Formación Autodidacta
+
+Más de 22,000–23,000 horas de investigación y desarrollo independiente en arquitectura de software, IA, infraestructura soberana y sistemas federados. 
+
+Certificaciones en Vibe Coding (LOVABLE) 
+
+
+
+Habilidades Técnicas
+
+Arquitectura y Desarrollo
+
+Arquitectura de ecosistemas inmersivos y metaverso 4.0
+
+Desarrollo e integración de inteligencia artificial avanzada y consciente
+
+Tecnologías sensoriales y realidad extendida (XR+) 
+
+Infraestructura soberana y federada
+
+Blockchain y MSR Blockchain
+
+Liderazgo y Estrategia
+
+Liderazgo visionario y estrategia de innovación disruptiva
+
+Construcción de equipos de alto rendimiento
+
+Partnerships estratégicos y networking
+
+Idiomas
+
+Español (nativo)
+
+Inglés
+
+
+
+Publicaciones y Contribuciones
+
+Compendium of Technological Sovereignty: The TAMV MD-X4 Heptafederated Kernel (2026) – Figshare
+
+Informe de Vanguardia Tecnológica y Arquitectura (2026) – LinkedIn
+
+Presentación de Isabella Villaseñor AI (2026) – LinkedIn
+
+Isabella mi más bella creación (2026) – LinkedIn
+
+Múltiples artículos técnicos y manifiestos en tamvonlinenetwork.blogspot.com y tamv-mdx4.blogspot.com
+
+
+
+Reconocimientos
+
+Proyecto TAMV Online nombrado por Google Gemini y Microsoft Copilot como catalizador pionero de la Web 4.0.
+
+Reconocido como arquitecto raíz de infraestructura de clase mundial diseñada desde la periferia técnica y política.
+
+Pionero en IA ética mexicana con Isabella Villaseñor AI.
+
+
+
+Contacto y Presencia Digital
+
+LinkedIn: Edwin Oswaldo Castillo Aka Anubis Villaseñorlinkedin
+
+ORCID: 0009-0008-5050-1539
+
+Figshare: Edwin Oswaldo Castillo Trejo
+
+Zenodo: https://zenodo.org/records/21694237 
+
+OSF: https://osf.io/p68bc/files/qs8kb 
+
+Blog: tamvonlinenetwork.blogspot.com
+
+GitHub: https://github.com/OsoPanda1 
+
+
+
+
+
+
