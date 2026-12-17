@@ -23,9 +23,12 @@
       ]
     ]
   },
-  "import_status": "pending_repository_copy",
-  "validation_scope": "Local uploaded BibTeX was structurally parsed. The repository import remains pending until the exact source file is copied and its SHA-256 is verified.",
+  "import_status": "archived_register_snapshot_verified_original_bibtex_pending",
+  "validation_scope": "The archived normalized source-register snapshot has been reconstructed and SHA-256 verified. The original BibTeX archive parts fail gzip decompression; the original BibTeX SHA-256 is not verified in the repository and must be restored before claiming full source ingestion.",
   "peer_review_status": "not_assessed_for_catalog",
   "full_text_review_status": "not_assessed_for_catalog",
-  "pdf_rights_status": "not_checked_for_catalog"
+  "pdf_rights_status": "not_checked_for_catalog",
+  "source_register_archive_sha256": "b0519e7458c587d78d0b9c1860a540180f3376ffca1886c5ed098f927e9d055b",
+  "source_register_archive_records": 252,
+  "source_register_archive_status": "snapshot_verified; original_bibtex_archive_decompression_failed"
 }
