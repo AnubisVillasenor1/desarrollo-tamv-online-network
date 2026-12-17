@@ -45,15 +45,15 @@ function readOriginalBibliography() {
 function readArchivedRegisterSnapshot(manifest) {
   const archiveDir = join(bibliographyDir, "archive");
   const parts = readdirSync(archiveDir)
-    .map((name) => ({ name, match: /^source-register\\.csv\\.gz\\.part-(\\d+)\\.b64$/u.exec(name) }))
+    .map((name) => ({ name, match: /^source-register\.csv\.gz\.part-(\d+)\.b64$/u.exec(name) }))
     .filter((item) => item.match)
     .sort((left, right) => Number(left.match[1]) - Number(right.match[1]));
   if (parts.length === 0) throw new Error("No archived source-register snapshot is available.");
-  const encoded = parts.map(({ name }) => readFileSync(join(archiveDir, name), "utf8").replace(/\\s+/gu, "")).join("");
+  const encoded = parts.map(({ name }) => readFileSync(join(archiveDir, name), "utf8").replace(/\s+/gu, "")).join("");
   const csv = gunzipSync(Buffer.from(encoded, "base64")).toString("utf8");
   const digest = createHash("sha256").update(csv, "utf8").digest("hex");
   assert.equal(digest, manifest.source_register_archive_sha256, "Archived source-register snapshot SHA-256 mismatch.");
-  const rows = csv.split(/\\r?\\n/u).filter(Boolean);
+  const rows = csv.split(/\r?\n/u).filter(Boolean);
   assert.equal(rows[0], FIELDS.join(","), "Archived source-register snapshot has an unexpected header.");
   assert.equal(rows.length - 1, manifest.expected_total_register_rows, "Archived source-register snapshot has an unexpected row count.");
   return csv;
