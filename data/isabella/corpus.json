@@ -737,7 +737,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "91d0cc3135d6d1b3a47560183426e00f5e7944e4d54c4126d2f70bbfeeee4ae4",
+      "sha256": "ffb06d533d2211012e38bf98c9e617d7cf84ce31687f0f3db2555f92b89ea9e0",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -1301,8 +1301,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "bce17fee7c4c58369611912c70b0437166e55314367724c8bab76d16ff556899",
-      "byteLength": 45008,
+      "sha256": "cc4904d140d2e2c01613a2e5b5a9671ac799df7056dbc5286415d12d75b8003b",
+      "byteLength": 47843,
       "tags": [
         "institucional",
         "vision",
@@ -18229,12 +18229,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 222 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 231 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "13a1fb5e4cbbc6966b409550ddee2b1b88a61a78f668b6c065a9afc5dc6b17c8",
+      "sha256": "4f96a9b1d975c7fc2dd7bf92800d678bb0c2e05fa8265bb8d2b229d090a81f01",
       "verified": true
     },
     {
@@ -28372,6 +28372,21 @@
         "estado"
       ],
       "sha256": "3fe342454c21db646b633b0d1fb83897e06471e97cd8d9667990fc2a6ad7f223",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:estado-consolidado-de-ramas-y-migracion-17-de-diciembre-de-2026",
+      "title": "Estado consolidado de ramas y migración — 17 de diciembre de 2026",
+      "documentTitle": "README.md",
+      "path": "README.md",
+      "sectionLevel": 2,
+      "text": "## Estado consolidado de ramas y migración — 17 de diciembre de 2026\n\nLa auditoría de ramas se registra en [`docs/audits/branch-consolidation-2026-12-17.md`](docs/audits/branch-consolidation-2026-12-17.md).\n\n- **Conservar y corregir:** `feat/undermind-full-knowledge-migration-2026-12-17`. PR #28 está abierta como Draft; no es mergeable todavía.\n- **Candidatas a eliminación, tras comprobar dependencias externas:** `feat/isabella-omega-foundation-2026-12-16`, `feat/research-implementation-2026-12-15`, `feat/research-integration-2026-12-15`, `v0/anubisvillasenor-b041e74b`. No tienen commits únicos respecto a `main`.\n- **Revisión manual obligatoria:** `v0/revision-gobernanza-ux`, divergente con 13 commits únicos y 57 archivos cambiados. No borrar sin seleccionar y portar las mejoras útiles.\n- Se cerró la PR duplicada #183 en el repositorio `OsoPanda1`; sus commits y la rama fuente se conservaron. La PR canónica para el destino solicitado sigue siendo [#28](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/28).\n\n**Última corrección CI:** el job de compilación había fallado porque el guion ejecutivo HTML/Markdown estaba desactualizado. Ambos archivos se regeneraron a partir de sus fuentes versionadas. El SHA candidato anterior a la actualización del informe de ramas fue `f1ab26bd10210b1dc0cdfdc41ddb52537f245767`; el informe actualizado provoca una nueva ejecución, por lo que el resultado final de CI/CodeQL debe confirmarse en el HEAD posterior. Secret scanning pasó en `f1ab26b`.\n\n**Migración Undermind: parcial, no cerrada.** El inventario registra 69 documentos de texto, 28 informes de búsqueda, 495 entradas bibliográficas de carpeta y 239 referencias destacadas adicionales. Los recuentos son registros y no obras únicas. La ingesta de 35 fuentes seleccionadas en el corpus de recuperación de Isabella no equivale a entrenamiento de modelo. La exportación exhaustiva de todos los resultados, la transferencia binaria del PDF y la reconciliación de obras únicas siguen pendientes. Los originales permanecen intactos.\n\n**Red Hat:** el cliente OAuth 2.0 genérico y las pruebas están implementados. No se ha confirmado una adquisición real de token ni una llamada autorizada a un servicio Red Hat, porque falta fijar el producto/API concreto, los endpoints y el scope mínimo. No se inspeccionaron ni expusieron valores secretos. La existencia de variables en el entorno de despliegue no se da por probada.\n\n**Preparación de release sin incremento:** 65/100 verificado, 15/100 declarado y 20/100 desconocido; 3/4 puertas aprobadas y la puerta global sigue bloqueada (`ready=false`). Las pruebas dirigidas aprobadas en una revisión anterior no sustituyen la CI integral del HEAD actual. No hay build/deployment Vercel satisfactorio confirmado para esta rama.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "90b7e80e5e168fb376b2f239a42cff4a04b3251cbc3738ef35746f99d433cc3f",
       "verified": true
     },
     {
