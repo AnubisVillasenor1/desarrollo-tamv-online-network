@@ -2,7 +2,7 @@
 
 ## 1. Stack del repositorio central
 
-El package manifest del corte declara Node.js >=22, pnpm 12.16.1, Next.js 16.4.6, React y React DOM 19.3.1, TypeScript 7.0.2, Better Auth, Drizzle ORM y PostgreSQL por pg. Entre las dependencias de runtime también aparecen AI SDK, @ai-sdk/react, jose, Zod, componentes Base UI/shadcn, Tailwind Merge y utilidades de Vercel Analytics y Speed Insights.
+El `package.json` vigente declara Node.js 24.x (`engines`), pnpm 12.16.1, Next.js 16.5.1, React y React DOM 19.3.1, TypeScript 7.0.2, Better Auth, Drizzle ORM y PostgreSQL por pg. Entre las dependencias de runtime también aparecen AI SDK, @ai-sdk/react, jose, Zod, componentes Base UI/shadcn, Tailwind Merge y utilidades de Vercel Analytics y Speed Insights.
 
 Estas son versiones declaradas por el manifiesto de este corte, no una certificación de que sean las versiones más recientes, estén desplegadas o que las dependencias transitivas sean seguras. Las versiones exactas y el lockfile deben revisarse conjuntamente en la validación de release.
 

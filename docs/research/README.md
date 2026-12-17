@@ -22,7 +22,7 @@ The new implementation package translates the existing research and architecture
 
 ### Bibliography archive and validation
 
-The user's original `investigacion-integral.bib` is preserved byte-for-byte in six base64 parts under `bibliography/archive/`; the compressed source register is preserved in three base64 parts under the same folder. Four guide references absent from the uploaded bibliography are maintained separately in `bibliography/guide-seed-supplement.bib`. `pnpm research:catalog:extract` concatenates and decompresses the parts into working copies; `pnpm research:catalog:check` validates canonical base64, gzip integrity, original SHA-256, 248+4 record counts and key alignment. The check is part of CI. Catalog rows do not imply unique scholarly works, peer review, full-text reading, PDF rights or runtime ingestion.
+The user's original `investigacion-integral.bib` is preserved byte-for-byte in six base64 parts under `bibliography/archive/`; the compressed source register is preserved in three base64 parts under the same folder. Four guide references absent from the uploaded bibliography are maintained separately in `bibliography/guide-seed-supplement.bib`. `scripts/build-research-catalog.mjs` reassembles and decompresses the parts in memory (there is no `research:catalog:extract` script in `package.json`); `pnpm research:catalog:build` builds the normalized catalog and `pnpm research:catalog:check` validates canonical base64, gzip integrity, original SHA-256, 248+4 record counts and key alignment. The check is part of CI. Catalog rows do not imply unique scholarly works, peer review, full-text reading, PDF rights or runtime ingestion.
 
 ## Imported source artifacts
 
