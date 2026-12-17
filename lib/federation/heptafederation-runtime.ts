@@ -417,7 +417,8 @@ export async function enqueueFederationJob(input: {
   }
 }
 
-export async function claimFederationJob(node: FederationNodeIdentity, requestedLimit: number): Promise<ClaimedFederationJob | null> {
+export async function claimFederationJob(node: FederationNodeIdentity, supportedTasks: readonly FederationTask[], requestedLimit: number): Promise<ClaimedFederationJob | null> {
+  if (supportedTasks.length === 0 || !supportedTasks.every(isTask)) throw new FederationRuntimeError("NODE_TASK_CAPABILITIES_INVALID", "El nodo debe declarar tareas soportadas válidas.", 422);
   const limit = Math.max(1, Math.min(3, Math.floor(requestedLimit)));
   const client = await pool.connect();
   try {
@@ -445,10 +446,11 @@ export async function claimFederationJob(node: FederationNodeIdentity, requested
          FROM public.tamv_federation_jobs
         WHERE profile_id = $1 AND federation_code = $2
           AND attempts < max_attempts AND available_at <= clock_timestamp()
+          AND task_type = ANY($3::text[])
           AND (status IN ('queued','retry_wait') OR (status = 'leased' AND lease_expires_at <= clock_timestamp()))
         ORDER BY available_at ASC, created_at ASC
-        FOR UPDATE SKIP LOCKED LIMIT $3`,
-      [FEDERATION_PROFILE_ID, node.federationCode, limit],
+        FOR UPDATE SKIP LOCKED LIMIT $4`,
+      [FEDERATION_PROFILE_ID, node.federationCode, [...new Set(supportedTasks)], limit],
     );
     const row = selected.rows[0] as {
       job_id: string; task_type: string; payload: Record<string, unknown>; payload_sha256: string;
