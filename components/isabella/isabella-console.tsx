@@ -6,6 +6,53 @@ import { AlertTriangle, ArrowUpRight, LoaderCircle, Send, ShieldCheck } from "lu
 import { ListenButton } from "@/components/shared/listen-button";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
+type FederatedPollData = {
+  status?: unknown;
+  result?: unknown;
+  errorCode?: unknown;
+};
+
+async function waitForFederatedResult(pollUrl: string): Promise<{ content: string }> {
+  // Only poll the same-origin API path returned by TAMV; never follow a URL
+  // supplied by the user's message or by a model completion.
+  if (!pollUrl.startsWith("/api/v1/federation/jobs/")) {
+    throw new Error("FEDERATION_POLL_URL_INVALID");
+  }
+
+  for (let attempt = 0; attempt < 45; attempt += 1) {
+    const response = await fetch(pollUrl, {
+      method: "GET",
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    const payload: unknown = await response.json().catch(() => null);
+    if (!payload || typeof payload !== "object" || !("data" in payload)) {
+      throw new Error("FEDERATION_POLL_RESPONSE_INVALID");
+    }
+    const data = (payload as { data?: FederatedPollData }).data;
+    if (!data || typeof data !== "object") throw new Error("FEDERATION_POLL_RESPONSE_INVALID");
+
+    if (data.status === "succeeded") {
+      const result = data.result;
+      if (!result || typeof result !== "object" ||
+          typeof (result as { content?: unknown }).content !== "string") {
+        throw new Error("ISABELLA_F5_RESULT_INVALID");
+      }
+      return { content: (result as { content: string }).content };
+    }
+    if (data.status === "dead_letter") {
+      throw new Error(typeof data.errorCode === "string" ? data.errorCode : "FEDERATION_JOB_DEAD_LETTER");
+    }
+    if (!response.ok && response.status !== 202) {
+      throw new Error("FEDERATION_POLL_HTTP_" + response.status);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+  }
+  throw new Error("FEDERATION_JOB_TIMEOUT");
+}
+
 
 function publicError(code: string | undefined): string {
   switch (code) {
@@ -21,6 +68,18 @@ function publicError(code: string | undefined): string {
       return "Se requiere consentimiento explícito antes de enviar el mensaje al proveedor externo.";
     case "HUMAN_APPROVAL_REQUIRED":
       return "La evaluación de gobernanza requiere revisión humana adicional.";
+    case "ISABELLA_GATEWAY_AUTH_FAILED":
+      return "La clave de Vercel AI Gateway del nodo F5 no es válida o no tiene permisos.";
+    case "ISABELLA_GATEWAY_RATE_LIMITED":
+      return "Vercel AI Gateway limitó temporalmente la inferencia. El trabajo será reintentado según la política de la cola.";
+    case "ISABELLA_GATEWAY_MODEL_INVALID":
+      return "El nodo F5 necesita un modelo provider/model válido.";
+    case "FEDERATION_JOB_TIMEOUT":
+      return "Isabella aún no terminó la tarea F5. El trabajo puede seguir procesándose; consulta el estado antes de reenviarlo.";
+    case "FEDERATION_JOB_DEAD_LETTER":
+      return "La tarea F5 agotó sus reintentos y pasó a revisión operativa.";
+    case "ATTEMPTS_EXHAUSTED":
+      return "La tarea F5 agotó sus reintentos y pasó a revisión operativa.";
     default:
       return "La solicitud no pudo completarse. No se ha ejecutado ninguna acción externa desde el cliente.";
   }
@@ -62,7 +121,12 @@ export function IsabellaConsole() {
         error?: unknown;
         policyVersion?: unknown;
         acceptedLicenses?: unknown;
-        data?: { content?: unknown; governance?: { decision?: unknown; requiresHumanReview?: unknown; muo?: unknown } };
+        data?: {
+          content?: unknown;
+          status?: unknown;
+          pollUrl?: unknown;
+          governance?: { decision?: unknown; requiresHumanReview?: unknown; muo?: unknown };
+        };
       };
       if (record.error === "MUO_POLICY_CONSENT_REQUIRED" && typeof record.policyVersion === "string" && Array.isArray(record.acceptedLicenses)) {
         const licenses = record.acceptedLicenses.filter((item): item is string => typeof item === "string");
@@ -74,16 +138,31 @@ export function IsabellaConsole() {
         }]);
         return;
       }
-      if (!response.ok || record.success !== true || typeof record.data?.content !== "string") {
+      if (record.success !== true) {
         setMessages((current) => [...current, { role: "assistant", content: publicError(typeof record.error === "string" ? record.error : undefined) }]);
         return;
       }
-      const governanceNote = typeof record.data.governance?.decision === "string"
+
+      let answer: string;
+      if (response.status === 202 && record.data?.status === "queued" && typeof record.data.pollUrl === "string") {
+        const completed = await waitForFederatedResult(record.data.pollUrl);
+        answer = completed.content;
+      } else if (response.ok && typeof record.data?.content === "string") {
+        // Compatibility path: legacy synchronous model execution.
+        answer = record.data.content;
+      } else {
+        setMessages((current) => [...current, { role: "assistant", content: publicError(typeof record.error === "string" ? record.error : undefined) }]);
+        return;
+      }
+
+      const governanceNote = typeof record.data?.governance?.decision === "string"
         ? `\n\nGobernanza: ${record.data.governance.decision}.${record.data.governance.requiresHumanReview === true ? " Requiere revisión humana." : ""}`
         : "";
-      setMessages((current) => [...current, { role: "assistant", content: (record.data!.content as string) + governanceNote }]);
-    } catch {
-      setError("No se pudo contactar la API de Isabella. Revisa la conexión e inténtalo de nuevo.");
+      setMessages((current) => [...current, { role: "assistant", content: answer + governanceNote }]);
+    } catch (caught) {
+      const code = caught instanceof Error ? caught.message : "UNKNOWN";
+      setMessages((current) => [...current, { role: "assistant", content: publicError(code) }]);
+      setError("La ejecución de Isabella no terminó correctamente. No vuelvas a enviar la consulta hasta revisar el estado del trabajo.");
     } finally {
       setPending(false);
     }
