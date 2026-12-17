@@ -9,7 +9,7 @@ test("Phase 0 quality gates use a pinned package manager and reproducible comman
   const ci = await read("../.github/workflows/ci.yml")
 
   assert.equal(pkg.packageManager, "pnpm@12.16.1")
-  assert.equal(pkg.scripts.test, "node --experimental-strip-types --test tests/*.test.mjs")
+  assert.equal(pkg.scripts.test, "node --experimental-strip-types --test tests/*.test.mjs scripts/tests/*.test.mjs")
   assert.equal(pkg.scripts.typecheck, "tsc --noEmit")
   assert.match(pkg.scripts.build, /next build/)
   assert.match(ci, /pnpm install --frozen-lockfile/)
