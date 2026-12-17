@@ -571,6 +571,26 @@ export async function completeFederationJob(input: {
   }
 }
 
+export async function hasLiveFederationTaskWorker(
+  federationCode: FederationCode,
+  taskType: FederationTask,
+): Promise<boolean> {
+  if (!isFederationCode(federationCode) || !isTask(taskType)) return false;
+  const result = await pool.query(
+    `SELECT EXISTS (
+       SELECT 1
+         FROM public.tamv_federation_nodes
+        WHERE profile_id = $1
+          AND federation_code = $2
+          AND status = 'active'
+          AND last_seen_at >= clock_timestamp() - interval '90 seconds'
+          AND capabilities->'tasks' @> $3::jsonb
+     ) AS available`,
+    [FEDERATION_PROFILE_ID, federationCode, JSON.stringify([taskType])],
+  );
+  return result.rows[0]?.available === true;
+}
+
 export async function readFederationRuntimeStatus(): Promise<Array<Record<string, unknown>>> {
   const client = await pool.connect();
   try {
