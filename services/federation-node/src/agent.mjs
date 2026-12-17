@@ -49,7 +49,8 @@ const privateKey = createPrivateKey(readFileSync(privateKeyPath));
 if (privateKey.asymmetricKeyType !== "ed25519") throw new Error("NODE_PRIVATE_KEY_MUST_BE_ED25519");
 
 const pollIntervalMs = Math.max(1_000, Math.min(30_000, Number(process.env.TAMV_FEDERATION_POLL_INTERVAL_MS ?? 4_000)));
-const executorTimeoutMs = Math.max(5_000, Math.min(120_000, Number(process.env.TAMV_FEDERATION_EXECUTOR_TIMEOUT_MS ?? 45_000)));
+// Keep node task execution below the 90-second lease. Long-running tasks need lease renewal.
+const executorTimeoutMs = Math.max(5_000, Math.min(60_000, Number(process.env.TAMV_FEDERATION_EXECUTOR_TIMEOUT_MS ?? 45_000)));
 const agentVersion = "1.0.0";
 
 function supportedTasks() {
