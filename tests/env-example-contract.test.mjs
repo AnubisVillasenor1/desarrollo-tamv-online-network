@@ -53,4 +53,13 @@ test("el repositorio no usa variables fuera de .env.example", () => {
   });
   assert.deepEqual(report.undocumented, [], "toda variable leída debe estar en .env.example");
   assert.deepEqual(report.unused, [], "no debe haber variables documentadas sin uso");
+  assert.deepEqual(report.duplicates, [], "no debe haber variables duplicadas en la plantilla");
+});
+
+test("analyze detecta claves duplicadas en la plantilla", () => {
+  const report = analyze({
+    exampleText: "FOO=1\nBAR=2\nFOO=3\n",
+    sources: [{ path: "lib/x.ts", text: "process.env.FOO; process.env.BAR" }],
+  });
+  assert.deepEqual(report.duplicates, ["FOO"]);
 });

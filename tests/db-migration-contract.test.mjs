@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { auditRepositoryGaps } from "../scripts/audit-repository-gaps.mjs";
-import { classifyMigrationBaseline, createMigrationPlan, DOCUMENTED_LEGACY_COLLISIONS, LEGACY_SEQUENCE_COLLISIONS, loadMigrationFiles } from "../scripts/db-migration-contract.mjs";
+import { classifyMigrationBaseline, createMigrationPlan, DOCUMENTED_LEGACY_COLLISIONS, LEGACY_SEQUENCE_COLLISIONS, loadMigrationFiles, stripTransactionControl } from "../scripts/db-migration-contract.mjs";
 
 const identity = {
   database: "tamv_test",
@@ -248,4 +248,43 @@ test("repository gap audit warns about documented legacy collisions instead of f
   assert.deepEqual(migrationHigh, []);
   assert.equal(legacy.length, 3);
   assert.ok(legacy.every(({ severity }) => severity === "medium"));
+});
+
+test("stripTransactionControl removes the BEGIN/COMMIT wrapper that breaks migrator atomicity", () => {
+  const wrapped = "-- header\nBEGIN;\nCREATE TABLE t (id int);\nCOMMIT;\n";
+  const result = stripTransactionControl(wrapped);
+  assert.equal(result.stripped, 2);
+  assert.equal(result.sql, "-- header\n\nCREATE TABLE t (id int);\n\n");
+});
+
+test("stripTransactionControl preserves plpgsql bodies, strings and comments", () => {
+  const sql = [
+    "CREATE FUNCTION f() RETURNS trigger AS $$",
+    "BEGIN",
+    "  RAISE EXCEPTION 'append-only';",
+    "END;",
+    "$$ LANGUAGE plpgsql;",
+    "-- COMMIT; in a comment stays",
+    "INSERT INTO t VALUES ('BEGIN; not control');",
+    "SELECT CASE WHEN true THEN 1 END;",
+  ].join("\n");
+  const result = stripTransactionControl(sql);
+  assert.equal(result.stripped, 0);
+  assert.equal(result.sql, sql);
+});
+
+test("stripTransactionControl handles START TRANSACTION and COMMIT WORK variants", () => {
+  const result = stripTransactionControl("START TRANSACTION;\nSELECT 1;\nCOMMIT WORK;\n");
+  assert.equal(result.stripped, 2);
+  assert.equal(result.sql, "\nSELECT 1;\n\n");
+});
+
+test("the historical chain has exactly twelve self-wrapped migrations and all normalize cleanly", async () => {
+  const files = await loadMigrationFiles(fileURLToPath(new URL("../migrations", import.meta.url)));
+  const wrapped = files
+    .map(({ name, sql }) => ({ name, ...stripTransactionControl(sql) }))
+    .filter(({ stripped }) => stripped > 0);
+  assert.equal(wrapped.length, 12);
+  assert.ok(wrapped.every(({ stripped }) => stripped === 2));
+  assert.ok(wrapped.every(({ sql }) => !/^(BEGIN|COMMIT);$/mu.test(sql)));
 });
