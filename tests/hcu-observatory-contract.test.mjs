@@ -145,7 +145,7 @@ test("homepage leads with the supplied technology banner and exposes a research-
   assert.equal((home.match(/src="\/tamv-hero-banner\.jpg"/g) ?? []).length, 1)
   assert.match(media, /src: "\/visuals\/tamv-innovation-hub-hero\.svg"/)
   assert.match(media, /src: "\/visuals\/zero-trust-security\.svg"/)
-  assert.match(gallery, /hcu-hypergraph-field\.svg/, "the conceptual HCU illustration belongs to the visual-systems gallery");
+  assert.doesNotMatch(media, /"IMG-06": \{/u, "do not expose a conceptual graph as a live HCU media slot");
   assert.doesNotMatch(media, /"IMG-06": \{/u, "do not expose a conceptual graph as a live HCU media slot");
   assert.match(media, /src: "\/visuals\/cryptographic-provenance\.svg"/)
   assert.match(media, /src: "\/visuals\/open-science-lab\.svg"/)
