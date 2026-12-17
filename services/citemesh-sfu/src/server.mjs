@@ -763,7 +763,7 @@ async function ensurePeerPipe(room, peer) {
     }
   }
 
-  const remotePipe = await callPeer(
+  let remotePipe = await callPeer(
     peer,
     "/internal/v1/rooms/" + encodeURIComponent(room.id) + "/pipes/ensure",
     {
@@ -780,9 +780,24 @@ async function ensurePeerPipe(room, peer) {
     throw new Error("MESH_REMOTE_PIPE_INVALID");
   }
   if (state.remotePipeId && state.remotePipeId !== remotePipe.pipeId) {
+    const staleRemotePipeId = remotePipe.pipeId;
     try { state.transport.close(); } catch { /* stale pipe cleanup */ }
     room.meshPipes.delete(peer.nodeId);
-    throw new Error("MESH_REMOTE_PIPE_CHANGED_RETRY_REQUIRED");
+    state = await createMeshPipe(room, peer.nodeId).connecting;
+    remotePipe = await callPeer(
+      peer,
+      "/internal/v1/rooms/" + encodeURIComponent(room.id) + "/pipes/ensure",
+      {
+        roomId: room.id,
+        resetExisting: true,
+        expectedRemotePipeId: staleRemotePipeId,
+      },
+    );
+    if (!remotePipe || typeof remotePipe.pipeId !== "string" ||
+        !Number.isInteger(remotePipe.port) || remotePipe.port < 1 || remotePipe.port > 65535 ||
+        !isPlainObject(remotePipe.srtpParameters)) {
+      throw new Error("MESH_REMOTE_PIPE_INVALID_AFTER_RESET");
+    }
   }
   if (!state.transportConnected) {
     await state.transport.connect({
