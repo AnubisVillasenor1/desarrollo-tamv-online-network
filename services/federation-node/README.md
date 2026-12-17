@@ -9,7 +9,7 @@ Agente outbound para el perfil operativo `tamv-hepta-operational-v2`. Cada proce
 - `knowledge.lookup`: puente a un ejecutor HTTPS fijo, habilitado solo cuando se configuran URL y token.
 - `isabella.inference`: puente a un endpoint privado de Isabella configurado en el propio nodo, nunca desde el payload del trabajo.
 
-La disponibilidad de `knowledge.lookup` o `isabella.inference` depende de sus variables de entorno; el agente no declara esas capacidades cuando falta el ejecutor y el token.
+La disponibilidad de `knowledge.lookup` depende de su URL HTTPS fija y token. La inferencia F5 usa exclusivamente `https://ai-gateway.vercel.sh/v1/chat/completions`: el agente requiere modelo `provider/model` y API key de Vercel AI Gateway, y no declara esa capacidad cuando falta cualquiera de los dos.
 
 ## Aprovisionamiento de identidad
 
@@ -42,13 +42,13 @@ El endpoint devuelve el thumbprint SHA-256. Conserva ese valor en el inventario 
 | `TAMV_FEDERATION_CODE` | Un único código F1–F7 por proceso. |
 | `TAMV_NODE_PRIVATE_KEY_FILE` | Ruta local al PEM privado Ed25519. |
 | `TAMV_FEDERATION_POLL_INTERVAL_MS` | Intervalo de consulta, entre 1 y 30 segundos. |
-| `TAMV_FEDERATION_EXECUTOR_TIMEOUT_MS` | Timeout de ejecutores externos, entre 5 y 120 segundos. |
+| `TAMV_FEDERATION_EXECUTOR_TIMEOUT_MS` | Timeout de ejecutores externos, entre 5 y 60 segundos (por debajo del lease de 90 segundos). |
 | `TAMV_ISABELLA_EXECUTOR_MODEL` | ID exacto `provider/model` de Vercel AI Gateway; habilita `isabella.inference`. |
 | `TAMV_ISABELLA_EXECUTOR_TOKEN` | API key server-only de Vercel AI Gateway. |
 | `TAMV_KNOWLEDGE_EXECUTOR_URL` | Endpoint HTTPS fijo del servicio de conocimiento; habilita `knowledge.lookup`. |
 | `TAMV_KNOWLEDGE_EXECUTOR_TOKEN` | Token server-only para el servicio de conocimiento. |
 
-En producción el agente rechaza HTTP remoto, redirecciones y destinos distintos al origen del control plane. Los ejecutores externos deben usar HTTPS o loopback para desarrollo.
+En producción el agente rechaza HTTP remoto, redirecciones y destinos distintos al origen del control plane. El puente de conocimiento acepta un endpoint HTTPS fijo configurado por operador; el executor de Isabella tiene URL fija de AI Gateway. Los timeouts de tareas se limitan a 60 segundos para quedar por debajo del lease de 90 segundos.
 
 ## Ejecución local
 
