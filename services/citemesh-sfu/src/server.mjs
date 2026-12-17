@@ -704,14 +704,74 @@ async function syncProducersToPeer(room, pipeState) {
   }
 }
 
+async function resetPeerPipe(room, peer, state) {
+  const expectedRemotePipeId = state.remotePipeId;
+  try {
+    await callPeer(peer,
+      "/internal/v1/rooms/" + encodeURIComponent(room.id) + "/pipes/reset",
+      { roomId: room.id, expectedPeerPipeId: state.pipeId },
+    );
+  } catch {
+    // The peer may be offline. The next authenticated ensure can request
+    // replacement of the exact old remote pipe id.
+  }
+  try { state.transport?.close(); } catch { /* already closed */ }
+  room.meshPipes.delete(peer.nodeId);
+  emit("media.mesh.pipe.reset", {
+    roomId: room.id,
+    peerNodeId: peer.nodeId,
+    previousRemotePipeId: expectedRemotePipeId,
+  });
+  return expectedRemotePipeId;
+}
+
 async function ensurePeerPipe(room, peer) {
   const started = Date.now();
-  const state = await createMeshPipe(room, peer.nodeId).connecting;
-  if (state.connected && state.remotePipeId) return;
+  let state = await createMeshPipe(room, peer.nodeId).connecting;
+  let resetRemotePipeId = null;
+
+  if (state.connected && state.remotePipeId) {
+    const lastProbeAt = state.lastProbeAt ?? 0;
+    if (Date.now() - lastProbeAt < 15_000) return;
+    const probeStarted = Date.now();
+    try {
+      const pong = await callPeer(
+        peer,
+        "/internal/v1/mesh/ping",
+        { roomId: room.id, nodeId: config.nodeId },
+      );
+      if (pong?.nodeId !== peer.nodeId || pong?.region !== peer.region) {
+        throw new Error("MESH_PING_PEER_IDENTITY_MISMATCH");
+      }
+      state.lastProbeAt = Date.now();
+      state.probeFailures = 0;
+      peerLatencyMs.set(peer.nodeId, Date.now() - probeStarted);
+      return;
+    } catch (error) {
+      state.lastProbeAt = Date.now();
+      state.probeFailures = (state.probeFailures ?? 0) + 1;
+      log("warn", "MESH_HEALTH_PROBE_FAILED", {
+        roomId: room.id,
+        peerNodeId: peer.nodeId,
+        failures: state.probeFailures,
+        errorCode: safeErrorCode(error),
+      });
+      if (state.probeFailures < 3) return;
+      resetRemotePipeId = await resetPeerPipe(room, peer, state);
+      state = await createMeshPipe(room, peer.nodeId).connecting;
+    }
+  }
+
   const remotePipe = await callPeer(
     peer,
     "/internal/v1/rooms/" + encodeURIComponent(room.id) + "/pipes/ensure",
-    { roomId: room.id },
+    {
+      roomId: room.id,
+      ...(resetRemotePipeId ? {
+        resetExisting: true,
+        expectedRemotePipeId: resetRemotePipeId,
+      } : {}),
+    },
   );
   if (!remotePipe || typeof remotePipe.pipeId !== "string" ||
       !Number.isInteger(remotePipe.port) || remotePipe.port < 1 || remotePipe.port > 65535 ||
