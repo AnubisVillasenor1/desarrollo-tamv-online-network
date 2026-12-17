@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "tamv.undermind.reference-metadata.v1",
+  "source": {
+    "system": "Undermind",
+    "workspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+    "folder": "/investigacion-integral/",
+    "offset": 250,
+    "sourceListingUrl": "https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F"
+  },
+  "citeKeys": [
+    "Arm10",
+    "Ara19",
+    "App25",
+    "Anz20",
+    "Ama13",
+    "Ali26e",
+    "Ald16",
+    "Adk22",
+    "Ade21",
+    "Ada16"
+  ],
+  "sourceResult": "[Arm10] 6.4.2 Applying Technical Readiness Levels to Software: New Thoughts and Examples (2010)\nINCOSE International Symposium\nBy J. R. Armstrong - 9 citations - 0.5 cit./yr\nDOI: 10.1002/j.2334-5837.2010.tb01108.x\nFull text X\n\n[Ara19] LA Referencia: uma contribuição para o ecossistema de ciência aberta na América Latina (2019)\nUnknown Journal\nBy Izabel Antonina de Araújo, Luciana Gonçalves Silva Souza, Camila Mariana Aparecida da Silva - 1 citations - 0.1 cit./yr\nNo DOI found. Link: https://www.semanticscholar.org/paper/dc1d239cf3fd74a5b0fd3d68aa452e4854e42315\nFull text X\n\n[App25] Expanding ML-Documentation Standards For Better Security (2025)\n2025 IEEE 33rd International Requirements Engineering Conference Workshops (REW), pp. 275-282\nBy Cara Ellen Appel - 1 citations - 0.7 cit./yr\nDOI: 10.1109/REW66121.2025.00041\nFull text ✓\n\n[Anz20] An environment for sustainable research software in Germany and beyond: current state, open challenges, and call for action (2020)\nF1000Research\nBy H. Anzt, ..., and R. Weeber - 88 citations - 13 cit./yr\nDOI: 10.12688/f1000research.23224.1\nFull text ✓\n\n[Ama13] Rede Federada de Repositórios Institucionais de Publicações Científicas em Acesso Aberto LA Referencia : a integração da produção científica regional . (2013)\nUnknown Journal\nBy B. Amaro, ..., and S. Nakano\nNo DOI found. Link: https://www.semanticscholar.org/paper/db607a28d2b014593251079af20a3fbcefdaf19e\nFull text X\n\n[Ali26e] Auditing the Algorithmic Leviathan: A Tiered Accountability and Reporting Standards Framework for Democratic Public Administration (2026)\nStandards\nBy Haris Alibašić - 1 citations - 2.0 cit./yr\nDOI: 10.3390/standards6030033\nFull text X\n\n[Ald16] How Should We Measure the Relationship Between Code Quality and Software Sustainability ? (2016)\nUnknown Journal\nBy Aseel Aldabjan, R. Haines - 10 citations - 0.9 cit./yr\nNo DOI found. Link: https://www.semanticscholar.org/paper/3e136512d738af6755558aca16d244db40a38535\nFull text X\n\n[Adk22] Prescriptive and Descriptive Approaches to Machine-Learning Transparency (2022)\nCHI Conference on Human Factors in Computing Systems Extended Abstracts\nBy David Adkins, ..., and Polina Zvyagina - 18 citations - 3.9 cit./yr\nDOI: 10.1145/3491101.3519724\nFull text ✓\n\n[Ade21] Scaling Small; Or How to Envision New Relationalities for Knowledge Production (2021)\nUnknown Journal\nBy J. Adema, Samuel A. Moore - 20 citations - 3.5 cit./yr\nDOI: 10.16997/WPCC.918\nFull text ✓\n\n[Ada16] Modern Release Engineering in a Nutshell -- Why Researchers Should Care (2016)\n2016 IEEE 23rd International Conference on Software Analysis, Evolution, and Reengineering (SANER), pp. 78-90\nBy B. Adams, S. Mcintosh - 122 citations - 11 cit./yr\nDOI: 10.1109/SANER.2016.108\nFull text X\n\nFull text symbols - ✓ Full text available; X No full text available; … Full text download in progress\n\nUse detail_level='full' for abstracts and expanded details.\n\nLocations:\n📁 investigacion-integral/  [Adk22, Arm10, Anz20, Ald16, Ada16, Ade21, Ama13, Ara19, Ali26e, App25]  … and 250 more\n    ├── 📁 investigacion-abierta/\n    │   ├── 🔍 Infraestructura científica abierta, procedencia y evaluación verificable  [Ara19, Ade21]  … and 228 more\n    │   └── 🔍 TAMV web research evidence and source citations  [Ara19, Ama13]  … and 390 more\n    └── 🔍 Open Science governance and transparent AI infrastructure  [Ali26e, Anz20, Ade21, Ada16, App25, Adk22, Ald16, Ama13, Arm10, Ara19]  … and 238 more\n\nWhen using cite keys in your reply to the user, format as [[cite_key]](url), where url is https://doi.org/<DOI> for the DOI shown above (or the exact Link shown for papers without one), separating multiple with commas. In workspace files, keep bare [cite_key] markers with no URLs.",
+  "verification": {
+    "doiVerified": false,
+    "licenseVerified": false,
+    "sourceCompletenessVerified": false
+  }
+}
