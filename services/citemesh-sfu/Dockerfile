@@ -2,6 +2,7 @@ FROM node:24-bookworm-slim
 
 ENV NODE_ENV=production \
     NODE_OPTIONS=--disable-proto=throw \
+    MEDIASOUP_FORCE_WORKER_PREBUILT_DOWNLOAD=true \
     TMPDIR=/tmp
 
 RUN apt-get update \
