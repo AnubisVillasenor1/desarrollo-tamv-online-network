@@ -343,3 +343,32 @@ TAMV distingue explícitamente entre intención, código, pruebas, integración,
 ### Figshare account integration
 
 TAMV's research search already supports public Figshare metadata. A separate admin-gated private bridge now supports account article listing/lookup and private draft creation; it does not upload files or publish records. See [Figshare private API bridge](docs/integrations/figshare-private-api.md) and [Vercel secret setup](docs/integrations/FIGSHARE-VERCEL-SETUP.md). Configure `FIGSHARE_API_TOKEN` as a server-only Sensitive/Encrypted variable. The current branch is not yet merged or deployment-verified.
+
+
+---
+
+## Ingeniería y consolidación — corte 2026-12-17
+
+### Migración de conocimiento Undermind
+
+La importación de conocimiento se está revisando en la [PR #28](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/28). El estado es **parcial / Draft**: 69 documentos de texto y 28 informes de búsqueda profunda registrados, junto con snapshots de 495 entradas de carpetas y 239 registros adicionales de referencias destacadas. Estas cifras son registros, no obras únicas; no se afirma que todos los PDF, referencias o resultados paginados estén transferidos. Véanse el [inventario de migración](docs/research/undermind-migration/inventory-2026-12-17.json) y el [procedimiento y limitaciones](docs/research/undermind-migration/README.md).
+
+### Integración Red Hat
+
+Se añadió un adaptador genérico OAuth 2.0 client-credentials, preflight y pruebas en:
+- `lib/integrations/redhat/client.mjs`
+- `scripts/redhat-preflight.mjs`
+- `tests/redhat-oauth-client.test.mjs`
+- [Contrato de integración Red Hat](docs/integrations/redhat-oauth.md)
+
+Comandos: `pnpm redhat:preflight`, `pnpm redhat:preflight:network` y `pnpm redhat:test`. El adaptador **no equivale a una conexión Red Hat ya verificada**. Se requiere identificar el producto/API concreto y configurar `REDHAT_TOKEN_URL`, `REDHAT_API_BASE_URL`, scopes y credenciales server-only. No se debe inferir el servicio correcto solo a partir del Client ID/Client Secret. Nunca colocar el secreto en Git ni en variables `NEXT_PUBLIC_*`.
+
+### Estado de ramas y deuda técnica
+
+La auditoría de ramas comparó todas las ramas visibles con `main`. El informe con conteos ahead/behind y decisiones está en [auditoría de consolidación de ramas](docs/audits/branch-consolidation-2026-12-17.md). Cuatro ramas sin commits únicos respecto de `main` son candidatas a eliminación después de verificar PR, alias, tags y automatizaciones; `v0/revision-gobernanza-ux` tiene cambios divergentes que deben preservarse; la rama de Undermind se conserva mientras se revisa la PR. Esta integración no eliminó ramas.
+
+### Ponderación real de producción
+
+Las métricas publicadas en el apartado anterior proceden del último inventario previo, con corte 2026-12-16: 25/38 capacidades con código declarado (65,8 %), 8/38 recorridas en servidor local (21 %) y marcador de preparación 65/100 verificado. **No se aumenta esa ponderación por añadir documentos, un adaptador sin endpoint confirmado o pruebas todavía no ejecutadas en el SHA candidato.** La cifra deberá recalcularse tras ejecutar `pnpm progress:report`, `pnpm readiness:scorecard:json`, `pnpm test`, `pnpm typecheck` y `pnpm build` sobre el mismo commit y registrar resultados de staging/producción por separado.
+
+Estado de esta rama: cambios sujetos a revisión; no equivale a despliegue productivo ni a entrenamiento de un modelo fundacional propio de Isabella.
