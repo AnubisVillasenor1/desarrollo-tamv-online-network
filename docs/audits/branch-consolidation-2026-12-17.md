@@ -124,3 +124,17 @@ A two-parent merge commit was created without force-pushing or dropping either s
 - Because the corpus bot commit was made with the GitHub Actions token, the platform's new PR checks on the resulting SHA `6ee0312...` are marked `action_required`; they are not passing checks. A fresh direct repository update is required to trigger checks on the exact final tree. The global CI/CodeQL/release gates remain unapproved until then.
 - The PostgreSQL bootstrap on SHA `d2f7b96f...` found the 0037 sequence collision; it stopped before applying any migration. The outbox migration has since been moved to `0046_msr_outbox_delivery_leases.sql`. A green PostgreSQL bootstrap on the latest SHA is still required to prove that correction.
 - The generated executive presentation was refreshed to 232 test files after adding the MSR outbox test. Full CI had previously failed because the count was stale; this correction is included in the current tree but still needs a green run.
+
+
+## CI debt-reduction tranche — 2026-12-17
+
+A subsequent full-suite run exposed six unrelated/pre-existing contract defects; fixes have been committed on this branch:
+
+1. `tests/account-settings-recovery-contract.test.mjs`: replaced a malformed Unicode regular expression containing escaped backticks with an exact string assertion.
+2. `README.md`: regenerated the functional-status section from `data/production/functional-status.json` (38 functions, 25 coded/declared, eight locally checked); this preserves the source-of-truth contract.
+3. `components/tamv-section-media.tsx`: registered the existing `public/visuals/hcu-hypergraph-field.svg` asset as HCU media with bilingual alt text and provenance.
+4. `lib/integrations/registry.ts`: clarified that a Figshare token does not prove private-account access and that no webhook is declared.
+5. `lib/isabella/answer.ts`: live-price / live-exchange-rate queries (for example “precio del bitcoin hoy”) now return an explicit no-evidence response unless a real-time feed is integrated. Mention of an asset in a research corpus is not a live quote.
+6. `tests/public-api-openapi.test.mjs`: classified the three admin-only Figshare GET endpoints as private rather than leaving them unclassified.
+
+The targeted Undermind/Red Hat workflow on source SHA `24a03a2604bc5c76fc193ecfc6abdc0c49ba3267` completed with both validation and corpus-refresh jobs successful. The refresh job updated `data/isabella/corpus.json` on SHA `7d15b74e82303e7d5d2a0361950e585e13750a7c`. The current full CI must run again on the post-refresh candidate; the preceding full-suite run had failed on the six defects listed above, the duplicate migration prefix, and the stale presentation count. No full-suite pass is claimed until a fresh run completes.
