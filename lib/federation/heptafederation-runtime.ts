@@ -1,6 +1,7 @@
-import { createHash, createPublicKey, randomUUID, verify as verifySignature } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
 import { canonicalJson, sha256Hex } from "@/lib/msr/v2/canonical";
+import { verifyFederationNodeRequest } from "@/services/federation-node/src/protocol.mjs";
 
 export const FEDERATION_PROFILE_ID = "tamv-hepta-operational-v2" as const;
 export const FEDERATION_PROFILE_VERSION = "2.0.0" as const;
@@ -71,36 +72,6 @@ function isTask(value: unknown): value is FederationTask {
   return typeof value === "string" && (FEDERATION_TASKS as readonly string[]).includes(value);
 }
 
-function rawPublicKeyObject(raw: Buffer) {
-  if (raw.byteLength !== 32) {
-    throw new FederationRuntimeError("NODE_PUBLIC_KEY_INVALID", "La clave pública Ed25519 debe contener 32 bytes.", 503);
-  }
-  return createPublicKey({
-    key: Buffer.concat([ED25519_SPKI_PREFIX, raw]),
-    format: "der",
-    type: "spki",
-  });
-}
-
-function requestSigningBytes(input: {
-  method: string;
-  path: string;
-  timestamp: string;
-  nonce: string;
-  nodeId: string;
-  bodySha256: string;
-}): Buffer {
-  const fields = [
-    "TAMV:FEDERATION-NODE:REQUEST:V1",
-    input.method.toUpperCase(),
-    input.path,
-    input.timestamp,
-    input.nonce,
-    input.nodeId,
-    input.bodySha256,
-  ];
-  return Buffer.from(fields.join("\n"), "utf8");
-}
 
 async function appendFederationEvent(
   client: import("pg").PoolClient,
@@ -215,25 +186,16 @@ export async function authenticateFederationNode(request: Request): Promise<Sign
   if (keyThumbprint !== row.key_thumbprint) {
     throw new FederationRuntimeError("NODE_KEY_REGISTRY_CORRUPT", "La huella de la clave no coincide con el registro.", 503);
   }
-  const signature = Buffer.from(signatureText, "base64url");
-  if (signature.byteLength !== 64) {
-    throw new FederationRuntimeError("NODE_SIGNATURE_INVALID", "La firma Ed25519 tiene longitud incorrecta.", 401);
-  }
-  const bodyHash = sha256Hex(rawBody);
-  const signedBytes = requestSigningBytes({
+  const signatureValid = verifyFederationNodeRequest({
     method: request.method,
     path: new URL(request.url).pathname,
     timestamp,
     nonce,
     nodeId,
-    bodySha256: bodyHash,
+    rawBody,
+    publicKey: rawKey,
+    signature: signatureText,
   });
-  let signatureValid = false;
-  try {
-    signatureValid = verifySignature(null, signedBytes, rawPublicKeyObject(rawKey), signature);
-  } catch {
-    signatureValid = false;
-  }
   if (!signatureValid) {
     throw new FederationRuntimeError("NODE_SIGNATURE_INVALID", "La firma no corresponde a la clave pública registrada.", 401);
   }
