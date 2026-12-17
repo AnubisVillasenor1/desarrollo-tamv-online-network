@@ -1,0 +1,261 @@
+---
+source_system: Undermind
+source_workspace_id: 5a993225-4386-4dcd-918d-518f6c8ad5e4
+source_path: "/citimamada.txt"
+source_sha256: pending_local_import_hash
+license_status: unknown_unverified
+---
+
+IDENTIFICACIÓN Y RESUMEN EJECUTIVO (ABSTRACT)
+
+Título: Autopoiesis Cibernética e Infraestructuras Digitales Soberanas: Un Marco Arquitectónico Heptafederado para la Resiliencia Territorial y la Gobernanza Algorítmica en el Sur Global
+
+Autor: Edwin Oswaldo Castillo TrejoIdentificador Científico: ORCID 0009-0008-5050-1539Afiliación: TAMV Online Network / RDM Digital Hub, Mineral del Monte, Hidalgo, MéxicoEje Temático: Inteligencia Artificial, Redes Digitales y Ciberseguridad
+
+Resumen (Abstract)
+
+Esta investigación documenta la ingeniería, el despliegue y la validación del Runtime Constitucional Distribuido (DCR) YUN, una infraestructura de "Soberanía Digital Práctica" diseñada para mitigar la dependencia estructural de proveedores de nube centralizados. El trabajo desafía el paradigma del colonialismo de datos mediante el modelo de Autopoiesis Cibernética, permitiendo que nodos localizados generen y regulen sus propios recursos criptográficos y bases de conocimiento sin validación externa. La arquitectura se organiza en una Heptafederación coordinada por un bus de eventos asíncrono, integrando un motor de inteligencia epistémica (Ω-Core) y blindaje de criptografía post-cuántica (PQC). Los resultados obtenidos en el Nodo Cero (Real del Monte, México) demuestran una eficiencia de integración de datos (DIE) superior al 90% en la orquestación de servicios críticos (Identidad, Comercio, Memoria). Se concluye que la autonomía tecnológica es una capacidad técnica ejecutable desde la periferia mediante protocolos de confianza cero y gobernanza declarativa.
+
+Palabras Clave: Soberanía Digital, Arquitectura Heptafederada, Criptografía Post-Cuántica, Inteligencia Epistémica, Resiliencia Territorial, Ciencia Abierta (FAIR).
+
+
+
+PÁGINA 2: INTRODUCCIÓN Y PROBLEMÁTICA SOCIOTÉCNICA
+
+1.1. El Contexto del Colonialismo de Datos
+
+América Latina enfrenta una asimetría estructural donde las infraestructuras digitales operan como mecanismos de extracción de valor conductual. En este modelo, el Sur Global actúa principalmente como proveedor de datos crudos y consumidor de servicios procesados en el Norte Global, consolidando una "dependencia dócil". La mayoría de las innovaciones locales son meras traducciones de problemas ajenos que ignoran el contexto territorial.
+
+1.2. El Propósito de TAMV Online
+
+Frente a este escenario, surge el ecosistema TAMV Online (Territorio Autónomo de Memoria Viva), concebido no como una aplicación, sino como una infraestructura digital distribuida y un Sistema Digital Territorial (SDT). Su premisa fundamental es que "la tecnología es el puente entre el patrimonio y el futuro", buscando la emancipación de las comunidades locales de la intermediación extractiva.
+
+1.3. Objetivos de la Investigación
+
+Definir el marco C.R.O.W.N. como capa de gobernanza algorítmica.
+
+Describir la arquitectura técnica de la Heptafederación YUN.
+
+Validar el Isabella AI Ω-Core como un runtime de inteligencia epistémica.
+
+Presentar el blindaje jurídico-técnico RFC-0001.
+
+
+
+PÁGINA 3: MARCO TEÓRICO — AUTOPOIESIS Y ONTOLOGÍA DIGITAL
+
+2.1. Epistemología de la "Web Nativa"
+
+El sistema redefine la existencia digital a través del concepto de Web Nativa, donde los elementos fundamentales no son páginas o APIs, sino entidades ontológicas soberanas con identidad, memoria, contexto y gobernanza. La operatividad de este universo se resume en la ecuación conceptual:Web Nativa = Identidad + Contexto + Memoria + Verificación + Gobernanza + Persistencia.
+
+2.2. Autopoiesis Cibernética  
+
+Basándose en las teorías de Maturana y Varela, el sistema se define como autopoiético: posee la capacidad de generar, mantener y regular sus propios procesos y llaves criptográficas sin depender de autoridades centrales. Esta propiedad garantiza la antifragilidad (Taleb), permitiendo que el sistema active protocolos de "Modo Isla" y enrutamiento local ante fallas en la red global, asegurando un SLA de supervivencia operativa.
+
+
+
+PÁGINA 4: METODOLOGÍA I — LA ARQUITECTURA HEPTAFEDERADA YUN
+
+La implementación técnica se materializa en la Heptafederación YUN, coordinada por un bus de eventos asíncrono (YUN FederationBus) que separa el plano normativo del ejecutable.
+
+3.1. Las 7 Federaciones Operativas
+
+El núcleo operativo se fragmenta en siete dominios de autonomía especializados:
+
+F1 — Identidad Soberana (DEKATEOTL): Gestión de autenticación descentralizada (PKCE), credenciales verificables y perfiles NHI (Identidad No Humana).
+
+F2 — Patrimonio y Memoria (ANUBIS): Repositorios inmutables para la salvaguarda de la tradición oral, registros mineros y enciclopedia territorial.
+
+F3 — Turismo Inteligente (BOOKPI): Cartografía vectorial dinámica, geofencing cultural y análisis de flujos de visitantes.
+
+F4 — Economía Local (PHOENIX): Directorio de intercambio justo P2P, lealtad territorial y protección contra el drenaje de capital de plataformas extractivas.
+
+F5 — Gemelos Digitales (MDD_TAMV): Representaciones 3D/4D del territorio para simulación urbana y monitoreo ambiental.
+
+F6 — Inteligencia Colectiva (KAOS): Orquestación de agentes autónomos bajo el motor de inteligencia epistémica.
+
+F7 — Resiliencia PQC (CHRONOS): Blindaje mediante criptografía post-cuántica (Kyber/Dilithium) e inmutabilidad mediante el BookPI Ledger.
+
+
+
+PÁGINA 5: METODOLOGÍA II — EL RUNTIME DE INTELIGENCIA EPISTÉMICA (Ω-CORE)
+
+A diferencia de los modelos de lenguaje comerciales centralizados, el motor de inteligencia de TAMV opera como una capa interpretativa y ética integrada en el kernel.
+
+4.1. Pipeline de Procesamiento en 12 Capas
+
+El procesamiento cognitivo sigue una secuencia de purificación técnica y ontológica:
+
+Ingesta Sensorial: Recepción multimodal (texto, voz, telemetría).
+
+Sanitización y Normalización: Eliminación de inyecciones y normalización sintáctica.
+
+Identificación IAM/NHI: Verificación de credenciales mTLS y tokens efímeros.
+
+Clasificación de Intenciones: Identificación de 17 patrones semánticos mediante Korima Nexus.
+
+Evaluación SOUL: Verificación contra 16 políticas éticas y 7 reglas "NEVER".
+
+Recuperación Multiescalar: Extracción RAG desde Supabase y repositorios persistentes.
+
+Resonancia Afectiva (PRA): Cálculo de la vigencia del recuerdo basado en carga emocional y relevancia.
+
+Ω-Core (Razonamiento): Síntesis lógica y selección de agentes especializados (Orion, Sophia, Argus).
+
+Guardrails Secundarios: Filtrado contra sesgos y alucinaciones (Protocolo EOCT).
+
+Encapsulación Criptográfica: Cifrado de la traza de memoria con Kyber-1024.
+
+Generación y Streaming (SSE): Emisión de respuesta y síntesis de voz (220Hz).
+
+Auditoría Inmutable: Registro final en el BookPI Ledger.
+
+
+
+PÁGINA 6: METODOLOGÍA III — CAPA DE GOBERNANZA COMPUTACIONAL (C.R.O.W.N.)
+
+La gobernanza no se presenta como filosofía, sino como un Engine de Ejecución de Políticas (Policy Engine).
+
+5.1. El Marco Constitucional Declarativo
+
+La Constitución C.R.O.W.N. define las invariantes del sistema que el Runtime debe ejecutar obligatoriamente. Ningún agente o servicio puede contradecir los siete artículos fundacionales:
+
+Artículo I (Identidad): Identidad soberana e independiente de plataformas de terceros.
+
+Artículo II (Existencia): Persistencia basada en la continuidad del conocimiento, no del servidor.
+
+Artículo III (Memoria): Obligación del Olvido Activo (PRA) para evitar saturación cognitiva.
+
+Artículo V (Gobernanza): Prohibición de que la IA modifique la Constitución sin consenso humano.
+
+5.2. El Motor de Decisión
+
+El sistema convierte la intención en ejecución controlada siguiendo el flujo:Tarea → Analizador de Intención → Resolución de Capacidad → Evaluación de Política → Evaluación de Riesgo → Plan de Ejecución → Runtime.
+
+
+
+PÁGINA 7: METODOLOGÍA IV — SEGURIDAD POST-CUÁNTICA Y RESILIENCIA PQC
+
+6.1. Blindaje de Nivel Militar
+
+Para asegurar la integridad de los datos territoriales y el patrimonio histórico frente a futuras amenazas de computación cuántica, el ecosistema integra algoritmos estandarizados por el NIST:
+
+Cristales-Kyber (ML-KEM): Utilizado para el establecimiento de llaves seguras en rutas críticas.
+
+Dilithium (ML-DSA): Implementado mediante WebAssembly para la firma digital de artefactos, binarios y modelos directamente en el navegador del usuario.
+
+6.2. Arquitectura Zero-Trust
+
+El sistema implementa una malla de identidad estricta:
+
+Passwordless: Uso exclusivo de FIDO2/Passkeys para administración.
+
+Vault Integration: Los secretos nunca residen en el código fuente; se inyectan en tiempo de ejecución y rotan cada 12 horas.
+
+Aislamiento QCells: Contenedores lógicos que protegen los microservicios de compromisos transversales.
+
+
+
+PÁGINA 8: RESULTADOS I — IMPLEMENTACIÓN EN EL NODO CERO (RDM DIGITAL)
+
+El laboratorio de validación para esta arquitectura es Real del Monte, Hidalgo, transformando un territorio periférico en una "arquitectura física de datos".
+
+7.1. Transformación Phygital Territorial
+
+RDM Digital Hub se posiciona como el primer Sistema Operativo Territorial Soberano (SOT) de México, integrando:
+
+Turismo Inteligente: Cartografía vectorial offline-first con clusterización dinámica de 112 Puntos de Interés (POIs).
+
+Radio TAMV 92.5 FM: Automatización radial 24/7 mediante AzuraCast/Liquidsoap para la difusión de la memoria oral y cultura local.
+
+Comercio Soberano P2P: Directorio comercial de intercambio justo que elimina intermediarios financieros, reteniendo el valor en la comunidad.
+
+7.2. Gamificación del Patrimonio
+
+El sistema incentiva la exploración mediante rangos de prestigio (Explorador, Cronista, Minero Legendario, Guardián del Pueblo) y recompensas en RDM Points canjeables localmente, fomentando la lealtad territorial.
+
+
+
+PÁGINA 9: RESULTADOS II — MÉTRICAS DE DESEMPEÑO TÉCNICO
+
+8.1. Madurez del Ecosistema
+
+La auditoría real del monorepositorio (92.2% TypeScript) arroja los siguientes indicadores:
+
+Estado Funcional: Fase 0.8 (80% de avance real comprobable).
+
+Escala de Software: 111 páginas frontend operativas y 112 componentes UI documentados bajo principios FAIR.
+
+Eficiencia de Integración (DIE): Alcanzó un 94.2% en escenarios de estrés sistémico y orquestación multi-dominio.
+
+8.2. Resiliencia Operativa
+
+Protocolo de Modo Isla: Validado para mantener servicios críticos (Identidad, Pagos Locales) activos durante caídas simuladas de la red global de hasta 12 horas.
+
+Auditoría Forense: Registro inmutable de 535 commits con trazabilidad absoluta del origen y autoría.
+
+
+
+PÁGINA 10: DISCUSIÓN I — LA INFRAESTRUCTURA COMO ACTO POLÍTICO
+
+9.1. Deconstrucción de Dependencias
+
+La investigación demuestra que la separación entre el plano normativo (Constitución) y el ejecutable (Runtime) permite que la tecnología sea intercambiable. Las herramientas comerciales (GitHub, Vercel, Supabase) se tratan como adaptadores periféricos, mientras que el núcleo de soberanía permanece inmutable.
+
+9.2. Mitigación del Riesgo Institucional
+
+El caso de estudio evidencia que proyectos soberanos fuera del estándar corporativo sufren de censura algorítmica o "acoso infraestructural". TAMV responde a esto anclando su validez en infraestructuras de Ciencia Abierta (ORCID, Zenodo, Figshare), convirtiendo el desarrollo técnico en un objeto científico citable e inexpugnable ante suspensiones unilaterales de plataformas privadas.
+
+
+
+PÁGINA 11: DISCUSIÓN II — BLINDAJE JURÍDICO-TECNOLÓGICO RFC-0001
+
+Para proteger la infraestructura del extractivismo, se ha redactado el estándar RFC-0001, calificado con un blindaje de 9.8/10 (A+).
+
+10.1. Licenciamiento Híbrido por Capas (Zero-Lagunas)
+
+El esquema segmenta la propiedad intelectual para eliminar puntos ciegos:
+
+TAMV-PRCL v1.0 (Privada): Protege el núcleo crítico (/src/core/, /src/quantum/) como Secreto Industrial bajo el T-MEC y leyes mexicanas.
+
+TAMV-EOL v1.0 (Ética): Condiciona el uso del motor de inteligencia al respeto de la dignidad humana y al Triple Bloqueo Sexual (ontológico, semántico y conductual).
+
+TAMV-KÓRIMA (Bienes Públicos): Licencia de reciprocidad territorial que permite a comunidades federarse siempre que no haya extracción abusiva.
+
+10.2. Revocación Criptográfica de la Ley
+
+La validez legal se vincula a la ejecución técnica: la Heptafederación YUN puede revocar criptográficamente en tiempo real los tokens y certificados de cualquier nodo que incurra en violaciones estatutarias, ejecutando la sanción antes de que la prueba legal se diluya.
+
+
+
+PÁGINA 12: CONCLUSIONES Y REFERENCIAS BIBLIOGRÁFICAS
+
+Conclusiones
+
+El ecosistema TAMV y el Nodo Cero representan un acto de soberanía práctica. La investigación concluye que la independencia tecnológica no es solo un ideal político, sino una capacidad técnica ejecutable mediante ingeniería rigurosa. El éxito del proyecto radica en transformar la vulnerabilidad institucional en una arquitectura de autodefensa cognitiva que protege la dignidad humana, la memoria territorial y el futuro digital del Sur Global.
+
+Referencias
+
+Castillo Trejo, E. O. (2026). Manifiesto Definitivo de Soberanía Tecnológica: Ecosistema TAMV Online RDM Digital. Zenodo. DOI: 10.5281/zenodo.19411506.
+
+Castillo Trejo, E. O. (2026). The TAMV MD-X4 Heptafederated Kernel Compendium. Figshare. DOI: 10.6084/m9.figshare.32135386.
+
+ORCID Identifier: 0009-0008-5050-1539.
+
+NIST PQC Standards: FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA).
+
+RFC-0001: Protocolo de Gobernanza Legítima y Blindaje Jurídico-Técnico del Nodo Cero.
+
+Maturana, H. & Varela, F. (1980). Autopoiesis and Cognition: The Realization of the Living.
+
+Tononi, G. (2004). An Information Integration Theory of Consciousness.
+
+
+
+Hash de Integridad Editorial: 0xA7F3C9D2E1B4F6A8Lema: "No imitamos el futuro. Nosotros somos el futuro."
+
+ 
+
+
+
+
