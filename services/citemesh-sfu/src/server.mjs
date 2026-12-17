@@ -1,5 +1,11 @@
 import { createServer } from "node:http";
-import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import {
+  createCitemeshInternalSignature,
+  safeCompare,
+  verifyCitemeshInternalSignature,
+  verifyCitemeshJoinToken,
+} from "./security.mjs";
 import { readFile } from "node:fs/promises";
 import { cpus, loadavg, totalmem } from "node:os";
 import path from "node:path";
@@ -232,30 +238,6 @@ function log(level, code, fields = {}) {
   process.stdout.write(JSON.stringify(value) + "\n");
 }
 
-function sha256(input) {
-  return createHash("sha256").update(input).digest("hex");
-}
-
-function hmac(secret, method, pathname, timestamp, nonce, nodeId, bodyText) {
-  const message = [
-    "CITEMESH:INTERNAL:V1",
-    method.toUpperCase(),
-    pathname,
-    timestamp,
-    nonce,
-    nodeId,
-    sha256(bodyText),
-  ].join("\n");
-  return createHmac("sha256", secret).update(message, "utf8").digest("hex");
-}
-
-function timingSafeStringEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string") return false;
-  const left = Buffer.from(a, "utf8");
-  const right = Buffer.from(b, "utf8");
-  return left.length === right.length && timingSafeEqual(left, right);
-}
-
 function pruneNonceCache(now = Date.now()) {
   for (const [key, expiresAt] of nonceCache) {
     if (expiresAt <= now) nonceCache.delete(key);
@@ -339,40 +321,8 @@ async function readRawBody(req, maxBytes = MAX_INTERNAL_BODY_BYTES) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-function makeJoinToken(claims) {
-  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
-  const body = Buffer.from(JSON.stringify(claims)).toString("base64url");
-  const unsigned = header + "." + body;
-  const signature = createHmac("sha256", config.joinTokenSecret).update(unsigned).digest("base64url");
-  return unsigned + "." + signature;
-}
-
 function verifyJoinToken(token) {
-  if (typeof token !== "string" || token.length > 8192) throw new Error("JOIN_TOKEN_INVALID");
-  const parts = token.split(".");
-  if (parts.length !== 3) throw new Error("JOIN_TOKEN_INVALID");
-  const unsigned = parts[0] + "." + parts[1];
-  const expected = createHmac("sha256", config.joinTokenSecret).update(unsigned).digest("base64url");
-  if (!timingSafeStringEqual(expected, parts[2])) throw new Error("JOIN_TOKEN_SIGNATURE_INVALID");
-  let header;
-  let claims;
-  try {
-    header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
-    claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
-  } catch { throw new Error("JOIN_TOKEN_INVALID"); }
-  if (header?.alg !== "HS256" || header?.typ !== "JWT") throw new Error("JOIN_TOKEN_ALGORITHM_INVALID");
-  const now = Math.floor(Date.now() / 1000);
-  if (claims?.iss !== TOKEN_ISSUER || claims?.aud !== TOKEN_AUDIENCE) throw new Error("JOIN_TOKEN_AUDIENCE_INVALID");
-  if (typeof claims.sub !== "string" || claims.sub.length < 1 || claims.sub.length > 256) throw new Error("JOIN_TOKEN_SUBJECT_INVALID");
-  if (typeof claims.roomId !== "string" || !ROOM_ID_RE.test(claims.roomId)) throw new Error("JOIN_TOKEN_ROOM_INVALID");
-  if (!["owner", "moderator", "participant"].includes(claims.role)) throw new Error("JOIN_TOKEN_ROLE_INVALID");
-  if (!Number.isInteger(claims.iat) || !Number.isInteger(claims.exp) ||
-      claims.iat > now + TOKEN_CLOCK_SKEW_SECONDS || claims.exp <= now - TOKEN_CLOCK_SKEW_SECONDS ||
-      claims.exp - claims.iat > 3600) {
-    throw new Error("JOIN_TOKEN_EXPIRED_OR_INVALID");
-  }
-  if (claims.exp <= now) throw new Error("JOIN_TOKEN_EXPIRED");
-  return claims;
+  return verifyCitemeshJoinToken(token, { secret: config.joinTokenSecret });
 }
 
 function peerRecord(nodeId) {
@@ -399,7 +349,7 @@ function verifyInternalRequest(req, rawBody) {
   if (nonceCache.has(key)) throw new Error("INTERNAL_REPLAY_REJECTED");
   const pathname = new URL(req.url, "http://citemesh.local").pathname;
   const expected = hmac(config.meshSharedSecret, req.method, pathname, timestamp, nonce, nodeId, rawBody);
-  if (!timingSafeStringEqual(expected, signature)) throw new Error("INTERNAL_SIGNATURE_INVALID");
+  if (!safeCompare(expected, signature)) throw new Error("INTERNAL_SIGNATURE_INVALID");
   nonceCache.set(key, now + NONCE_RETENTION_MS);
   counters.internalRequests += 1;
   return nodeId;
@@ -412,7 +362,15 @@ async function callPeer(peer, pathname, payload) {
   const bodyText = JSON.stringify(payload);
   const timestamp = String(Date.now());
   const nonce = randomUUID();
-  const signature = hmac(config.meshSharedSecret, "POST", url.pathname, timestamp, nonce, config.nodeId, bodyText);
+  const signature = createCitemeshInternalSignature({
+    secret: config.meshSharedSecret,
+    method: "POST",
+    pathname: url.pathname,
+    timestamp,
+    nonce,
+    nodeId: config.nodeId,
+    rawBody: bodyText,
+  });
   let response;
   try {
     response = await fetch(url, {
@@ -456,7 +414,15 @@ async function callControlPlane(payload) {
   const bodyText = JSON.stringify(payload);
   const timestamp = String(Date.now());
   const nonce = randomUUID();
-  const signature = hmac(config.controlPlaneSecret, "POST", url.pathname, timestamp, nonce, config.nodeId, bodyText);
+  const signature = createCitemeshInternalSignature({
+    secret: config.controlPlaneSecret,
+    method: "POST",
+    pathname: url.pathname,
+    timestamp,
+    nonce,
+    nodeId: config.nodeId,
+    rawBody: bodyText,
+  });
   const response = await fetch(url, {
     method: "POST",
     redirect: "error",
@@ -1339,7 +1305,7 @@ async function createWorkers() {
 function requireMetricsAuth(req) {
   if (!config.metricsToken) return process.env.NODE_ENV !== "production";
   const actual = req.headers["x-citemesh-metrics-token"];
-  return typeof actual === "string" && timingSafeStringEqual(actual, config.metricsToken);
+  return typeof actual === "string" && safeCompare(actual, config.metricsToken);
 }
 
 function prometheusMetrics() {
