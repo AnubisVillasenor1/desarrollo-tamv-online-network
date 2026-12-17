@@ -1,0 +1,233 @@
+# Reference inventory batch — investigacion-integral — offset 50
+
+Source workspace: 35383148-1cf7-4662-8e78-a2ce27051a53
+Source folder: /investigacion-integral/
+Source application: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F
+
+Status: source listing captured; DOI and license not independently verified.
+
+~~~text
+/investigacion-integral/
+  📁 blockchain-evolution/
+  📁 federacion/
+  📁 gobernanza-comunitaria/
+  📁 ia-agentes-y-gobernanza/
+  📁 investigacion-abierta/
+  📁 isabella-native-llm-corpus/
+  📝 Mapa maestro de evidencia
+  📝 Guía manual de integración de investigación TAMV
+  📝 TAMV-literature-roadmap-v1.md
+  🔍 Open Science governance and transparent AI infrastructure
+  🔍 Isabella native LLM corpus and retrieval architecture
+  🔍 Arquitecturas soberanas, gobernanza IA y ecosistemas digitales
+  🔍 IA confiable, agentes y seguridad de producción
+  Papers (showing 51-100 of 260):
+    [Soi22] Creating lightweight FAIR Digital Objects with RO-Crate (2022)
+    Research Ideas and Outcomes
+    By Stian Soiland-Reyes, ..., and Paul Groth - 17 citations - 4.1 cit./yr
+    Full text ✓
+    [Soi21] Packaging research artefacts with RO-Crate (2021)
+    ArXiv
+    By Stian Soiland-Reyes, ..., and C. Goble - 299 citations - 56 cit./yr
+    Full text ✓
+    [Soa25] The Backbone of Participatory Science: Reframing Citizen Observatories as Research Infrastructures (2025)
+    Sustainability
+    By Karen Soacha-Godoy, ..., and J. Piera - 9 citations - 5.7 cit./yr
+    Full text ✓
+    [Smi16] Software citation principles (2016)
+    PeerJ Prepr., pp. e2169
+    By Arfon M. Smith, D. Katz, Kyle E. Niemeyer - 294 citations - 29 cit./yr
+    Full text ✓
+    [Sil23] Acceso Abierto a la producción científica en América Latina: iniciativas, desafíos e impactos (2023)
+    Hipertext.net
+    By Fabiano Couto Corrêa da Silva - 2 citations - 0.7 cit./yr
+    Full text ✓
+    [Sil22b] The Platformization of Science: Towards a Scientific Digital Platform Taxonomy (2022)
+    Minerva, pp. 1-29
+    By Victo José da Silva, Tulio Chiarini - 23 citations - 5.6 cit./yr
+    Full text ✓
+    [Sie26b] MOTIVE Gateway: Architectural Enforcement of AI Governance for Enterprise LLM Integration (2026)
+    International Conference on Enterprise Information Systems, pp. 1633-1640
+    By Amadou Sienou
+    Full text X
+    [Sch26g] Application of Technology Readiness Level to Research Software (2026)
+    Proceedings of the 2026 1st International Workshop on Software Engineering and Research Software
+    By T. Schlauch, Carina Haupt - 1 citations - 1.5 cit./yr
+    Full text X
+    [Sch25c] Ensuring Syntactic Interoperability Using Consumer‐Driven Contract Testing (2025)
+    Software Testing
+    By Georg-Daniel Schwarz, Felix Quast, Dirk Riehle - 6 citations - 4.0 cit./yr
+    Full text X
+    [Sch24c] Signing in Four Public Software Package Registries: Quantity, Quality, and Influencing Factors (2024)
+    2024 IEEE Symposium on Security and Privacy (SP), pp. 1160-1178
+    By Taylor R. Schorlemmer, ..., and James C. Davis - 23 citations - 8.0 cit./yr
+    Full text ✓
+    [Sau10] Integration maturity metrics: Development of an integration readiness level (2010)
+    Inf. Knowl. Syst. Manag., pp. 17-46
+    By Brian J. Sauser, ..., and J. Ramírez-Márquez - 116 citations - 6.9 cit./yr
+    Full text X
+    [Sau09] 3.1.1 Defining an Integration Readiness Level for Defense Acquisition (2009)
+    INCOSE International Symposium
+    By Brian J. Sauser, ..., and Suzanne E. McGrory - 51 citations - 2.9 cit./yr
+    Full text X
+    [Sam22] Computational reproducibility of Jupyter notebooks from biomedical publications (2022)
+    GigaScience
+    By Sheeba Samuel, D. Mietchen - 85 citations - 20 cit./yr
+    Full text ✓
+    [Sab25] AI4DVault: A Registry Architecture for Securing the AI4D Supply Chain (2025)
+    2025 Cybersecurity4D (C4D), pp. 1-11
+    By Aminata Sabané, T. Bissyandé
+    Full text ✓
+    [Roz21] Analysis of the Potentials of Blockchain for the Governance of Global Digital Commons (2021)
+    Frontiers in Blockchain
+    By David Rozas, Antonio Tenorio-Fornés, Samer Hassan - 33 citations - 5.9 cit./yr
+    Full text ✓
+    [Rot24] Securing Federated Platforms (2024)
+    Journal of Online Trust and Safety
+    By Yoel Roth, Samantha Lai - 7 citations - 2.5 cit./yr
+    Full text ✓
+    [Ros21] From community networks to shared networks: the paths of Latin-Centric Indigenous networks to a pluriversal internet (2021)
+    Information, Communication & Society, pp. 2326 - 2344
+    By Fernanda R. Rosa - 14 citations - 2.7 cit./yr
+    Full text ✓
+    [Rom26b] Open source technology readiness level assessment and application to the case study of distributed recycling for additive manufacturing (2026)
+    Technological Forecasting and Social Change
+    By Alessia Romani, ..., and Joshua M. Pearce
+    Full text X
+    [Rom23] Open Datasheets: Machine-readable Documentation for Open Datasets and Responsible AI Assessments (2023)
+    ArXiv
+    By A. C. Roman, ..., and J. Lavista Ferres - 13 citations - 4.3 cit./yr
+    Full text ✓
+    [Rob24] Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (2024)
+    Unknown Journal
+    By K. Roberts - 483 citations - 166 cit./yr
+    Full text X
+    [Raj22] From Algorithmic Audits to Actual Accountability: Overcoming Practical Roadblocks on the Path to Meaningful Audit Interventions for AI Governance (2022)
+    Proceedings of the 2022 AAAI/ACM Conference on AI, Ethics, and Society
+    By I. Raji - 8 citations - 1.8 cit./yr
+    Full text X
+    [Raj20] Closing the AI accountability gap: defining an end-to-end framework for internal algorithmic auditing (2020)
+    Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency
+    By I. Raji, ..., and Parker Barnes - 2000 citations - 288 cit./yr
+    Full text ✓
+    [Raj12] Defining and Evaluating a Measure of Open Source Project Survivability (2012)
+    IEEE Transactions on Software Engineering, pp. 163-174
+    By Uzma Raja, Marietta J. Tretter - 55 citations - 3.7 cit./yr
+    Full text X
+    [Pus22] Data Cards: Purposeful and Transparent Dataset Documentation for Responsible AI (2022)
+    Proceedings of the 2022 ACM Conference on Fairness, Accountability, and Transparency
+    By Mahima Pushkarna, A. Zaldivar, Oddur Kjartansson - 433 citations - 92 cit./yr
+    Full text ✓
+    [Pue24c] Propuesta de un Entorno Multimodelo de Madurez para Software Libre y su Aplicación a Plataformas de Aprendizaje Automático (2024)
+    2024 IEEE VII Congreso Internacional en Inteligencia Ambiental, Ingeniería de Software y Salud Electrónica y Móvil (AmITIC), pp. 1-6
+    By José de Jesús Jiménez Puello, Javier E. Sanchez-Galan, D. Dominguez - 1 citations - 0.4 cit./yr
+    Full text X
+    [Pod19] Sustaining platforms as commons: perspectives on participation, infrastructure, and governance (2019)
+    CoDesign, pp. 243 - 255
+    By Giacomo Poderi - 39 citations - 5.2 cit./yr
+    Full text X
+    [Pin26b] Operational Assurance for LLM-Based Systems under Governance Opacity (2026)
+    Unknown Journal
+    By P. Pinacho-Davidson
+    Full text ✓
+    [Pet09] Introducing the OpenSource Maturity Model (2009)
+    2009 ICSE Workshop on Emerging Trends in Free/Libre/Open Source Software Research and Development, pp. 37-41
+    By E. Petrinja, Ranga Nambakam, A. Sillitti - 67 citations - 3.8 cit./yr
+    Full text X
+    [Per11] Reproducible software vs. reproducible research (2011)
+    Unknown Journal
+    By Fernando Pérez, Helen
+    Full text X
+    [Pat23] Making Biomedical Research Software FAIR: Actionable Step-by-step Guidelines with a User-support Tool (2023)
+    Scientific Data
+    By Bhavesh Patel, ..., and Zi-Cheng Hu - 21 citations - 6.1 cit./yr
+    Full text ✓
+    [Par25c] A Polycentric Governance Lens on Data Infrastructures (2025)
+    Computer Supported Cooperative Work (CSCW), pp. 1121 - 1157
+    By Elena Parmiggiani, N. K. Amagyei - 3 citations - 2.9 cit./yr
+    Full text ✓
+    [Pap26c] Closing the AI Trust Gap: The Case for Independent Certification for Trustworthy AI (2026)
+    ArXiv
+    By T. Papakonstantinou, ..., and Catherine Feldman
+    Full text ✓
+    [Pal24b] Research Data Repositories from Latin America: Analysis and Proposal of Library Functions to Implement Open Science (2024)
+    Mousaion: South African Journal of Information Studies
+    By Juan Miguel Palma, G. A. Torres Vargas
+    Full text X
+    [Pad26b] End-to-End Provenance Management for Scientific Workflows with the yProv Ecosystem (2026)
+    2026 IEEE International Conference on eScience (eScience), pp. 820-821
+    By Gabriele Padovani, ..., and S. Fiore
+    Full text X
+    [Oje26] Audit Trails for Accountability in Large Language Models (2026)
+    ArXiv
+    By Victor Ojewale, H. Suresh, S. Venkatasubramanian - 24 citations - 27 cit./yr
+    Full text ✓
+    [Oje24] Towards AI Accountability Infrastructure: Gaps and Opportunities in AI Audit Tooling (2024)
+    Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems
+    By Victor Ojewale, ..., and I. Raji - 113 citations - 40 cit./yr
+    Full text ✓
+    [Nye25b] The process and value of reprogramming a legacy global hydrological model (2025)
+    Geoscientific Model Development
+    By Emmanuel Nyenah, ..., and R. Reinecke - 2 citations - 1.6 cit./yr
+    Full text X
+    [Nye24] Software sustainability of global impact models (2024)
+    Geoscientific Model Development
+    By Emmanuel Nyenah, ..., and R. Reinecke - 4 citations - 2.0 cit./yr
+    Full text ✓
+    [Nur26] From Active to Zombie: A Literature Review on Bus Factor's Role in Open Source Project Lifecycle Decline (2026)
+    Journal of Electrical Engineering and Computer (JEECOM)
+    By Beni Nurfauzi, K. Kusrini
+    Full text ✓
+    [Nis23] Artificial Intelligence Risk Management Framework (AI RMF 1.0) (2023)
+    Unknown Journal
+    By AI Nist, Secretary Gina M. Raimondo, Laurie Locascio - 2077 citations - 530 cit./yr
+    Full text X
+    [Nic23] Mastodon Rules: Characterizing Formal Rules on Popular Mastodon Instances (2023)
+    Companion Publication of the 2023 Conference on Computer Supported Cooperative Work and Social Computing
+    By Matthew N. Nicholson, Brian C. Keegan, Casey Fiesler - 29 citations - 9.1 cit./yr
+    Full text ✓
+    [Ney19] Open Scholarship and the need for collective action (2019)
+    Unknown Journal
+    By C. Neylon, ..., and L. Sesink - 7 citations - 1.0 cit./yr
+    Full text X
+    [Ney17] Sustaining Scholarly Infrastructures through Collective Action: The lessons that Olson can teach us (2017)
+    bioRxiv
+    By C. Neylon - 3 citations - 0.3 cit./yr
+    Full text ✓
+    [New22] Sigstore: Software Signing for Everybody (2022)
+    Proceedings of the 2022 ACM SIGSAC Conference on Computer and Communications Security
+    By Zachary Newman, J. Meyers, Santiago Torres-Arias - 164 citations - 40 cit./yr
+    Full text ✓
+    [Mur26b] Federating Governance: How Community Rules Scale with Mastodon Servers (2026)
+    Proceedings of the ACM on Human-Computer Interaction, pp. 1 - 28
+    By R. Muralidharan, Yong-Yeol Ahn, B. Truong
+    Full text X
+    [Mou22] Connecting the building blocks of Open Science: an ecological approach (2022)
+    Septentrio Conference Series
+    By P. Mounier - 3 citations - 0.7 cit./yr
+    Full text ✓
+    [Mor21e] Traceability for Trustworthy AI: A Review of Models and Tools (2021)
+    Big Data Cogn. Comput., pp. 20
+    By Marçal Mora-Cantallops, ..., and M. Sicilia - 113 citations - 20 cit./yr
+    Full text ✓
+    [Mor18c] A Templating System to Generate Provenance (2018)
+    IEEE Transactions on Software Engineering, pp. 103-121
+    By L. Moreau, ..., and Heather S. Packer - 116 citations - 13 cit./yr
+    Full text ✓
+    [Mor10] The Foundations for Provenance on the Web (2010)
+    Found. Trends Web Sci., pp. 99-241
+    By L. Moreau - 305 citations - 19 cit./yr
+    Full text X
+    [Moo15] Communities in Context: Taking Control of Their Tools in Common(s) (2015)
+    J. Community Informatics
+    By A. de Moor - 3 citations - 0.3 cit./yr
+    Full text X
+
+Full text symbols - ✓ Full text available; X No full text available; … Full text download in progress
+
+Use detail_level='full' for abstracts and expanded details.
+
+When presenting papers in your reply, fetch their DOIs with get_reference_info (include=['links']) and present cite keys as [[cite_key]](https://doi.org/<DOI>). Use the Link returned by get_reference_info for papers without a DOI.
+
+When mentioning this folder to the user, include its web-app link: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=<its URL-encoded path> (folder paths end with '/')
+~~~
