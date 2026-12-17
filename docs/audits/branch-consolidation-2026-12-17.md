@@ -14,7 +14,7 @@ The table is based on GitHub's compare endpoint against `main`, not on branch na
 | Branch | Ahead | Behind | Files changed in compare | Decision |
 |---|---:|---:|---:|---|
 | `main` | — | — | — | **KEEP** — canonical integration branch; enable protection. |
-| `feat/undermind-full-knowledge-migration-2026-12-17` | 146 | 2 | 139 | **KEEP / IMPLEMENT** — PR #28 open, draft. Large import; review CI and source completeness, then merge only after gates. |
+| `feat/undermind-full-knowledge-migration-2026-12-17` | 163 | 2 | 149 | **KEEP / IMPLEMENT** — PR #28 open, draft. Large import; review CI and source completeness, then merge only after gates. |
 | `feat/isabella-omega-foundation-2026-12-16` | 0 | 16 | 0 | **DELETE CANDIDATE** — no unique commits versus main in current comparison. Confirm no open PR, deployment alias or external automation depends on the name before deletion. |
 | `feat/research-implementation-2026-12-15` | 0 | 117 | 0 | **DELETE CANDIDATE** — no unique commits versus main in current comparison. Confirm no external dependency before deletion. |
 | `feat/research-integration-2026-12-15` | 0 | 43 | 0 | **DELETE CANDIDATE** — no unique commits versus main in current comparison. Confirm no external dependency before deletion. |
