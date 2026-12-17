@@ -1301,8 +1301,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "8ff61f81dc682a1e932aedfe8c4f3760d60ded74586ccab410604fcbc8bac601",
-      "byteLength": 40632,
+      "sha256": "b23a254c2f577db2209ade50adc7d13cc0525cec65225d1965541eeeb9f8ac24",
+      "byteLength": 42473,
       "tags": [
         "institucional",
         "vision",
@@ -28435,6 +28435,21 @@
       "verified": true
     },
     {
+      "id": "doc:readme-md:evidencia-mas-reciente-de-ci",
+      "title": "Evidencia más reciente de CI",
+      "documentTitle": "README.md",
+      "path": "README.md",
+      "sectionLevel": 3,
+      "text": "### Evidencia más reciente de CI\n\n- Ejecución dirigida: [50113418333](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50113418333) — pruebas de migración, generación y prueba del corpus Isabella, pruebas OAuth Red Hat y generación del manifiesto de hashes: **aprobadas** en ese SHA.\n- Escaneo de secretos: aprobado en el último SHA revisado.\n- CI integral: pendiente de resultado final en el SHA más reciente.\n- CodeQL: en ejecución en la última consulta.\n- Checks de Vercel: fallidos por límite de compilaciones de la cuenta; no constituyen una compilación de aplicación aprobada.\n- La PR #28 permanece Draft y GitHub reporta que no está lista para fusionarse; debe actualizarse contra `main` y volver a validar antes de cerrar.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "215fd258cfb7b765dcb2c8262dd42adcaf610ec828d61a95672880f6fc6b1ec7",
+      "verified": true
+    },
+    {
       "id": "doc:readme-md:figshare-account-integration",
       "title": "Figshare account integration",
       "documentTitle": "README.md",
@@ -28552,6 +28567,21 @@
         "estado"
       ],
       "sha256": "7959e77e69bd3a73bf968dca6234598a9668c038b570f245135d3070167a3009",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:isabella-orion-conexion-del-corpus-de-investigacion",
+      "title": "Isabella / ORION — conexión del corpus de investigación",
+      "documentTitle": "README.md",
+      "path": "README.md",
+      "sectionLevel": 3,
+      "text": "### Isabella / ORION — conexión del corpus de investigación\n\nSe añadieron 35 fuentes técnicas seleccionadas de la migración de Undermind al registro de fuentes de `scripts/build-isabella-corpus.mjs`: los 28 informes de búsqueda profunda y siete documentos de investigación/arquitectura elegidos. El workflow regenera `data/isabella/corpus.json`, valida sus hashes y prueba que la recuperación incluya las fuentes nuevas. La ejecución 50113418333 aprobó las pruebas del importador, el corpus ORION, el adaptador OAuth Red Hat y el manifiesto SHA-256.\n\nLa selección excluye deliberadamente CV, cartas personales/de afiliación, PDF sin bytes y manuscritos no aprobados. El índice de recuperación permite a Isabella consultar contexto documental local con rutas y hashes; **no entrena por sí mismo el LLM generativo ni convierte el clasificador binario nativo en un modelo fundacional**. El entrenamiento continúa sujeto al contrato de consentimiento y revisión descrito en [runtime ML nativo](docs/architecture/isabella-native-ml-runtime.md).",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "05898db867c4c1fd9dc8bb6f964b1f827e6c3d595aac1f917d1ff27e40afdc38",
       "verified": true
     },
     {
