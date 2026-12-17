@@ -3,8 +3,8 @@ import {
   createHash,
   createPrivateKey,
   randomBytes,
-  sign as signMessage,
 } from "node:crypto";
+import { signFederationNodeRequest } from "./protocol.mjs";
 import { readFileSync } from "node:fs";
 import os from "node:os";
 
@@ -63,17 +63,6 @@ function supportedTasks() {
   return result;
 }
 
-function requestBytes(method, path, timestamp, nonce, bodyHash) {
-  return Buffer.from([
-    "TAMV:FEDERATION-NODE:REQUEST:V1",
-    method.toUpperCase(),
-    path,
-    timestamp,
-    nonce,
-    nodeId,
-    bodyHash,
-  ].join("\n"), "utf8");
-}
 
 async function signedRequest(path, payload) {
   const target = new URL(path, controlPlane);
@@ -81,12 +70,15 @@ async function signedRequest(path, payload) {
   const body = JSON.stringify(payload);
   const timestamp = String(Date.now());
   const nonce = randomBytes(24).toString("base64url");
-  const bodyHash = createHash("sha256").update(body, "utf8").digest("hex");
-  const signature = signMessage(
-    null,
-    requestBytes("POST", target.pathname, timestamp, nonce, bodyHash),
+  const signature = signFederationNodeRequest({
+    method: "POST",
+    path: target.pathname,
+    timestamp,
+    nonce,
+    nodeId,
+    rawBody: body,
     privateKey,
-  ).toString("base64url");
+  });
 
   const response = await fetch(target, {
     method: "POST",
