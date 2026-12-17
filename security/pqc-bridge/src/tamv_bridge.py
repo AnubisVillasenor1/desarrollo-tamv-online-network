@@ -17,7 +17,8 @@ def validate_url(url:str)->None:
     u=urlsplit(url)
     if u.scheme!="https" or u.hostname not in {"github.com","gitlab.com"} or u.username or u.password or u.port not in (None,443) or u.query or u.fragment:
         raise PermissionError("SOURCE_URL_NOT_ALLOWED")
-    if not re.fullmatch(r"/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\\.git)?/?",u.path):
+    parts=[part for part in u.path.strip("/").split("/") if part]
+    if len(parts)!=2 or any(part in {".",".."} for part in parts) or any(not re.fullmatch(r"[A-Za-z0-9_.-]+",part) for part in parts):
         raise PermissionError("SOURCE_URL_NOT_ALLOWED")
 
 def git(*args:str)->str:
