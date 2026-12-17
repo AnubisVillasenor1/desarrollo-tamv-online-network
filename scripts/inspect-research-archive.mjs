@@ -22,7 +22,8 @@ function inspect(prefix, pattern) {
       parts: parts.length,
       bytes: decoded.length,
       sha256: createHash("sha256").update(decoded).digest("hex"),
-      records: prefix.endsWith(".bib") ? [...text.matchAll(/@[A-Za-z][A-Za-z0-9_-]*\s*[({]\s*[^,\s]+\s*,/gu)].length : text.split(/\r?\n/u).length - 1,
+      records: prefix.endsWith(".bib") ? [...text.matchAll(/@[A-Za-z][A-Za-z0-9_-]*\s*[({]\s*[^,\s]+\s*,/gu)].length : text.split(/\r?\n/u).filter(Boolean).length - 1,
+      header: prefix.endsWith(".csv.gz") ? text.split(/\r?\n/u)[0] : undefined,
     };
   } catch (error) {
     return { prefix, ok: false, parts: parts.length, error: error instanceof Error ? error.message : "decode failed" };
