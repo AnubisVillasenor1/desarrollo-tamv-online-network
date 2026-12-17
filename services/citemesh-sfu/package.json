@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "build:client": "esbuild src/client.mjs --bundle --platform=browser --format=esm --target=es2022 --outfile=public/citemesh-client.js",
     "start": "node --experimental-strip-types src/server.mjs",
@@ -12,7 +14,7 @@
   },
   "dependencies": {
     "esbuild": "0.28.2",
-    "mediasoup": "3.34.1",
+    "mediasoup": "3.34.0",
     "mediasoup-client": "3.27.1",
     "ws": "8.23.1"
   }
