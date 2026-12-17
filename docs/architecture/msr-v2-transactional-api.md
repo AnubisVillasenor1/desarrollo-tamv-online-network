@@ -68,7 +68,7 @@ The current `lib/msr/v2/canonical.ts` explicitly describes its implementation as
 
 ## Outbox delivery worker — hardening branch
 
-A one-shot dispatcher is now implemented in `scripts/msr-outbox-dispatch.mjs` and exposed as `pnpm msr:outbox:dispatch`. Migration `0037_msr_outbox_delivery_leases.sql` adds lease timestamps and bounded error codes so stale claims can be recovered after a worker crash.
+A one-shot dispatcher is now implemented in `scripts/msr-outbox-dispatch.mjs` and exposed as `pnpm msr:outbox:dispatch`. Migration `0046_msr_outbox_delivery_leases.sql` adds lease timestamps and bounded error codes so stale claims can be recovered after a worker crash.
 
 - The dispatcher is opt-in: without `MSR_OUTBOX_SINK_URL` and `MSR_OUTBOX_HMAC_SECRET`, it refuses to run.
 - Sink URLs must use HTTPS and may not contain embedded credentials or fragments.
