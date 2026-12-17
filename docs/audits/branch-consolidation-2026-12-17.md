@@ -63,3 +63,44 @@ git rev-list --left-right --count origin/main...origin/feat/research-integration
 - Targeted workflow [50114026629](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50114026629) passed importer tests, corpus generation/tests, Red Hat OAuth tests, progress/readiness reports, environment-variable audit and SHA-256 manifest generation. `pnpm env:check` equivalent reported 126 documented variables and zero undocumented variables after the six MUO/TIME-UP names were added to `.env.example`.
 - The generated corpus was refreshed by the workflow; the latest branch head after the README update was `a3701834275579f4a377fdb9a159ac2b3f398590`. CI/CodeQL still need final confirmation on the latest head.
 - Current readiness snapshot: 65/100 verified, 15/100 declared, 20/100 unknown; 3/4 release gates passed and one blocked. The readiness report still says `ready: false`.
+
+
+## Branch disposition refreshed — 2026-12-17T17:33Z
+
+The destination repository currently exposes seven branches:
+
+| Branch | Comparison with `main` | Recommendation | Reason |
+|---|---|---|---|
+| `main` | canonical base | KEEP | Current target base; branch protection is not enabled according to the API snapshot. |
+| `feat/undermind-full-knowledge-migration-2026-12-17` | 173 commits ahead, 2 behind; 151 files in PR #28 | KEEP / CORRECT | Only branch carrying the current migration + Isabella corpus + Red Hat adapter tranche. PR #28 is still Draft and GitHub reports `mergeable=false`. |
+| `feat/isabella-omega-foundation-2026-12-16` | 0 ahead, 16 behind | DELETE CANDIDATE | No unique commits relative to main; retain only if an external deployment still references it. |
+| `feat/research-implementation-2026-12-15` | 0 ahead, 117 behind | DELETE CANDIDATE | No unique commits relative to main. |
+| `feat/research-integration-2026-12-15` | 0 ahead, 43 behind | DELETE CANDIDATE | No unique commits relative to main. |
+| `v0/anubisvillasenor-b041e74b` | 0 ahead, 188 behind | DELETE CANDIDATE | No unique commits relative to main. |
+| `v0/revision-gobernanza-ux` | 13 ahead, 246 behind; 57 changed files | REVIEW / PORT SELECTIVELY | Contains unique commits and divergent UI/API work; do not delete until its 13 unique commits and 57 file changes are triaged. |
+
+No branch was deleted. The connected GitHub toolset does not expose a branch-delete operation. The four delete candidates are safe only from a commit-reachability perspective, not from deployment, external automation, or human-workflow perspective.
+
+### Duplicate pull request consolidation
+
+- Closed [OsoPanda1/desarrollo-tamv-online-network PR #183](https://github.com/OsoPanda1/desarrollo-tamv-online-network/pull/183) as a duplicate of the explicitly selected destination PR #28. The source branch and commits remain intact.
+- Keep [AnubisVillasenor1/desarrollo-tamv-online-network PR #28](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/28) open as Draft. It must not be merged while it is divergent/unmergeable and the full CI/CodeQL checks have not passed on the final SHA.
+
+### CI failure triage
+
+At SHA `e6ea56047b5575e4fc04e161dc7211ae1ee8a24b`, CI failed in `Validate generated presentation` because `docs/presentation/tamv-executive-brief.{html,md}` were stale. Both generated files were rebuilt from the source scorecard, historical deployment observation, package metadata and current test-file count. New candidate SHA: `f1ab26bd10210b1dc0cdfdc41ddb52537f245767`.
+
+At that SHA:
+- Secret scanning: passed.
+- Targeted Undermind/Red Hat validation: passed on earlier SHA `e6ea560...`; this specific targeted workflow has not yet been observed on `f1ab26b...`.
+- Full CI: in progress.
+- CodeQL: in progress.
+- Vercel deployment/build: not confirmed; previous checks hit account build-rate limits.
+- Readiness score remains 65/100 verified, 15/100 declared, 20/100 unknown; release gates 3/4, global `ready=false`. No readiness uplift was awarded for code that has not passed the final checks.
+
+### Remaining branch consolidation work
+
+1. Resolve the two-commit divergence between current `main` and the migration branch without dropping either the MSR outbox hardening or migration commits.
+2. Wait for CI/CodeQL on the current candidate SHA; address any new failures rather than bypassing gates.
+3. Review the 13 unique commits in `v0/revision-gobernanza-ux` before porting or retiring that branch.
+4. Confirm no deployment, Vercel alias, workflow, or external automation depends on any branch marked delete candidate before manual deletion.
