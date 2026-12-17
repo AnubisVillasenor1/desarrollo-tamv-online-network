@@ -97,7 +97,7 @@ export function buildIntegrationRegistry(env: Environment): IntegrationRecord[] 
         ? "Token presente; autorización de cuenta y operación real por verificar"
         : "Búsqueda pública disponible; token de cuenta privada no detectado",
       summary: "El buscador público de investigación se complementa con una API privada admin-gated para listar artículos de cuenta, consultar un artículo y crear borradores.",
-      detail: "La presencia del token no prueba acceso válido. La integración privada requiere sesión TAMV de administrador, same-origin en mutaciones y rate limiting. No sube archivos ni publica registros.",
+      detail: "La presencia del token no prueba acceso válido; no confirma acceso de cuenta ni declara webhook. La integración privada requiere sesión TAMV de administrador, same-origin en mutaciones y rate limiting. No sube archivos ni publica registros.",
       href: "/portal/integraciones", actionLabel: "Revisar integración",
     },
     {
