@@ -16,6 +16,11 @@ on:
       - "data/isabella/corpus.json"
       - "package.json"
       - ".env.example"
+      - "scripts/build-research-catalog.mjs"
+      - "docs/research/bibliography/archive/**"
+      - "docs/research/bibliography/guide-seed-supplement.bib"
+      - "docs/research/bibliography/import-manifest.json"
+      - "docs/research/bibliography/README.md"
       - ".github/workflows/undermind-migration-validation.yml"
   push:
     branches:
@@ -34,6 +39,11 @@ on:
       - "data/isabella/corpus.json"
       - "package.json"
       - ".env.example"
+      - "scripts/build-research-catalog.mjs"
+      - "docs/research/bibliography/archive/**"
+      - "docs/research/bibliography/guide-seed-supplement.bib"
+      - "docs/research/bibliography/import-manifest.json"
+      - "docs/research/bibliography/README.md"
       - ".github/workflows/undermind-migration-validation.yml"
 
 permissions:
@@ -100,5 +110,30 @@ jobs:
             echo "Corpus is already current."
           else
             git commit -m "chore(isabella): refresh reviewed research retrieval corpus"
+            git push origin HEAD:"$GITHUB_REF_NAME"
+          fi
+
+  refresh-research-catalog:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Reconstruct and validate archived original BibTeX
+        run: node scripts/build-research-catalog.mjs
+      - name: Commit canonical source register if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/research/bibliography/source-register.csv
+          if git diff --cached --quiet; then
+            echo "Research source register is already current."
+          else
+            git commit -m "chore(research): refresh bibliography source register"
             git push origin HEAD:"$GITHUB_REF_NAME"
           fi
