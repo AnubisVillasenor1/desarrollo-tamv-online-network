@@ -69,7 +69,8 @@ async function claimBatch(pool, batchSize, maxAttempts) {
           FOR UPDATE SKIP LOCKED LIMIT $1
        )
        UPDATE public.msr_outbox AS o
-          SET status = 'processing', claimed_at = now(), last_error_code = NULL
+          SET retry_count = CASE WHEN o.status = 'processing' THEN o.retry_count + 1 ELSE o.retry_count END,
+              status = 'processing', claimed_at = now(), last_error_code = NULL
          FROM candidates
         WHERE o.id = candidates.id
        RETURNING o.id, o.receipt_id, o.event_type, o.payload, o.retry_count\`,
