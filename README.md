@@ -389,3 +389,23 @@ La selección excluye deliberadamente CV, cartas personales/de afiliación, PDF 
 - Checks de Vercel: fallidos por límite de compilaciones de la cuenta; no constituyen una compilación de aplicación aprobada.
 - La PR #28 permanece Draft y GitHub reporta que no está lista para fusionarse; debe actualizarse contra `main` y volver a validar antes de cerrar.
 
+
+
+## Métricas técnicas recalculadas — 2026-12-17
+
+**Fuente:** workflow [50114026629](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50114026629), sobre el SHA de código `d5cfcb78ce611fc14d72ea6cba5546265743e904`. La rama recibió después el commit generado del corpus; CI integral y CodeQL deben concluir sobre el SHA final antes de promoverlo.
+
+| Indicador de repositorio | Valor observado | Interpretación |
+|---|---:|---|
+| Capacidades del registro Isabella | 3/20 implementadas (15 %); 12/20 parciales (60 %); 5/20 no implementadas (25 %) | Registro `data/isabella/capabilities.json`, revisado el 10 de diciembre. No equivale a producción. |
+| Route handlers | 160 | Conteo estático de rutas; no demuestra que todas respondan correctamente. |
+| Migraciones SQL | 49 | Archivos versionados; tres colisiones heredadas están documentadas. No implica que estén aplicadas en producción. |
+| Archivos de pruebas | 231 | Inventario de archivos; no es el número de pruebas que pasan. |
+| Secciones del corpus Isabella/ORION | 1.825 | Corpus generado desde documentos versionados; la integridad local no certifica verdad, derechos o cobertura completa. |
+| Marcador de preparación | 65/100 verificado, 15/100 declarado, 20/100 desconocido | El techo basado en verificado + declarado es 80/100. El valor heurístico de 72,5 no es probabilidad ni porcentaje de producción. |
+| Puertas de release | 3/4 aprobadas; 1 bloqueada (75 %) | La puerta global sigue en `ready: false`; no se autoriza promoción. |
+| Variables de entorno | 126 documentadas; 0 sin documentar | `pnpm env:check` pasó en el workflow dirigido. Los valores de producción no se han leído ni validado por este chequeo. |
+
+El inventario funcional de 38 funciones descrito en la sección anterior es una métrica distinta y conserva su último estado documentado de 25/38 con código declarado (65,8 %) y 8/38 comprobadas localmente (21 %). No se debe combinar con las 20 capacidades de Isabella ni con el marcador ponderado de 100 puntos.
+
+**Cambio de ponderación de esta entrega:** no se incrementó el porcentaje de preparación para producción. La ampliación del corpus y las pruebas dirigidas sí están verificadas; el servicio Red Hat no tiene todavía token/API real comprobados, el build-rate-limit de Vercel bloquea la evidencia de preview y la PR sigue sin estar lista para fusionarse. Se actualizará el porcentaje únicamente cuando las puertas bloqueadas cambien de estado con evidencia en el SHA candidato.
