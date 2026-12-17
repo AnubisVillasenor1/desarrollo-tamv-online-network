@@ -97,3 +97,69 @@ Los cambios de autenticación y las pruebas se versionan en esta rama. La suite,
 | Model quality and scaling lack a TAMV benchmark manifest | P1 | Versioned held-out benchmark covering language, source grounding, citation quality, safety, latency and cost |
 
 The new policy tests are not evidence that the full repository suite, typecheck, production build, PostgreSQL integration, remote CI, security scans or Vercel deployment have passed. These remain release gates and must be run against the candidate SHA.
+
+
+## Auditoría operativa del corpus y CI — 2026-12-15
+
+### Hallazgo P0: corpus Isabella no reproducible en el commit base
+
+La ejecución de GitHub Actions sobre `main` (commit `98c3d32849586131ce008a31a0a84100efb83839`, run CI `49597643477`) reportó **1.422 pruebas aprobadas y una fallida de 1.423**. El fallo fue `tests/isabella-federation-nanolize.test.mjs:91`, en `el corpus ampliado responde con la sección pertinente`: el índice `data/isabella/corpus.json` no coincidía con `buildCorpus()`. Los metadatos de `README.md` estaban obsoletos respecto del archivo versionado y `AGENTS.md` es un artefacto de instrucciones que Next.js puede generar/reescribir durante la instalación o desarrollo.
+
+**Corrección aplicada en la rama de auditoría:**
+- Se retiró `AGENTS.md` del corpus de Isabella: las instrucciones generadas por el framework no son una fuente de conocimiento de producto/research estable y hacían que el resultado dependiera del estado local de Next.js.
+- Se regeneró `data/isabella/corpus.json` a partir de los documentos versionados actuales, actualizando manifiesto SHA-256, longitudes UTF-8 y secciones de `README.md`.
+- Se añadió una aserción para impedir que `AGENTS.md` vuelva a entrar silenciosamente al corpus.
+- Se incorporó `pnpm isabella:corpus:check` como puerta explícita en CI para detectar una deriva futura.
+
+**Estado de validación:** la corrección está versionada en la rama, pero hasta que la ejecución de CI sobre el nuevo SHA termine no debe declararse resuelta. La prueba de integración original permanece como evidencia del fallo del commit base.
+
+### Estado de los demás checks conocidos del SHA base
+
+| Control | Resultado observado | Interpretación |
+|---|---|---|
+| Suite principal | Fallida: 1 de 1.423 | Bloqueo reproducible descrito arriba. |
+| Typecheck y build en el job principal | No ejecutados tras el fallo de tests | No equivalen a aprobación. |
+| Escaneo de secretos | Aprobado | Comprueba las reglas cubiertas por ese workflow/commit. |
+| CodeQL | Aprobado | Resultado de análisis estático de ese SHA. |
+| Auditoría de dependencias de producción | Aprobada | No sustituye la revisión de avisos del commit nuevo. |
+| Pruebas Python de gobernanza | Aprobadas | Sólo cubren la suite ejecutada. |
+| Migraciones/replay safety PostgreSQL | Aprobadas | No prueba que la base de datos de producción esté migrada. |
+| TTS ledger y pruebas C/ASan/UBSan de MSR-F | Aprobadas | Evidencia de los targets ejecutados, no del sistema completo. |
+| Contrato de instalación de skill Auth0 | Aprobado | No demuestra que Auth0 tenga credenciales/configuración de producción. |
+| Despliegue Vercel del commit base | Bloqueado por `build-rate-limit` | No existe nueva verificación del despliegue del SHA candidato. |
+
+### Brechas que continúan abiertas
+
+1. **P0 — Validación de release:** deben pasar tests, TypeScript y build en el mismo SHA, y el despliegue debe dejar de estar bloqueado por la cuota de Vercel.
+2. **P0 — Evidencia de staging/producción:** no volver a utilizar el smoke de un commit anterior como prueba del candidato actual; mantener commit, URL y fecha en cada registro.
+3. **P1 — Borrado/retención de cuenta:** sigue pendiente la decisión de privacidad, el flujo de solicitud, anonimización y pruebas de irreversibilidad.
+4. **P1 — OpenAPI:** falta mantener gate por cada nuevo Route Handler, método, autorización y esquema de error; el inventario estático no demuestra integración externa.
+5. **P1 — Runtime de agentes:** la política de capacidades aún no constituye sandbox de ejecución, almacenamiento confiable de aprobaciones ni un flujo de eventos BookPI/MSR completo.
+6. **P1 — Operación:** falta evidencia de restauración de backups, alertas, aislamiento multi-tenant de ML y pruebas E2E con proveedores/secretos reales.
+
+La métrica existente de preparación de repositorio debe seguir separada del estado del release. El porcentaje de preparación sólo sube si cambia la rúbrica y su evidencia; un commit, un documento o un test escrito no es por sí mismo una prueba de producción.
+
+
+## Estado de CI actualizado — 2026-12-15, SHA `921ea92`
+
+CI #539 finalizó en éxito: **1.427 pruebas aprobadas, 0 fallidas; TypeScript estricto aprobado; build de producción aprobado**. Pasaron asimismo la comprobación del corpus reproducible, la presentación generada, el registro de puertas, PostgreSQL/replay safety, TTS, GovCard, Auth0 skill, auditoría de dependencias y MSR-F edge con sanitizadores.
+
+La deuda P0 inmediata del corpus y el import TS `QuorumCert` sin uso se cerraron en el candidato ensayado. Los artefactos de presentación y corpus ahora tienen una cadena explícita `pnpm derived:build` / `pnpm derived:check`; CI los valida en el orden correcto.
+
+**Avance registrado:** 75 % (3 de 4 puertas críticas) sobre el SHA ensayado; el cuarto control permanece bloqueado por el segundo proyecto Vercel `tamv-online-open-science` con `build-rate-limit`. El marcador independiente de preparación del repositorio sigue en 65 % verificado. No son métricas intercambiables, y el repositorio no se considera listo para producción integral hasta que el despliegue quede disponible y verificado.
+
+La auditoría sigue dejando como trabajo P1: pruebas E2E con proveedores/credenciales reales, backups restaurados y alertas ensayadas, aislamiento de ML multi-tenant, borrado/retención/anonimización de cuenta, y un contrato OpenAPI por método/ruta no GET. Las tres colisiones legacy de secuencias 0016, 0017 y 0031 continúan documentadas; no se deben reescribir migraciones históricas aplicadas.
+
+
+## Resultado más reciente — CI #556/#557, 2026-12-15
+
+Para el SHA `38c4b7d9348588f42435a412d1e1e20a1a1c5f5d`, el CI completo y el CI de pull request terminaron en éxito: **1.428 pruebas aprobadas, cero fallidas; TypeScript y build de producción aprobados**. Presentación generada, corpus reproducible, registro de puertas y readiness scorecard pasan en su forma canónica. También pasaron dependencia, PostgreSQL/replay safety, GovCard, TTS, Auth0 y MSR-F edge con sanitizadores; secret scanning y licencia/SBOM están en éxito. CodeQL #373 continúa sin conclusión y no se da por aprobado.
+
+**Avance registrado:** 75 % (3/4 puertas críticas de release) sobre el SHA probado; 65 % permanece como preparación verificada del repositorio. No son métricas equivalentes.
+
+El principal bloqueo abierto es el despliegue Vercel: los checks de ambos proyectos fallan por `build-rate-limit` y la conexión Vercel autorizada no ofrece una URL vinculada a este repositorio/commit para verificar de extremo a extremo. Resolver acceso/cuota/enlace y verificar la URL del SHA esperado es obligatorio antes de declarar el release integral. Las colisiones históricas de migración 0016, 0017 y 0031 permanecen documentadas y no deben modificarse retroactivamente.
+
+
+## Actualización CodeQL y release — 2026-12-15T17:50:07.761Z
+
+CodeQL #373 concluyó en **éxito** ([evidencia]( https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/49606283308 )); Secret scanning y License/SBOM también están aprobados. En CI #556/#557, el SHA evaluado pasó 1.428 pruebas, TypeScript estricto, build de producción y validaciones de artefactos. La puntuación de release sigue en **75 % (3/4)**, mientras que la preparación del repositorio sigue en **65 %** bajo su rúbrica original. El bloqueo pendiente es Vercel: `build-rate-limit` impide verificar el despliegue integral. No se debe declarar producción total hasta contar con una URL efectiva y un despliegue correspondiente al SHA esperado.
