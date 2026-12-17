@@ -110,7 +110,9 @@
     "Reference metadata batches preserve source connector responses; the same work may occur in multiple folders or searches.",
     "The 495 folder reference rows and 239 top-ranked search-reference rows are counts of records requested/copied, not unique scholarly works.",
     "A PDF source file is represented by a metadata-only record; PDF bytes and SHA-256 have not been transferred.",
-    "The targeted Undermind importer syntax check and unit tests passed in GitHub Actions run 50111142669; full repository CI and CodeQL were not yet complete at last check."
+    "The targeted Undermind importer syntax check and unit tests passed in GitHub Actions run 50111142669; full repository CI and CodeQL were not yet complete at last check.",
+    "35 curated Undermind research documents were added to the Isabella/ORION retrieval corpus source manifest. This is retrieval/indexing, not model training or a claim that Isabella has become a trained foundation model.",
+    "Red Hat OAuth adapter tests passed, but the selected Red Hat product/API, deployment secret presence, token acquisition and resource authorization have not been verified."
   ],
   "completedInThisBranch": {
     "sourceDocumentsTextCopied": 69,
@@ -137,6 +139,19 @@
     "importerWorkflowRun": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50111142669",
     "fullRepositoryCI": "pending",
     "codeQL": "in_progress_at_last_check",
-    "vercelPreview": "failed_due_to_build_rate_limit"
+    "vercelPreview": "failed_due_to_build_rate_limit",
+    "isabellaRetrievalCorpusTestPassed": true,
+    "redHatOAuthUnitTestsPassed": true,
+    "redHatLiveConnectionVerified": false
+  },
+  "implementationUpdates": {
+    "isabellaRetrievalSourcesAdded": 35,
+    "isabellaCorpusGenerated": true,
+    "isabellaCorpusTestsPassedInRun": 50113418333,
+    "redHatOAuthClientImplemented": true,
+    "redHatOAuthTestsPassedInRun": 50113418333,
+    "redHatLiveTokenVerified": false,
+    "productSpecificRedHatAPISelected": false,
+    "branchDeletionPerformed": false
   }
 }
