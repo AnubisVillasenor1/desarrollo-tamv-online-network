@@ -400,7 +400,7 @@ La selección excluye deliberadamente CV, cartas personales/de afiliación, PDF 
 | Capacidades del registro Isabella | 3/20 implementadas (15 %); 12/20 parciales (60 %); 5/20 no implementadas (25 %) | Registro `data/isabella/capabilities.json`, revisado el 10 de diciembre. No equivale a producción. |
 | Route handlers | 160 | Conteo estático de rutas; no demuestra que todas respondan correctamente. |
 | Migraciones SQL | 49 | Archivos versionados; tres colisiones heredadas están documentadas. No implica que estén aplicadas en producción. |
-| Archivos de pruebas | 231 | Inventario de archivos; no es el número de pruebas que pasan. |
+| Archivos de pruebas | 232 | Inventario de archivos; no es el número de pruebas que pasan. |
 | Secciones del corpus Isabella/ORION | 1.825 | Corpus generado desde documentos versionados; la integridad local no certifica verdad, derechos o cobertura completa. |
 | Marcador de preparación | 65/100 verificado, 15/100 declarado, 20/100 desconocido | El techo basado en verificado + declarado es 80/100. El valor heurístico de 72,5 no es probabilidad ni porcentaje de producción. |
 | Puertas de release | 3/4 aprobadas; 1 bloqueada (75 %) | La puerta global sigue en `ready: false`; no se autoriza promoción. |
@@ -415,7 +415,7 @@ El inventario funcional de 38 funciones descrito en la sección anterior es una 
 
 La auditoría de ramas se registra en [`docs/audits/branch-consolidation-2026-12-17.md`](docs/audits/branch-consolidation-2026-12-17.md).
 
-- **Conservar y corregir:** `feat/undermind-full-knowledge-migration-2026-12-17`. PR #28 está abierta como Draft; no es mergeable todavía.
+- **Conservar y corregir:** `feat/undermind-full-knowledge-migration-2026-12-17`. PR #28 está abierta como Draft; GitHub ya la reporta mergeable tras reconciliar `main`, pero sigue bloqueada para promoción por CI/CodeQL pendientes.
 - **Candidatas a eliminación, tras comprobar dependencias externas:** `feat/isabella-omega-foundation-2026-12-16`, `feat/research-implementation-2026-12-15`, `feat/research-integration-2026-12-15`, `v0/anubisvillasenor-b041e74b`. No tienen commits únicos respecto a `main`.
 - **Revisión manual obligatoria:** `v0/revision-gobernanza-ux`, divergente con 13 commits únicos y 57 archivos cambiados. No borrar sin seleccionar y portar las mejoras útiles.
 - Se cerró la PR duplicada #183 en el repositorio `OsoPanda1`; sus commits y la rama fuente se conservaron. La PR canónica para el destino solicitado sigue siendo [#28](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/28).
@@ -427,3 +427,8 @@ La auditoría de ramas se registra en [`docs/audits/branch-consolidation-2026-12
 **Red Hat:** el cliente OAuth 2.0 genérico y las pruebas están implementados. No se ha confirmado una adquisición real de token ni una llamada autorizada a un servicio Red Hat, porque falta fijar el producto/API concreto, los endpoints y el scope mínimo. No se inspeccionaron ni expusieron valores secretos. La existencia de variables en el entorno de despliegue no se da por probada.
 
 **Preparación de release sin incremento:** 65/100 verificado, 15/100 declarado y 20/100 desconocido; 3/4 puertas aprobadas y la puerta global sigue bloqueada (`ready=false`). Las pruebas dirigidas aprobadas en una revisión anterior no sustituyen la CI integral del HEAD actual. No hay build/deployment Vercel satisfactorio confirmado para esta rama.
+
+
+**Corrección de migraciones después de integrar `main`:** el bootstrap PostgreSQL detectó que la nueva migración de leases compartía el prefijo `0037` con una migración existente. Se renumeró a `migrations/0046_msr_outbox_delivery_leases.sql` y se actualizaron las referencias documentales. La ejecución que detectó la colisión no aplicó migraciones. La resolución queda pendiente de un bootstrap verde sobre el HEAD final.
+
+**Último SHA de referencia:** `046bdb2a49f06c184720fc553241dee1ec5fbfad`. En esa revisión, CI estaba pendiente, CodeQL y secret scanning en ejecución; el CI del SHA anterior falló por la colisión `0037` y el contador desactualizado de la presentación. Ambos defectos se corrigieron en commits posteriores, así que sus resultados deben juzgarse únicamente en el SHA final y no se presuponen aprobados.
