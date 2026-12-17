@@ -63,6 +63,11 @@ jobs:
         run: node --experimental-strip-types --test tests/isabella-corpus.test.mjs
       - name: Test Red Hat OAuth adapter
         run: node --test tests/redhat-oauth-client.test.mjs
+      - name: Calculate functional progress and release readiness
+        run: |
+          node scripts/production-progress.mjs --json
+          node scripts/production-readiness-report.mjs --json
+          node scripts/check-env-example.mjs
       - name: Hash migrated source documents
         run: |
           mkdir -p .artifacts
