@@ -115,3 +115,12 @@ A two-parent merge commit was created without force-pushing or dropping either s
 - Main's 17 changed paths were reconciled into the branch. `.env.example` and `package.json` were merged to preserve both the M.U.O./Red Hat/Undermind configuration and MSR outbox configuration.
 - GitHub compare now reports branch `ahead 178 / behind 0`; PR #28 is reported mergeable by the latest query. It remains Draft pending final checks.
 - The merge commit itself has no GitHub Actions run registered yet. The prior full CI run on `149c4e0` was still in progress; therefore no CI/CodeQL result is claimed for `f80bbe7`.
+
+
+## Final corpus refresh and latest workflow evidence — 2026-12-17
+
+- After the README and migration fixes, the generated Isabella corpus was refreshed by the repository's `refresh-generated-corpus` job. It reported `Corpus escrito: data/isabella/corpus.json (1827 documentos)` and pushed commit `6ee031245744d5065e138039694fd55f2fe4319b`.
+- The paired Undermind/Red Hat validation workflow `50116292794` completed successfully on source SHA `97c2b34bb1f5944117021ec2c1c2a7655990b323`; both `refresh-generated-corpus` and `validate` jobs passed. The validation covers the importer, generated corpus assertions, Red Hat OAuth contract tests, progress/readiness output, environment-name audit and SHA-256 manifest generation.
+- Because the corpus bot commit was made with the GitHub Actions token, the platform's new PR checks on the resulting SHA `6ee0312...` are marked `action_required`; they are not passing checks. A fresh direct repository update is required to trigger checks on the exact final tree. The global CI/CodeQL/release gates remain unapproved until then.
+- The PostgreSQL bootstrap on SHA `d2f7b96f...` found the 0037 sequence collision; it stopped before applying any migration. The outbox migration has since been moved to `0046_msr_outbox_delivery_leases.sql`. A green PostgreSQL bootstrap on the latest SHA is still required to prove that correction.
+- The generated executive presentation was refreshed to 232 test files after adding the MSR outbox test. Full CI had previously failed because the count was stale; this correction is included in the current tree but still needs a green run.
