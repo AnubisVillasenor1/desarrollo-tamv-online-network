@@ -91,6 +91,15 @@ const publishedAssets: Record<string, PublishedAsset> = {
     sourceLabelEs: "Diagrama original TAMV · arquitectura conceptual Zero Trust",
     sourceLabelEn: "Original TAMV diagram · conceptual Zero Trust architecture",
   },
+  "IMG-06": {
+    kind: "image",
+    src: "/visuals/hcu-hypergraph-field.svg",
+    altEs: "Campo hipergráfico HCU interactivo de referencia; sus nodos y relaciones son hipótesis declaradas, no mediciones causales.",
+    altEn: "Reference HCU hypergraph field; its nodes and relationships are declared hypotheses, not causal measurements.",
+    sourceUrl: "https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/public/visuals/hcu-hypergraph-field.svg",
+    sourceLabelEs: "Ilustración original TAMV · campo hipergráfico HCU",
+    sourceLabelEn: "Original TAMV illustration · HCU hypergraph field",
+  },
   "IMG-07": {
     kind: "image",
     src: "/visuals/cryptographic-provenance.svg",
