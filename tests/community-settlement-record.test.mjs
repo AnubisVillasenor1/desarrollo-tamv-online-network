@@ -35,8 +35,9 @@ test("el reparto usa aritmética entera sobre el neto y suma exactamente", () =>
   assert.equal(record.split.grossCents, 10_000);
   assert.equal(record.split.netCents, 9_700);
   assert.equal(record.split.creatorCents, 7_275);
-  assert.equal(record.split.communityCents, 1_455);
-  assert.equal(record.split.treasuryCents, 970);
+  assert.equal(record.split.phoenixFundCents, 485);
+  assert.equal(record.split.infrastructureCents, 727);
+  assert.equal(record.split.daoTreasuryCents, 1_213);
   assert.equal(record.split.platformCents, 2_425);
   assert.equal(record.split.creatorCents + record.split.platformCents, record.split.netCents);
   assert.equal(record.providerReference, null);

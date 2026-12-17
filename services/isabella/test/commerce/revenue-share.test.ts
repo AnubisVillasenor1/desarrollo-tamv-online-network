@@ -66,9 +66,8 @@ describe("computeRevenueShare 75/25", () => {
         P("b", "vip", "active", Number.MAX_SAFE_INTEGER),
       ],
     })).toThrow(/safe numeric precision/);
-    expect(() => computeRevenueShare({ grossCents: 100, userShareBps: 4_999, participants: [] })).toThrow();
-    expect(() => computeRevenueShare({ grossCents: 100, userShareBps: 8_001, participants: [] })).toThrow();
-    expect(computeRevenueShare({ grossCents: 100, userShareBps: 5_000, participants: [P('u', 'premium', 'active', 1)] }).userPoolCents).toBe(50);
-    expect(computeRevenueShare({ grossCents: 100, userShareBps: 8_000, participants: [P('u', 'premium', 'active', 1)] }).userPoolCents).toBe(80);
+    expect(() => computeRevenueShare({ grossCents: 100, userShareBps: 7_499, participants: [] })).toThrow(/exactamente 7500/);
+    expect(() => computeRevenueShare({ grossCents: 100, userShareBps: 7_501, participants: [] })).toThrow(/exactamente 7500/);
+    expect(computeRevenueShare({ grossCents: 100, userShareBps: 7_500, participants: [P('u', 'premium', 'active', 1)] }).userPoolCents).toBe(75);
   });
 });

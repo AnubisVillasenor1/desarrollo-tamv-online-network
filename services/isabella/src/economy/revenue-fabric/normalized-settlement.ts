@@ -1,7 +1,7 @@
 /**
- * Normalized Settlement Engine - IFRF v5
+ * Normalized Settlement Engine - IFRF v6
  * state: engine-generated
- * Sovereign Revenue Fabric: Normalized financial model with vaults and dynamic splitting.
+ * Sovereign Revenue Fabric: normalized finance with vaults; creator tiers are eligibility metadata, never a payout-rate multiplier.
  */
 
 import type { RevenueStream, IETSTier } from './types';

@@ -94,8 +94,9 @@ El README.md de esta rama se reescribió para explicar el propósito del proyect
 Se añadió una política ejecutable (`lib/licensing/monetization.ts`) y su prueba (`tests/licensing-monetization.test.mjs`) para corregir la contradicción entre las licencias abiertas y la promesa del 75 %.
 
 - **Implementado:** el software Apache-2.0, la documentación CC BY 4.0 y los datasets ODbL no pueden venderse ni generar regalías por reutilización; la función de reparto lo rechaza con `PUBLIC_ASSET_CANNOT_BE_SOLD`.
-- **Implementado:** una venta de marketplace reparte como mínimo 75 % al creador, 15 % a comunidad y 10 % a operación sobre el neto, con aritmética entera y suma exacta.
-- **No implementado:** marketplace, checkout de creadores, verificación de identidad/fiscal, retención de impuestos, payouts, conciliación y disputas. El piloto MSR usa créditos internos sin valor real.
+- **Implementado:** la política canónica de ventas del marketplace reparte 75 % al creador y 25 % a TAMV; la porción TAMV se distribuye 20 % Fondo Fénix, 30 % infraestructura y 50 % DAO/tesorería. El cálculo usa aritmética entera y conserva la suma exacta; la comisión de afiliación queda separada.
+- **Implementado en esta iteración, pendiente de prueba operativa:** onboarding Stripe Connect Express y propuestas de productos con revisión administrativa; no habilitan ventas.
+- **No implementado:** checkout de creadores, webhooks de venta, ledger durable, payout, verificación fiscal de TAMV, retenciones, conciliación y disputas. El piloto MSR usa créditos internos sin valor real.
 - **Revisión pendiente:** términos del marketplace y tratamiento fiscal por abogado y contador mexicanos.
 
 Alcance completo en `docs/legal/MONETIZATION-MODEL.md`; borrador contractual en `docs/legal/CREATOR-MARKETPLACE-TERMS-DRAFT.md`.
