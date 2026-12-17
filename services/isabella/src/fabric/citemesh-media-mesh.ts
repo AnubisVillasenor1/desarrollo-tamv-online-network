@@ -264,7 +264,9 @@ export function summarizeCitemeshRtcStats(input: {
   let selectedPair: Readonly<Record<string, unknown>> | undefined;
   let packetsLost = 0;
   let packetsReceived = 0;
+  let remoteFractionLost: number | null = null;
   let maxJitterSeconds = 0;
+  let remoteJitterSeconds = 0;
   let outboundBytesSent = 0;
   let outboundFrames = 0;
   let outboundFramesDuration = 0;
@@ -289,6 +291,14 @@ export function summarizeCitemeshRtcStats(input: {
       if (finiteNonNegative(stat.packetsReceived)) packetsReceived += stat.packetsReceived;
       if (finiteNonNegative(stat.jitter)) maxJitterSeconds = Math.max(maxJitterSeconds, stat.jitter);
     }
+    // On a send-only PeerConnection, packet-loss feedback is commonly reported
+    // by remote-inbound-rtp; do not require local inbound packets to adapt uplink.
+    if (stat.type === "remote-inbound-rtp") {
+      if (finiteNonNegative(stat.fractionLost)) {
+        remoteFractionLost = Math.max(remoteFractionLost ?? 0, clamp(stat.fractionLost, 0, 1));
+      }
+      if (finiteNonNegative(stat.jitter)) remoteJitterSeconds = Math.max(remoteJitterSeconds, stat.jitter);
+    }
     if (stat.type === "outbound-rtp" && stat.isRemote !== true) {
       if (finiteNonNegative(stat.bytesSent)) outboundBytesSent += stat.bytesSent;
       if (finiteNonNegative(stat.framesSent)) outboundFrames += stat.framesSent;
@@ -304,7 +314,9 @@ export function summarizeCitemeshRtcStats(input: {
     ? selectedPair.currentRoundTripTime * 1000
     : null;
   const packetsTotal = packetsLost + packetsReceived;
-  const packetLossPct = packetsTotal > 0 ? clamp((packetsLost / packetsTotal) * 100, 0, 100) : null;
+  const packetLossPct = packetsTotal > 0
+    ? clamp((packetsLost / packetsTotal) * 100, 0, 100)
+    : remoteFractionLost === null ? null : clamp(remoteFractionLost * 100, 0, 100);
   const previous = input.previous;
   let outgoingBitrateBps: number | null = null;
   if (
@@ -319,7 +331,9 @@ export function summarizeCitemeshRtcStats(input: {
   return {
     sampledAtMs,
     rttMs: candidateRtt === null ? null : Math.round(candidateRtt * 10) / 10,
-    jitterMs: maxJitterSeconds > 0 ? Math.round(maxJitterSeconds * 1000 * 10) / 10 : null,
+    jitterMs: Math.max(maxJitterSeconds, remoteJitterSeconds) > 0
+      ? Math.round(Math.max(maxJitterSeconds, remoteJitterSeconds) * 1000 * 10) / 10
+      : null,
     packetLossPct: packetLossPct === null ? null : Math.round(packetLossPct * 100) / 100,
     availableOutgoingBitrateBps: availableOutgoingBitrateBps === null ? null : Math.round(availableOutgoingBitrateBps),
     outgoingBitrateBps: outgoingBitrateBps === null ? null : Math.round(outgoingBitrateBps),
