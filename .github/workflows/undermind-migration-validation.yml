@@ -17,6 +17,7 @@ on:
       - "package.json"
       - ".env.example"
       - "scripts/build-research-catalog.mjs"
+      - "scripts/inspect-research-archive.mjs"
       - "docs/research/bibliography/archive/**"
       - "docs/research/bibliography/guide-seed-supplement.bib"
       - "docs/research/bibliography/import-manifest.json"
@@ -40,6 +41,7 @@ on:
       - "package.json"
       - ".env.example"
       - "scripts/build-research-catalog.mjs"
+      - "scripts/inspect-research-archive.mjs"
       - "docs/research/bibliography/archive/**"
       - "docs/research/bibliography/guide-seed-supplement.bib"
       - "docs/research/bibliography/import-manifest.json"
@@ -124,6 +126,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Diagnose archived BibTeX and source-register parts
+        run: node scripts/inspect-research-archive.mjs
       - name: Reconstruct and validate archived original BibTeX
         run: node scripts/build-research-catalog.mjs
       - name: Commit canonical source register if changed
