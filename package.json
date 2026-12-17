@@ -78,7 +78,8 @@
     "derived:build": "pnpm presentation:build && pnpm isabella:corpus",
     "derived:check": "pnpm presentation:check && pnpm isabella:corpus:check",
     "research:catalog:build": "node scripts/build-research-catalog.mjs",
-    "research:catalog:check": "node scripts/build-research-catalog.mjs --check"
+    "research:catalog:check": "node scripts/build-research-catalog.mjs --check",
+    "undermind:import": "node scripts/import-undermind-knowledge.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.201",
