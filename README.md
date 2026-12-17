@@ -55,6 +55,19 @@ Esta rama incorpora un plano de control PostgreSQL para siete dominios lógicos,
 
 Manual de operación: [runtime heptafederado v2](docs/architecture/tamv-heptafederation-runtime-v2.md).
 
+## CITEMESH — malla nativa de medios en tiempo real
+
+CITEMESH incorpora un servicio SFU regional propio basado en mediasoup/WebRTC, cliente mediasoup-client, relays interregionales SRTP, selección de ruta a partir de RTT medido, adaptación de capa de vídeo e instrumentación de calidad. Los nodos regionales no se consideran activos por existir en configuración: requieren heartbeats autenticados recientes. La llamada real requiere HTTPS/WSS, puertos UDP y conectividad entre peers desplegados.
+
+- Portal de salas autenticado: `/citemesh`
+- Sala de audio/vídeo: `/citemesh/rooms/:roomId`
+- Monitor de SFU y QoE: `/citemesh/monitoring` (admin)
+- Servicio de medios: `services/citemesh-sfu/`
+- Arquitectura y runbook: `docs/architecture/citemesh-native-media-mesh-v1.md`
+- CI del paquete SFU: `.github/workflows/citemesh-sfu-ci.yml`
+
+La migración `0048_citemesh_native_media_mesh.sql` debe aplicarse antes del despliegue. La rama incluye código y pruebas; no implica que los secretos, DNS, puertos UDP, regiones ni proveedores de modelo estén configurados en producción.
+
 ## Qué contiene el repositorio
 
 - **Aplicación web:** Next.js App Router, React y TypeScript; interfaz institucional bilingüe y módulos de comunidad, investigación y conocimiento.
