@@ -210,6 +210,7 @@ const counters = {
 let nextWorkerIndex = 0;
 let heartbeatTimer;
 let sweepTimer;
+let meshHealthTimer;
 
 bus.subscribe("*", (event) => {
   process.stdout.write(JSON.stringify({
@@ -974,17 +975,36 @@ async function handleInternalRequest(req, res, pathname, origin) {
     sendProblem(res, 400, "INTERNAL_BODY_INVALID", "Se requiere un objeto JSON.", origin);
     return;
   }
+  const pingMatch = pathname === "/internal/v1/mesh/ping";
   const ensureMatch = pathname.match(/^\/internal\/v1\/rooms\/([0-9a-f-]{36})\/pipes\/ensure$/iu);
   const connectMatch = pathname.match(/^\/internal\/v1\/rooms\/([0-9a-f-]{36})\/pipes\/connect$/iu);
+  const resetMatch = pathname.match(/^\/internal\/v1\/rooms\/([0-9a-f-]{36})\/pipes\/reset$/iu);
   const mirrorMatch = pathname.match(/^\/internal\/v1\/rooms\/([0-9a-f-]{36})\/producers\/mirror$/iu);
   const unmirrorMatch = pathname.match(/^\/internal\/v1\/rooms\/([0-9a-f-]{36})\/producers\/unmirror$/iu);
   try {
     if (req.method !== "POST" || !body.roomId || !ROOM_ID_RE.test(body.roomId)) throw new Error("INTERNAL_ROUTE_INVALID");
+
+    if (pingMatch) {
+      if (body.nodeId !== sourceNodeId) throw new Error("MESH_PING_NODE_ID_MISMATCH");
+      sendJson(res, 200, {
+        success: true,
+        data: { nodeId: config.nodeId, region: config.region, checkedAt: new Date().toISOString() },
+      }, origin);
+      return;
+    }
+
     if (ensureMatch) {
       if (body.roomId !== ensureMatch[1]) throw new Error("INTERNAL_ROOM_MISMATCH");
       const room = await getOrCreateRoom(body.roomId);
       const peer = peerRecord(sourceNodeId);
       if (!peer) throw new Error("INTERNAL_PEER_NOT_TRUSTED");
+      if (body.resetExisting === true && typeof body.expectedRemotePipeId === "string") {
+        const current = room.meshPipes.get(sourceNodeId);
+        if (current && current.pipeId === body.expectedRemotePipeId) {
+          try { current.transport?.close(); } catch { /* stale transport cleanup */ }
+          room.meshPipes.delete(sourceNodeId);
+        }
+      }
       const info = await ensurePipeForIncoming(room, sourceNodeId);
       room.lastActivityAt = Date.now();
       sendJson(res, 200, { success: true, data: info }, origin);
@@ -1030,6 +1050,27 @@ async function handleInternalRequest(req, res, pathname, origin) {
       sendJson(res, 200, { success: true, data: { connected: true } }, origin);
       emit("media.mesh.pipe.connected", { roomId: room.id, peerNodeId: sourceNodeId });
       void syncProducersToPeer(room, state);
+      return;
+    }
+
+    if (resetMatch) {
+      if (body.roomId !== resetMatch[1] || typeof body.expectedPeerPipeId !== "string") {
+        throw new Error("MESH_PIPE_RESET_INVALID");
+      }
+      const room = rooms.get(body.roomId);
+      const state = room?.meshPipes.get(sourceNodeId);
+      if (!state) {
+        sendJson(res, 200, { success: true, data: { reset: false, reason: "PIPE_NOT_FOUND" } }, origin);
+        return;
+      }
+      if (state.remotePipeId !== body.expectedPeerPipeId) {
+        sendJson(res, 200, { success: true, data: { reset: false, reason: "PIPE_ID_MISMATCH" } }, origin);
+        return;
+      }
+      try { state.transport?.close(); } catch { /* already closed */ }
+      room.meshPipes.delete(sourceNodeId);
+      sendJson(res, 200, { success: true, data: { reset: true } }, origin);
+      emit("media.mesh.pipe.remote_reset", { roomId: room.id, peerNodeId: sourceNodeId });
       return;
     }
 
@@ -1626,12 +1667,18 @@ async function boot() {
     heartbeatTimer = setInterval(() => { void startHeartbeat(); }, config.heartbeatIntervalMs);
   }
   sweepTimer = setInterval(() => { void sweepIdleRooms(); }, 30_000);
+  meshHealthTimer = setInterval(() => {
+    for (const room of rooms.values()) {
+      if (room.peers.size > 0) void ensureMeshLinks(room);
+    }
+  }, 10_000);
 }
 
 async function shutdown(signal) {
   log("info", "CITEMESH_SFU_SHUTDOWN", { signal });
   if (heartbeatTimer) clearInterval(heartbeatTimer);
   if (sweepTimer) clearInterval(sweepTimer);
+  if (meshHealthTimer) clearInterval(meshHealthTimer);
   for (const peer of peerById.values()) {
     try { peer.ws.close(1001, "server shutting down"); } catch { /* shutdown */ }
     await closePeer(peer, "SERVER_SHUTDOWN");
