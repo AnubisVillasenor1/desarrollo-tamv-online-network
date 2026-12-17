@@ -19,6 +19,10 @@ test("el corpus contiene fuentes canónicas, manifiesto íntegro y secciones con
   assert.ok(corpus.sourceManifest.every((source) => /^[a-f0-9]{64}$/u.test(source.sha256) && source.byteLength > 0));
   assert.ok(corpus.sourceManifest.some((source) => source.path === "docs/architecture/isabella-governance-core.md"));
   assert.ok(corpus.sourceManifest.some((source) => source.path === "docs/encyclopedia/05-gobernanza-identidad-seguridad.md"));
+  assert.ok(corpus.sourceManifest.some((source) => source.path === "docs/research/undermind/deep-searches/workspace-applied/isabella-native-llm-corpus-and-retrieval-architecture.md"));
+  assert.ok(corpus.sourceManifest.some((source) => source.path === "docs/research/undermind/deep-searches/workspace-licensing/dual-licensing-governance-and-license-enforcement.md"));
+  assert.ok(corpus.sourceManifest.some((source) => source.path === "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/Mapa-maestro-de-evidencia.md"));
+  assert.ok(!corpus.sourceManifest.some((source) => /\b(CV|Carta_YUN|ISABELLA_Dr_Miguel_Zapata_Ros)\.txt$/iu.test(source.path)), "personal and affiliation documents must not enter the public retrieval corpus");
   assert.match(corpus.semantics, /no verifican la verdad/u);
 });
 

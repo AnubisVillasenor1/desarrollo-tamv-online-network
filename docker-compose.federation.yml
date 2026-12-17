@@ -1,0 +1,126 @@
+# Optional overlay: seven logical federation workers on shared physical infrastructure.
+# Start only after migration 0047, node key generation, and node registration:
+# docker compose -f docker-compose.yml -f docker-compose.federation.yml --profile federation up -d --build
+
+x-federation-node: &federation-node
+  build:
+    context: ./services/federation-node
+  image: tamv/federation-node:1.0.0
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 128
+  mem_limit: 256m
+  cpus: "0.50"
+  tmpfs:
+    - /tmp:size=16m,noexec,nosuid,nodev
+  profiles: ["federation"]
+  networks: [federation-egress]
+
+x-federation-node-env: &federation-node-env
+  TAMV_CONTROL_PLANE_URL: ${TAMV_FEDERATION_CONTROL_PLANE_URL:-}
+  TAMV_NODE_PRIVATE_KEY_FILE: /run/secrets/node.pem
+  TAMV_FEDERATION_POLL_INTERVAL_MS: ${TAMV_FEDERATION_POLL_INTERVAL_MS:-4000}
+  TAMV_FEDERATION_EXECUTOR_TIMEOUT_MS: ${TAMV_FEDERATION_EXECUTOR_TIMEOUT_MS:-45000}
+  TAMV_ISABELLA_EXECUTOR_MODEL: ${TAMV_ISABELLA_EXECUTOR_MODEL:-}
+  TAMV_ISABELLA_EXECUTOR_TOKEN: ${TAMV_ISABELLA_EXECUTOR_TOKEN:-}
+  TAMV_KNOWLEDGE_EXECUTOR_URL: ${TAMV_KNOWLEDGE_EXECUTOR_URL:-}
+  TAMV_KNOWLEDGE_EXECUTOR_TOKEN: ${TAMV_KNOWLEDGE_EXECUTOR_TOKEN:-}
+
+services:
+  tamv-node-f1:
+    <<: *federation-node
+    container_name: tamv-node-f1
+    environment:
+      <<: *federation-node-env
+      TAMV_NODE_ID: ${TAMV_F1_NODE_ID:-tamv-f1-node-01}
+      TAMV_FEDERATION_CODE: F1
+    volumes:
+      - type: bind
+        source: ${TAMV_F1_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f1-node.pem}
+        target: /run/secrets/node.pem
+        read_only: true
+
+  tamv-node-f2:
+    <<: *federation-node
+    container_name: tamv-node-f2
+    environment:
+      <<: *federation-node-env
+      TAMV_NODE_ID: ${TAMV_F2_NODE_ID:-tamv-f2-node-01}
+      TAMV_FEDERATION_CODE: F2
+    volumes:
+      - type: bind
+        source: ${TAMV_F2_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f2-node.pem}
+        target: /run/secrets/node.pem
+        read_only: true
+
+  tamv-node-f3:
+    <<: *federation-node
+    container_name: tamv-node-f3
+    environment:
+      <<: *federation-node-env
+      TAMV_NODE_ID: ${TAMV_F3_NODE_ID:-tamv-f3-node-01}
+      TAMV_FEDERATION_CODE: F3
+    volumes:
+      - type: bind
+        source: ${TAMV_F3_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f3-node.pem}
+        target: /run/secrets/node.pem
+        read_only: true
+
+  tamv-node-f4:
+    <<: *federation-node
+    container_name: tamv-node-f4
+    environment:
+      <<: *federation-node-env
+      TAMV_NODE_ID: ${TAMV_F4_NODE_ID:-tamv-f4-node-01}
+      TAMV_FEDERATION_CODE: F4
+    volumes:
+      - type: bind
+        source: ${TAMV_F4_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f4-node.pem}
+        target: /run/secrets/node.pem
+        read_only: true
+
+  tamv-node-f5:
+    <<: *federation-node
+    container_name: tamv-node-f5
+    environment:
+      <<: *federation-node-env
+      TAMV_NODE_ID: ${TAMV_F5_NODE_ID:-tamv-f5-isabella-01}
+      TAMV_FEDERATION_CODE: F5
+    volumes:
+      - type: bind
+        source: ${TAMV_F5_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f5-isabella.pem}
+        target: /run/secrets/node.pem
+        read_only: true
+
+  tamv-node-f6:
+    <<: *federation-node
+    container_name: tamv-node-f6
+    environment:
+      <<: *federation-node-env
+      TAMV_NODE_ID: ${TAMV_F6_NODE_ID:-tamv-f6-node-01}
+      TAMV_FEDERATION_CODE: F6
+    volumes:
+      - type: bind
+        source: ${TAMV_F6_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f6-node.pem}
+        target: /run/secrets/node.pem
+        read_only: true
+
+  tamv-node-f7:
+    <<: *federation-node
+    container_name: tamv-node-f7
+    environment:
+      <<: *federation-node-env
+      TAMV_NODE_ID: ${TAMV_F7_NODE_ID:-tamv-f7-node-01}
+      TAMV_FEDERATION_CODE: F7
+    volumes:
+      - type: bind
+        source: ${TAMV_F7_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f7-node.pem}
+        target: /run/secrets/node.pem
+        read_only: true
+
+networks:
+  federation-egress:
+    driver: bridge

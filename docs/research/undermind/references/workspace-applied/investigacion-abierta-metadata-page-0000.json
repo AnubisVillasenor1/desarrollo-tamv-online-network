@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "tamv.undermind.reference-metadata.v1",
+  "source": {
+    "system": "Undermind",
+    "workspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+    "folder": "/investigacion-integral/investigacion-abierta/",
+    "offset": 0
+  },
+  "citeKeys": [
+    "Chi25",
+    "Sta25c",
+    "Bun26b",
+    "Bei26",
+    "Alm26d",
+    "Akh26b",
+    "Til26"
+  ],
+  "sourceResult": "[Chi25] Influence of Indigenous data governance principles on Indigenous knowledge management: Lessons from the Southern African Intangible Cultural Heritage Project (2025)\nIFLA Journal, pp. 38 - 47\nBy Josiline Phiri Chigwada, ..., and Tavhiringwa Chabvutagondo - 8 citations - 4.8 cit./yr\nDOI: 10.1177/03400352251331471\nFull text X\n\n[Sta25c] Audit Cards: Contextualizing AI Evaluations (2025)\nArXiv\nBy Leon Staufer, ..., and Stephen Casper - 13 citations - 7.8 cit./yr\nDOI: 10.48550/arXiv.2504.13839\nFull text ✓\n\n[Bun26b] Artists’ Archives and Art Histories at Risk in the Philippines (2026)\nMoussons\nBy Ringo Bunoan\nDOI: 10.4000/17854\nFull text X\n\n[Bei26] Is there a Latin American model of diamond publishing? Exploring the journal university portals (2026)\nInsights the UKSG journal\nBy F. Beigel, Manuel Bruccoleri - 1 citations - 1.1 cit./yr\nDOI: 10.1629/uksg.771\nFull text ✓\n\n[Alm26d] Beyond Technology: The Role of Organisation in Persistent Identifiers (2026)\nData Science Journal\nBy Melroy Almeida, ..., and A. Aryani\nDOI: 10.5334/dsj-2026-040\nFull text ✓\n\n[Akh26b] From Source to Claim: MLHKP-MCD as an Evidence-Preserving, Provenance-Aware Digital Knowledge Infrastructure for Munda Living Heritage (2026)\nSSRN Electronic Journal\nBy Md. Amir Khusru Akhtar, Arvind Hans, Rajan Pahan\nDOI: 10.2139/ssrn.7421879\nFull text X\n\n[Til26] Making AI-Assisted Claims Independently Challengeable: Publication Authority and a Protocol for Falsifiable Publication Records (2026)\nArXiv\nBy Torsten Tiltack, ..., and Fang Chen\nDOI: 10.48550/arXiv.2609.17631\nFull text ✓\n\nFull text symbols - ✓ Full text available; X No full text available; … Full text download in progress\n\nUse detail_level='full' for abstracts and expanded details.\n\nLocations:\n📁 investigacion-integral/  [Sta25c]  … and 259 more\n    ├── 📁 gobernanza-comunitaria/  [Bei26, Akh26b, Bun26b, Chi25]  … and 2 more\n    │   └── 🔍 Gobernanza de plataformas comunitarias y soberanía digital latinoamericana  [Chi25, Akh26b, Bun26b]  … and 276 more\n    ├── 📁 ia-agentes-y-gobernanza/  [Sta25c]  … and 10 more\n    ├── 📁 investigacion-abierta/  [Alm26d, Til26, Bei26, Akh26b, Bun26b, Sta25c, Chi25]\n    │   ├── 🔍 Infraestructura científica abierta, procedencia y evaluación verificable  [Bei26, Alm26d]  … and 228 more\n    │   ├── 🔍 TAMV Open Knowledge Multi-Universe Architecture  [Chi25]  … and 270 more\n    │   ├── 🔍 TAMV Verifiable Governance and Reproducible Digital Twins  [Til26]  … and 270 more\n    │   └── 🔍 TAMV web research evidence and source citations  [Chi25]  … and 391 more\n    ├── 📝 Guía manual de integración de investigación TAMV  [Sta25c]  … and 10 more\n    └── 🔍 Open Science governance and transparent AI infrastructure  [Sta25c]  … and 247 more\n\nWhen using cite keys in your reply to the user, format as [[cite_key]](url), where url is https://doi.org/<DOI> for the DOI shown above (or the exact Link shown for papers without one), separating multiple with commas. In workspace files, keep bare [cite_key] markers with no URLs.",
+  "verification": {
+    "doiVerified": false,
+    "licenseVerified": false,
+    "sourceCompletenessVerified": false
+  }
+}

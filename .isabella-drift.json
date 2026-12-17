@@ -1,0 +1,20 @@
+{
+  "schema": "tamv.isabella-drift.v1",
+  "purpose": "Manifest de integridad de la copia vendorizada. Cualquier cambio debe actualizar este archivo en el mismo commit.",
+  "upstream": "AnubisVillasenor1/ISABELLA-VERSION-TERMINUS-V6",
+  "vendoredPath": "services/isabella",
+  "upstreamCommit": "unknown",
+  "fileCount": 1974,
+  "treeHash": "sha256:2118e16c18f3cd8606736cd7de2f772eea1322d8d361a2efffce12547d24926d",
+  "excludes": [
+    "node_modules",
+    ".git",
+    "dist",
+    ".next",
+    "coverage",
+    "__pycache__",
+    ".turbo"
+  ],
+  "generatedAt": "2026-12-17T06:58:06.982Z",
+  "generatedBy": "scripts/check-isabella-drift.mjs --update"
+}

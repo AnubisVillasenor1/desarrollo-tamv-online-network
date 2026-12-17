@@ -1,0 +1,233 @@
+# Reference inventory batch — investigacion-integral — offset 200
+
+Source workspace: 35383148-1cf7-4662-8e78-a2ce27051a53
+Source folder: /investigacion-integral/
+Source application: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F
+
+Status: source listing captured; DOI and license not independently verified.
+
+~~~text
+/investigacion-integral/
+  📁 blockchain-evolution/
+  📁 federacion/
+  📁 gobernanza-comunitaria/
+  📁 ia-agentes-y-gobernanza/
+  📁 investigacion-abierta/
+  📁 isabella-native-llm-corpus/
+  📝 Mapa maestro de evidencia
+  📝 Guía manual de integración de investigación TAMV
+  📝 TAMV-literature-roadmap-v1.md
+  🔍 Open Science governance and transparent AI infrastructure
+  🔍 Isabella native LLM corpus and retrieval architecture
+  🔍 Arquitecturas soberanas, gobernanza IA y ecosistemas digitales
+  🔍 IA confiable, agentes y seguridad de producción
+  Papers (showing 201-250 of 260):
+    [Don23] Towards a Semantic Approach for Linked Dataspace, Model and Data Cards (2023)
+    Companion Proceedings of the ACM Web Conference 2023
+    By Andy Donald, ..., and Manan Kalra - 15 citations - 4.1 cit./yr
+    Full text ✓
+    [Dir19] Comunicación Académica y Acceso Abierto: Acciones para un Política Pública en América Latina (2019)
+    Unknown Journal
+    By Liderazgo Directivo - 1 citations - 0.1 cit./yr
+    Full text X
+    [Dim25b] Blockchain Timestamping for AI Model Lifecycle Tracking (2025)
+    Scientific Journal of Artificial Intelligence and Blockchain Technologies
+    By Sofia Dimitrova - 2 citations - 1.0 cit./yr
+    Full text X
+    [Dev21b] An automated solution for measuring the progress toward FAIR research data (2021)
+    Patterns
+    By A. Devaraju, R. Huber - 82 citations - 16 cit./yr
+    Full text ✓
+    [Dev21] From Conceptualization to Implementation: FAIR Assessment of Research Data Objects (2021)
+    Data Sci. J., pp. 4
+    By A. Devaraju, ..., and M. Diepenbroek - 52 citations - 8.8 cit./yr
+    Full text ✓
+    [Den22] Understanding Practices, Challenges, and Opportunities for User-Engaged Algorithm Auditing in Industry Practice (2022)
+    Proceedings of the 2023 CHI Conference on Human Factors in Computing Systems
+    By Wesley Hanwen Deng, ..., and Kenneth Holstein - 115 citations - 27 cit./yr
+    Full text ✓
+    [Dee26] RSMM: A focus area maturity model for research software projects (2026)
+    Inf. Softw. Technol., pp. 108138
+    By Deekshitha, ..., and Slinger Jansen - 2 citations - 2.5 cit./yr
+    Full text X
+    [Dee24] RSMM: A Framework to Assess Maturity of Research Software Project (2024)
+    ArXiv
+    By Deekshitha, ..., and Slinger Jansen - 4 citations - 1.6 cit./yr
+    Full text ✓
+    [Deb20] Plan S en América Latina: una nota de precaución (2020)
+    Unknown Journal, pp. 279-292
+    By H. Debat, D. Babini - 8 citations - 1.2 cit./yr
+    Full text ✓
+    [Deb19] Plan S in Latin America: A Precautionary Note (2019)
+    Scholarly and Research Communication
+    By H. Debat, D. Babini - 40 citations - 5.4 cit./yr
+    Full text ✓
+    [Cru18] The Role of Data Stewardship in Software Sustainability and Reproducibility (2018)
+    2018 IEEE 14th International Conference on e-Science (e-Science), pp. 1-8
+    By Maria Cruz, Shalini Kurapati, Yasemin Turkyilmaz-van der Velden - 6 citations - 0.7 cit./yr
+    Full text ✓
+    [Cro09b] Efficient Data Structures For Tamper-Evident Logging (2009)
+    USENIX Security Symposium, pp. 317-334
+    By S. Crosby, D. Wallach - 283 citations - 16 cit./yr
+    Full text X
+    [Cou21b] Why openness makes research infrastructure resilient (2021)
+    Learned Publishing
+    By H. Cousijn, Ginny Hendricks, A. Meadows - 6 citations - 1.0 cit./yr
+    Full text ✓
+    [Cos26] CODE beyond FAIR: a roadmap for reusable research software (2026)
+    Scientific Data
+    By R. Di Cosmo, ..., and N. Rougier - 6 citations - 7.8 cit./yr
+    Full text ✓
+    [Cos22g] Who Audits the Auditors? Recommendations from a field scan of the algorithmic auditing ecosystem (2022)
+    Proceedings of the 2022 ACM Conference on Fairness, Accountability, and Transparency
+    By Sasha Costanza-Chock, ..., and J. Buolamwini - 259 citations - 58 cit./yr
+    Full text ✓
+    [Cos19c] institutional repositories in Latin America (2019)
+    Unknown Journal
+    By Michelli Pereira da Costa, Fernando Leite
+    Full text X
+    [Cos19] Open access institutional repositories in Latin America (2019)
+    Unknown Journal, pp. 1-14
+    By Michelli Costa, Fernando Leite - 1 citations - 0.1 cit./yr
+    Full text X
+    [Coh25] Tales of Transitions: Seeking Scientific Software Sustainability (2025)
+    Proceedings of the ACM on Human-Computer Interaction, pp. 1 - 25
+    By Johanna Cohoon, Cai Du, James Howison - 4 citations - 2.1 cit./yr
+    Full text ✓
+    [Cha23d] How to Use Sigstore without Sigstore (2023)
+    IACR Cryptol. ePrint Arch., pp. 3
+    By Yan-Cheng Chang - 1 citations - 0.3 cit./yr
+    Full text X
+    [Cen24] From Transparency to Accountability and Back: A Discussion of Access and Evidence in AI Auditing (2024)
+    Proceedings of the 4th ACM Conference on Equity and Access in Algorithms, Mechanisms, and Optimization
+    By Sarah H. Cen, Rohan Alur - 43 citations - 20 cit./yr
+    Full text ✓
+    [Cas24] Black-Box Access is Insufficient for Rigorous AI Audits (2024)
+    Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency
+    By Stephen Casper, ..., and Dylan Hadfield-Menell - 248 citations - 86 cit./yr
+    Full text ✓
+    [Car21] Operationalizing the CARE and FAIR Principles for Indigenous data futures (2021)
+    Scientific Data
+    By S. Carroll, ..., and S. Stall - 465 citations - 82 cit./yr
+    Full text ✓
+    [Car20] The CARE Principles for Indigenous Data Governance (2020)
+    Data Sci. J., pp. 43
+    By S. Carroll, ..., and M. Hudson - 1439 citations - 235 cit./yr
+    Full text ✓
+    [Car19] A lightweight approach to research object data packaging (2019)
+    Unknown Journal
+    By Eoghan Ó Carragáin, ..., and Stian Soiland-Reyes - 66 citations - 8.8 cit./yr
+    Full text ✓
+    [Cao24] Trust but Verify: The xz-utils Backdoor (CVE-2024-3094) and the Foundations of Open-Source Software Supply-Chain Trust (2024)
+    Cybersecurity Advances
+    By Bin Cao, Yishuai Chen
+    Full text ✓
+    [Can24] The FAIR Assessment Conundrum: Reflections on Tools and Metrics (2024)
+    Data Sci. J., pp. 33
+    By L. Candela, D. Mangione, Gina Pavone - 30 citations - 12 cit./yr
+    Full text ✓
+    [Bud17] Quality Assessment for the Sustainable Provision of Software Components and Digital Research Infrastructures for the Arts and Humanities (2017)
+    Bibliothek Forschung und Praxis, pp. 231 - 241
+    By Stefan Buddenbohm, ..., and Carsten Thiel - 7 citations - 0.7 cit./yr
+    Full text X
+    [Bud14] A life cycle model für collaborative research environments (2014)
+    DFN-Forum Kommunikationstechnologien, pp. 1-10
+    By Stefan Buddenbohm, ..., and U. Schwiegelshohn - 1 citations - 0.1 cit./yr
+    Full text X
+    [Buc23] Towards AI Transparency and Accountability: A Global Framework for Exchanging Information on AI Systems (2023)
+    Unknown Journal
+    By Warren Buckley, ..., and Przemyslaw A. Grabowicz
+    Full text ✓
+    [Bro26e] A Black Box for Agentic Processes: Blockchain-Anchored Evidence for AI Agent Communication, Human Oversight, and GRC Audits (2026)
+    ArXiv
+    By Arslan Brömme - 4 citations - 8.0 cit./yr
+    Full text ✓
+    [Bra20f] Knowledge infrastructure and the role of the university (2020)
+    Information Services and Use, pp. 157 - 160
+    By Amy Brand
+    Full text ✓
+    [Bor15] Sustainable Software as a Building Block for Open Science (2015)
+    International Conference on Electronic Publishing, pp. 31-36
+    By Timo Borst - 1 citations - 0.1 cit./yr
+    Full text X
+    [Boe18] The FAIR guiding principles for data stewardship: fair enough? (2018)
+    European Journal of Human Genetics, pp. 931 - 936
+    By M. Boeckhout, G. Zielhuis, A. Bredenoord - 278 citations - 32 cit./yr
+    Full text ✓
+    [Ble22] SURESOFT: Towards Sustainable Research Software (2022)
+    Zenodo (CERN European Organization for Nuclear Research)
+    By C. Blech, ..., and Mario Wolter - 5 citations - 1.0 cit./yr
+    Full text X
+    [Bir24] AI auditing: The Broken Bus on the Road to AI Accountability (2024)
+    2024 IEEE Conference on Secure and Trustworthy Machine Learning (SaTML), pp. 612-643
+    By Abeba Birhane, ..., and I. Raji - 139 citations - 48 cit./yr
+    Full text ✓
+    [Bil15] Principles for Open Scholarly Infrastructures-v1 (2015)
+    Figshare, pp. 1-5
+    By G. Bilder, Jennifer Lin, C. Neylon - 45 citations - 3.8 cit./yr
+    Full text X
+    [Bes26] The Acknowledgment Point Is the System: Durable Policy-Decision Receipts for AI Audit Evidence (2026)
+    ArXiv
+    By Neeraj Kumar Singh Beshane - 1 citations - 2.0 cit./yr
+    Full text ✓
+    [Ben24] Pragmatic auditing: a pilot-driven approach for auditing Machine Learning systems (2024)
+    ArXiv
+    By D. Benbouzid, ..., and Patrick van der Smagt - 1 citations - 0.4 cit./yr
+    Full text ✓
+    [Bei22] El proyecto de ciencia abierta en un mundo desigual (2022)
+    Relaciones Internacionales
+    By María Fernanda Beigel - 21 citations - 4.7 cit./yr
+    Full text X
+    [Bec20] Leverage Academy-Owned Non-APC Open Access Publishing to Achieve Sustainable and Equitable Scholarly Communications (2020)
+    Unknown Journal
+    By A. Becerril-García
+    Full text X
+    [Bec18b] The End of a Centralized Open Access Project and the Beginning of a Community-Based Sustainable Infrastructure for Latin America (2018)
+    Connecting the Knowledge Commons — From Projects to Sustainable Infrastructure
+    By A. Becerril-García, E. Aguado-López - 16 citations - 1.9 cit./yr
+    Full text X
+    [Bec18] AmeliCA: A community-driven sustainable framework for Open Knowledge in Latin America and the Global South (2018)
+    Unknown Journal
+    By A. Becerril-García, ..., and J. Torres - 4 citations - 0.4 cit./yr
+    Full text X
+    [Bat23b] Iniciativas y regulaciones multinivel para la Ciencia Abierta: Infraestructuras abiertas y sistemas de evaluación en Iberoamérica (2023)
+    Unknown Journal
+    By Karina Batthyány, P. Vommaro, L. Rovelli - 1 citations - 0.3 cit./yr
+    Full text ✓
+    [Bar25] AI Risk-Management Standards Profile for General-Purpose AI (GPAI) and Foundation Models (2025)
+    ArXiv
+    By A. Barrett, ..., and Deepika Raman - 5 citations - 3.4 cit./yr
+    Full text ✓
+    [Bar22] Introducing the FAIR Principles for research software (2022)
+    Scientific Data
+    By M. Barker, ..., and Tom Honeyman - 541 citations - 130 cit./yr
+    Full text ✓
+    [Bar19b] Bibliodiversity in Practice: Developing Community-Owned, Open Infrastructures to Unleash Open Access Publishing (2019)
+    ELPUB 2019 23d International Conference on Electronic Publishing
+    By Lucy Barnes, R. Gatti - 10 citations - 1.3 cit./yr
+    Full text X
+    [Bab15] Latin American science is meant to be open access (2015)
+    Information Development, pp. 477 - 481
+    By D. Babini, J. Machin-Mastromatteo - 22 citations - 2.0 cit./yr
+    Full text X
+    [Ast09] Quantifying software reliability and readiness (2009)
+    2009 IEEE International Workshop Technical Committee on Communications Quality and Reliability, pp. 1-6
+    By A. Asthana, Jack Olivieri - 52 citations - 3.0 cit./yr
+    Full text X
+    [Ary20] Open Science Graphs Must Interoperate! (2020)
+    ADBIS/TPDL/EDA Workshops, pp. 195-206
+    By A. Aryani, ..., and Markus Stocker - 11 citations - 1.7 cit./yr
+    Full text ✓
+    [Ars20] A Design Framework For Auditing AI (2020)
+    Unknown Journal
+    By A. Arslan - 6 citations - 0.9 cit./yr
+    Full text X
+
+Full text symbols - ✓ Full text available; X No full text available; … Full text download in progress
+
+Use detail_level='full' for abstracts and expanded details.
+
+When presenting papers in your reply, fetch their DOIs with get_reference_info (include=['links']) and present cite keys as [[cite_key]](https://doi.org/<DOI>). Use the Link returned by get_reference_info for papers without a DOI.
+
+When mentioning this folder to the user, include its web-app link: https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=<its URL-encoded path> (folder paths end with '/')
+~~~

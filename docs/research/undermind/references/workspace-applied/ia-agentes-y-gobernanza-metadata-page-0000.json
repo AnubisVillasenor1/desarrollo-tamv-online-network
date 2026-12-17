@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "tamv.undermind.reference-metadata.v1",
+  "source": {
+    "system": "Undermind",
+    "workspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+    "folder": "/investigacion-integral/ia-agentes-y-gobernanza/",
+    "offset": 0
+  },
+  "citeKeys": [
+    "Lej25",
+    "Shi25",
+    "Sta25c",
+    "Boi25",
+    "Bas26",
+    "Anu26",
+    "Aga26",
+    "Sur26b",
+    "Wu26",
+    "Pau26b",
+    "Che26t"
+  ],
+  "sourceResult": "[Lej25] RealHarm: A Collection of Real-World Language Model Application Failures (2025)\nArXiv\nBy Pierre Lejeune, ..., and Matteo Dora - 14 citations - 8.4 cit./yr\nDOI: 10.48550/arXiv.2504.10277\nFull text ✓\n\n[Shi25] Progent: Securing AI Agents with Privilege Control (2025)\nUnknown Journal\nBy Tian-Neng Shi, ..., and D. Song - 269 citations - 161 cit./yr\nNo DOI found. Link: https://arxiv.org/abs/2504.11703\nFull text ✓\n\n[Sta25c] Audit Cards: Contextualizing AI Evaluations (2025)\nArXiv\nBy Leon Staufer, ..., and Stephen Casper - 13 citations - 7.8 cit./yr\nDOI: 10.48550/arXiv.2504.13839\nFull text ✓\n\n[Boi25] DoomArena: A framework for Testing AI Agents Against Evolving Security Threats (2025)\nArXiv\nBy Léo Boisvert, ..., and K. Dvijotham - 38 citations - 23 cit./yr\nDOI: 10.48550/arXiv.2504.14064\nFull text ✓\n\n[Bas26] Security in Generative AI Systems: A Comprehensive Literature Review (2026)\nITEGAM- Journal of Engineering and Technology for Industrial Applications (ITEGAM-JETIA\nBy M. Basheer, E. Darney\nDOI: 10.5935/jetia.v12i60.3992\nFull text ✓\n\n[Anu26] Enterprise Agentic AI Lifecycle Governance: A Control-Driven Framework from Design to Decommissioning (2026)\nInternational Journal of Artificial Intelligence, Data Science, and Machine Learning\nBy Sandeep Kumar Anuguthala - 1 citations - 1.1 cit./yr\nDOI: 10.63282/3050-9262.ijaidsml-v7i2p103\nFull text ✓\n\n[Aga26] DPACT: A Framework for Identity, Accountability, and Task-Scoped Authority in Autonomous AI Agent Systems (2026)\nSSRN Electronic Journal\nBy Sahil Agarwal\nDOI: 10.2139/ssrn.7307799\nFull text X\n\n[Sur26b] Authorization Architectures for Tool-Using AI Agents (2026)\nArXiv\nBy Rakesh Kumar Surapani, ..., and Praveena Padi - 2 citations - 4.0 cit./yr\nDOI: 10.48550/arXiv.2609.15906\nFull text ✓\n\n[Wu26] ASLEval: Measuring Privacy Exposure Displacement in LLM Agent Sessions (2026)\nArXiv\nBy Guo-Xin Wu, ..., and Chen Hou\nDOI: 10.48550/arXiv.2609.18864\nFull text ✓\n\n[Pau26b] Governance-as-Code: Translating EU AI Act Technical Requirements into Executable Compliance Pipelines for Generative AI Systems (2026)\nArXiv\nBy Rudrendu Kumar Paul, Sourav Nandy - 1 citations - 2.0 cit./yr\nDOI: 10.48550/arXiv.2609.20016\nFull text ✓\n\n[Che26t] Brain API: An Intent-Aware Control Plane for Policy-Governed Agentic Systems (2026)\nArXiv\nBy Alexander Chernov\nDOI: 10.48550/arXiv.2609.21299\nFull text ✓\n\nFull text symbols - ✓ Full text available; X No full text available; … Full text download in progress\n\nUse detail_level='full' for abstracts and expanded details.\n\nLocations:\n📁 investigacion-integral/  [Sta25c]  … and 259 more\n    ├── 📁 ia-agentes-y-gobernanza/  [Anu26, Sur26b, Pau26b, Bas26, Aga26, Sta25c, Wu26, Boi25, Shi25, Che26t, Lej25]\n    ├── 📁 investigacion-abierta/  [Sta25c]  … and 6 more\n    │   ├── 🔍 TAMV Open Knowledge Multi-Universe Architecture  [Shi25]  … and 270 more\n    │   ├── 🔍 TAMV Verifiable Governance and Reproducible Digital Twins  [Che26t, Anu26]  … and 269 more\n    │   ├── 🔍 TAMV web research evidence and source citations  [Shi25]  … and 391 more\n    │   └── 📝 TAMV-section-evidence-v1.md  [Shi25]  … and 20 more\n    ├── 🔍 Arquitecturas soberanas, gobernanza IA y ecosistemas digitales  [Shi25, Boi25, Aga26]  … and 563 more\n    ├── 📝 Guía manual de integración de investigación TAMV  [Sta25c, Boi25, Shi25]  … and 8 more\n    ├── 🔍 IA confiable, agentes y seguridad de producción  [Shi25, Lej25, Sur26b, Wu26, Pau26b, Bas26]  … and 412 more\n    ├── 🔍 Open Science governance and transparent AI infrastructure  [Sta25c]  … and 247 more\n    └── 📝 TAMV-literature-roadmap-v1.md  [Shi25]  … and 48 more\n\nWhen using cite keys in your reply to the user, format as [[cite_key]](url), where url is https://doi.org/<DOI> for the DOI shown above (or the exact Link shown for papers without one), separating multiple with commas. In workspace files, keep bare [cite_key] markers with no URLs.",
+  "verification": {
+    "doiVerified": false,
+    "licenseVerified": false,
+    "sourceCompletenessVerified": false
+  }
+}

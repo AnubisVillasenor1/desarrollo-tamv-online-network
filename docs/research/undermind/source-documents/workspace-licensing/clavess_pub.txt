@@ -1,0 +1,12 @@
+---
+source_system: Undermind
+source_workspace_id: 5a993225-4386-4dcd-918d-518f6c8ad5e4
+source_path: "/clavess_pub.txt"
+source_sha256: pending_local_import_hash
+license_status: unknown_unverified
+---
+
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIODcInvMxRaR1+Lhgrbl0bX5kiJ678JnhmVBc3jonUob tamvo@TAMVONLINE
+
+
+

@@ -3,10 +3,12 @@
 **Corte de importación:** 2026-12-15  
 **Archivo fuente aportado:** `investigacion-integral.bib`  
 **SHA-256 del archivo fuente:** `7525a146608dc10590a46749f267873f163d481dae21de5651015cbcccd42d79`  
-**Estado de incorporación del archivo original:** pendiente de copiar al repositorio; el archivo local no se considera versionado por el solo hecho de conocer su hash.
+**Estado de incorporación:** hay seis partes base64 archivadas para el BibTeX original, pero su flujo gzip falla al descomprimirse (`invalid distance too far back`). No se considera verificado el SHA-256 del BibTeX. Por separado, el archivo comprimido del registro bibliográfico heredado sí se reconstruye y valida por SHA-256; conserva 252 registros en un esquema antiguo de 11 columnas.
 
 ## Archivos
 
+- `archive/investigacion-integral.bib.gz.part-*.b64`: partes archivadas del BibTeX original; el flujo está actualmente corrupto/incompleto y no puede descomprimirse. Se conservan para recuperación, no como fuente verificada.
+- `archive/source-register.csv.gz.part-*.b64`: snapshot comprimido del registro heredado de 252 registros; SHA-256 del contenido descomprimido `b0519e7458c587d78d0b9c1860a540180f3376ffca1886c5ed098f927e9d055b`. Tiene 11 columnas y no equivale al registro actual de 16 columnas.
 - `guide-seed-supplement.bib`: cuatro fuentes citadas por la guía previa, ausentes de la bibliografía original y mantenidas aparte para conservar su procedencia.
 - `import-manifest.json`: SHA-256 esperado, conteos estructurales y estado explícito de importación.
 - `source-register.csv`: salida derivada que genera `pnpm research:catalog:build` cuando el archivo original esté en la ruta canónica.
@@ -14,11 +16,11 @@
 
 ## Procedimiento de importación
 
-1. Copia el archivo original sin editarlo a `docs/research/bibliography/investigacion-integral.bib`.
-2. Comprueba que el SHA-256 coincida con el valor del manifiesto.
-3. Ejecuta `pnpm research:catalog:build` para generar `source-register.csv`.
-4. Ejecuta `pnpm research:catalog:check` para reconstruir el registro y comparar el resultado con el archivo versionado.
-5. Revisa las discrepancias de metadatos antes de usar una referencia en una publicación.
+1. Para regenerar el catálogo canónico, recupera el BibTeX original íntegro y colócalo sin editar en `docs/research/bibliography/investigacion-integral.bib`.
+2. Comprueba que su SHA-256 coincida con el manifiesto.
+3. Mientras el original no se recupere, `pnpm research:catalog:build` solo restaura el snapshot heredado de 252 filas y deja explícito que la importación original no está verificada.
+4. Ejecuta `pnpm research:catalog:check` para validar la copia del snapshot heredado; no lo interpretes como una reimportación del BibTeX.
+5. Después de recuperar el original, reconstruye el registro actual de 16 columnas y verifica todas las discrepancias.
 
 Comandos:
 
@@ -28,9 +30,9 @@ pnpm research:catalog:build
 pnpm research:catalog:check
 ```
 
-El builder falla explícitamente cuando el archivo fuente no está presente o su hash no coincide. No reporta una importación exitosa por el hecho de que exista el suplemento.
+El builder distingue dos estados: un archivo original íntegro permite regenerar el registro canónico de 16 columnas; sin él, solo puede restaurar el snapshot legado de 11 columnas si su hash y recuento coinciden. No declara que el BibTeX original haya sido importado/verificado en modo snapshot.
 
-## Resultado estructural observado en el archivo local aportado
+## Resultado estructural declarado para el BibTeX original; requiere restauración para verificación independiente
 
 | Indicador | Resultado |
 |---|---:|

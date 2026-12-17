@@ -1,0 +1,10 @@
+title = "TAMV Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow the Ed25519PrivateKey Python type annotation in the preserved ISA-X protocol source; this is a type name, not key material."
+regexTarget = "secret"
+regexes = ['''^Ed25519PrivateKey$''']
+paths = ['''^docs/research/undermind/source-documents/workspace-licensing/ISA_X_Sovereign_Protocol\.txt$''']

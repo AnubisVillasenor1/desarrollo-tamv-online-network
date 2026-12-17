@@ -1,6 +1,13 @@
+import { randomUUID } from "node:crypto";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { accountPolicyConsents } from "@/lib/db/schema";
+import { classifyTamvIntent } from "@/lib/tamv-intent-classifier";
+import { POST as adjudicateMuoTamv } from "@/app/api/v1/governance/muo-tamv/route";
+import { POST as enqueueFederatedIsabellaChat } from "@/app/api/v1/federation/isabella/chat/route";
 import { handleIsabellaRequest } from "@/lib/isabella/api";
 import { isGatewayModelId } from "@/lib/isabella/model/config";
 import { apiError, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
@@ -24,6 +31,11 @@ const chatSchema = z.object({
 }).strict();
 
 export async function POST(request: Request) {
+  // Gradual cutover: the authenticated console keeps the legacy path until all
+  // seven domains, keys, Gateway credentials and node heartbeats are verified.
+  if (process.env.TAMV_ISABELLA_FEDERATED_EXECUTION === "true") {
+    return enqueueFederatedIsabellaChat(request);
+  }
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
 
   const limited = await enforcePublicRateLimit(request, {
@@ -56,6 +68,98 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return apiError("Solicitud inválida. Se requiere mensaje y consentimiento explícito.", 422);
   }
+
+  // The user-facing Isabella path cannot bypass the same M.U.O. gate used by governance APIs.
+  const policyVersion = process.env.MUO_POLICY_VERSION?.trim() ?? "";
+  const allowedMuoLicenses = new Set(["CC-BY-4.0", "Apache-2.0", "AGPL-3.0", "TAMV-PRIVATE", "HYBRID"]);
+  const acceptedLicenses = [...new Set(
+    (process.env.MUO_ACCEPTED_LICENSES ?? "").split(",").map((value) => value.trim()).filter((value) => allowedMuoLicenses.has(value)),
+  )];
+  const memberScopes = new Set(
+    (process.env.MUO_MEMBER_SCOPES ?? "").split(",").map((value) => value.trim()).filter(Boolean),
+  );
+  if (!policyVersion || acceptedLicenses.length === 0 || !memberScopes.has("draft")) {
+    return apiError("La compuerta M.U.O.-TAMV no está configurada.", 503);
+  }
+
+  let policyConsents: Array<{ id: string; policyKey: string }>;
+  try {
+    policyConsents = await db
+      .select({ id: accountPolicyConsents.id, policyKey: accountPolicyConsents.policyKey })
+      .from(accountPolicyConsents)
+      .where(and(
+        eq(accountPolicyConsents.userId, session.user.id),
+        eq(accountPolicyConsents.policyVersion, policyVersion),
+        inArray(accountPolicyConsents.policyKey, acceptedLicenses.map((license) => `tamv-governance:${license}`)),
+      ))
+      .limit(1);
+  } catch {
+    return apiError("No fue posible comprobar la aceptación de gobernanza.", 503);
+  }
+  const consent = policyConsents[0];
+  if (!consent) {
+    return Response.json({
+      success: false,
+      error: "MUO_POLICY_CONSENT_REQUIRED",
+      policyVersion,
+      acceptedLicenses,
+      consentEndpoint: "/api/v1/governance/muo-tamv/consent",
+    }, { status: 403, headers: { "Cache-Control": "no-store, max-age=0" } });
+  }
+
+  const license = consent.policyKey.slice("tamv-governance:".length) as
+    "CC-BY-4.0" | "Apache-2.0" | "AGPL-3.0" | "TAMV-PRIVATE" | "HYBRID";
+  const intentDomain = classifyTamvIntent(parsed.data.message);
+  const intentByDomain = {
+    governance: "technical_analysis",
+    isabella: "technical_analysis",
+    territory: "territorial_service",
+    research: "scientific_documentation",
+    developers: "technical_analysis",
+    community: "commercial_flow",
+    guide: "creative_work",
+  } as const;
+  const gateHeaders = new Headers(request.headers);
+  gateHeaders.set("Content-Type", "application/json");
+  gateHeaders.set("Origin", new URL(request.url).origin);
+  gateHeaders.delete("Content-Length");
+  gateHeaders.delete("Content-Encoding");
+  gateHeaders.delete("Transfer-Encoding");
+  gateHeaders.set("Idempotency-Key", `isabella-chat:${session.user.id}:${randomUUID()}`);
+  const gateRequest = new Request(new URL("/api/v1/governance/muo-tamv", request.url), {
+    method: "POST",
+    headers: gateHeaders,
+    body: JSON.stringify({
+      federation: "F1",
+      level: "L2",
+      sublevel: "P3",
+      mode: "online",
+      intent: intentByDomain[intentDomain],
+      license,
+      requestedAction: "draft",
+      evidenceRefs: [`account-policy-consent:${consent.id}`],
+    }),
+  });
+  let gateResponse: Response;
+  try {
+    gateResponse = await adjudicateMuoTamv(gateRequest);
+  } catch {
+    return apiError("La compuerta M.U.O.-TAMV no está disponible.", 503);
+  }
+  const gatePayload = await gateResponse.json().catch(() => null) as {
+    success?: unknown;
+    error?: unknown;
+    decision?: unknown;
+    audit?: { eventId?: unknown; hash?: unknown; sequence?: unknown };
+  } | null;
+  if (!gateResponse.ok || gatePayload?.success !== true) {
+    return Response.json({
+      success: false,
+      error: typeof gatePayload?.error === "string" ? gatePayload.error : "GOVERNANCE_BLOCKED",
+      decision: gatePayload?.decision ?? null,
+    }, { status: gateResponse.status, headers: { "Cache-Control": "no-store, max-age=0" } });
+  }
+  const muoAudit = gatePayload.audit ?? null;
 
   const internalRequest = new Request(new URL("/api/v1/isabella/model/chat", request.url), {
     method: "POST",
@@ -137,6 +241,13 @@ export async function POST(request: Request) {
       governance: {
         decision: typeof record.data.governance?.decision === "string" ? record.data.governance.decision : "unknown",
         requiresHumanReview: record.data.governance?.requiresHumanReview === true,
+        muo: {
+          decision: "ALLOW",
+          policyVersion,
+          license,
+          intent: intentByDomain[intentDomain],
+          audit: muoAudit,
+        },
       },
       audit: {
         request_digest: typeof record.data.audit?.request_digest === "string" ? record.data.audit.request_digest : null,
