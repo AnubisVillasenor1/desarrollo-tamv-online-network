@@ -80,9 +80,21 @@ function problem(status: number, code: string, detail: string): Response {
 }
 
 async function readLimitedText(request: Request): Promise<string> {
-  const raw = await request.text();
-  if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) throw new Error("HEARTBEAT_BODY_TOO_LARGE");
-  return raw;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Buffer[] = [];
+  let totalBytes = 0;
+  while (true) {
+    const part = await reader.read();
+    if (part.done) break;
+    totalBytes += part.value.byteLength;
+    if (totalBytes > MAX_BODY_BYTES) {
+      try { await reader.cancel(); } catch { /* body already cancelled */ }
+      throw new Error("HEARTBEAT_BODY_TOO_LARGE");
+    }
+    chunks.push(Buffer.from(part.value));
+  }
+  return Buffer.concat(chunks, totalBytes).toString("utf8");
 }
 
 export async function POST(request: Request): Promise<Response> {
