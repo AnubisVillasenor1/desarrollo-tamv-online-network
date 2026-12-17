@@ -672,7 +672,7 @@ async function ensurePipeForIncoming(room, peerNodeId) {
 }
 
 async function syncProducerToPeer(room, record, pipeState) {
-  if (!pipeState.connected || !pipeState.remotePipeId || record.mirrored || !record.producer.closed === false) return;
+  if (!pipeState.connected || !pipeState.remotePipeId || record.mirrored || record.producer.closed) return;
   if (pipeState.consumers.has(record.producer.id)) return;
   const remotePeer = peerRecord(pipeState.peerNodeId);
   if (!remotePeer) return;
@@ -1067,7 +1067,6 @@ async function createWebRtcTransport(peer, direction) {
     maxIncomingBitrate: 5_000_000,
     appData: { citemeshPeerId: peer.id, direction },
   });
-  transport.appData = { citemeshPeerId: peer.id, direction };
   peer.transports.set(transport.id, transport);
   if (direction === "send") peer.sendTransport = transport;
   if (direction === "recv") peer.recvTransport = transport;
@@ -1430,7 +1429,7 @@ function createUpgradeHandler(server, wss) {
   server.on("upgrade", (req, socket, head) => {
     const url = new URL(req.url ?? "/", "http://citemesh.local");
     const origin = typeof req.headers.origin === "string" ? req.headers.origin : "";
-    if (url.pathname !== "/ws" || !allowOrigin(origin)) {
+    if (url.pathname !== "/ws" || !(allowOrigin(origin) || origin === config.publicHttpUrl)) {
       counters.wsRejected += 1;
       socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
       socket.destroy();
