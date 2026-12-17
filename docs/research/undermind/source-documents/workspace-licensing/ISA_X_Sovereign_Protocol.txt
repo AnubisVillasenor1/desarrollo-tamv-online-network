@@ -1,0 +1,3977 @@
+---
+source_system: Undermind
+source_workspace_id: 5a993225-4386-4dcd-918d-518f6c8ad5e4
+source_path: "/ISA_X_Sovereign_Protocol.txt"
+source_sha256: pending_local_import_hash
+license_status: unknown_unverified
+---
+
+ISA-X Sovereign Protocol
+Isabella Secure Authorization eXtreme — Enterprise Production v1.0
+Código: ISA-X-SOVEREIGN-2026
+Versión: 1.0.0
+Estado: Especificación de referencia y prototipo de seguridad
+Ámbito: APIs internas nativas de Isabella AI Genesis, agentes, nodos federados, memoria distribuida, voz, servicios autónomos, workspaces y ecosistema TAMV
+Clasificación: Seguridad crítica
+Dependencias: Identity Authority, Authorization Authority, Policy Engine, Trust Engine, Audit Ledger, KMS/HSM, Blockchain Anchor Layer
+
+ISA-X Sovereign no debe presentarse como un algoritmo criptográfico nuevo.
+Debe presentarse como un protocolo de identidad, autorización, firma, contexto, gobernanza, anclaje y auditoría que combina primitivas estandarizadas.
+
+La seguridad real no proviene de llamar “triangular híbrido” a un token. Proviene de:
+
+Separar identidad, autorización y firma.
+
+No depender de una sola clave maestra.
+
+No confiar en el cliente.
+
+No aceptar algoritmos no declarados.
+
+No usar nonces repetidos.
+
+No procesar peticiones sin firma y contexto.
+
+No permitir escalamiento de privilegios.
+
+No conservar secretos en claro.
+
+No tomar decisiones irreversibles solo por un score.
+
+No confundir cifrado con autorización.
+
+No confundir fingerprinting con identidad.
+
+No usar blockchain como sustituto de control de acceso.
+
+1. Tesis
+1.1 Problema
+Las API keys y JWT tradicionales suelen fallar por una o más razones:
+
+Una clave maestra robada compromete muchas credenciales.
+
+Un JWT filtrado permite suplantación hasta su expiración.
+
+OAuth puede crear dependencia de terceros.
+
+Los secretos se almacenan en texto o con cifrado simétrico mal gestionado.
+
+No existe identidad criptográfica real.
+
+No hay separación entre identidad, autorización y firma.
+
+No hay rotación granular.
+
+No hay revocación inmediata.
+
+No hay evidencia auditable.
+
+No hay contexto de dispositivo, red, tenant o riesgo.
+
+No hay protección frente a replay.
+
+No hay límites operativos.
+
+No hay gobernanza de scopes.
+
+1.2 Propuesta
+ISA-X Sovereign convierte una API key en una identidad criptográfica viva.
+
+No es una cadena estática.
+
+Es un objeto de credencial con:
+
+text
+Identidad
++
+Autorización
++
+Firma
++
+Contexto
++
+Rotación
++
+Revocación
++
+Auditoría
++
+Riesgo
++
+Provenance
++
+Anclaje
+1.3 Principio central
+No se entrega una llave. Se entrega autoridad limitada, verificable, contextual, rotable, revocable y auditable.
+
+2. Nombre y estándar
+2.1 Nombre técnico
+text
+ISA-X Sovereign
+Isabella Secure Authorization eXtreme — Sovereign Profile
+2.2 Versión
+text
+ISA Protocol Specification v1.0 — Enterprise Production
+2.3 Perfiles
+Perfil	Firma	KEM	Hash	AEAD	Attestation	Uso
+ISA-LITE	Ed25519	X25519	SHA-256	AES-256-GCM	No	Sandbox
+ISA-STANDARD	Ed25519	X25519	SHA3-256	AES-256-GCM	Opcional	Producción básica
+ISA-QUANTUM	ML-DSA-65	ML-KEM-768	SHA3-512	ChaCha20-Poly1305	Opcional	Producción reforzada
+ISA-X	ML-DSA-87	ML-KEM-1024	SHA3-512	ChaCha20-Poly1305	TPM 2.0	Crítico
+ISA-X SOVEREIGN	ML-DSA-87	ML-KEM-1024	SHA3-512	ChaCha20-Poly1305	TPM/TEE	Enterprise y federación
+NIST estandarizó ML-KEM en FIPS 203 y ML-DSA en FIPS 204. ML-KEM es un mecanismo de encapsulación de claves; ML-DSA es un esquema de firma digital considerado resistente frente a adversarios con computadora cuántica a gran escala.
+
+2.4 Regla de honestidad
+ISA-X Sovereign no debe afirmar que es un algoritmo post-cuántico nuevo.
+
+Debe afirmar:
+
+ISA-X Sovereign es un protocolo de identidad y autorización que utiliza ML-KEM y ML-DSA estandarizados, combinados con primitivas clásicas, atestación de hardware, control contextual, auditoría y anclaje criptográfico.
+
+3. Arquitectura ISA Production
+text
+┌──────────────────────────────┐
+│ ISA Root Authority           │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│ Identity Authority           │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│ Authorization Authority      │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│ Signature Validation Layer   │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│ Trust Engine                 │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│ Blockchain Anchor Layer      │
+└──────────────────────────────┘
+3.1 Componentes
+text
+ISA Root Authority
+├── Identity Authority
+├── Authorization Authority
+├── Key Authority
+├── Challenge Service
+├── Signature Validator
+├── Context Validator
+├── Policy Engine
+├── Trust Engine
+├── Risk Engine
+├── Revocation Service
+├── Rotation Service
+├── Audit Ledger
+├── Provenance Builder
+└── Blockchain Anchor Service
+3.2 Tres llaves lógicas
+No se recomienda exigir tres claves privadas en cada petición si eso aumenta innecesariamente la complejidad y el coste.
+
+La separación debe ser lógica y de ciclo de vida:
+
+text
+ID-KEY
+¿Quién eres?
+
+AUTH-KEY
+¿Qué puedes hacer?
+
+SIGN-KEY
+¿La petición fue alterada?
+Cada una puede ser:
+
+Una clave independiente.
+
+Una clave derivada con propósito separado.
+
+Una clave con política de rotación distinta.
+
+Una clave con scope y restricciones distintas.
+
+3.3 Regla de composición
+No debe construirse un token como:
+
+text
+HASH(identity + auth + signature)
+sin contexto, nonce, timestamp, algoritmo y dominio. Eso puede permitir replay, sustitución de contexto o ataques de mezcla.
+
+La composición correcta es:
+
+text
+canonical_request =
+version
++ algorithm_suite
++ identity_id
++ workspace_id
++ key_id
++ scopes_hash
++ nonce
++ timestamp
++ method
++ path
++ body_hash
++ device_binding_hash
+
+request_signature =
+SIGN(
+  sign_private_key,
+  canonical_request
+)
+El token no debe ser el hash de las llaves. Debe ser una credencial firmada sobre una solicitud canónica.
+
+4. Algoritmos recomendados
+4.1 Perfil ISA-X Sovereign
+text
+profile: ISA-X-SOVEREIGN
+protocol: ISA-X/1.0
+
+signing:
+  primary: ML-DSA-87
+  legacy: Ed25519
+
+key_exchange:
+  primary: ML-KEM-1024
+  legacy: X25519
+
+hash:
+  primary: SHA3-512
+  fast_internal: BLAKE3
+
+session:
+  aead: ChaCha20-Poly1305
+  alternative: AES-256-GCM
+
+kdf:
+  primary: HKDF-SHA3-512
+  password_derivation: Argon2id
+
+attestation:
+  preferred: TPM 2.0
+  alternative: TEE
+
+anchoring:
+  mode: hash_and_signature
+  network: MSR
+  channel: ISA
+4.2 Reglas criptográficas
+No usar RSA como base principal.
+
+No usar SHA-1.
+
+No usar MD5.
+
+No usar AES-ECB.
+
+No reutilizar nonces.
+
+No usar una sola clave para cifrar, autenticar y firmar.
+
+No usar hash simple como sustituto de firma.
+
+No usar fingerprinting como identidad única.
+
+No usar blockchain como base de datos.
+
+No usar blockchain como sustituto de autorización.
+
+No aceptar algoritmos determinados por el cliente.
+
+No aceptar tokens sin dominio, audiencia y contexto.
+
+4.3 Hibridación real
+text
+ml_kem_secret = ML-KEM.Encapsulate(ml_kem_public_key)
+x25519_secret = X25519(private_key, peer_public_key)
+
+shared_secret =
+HKDF(
+  ikm = ml_kem_secret || x25519_secret,
+  salt = protocol_salt,
+  info = "ISA-X/v1/key-establishment"
+)
+No debe llamarse híbrido si solo se usa ML-KEM sin una primitiva clásica establecida.
+
+4.4 Derivación
+De un secreto compartido no debe derivarse una sola clave reutilizable.
+
+text
+KEK = HKDF(shared_secret, salt, "ISA-X/v1/key-encryption")
+IK  = HKDF(shared_secret, salt, "ISA-X/v1/key-integrity")
+BK  = HKDF(shared_secret, salt, "ISA-X/v1/key-binding")
+SK  = HKDF(shared_secret, salt, "ISA-X/v1/session")
+4.5 Cifrado del envelope
+text
+ciphertext =
+ChaCha20-Poly1305.Encrypt(
+  key = KEK,
+  nonce = random_96_bits,
+  plaintext = key_material,
+  aad = canonical_metadata
+)
+El AAD debe incluir:
+
+keyId
+
+workspaceId
+
+subjectId
+
+scopeHash
+
+keyVersion
+
+algorithmSuite
+
+issuedAt
+
+expiresAt
+
+profile
+
+protocolVersion
+
+Esto evita que un ciphertext válido se reutilice en otro contexto.
+
+5. Formato ISA Key
+5.1 Formato público
+text
+isa_<environment>_<version>_<keyId>_<secret>
+Ejemplo:
+
+text
+isa_live_v1_k1a2b3c4d5e6_A7f9K2mQ8xL4pR7sT3uV6wY9zB2cD5e
+5.2 Componentes
+Componente	Propósito
+isa	Prefijo de identificación
+live	Entorno
+v1	Versión del esquema
+keyId	Identificador público
+secret	Material secreto mostrado una sola vez
+5.3 Formato interno
+json
+{
+  "version": "ISA1",
+  "profile": "ISA-X-SOVEREIGN",
+  "algorithmSuite": "ML-KEM-1024+ML-DSA-87+SHA3-512+ChaCha20-Poly1305",
+  "keyId": "k1a2b3c4d5e6",
+  "workspaceId": "ws-123",
+  "subjectId": "usr-456",
+  "issuer": "isa.root",
+  "audience": "isabella-core",
+  "issuedAt": "2026-10-09T19:00:00Z",
+  "expiresAt": "2027-01-07T19:00:00Z",
+  "scopes": [
+    "chat:invoke",
+    "memory:read"
+  ],
+  "restrictions": {
+    "maxRequestsPerMinute": 120,
+    "allowedRegions": [],
+    "requireDeviceBinding": true,
+    "requireChallenge": true,
+    "requireAttestation": true
+  },
+  "keyVersion": 1
+}
+5.4 Reglas
+Prefijo fijo: isa_.
+
+Entorno explícito.
+
+Versión explícita.
+
+keyId público.
+
+Secret generado con CSPRNG.
+
+Mínimo recomendado: 32 bytes de entropía.
+
+Codificación Base64URL.
+
+Sin PII.
+
+Sin scopes en la cadena visible.
+
+Presentación única.
+
+No recuperable después.
+
+5.5 Transporte
+text
+Authorization: Bearer isa_live_v1_k1a2b3c4_A7f9...
+X-ISA-Identity: isa_agent_001
+X-ISA-Nonce: 99827211
+X-ISA-Timestamp: 2030-01-01T00:00:00Z
+X-ISA-Signature: mldsa87_...
+X-ISA-Fingerprint: fp_372882
+X-ISA-Trace: 91aa717f
+X-Request-Id: req-...
+X-Correlation-Id: corr-...
+El header X-ISA-Identity es informativo y debe validarse contra la credencial. Nunca debe usarse como autorización.
+
+6. Identidad criptográfica
+6.1 Identity Registry
+Cada identidad debe tener:
+
+json
+{
+  "identityId": "isa_agent_001",
+  "workspaceId": "ws-123",
+  "subjectType": "agent",
+  "publicIdentityKey": "...",
+  "publicAuthKey": "...",
+  "publicSignKey": "...",
+  "profile": "ISA-X-SOVEREIGN",
+  "status": "active",
+  "createdAt": "2026-10-09T19:00:00Z",
+  "rotatedAt": null,
+  "revokedAt": null
+}
+6.2 Tipos de identidad
+text
+user
+service
+agent
+node
+workspace
+device
+federation_peer
+6.3 Reglas
+Una identidad no debe compartir claves privadas.
+
+Una identidad no debe reutilizarse entre workspaces.
+
+Una identidad de agente no debe adquirir scopes humanos.
+
+Una identidad de servicio no debe actuar como usuario.
+
+Una identidad de nodo no debe autorizar acciones de usuario.
+
+Una identidad comprometida debe revocarse.
+
+6.4 Challenge-response
+Antes de emitir o usar una credencial sensible:
+
+text
+1. Cliente solicita nonce
+2. Servidor genera nonce único
+3. Servidor firma el challenge
+4. Cliente firma el challenge
+5. Servidor verifica firma
+6. Servidor valida nonce, tiempo y contexto
+7. Se emite token o se permite acción
+El nonce debe ser:
+
+Único.
+
+Aleatorio.
+
+De un solo uso.
+
+Con TTL corto.
+
+Vinculado a identidad, dispositivo y operación.
+
+7. Autorización granular
+7.1 Scopes
+text
+<domain>:<action>
+Ejemplos:
+
+text
+chat:invoke
+voice:synthesize
+memory:read
+memory:write
+memory:delete
+campaigns:read
+campaigns:create
+campaigns:publish
+payments:read
+payments:create
+webhooks:manage
+keys:create
+keys:rotate
+keys:revoke
+agents:invoke
+agents:delegate
+ledger:read
+ledger:write
+federation:peer
+7.2 Reglas
+Denegar por defecto.
+
+No usar wildcards en producción.
+
+No otorgar *:*.
+
+No otorgar scopes administrativos por defecto.
+
+No permitir que una key cree otra key con más privilegios.
+
+No permitir que una key se revoque a sí misma sin política explícita.
+
+No permitir scopes cruzados entre workspaces.
+
+No permitir que una key de lectura ejecute escritura.
+
+No permitir que una key de agente adquiera scopes humanos.
+
+7.3 Matriz de scopes
+Scope	Riesgo	Requisito adicional
+read	Bajo	Sesión o key válida
+write	Medio	Key válida + límites
+delete	Alto	Aprobación explícita
+payments	Crítico	Premium + revisión
+publish	Alto	Aprobación + canal autorizado
+keys:manage	Crítico	Rol admin u owner
+agents:delegate	Crítico	Consentimiento + auditoría
+ledger:write	Crítico	Servicio interno firmado
+federation:peer	Crítico	Identidad de nodo + atestación
+8. Contexto dinámico
+8.1 Device binding
+El device binding no debe construirse a partir de datos invasivos o fácilmente falsificables.
+
+No debe usarse como identidad única:
+
+text
+cpu_id
+motherboard_id
+canvas_fingerprint
+webgl_fingerprint
+network_seed
+Debe usarse como una señal de riesgo y, cuando esté disponible, como atestación verificable.
+
+8.2 Señales permitidas
+Session ID.
+
+Device ID generado por la aplicación.
+
+Public key del dispositivo.
+
+Attestation TPM 2.0 cuando exista.
+
+IP hash.
+
+Región aproximada.
+
+User-Agent normalizado.
+
+Patrón de uso.
+
+Historial de confianza.
+
+8.3 Device binding criptográfico
+text
+device_binding =
+SIGN(
+  device_private_key,
+  canonical_request
+)
+El servidor verifica:
+
+text
+VERIFY(
+  device_public_key,
+  canonical_request,
+  device_binding
+)
+8.4 Fingerprint
+El fingerprint debe ser:
+
+text
+fingerprint_hash =
+SHA3-512(
+  canonical_device_descriptor
+)
+No debe almacenarse el descriptor completo si contiene identificadores persistentes sensibles.
+
+8.5 Contexto de solicitud
+Cada solicitud debe incluir:
+
+json
+{
+  "protocolVersion": "ISA-X/1.0",
+  "profile": "ISA-X-SOVEREIGN",
+  "identityId": "isa_agent_001",
+  "workspaceId": "ws-123",
+  "keyId": "k1a2b3c4",
+  "nonce": "99827211",
+  "timestamp": 1792020222,
+  "method": "POST",
+  "path": "/v1/chat",
+  "bodyHash": "sha3-512:...",
+  "deviceBindingHash": "sha3-512:...",
+  "scopes": [
+    "chat:invoke"
+  ]
+}
+9. Rotación
+9.1 Política
+Tipo	Rotación recomendada	Rotación máxima
+Identity Key	180 días	365 días
+Authorization Key	24 horas	7 días
+Signature Key	12 horas	24 horas
+Session Key	10 minutos	60 minutos
+Request Nonce	Un solo uso	Un solo uso
+9.2 Rotación doble fase
+text
+1. Crear nueva credencial
+2. Mantener credencial anterior en estado rotating
+3. Publicar nueva credencial al consumidor
+4. Confirmar despliegue
+5. Marcar anterior como rotated
+6. Revocar anterior
+7. Registrar auditoría
+9.3 Rotación automática
+La rotación automática debe ser:
+
+Programada.
+
+Limitada.
+
+Auditada.
+
+Reversible durante una ventana corta.
+
+Notificada.
+
+Monitoreada.
+
+No debe ejecutarse sin:
+
+Identidad válida.
+
+Permisos.
+
+Registro.
+
+Capacidad de rollback seguro.
+
+9.4 Rotación de emergencia
+Ante compromiso:
+
+Suspender credencial.
+
+Revocar inmediatamente.
+
+Invalidar sesiones derivadas.
+
+Rotar claves ascendentes si aplica.
+
+Auditar uso.
+
+Notificar responsables.
+
+Emitir nueva credencial.
+
+Documentar incidente.
+
+NIST SP 800-57 proporciona orientación sobre el ciclo de vida, protección y rotación de material criptográfico.
+
+10. Doble token
+10.1 Access Token
+text
+TTL: 10 minutos
+Propósito: ejecutar una operación concreta
+Renovable: no
+Vinculado a: identidad, workspace, scopes, nonce y contexto
+10.2 Session Token
+text
+TTL: 24 horas
+Propósito: mantener sesión autorizada
+Renovable: sí, con rotación
+Vinculado a: identidad, dispositivo y workspace
+10.3 Regla
+El session token no debe poder ejecutar directamente acciones críticas.
+
+Debe requerir:
+
+Access token.
+
+Challenge.
+
+Firma.
+
+Scope.
+
+Aprobación.
+
+Contexto.
+
+11. Challenge criptográfico
+11.1 Flujo
+text
+Cliente
+→ POST /v1/challenge/create
+→ Servidor genera nonce
+→ Servidor firma challenge
+→ Cliente firma challenge
+→ Cliente envía firma
+→ Servidor verifica
+→ Servidor emite access token
+11.2 Requisitos
+Nonce único.
+
+Nonce de un solo uso.
+
+TTL máximo: 60 segundos.
+
+Vinculado a identidad.
+
+Vinculado a dispositivo.
+
+Vinculado a operación.
+
+Firmado por el servidor.
+
+Firmado por el cliente.
+
+Registrado en auditoría.
+
+11.3 Prevención de replay
+Una solicitud se rechaza si:
+
+El nonce ya fue usado.
+
+El nonce expiró.
+
+La firma no corresponde.
+
+El timestamp está fuera de tolerancia.
+
+El contexto cambió.
+
+La identidad no coincide.
+
+El dispositivo no coincide.
+
+El scope no cubre la acción.
+
+12. Motor de reputación
+12.1 Score
+El score no debe ser una sentencia automática irreversible.
+
+Debe ser una señal operativa.
+
+text
+initial_score: 750
+
+normal_action:
+  delta: 0
+
+suspicious_action:
+  delta: -20
+
+policy_violation:
+  delta: -50
+
+confirmed_abuse:
+  delta: -200
+
+confirmed_fraud:
+  delta: -400
+12.2 Umbrales
+text
+score >= 700:
+  allow
+
+score 500-699:
+  allow_with_limits
+
+score 300-499:
+  throttling
+
+score 100-299:
+  quarantine
+
+score < 100:
+  manual_review
+12.3 Regla crítica
+No debe revocarse una identidad únicamente porque el score sea bajo.
+
+Debe existir:
+
+Evidencia.
+
+Motivo.
+
+Revisión.
+
+Notificación.
+
+Apelación.
+
+Registro de decisión.
+
+12.4 Señales
+Muchos errores de firma.
+
+Nonces repetidos.
+
+Cambios frecuentes de dispositivo.
+
+Acceso desde regiones inusuales.
+
+Escalamiento de privilegios.
+
+Uso excesivo de recursos.
+
+Patrones de scraping.
+
+Publicaciones masivas.
+
+Múltiples cuentas relacionadas.
+
+Pagos anómalos.
+
+Leads duplicados.
+
+Abuso de scopes.
+
+13. Modelo de datos
+13.1 Tabla isa_identities
+sql
+CREATE TABLE public.isa_identities (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  identity_id TEXT NOT NULL UNIQUE,
+  workspace_id UUID NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
+  subject_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  subject_type TEXT NOT NULL
+    CHECK (subject_type IN (
+      'user',
+      'service',
+      'agent',
+      'node',
+      'workspace',
+      'device',
+      'federation_peer'
+    )),
+  public_identity_key TEXT NOT NULL,
+  public_auth_key TEXT NOT NULL,
+  public_sign_key TEXT NOT NULL,
+  profile TEXT NOT NULL DEFAULT 'ISA-STANDARD',
+  status TEXT NOT NULL DEFAULT 'active'
+    CHECK (status IN (
+      'active',
+      'suspended',
+      'quarantined',
+      'revoked',
+      'expired',
+      'compromised'
+    )),
+  trust_score INTEGER NOT NULL DEFAULT 750
+    CHECK (trust_score BETWEEN 0 AND 1000),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  rotated_at TIMESTAMPTZ,
+  revoked_at TIMESTAMPTZ,
+  revoke_reason TEXT
+);
+
+CREATE INDEX idx_isa_identities_workspace_status
+  ON public.isa_identities(workspace_id, status);
+
+CREATE INDEX idx_isa_identities_identity
+  ON public.isa_identities(identity_id);
+13.2 Tabla isa_keys
+sql
+CREATE TABLE public.isa_keys (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id UUID NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
+  identity_id UUID NOT NULL REFERENCES public.isa_identities(id) ON DELETE CASCADE,
+  key_id TEXT NOT NULL UNIQUE,
+  key_prefix TEXT NOT NULL,
+  public_fingerprint TEXT NOT NULL UNIQUE,
+  envelope_ciphertext BYTEA NOT NULL,
+  envelope_nonce BYTEA NOT NULL,
+  kem_ciphertext BYTEA NOT NULL,
+  kem_public_key BYTEA NOT NULL,
+  x25519_public_key BYTEA NOT NULL,
+  metadata_hmac TEXT NOT NULL,
+  algorithm_suite TEXT NOT NULL,
+  profile TEXT NOT NULL,
+  scopes JSONB NOT NULL DEFAULT '[]'::jsonb,
+  restrictions JSONB NOT NULL DEFAULT '{}'::jsonb,
+  key_version INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'active'
+    CHECK (status IN (
+      'pending_activation',
+      'active',
+      'rotating',
+      'rotated',
+      'suspended',
+      'revoked',
+      'expired',
+      'compromised'
+    )),
+  issued_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  activated_at TIMESTAMPTZ,
+  expires_at TIMESTAMPTZ,
+  rotation_due_at TIMESTAMPTZ,
+  rotated_at TIMESTAMPTZ,
+  revoked_at TIMESTAMPTZ,
+  revoke_reason TEXT,
+  last_used_at TIMESTAMPTZ,
+  created_by UUID NOT NULL REFERENCES auth.users(id),
+  approved_by UUID REFERENCES auth.users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_isa_keys_workspace_status
+  ON public.isa_keys(workspace_id, status);
+
+CREATE INDEX idx_isa_keys_key_id
+  ON public.isa_keys(key_id);
+
+CREATE INDEX idx_isa_keys_expires
+  ON public.isa_keys(expires_at)
+  WHERE status IN ('active', 'rotating');
+13.3 Tabla isa_challenges
+sql
+CREATE TABLE public.isa_challenges (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  challenge_id TEXT NOT NULL UNIQUE,
+  identity_id UUID NOT NULL REFERENCES public.isa_identities(id) ON DELETE CASCADE,
+  workspace_id UUID NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
+  nonce TEXT NOT NULL,
+  server_signature TEXT NOT NULL,
+  purpose TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at TIMESTAMPTZ,
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'verified', 'used', 'expired', 'rejected'))
+);
+
+CREATE INDEX idx_isa_challenges_identity_status
+  ON public.isa_challenges(identity_id, status);
+13.4 Tabla isa_tokens
+sql
+CREATE TABLE public.isa_tokens (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  token_id TEXT NOT NULL UNIQUE,
+  workspace_id UUID NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
+  identity_id UUID NOT NULL REFERENCES public.isa_identities(id) ON DELETE CASCADE,
+  key_id UUID NOT NULL REFERENCES public.isa_keys(id) ON DELETE CASCADE,
+  token_type TEXT NOT NULL
+    CHECK (token_type IN ('access', 'session', 'delegation')),
+  scopes JSONB NOT NULL DEFAULT '[]'::jsonb,
+  issued_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ NOT NULL,
+  revoked_at TIMESTAMPTZ,
+  revoke_reason TEXT,
+  status TEXT NOT NULL DEFAULT 'active'
+    CHECK (status IN ('active', 'revoked', 'expired', 'compromised'))
+);
+
+CREATE INDEX idx_isa_tokens_identity_status
+  ON public.isa_tokens(identity_id, status);
+13.5 Tabla isa_trust_events
+sql
+CREATE TABLE public.isa_trust_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  identity_id UUID NOT NULL REFERENCES public.isa_identities(id) ON DELETE CASCADE,
+  workspace_id UUID NOT NULL REFERENCES public.workspaces(id) ON DELETE CASCADE,
+  event_type TEXT NOT NULL,
+  severity INTEGER NOT NULL CHECK (severity BETWEEN 0 AND 100),
+  score_delta INTEGER NOT NULL,
+  resulting_score INTEGER NOT NULL,
+  evidence JSONB NOT NULL DEFAULT '{}'::jsonb,
+  review_status TEXT NOT NULL DEFAULT 'open'
+    CHECK (review_status IN ('open', 'reviewing', 'resolved', 'dismissed')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_isa_trust_identity_time
+  ON public.isa_trust_events(identity_id, created_at);
+14. RLS
+14.1 Función de pertenencia
+sql
+CREATE OR REPLACE FUNCTION public.is_workspace_member(target UUID)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.workspace_members
+    WHERE workspace_id = target
+      AND user_id = auth.uid()
+  );
+$$;
+14.2 Políticas
+sql
+ALTER TABLE public.isa_identities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.isa_keys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.isa_tokens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.isa_challenges ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY isa_identities_select
+ON public.isa_identities
+FOR SELECT
+USING (public.is_workspace_member(workspace_id));
+
+CREATE POLICY isa_keys_select
+ON public.isa_keys
+FOR SELECT
+USING (public.is_workspace_member(workspace_id));
+
+CREATE POLICY isa_tokens_select
+ON public.isa_tokens
+FOR SELECT
+USING (public.is_workspace_member(workspace_id));
+RLS no sustituye la autorización del backend.
+
+15. API ISA-X
+Base:
+
+text
+https://isa.isabella.ai/v1
+15.1 Endpoints
+Método	Endpoint	Propósito
+POST	/identity/register	Registrar identidad
+POST	/identity/verify	Verificar identidad
+POST	/challenge/create	Crear nonce
+POST	/challenge/verify	Verificar challenge
+POST	/token/issue	Emitir token
+POST	/token/rotate	Rotar credencial
+POST	/token/revoke	Revocar token
+POST	/signature/verify	Verificar firma
+GET	/trust/score	Consultar score
+POST	/trust/report	Reportar comportamiento
+POST	/keys	Crear key
+GET	/keys	Listar keys
+POST	/keys/:keyId/rotate	Rotar key
+POST	/keys/:keyId/revoke	Revocar key
+POST	/keys/validate	Validar key
+POST	/keys/introspect	Introspección segura
+15.2 Crear key
+text
+POST /v1/keys
+Authorization: Bearer <session-token>
+Content-Type: application/json
+Idempotency-Key: idem-...
+json
+{
+  "workspaceId": "ws-123",
+  "name": "Isabella Internal Agent",
+  "profile": "ISA-X-SOVEREIGN",
+  "scopes": [
+    "chat:invoke",
+    "memory:read"
+  ],
+  "expiresInDays": 90,
+  "rotationPolicy": "90_days",
+  "restrictions": {
+    "maxRequestsPerMinute": 120,
+    "requireDeviceBinding": true,
+    "requireChallenge": true,
+    "requireAttestation": true,
+    "allowProduction": true
+  }
+}
+15.3 Respuesta
+json
+{
+  "keyId": "k1a2b3c4d5e6",
+  "keyValue": "isa_live_v1_k1a2b3c4d5e6_A7f9...",
+  "profile": "ISA-X-SOVEREIGN",
+  "algorithmSuite": "ML-KEM-1024+ML-DSA-87+SHA3-512+ChaCha20-Poly1305",
+  "scopes": [
+    "chat:invoke",
+    "memory:read"
+  ],
+  "expiresAt": "2027-01-07T19:00:00Z",
+  "shownOnce": true,
+  "provenance": {
+    "requestId": "req-...",
+    "correlationId": "corr-...",
+    "auditEventId": "evt-..."
+  }
+}
+keyValue solo debe aparecer en esta respuesta.
+
+16. Implementación Python
+16.1 Correcciones al prototipo original
+El prototipo original tenía errores importantes:
+
+AESGCM.generate_key(bit_length=...) no es la API correcta de cryptography.
+
+El nonce debe generarse con os.urandom(12), no derivarse de una key.
+
+El AAD estaba ausente.
+
+No había firma.
+
+No había challenge.
+
+No había identidad.
+
+No había scopes verificables externamente.
+
+No había rotación.
+
+No había revocación.
+
+No había auditoría.
+
+No había protección contra replay.
+
+No había binding contextual.
+
+No debía llamarse “triangular híbrido” si solo usaba AES-GCM.
+
+16.2 Prototipo corregido
+python
+import base64
+import hashlib
+import hmac
+import json
+import os
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
+from cryptography.exceptions import InvalidSignature
+
+PROTOCOL_VERSION = "ISA-X/1.0"
+ALGORITHM_SUITE = "X25519+Ed25519+ChaCha20-Poly1305+SHA3-512"
+MAX_CLOCK_SKEW_SECONDS = 30
+CHALLENGE_TTL_SECONDS = 60
+
+
+def canonical_json(data: dict[str, Any]) -> bytes:
+    return json.dumps(
+        data,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    ).encode("utf-8")
+
+
+def sha3_512(data: bytes) -> str:
+    return hashlib.sha3_512(data).hexdigest()
+
+
+def constant_time_equal(a: bytes, b: bytes) -> bool:
+    return len(a) == len(b) and hmac.compare_digest(a, b)
+
+
+@dataclass
+class ISAIdentity:
+    identity_id: str
+    workspace_id: str
+    subject_type: str
+    identity_private_key: Ed25519PrivateKey
+    identity_public_key: Ed25519PublicKey
+    sign_private_key: Ed25519PrivateKey
+    sign_public_key: Ed25519PublicKey
+    status: str = "active"
+    trust_score: int = 750
+
+
+@dataclass
+class ISAKey:
+    key_id: str
+    identity_id: str
+    workspace_id: str
+    profile: str
+    scopes: list[str]
+    issued_at: int
+    expires_at: int
+    key_version: int = 1
+    status: str = "active"
+    restrictions: dict[str, Any] = field(default_factory=dict)
+
+
+class IsabellaSecureKeyAuthority:
+    def __init__(
+        self,
+        root_signing_key: Ed25519PrivateKey,
+        root_public_key: Ed25519PublicKey,
+    ) -> None:
+        self.root_signing_key = root_signing_key
+        self.root_public_key = root_public_key
+        self.identities: dict[str, ISAIdentity] = {}
+        self.keys: dict[str, ISAKey] = {}
+        self.used_nonces: set[str] = set()
+        self.challenges: dict[str, dict[str, Any]] = {}
+
+    def register_identity(
+        self,
+        workspace_id: str,
+        subject_type: str = "service",
+    ) -> ISAIdentity:
+        identity_private_key = Ed25519PrivateKey.generate()
+        sign_private_key = Ed25519PrivateKey.generate()
+
+        identity_id = (
+            "isa_"
+            + base64.urlsafe_b64encode(os.urandom(8))
+            .decode("utf-8")
+            .rstrip("=")
+        )
+
+        identity = ISAIdentity(
+            identity_id=identity_id,
+            workspace_id=workspace_id,
+            subject_type=subject_type,
+            identity_private_key=identity_private_key,
+            identity_public_key=identity_private_key.public_key(),
+            sign_private_key=sign_private_key,
+            sign_public_key=sign_private_key.public_key(),
+        )
+
+        self.identities[identity_id] = identity
+        return identity
+
+    def create_challenge(
+        self,
+        identity_id: str,
+        purpose: str,
+    ) -> dict[str, Any]:
+        identity = self.identities.get(identity_id)
+
+        if not identity or identity.status != "active":
+            raise ValueError("IDENTITY_NOT_ACTIVE")
+
+        nonce = base64.urlsafe_b64encode(os.urandom(32)).decode("utf-8").rstrip("=")
+        challenge_id = base64.urlsafe_b64encode(os.urandom(16)).decode("utf-8").rstrip("=")
+        issued_at = int(time.time())
+        expires_at = issued_at + CHALLENGE_TTL_SECONDS
+
+        challenge_payload = {
+            "challengeId": challenge_id,
+            "identityId": identity_id,
+            "workspaceId": identity.workspace_id,
+            "purpose": purpose,
+            "nonce": nonce,
+            "protocolVersion": PROTOCOL_VERSION,
+            "issuedAt": issued_at,
+            "expiresAt": expires_at,
+        }
+
+        server_signature = identity.sign_private_key.sign(
+            canonical_json(challenge_payload)
+        )
+
+        self.challenges[challenge_id] = {
+            **challenge_payload,
+            "status": "pending",
+        }
+
+        return {
+            **challenge_payload,
+            "serverSignature": base64.urlsafe_b64encode(server_signature).decode("utf-8").rstrip("="),
+        }
+
+    def verify_challenge(
+        self,
+        challenge_id: str,
+        client_signature: str,
+    ) -> bool:
+        challenge = self.challenges.get(challenge_id)
+
+        if not challenge:
+            return False
+
+        if challenge["status"] != "pending":
+            return False
+
+        now = int(time.time())
+
+        if now > challenge["expiresAt"]:
+            challenge["status"] = "expired"
+            return False
+
+        identity = self.identities[challenge["identityId"]]
+
+        verification_payload = {
+            key: challenge[key]
+            for key in (
+                "challengeId",
+                "identityId",
+                "workspaceId",
+                "purpose",
+                "nonce",
+                "protocolVersion",
+                "issuedAt",
+                "expiresAt",
+            )
+        }
+
+        try:
+            identity.identity_public_key.verify(
+                base64.urlsafe_b64decode(client_signature + "=" * (-len(client_signature) % 4)),
+                canonical_json(verification_payload),
+            )
+        except InvalidSignature:
+            challenge["status"] = "rejected"
+            return False
+
+        challenge["status"] = "verified"
+        challenge["usedAt"] = now
+        return True
+
+    def issue_key(
+        self,
+        identity_id: str,
+        scopes: list[str],
+        ttl_seconds: int = 86_400,
+        profile: str = "ISA-STANDARD",
+        restrictions: dict[str, Any] | None = None,
+    ) -> tuple[str, ISAKey]:
+        identity = self.identities.get(identity_id)
+
+        if not identity or identity.status != "active":
+            raise ValueError("IDENTITY_NOT_ACTIVE")
+
+        if "*" in scopes or any("*" in scope for scope in scopes):
+            raise ValueError("WILDCARD_SCOPES_NOT_ALLOWED")
+
+        key_id = (
+            "k"
+            + base64.urlsafe_b64encode(os.urandom(8))
+            .decode("utf-8")
+            .rstrip("=")
+        )
+
+        now = int(time.time())
+        expires_at = now + ttl_seconds
+
+        key = ISAKey(
+            key_id=key_id,
+            identity_id=identity_id,
+            workspace_id=identity.workspace_id,
+            profile=profile,
+            scopes=scopes,
+            issued_at=now,
+            expires_at=expires_at,
+            restrictions=restrictions or {},
+        )
+
+        metadata = {
+            "protocolVersion": PROTOCOL_VERSION,
+            "algorithmSuite": ALGORITHM_SUITE,
+            "keyId": key_id,
+            "identityId": identity_id,
+            "workspaceId": identity.workspace_id,
+            "profile": profile,
+            "scopes": scopes,
+            "issuedAt": now,
+            "expiresAt": expires_at,
+            "keyVersion": key.key_version,
+        }
+
+        metadata_hash = sha3_512(canonical_json(metadata))
+        signature = identity.sign_private_key.sign(metadata_hash.encode("utf-8"))
+
+        secret = os.urandom(32)
+        nonce = os.urandom(12)
+        aad = canonical_json(metadata)
+
+        chacha = ChaCha20Poly1305(os.urandom(32))
+        ciphertext = chacha.encrypt(nonce, secret, aad)
+
+        envelope = {
+            "v": 1,
+            "profile": profile,
+            "algorithmSuite": ALGORITHM_SUITE,
+            "keyId": key_id,
+            "identityId": identity_id,
+            "workspaceId": identity.workspace_id,
+            "nonce": base64.urlsafe_b64encode(nonce).decode("utf-8").rstrip("="),
+            "ciphertext": base64.urlsafe_b64encode(ciphertext).decode("utf-8").rstrip("="),
+            "metadataHash": metadata_hash,
+            "signature": base64.urlsafe_b64encode(signature).decode("utf-8").rstrip("="),
+        }
+
+        encoded_envelope = base64.urlsafe_b64encode(
+            canonical_json(envelope)
+        ).decode("utf-8").rstrip("=")
+
+        key_value = f"isa_live_v1_{key_id}_{encoded_envelope}"
+
+        self.keys[key_id] = key
+        return key_value, key
+
+    def validate_request(
+        self,
+        key_value: str,
+        nonce: str,
+        timestamp: int,
+        signature: str,
+        method: str,
+        path: str,
+        body: bytes,
+        required_scope: str,
+    ) -> dict[str, Any]:
+        try:
+            if not key_value.startswith("isa_live_v1_"):
+                return {"valid": False, "reason": "INVALID_PREFIX"}
+
+            parts = key_value.split("_", 3)
+
+            if len(parts) != 4:
+                return {"valid": False, "reason": "INVALID_STRUCTURE"}
+
+            _, environment, version, remainder = parts
+            key_id, encoded_envelope = remainder.split("_", 1)
+
+            key = self.keys.get(key_id)
+
+            if not key or key.status != "active":
+                return {"valid": False, "reason": "KEY_NOT_ACTIVE"}
+
+            now = int(time.time())
+
+            if now > key.expires_at:
+                key.status = "expired"
+                return {"valid": False, "reason": "KEY_EXPIRED"}
+
+            if abs(now - timestamp) > MAX_CLOCK_SKEW_SECONDS:
+                return {"valid": False, "reason": "CLOCK_SKEW"}
+
+            if nonce in self.used_nonces:
+                return {"valid": False, "reason": "NONCE_REUSED"}
+
+            if required_scope not in key.scopes:
+                return {"valid": False, "reason": "SCOPE_DENIED"}
+
+            identity = self.identities[key.identity_id]
+
+            canonical_request = canonical_json(
+                {
+                    "protocolVersion": PROTOCOL_VERSION,
+                    "algorithmSuite": ALGORITHM_SUITE,
+                    "identityId": identity.identity_id,
+                    "workspaceId": identity.workspace_id,
+                    "keyId": key.key_id,
+                    "scopesHash": sha3_512(",".join(sorted(key.scopes)).encode("utf-8")),
+                    "nonce": nonce,
+                    "timestamp": timestamp,
+                    "method": method,
+                    "path": path,
+                    "bodyHash": sha3_512(body),
+                }
+            )
+
+            try:
+                identity.sign_public_key.verify(
+                    base64.urlsafe_b64decode(signature + "=" * (-len(signature) % 4)),
+                    canonical_request,
+                )
+            except InvalidSignature:
+                return {"valid": False, "reason": "INVALID_SIGNATURE"}
+
+            self.used_nonces.add(nonce)
+
+            return {
+                "valid": True,
+                "keyId": key.key_id,
+                "identityId": identity.identity_id,
+                "workspaceId": identity.workspace_id,
+                "scopes": key.scopes,
+            }
+
+        except Exception:
+            return {"valid": False, "reason": "VALIDATION_ERROR"}
+16.3 Uso
+python
+root_private_key = Ed25519PrivateKey.generate()
+root_public_key = root_private_key.public_key()
+
+authority = IsabellaSecureKeyAuthority(
+    root_signing_key=root_private_key,
+    root_public_key=root_public_key,
+)
+
+identity = authority.register_identity(
+    workspace_id="ws-123",
+    subject_type="service",
+)
+
+challenge = authority.create_challenge(
+    identity_id=identity.identity_id,
+    purpose="key issuance",
+)
+
+client_signature = base64.urlsafe_b64encode(
+    identity.identity_private_key.sign(
+        canonical_json(
+            {
+                key: challenge[key]
+                for key in (
+                    "challengeId",
+                    "identityId",
+                    "workspaceId",
+                    "purpose",
+                    "nonce",
+                    "protocolVersion",
+                    "issuedAt",
+                    "expiresAt",
+                )
+            }
+        )
+    )
+).decode("utf-8").rstrip("=")
+
+assert authority.verify_challenge(
+    challenge_id=challenge["challengeId"],
+    client_signature=client_signature,
+)
+
+key_value, key = authority.issue_key(
+    identity_id=identity.identity_id,
+    scopes=["chat:invoke"],
+)
+
+nonce = base64.urlsafe_b64encode(os.urandom(16)).decode("utf-8").rstrip("=")
+timestamp = int(time.time())
+
+canonical_request = canonical_json(
+    {
+        "protocolVersion": PROTOCOL_VERSION,
+        "algorithmSuite": ALGORITHM_SUITE,
+        "identityId": identity.identity_id,
+        "workspaceId": identity.workspace_id,
+        "keyId": key.key_id,
+        "scopesHash": sha3_512(b"chat:invoke"),
+        "nonce": nonce,
+        "timestamp": timestamp,
+        "method": "POST",
+        "path": "/v1/chat",
+        "bodyHash": sha3_512(b""),
+    }
+)
+
+request_signature = base64.urlsafe_b64encode(
+    identity.sign_private_key.sign(canonical_request)
+).decode("utf-8").rstrip("=")
+
+result = authority.validate_request(
+    key_value=key_value,
+    nonce=nonce,
+    timestamp=timestamp,
+    signature=request_signature,
+    method="POST",
+    path="/v1/chat",
+    body=b"",
+    required_scope="chat:invoke",
+)
+
+print(result)
+17. OpenAPI 3.1
+text
+openapi: 3.1.0
+info:
+  title: Isabella Secure Authorization eXtreme — Sovereign
+  version: 1.0.0
+  description: >
+    ISA-X Sovereign define identidad criptográfica, autorización granular,
+    firma contextual, rotación, revocación, riesgo, auditoría y anclaje
+    para las APIs nativas de Isabella AI Genesis.
+
+servers:
+  - url: https://isa.isabella.ai/v1
+
+security:
+  - ISAAuth: []
+
+components:
+  securitySchemes:
+    ISAAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+
+  schemas:
+    Identity:
+      type: object
+      required:
+        - identityId
+        - workspaceId
+        - publicIdentityKey
+        - publicAuthKey
+        - publicSignKey
+        - profile
+        - status
+      properties:
+        identityId:
+          type: string
+        workspaceId:
+          type: string
+        subjectType:
+          type: string
+        publicIdentityKey:
+          type: string
+        publicAuthKey:
+          type: string
+        publicSignKey:
+          type: string
+        profile:
+          type: string
+        status:
+          type: string
+        trustScore:
+          type: integer
+
+    Challenge:
+      type: object
+      required:
+        - challengeId
+        - identityId
+        - nonce
+        - expiresAt
+        - serverSignature
+      properties:
+        challengeId:
+          type: string
+        identityId:
+          type: string
+        workspaceId:
+          type: string
+        purpose:
+          type: string
+        nonce:
+          type: string
+        protocolVersion:
+          type: string
+        issuedAt:
+          type: integer
+        expiresAt:
+          type: integer
+        serverSignature:
+          type: string
+
+    ISAKey:
+      type: object
+      required:
+        - keyId
+        - keyValue
+        - profile
+        - algorithmSuite
+        - scopes
+        - expiresAt
+      properties:
+        keyId:
+          type: string
+        keyValue:
+          type: string
+        profile:
+          type: string
+        algorithmSuite:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        expiresAt:
+          type: string
+          format: date-time
+        shownOnce:
+          type: boolean
+
+    ValidationError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            requestId:
+              type: string
+
+paths:
+  /identity/register:
+    post:
+      summary: Registrar identidad criptográfica
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - workspaceId
+                - subjectType
+              properties:
+                workspaceId:
+                  type: string
+                subjectType:
+                  type: string
+      responses:
+        "201":
+          description: Identidad creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Identity"
+
+  /challenge/create:
+    post:
+      summary: Crear challenge criptográfico
+      responses:
+        "200":
+          description: Challenge creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Challenge"
+
+  /challenge/verify:
+    post:
+      summary: Verificar challenge
+      responses:
+        "200":
+          description: Challenge válido
+
+  /token/issue:
+    post:
+      summary: Emitir credencial ISA
+      responses:
+        "201":
+          description: Token emitido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ISAKey"
+
+  /token/rotate:
+    post:
+      summary: Rotar credencial
+      responses:
+        "200":
+          description: Credencial rotada
+
+  /token/revoke:
+    post:
+      summary: Revocar credencial
+      responses:
+        "200":
+          description: Credencial revocada
+
+  /keys:
+    post:
+      summary: Crear ISA Key
+      responses:
+        "201":
+          description: Key creada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ISAKey"
+
+  /keys/{keyId}/rotate:
+    post:
+      summary: Rotar ISA Key
+      parameters:
+        - name: keyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Key rotada
+
+  /keys/{keyId}/revoke:
+    post:
+      summary: Revocar ISA Key
+      parameters:
+        - name: keyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Key revocada
+18. Anclaje MSR
+18.1 Regla
+El anclaje blockchain no debe sustituir:
+
+Autorización.
+
+Control de acceso.
+
+Revocación.
+
+Base de datos.
+
+Validación de identidad.
+
+Ejecución de políticas.
+
+Debe servir para:
+
+Evidencia.
+
+Integridad.
+
+Procedencia.
+
+No repudio.
+
+Trazabilidad histórica.
+
+18.2 Objeto de anclaje
+json
+{
+  "identity": "isa_agent_001",
+  "event": "TOKEN_ISSUED",
+  "timestamp": "2030-01-01T00:00:00Z",
+  "hash": "sha3-512:aa774881...",
+  "signature": "mldsa87:..."
+}
+18.3 Transacción MSR
+json
+{
+  "network": "MSR",
+  "channel": "ISA",
+  "payload_hash": "aa774881...",
+  "merkle_root": "dd188117...",
+  "issuer": "isa.root",
+  "signature": "mldsa87:..."
+}
+18.4 Eventos anclables
+text
+anchor_events:
+  identity_created:
+    enabled: true
+  identity_revoked:
+    enabled: true
+  token_issued:
+    enabled: true
+  token_revoked:
+    enabled: true
+  trust_penalty:
+    enabled: true
+  root_key_rotation:
+    enabled: true
+18.5 Regla crítica
+Si el anclaje falla:
+
+No debe permitirse que se pierda el evento.
+
+Debe usarse una cola durable.
+
+Debe alertarse.
+
+Debe reintentarse.
+
+Debe registrarse el estado de anclaje.
+
+El anclaje no debe bloquear una operación crítica si la operación ya está autorizada y registrada localmente, salvo una política explícita de fail closed.
+
+19. Hardening operativo
+19.1 Secret Manager
+Los secretos deben residir en:
+
+AWS KMS.
+
+Google Cloud KMS.
+
+Azure Key Vault.
+
+HashiCorp Vault.
+
+HSM administrado.
+
+Nunca en:
+
+.env en producción.
+
+Repositorio.
+
+Imagen Docker.
+
+Build artifact.
+
+Log.
+
+Frontend.
+
+Variable pública.
+
+Mensaje de error.
+
+19.2 Rotación
+Material	Rotación
+Identity Key	180 días
+Authorization Key	24 horas
+Signature Key	12 horas
+Session Token	10 minutos
+Request Nonce	Un solo uso
+Root Signing Key	365 días
+KMS Key	Según política
+19.3 Revocación
+La revocación debe ser:
+
+Inmediata.
+
+Irreversible.
+
+Auditada.
+
+Notificada.
+
+Propagada.
+
+Probada.
+
+19.4 Rate limiting
+Límites por:
+
+Identity.
+
+Key.
+
+Workspace.
+
+IP hash.
+
+Endpoint.
+
+Región.
+
+Riesgo.
+
+Plan.
+
+19.5 Logs
+Nunca registrar:
+
+Authorization.
+
+keyValue.
+
+Tokens.
+
+Nonces.
+
+Claves privadas.
+
+Secretos.
+
+PII innecesaria.
+
+Stack traces completos.
+
+Registrar:
+
+keyId.
+
+identityId.
+
+workspaceId.
+
+Endpoint.
+
+Método.
+
+Resultado.
+
+Latencia.
+
+Riesgo.
+
+Request ID.
+
+19.6 KILL SWITCH
+text
+ISA_KILL_SWITCH=1
+Comportamiento:
+
+Rechazar todas las credenciales no críticas.
+
+Mantener endpoints de emergencia.
+
+Registrar el cambio.
+
+Notificar responsables.
+
+Permitir revocación masiva controlada.
+
+20. Candados adicionales
+20.1 Candado de identidad
+Una credencial no puede usarse si:
+
+La identidad está suspendida.
+
+La identidad fue revocada.
+
+La identidad expiró.
+
+El workspace está deshabilitado.
+
+El subject no coincide.
+
+La key no pertenece a la identidad.
+
+La key fue comprometida.
+
+20.2 Candado de scope
+Una credencial no puede ejecutar una acción si:
+
+No tiene el scope requerido.
+
+El scope expiró.
+
+El scope fue revocado.
+
+El endpoint requiere otro scope.
+
+El recurso pertenece a otro workspace.
+
+20.3 Candado de entorno
+Una key puede restringirse a:
+
+sandbox
+
+staging
+
+production
+
+Región.
+
+IP allowlist.
+
+Servicio específico.
+
+20.4 Candado de riesgo
+Una key puede suspenderse si:
+
+Supera límites.
+
+Presenta patrones anómalos.
+
+Genera demasiados errores.
+
+Intenta escalar privilegios.
+
+Intenta acceder a otro workspace.
+
+Intenta evadir rate limits.
+
+Intenta ejecutar acciones no autorizadas.
+
+20.5 Candado de aprobación
+Las acciones siguientes requieren doble control:
+
+Crear key de producción.
+
+Crear key con scopes críticos.
+
+Rotar key crítica.
+
+Revocar key crítica.
+
+Habilitar acceso a pagos.
+
+Habilitar publicación.
+
+Habilitar marketplace.
+
+Habilitar federación.
+
+21. Auditoría y provenance
+21.1 Eventos obligatorios
+text
+isa.identity.registered
+isa.identity.verified
+isa.identity.suspended
+isa.identity.revoked
+isa.identity.compromised
+isa.challenge.created
+isa.challenge.verified
+isa.challenge.rejected
+isa.challenge.expired
+isa.key.created
+isa.key.activated
+isa.key.validation_success
+isa.key.validation_failed
+isa.key.scope_denied
+isa.key.rate_limited
+isa.key.rotated
+isa.key.revoked
+isa.key.compromised
+isa.token.issued
+isa.token.revoked
+isa.trust.updated
+isa.policy.denied
+isa.anchor.submitted
+isa.anchor.confirmed
+isa.anchor.failed
+21.2 Payload mínimo
+json
+{
+  "keyId": "k1a2b3c4",
+  "identityId": "isa_agent_001",
+  "workspaceId": "ws-123",
+  "profile": "ISA-X-SOVEREIGN",
+  "algorithmSuite": "ML-KEM-1024+ML-DSA-87+SHA3-512+ChaCha20-Poly1305",
+  "scopes": [
+    "chat:invoke"
+  ],
+  "outcome": "success",
+  "requestId": "req-...",
+  "correlationId": "corr-...",
+  "riskScore": 12,
+  "policyVersion": "2026-10-09.1"
+}
+21.3 Prohibiciones
+No registrar:
+
+keyValue.
+
+Authorization completo.
+
+Secretos.
+
+Tokens.
+
+Nonces.
+
+Claves derivadas.
+
+PII innecesaria.
+
+22. Reglamento ISA-X
+22.1 Creación
+Solo usuarios Premium, VIP o Enterprise pueden crear keys productivas.
+
+Free puede crear keys de sandbox con scopes mínimos.
+
+Toda key debe tener scopes explícitos.
+
+Toda key productiva debe tener expiración.
+
+Toda key crítica requiere aprobación adicional.
+
+Toda key debe estar vinculada a un workspace.
+
+Toda key debe registrarse en auditoría.
+
+22.2 Uso
+La key debe enviarse solo por Authorization.
+
+Nunca por URL.
+
+Nunca por cookie.
+
+Nunca por log.
+
+Nunca por repositorio.
+
+Nunca por variable pública.
+
+Nunca debe compartirse entre servicios.
+
+Nunca debe usarse para acciones fuera de sus scopes.
+
+22.3 Rotación
+Identity Key: 180 días.
+
+Authorization Key: 24 horas.
+
+Signature Key: 12 horas.
+
+Session Token: 10 minutos.
+
+Nonce: un solo uso.
+
+Rotación inmediata ante sospecha.
+
+22.4 Revocación
+Debe ser inmediata.
+
+Debe ser irreversible.
+
+Debe registrar motivo.
+
+Debe notificar al responsable.
+
+Debe invalidar sesiones derivadas si aplica.
+
+22.5 Compromiso
+Ante compromiso:
+
+Suspender.
+
+Revocar.
+
+Auditar.
+
+Notificar.
+
+Rotar secretos.
+
+Crear key nueva.
+
+Revisar acceso.
+
+Documentar incidente.
+
+23. Cláusulas
+23.1 No garantía absoluta
+ISA-X reduce riesgo, pero ningún sistema elimina completamente:
+
+Compromiso de dispositivo.
+
+Ingeniería social.
+
+Error operativo.
+
+Malware.
+
+Filtración de secretos.
+
+Abuso autorizado.
+
+Compromiso de proveedor.
+
+Compromiso de red.
+
+Acciones de un usuario legítimo.
+
+23.2 Responsabilidad del usuario
+El usuario es responsable de:
+
+Proteger su key.
+
+No compartirla.
+
+No publicarla.
+
+No almacenarla en repositorios.
+
+No usarla en frontend.
+
+Revocarla ante sospecha.
+
+Mantener su dispositivo seguro.
+
+Cumplir las políticas de las plataformas.
+
+23.3 Responsabilidad de Isabella
+Isabella debe:
+
+No almacenar secretos en claro.
+
+Aplicar mínimo privilegio.
+
+Registrar auditoría.
+
+Permitir revocación.
+
+Notificar incidentes relevantes.
+
+Mantener controles de acceso.
+
+No exponer secretos en errores.
+
+No usar datos personales innecesarios.
+
+23.4 Suspensión
+Una key puede suspenderse por:
+
+Fraude.
+
+Abuso.
+
+Compromiso.
+
+Actividad anómala.
+
+Incumplimiento de scopes.
+
+Uso excesivo.
+
+Requerimiento legal.
+
+Riesgo operativo.
+
+23.5 Revisión
+El usuario puede solicitar revisión de una suspensión automática cuando sea posible. La revisión no garantiza reactivación.
+
+24. Métricas de seguridad
+24.1 Métricas
+text
+isa_identities_active_total
+isa_identities_created_total
+isa_identities_revoked_total
+isa_identities_suspended_total
+isa_keys_active_total
+isa_keys_created_total
+isa_keys_revoked_total
+isa_keys_expired_total
+isa_keys_rotated_total
+isa_keys_compromised_total
+isa_challenges_created_total
+isa_challenges_verified_total
+isa_challenges_rejected_total
+isa_token_issued_total
+isa_token_revoked_total
+isa_validation_duration_seconds
+isa_validation_failures_total
+isa_scope_denials_total
+isa_rate_limit_rejections_total
+isa_trust_reviews_total
+isa_anchor_submitted_total
+isa_anchor_confirmed_total
+isa_anchor_failed_total
+24.2 SLOs
+Indicador	Objetivo
+Validación ISA-X, p95	< 10 ms
+Creación de key, p95	< 250 ms
+Challenge, p95	< 100 ms
+Rotación, p95	< 500 ms
+Revocación efectiva	Siguiente request
+Pérdida de eventos críticos	0
+Keys sin expiración en producción	0
+Keys con wildcard scope	0
+Keys compartidas entre workspaces	0
+Nonces reutilizados aceptados	0
+25. Plan de implementación
+Fase 0 — Fundaciones
+Definir esquema.
+
+Crear migraciones.
+
+Activar RLS.
+
+Configurar Secret Manager.
+
+Definir scopes.
+
+Crear Policy Engine.
+
+Crear Audit Ledger.
+
+Definir pruebas.
+
+Fase 1 — ISA-LITE
+Implementar:
+
+Ed25519.
+
+X25519.
+
+SHA-256.
+
+Challenge.
+
+Scopes.
+
+Expiración.
+
+Revocación.
+
+Auditoría.
+
+Fase 2 — ISA-STANDARD
+Añadir:
+
+SHA3.
+
+AEAD.
+
+HMAC.
+
+Rotación.
+
+Rate limiting.
+
+Trust events.
+
+Fase 3 — ISA-QUANTUM
+Añadir:
+
+ML-KEM-768.
+
+ML-DSA-65.
+
+KEM híbrido.
+
+Firma híbrida.
+
+Binding contextual.
+
+Fase 4 — ISA-X
+Añadir:
+
+ML-KEM-1024.
+
+ML-DSA-87.
+
+TPM 2.0.
+
+Attestation.
+
+Revisión humana.
+
+Riesgo avanzado.
+
+Fase 5 — ISA-X Sovereign
+Añadir:
+
+Federación.
+
+Multi-tenant.
+
+KMS.
+
+SIEM.
+
+ZK proofs.
+
+Identidad de nodos.
+
+Contratos empresariales.
+
+Anclaje MSR.
+
+26. Checklist de aceptación
+Criptografía
+CSPRNG validado.
+
+Secret mínimo de 32 bytes.
+
+Prefijo isa_.
+
+Versión explícita.
+
+Key ID público.
+
+Secret mostrado una sola vez.
+
+No se almacena en claro.
+
+AEAD con nonce único.
+
+AAD incluye metadatos.
+
+KEM híbrido real.
+
+HKDF deriva claves separadas.
+
+Firma de metadatos.
+
+Firma de request.
+
+No se usan algoritmos prohibidos.
+
+Identidad
+Identity Registry.
+
+Challenge-response.
+
+Nonce único.
+
+Nonce de un solo uso.
+
+TTL de challenge.
+
+Binding contextual.
+
+Device binding cuando aplique.
+
+Attestation cuando aplique.
+
+Autorización
+Scopes explícitos.
+
+Denegación por defecto.
+
+Sin wildcards en producción.
+
+Sin scopes cruzados.
+
+Sin escalamiento de privilegios.
+
+Sin key que cree key más privilegiada.
+
+Sin acceso cruzado entre workspaces.
+
+Sin acción crítica sin aprobación.
+
+Ciclo de vida
+Creación auditada.
+
+Activación auditada.
+
+Rotación auditada.
+
+Revocación auditada.
+
+Expiración auditada.
+
+Compromiso auditado.
+
+Uso registrado.
+
+Fallos registrados.
+
+Seguridad
+No hay secretos en logs.
+
+No hay secretos en errores.
+
+No hay secretos en URLs.
+
+No hay secretos en frontend.
+
+Rate limiting activo.
+
+RLS activo.
+
+Rotación activa.
+
+Revocación inmediata.
+
+Alertas configuradas.
+
+Backups probados.
+
+27. Posicionamiento
+Para Isabella
+Isabella no entrega una API key. Entrega una identidad criptográfica viva, limitada, verificable y revocable.
+
+Para clientes Premium
+Cada integración tiene identidad, permisos mínimos, trazabilidad y control de revocación.
+
+Para Enterprise
+Cada workspace opera bajo políticas explícitas, claves rotadas, auditoría firmada y controles de riesgo.
+
+Para la industria
+El estándar no es una cadena secreta. Es una credencial con identidad, autorización, criptografía híbrida, gobernanza y evidencia.
+
+28. Declaración final
+ISA-X Sovereign no debe competir por tener el nombre más espectacular.
+
+Debe competir por tener el sistema más honesto.
+
+Una credencial segura no es una cadena más larga.
+
+Es una credencial que:
+
+Sabe quién la creó.
+
+Sabe a qué workspace pertenece.
+
+Sabe qué puede hacer.
+
+Sabe cuándo expira.
+
+Sabe cómo rotarse.
+
+Sabe cómo revocarse.
+
+Sabe cómo registrar su uso.
+
+Sabe cómo demostrar su procedencia.
+
+Sabe cuándo debe detenerse.
+
+El estándar propuesto es:
+
+ISA-X Sovereign v1.0
+Isabella Secure Authorization eXtreme
+
+ISA-X v1.1 — Modelo de Firma Asimétrica por Petición
+Firma única, contextual, híbrida y rotable
+Código: ISA-X-SIGNATURE-2026
+Versión: 1.1.0
+Estado: Actualización del protocolo ISA-X Sovereign
+Ámbito: APIs internas nativas de Isabella AI Genesis, agentes, nodos federados, workspaces y servicios autónomos
+Clasificación: Seguridad crítica
+
+ISA-X v1.1 reemplaza el modelo de “tres claves privadas por petición” por un modelo optimizado: una identidad raíz, una credencial de firma activa y una firma única por solicitud, vinculada a contexto, nonce, scopes y cuerpo.
+
+La firma no debe ser un hash de claves. Debe ser una firma asimétrica sobre una solicitud canónica.
+
+1. Cambio central
+1.1 Modelo anterior
+text
+Cada petición requería:
+ID-KEY privada
+AUTH-KEY privada
+SIGN-KEY privada
+Problema:
+
+Más superficie de fallo.
+
+Más rotación.
+
+Más coste computacional.
+
+Más complejidad operativa.
+
+Más riesgo de mal uso de claves.
+
+1.2 Modelo nuevo
+text
+Cada identidad tiene:
+1 Identity Key
+1 Active Signing Key
+0..N Historical Signing Keys
+
+Cada petición usa:
+1 Active Signing Key
+1 Request Signature
+1 Nonce
+1 Timestamp
+1 Canonical Request
+La autorización no proviene de una clave adicional. Proviene del ISA Token, scopes, workspace, política y contexto.
+
+1.3 Principio
+Una identidad, una firma activa, una firma por petición.
+
+2. Modelo de llaves
+2.1 Jerarquía
+text
+ISA Root Authority
+│
+├── Identity Authority Key
+│   Firma registros de identidad
+│
+├── Workspace Authority Key
+│   Firma políticas y delegaciones
+│
+└── Identity Signing Key
+    Firma peticiones del identity holder
+2.2 Tipos de clave
+Clave	Propósito	Privada en cliente	Rotación
+Root Key	Ancla de confianza	No	365 días
+Identity Authority Key	Firma identidad	No	180 días
+Workspace Authority Key	Firma políticas	No	180 días
+Identity Signing Key	Firma peticiones	Sí	12–24 horas
+Session Key	Sesión temporal	Sí	10 minutos
+Request Nonce	Anti-replay	No aplica	Un solo uso
+2.3 Regla
+No se firman peticiones con la Identity Key directamente.
+
+La Identity Key solo firma:
+
+Registro de identidad.
+
+Rotación de Signing Key.
+
+Revocación de Signing Key.
+
+Delegación crítica.
+
+La Signing Key firma:
+
+Peticiones.
+
+Challenges.
+
+Webhooks.
+
+Acciones sensibles.
+
+Esto reduce exposición de la identidad raíz.
+
+3. Firma asimétrica por petición
+3.1 Algoritmos
+Perfil	Firma primaria	Firma legacy	Hash
+ISA-LITE	Ed25519	No aplica	SHA-256
+ISA-STANDARD	Ed25519	No aplica	SHA3-256
+ISA-QUANTUM	ML-DSA-65	Ed25519	SHA3-512
+ISA-X	ML-DSA-87	Ed25519	SHA3-512
+ISA-X SOVEREIGN	ML-DSA-87	Ed25519	SHA3-512
+ML-DSA es el estándar NIST FIPS 204 para firmas digitales resistentes a computación cuántica a gran escala.
+
+3.2 Canonical Request
+Toda petición debe construir un objeto canónico:
+
+json
+{
+  "protocolVersion": "ISA-X/1.1",
+  "profile": "ISA-X-SOVEREIGN",
+  "identityId": "isa_agent_001",
+  "workspaceId": "ws-123",
+  "keyId": "sig_k9x82ma1",
+  "keyVersion": 7,
+  "scopesHash": "sha3-512:...",
+  "nonce": "b64url-random-32-bytes",
+  "timestamp": 1792020222,
+  "method": "POST",
+  "path": "/v1/chat",
+  "queryHash": "sha3-512:...",
+  "bodyHash": "sha3-512:...",
+  "deviceBindingHash": "sha3-512:...",
+  "sessionId": "sess_...",
+  "requestId": "req-...",
+  "correlationId": "corr-..."
+}
+3.3 Serialización canónica
+text
+canonical_bytes =
+canonical_json(canonical_request)
+Reglas:
+
+Claves ordenadas lexicográficamente.
+
+Sin espacios innecesarios.
+
+UTF-8.
+
+Separadores compactos.
+
+Hashes en formato algorithm:value.
+
+Arrays ordenados cuando representan scopes.
+
+Sin campos opcionales vacíos.
+
+3.4 Firma
+text
+request_signature =
+ML-DSA.Sign(
+  identity_signing_private_key,
+  canonical_bytes
+)
+3.5 Verificación
+text
+valid =
+ML-DSA.Verify(
+  identity_signing_public_key,
+  canonical_bytes,
+  request_signature
+)
+3.6 Firma híbrida
+Para ISA-X SOVEREIGN, se recomienda doble firma:
+
+text
+pqc_signature =
+ML-DSA.Sign(
+  pqc_signing_private_key,
+  canonical_bytes
+)
+
+legacy_signature =
+Ed25519.Sign(
+  legacy_signing_private_key,
+  canonical_bytes
+)
+La verificación requiere:
+
+text
+ML-DSA.Verify(...) == true
+AND
+Ed25519.Verify(...) == true
+Esto evita depender exclusivamente de una sola familia criptográfica durante la transición.
+
+4. Estructura del token
+4.1 ISA Token
+json
+{
+  "iss": "isa.root",
+  "sub": "isa_agent_001",
+  "aud": "isabella-core",
+  "exp": 1800000000,
+  "iat": 1790000000,
+  "nbf": 1790000000,
+  "jti": "token_9x81ma",
+  "workspaceId": "ws-123",
+  "keyId": "sig_k9x82ma1",
+  "keyVersion": 7,
+  "profile": "ISA-X-SOVEREIGN",
+  "algorithmSuite": "ML-DSA-87+Ed25519+SHA3-512",
+  "scopes": [
+    "chat:invoke",
+    "memory:read"
+  ],
+  "restrictions": {
+    "maxRequestsPerMinute": 120,
+    "requireDeviceBinding": true,
+    "requireAttestation": true
+  },
+  "deviceBindingHash": "sha3-512:...",
+  "trust": 912
+}
+4.2 Reglas
+jti único.
+
+keyId obligatorio.
+
+keyVersion obligatorio.
+
+exp obligatorio.
+
+aud obligatorio.
+
+iss obligatorio.
+
+Scopes explícitos.
+
+Sin wildcards en producción.
+
+Sin PII.
+
+Sin secretos.
+
+5. Headers de petición
+text
+POST /v1/chat HTTP/1.1
+Authorization: Bearer isa_live_v1_...
+X-ISA-Identity: isa_agent_001
+X-ISA-Key-Id: sig_k9x82ma1
+X-ISA-Key-Version: 7
+X-ISA-Nonce: b64url-random-32-bytes
+X-ISA-Timestamp: 1792020222
+X-ISA-Signature: mldsa87:...
+X-ISA-Legacy-Signature: ed25519:...
+X-ISA-Fingerprint: fp_372882
+X-ISA-Trace: 91aa717f
+X-Request-Id: req-...
+X-Correlation-Id: corr-...
+5.1 Reglas
+X-ISA-Identity es informativo.
+
+X-ISA-Key-Id debe coincidir con el token.
+
+X-ISA-Key-Version debe coincidir con el token.
+
+X-ISA-Signature es obligatoria.
+
+X-ISA-Legacy-Signature es obligatoria en modo híbrido.
+
+X-ISA-Nonce debe ser único.
+
+X-ISA-Timestamp debe estar dentro de tolerancia.
+
+6. Mecanismo de rotación
+6.1 Política
+Material	Rotación recomendada	Rotación máxima
+Root Key	365 días	730 días
+Identity Authority Key	180 días	365 días
+Workspace Authority Key	180 días	365 días
+Identity Signing Key	12 horas	24 horas
+Session Key	10 minutos	60 minutos
+Request Nonce	Un solo uso	Un solo uso
+6.2 Rotación doble fase
+text
+1. Identity solicita rotación
+2. Identity Authority valida identidad
+3. Se genera nueva Signing Key
+4. Se firma el rotation certificate
+5. Se publica nueva public key
+6. Se emite nuevo ISA Token
+7. Se activa ventana de solapamiento
+8. Se aceptan ambas keys temporalmente
+9. Se marca la key anterior como rotating
+10. Se confirma despliegue
+11. Se marca la key anterior como rotated
+12. Se revoca la key anterior
+13. Se ancla el evento
+6.3 Rotation Certificate
+json
+{
+  "type": "ISA_ROTATION_CERTIFICATE",
+  "identityId": "isa_agent_001",
+  "workspaceId": "ws-123",
+  "oldKeyId": "sig_k8x81ma0",
+  "oldKeyVersion": 6,
+  "newKeyId": "sig_k9x82ma1",
+  "newKeyVersion": 7,
+  "algorithmSuite": "ML-DSA-87+Ed25519+SHA3-512",
+  "issuedAt": 1792020222,
+  "activatedAt": 1792020222,
+  "overlapExpiresAt": 1792020822,
+  "oldKeyRevocationAt": 1792020822,
+  "reason": "scheduled_rotation"
+}
+6.4 Firma del certificado
+text
+rotation_signature =
+IdentityAuthority.Sign(
+  canonical_json(rotation_certificate)
+)
+6.5 Ventana de solapamiento
+text
+standard_rotation:
+  overlap: 300s
+
+critical_rotation:
+  overlap: 60s
+
+emergency_rotation:
+  overlap: 0s
+6.6 Reglas
+La key anterior no puede firmar después de oldKeyRevocationAt.
+
+La nueva key no puede usarse antes de activatedAt.
+
+La rotación debe ser idempotente.
+
+La rotación debe registrar evidencia.
+
+La rotación de emergencia debe poder ejecutarse sin ventana.
+
+6.7 Rotación automática
+text
+rotation:
+  identity_signing_key:
+    interval: 12h
+    jitter: 15m
+    overlap: 300s
+    emergency_overlap: 0s
+  session_key:
+    interval: 10m
+    overlap: 0s
+  request_nonce:
+    usage: single_use
+6.8 Rotación de emergencia
+Ante compromiso:
+
+text
+1. Suspender Signing Key
+2. Revocar Signing Key
+3. Invalidar tokens vinculados
+4. Emitir nueva Signing Key
+5. Firmar rotation certificate
+6. Anclar evento
+7. Notificar responsables
+8. Auditar uso previo
+NIST SP 800-57 describe la revocación como la eliminación del material criptográfico antes del final de su criptoperíodo, por ejemplo ante compromiso o salida de una entidad.
+
+7. Mecanismo de revocación
+7.1 Estados
+text
+active
+→ rotating
+→ rotated
+→ revoked
+
+active
+→ suspended
+→ revoked
+
+active
+→ compromised
+→ revoked
+7.2 Revocación de Signing Key
+sql
+UPDATE public.isa_signing_keys
+SET status = 'revoked',
+    revoked_at = now(),
+    revoke_reason = :reason
+WHERE key_id = :key_id
+  AND identity_id = :identity_id
+  AND workspace_id = :workspace_id;
+7.3 Revocación de tokens vinculados
+sql
+UPDATE public.isa_tokens
+SET status = 'revoked',
+    revoked_at = now(),
+    revoke_reason = :reason
+WHERE key_id = :key_id
+  AND status = 'active';
+7.4 Revocación inmediata
+La revocación debe reflejarse en la siguiente validación.
+
+Estrategias:
+
+Cache negativa corta.
+
+Revocation list en memoria.
+
+Pub/Sub para invalidación.
+
+Redis con TTL corto.
+
+Consulta directa para acciones críticas.
+
+text
+revocation:
+  mode: hybrid
+  cache_ttl: 5s
+  critical_paths:
+    cache_ttl: 0s
+  propagation:
+    transport: pubsub
+    fallback: polling
+7.5 Revocación de identidad
+sql
+UPDATE public.isa_identities
+SET status = 'revoked',
+    revoked_at = now(),
+    revoke_reason = :reason
+WHERE identity_id = :identity_id
+  AND workspace_id = :workspace_id;
+Al revocar identidad:
+
+text
+1. Revocar todas las Signing Keys
+2. Revocar todos los tokens
+3. Invalidar sesiones
+4. Rechazar challenges
+5. Anclar evento
+6. Notificar responsables
+7.6 Compromiso
+text
+1. Marcar identidad o key como compromised
+2. Revocar inmediatamente
+3. Invalidar tokens
+4. Bloquear nonces futuros
+5. Auditar uso previo
+6. Emitir nueva credencial
+7. Rotar claves ascendentes si aplica
+8. Notificar
+9. Documentar incidente
+8. Diagrama de flujo de autenticación
+text
+┌─────────────────────────────┐
+│ Cliente / Agente Isabella   │
+└──────────────┬──────────────┘
+               │
+               │ 1. Solicita challenge
+               ▼
+┌─────────────────────────────┐
+│ ISA Challenge Service       │
+│ - Genera nonce único        │
+│ - Firma challenge           │
+│ - Define TTL                │
+└──────────────┬──────────────┘
+               │
+               │ 2. Entrega challenge firmado
+               ▼
+┌─────────────────────────────┐
+│ Cliente                     │
+│ - Construye canonical data  │
+│ - Firma con Signing Key     │
+│ - Adjunta token y contexto  │
+└──────────────┬──────────────┘
+               │
+               │ 3. Envía petición firmada
+               ▼
+┌─────────────────────────────┐
+│ API Gateway                 │
+│ - Extrae headers            │
+│ - Valida formato            │
+│ - Aplica rate limit         │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ ISA Signature Validator     │
+│ - Valida token              │
+│ - Valida keyId/version      │
+│ - Valida nonce              │
+│ - Valida timestamp          │
+│ - Reconstruye canonical     │
+│ - Verifica ML-DSA           │
+│ - Verifica Ed25519          │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ Identity Authority          │
+│ - Identidad activa          │
+│ - Workspace válido          │
+│ - Key no revocada           │
+│ - Key no expirada           │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ Authorization Authority     │
+│ - Valida scopes             │
+│ - Valida recurso            │
+│ - Valida workspace          │
+│ - Aplica ABAC/RBAC          │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ Context Validator           │
+│ - Device binding            │
+│ - Attestation               │
+│ - IP / región               │
+│ - Riesgo                    │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ Trust Engine                │
+│ - Evalúa score              │
+│ - Aplica límites            │
+│ - Puede cuarentena          │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ Isabella Core               │
+│ - Ejecuta operación         │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ Audit Ledger                │
+│ - Registra resultado        │
+│ - Genera provenance         │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ Blockchain Anchor Layer     │
+│ - Ancla eventos críticos    │
+└─────────────────────────────┘
+9. Flujo detallado
+9.1 Creación de challenge
+text
+Cliente → ISA:
+POST /v1/challenge/create
+
+ISA:
+1. Valida identidad
+2. Genera nonce único
+3. Define TTL
+4. Firma challenge
+5. Registra challenge
+6. Retorna challenge firmado
+9.2 Firma del challenge
+text
+Cliente:
+1. Construye challenge canonical
+2. Firma con Identity Signing Key
+3. Envía firma
+9.3 Verificación del challenge
+text
+ISA:
+1. Busca challenge
+2. Verifica estado
+3. Verifica TTL
+4. Verifica firma
+5. Marca nonce como usado
+6. Emite access token
+9.4 Petición firmada
+text
+Cliente:
+1. Construye canonical request
+2. Firma con Signing Key activa
+3. Adjunta token, nonce, timestamp y firma
+4. Envía petición
+9.5 Validación
+text
+ISA:
+1. Valida token
+2. Valida identidad
+3. Valida workspace
+4. Valida key
+5. Valida nonce
+6. Valida timestamp
+7. Reconstruye canonical request
+8. Verifica firma
+9. Valida scopes
+10. Evalúa riesgo
+11. Ejecuta o rechaza
+12. Registra auditoría
+10. Implementación Python
+10.1 Dependencias conceptuales
+text
+cryptography
+pynacl
+ml-dsa compatible library
+blake3
+redis
+No debe implementarse criptografía propia.
+
+10.2 Modelo optimizado
+python
+import base64
+import hashlib
+import hmac
+import json
+import os
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
+from cryptography.exceptions import InvalidSignature
+
+PROTOCOL_VERSION = "ISA-X/1.1"
+ALGORITHM_SUITE = "Ed25519+SHA3-512"
+MAX_CLOCK_SKEW_SECONDS = 30
+CHALLENGE_TTL_SECONDS = 60
+ROTATION_OVERLAP_SECONDS = 300
+
+
+def canonical_json(data: dict[str, Any]) -> bytes:
+    return json.dumps(
+        data,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    ).encode("utf-8")
+
+
+def sha3_512(data: bytes) -> str:
+    return hashlib.sha3_512(data).hexdigest()
+
+
+def b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode("utf-8").rstrip("=")
+
+
+@dataclass
+class ISASigningKey:
+    key_id: str
+    identity_id: str
+    workspace_id: str
+    private_key: Ed25519PrivateKey
+    public_key: Ed25519PublicKey
+    key_version: int
+    issued_at: int
+    activated_at: int
+    expires_at: int
+    overlap_expires_at: int | None = None
+    status: str = "active"
+    revoked_at: int | None = None
+    revoke_reason: str | None = None
+
+
+@dataclass
+class ISAIdentity:
+    identity_id: str
+    workspace_id: str
+    subject_type: str
+    identity_private_key: Ed25519PrivateKey
+    identity_public_key: Ed25519PublicKey
+    signing_keys: dict[str, ISASigningKey] = field(default_factory=dict)
+    active_key_id: str | None = None
+    status: str = "active"
+    trust_score: int = 750
+
+
+class ISASignatureAuthority:
+    def __init__(self) -> None:
+        self.identities: dict[str, ISAIdentity] = {}
+        self.used_nonces: set[str] = set()
+        self.challenges: dict[str, dict[str, Any]] = {}
+
+    def register_identity(
+        self,
+        workspace_id: str,
+        subject_type: str = "agent",
+    ) -> ISAIdentity:
+        identity_private_key = Ed25519PrivateKey.generate()
+
+        identity_id = (
+            "isa_"
+            + b64url(os.urandom(8))
+        )
+
+        identity = ISAIdentity(
+            identity_id=identity_id,
+            workspace_id=workspace_id,
+            subject_type=subject_type,
+            identity_private_key=identity_private_key,
+            identity_public_key=identity_private_key.public_key(),
+        )
+
+        self.identities[identity_id] = identity
+        return identity
+
+    def issue_signing_key(
+        self,
+        identity_id: str,
+        ttl_seconds: int = 86_400,
+        reason: str = "initial issuance",
+    ) -> ISASigningKey:
+        identity = self.identities.get(identity_id)
+
+        if not identity or identity.status != "active":
+            raise ValueError("IDENTITY_NOT_ACTIVE")
+
+        now = int(time.time())
+        key_id = "sig_" + b64url(os.urandom(8))
+        key_version = len(identity.signing_keys) + 1
+
+        signing_key = ISASigningKey(
+            key_id=key_id,
+            identity_id=identity_id,
+            workspace_id=identity.workspace_id,
+            private_key=Ed25519PrivateKey.generate(),
+            public_key=Ed25519PrivateKey.generate().public_key(),
+            key_version=key_version,
+            issued_at=now,
+            activated_at=now,
+            expires_at=now + ttl_seconds,
+        )
+
+        signing_key.public_key = signing_key.private_key.public_key()
+
+        rotation_certificate = {
+            "type": "ISA_ROTATION_CERTIFICATE",
+            "identityId": identity_id,
+            "workspaceId": identity.workspace_id,
+            "oldKeyId": identity.active_key_id,
+            "newKeyId": key_id,
+            "newKeyVersion": key_version,
+            "algorithmSuite": ALGORITHM_SUITE,
+            "issuedAt": now,
+            "activatedAt": now,
+            "overlapExpiresAt": now + ROTATION_OVERLAP_SECONDS,
+            "reason": reason,
+        }
+
+        identity.identity_private_key.sign(
+            canonical_json(rotation_certificate)
+        )
+
+        identity.signing_keys[key_id] = signing_key
+        identity.active_key_id = key_id
+
+        return signing_key
+
+    def create_challenge(
+        self,
+        identity_id: str,
+        purpose: str,
+    ) -> dict[str, Any]:
+        identity = self.identities.get(identity_id)
+
+        if not identity or identity.status != "active":
+            raise ValueError("IDENTITY_NOT_ACTIVE")
+
+        nonce = b64url(os.urandom(32))
+        challenge_id = b64url(os.urandom(16))
+        now = int(time.time())
+        expires_at = now + CHALLENGE_TTL_SECONDS
+
+        challenge = {
+            "challengeId": challenge_id,
+            "identityId": identity_id,
+            "workspaceId": identity.workspace_id,
+            "purpose": purpose,
+            "nonce": nonce,
+            "protocolVersion": PROTOCOL_VERSION,
+            "issuedAt": now,
+            "expiresAt": expires_at,
+        }
+
+        signature = identity.identity_private_key.sign(
+            canonical_json(challenge)
+        )
+
+        self.challenges[challenge_id] = {
+            **challenge,
+            "status": "pending",
+        }
+
+        return {
+            **challenge,
+            "serverSignature": b64url(signature),
+        }
+
+    def build_canonical_request(
+        self,
+        identity: ISAIdentity,
+        signing_key: ISASigningKey,
+        nonce: str,
+        timestamp: int,
+        method: str,
+        path: str,
+        query: bytes,
+        body: bytes,
+        scopes: list[str],
+        device_binding_hash: str,
+        session_id: str,
+        request_id: str,
+        correlation_id: str,
+    ) -> bytes:
+        return canonical_json(
+            {
+                "protocolVersion": PROTOCOL_VERSION,
+                "profile": "ISA-X-SOVEREIGN",
+                "identityId": identity.identity_id,
+                "workspaceId": identity.workspace_id,
+                "keyId": signing_key.key_id,
+                "keyVersion": signing_key.key_version,
+                "scopesHash": sha3_512(",".join(sorted(scopes)).encode("utf-8")),
+                "nonce": nonce,
+                "timestamp": timestamp,
+                "method": method,
+                "path": path,
+                "queryHash": sha3_512(query),
+                "bodyHash": sha3_512(body),
+                "deviceBindingHash": device_binding_hash,
+                "sessionId": session_id,
+                "requestId": request_id,
+                "correlationId": correlation_id,
+            }
+        )
+
+    def sign_request(
+        self,
+        identity_id: str,
+        nonce: str,
+        timestamp: int,
+        method: str,
+        path: str,
+        query: bytes,
+        body: bytes,
+        scopes: list[str],
+        device_binding_hash: str,
+        session_id: str,
+        request_id: str,
+        correlation_id: str,
+    ) -> str:
+        identity = self.identities.get(identity_id)
+
+        if not identity or identity.status != "active":
+            raise ValueError("IDENTITY_NOT_ACTIVE")
+
+        key_id = identity.active_key_id
+
+        if not key_id:
+            raise ValueError("NO_ACTIVE_SIGNING_KEY")
+
+        signing_key = identity.signing_keys[key_id]
+
+        if signing_key.status != "active":
+            raise ValueError("SIGNING_KEY_NOT_ACTIVE")
+
+        canonical_request = self.build_canonical_request(
+            identity=identity,
+            signing_key=signing_key,
+            nonce=nonce,
+            timestamp=timestamp,
+            method=method,
+            path=path,
+            query=query,
+            body=body,
+            scopes=scopes,
+            device_binding_hash=device_binding_hash,
+            session_id=session_id,
+            request_id=request_id,
+            correlation_id=correlation_id,
+        )
+
+        signature = signing_key.private_key.sign(canonical_request)
+
+        return b64url(signature)
+
+    def verify_request(
+        self,
+        identity_id: str,
+        key_id: str,
+        nonce: str,
+        timestamp: int,
+        signature: str,
+        method: str,
+        path: str,
+        query: bytes,
+        body: bytes,
+        scopes: list[str],
+        device_binding_hash: str,
+        session_id: str,
+        request_id: str,
+        correlation_id: str,
+        required_scope: str,
+    ) -> dict[str, Any]:
+        identity = self.identities.get(identity_id)
+
+        if not identity or identity.status != "active":
+            return {"valid": False, "reason": "IDENTITY_NOT_ACTIVE"}
+
+        signing_key = identity.signing_keys.get(key_id)
+
+        if not signing_key:
+            return {"valid": False, "reason": "SIGNING_KEY_NOT_FOUND"}
+
+        now = int(time.time())
+
+        if signing_key.status != "active":
+            return {"valid": False, "reason": "SIGNING_KEY_NOT_ACTIVE"}
+
+        if now > signing_key.expires_at:
+            signing_key.status = "expired"
+            return {"valid": False, "reason": "SIGNING_KEY_EXPIRED"}
+
+        if abs(now - timestamp) > MAX_CLOCK_SKEW_SECONDS:
+            return {"valid": False, "reason": "CLOCK_SKEW"}
+
+        if nonce in self.used_nonces:
+            return {"valid": False, "reason": "NONCE_REUSED"}
+
+        if required_scope not in scopes:
+            return {"valid": False, "reason": "SCOPE_DENIED"}
+
+        canonical_request = self.build_canonical_request(
+            identity=identity,
+            signing_key=signing_key,
+            nonce=nonce,
+            timestamp=timestamp,
+            method=method,
+            path=path,
+            query=query,
+            body=body,
+            scopes=scopes,
+            device_binding_hash=device_binding_hash,
+            session_id=session_id,
+            request_id=request_id,
+            correlation_id=correlation_id,
+        )
+
+        try:
+            signing_key.public_key.verify(
+                base64.urlsafe_b64decode(signature + "=" * (-len(signature) % 4)),
+                canonical_request,
+            )
+        except InvalidSignature:
+            return {"valid": False, "reason": "INVALID_SIGNATURE"}
+
+        self.used_nonces.add(nonce)
+
+        return {
+            "valid": True,
+            "identityId": identity.identity_id,
+            "workspaceId": identity.workspace_id,
+            "keyId": signing_key.key_id,
+            "keyVersion": signing_key.key_version,
+            "scopes": scopes,
+        }
+
+    def revoke_signing_key(
+        self,
+        identity_id: str,
+        key_id: str,
+        reason: str,
+    ) -> bool:
+        identity = self.identities.get(identity_id)
+
+        if not identity:
+            return False
+
+        signing_key = identity.signing_keys.get(key_id)
+
+        if not signing_key:
+            return False
+
+        signing_key.status = "revoked"
+        signing_key.revoked_at = int(time.time())
+        signing_key.revoke_reason = reason
+
+        if identity.active_key_id == key_id:
+            identity.active_key_id = None
+
+        return True
+10.3 Uso
+python
+authority = ISASignatureAuthority()
+
+identity = authority.register_identity(
+    workspace_id="ws-123",
+    subject_type="agent",
+)
+
+signing_key = authority.issue_signing_key(
+    identity_id=identity.identity_id,
+    ttl_seconds=86_400,
+)
+
+nonce = b64url(os.urandom(32))
+timestamp = int(time.time())
+
+signature = authority.sign_request(
+    identity_id=identity.identity_id,
+    nonce=nonce,
+    timestamp=timestamp,
+    method="POST",
+    path="/v1/chat",
+    query=b"",
+    body=b"",
+    scopes=["chat:invoke"],
+    device_binding_hash=sha3_512(b"device-context"),
+    session_id="sess_123",
+    request_id="req-123",
+    correlation_id="corr-123",
+)
+
+result = authority.verify_request(
+    identity_id=identity.identity_id,
+    key_id=signing_key.key_id,
+    nonce=nonce,
+    timestamp=timestamp,
+    signature=signature,
+    method="POST",
+    path="/v1/chat",
+    query=b"",
+    body=b"",
+    scopes=["chat:invoke"],
+    device_binding_hash=sha3_512(b"device-context"),
+    session_id="sess_123",
+    request_id="req-123",
+    correlation_id="corr-123",
+    required_scope="chat:invoke",
+)
+
+print(result)
+11. Errores estandarizados
+11.1 Códigos
+Código	Error	HTTP
+1001	TOKEN_EXPIRED	401
+1002	INVALID_SIGNATURE	401
+1003	REPLAY_DETECTED	403
+1004	DEVICE_MISMATCH	403
+1005	TRUST_VIOLATION	403
+1006	SCOPE_DENIED	403
+1007	KEY_REVOKED	401
+1008	KEY_EXPIRED	401
+1009	IDENTITY_REVOKED	401
+1010	WORKSPACE_MISMATCH	403
+1011	ALGORITHM_NOT_ALLOWED	400
+1012	ATTESTATION_REQUIRED	403
+11.2 Formato
+json
+{
+  "error": {
+    "code": 1002,
+    "type": "INVALID_SIGNATURE",
+    "message": "ISA signature verification failed",
+    "trace": "91aa717f",
+    "requestId": "req-...",
+    "retryable": false
+  }
+}
+11.3 Regla
+No revelar si falló:
+
+La key.
+
+La identidad.
+
+El workspace.
+
+El scope.
+
+La expiración.
+
+La firma.
+
+El estado.
+
+Respuesta uniforme:
+
+json
+{
+  "error": {
+    "code": 1002,
+    "type": "INVALID_SIGNATURE",
+    "message": "Authentication failed",
+    "trace": "91aa717f",
+    "requestId": "req-...",
+    "retryable": false
+  }
+}
+12. Auditoría
+12.1 Eventos
+text
+isa.identity.registered
+isa.identity.verified
+isa.identity.suspended
+isa.identity.revoked
+isa.identity.compromised
+isa.signing_key.issued
+isa.signing_key.activated
+isa.signing_key.rotated
+isa.signing_key.revoked
+isa.signing_key.expired
+isa.signing_key.compromised
+isa.challenge.created
+isa.challenge.verified
+isa.challenge.rejected
+isa.challenge.expired
+isa.request.signed
+isa.request.verified
+isa.request.rejected
+isa.token.issued
+isa.token.revoked
+isa.trust.updated
+isa.anchor.submitted
+isa.anchor.confirmed
+isa.anchor.failed
+12.2 Payload mínimo
+json
+{
+  "identityId": "isa_agent_001",
+  "workspaceId": "ws-123",
+  "keyId": "sig_k9x82ma1",
+  "keyVersion": 7,
+  "profile": "ISA-X-SOVEREIGN",
+  "algorithmSuite": "ML-DSA-87+Ed25519+SHA3-512",
+  "outcome": "success",
+  "requestId": "req-...",
+  "correlationId": "corr-...",
+  "riskScore": 12,
+  "policyVersion": "2026-10-09.1"
+}
+12.3 Prohibiciones
+No registrar:
+
+Claves privadas.
+
+Secretos.
+
+Tokens completos.
+
+Nonces.
+
+Firmas.
+
+PII innecesaria.
+
+Stack traces completos.
+
+13. Hardening
+13.1 Secret Manager
+Los secretos deben residir en:
+
+AWS KMS.
+
+Google Cloud KMS.
+
+Azure Key Vault.
+
+HashiCorp Vault.
+
+HSM administrado.
+
+Nunca en:
+
+.env en producción.
+
+Repositorio.
+
+Imagen Docker.
+
+Build artifact.
+
+Log.
+
+Frontend.
+
+Variable pública.
+
+Mensaje de error.
+
+13.2 Rate limiting
+Límites por:
+
+Identity.
+
+Key.
+
+Workspace.
+
+IP hash.
+
+Endpoint.
+
+Región.
+
+Riesgo.
+
+Plan.
+
+13.3 Logs
+Nunca registrar:
+
+Authorization.
+
+keyValue.
+
+Tokens.
+
+Nonces.
+
+Claves privadas.
+
+Secretos.
+
+PII innecesaria.
+
+Stack traces completos.
+
+Registrar:
+
+keyId.
+
+identityId.
+
+workspaceId.
+
+Endpoint.
+
+Método.
+
+Resultado.
+
+Latencia.
+
+Riesgo.
+
+Request ID.
+
+13.4 KILL SWITCH
+text
+ISA_KILL_SWITCH=1
+Comportamiento:
+
+Rechazar todas las credenciales no críticas.
+
+Mantener endpoints de emergencia.
+
+Registrar el cambio.
+
+Notificar responsables.
+
+Permitir revocación masiva controlada.
+
+14. Checklist de aceptación
+Firma
+Una sola Signing Key activa por identidad.
+
+Una sola firma por petición.
+
+Canonical request determinista.
+
+Nonce único.
+
+Nonce de un solo uso.
+
+Timestamp con tolerancia.
+
+Hash de método, path, query y body.
+
+Hash de scopes.
+
+Hash de device binding.
+
+Firma ML-DSA en perfil reforzado.
+
+Firma Ed25519 en modo híbrido.
+
+Verificación de ambas firmas en modo híbrido.
+
+Rotación
+Rotación programada.
+
+Rotación de emergencia.
+
+Ventana de solapamiento.
+
+Rotation certificate firmado.
+
+Key anterior revocada.
+
+Tokens vinculados invalidados.
+
+Evento anclado.
+
+Revocación
+Revocación inmediata.
+
+Revocación de key.
+
+Revocación de identidad.
+
+Revocación de tokens.
+
+Invalidación de sesiones.
+
+Notificación.
+
+Auditoría.
+
+Anclaje.
+
+Seguridad
+No hay secretos en logs.
+
+No hay secretos en errores.
+
+No hay secretos en URLs.
+
+No hay secretos en frontend.
+
+Rate limiting activo.
+
+RLS activo.
+
+Rotación activa.
+
+Revocación inmediata.
+
+Alertas configuradas.
+
+Backups probados.
+
+15. Declaración final
+ISA-X v1.1 no exige tres claves privadas por petición.
+
+Exige:
+
+text
+1 identidad
+1 Signing Key activa
+1 firma por petición
+1 nonce único
+1 contexto verificable
+La autorización sigue siendo independiente:
+
+text
+Token
++
+Scopes
++
+Workspace
++
+Política
++
+Riesgo
+No entregamos llaves. Entregamos autoridad limitada, verificable, rotable y revocable.
+
+
+No es magia.
+
+Es disciplina criptográfica, gobernanza y evidencia.
+
+No entregamos llaves. Entregamos autoridad limitada, verificable y revocable.
+
+
+
+
