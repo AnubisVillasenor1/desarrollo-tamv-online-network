@@ -24,11 +24,12 @@
     ]
   },
   "import_status": "archived_register_snapshot_verified_original_bibtex_pending",
-  "validation_scope": "The archived normalized source-register snapshot has been reconstructed and SHA-256 verified. The original BibTeX archive parts fail gzip decompression; the original BibTeX SHA-256 is not verified in the repository and must be restored before claiming full source ingestion.",
+  "validation_scope": "The archived 252-row normalized source-register snapshot has been reconstructed and SHA-256 verified in its legacy 11-column schema. The original BibTeX archive parts fail gzip decompression; the original BibTeX SHA-256 is not verified in the repository and must be restored before claiming full source ingestion or regenerating the current 16-column catalog.",
   "peer_review_status": "not_assessed_for_catalog",
   "full_text_review_status": "not_assessed_for_catalog",
   "pdf_rights_status": "not_checked_for_catalog",
   "source_register_archive_sha256": "b0519e7458c587d78d0b9c1860a540180f3376ffca1886c5ed098f927e9d055b",
   "source_register_archive_records": 252,
-  "source_register_archive_status": "snapshot_verified; original_bibtex_archive_decompression_failed"
+  "source_register_archive_status": "snapshot_verified; legacy schema; original_bibtex_archive_decompression_failed",
+  "source_register_archive_schema": "legacy-11-column"
 }
