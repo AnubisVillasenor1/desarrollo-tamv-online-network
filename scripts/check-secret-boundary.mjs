@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 
 const PATTERNS = [
   // Require an actual base64 body; bare markers appear in documentation and are not credentials.
-  { id: "private-key", pattern: /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----\\s*(?:[A-Za-z0-9+/=]{40,}\\s*)+/gu },
+  { id: "private-key", pattern: /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----\s*(?:[A-Za-z0-9+/=]{40,}\s*)+/gu },
   { id: "github-token", pattern: /gh[pousr]_[A-Za-z0-9]{36,}/gu },
   // Fine-grained personal access tokens use github_pat_ and may contain underscores.
   { id: "github-fine-grained-token", pattern: /github_pat_[A-Za-z0-9_]{22,}/gu },
@@ -44,7 +44,7 @@ export function findCredentialMatches(source) {
 function trackedFiles() {
   try {
     return execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
-      .split("\\0")
+      .split("\0")
       .filter(Boolean);
   } catch {
     return [];
@@ -68,7 +68,7 @@ export function scanTrackedFiles(files = trackedFiles()) {
       continue;
     }
     for (const match of findCredentialMatches(source)) {
-      const line = source.slice(0, match.index).split(/\\r?\\n/u).length;
+      const line = source.slice(0, match.index).split(/\r?\n/u).length;
       findings.push({ id: match.id, file, line, sample: redact(match.value) });
     }
   }
@@ -77,7 +77,7 @@ export function scanTrackedFiles(files = trackedFiles()) {
 
 export function checkEnvHygiene(files = trackedFiles()) {
   const errors = [];
-  const trackedEnv = files.filter((file) => /(^|\\/)\\.env(?:\\.|$)/u.test(file) && !file.endsWith(".env.example"));
+  const trackedEnv = files.filter((file) => /(^|\/)\.env(?:\.|$)/u.test(file) && !file.endsWith(".env.example"));
   for (const file of trackedEnv) errors.push(`tracked environment file must not be committed: ${file}`);
   if (!files.includes(".env.example")) errors.push(".env.example is missing");
   return errors;
