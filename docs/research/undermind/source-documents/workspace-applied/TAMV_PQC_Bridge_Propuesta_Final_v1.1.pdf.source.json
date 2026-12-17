@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "tamv.undermind.source-file-record.v1",
+  "sourceSystem": "Undermind",
+  "sourceWorkspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+  "sourcePath": "/TAMV_PQC_Bridge_Propuesta_Final_v1.1.pdf",
+  "mediaType": "application/pdf",
+  "sourceReportedCreatedAt": "2026-12-17T16:52:00Z",
+  "destinationBytesTransferred": false,
+  "status": "metadata_only_pdf_bytes_not_transferred",
+  "sha256": null,
+  "reason": "The workspace file inspection tool exposes the file listing but not the PDF byte stream. Do not treat the matching Markdown proposal as a byte-identical PDF replacement.",
+  "sourceWorkspaceUrl": "https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53"
+}
