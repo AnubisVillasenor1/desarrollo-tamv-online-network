@@ -32,5 +32,13 @@ A PDF is migrated only when its actual bytes are in TAMV and hashed. A URL is me
 5. Run tests, dry-run and hash checks before committing the corpus.
 6. Keep all source workspaces unchanged.
 
-## Status
-Importer and tests are code artifacts. Workspace inventory was read. Complete content export, PDF byte transfer, complete reference enumeration and source/destination reconciliation remain pending. No full migration is claimed.
+## Status — partial migration recorded
+
+The feature branch now contains:
+- 69 text/source documents from the two Undermind workspaces, preserving source workspace/path metadata;
+- all 28 deep-search reports and their source paths;
+- reference-list pages for the reported 495 folder entries and metadata lookups for those entries;
+- metadata lookups for 239 top-ranked deep-search reference entries (these may overlap the folder entries and one another);
+- a metadata-only record for the source PDF whose bytes could not be retrieved.
+
+The 495 and 239 figures are record counts, not unique scholarly-work counts. The importer code and unit tests are committed, but the test suite has not been executed in this environment. PDF byte transfer, SHA-256 of actual PDF bytes, source/destination unique-reference reconciliation, license-rights review, and production deployment remain pending. Source workspaces have not been modified.
