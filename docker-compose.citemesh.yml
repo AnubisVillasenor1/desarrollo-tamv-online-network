@@ -1,0 +1,54 @@
+services:
+  citemesh-sfu:
+    build:
+      context: .
+      dockerfile: services/citemesh-sfu/Dockerfile
+    image: tamv/citemesh-sfu:1.0.0
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    mem_limit: ${CITEMESH_CONTAINER_MEMORY:-2g}
+    cpus: "${CITEMESH_CONTAINER_CPUS:-2.0}"
+    tmpfs:
+      - /tmp:size=128m,noexec,nosuid,nodev
+    ports:
+      - "${CITEMESH_HTTP_BIND:-0.0.0.0}:${CITEMESH_HTTP_PORT:-8080}:8080/tcp"
+      - "${CITEMESH_RTC_MIN_PORT:-40000}-${CITEMESH_RTC_MAX_PORT:-49999}:${CITEMESH_RTC_MIN_PORT:-40000}-${CITEMESH_RTC_MAX_PORT:-49999}/udp"
+    environment:
+      NODE_ENV: production
+      CITEMESH_NODE_ID: ${CITEMESH_NODE_ID:?set a unique node id}
+      CITEMESH_REGION: ${CITEMESH_REGION:?set the cloud region}
+      CITEMESH_PUBLIC_HTTP_URL: ${CITEMESH_PUBLIC_HTTP_URL:?set the HTTPS public URL}
+      CITEMESH_PUBLIC_WS_URL: ${CITEMESH_PUBLIC_WS_URL:?set the WSS URL ending in /ws}
+      CITEMESH_ALLOWED_ORIGINS: ${CITEMESH_ALLOWED_ORIGINS:?comma-separated TAMV web origins}
+      CITEMESH_CONTROL_PLANE_URL: ${CITEMESH_CONTROL_PLANE_URL:?set the TAMV heartbeat API URL}
+      CITEMESH_CONTROL_PLANE_SECRET: ${CITEMESH_CONTROL_PLANE_SECRET:?use a unique 32+ character secret}
+      CITEMESH_JOIN_TOKEN_SECRET: ${CITEMESH_JOIN_TOKEN_SECRET:?use a 32+ character random secret}
+      CITEMESH_MESH_SHARED_SECRET: ${CITEMESH_MESH_SHARED_SECRET:-}
+      CITEMESH_MESH_PEERS_JSON: ${CITEMESH_MESH_PEERS_JSON:-[]}
+      CITEMESH_MESH_BIND_IP: ${CITEMESH_MESH_BIND_IP:-0.0.0.0}
+      CITEMESH_RTC_BIND_IP: ${CITEMESH_RTC_BIND_IP:-0.0.0.0}
+      CITEMESH_ANNOUNCED_ADDRESS: ${CITEMESH_ANNOUNCED_ADDRESS:?public IP/domain used by ICE}
+      CITEMESH_HTTP_PORT: "8080"
+      CITEMESH_RTC_MIN_PORT: ${CITEMESH_RTC_MIN_PORT:-40000}
+      CITEMESH_RTC_MAX_PORT: ${CITEMESH_RTC_MAX_PORT:-49999}
+      CITEMESH_NODE_CAPACITY: ${CITEMESH_NODE_CAPACITY:-100}
+      CITEMESH_WORKERS: ${CITEMESH_WORKERS:-2}
+      CITEMESH_HEARTBEAT_INTERVAL_MS: "15000"
+      CITEMESH_METRICS_TOKEN: ${CITEMESH_METRICS_TOKEN:?set a metrics scrape token}
+      CITEMESH_MAX_ROOMS: ${CITEMESH_MAX_ROOMS:-1000}
+      CITEMESH_MAX_PARTICIPANTS_PER_ROOM: ${CITEMESH_MAX_PARTICIPANTS_PER_ROOM:-40}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+      interval: 20s
+      timeout: 4s
+      retries: 3
+      start_period: 45s
