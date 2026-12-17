@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { enqueueFederationJob, FEDERATION_CODES, FEDERATION_TASKS } from "@/lib/federation/heptafederation-runtime";
+import { enqueueFederationJob, FEDERATION_CODES } from "@/lib/federation/heptafederation-runtime";
 import {
   FEDERATION_NO_STORE,
   federationProblem,
@@ -16,7 +16,8 @@ export const revalidate = 0;
 
 const schema = z.object({
   federationCode: z.enum(FEDERATION_CODES),
-  taskType: z.enum(FEDERATION_TASKS),
+  // Isabella inference is enqueued only through its consent- and M.U.O.-gated F5 route.
+  taskType: z.enum(["runtime.health", "federation.echo", "knowledge.lookup"]),
   payload: z.record(z.string(), z.unknown()).default({}),
 }).strict();
 
