@@ -42,6 +42,11 @@ function readOriginalBibliography() {
   return gunzipSync(compressed).toString("utf8");
 }
 
+const ARCHIVED_REGISTER_FIELDS = [
+  "source_key", "origin", "title", "year", "identifier", "metadata_validation_status",
+  "peer_review_status", "full_text_reviewed", "pdf_status", "license_status", "notes",
+];
+
 function readArchivedRegisterSnapshot(manifest) {
   const archiveDir = join(bibliographyDir, "archive");
   const parts = readdirSync(archiveDir)
@@ -54,7 +59,7 @@ function readArchivedRegisterSnapshot(manifest) {
   const digest = createHash("sha256").update(csv, "utf8").digest("hex");
   assert.equal(digest, manifest.source_register_archive_sha256, "Archived source-register snapshot SHA-256 mismatch.");
   const rows = csv.split(/\r?\n/u).filter(Boolean);
-  assert.equal(rows[0], FIELDS.join(","), "Archived source-register snapshot has an unexpected header.");
+  assert.equal(rows[0], ARCHIVED_REGISTER_FIELDS.join(","), "Archived source-register snapshot has an unexpected legacy header.");
   assert.equal(rows.length - 1, manifest.expected_total_register_rows, "Archived source-register snapshot has an unexpected row count.");
   return csv;
 }
