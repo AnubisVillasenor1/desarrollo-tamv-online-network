@@ -35,10 +35,13 @@ A PDF is migrated only when its actual bytes are in TAMV and hashed. A URL is me
 ## Status — partial migration recorded
 
 The feature branch now contains:
-- 69 text/source documents from the two Undermind workspaces, preserving source workspace/path metadata;
-- all 28 deep-search reports and their source paths;
-- reference-list pages for the reported 495 folder entries and metadata lookups for those entries;
-- metadata lookups for 239 top-ranked deep-search reference entries (these may overlap the folder entries and one another);
-- a metadata-only record for the source PDF whose bytes could not be retrieved.
+- 69 source text documents from the two Undermind workspaces, preserving source workspace IDs and paths in front matter;
+- all 28 deep-search reports, with source paths and workspace links;
+- reference-list snapshots for 495 folder entries and bibliographic metadata lookups for those entries;
+- metadata lookups for 239 top-ranked deep-search reference entries. These overlap folder records and one another; they are not unique-work counts;
+- a metadata-only record for the source PDF whose bytes could not be retrieved;
+- an import CLI, unit tests, an inventory snapshot and migration documentation.
 
-The 495 and 239 figures are record counts, not unique scholarly-work counts. The importer code and unit tests are committed, but the test suite has not been executed in this environment. PDF byte transfer, SHA-256 of actual PDF bytes, source/destination unique-reference reconciliation, license-rights review, and production deployment remain pending. Source workspaces have not been modified.
+**Validation:** GitHub Actions run [50111142669](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/actions/runs/50111142669) passed the importer syntax check and targeted unit tests. At last check, full repository CI was queued and CodeQL was still running. Vercel preview checks failed because of the account's build-rate limit, not a reported application compilation result.
+
+The 495 and 239 figures are record counts, not unique scholarly-work counts. PDF byte transfer, SHA-256 of actual PDF bytes, source/destination unique-reference reconciliation, license-rights review, full result-set export for all searches and production deployment remain pending. Source workspaces have not been modified.
