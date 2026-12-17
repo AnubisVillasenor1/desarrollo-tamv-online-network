@@ -21,6 +21,8 @@ on:
       - "scripts/redhat-preflight.mjs"
       - "tests/redhat-oauth-client.test.mjs"
       - ".env.example"
+      - "scripts/hash-undermind-source-corpus.mjs"
+      - "package.json"
       - "tests/undermind-import.test.mjs"
       - ".github/workflows/undermind-migration-validation.yml"
 
