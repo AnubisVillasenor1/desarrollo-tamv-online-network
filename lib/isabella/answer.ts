@@ -247,6 +247,20 @@ export function answerQuestion(corpus: Corpus, question: string, previousQuestio
   const direct = conversational(question);
   if (direct) return direct;
 
+  // A checked-in research corpus cannot answer live-market questions merely because
+  // a source document mentions the same asset. Refuse current quotes without a live feed.
+  const normalizedQuestion = normalizeText(question);
+  const asksLiveValue =
+    /\b(precio|cotizacion|valor|tipo de cambio|cotiza)\b/u.test(normalizedQuestion) &&
+    /\b(hoy|ahora|actual|actualmente|tiempo real)\b/u.test(normalizedQuestion);
+  if (asksLiveValue) {
+    return reply(
+      "no_evidence",
+      "Esta consulta requiere datos actuales en tiempo real; el corpus local de TAMV no es una fuente de cotizaciones y no voy a inventar un precio.",
+      { gaps: ["fuente de datos en tiempo real"], followUps: STARTERS },
+    );
+  }
+
   let terms = questionTerms(question);
   // Una repregunta corta ("¿y quién puede?") hereda el tema de la anterior.
   if (terms.length < 2 && previousQuestion) {
