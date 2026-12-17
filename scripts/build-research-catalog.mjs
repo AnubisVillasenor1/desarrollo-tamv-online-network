@@ -20,6 +20,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const bibliographyDir = join(root, "docs/research/bibliography");
 export const ORIGINAL_PATH = join(bibliographyDir, "investigacion-integral.bib");
 export const SUPPLEMENT_PATH = join(bibliographyDir, "guide-seed-supplement.bib");
+export const MANIFEST_PATH = join(bibliographyDir, "import-manifest.json");
 export const REGISTER_PATH = join(bibliographyDir, "source-register.csv");
 export const ORIGINAL_SHA256 = "7525a146608dc10590a46749f267873f163d481dae21de5651015cbcccd42d79";
 const EXPECTED_ORIGINAL_COUNT = 248;
@@ -42,6 +43,7 @@ export function parseBibTeX(source, label) {
     const key = match[3].trim();
     let cursor = startPattern.lastIndex;
     let depth = 1;
+    let braceDepth = 0;
     let quoted = false;
     let escaped = false;
     for (; cursor < source.length && depth > 0; cursor += 1) {
@@ -50,6 +52,14 @@ export function parseBibTeX(source, label) {
       if (ch === "\\") { escaped = true; continue; }
       if (ch === '"') { quoted = !quoted; continue; }
       if (quoted) continue;
+
+      // Both delimiters are valid in BibTeX. If the outer entry uses
+      // parentheses, ignore ')' while scanning a braced field value.
+      if (open === "(") {
+        if (ch === "{") { braceDepth += 1; continue; }
+        if (ch === "}" && braceDepth > 0) { braceDepth -= 1; continue; }
+        if (braceDepth > 0) continue;
+      }
       if (ch === open) depth += 1;
       else if (ch === close) depth -= 1;
     }
@@ -143,10 +153,18 @@ export function buildCatalog() {
   const supplement = readFileSync(SUPPLEMENT_PATH, "utf8");
   const originalHash = createHash("sha256").update(original, "utf8").digest("hex");
   assert.equal(originalHash, ORIGINAL_SHA256, "The original imported BibTeX SHA-256 does not match the uploaded source.");
+  const manifest = JSON.parse(readFileSync(MANIFEST_PATH, "utf8"));
+  assert.equal(manifest.sha256, ORIGINAL_SHA256, "Manifest source SHA-256 does not match the importer contract.");
+  assert.equal(manifest.expected_entries, EXPECTED_ORIGINAL_COUNT, "Manifest entry count does not match the importer contract.");
+  assert.equal(manifest.expected_supplement_entries, EXPECTED_SUPPLEMENT_COUNT, "Manifest supplement count does not match the importer contract.");
+  assert.equal(manifest.expected_total_register_rows, EXPECTED_ORIGINAL_COUNT + EXPECTED_SUPPLEMENT_COUNT, "Manifest total row count does not match the importer contract.");
+
   const originalEntries = parseBibTeX(original, "uploaded_bibtex");
   const supplementEntries = parseBibTeX(supplement, "guide_supplement");
   assert.equal(originalEntries.length, EXPECTED_ORIGINAL_COUNT, "Unexpected number of original BibTeX records.");
   assert.equal(supplementEntries.length, EXPECTED_SUPPLEMENT_COUNT, "Unexpected number of supplemental BibTeX records.");
+  const observedStructure = summarizeBibTeXStructure(originalEntries);
+  validateExpectedStructure(observedStructure, manifest.observed_structure);
   assert.deepEqual([...supplementEntries.map((x) => x.key)].sort(), EXPECTED_KEYS, "Supplement keys do not match the guide's four missing seed sources.");
   const allEntries = [...originalEntries, ...supplementEntries];
   const keys = allEntries.map((x) => x.key);
@@ -161,6 +179,7 @@ export function buildCatalog() {
       supplementalRecords: supplementEntries.length,
       totalRecords: rows.length,
       originalSha256: originalHash,
+      observedStructure,
       missingOriginalYearKeys: originalEntries.filter((x) => !x.fields.year).map((x) => x.key),
       duplicateTitleGroups: findDuplicateTitles(rows),
       origins: {
@@ -169,6 +188,62 @@ export function buildCatalog() {
       },
     },
   };
+}
+
+function normalizeDoi(value) {
+  return String(value ?? "")
+    .trim()
+    .replace(/^(?:https?:\/\/)?(?:dx\.)?doi\.org\//iu, "")
+    .replace(/^doi:\s*/iu, "")
+    .replace(/[\s.,;]+$/u, "")
+    .toLowerCase();
+}
+
+function normalizeTitle(value) {
+  return String(value ?? "").toLocaleLowerCase("en").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+export function summarizeBibTeXStructure(entries) {
+  const duplicateGroups = (values) => {
+    const counts = new Map();
+    for (const value of values) {
+      if (!value) continue;
+      counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+    return [...counts.entries()].filter(([, count]) => count > 1);
+  };
+
+  const duplicateKeys = duplicateGroups(entries.map((entry) => entry.key));
+  const duplicateDois = duplicateGroups(entries.map((entry) => normalizeDoi(entry.fields.doi)));
+  const titles = new Map();
+  for (const entry of entries) {
+    const title = normalizeTitle(entry.fields.title);
+    if (!title) continue;
+    titles.set(title, [...(titles.get(title) ?? []), entry.key]);
+  }
+
+  return {
+    duplicate_keys: duplicateKeys.length,
+    doi_records: entries.filter((entry) => Boolean(normalizeDoi(entry.fields.doi))).length,
+    url_only_records: entries.filter((entry) => !normalizeDoi(entry.fields.doi) && Boolean(entry.fields.url || entry.fields.eprint)).length,
+    without_doi_or_url: entries.filter((entry) => !normalizeDoi(entry.fields.doi) && !entry.fields.url && !entry.fields.eprint).length,
+    duplicate_dois: duplicateDois.length,
+    missing_year_keys: entries.filter((entry) => !String(entry.fields.year ?? "").trim()).map((entry) => entry.key).sort(),
+    duplicate_title_key_groups: [...titles.values()]
+      .filter((keys) => keys.length > 1)
+      .map((keys) => keys.sort())
+      .sort((a, b) => a.join("\u0000").localeCompare(b.join("\u0000"))),
+  };
+}
+
+export function validateExpectedStructure(actual, expected) {
+  if (!expected || typeof expected !== "object") throw new TypeError("Bibliography structure manifest is missing or invalid.");
+  for (const field of ["duplicate_keys", "doi_records", "url_only_records", "without_doi_or_url", "duplicate_dois"]) {
+    assert.equal(actual[field], expected[field], "Bibliography structural mismatch: " + field + ".");
+  }
+  assert.deepEqual(actual.missing_year_keys, [...(expected.missing_year_keys ?? [])].sort(), "Bibliography missing-year keys differ from the manifest.");
+  const sortGroups = (groups) => groups.map((keys) => [...keys].sort()).sort((a, b) => a.join("\u0000").localeCompare(b.join("\u0000")));
+  assert.deepEqual(sortGroups(actual.duplicate_title_key_groups), sortGroups(expected.duplicate_title_key_groups ?? []), "Bibliography duplicate-title groups differ from the manifest.");
 }
 
 function findDuplicateTitles(rows) {
