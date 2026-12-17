@@ -9,9 +9,13 @@ import {
   assertAuthRuntimeConfig,
   createAuthRuntimeConfig,
   resolveAuthBaseURL,
+  isGitHubOAuthConfigured,
 } from "../lib/auth-runtime-config.ts";
 
 const SECRET = "a".repeat(AUTH_SECRET_MIN_LENGTH + 8);
+const authFormSource = readFileSync(resolve("components/auth-form.tsx"), "utf8");
+const signUpPageSource = readFileSync(resolve("app/sign-up/page.tsx"), "utf8");
+const githubLinkPanelSource = readFileSync(resolve("components/portal/github-connection-panel.tsx"), "utf8");
 
 function env(overrides = {}) {
   return {
@@ -93,4 +97,29 @@ test("lib/auth.ts wires the runtime guard into the Better Auth object", () => {
   assert.match(source, /baseURL: authRuntime\.baseURL/);
   assert.match(source, /property === "handler"/);
   assert.match(source, /property === "api"/);
+});
+
+test("GitHub OAuth is enabled only with both credentials and never implicitly links accounts", () => {
+  assert.equal(isGitHubOAuthConfigured({ GITHUB_OAUTH_CLIENT_ID: "id", GITHUB_OAUTH_CLIENT_SECRET: "secret" }), true);
+  assert.equal(isGitHubOAuthConfigured({ GITHUB_OAUTH_CLIENT_ID: "id", GITHUB_OAUTH_CLIENT_SECRET: " " }), false);
+  assert.equal(isGitHubOAuthConfigured({ GITHUB_OAUTH_CLIENT_ID: undefined, GITHUB_OAUTH_CLIENT_SECRET: "secret" }), false);
+  const source = readFileSync(resolve("lib/auth.ts"), "utf8");
+  assert.match(source, /requireEmailVerification: true/);
+  assert.match(source, /disableImplicitLinking: true/);
+});
+
+test("GitHub signup requires policy acceptance, verified email proof and a consent callback", () => {
+  assert.match(signUpPageSource, /githubEnabled=\{isGitHubOAuthConfigured\(process\.env\)\}/);
+  assert.match(authFormSource, /authClient\.signIn\.social\(\{ provider: "github", callbackURL: callbackURL\.toString\(\) \}\)/);
+  assert.match(authFormSource, /if \(!acceptedPolicy\)/);
+  assert.match(authFormSource, /emailInput\?\.checkValidity\(\)/);
+  assert.match(authFormSource, /proofResponse = await fetch\("\/api\/account\/consent\/proof"/);
+  assert.match(authFormSource, /callbackURL = new URL\("\/portal\/consent"/);
+});
+
+test("existing TAMV users link GitHub only from a verified account session", () => {
+  assert.match(githubLinkPanelSource, /authClient\.linkSocial\(\{\s*provider: "github"/);
+  assert.match(githubLinkPanelSource, /if \(busy \|\| linked \|\| !emailVerified\) return/);
+  assert.match(githubLinkPanelSource, /\/portal\/perfil\?github=linked/);
+  assert.doesNotMatch(githubLinkPanelSource, /accessToken|clientSecret|refreshToken/);
 });

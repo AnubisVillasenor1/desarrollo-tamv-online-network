@@ -9,7 +9,7 @@ import { authClient } from "@/lib/auth-client"
 import type { Locale } from "@/lib/i18n"
 import { ACCOUNT_POLICY_VERSION } from "@/lib/account-policy"
 
-export function AuthForm({ mode, locale = "es", redirectTo = "/portal" }: { mode: "sign-in" | "sign-up"; locale?: Locale; redirectTo?: string }) {
+export function AuthForm({ mode, locale = "es", redirectTo = "/portal", githubEnabled = false }: { mode: "sign-in" | "sign-up"; locale?: Locale; redirectTo?: string; githubEnabled?: boolean }) {
   const router = useRouter()
   const english = locale === "en"
   const [name, setName] = useState("")
@@ -86,6 +86,47 @@ export function AuthForm({ mode, locale = "es", redirectTo = "/portal" }: { mode
     }
   }
 
+  async function startGitHubSignUp() {
+    if (!githubEnabled || !isSignUp || loading) return
+    setError(null)
+    if (!acceptedPolicy) {
+      setError(english ? "Accept the privacy and participation policy to continue." : "Acepta la política de privacidad y participación para continuar.")
+      return
+    }
+
+    const emailInput = document.getElementById("account-email") as HTMLInputElement | null
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!normalizedEmail || !emailInput?.checkValidity()) {
+      emailInput?.reportValidity()
+      setError(english ? "Enter the same email address that GitHub verifies." : "Escribe el mismo correo electrónico que GitHub tiene verificado.")
+      return
+    }
+
+    setLoading(true)
+    try {
+      const proofResponse = await fetch("/api/account/consent/proof", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ accepted: true, email: normalizedEmail, policyVersion: ACCOUNT_POLICY_VERSION }),
+      })
+      const proofPayload = await proofResponse.json().catch(() => ({})) as { proof?: string }
+      if (!proofResponse.ok || !proofPayload.proof) throw new Error("consent_proof_unavailable")
+
+      const callbackURL = new URL("/portal/consent", window.location.origin)
+      callbackURL.searchParams.set("proof", proofPayload.proof)
+      callbackURL.searchParams.set("next", redirectTo)
+      const result = await authClient.signIn.social({ provider: "github", callbackURL: callbackURL.toString() })
+      if (result.error) {
+        setError(english ? "GitHub sign-up could not be started. Check the email and try again." : "No se pudo iniciar el registro con GitHub. Revisa el correo e inténtalo de nuevo.")
+      }
+    } catch {
+      setError(english ? "GitHub sign-up is unavailable right now. Please try again." : "El registro con GitHub no está disponible ahora. Inténtalo de nuevo.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <section className="auth-card" aria-labelledby="auth-title">
       <p className="eyebrow">{english ? "RESEARCH PORTAL" : "PORTAL DE INVESTIGACIÓN"}</p>
@@ -106,6 +147,12 @@ export function AuthForm({ mode, locale = "es", redirectTo = "/portal" }: { mode
             {error && <p className="form-error" role="alert">{error}</p>}
             <button className="button button-copper" type="submit" disabled={loading || (isSignUp && !acceptedPolicy)}>{loading ? (english ? "Processing…" : "Procesando…") : isSignUp ? (english ? "Create account" : "Crear cuenta") : (english ? "Sign in" : "Iniciar sesión")}</button>
           </form>
+          {isSignUp && githubEnabled && <div className="auth-social-entry">
+            <p className="auth-description">{english ? "Use the same email address that GitHub has verified. Your privacy acceptance is recorded after sign-in." : "Usa el mismo correo que GitHub tiene verificado. La aceptación de privacidad se registra después del acceso."}</p>
+            <button className="button button-secondary" type="button" onClick={() => void startGitHubSignUp()} disabled={loading || !acceptedPolicy || !email.trim()}>
+              {loading ? (english ? "Connecting to GitHub…" : "Conectando con GitHub…") : (english ? "Continue with GitHub" : "Continuar con GitHub")}
+            </button>
+          </div>}
           <p className="auth-switch">{isSignUp ? (english ? "Already have an account? " : "¿Ya tienes cuenta? ") : (english ? "New to the portal? " : "¿Aún no tienes cuenta? ")}<Link href={(isSignUp ? "/sign-in" : "/sign-up") + (english ? "?lang=en&callbackURL=" : "?callbackURL=") + encodeURIComponent(redirectTo)}>{isSignUp ? (english ? "Sign in" : "Inicia sesión") : (english ? "Create an account" : "Crea una cuenta")}</Link></p>
           <p className="auth-privacy">{english ? "An account does not verify academic identity. Private data stays in your portal and authorized workflows." : "La cuenta no acredita identidad académica. Los datos privados solo aparecen en tu portal y en funciones autorizadas."}</p>
         </>
