@@ -117,6 +117,323 @@ const SOURCES = [
   { path: "GOVERNANCE.md", tags: ["gobernanza"] },
 ];
 
+// Investigación de Undermind incorporada al índice de recuperación de Isabella/ORION.
+// Solo se indexan informes de búsqueda y documentos técnicos seleccionados; archivos personales,
+// PDFs sin bytes, metadatos bibliográficos masivos y manuscritos no aprobados quedan fuera.
+const UNDERMIND_SOURCES = [
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/accessible-multimedia-web-experience-and-visual-storytelling.md",
+    "tags": [
+      "undermind",
+      "research",
+      "multimedia"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/arquitecturas-soberanas-gobernanza-ia-y-ecosistemas-digitales.md",
+    "tags": [
+      "undermind",
+      "research",
+      "sovereignty",
+      "governance"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/blockchain-architecture-and-scalability-prototypes-2022-2026.md",
+    "tags": [
+      "undermind",
+      "research",
+      "blockchain",
+      "architecture"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/blockchain-interoperability-governance-auditability-and-recovery.md",
+    "tags": [
+      "undermind",
+      "research",
+      "blockchain",
+      "interoperability"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/enciclopedia-tamv-trazabilidad-academica-y-consolidacion.md",
+    "tags": [
+      "undermind",
+      "research",
+      "encyclopedia",
+      "provenance"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/gobernanza-de-plataformas-comunitarias-y-soberania-digital-latinoamericana.md",
+    "tags": [
+      "undermind",
+      "research",
+      "community",
+      "governance"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/ia-confiable-agentes-y-seguridad-de-produccion.md",
+    "tags": [
+      "undermind",
+      "research",
+      "agents",
+      "security"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/infraestructura-cientifica-abierta-procedencia-y-evaluacion-verificable.md",
+    "tags": [
+      "undermind",
+      "research",
+      "open-science",
+      "provenance"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/interoperabilidad-federada-identidad-y-contratos-de-api.md",
+    "tags": [
+      "undermind",
+      "research",
+      "federation",
+      "api"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/isabella-native-llm-corpus-and-retrieval-architecture.md",
+    "tags": [
+      "undermind",
+      "isabella",
+      "ml",
+      "retrieval"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/open-science-governance-and-transparent-ai-infrastructure.md",
+    "tags": [
+      "undermind",
+      "research",
+      "open-science",
+      "ai-governance"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/open-source-security-assessment-and-verifiable-software-provenance.md",
+    "tags": [
+      "undermind",
+      "research",
+      "security",
+      "software-provenance"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/tamv-encyclopedia-architecture-and-evidence-publishing.md",
+    "tags": [
+      "undermind",
+      "research",
+      "encyclopedia",
+      "evidence"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/tamv-encyclopedia-evidence-audit-and-socio-technical-governance.md",
+    "tags": [
+      "undermind",
+      "research",
+      "audit",
+      "governance"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/tamv-open-knowledge-multi-universe-architecture.md",
+    "tags": [
+      "undermind",
+      "research",
+      "knowledge",
+      "architecture"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/tamv-secure-encyclopedia-membership-and-knowledge-commons.md",
+    "tags": [
+      "undermind",
+      "research",
+      "encyclopedia",
+      "security"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/tamv-verifiable-governance-and-reproducible-digital-twins.md",
+    "tags": [
+      "undermind",
+      "research",
+      "governance",
+      "digital-twins"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/tamv-web-research-evidence-and-source-citations.md",
+    "tags": [
+      "undermind",
+      "research",
+      "citations",
+      "evidence"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-applied/zero-knowledge-privacy-and-post-quantum-blockchain-prototypes.md",
+    "tags": [
+      "undermind",
+      "research",
+      "privacy",
+      "pqc"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-licensing/blockchain-consensus-and-scaling-2022-2026.md",
+    "tags": [
+      "undermind",
+      "research",
+      "blockchain",
+      "consensus"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-licensing/datos-bases-de-datos-contenidos-ia-y-afiliaciones.md",
+    "tags": [
+      "undermind",
+      "research",
+      "data-governance",
+      "licensing"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-licensing/dual-licensing-governance-and-license-enforcement.md",
+    "tags": [
+      "undermind",
+      "research",
+      "licensing",
+      "governance"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-licensing/etica-de-agentes-web3-y-tamv.md",
+    "tags": [
+      "undermind",
+      "research",
+      "web3",
+      "ethics"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-licensing/frontiers-vol-ii-metaverse-ethics-web3-governance-and-legal-frameworks.md",
+    "tags": [
+      "undermind",
+      "research",
+      "metaverse",
+      "ethics"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-licensing/latin-america-digital-sovereignty-ai-regulation-data-law-and-territorial-governance.md",
+    "tags": [
+      "undermind",
+      "research",
+      "latin-america",
+      "digital-sovereignty"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-licensing/licencias-de-software-hibridas-y-compatibilidad.md",
+    "tags": [
+      "undermind",
+      "research",
+      "licensing",
+      "software"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-licensing/tamv-quantum-feasibility.md",
+    "tags": [
+      "undermind",
+      "research",
+      "quantum",
+      "feasibility"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/deep-searches/workspace-licensing/tamv-y-soberania-digital.md",
+    "tags": [
+      "undermind",
+      "research",
+      "digital-sovereignty"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/Guía manual de integración de investigación TAMV.md",
+    "tags": [
+      "undermind",
+      "research",
+      "engineering",
+      "workflow"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/Mapa-maestro-de-evidencia.md",
+    "tags": [
+      "undermind",
+      "research",
+      "evidence",
+      "provenance"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/TAMV-literature-roadmap-v1.md",
+    "tags": [
+      "undermind",
+      "research",
+      "roadmap"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/investigacion-abierta/TAMV-multiuniverso-architecture-v1.md",
+    "tags": [
+      "undermind",
+      "research",
+      "architecture"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/investigacion-abierta/TAMV-section-evidence-v1.md",
+    "tags": [
+      "undermind",
+      "research",
+      "evidence"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/isabella-native-llm-corpus/CORPUS-200-READINESS.md",
+    "tags": [
+      "undermind",
+      "isabella",
+      "ml",
+      "corpus"
+    ]
+  },
+  {
+    "path": "docs/research/undermind/source-documents/workspace-applied/TAMV_PQC_Bridge_Propuesta_Final_v1.1.md",
+    "tags": [
+      "undermind",
+      "research",
+      "pqc",
+      "architecture"
+    ]
+  }
+];
+SOURCES.push(...UNDERMIND_SOURCES);
+
 /** El registro de capacidades se indexa como texto: una sola fuente, sin copia que se desactualice. */
 function renderCapabilities(raw) {
   const registry = JSON.parse(raw);
