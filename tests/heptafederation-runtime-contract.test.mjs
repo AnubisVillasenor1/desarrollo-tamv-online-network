@@ -61,7 +61,7 @@ test("los trabajos se reclaman con bloqueo concurrente, lease y filtro de capaci
 
 test("el estado global comprueba cobertura viva de cada federación, no solo el total de nodos", () => {
   assert.match(statusRoute, /missingLiveFederations/);
-  assert.match(statusRoute, /federations\.every/);
+  assert.match(statusRoute, /\.filter\(\(item\) => Number\(item\.liveNodes/);
   assert.match(statusRoute, /allFederationsLive/);
   assert.match(runtime, /setDomainScope\(client, "\*"\)/);
 });
