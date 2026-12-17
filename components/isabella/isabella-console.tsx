@@ -163,7 +163,7 @@ export function IsabellaConsole() {
             <h3 id="muo-consent-title" className="font-semibold text-amber-950">Consentimiento M.U.O.-TAMV requerido</h3>
             <p className="text-sm leading-5 text-amber-900">
               Política vigente: <strong>{muoConsentRequired.policyVersion}</strong>. Selecciona la licencia que aceptas para esta interacción.
-              La aceptación se registra en la base de datos y queda vinculada a tu cuenta; no concede autoridad para ejecutar herramientas.
+              La aceptación se registra en la base de datos y queda vinculada a tu cuenta. La aceptación no concede permisos para ejecutar herramientas ni operaciones externas.
             </p>
             <label className="block text-sm font-medium text-amber-950" htmlFor="muo-license">Licencia de la interacción</label>
             <select
