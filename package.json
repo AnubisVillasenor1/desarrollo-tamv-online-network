@@ -16,7 +16,7 @@
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:migrate:plan": "node scripts/db-migrate.mjs",
     "db:migrate:apply": "node scripts/db-migrate.mjs --apply",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs scripts/tests/*.test.mjs",
     "db:preflight": "node scripts/db-preflight.mjs",
     "db:preflight:0008": "node scripts/db-preflight.mjs --strict --expect-0008",
     "evidence:pack": "node scripts/build-tpva-evidence-pack.mjs",
