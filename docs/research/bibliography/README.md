@@ -3,10 +3,11 @@
 **Corte de importación:** 2026-12-15  
 **Archivo fuente aportado:** `investigacion-integral.bib`  
 **SHA-256 del archivo fuente:** `7525a146608dc10590a46749f267873f163d481dae21de5651015cbcccd42d79`  
-**Estado de incorporación del archivo original:** pendiente de copiar al repositorio; el archivo local no se considera versionado por el solo hecho de conocer su hash.
+**Estado de incorporación:** el archivo original está preservado como seis partes base64 de un flujo gzip en `archive/`. El builder las concatena, descomprime en memoria y valida el SHA-256 original antes de construir el registro; no necesita materializar una copia binaria adicional.
 
 ## Archivos
 
+- `archive/investigacion-integral.bib.gz.part-*.b64`: partes ordenadas del flujo gzip del BibTeX original; son la fuente archivada no destructiva.
 - `guide-seed-supplement.bib`: cuatro fuentes citadas por la guía previa, ausentes de la bibliografía original y mantenidas aparte para conservar su procedencia.
 - `import-manifest.json`: SHA-256 esperado, conteos estructurales y estado explícito de importación.
 - `source-register.csv`: salida derivada que genera `pnpm research:catalog:build` cuando el archivo original esté en la ruta canónica.
@@ -14,8 +15,8 @@
 
 ## Procedimiento de importación
 
-1. Copia el archivo original sin editarlo a `docs/research/bibliography/investigacion-integral.bib`.
-2. Comprueba que el SHA-256 coincida con el valor del manifiesto.
+1. Si tienes el BibTeX original como archivo independiente, puedes colocarlo sin editar en `docs/research/bibliography/investigacion-integral.bib`; si no existe, el builder reconstruye el archivo desde las partes archivadas.
+2. El builder verifica el SHA-256 del contenido reconstruido contra el manifiesto antes de aceptar cualquier registro.
 3. Ejecuta `pnpm research:catalog:build` para generar `source-register.csv`.
 4. Ejecuta `pnpm research:catalog:check` para reconstruir el registro y comparar el resultado con el archivo versionado.
 5. Revisa las discrepancias de metadatos antes de usar una referencia en una publicación.
@@ -28,9 +29,9 @@ pnpm research:catalog:build
 pnpm research:catalog:check
 ```
 
-El builder falla explícitamente cuando el archivo fuente no está presente o su hash no coincide. No reporta una importación exitosa por el hecho de que exista el suplemento.
+El builder falla explícitamente cuando no existe ni el archivo original ni un conjunto válido de partes archivadas, o cuando el hash reconstruido no coincide. No reporta una importación exitosa por el hecho de que exista el suplemento.
 
-## Resultado estructural observado en el archivo local aportado
+## Resultado estructural verificado del BibTeX archivado
 
 | Indicador | Resultado |
 |---|---:|
