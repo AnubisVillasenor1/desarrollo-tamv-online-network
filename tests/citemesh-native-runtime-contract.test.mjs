@@ -42,9 +42,9 @@ test("regional runtime uses native mediasoup and configured pipe relays", () => 
   assert.match(sfu, /enableSrtp: true/);
   assert.match(sfu, /\/producers\/mirror/);
   assert.match(sfu, /\/producers\/unmirror/);
-  assert.match(sfu, /PipeTransport/);
+  assert.match(sfu, /createPipeTransport/);
   assert.match(sfu, /CitemeshBus/);
-  assert.doesNotMatch(packageJson.dependencies, /daily-js|react-native-daily-js/);
+  assert.doesNotMatch(JSON.stringify(packageJson.dependencies), /daily-js|react-native-daily-js/);
 });
 
 test("interregional requests are signed, time-bound, replay-protected and join tokens are room-scoped", () => {
