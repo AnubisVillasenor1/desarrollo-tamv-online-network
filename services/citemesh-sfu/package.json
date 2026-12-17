@@ -7,9 +7,11 @@
     "node": "24.x"
   },
   "scripts": {
-    "build:client": "esbuild src/client.mjs --bundle --platform=browser --format=esm --target=es2022 --outfile=public/citemesh-client.js",
-    "start": "node --experimental-strip-types src/server.mjs",
-    "check": "node --check src/server.mjs && node --check src/client.mjs",
+    "check": "node --check src/server.mjs && node --check src/security.mjs && node --check src/client.mjs",
+    "build:server": "esbuild src/server.mjs --bundle --platform=node --format=esm --target=node24 --packages=external --outfile=dist/server.mjs",
+    "build:client": "esbuild src/client.mjs --bundle --platform=browser --target=es2022 --outfile=public/citemesh-client.js --minify",
+    "build": "npm run build:server && npm run build:client",
+    "start": "node dist/server.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
