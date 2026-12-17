@@ -104,6 +104,7 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
               mode: "cors",
               credentials: "omit",
               cache: "no-store",
+              redirect: "error",
               headers: { Accept: "application/json" },
               signal: AbortSignal.timeout(2500),
             });
