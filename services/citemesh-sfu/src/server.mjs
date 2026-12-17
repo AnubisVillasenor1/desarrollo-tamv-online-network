@@ -125,7 +125,7 @@ function loadConfig() {
   if (wsUrl.protocol !== "wss:" && !(isLocal && wsUrl.protocol === "ws:")) {
     throw new Error("CONFIG_PUBLIC_WS_URL_MUST_BE_WSS");
   }
-  if (wsUrl.origin !== httpUrl.origin || wsUrl.pathname !== "/ws" || wsUrl.search || wsUrl.hash) {
+  if (wsUrl.host !== httpUrl.host || wsUrl.pathname !== "/ws" || wsUrl.search || wsUrl.hash) {
     throw new Error("CONFIG_PUBLIC_WS_URL_MUST_MATCH_HTTP_ORIGIN_AND_END_IN_WS");
   }
 
