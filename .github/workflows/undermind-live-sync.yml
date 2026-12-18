@@ -43,8 +43,11 @@ jobs:
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Validate JavaScript
-        run: node --check scripts/sync-undermind-live.mjs
+      - name: Validate JavaScript and claim ledger gates
+        run: |
+          node --check scripts/sync-undermind-live.mjs
+          node --check scripts/validate-claim-ledger.mjs
+          node --test tests/claim-ledger.test.mjs
       - name: Fetch and normalize Undermind export
         if: steps.config.outputs.configured == 'true'
         env:
