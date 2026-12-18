@@ -77,14 +77,21 @@ export async function POST(request: Request, context: Context): Promise<Response
       return apiError("No tienes permiso para entrar en esta sala privada.", 404);
     }
 
-    const originPolicy = resolveCitemeshSfuOrigins(process.env.CITEMESH_SFU_ORIGINS);
-    if (!originPolicy.ok) {
-      return apiError(
-        originPolicy.reason === "not_configured"
-          ? "CITEMESH_SFU_ORIGINS no está configurado."
-          : "CITEMESH_SFU_ORIGINS contiene valores inválidos.",
-        503,
-      );
+    const allowedSfuOrigins = [...new Set(
+      (process.env.CITEMESH_SFU_ORIGINS ?? "")
+        .split(",")
+        .map((value) => value.trim())
+        .filter((value) => {
+          try {
+            const origin = new URL(value);
+            return origin.protocol === "https:" && origin.origin === value;
+          } catch {
+            return false;
+          }
+        }),
+    )];
+    if (allowedSfuOrigins.length === 0) {
+      return apiError("CITEMESH_SFU_ORIGINS no está configurado; el acceso queda cerrado.", 503);
     }
 
     const nodeResult = await pool.query(
@@ -97,16 +104,7 @@ export async function POST(request: Request, context: Context): Promise<Response
           AND health <> 'unhealthy'
         ORDER BY region, node_id
         LIMIT 32`,
-      [originPolicy.origins],
-    );
-    // Revalidate persisted rows at consumption time. A stale or altered row
-    // must not turn this endpoint into an arbitrary SFU URL oracle.
-    const eligibleNodes = nodeResult.rows.filter((node) =>
-      validateCitemeshSfuEndpoint(
-        String(node.public_http_url ?? ""),
-        String(node.public_ws_url ?? ""),
-        originPolicy.origins,
-      ).ok,
+      [allowedSfuOrigins],
     );
     if (eligibleNodes.length === 0) {
       return NextResponse.json({

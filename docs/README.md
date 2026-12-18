@@ -78,5 +78,3 @@ This index organizes repository sources. Documentation describes contracts, deci
 - `.mcp.json` and `.cursor/mcp.json` are equivalent configuration for different consumers.
 - `examples/standard-declaration.json` and `public/standards/example-declaration.json` are editable source and published copy; tests should detect drift.
 - Historical audits preserve different states and must not be collapsed by deleting dates.
-
-- [CITEMESH native media mesh v1](architecture/citemesh-native-media-mesh-v1.md): regional mediasoup SFUs, SRTP mesh relays, adaptive bitrate, QoE monitoring and production runbook.

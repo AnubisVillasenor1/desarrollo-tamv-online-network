@@ -63,7 +63,6 @@ CITEMESH incorpora un servicio SFU regional propio basado en mediasoup/WebRTC, c
 - Sala de audio/vídeo: `/citemesh/rooms/:roomId`
 - Monitor de SFU y QoE: `/citemesh/monitoring` (admin)
 - Servicio de medios: `services/citemesh-sfu/`
-- Arquitectura y runbook: `docs/architecture/citemesh-native-media-mesh-v1.md`
 - CI del paquete SFU: `.github/workflows/citemesh-sfu-ci.yml`
 
 La migración `0048_citemesh_native_media_mesh.sql` debe aplicarse antes del despliegue. La rama incluye código y pruebas; no implica que los secretos, DNS, puertos UDP, regiones ni proveedores de modelo estén configurados en producción.
