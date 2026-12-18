@@ -259,6 +259,8 @@ export function isabellaManifest() {
       "Las rutas de búsqueda y memoria son locales y deterministas; model/chat usa un modelo externo mediante Vercel AI Gateway.",
       "model/chat selecciona el TAMV_ISABELLA_MODEL configurado en servidor; el cliente no puede cambiarlo ni enviar claves de proveedor.",
       "operations/search devuelve memoria versionada con su estado; no es una sonda en vivo.",
+      "model/chat recupera fragmentos léxicos del corpus Undermind JSONL si está disponible; las fuentes permanecen no verificadas salvo revisión independiente.",
+      "La recuperación del corpus de investigación no usa embeddings ni implica entrenamiento del modelo.",
       "No sustituye revisión humana ni certificación externa.",
       "La memoria en proceso no es durable; la durabilidad pertenece a MSR/BookPI.",
     ],
