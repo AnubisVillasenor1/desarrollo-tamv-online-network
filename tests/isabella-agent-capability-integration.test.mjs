@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { handleIsabellaRequest } from "../lib/isabella/api.ts";
+import { evaluateCapability } from "../lib/isabella/agent-capability-policy.ts";
 
 const token = "tamv-internal-test-token-that-is-long-enough-0001";
 const env = { TAMV_INTERNAL_API_TOKEN: token, NODE_ENV: "test" };
@@ -67,4 +68,38 @@ test("MNEMOS record reads pass the explicit memory.read capability gate", async 
   // reached storage lookup; it does not imply that a record exists.
   assert.equal(response.status, 404);
   assert.equal(payload.error, "RECORD_NOT_FOUND");
+});
+
+test("internal Isabella routes reject unauthenticated callers before dispatch", async () => {
+  const request = new Request("http://localhost/api/v1/isabella/orion/search", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query: "TAMV governance" }),
+  });
+  const response = await handleIsabellaRequest(request, ["orion", "search"], {
+    env,
+    corpus,
+    now: () => new Date("2026-12-13T00:00:00.000Z"),
+  });
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, "UNAUTHORIZED");
+});
+
+test("capability policy fails closed for identity, scope, rollout, approval and environment", () => {
+  const common = { grantedScopes: ["connector:invoke"], purpose: "approved-use", environment: "development" };
+  assert.equal(evaluateCapability("knowledge.search", { ...common, authenticated: false }).reasonCode, "UNAUTHENTICATED");
+  assert.equal(evaluateCapability("knowledge.search", { ...common, authenticated: true }).reasonCode, "MISSING_SCOPE");
+  assert.equal(evaluateCapability("connector.invoke", { ...common, authenticated: true }).reasonCode, "DISABLED_BY_DEFAULT");
+  assert.equal(evaluateCapability("connector.invoke", {
+    ...common,
+    authenticated: true,
+    enabledCapabilities: ["connector.invoke"],
+  }).reasonCode, "APPROVAL_REQUIRED");
+  assert.equal(evaluateCapability("connector.invoke", {
+    ...common,
+    authenticated: true,
+    environment: "production",
+    enabledCapabilities: ["connector.invoke"],
+    approvalGranted: true,
+  }).reasonCode, "ENVIRONMENT_NOT_ALLOWED");
 });

@@ -285,6 +285,8 @@ async function invokeModel(
   try {
     const generator = options.generate ?? generateWithGateway;
     const response = await generator({ ...request, signal: controller.signal });
+    if (timedOut) return { ok: false, status: 504, code: "MODEL_TIMEOUT" };
+    if (externalSignal?.aborted) return { ok: false, status: 499, code: "MODEL_UPSTREAM_ERROR" };
     if (!response || typeof response.text !== "string" || response.text.trim().length === 0) {
       return { ok: false, status: 502, code: "MODEL_INVALID_RESPONSE" };
     }
