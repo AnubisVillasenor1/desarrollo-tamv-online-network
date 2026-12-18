@@ -29,7 +29,8 @@ export class MemoryIdempotencyStore<T> implements IdempotencyStore<T> {
   private readonly entries = new Map<string, IdempotencyEntry<T>>();
 
   get(compositeKey: string): IdempotencyEntry<T> | undefined {
-    return this.entries.get(compositeKey);
+    const entry = this.entries.get(compositeKey);
+    return entry ? structuredClone(entry) : undefined;
   }
 
   put(entry: IdempotencyEntry<T>): void {
