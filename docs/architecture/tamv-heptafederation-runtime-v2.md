@@ -24,7 +24,7 @@ El mapa previo documentado en docs/architecture/federation-reconciliation.md per
 - Migración 0047_tamv_heptafederation_runtime.sql: perfil, siete dominios, nodos, nonces, cola, leases, eventos y cabezas de evidencia por federación.
 - Identidad de nodo Ed25519: generación privada local, clave pública registrada, firma de petición ligada a método, ruta, timestamp, nonce, id de nodo y digest del cuerpo.
 - Anti-replay persistente: nonce único en PostgreSQL y ventana temporal de dos minutos.
-- Enrutamiento: cada nodo reclama sólo trabajos de su federación y tipos de tarea que declara soportar.
+- Enrutamiento: cada nodo reclama sólo trabajos de su federación y tipos de tarea que declara soportar dentro de la lista de capacidades asignada por un administrador y almacenada en PostgreSQL; los heartbeats no pueden elevar privilegios.
 - Cola: FOR UPDATE SKIP LOCKED, lease de 90 segundos, reintentos exponenciales y dead-letter.
 - Evidencia: eventos por federación encadenados por SHA-256 y protegidos contra UPDATE, DELETE y TRUNCATE.
 - Superficie HTTP: alta/revocación de nodos, heartbeat firmado, encolado de trabajos, claim, completion, consulta de estado y consulta de resultado con control de propietario.
@@ -98,12 +98,14 @@ Primero se despliega el control plane y se aplica la migración 0047. Después s
     node services/federation-node/scripts/generate-identity.mjs tamv-f6-node-01 ./secrets/federation-nodes
     node services/federation-node/scripts/generate-identity.mjs tamv-f7-node-01 ./secrets/federation-nodes
 
-El comando muestra la clave pública publicKey base64url y su huella. Envía cada clave pública una sola vez a POST /api/v1/federation/nodes, utilizando una sesión administrativa:
+El comando muestra la clave pública publicKey base64url y su huella. Envía cada clave pública una sola vez a POST /api/v1/federation/nodes, utilizando una sesión administrativa. El administrador asigna allowedTasks; cada worker sólo puede anunciar y reclamar tareas contenidas en esa lista persistida. Por defecto, un nodo recibe únicamente runtime.health y federation.echo.
 
     {
       "nodeId": "tamv-f5-isabella-01",
       "federationCode": "F5",
-      "publicKey": "BASE64URL_PUBLIC_KEY"
+      "publicKey": "BASE64URL_PUBLIC_KEY",
+      "allowedTasks": ["runtime.health", "federation.echo", "isabella.inference"],
+      "allowedTasks": ["runtime.health", "federation.echo", "isabella.inference"]
     }
 
 Repite para F1, F2, F3, F4, F6 y F7. Nunca envíes el archivo PEM privado a GitHub, Vercel, el navegador ni a una conversación. El endpoint no acepta claves privadas.
@@ -126,7 +128,7 @@ Después de registrar todas las claves públicas:
     docker compose -f docker-compose.yml -f docker-compose.federation.yml --profile federation up -d
     docker compose -f docker-compose.yml -f docker-compose.federation.yml --profile federation ps
 
-El overlay limita cada agente: usuario no root, filesystem raíz de sólo lectura, capabilities del contenedor eliminadas, no-new-privileges, memoria/CPU acotadas y montaje read-only de la clave privada. Los nodos no exponen puertos.
+El overlay limita cada agente: usuario no root, filesystem raíz de sólo lectura, capabilities del contenedor eliminadas, no-new-privileges, memoria/CPU acotadas y montaje read-only de la clave privada. Los nodos no exponen puertos. Las credenciales del ejecutor de conocimiento se inyectan sólo en F4; la clave y el modelo de AI Gateway se inyectan sólo en F5, no en los otros cinco workers.
 
 Para distribuir nodos físicamente, ejecuta el mismo agente en otros hosts con su propia clave y el mismo TAMV_CONTROL_PLANE_URL; no compartas el archivo de identidad de otra federación. El control plane sólo requiere tráfico HTTPS saliente de cada nodo.
 
