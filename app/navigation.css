@@ -75,7 +75,7 @@
 
 .header-inner { gap: clamp(12px, 1.5vw, 22px); }
 .header-search { display: flex; flex: 0 1 260px; min-width: 160px; height: 42px; align-items: center; gap: 8px; padding: 4px 5px 4px 12px; border: 1px solid #cbd3dc; border-radius: 999px; background: #fffefa; color: #526573; transition: border-color .25s ease, box-shadow .25s ease, background-position .45s ease; }
-.header-search:focus-within { border-color: #176df5; background-image: linear-gradient(#fffefa, #fffefa), linear-gradient(110deg, #176df5, #cbd3dc, #c6a257, #176df5); background-origin: border-box; background-clip: padding-box, border-box; background-size: 100% 100%, 220% 100%; background-position: 0 0, 100% 0; box-shadow: 0 0 0 3px rgba(23, 109, 245, .14), 0 8px 26px rgba(9, 31, 58, .12); animation: tamv-search-flow 2.8s linear infinite; }
+.header-search:focus-within { border-color: #145dd0; background-image: linear-gradient(#fffefa, #fffefa), linear-gradient(110deg, #145dd0, #cbd3dc, #c6a257, #145dd0); background-origin: border-box; background-clip: padding-box, border-box; background-size: 100% 100%, 220% 100%; background-position: 0 0, 100% 0; box-shadow: 0 0 0 3px rgba(20, 93, 208, .14), 0 8px 26px rgba(9, 31, 58, .12); animation: tamv-search-flow 2.8s linear infinite; }
 .header-search > svg { flex: 0 0 16px; width: 16px; height: 16px; }
 .header-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #142a3b; font: inherit; font-size: 12px; }
 .header-search input::placeholder { color: #657782; }
@@ -362,7 +362,7 @@
 }
 .navigation-rail-toggle:hover, .navigation-rail-toggle[aria-expanded="true"] {
   border-color: var(--gold);
-  background: linear-gradient(145deg, #176df5, #10345f 64%, #091f3a);
+  background: linear-gradient(145deg, #145dd0, #10345f 64%, #091f3a);
   box-shadow: 0 18px 44px rgba(9,31,58,.3), 0 0 0 1px rgba(198,162,87,.28) inset;
 }
 .navigation-drawer { backdrop-filter: blur(22px) saturate(150%); }

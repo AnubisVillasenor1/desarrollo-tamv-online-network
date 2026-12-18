@@ -1,17 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Compass,
-  FileSearch,
-  Network,
-  Search,
-  ShieldCheck,
-  UsersRound,
-} from "lucide-react"
-import type { LucideIcon } from "lucide-react"
+import { ArrowUpRight, FileSearch, Network, ShieldCheck } from "lucide-react"
 import { TamvAppShell } from "@/components/tamv-app-shell"
 import { TamvStartTour } from "@/components/tamv-start-tour"
 import { TamvSectionMedia } from "@/components/tamv-section-media"
@@ -19,7 +8,8 @@ import { TamvLearningLab } from "@/components/tamv-learning-lab"
 import { TamvMindMap } from "@/components/tamv-mind-map"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { PageIntro } from "@/components/shared/page-intro"
-import { localizedPath, resolveLocale, type Locale } from "@/lib/i18n"
+import { localizedPath, resolveLocale } from "@/lib/i18n"
+import { TamvSiteGuide } from "@/components/tamv-site-guide"
 
 type SearchParams = Promise<{ lang?: string }>
 
@@ -38,54 +28,21 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
       }
 }
 
-type GuideCard = {
-  number: string
-  title: string
-  text: string
-  href: string
-  action: string
-  icon: LucideIcon
-  note?: string
-}
-
-function getGuideCards(locale: Locale): GuideCard[] {
-  if (locale === "en") {
-    return [
-      { number: "01", title: "Explore projects", text: "Browse the public project directory, compare each purpose and inspect the declared status before drawing conclusions.", href: "/proyectos", action: "Browse projects", icon: Compass },
-      { number: "02", title: "Read research and sources", text: "Start with a question, open the research area, and follow its source links. Treat a record as a pointer to evidence—not proof of peer review or scientific validity.", href: "/investigacion", action: "Open research", icon: Search, note: "The federated search bridge depends on a verified production endpoint. It can report that it is not configured." },
-      { number: "03", title: "Inspect the HCU map", text: "Explore the graph to find related concepts and documented relationships. The visualization is exploratory and does not demonstrate causation.", href: "/hcu", action: "Open HCU map", icon: Network },
-      { number: "04", title: "Check ecosystem metadata", text: "Review the public GitHub metadata returned for the eight catalogued repositories. This is source-level metadata, not a live health check for each application.", href: "/ecosistema", action: "View repository status", icon: FileSearch },
-      { number: "05", title: "Use the developer resources", text: "Read endpoint contracts and examples before integrating. Check authorization, license, provenance, and whether the endpoint is actually deployed.", href: "/desarrolladores", action: "Open developer guide", icon: BookOpen },
-      { number: "06", title: "Participate with context", text: "Use governance and community resources to understand review expectations. A proposal or contact does not guarantee acceptance, financing, employment, or accreditation.", href: "/comunidad", action: "Find participation paths", icon: UsersRound },
-    ]
-  }
-
-  return [
-    { number: "01", title: "Explora los proyectos", text: "Recorre el directorio público, compara el propósito de cada proyecto y revisa el estado declarado antes de sacar conclusiones.", href: "/proyectos", action: "Ver proyectos", icon: Compass },
-    { number: "02", title: "Lee investigación y fuentes", text: "Empieza con una pregunta, entra a Investigación y sigue los enlaces de sus fuentes. Un registro dirige a evidencia; no prueba revisión por pares ni validez científica.", href: "/investigacion", action: "Abrir investigación", icon: Search, note: "La búsqueda federada depende de un endpoint de producción verificado. Puede informar que aún no está configurada." },
-    { number: "03", title: "Explora el mapa HCU", text: "Usa el grafo para encontrar conceptos relacionados y relaciones documentadas. La visualización es exploratoria y no demuestra causalidad.", href: "/hcu", action: "Abrir mapa HCU", icon: Network },
-    { number: "04", title: "Revisa metadatos del ecosistema", text: "Consulta los metadatos públicos de GitHub de los ocho repositorios catalogados. Son datos de las fuentes, no una prueba de salud en vivo de cada aplicación.", href: "/ecosistema", action: "Ver estado de repositorios", icon: FileSearch },
-    { number: "05", title: "Usa los recursos para desarrolladores", text: "Lee contratos y ejemplos de API antes de integrar. Comprueba permisos, licencia, procedencia y si el endpoint está realmente desplegado.", href: "/desarrolladores", action: "Abrir guía de desarrollo", icon: BookOpen },
-    { number: "06", title: "Participa con contexto", text: "Consulta gobernanza y comunidad para conocer los criterios de revisión. Una propuesta o un contacto no garantizan aceptación, financiación, empleo ni acreditación.", href: "/comunidad", action: "Ver formas de participar", icon: UsersRound },
-  ]
-}
-
 export default async function GuidePage({ searchParams }: { searchParams: SearchParams }) {
   const locale = resolveLocale((await searchParams).lang)
   const english = locale === "en"
-  const cards = getGuideCards(locale)
 
   const quickSteps = english
     ? [
         { title: "Choose your goal", text: "Explore projects, consult sources, learn about the architecture, or prepare a technical contribution." },
-        { title: "Open the relevant section", text: "Use the cards below. The main navigation stays available at the top of every page." },
+        { title: "Open the relevant section", text: "Use the guide steps above. The main navigation stays available at the top of every page." },
         { title: "Follow the evidence", text: "Open cited records and check dates, ownership, license, and the difference between a proposal and a verified implementation." },
         { title: "Check limits before reuse", text: "Public visibility is not a license. Check each project's license and the provider's terms before copying or integrating information." },
         { title: "Contribute in a focused way", text: "Start with a reproducible issue, a small change, tests and a clear note of what remains unverified." },
       ]
     : [
         { title: "Define qué necesitas", text: "Explorar proyectos, consultar fuentes, entender la arquitectura o preparar una contribución técnica." },
-        { title: "Abre la sección adecuada", text: "Usa las tarjetas de esta página. La navegación principal permanece disponible en la parte superior." },
+        { title: "Abre la sección adecuada", text: "Usa los pasos de la guía anterior. La navegación principal permanece disponible en la parte superior." },
         { title: "Sigue la evidencia", text: "Abre los registros citados y comprueba fechas, autoría declarada, licencia y la diferencia entre una propuesta y una implementación verificada." },
         { title: "Comprueba los límites antes de reutilizar", text: "Que algo sea público no concede una licencia. Revisa la licencia de cada proyecto y las condiciones de su proveedor antes de copiar o integrar información." },
         { title: "Contribuye de forma concreta", text: "Empieza con un problema reproducible, un cambio acotado, pruebas y una nota clara sobre lo que sigue sin verificarse." },
@@ -143,30 +100,12 @@ export default async function GuidePage({ searchParams }: { searchParams: Search
         </div>
       </section>
 
-      <section className="section tamv-guide-steps-section" aria-labelledby="tamv-guide-steps">
-        <div className="container">
-          <div className="tamv-guide-section-heading">
-            <div><p className="eyebrow">{english ? "02 / WHERE TO GO" : "02 / POR DÓNDE EMPEZAR"}</p><h2 id="tamv-guide-steps">{english ? "Choose your next step." : "Elige tu siguiente paso."}</h2></div>
-            <p>{english ? "Each destination has a different purpose. Follow the path that matches your question." : "Cada sección tiene un propósito distinto. Sigue la ruta que mejor responda a tu pregunta."}</p>
-          </div>
-          <div className="tamv-guide-cards">
-            {cards.map(({ number, title, text, href, action, icon: Icon, note }) => (
-              <article className="tamv-guide-card" key={number}>
-                <div className="tamv-guide-card-top"><span>{number}</span><Icon aria-hidden="true" /></div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                {note ? <p className="tamv-guide-card-note">{note}</p> : null}
-                <Link className="tamv-guide-card-link" href={localizedPath(href, locale)}>{action}<ArrowRight aria-hidden="true" /></Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <TamvSiteGuide locale={locale} />
 
       <section className="section tamv-guide-howto-section" aria-labelledby="tamv-guide-howto">
         <div className="container tamv-guide-howto-grid">
           <div>
-            <p className="eyebrow">{english ? "03 / HOW TO USE IT" : "03 / CÓMO USARLO"}</p>
+            <p className="eyebrow">{english ? "02 / HOW TO USE IT" : "02 / CÓMO USARLO"}</p>
             <h2 id="tamv-guide-howto">{english ? <>Five steps to <em>use TAMV well.</em></> : <>Cinco pasos para <em>usar TAMV bien.</em></>}</h2>
             <p className="tamv-guide-section-intro">{english
               ? "You do not need to understand the entire architecture before starting. Pick one question and follow a traceable path."
@@ -185,7 +124,7 @@ export default async function GuidePage({ searchParams }: { searchParams: Search
       <section className="section tamv-guide-trust-section" aria-labelledby="tamv-guide-limits">
         <div className="container">
           <div className="tamv-guide-section-heading">
-            <div><p className="eyebrow">{english ? "04 / READ STATUS RESPONSIBLY" : "04 / INTERPRETA LOS ESTADOS CON RESPONSABILIDAD"}</p><h2 id="tamv-guide-limits">{english ? "What the evidence does—and does not—say." : "Qué dice la evidencia y qué no dice."}</h2></div>
+            <div><p className="eyebrow">{english ? "03 / READ STATUS RESPONSIBLY" : "03 / INTERPRETA LOS ESTADOS CON RESPONSABILIDAD"}</p><h2 id="tamv-guide-limits">{english ? "What the evidence does—and does not—say." : "Qué dice la evidencia y qué no dice."}</h2></div>
             <p>{english ? "TAMV separates documented intentions, public metadata, working features, and independently verified outcomes." : "TAMV distingue entre intenciones documentadas, metadatos públicos, funciones operativas y resultados verificados de forma independiente."}</p>
           </div>
           <div className="tamv-guide-boundaries">
@@ -202,7 +141,7 @@ export default async function GuidePage({ searchParams }: { searchParams: Search
 
       <section className="section tamv-guide-next-section" aria-labelledby="tamv-guide-next">
         <div className="container tamv-guide-next-panel">
-          <div><p className="eyebrow">{english ? "05 / CONTINUE" : "05 / CONTINÚA"}</p><h2 id="tamv-guide-next">{english ? <>Start small. <em>Leave evidence.</em></> : <>Empieza en pequeño. <em>Deja evidencia.</em></>}</h2><p>{english
+          <div><p className="eyebrow">{english ? "04 / CONTINUE" : "04 / CONTINÚA"}</p><h2 id="tamv-guide-next">{english ? <>Start small. <em>Leave evidence.</em></> : <>Empieza en pequeño. <em>Deja evidencia.</em></>}</h2><p>{english
             ? "For contributors, the best next step is a narrow issue, a reproducible change, and a clear report of what was tested. For visitors, choose the section that answers your question and inspect the sources."
             : "Para colaborar, el mejor siguiente paso es un problema acotado, un cambio reproducible y un informe claro de lo que se probó. Para visitantes, elige la sección que responde tu pregunta y consulta sus fuentes."}</p></div>
           <div className="tamv-guide-next-actions">

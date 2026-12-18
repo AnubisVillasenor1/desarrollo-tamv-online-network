@@ -234,6 +234,8 @@ Contrato machine-readable: [`public/openapi.yaml`](../../public/openapi.yaml). G
 | `POST /api/v1/evidence/receipts/verify` | Verificación stateless de forma e integridad CEV |
 | `POST /api/v1/research/federated` | Puente institucional, deshabilitado sin URL HTTPS |
 
+El perfil operativo `tamv-hepta-operational-v2` se fija en un registro versionado F1–F7 consumido por el runtime y el bootstrap; las taxonomías divergentes se catalogan aparte y, sin decisión explícita, resuelven `UNMAPPED`. Contrato, adaptadores y validador: [registro federativo canónico v2](../../docs/architecture/federation-canonical-registry-v2.md) y `pnpm federation:registry:check`. El registro no acredita migración aplicada, nodos vivos ni despliegue.
+
 Los estados del catálogo separan `catalogued`, `contracted`, `adapter_implemented` y `verified`. Un sistema catalogado no es un sistema integrado o verificado.
 
 ### Snapshots de Hugging Face

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="citemesh-parent-origins" content='__CITEMESH_PARENT_ORIGINS__'>
+  <title>CITEMESH · Sala multimedia TAMV</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f5f8fc}
+    *{box-sizing:border-box}
+    body{margin:0;padding:18px}
+    main{max-width:1080px;margin:0 auto}
+    .panel{background:white;border:1px solid #dbe4ef;border-radius:18px;padding:18px;box-shadow:0 8px 24px #16324f0a}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+    h1{font-size:19px;margin:0}
+    p{font-size:13px;line-height:1.5;color:#58677c;margin:7px 0}
+    .state{font-size:12px;font-weight:700;padding:7px 10px;border-radius:999px;background:#eaf3ff;color:#174ea6;white-space:nowrap}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    button{border:1px solid #c6d3e3;border-radius:10px;padding:10px 13px;background:white;color:#172033;font-weight:650;cursor:pointer}
+    button.primary{background:#134e9b;border-color:#134e9b;color:white}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
+    .video-card{background:#071426;border-radius:14px;overflow:hidden;min-height:170px;position:relative}
+    video{width:100%;height:100%;max-height:330px;min-height:170px;object-fit:cover;display:block;background:#071426}
+    .video-label{position:absolute;left:10px;bottom:10px;color:#fff;background:#071426c9;padding:5px 8px;border-radius:6px;font-size:11px}
+    .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
+    .metric{border:1px solid #e2e8f0;border-radius:10px;padding:10px}
+    .metric small{display:block;color:#65758b;font-size:11px}
+    .metric strong{display:block;font-size:17px;margin-top:4px}
+    .notice{margin-top:14px;padding:11px 12px;border-radius:10px;background:#f0f6ff;border:1px solid #d5e7ff;font-size:12px;line-height:1.5;color:#27405f}
+    .error{background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+    #remote-media{display:contents}
+    @media(max-width:520px){body{padding:10px}.panel{padding:12px}header{align-items:flex-start;flex-direction:column}.state{white-space:normal}}
+  </style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <header>
+      <div>
+        <h1>CITEMESH · Sala multimedia federada</h1>
+        <p id="region-label">Preparando el nodo regional…</p>
+      </div>
+      <span id="connection-state" class="state">Esperando autorización de TAMV</span>
+    </header>
+    <p>Audio y vídeo WebRTC con SFU regional, relays cifrados entre nodos y ajuste de calidad según RTT, jitter, pérdida de paquetes y capacidad de subida.</p>
+    <div class="controls">
+      <button id="join-button" class="primary" disabled>Activar cámara y micrófono</button>
+      <button id="camera-button" disabled>Apagar cámara</button>
+      <button id="mic-button" disabled>Silenciar micrófono</button>
+      <button id="leave-button" disabled>Salir de la sala</button>
+    </div>
+    <div id="notice" class="notice">Esta vista requiere abrirse desde el portal TAMV con un token de sala temporal. El navegador solicitará permiso para cámara y micrófono al iniciar.</div>
+    <div id="local-media" class="grid"></div>
+    <div id="remote-media" class="grid"></div>
+    <div class="metrics" aria-live="polite">
+      <div class="metric"><small>RTT</small><strong id="metric-rtt">—</strong></div>
+      <div class="metric"><small>Jitter</small><strong id="metric-jitter">—</strong></div>
+      <div class="metric"><small>Pérdida</small><strong id="metric-loss">—</strong></div>
+      <div class="metric"><small>Subida estimada</small><strong id="metric-bitrate">—</strong></div>
+      <div class="metric"><small>FPS enviados</small><strong id="metric-fps">—</strong></div>
+      <div class="metric"><small>Capa adaptativa</small><strong id="metric-tier">—</strong></div>
+    </div>
+    <div id="error" class="notice error" hidden></div>
+  </section>
+</main>
+<script type="module" src="/assets/citemesh-client.js"></script>
+</body>
+</html>

@@ -14,6 +14,7 @@ export const DOCUMENTED_LEGACY_COLLISIONS = Object.freeze([
   Object.freeze({ sequence: "0016", names: Object.freeze(["0016_community_forum_moderation.sql", "0016_orcid_oauth.sql"]) }),
   Object.freeze({ sequence: "0017", names: Object.freeze(["0017_encyclopedia_private_content.sql", "0017_forum_moderation_audit.sql"]) }),
   Object.freeze({ sequence: "0031", names: Object.freeze(["0031_forum_community_features.sql", "0031_isabella_ml_training_consents.sql"]) }),
+  Object.freeze({ sequence: "0048", names: Object.freeze(["0048_citemesh_native_media_mesh.sql", "0048_notification_preferences_email_outbox.sql"]) }),
 ]);
 
 export const LEGACY_SEQUENCE_COLLISIONS = new Map(

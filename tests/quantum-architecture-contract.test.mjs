@@ -1,9 +1,11 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import test from "node:test"
 
 import {
   ACCEPTANCE_GATES,
+  CRYPTO_INVENTORY,
+  CRYPTO_INVENTORY_SCAN,
   CRYPTO_RULES,
   DEFENSE_PIPELINE,
   EVIDENCE_RULES,
@@ -17,6 +19,9 @@ import {
   REFERENCES,
   TARGET_ARCHITECTURE,
   VERIFICATION_LEVELS,
+  groverEffectivePreimageBits,
+  moscaMigrationMargin,
+  summarizeCryptoInventory,
 } from "../lib/architecture/quantum-readiness.ts"
 
 const read = (path) => readFileSync(path, "utf8")
@@ -132,4 +137,78 @@ test("assessment styles cover narrow screens, focus and reduced motion", () => {
   ]) {
     assert.ok(css.includes(token), `missing style token: ${token}`)
   }
+})
+
+test("crypto inventory is anchored to real repo files and declares the unmeasured", () => {
+  assert.equal(CRYPTO_INVENTORY_SCAN.date, "2026-12-17")
+  const byId = Object.fromEntries(CRYPTO_INVENTORY.map((entry) => [entry.id, entry]))
+  // Firma clásica implementada y expuesta a Shor si existiera una CRQC.
+  assert.equal(byId["ed25519"].status, "implemented")
+  assert.equal(byId["ed25519"].exposure, "shor-broken-if-crqc")
+  assert.equal(byId["rsa-rs256"].exposure, "shor-broken-if-crqc")
+  // Ninguna PQC se declara implementada en la app principal.
+  for (const entry of CRYPTO_INVENTORY) {
+    if (/ML-KEM|ML-DSA|SLH-DSA/.test(entry.primitive)) {
+      assert.notEqual(entry.status, "implemented", entry.id)
+    }
+  }
+  assert.equal(byId["x25519-ecdh"].status, "not-detected-in-scan")
+  assert.equal(byId["password-hashing"].status, "not-measured")
+  assert.equal(byId["transport-tls"].status, "not-measured")
+  // Evidencia real: cada ruta citada existe y alguna contiene el token.
+  for (const entry of CRYPTO_INVENTORY) {
+    for (const path of entry.evidencePaths) assert.ok(existsSync(path), `${entry.id}: ${path}`)
+    if (entry.evidenceToken) {
+      const found = entry.evidencePaths.some((path) =>
+        readFileSync(path, "utf8").toLowerCase().includes(entry.evidenceToken.toLowerCase()),
+      )
+      assert.ok(found, `${entry.id}: token ${entry.evidenceToken} not in evidence files`)
+    }
+  }
+  const summary = summarizeCryptoInventory()
+  assert.equal(
+    Object.values(summary).reduce((total, count) => total + count, 0),
+    CRYPTO_INVENTORY.length,
+  )
+  assert.equal(summary["shor-broken-if-crqc"], 2)
+  assert.equal(summary["not-measured"], 2)
+  assert.match(page, /summarizeCryptoInventory\(\)/)
+  assert.match(page, /CRYPTO_INVENTORY\.map/)
+})
+
+test("Grover bound and Mosca margin match known values and fail closed", () => {
+  // Valores conocidos de la cota teórica n/2 (heurística declarada).
+  assert.equal(groverEffectivePreimageBits(256), 128)
+  assert.equal(groverEffectivePreimageBits(512), 256)
+  assert.equal(groverEffectivePreimageBits(128), 64)
+  assert.throws(() => groverEffectivePreimageBits(0), RangeError)
+  assert.throws(() => groverEffectivePreimageBits(-256), RangeError)
+  assert.throws(() => groverEffectivePreimageBits(256.5), RangeError)
+  assert.throws(() => groverEffectivePreimageBits(Number.NaN), RangeError)
+
+  // Mosca: margen = supuesto CRQC - (vida útil + migración).
+  assert.deepEqual(
+    moscaMigrationMargin({ dataShelfLifeYears: 10, migrationYears: 3, yearsUntilCrqcAssumption: 20 }),
+    { marginYears: 7, atRisk: false, heuristic: true },
+  )
+  assert.deepEqual(
+    moscaMigrationMargin({ dataShelfLifeYears: 15, migrationYears: 5, yearsUntilCrqcAssumption: 10 }),
+    { marginYears: -10, atRisk: true, heuristic: true },
+  )
+  // Frontera exacta: margen 0 no es "tarde", pero tampoco certifica nada.
+  assert.deepEqual(
+    moscaMigrationMargin({ dataShelfLifeYears: 7, migrationYears: 3, yearsUntilCrqcAssumption: 10 }),
+    { marginYears: 0, atRisk: false, heuristic: true },
+  )
+  assert.throws(
+    () => moscaMigrationMargin({ dataShelfLifeYears: -1, migrationYears: 1, yearsUntilCrqcAssumption: 10 }),
+    RangeError,
+  )
+  assert.throws(
+    () => moscaMigrationMargin({ dataShelfLifeYears: 1, migrationYears: Number.POSITIVE_INFINITY, yearsUntilCrqcAssumption: 10 }),
+    RangeError,
+  )
+  // La UI declara ambas como heurísticas y no predice fecha de CRQC.
+  assert.match(page, /heurísticas de planificación|Planning heuristics/)
+  assert.match(page, /no predice ninguna fecha de CRQC|predicts no CRQC date/)
 })

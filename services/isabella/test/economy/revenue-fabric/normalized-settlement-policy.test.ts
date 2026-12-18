@@ -31,11 +31,11 @@ describe("normalized settlement creator policy", () => {
     expect(() => validateSettlementInvariants(result)).not.toThrow();
   });
 
-  it("caps IETS tier shares at 80% and never exceeds the policy ceiling", () => {
+  it("keeps IETS tiers as eligibility metadata without changing the fixed 75/25 share", () => {
     const result = normalizeSettlement(base);
-    expect(result.userRate).toBe(0.8);
-    expect(result.platformRate).toBe(0.2);
-    expect(result.userRate).toBeLessThanOrEqual(0.8);
+    expect(result.userRate).toBe(0.75);
+    expect(result.platformRate).toBe(0.25);
+    expect(result.userRate).toBe(0.75);
     expect(() => validateSettlementInvariants(result)).not.toThrow();
   });
 

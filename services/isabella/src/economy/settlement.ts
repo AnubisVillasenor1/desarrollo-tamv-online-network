@@ -66,10 +66,10 @@ export interface SettlementPolicy {
   readonly affiliateBps?: number;
 }
 
-/** Política por defecto del documento §6.2: 15 % plataforma, 5 % reserva. */
+/** Política canónica por defecto: 75 % creador / 25 % plataforma; reservas requieren contrato explícito. */
 export const DEFAULT_SETTLEMENT_POLICY: SettlementPolicy = Object.freeze({
-  platformFeeBps: 1_500,
-  reserveBps: 500,
+  platformFeeBps: 2_500,
+  reserveBps: 0,
   royaltyBps: 0,
   affiliateBps: 0,
 });

@@ -34,11 +34,12 @@ export class CitemeshBus {
   private delivered = 0;
   private failed = 0;
   private seq = 0;
+  private readonly maxBuffer: number;
+  private readonly maxHandlersPerTopic: number;
 
-  constructor(
-    private readonly maxBuffer = 100_000,
-    private readonly maxHandlersPerTopic = 1000
-  ) {
+  constructor(maxBuffer = 100_000, maxHandlersPerTopic = 1000) {
+    this.maxBuffer = maxBuffer;
+    this.maxHandlersPerTopic = maxHandlersPerTopic;
     if (!Number.isInteger(maxBuffer) || maxBuffer < 1)
       throw new RangeError('CITEMESH: maxBuffer must be >= 1');
     if (!Number.isInteger(maxHandlersPerTopic) || maxHandlersPerTopic < 1)

@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth"
 import { after } from "next/server"
 import { pool } from "@/lib/db"
-import { assertAuthRuntimeConfig, createAuthRuntimeConfig } from "@/lib/auth-runtime-config"
+import { assertAuthRuntimeConfig, createAuthRuntimeConfig, isGitHubOAuthConfigured } from "@/lib/auth-runtime-config"
 import { sendAuthMail } from "@/lib/email/auth-mail"
 
 const isDevelopment = process.env.NODE_ENV === "development"
@@ -87,6 +87,21 @@ export const auth = withRuntimeGuard(betterAuth({
   database: pool,
   secret: authRuntime.secret,
   baseURL: authRuntime.baseURL,
+  account: {
+    accountLinking: {
+      enabled: true,
+      disableImplicitLinking: true,
+    },
+  },
+  socialProviders: isGitHubOAuthConfigured(process.env)
+    ? {
+        github: {
+          clientId: process.env.GITHUB_OAUTH_CLIENT_ID!.trim(),
+          clientSecret: process.env.GITHUB_OAUTH_CLIENT_SECRET!.trim(),
+          requireEmailVerification: true,
+        },
+      }
+    : {},
   emailAndPassword: {
     enabled: true,
     // A successful password reset must invalidate all outstanding sessions.
