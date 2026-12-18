@@ -47,6 +47,7 @@
     "isabella:drift": "node scripts/check-isabella-drift.mjs",
     "isabella:drift:update": "node scripts/check-isabella-drift.mjs --update",
     "isabella:static-audit": "node --experimental-strip-types scripts/tamv-static-audit.mjs",
+    "isabella:ml-eval": "node --experimental-strip-types scripts/isabella-ml-eval.mjs --check",
     "corpus:inventory": "node scripts/inventory-external-corpus.mjs",
     "msr:node": "node --experimental-strip-types scripts/msr-node.mjs",
     "msr:v2:vectors": "node --experimental-strip-types scripts/msr-v2-vectors.mjs",
@@ -85,7 +86,10 @@
     "redhat:preflight": "node scripts/redhat-preflight.mjs",
     "redhat:preflight:network": "node scripts/redhat-preflight.mjs --network",
     "redhat:test": "node --test tests/redhat-oauth-client.test.mjs",
-    "media:check": "node scripts/check-media-registry.mjs"
+    "media:check": "node scripts/check-media-registry.mjs",
+    "hepta:nodes:bootstrap": "node services/federation-node/scripts/bootstrap-seven-nodes.mjs",
+    "hepta:mesh:test": "node --test tests/federation-mesh.e2e.test.mjs",
+    "hepta:activate": "node scripts/bootstrap-heptafederation.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.201",

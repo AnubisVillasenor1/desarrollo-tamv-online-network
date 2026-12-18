@@ -11,4 +11,5 @@ RUN addgroup -S tamv && adduser -S -G tamv -u 10001 tamv \
     && chown -R tamv:tamv /opt/tamv-federation-node
 
 USER 10001:10001
+EXPOSE 8080
 CMD ["node", "src/agent.mjs"]

@@ -3,9 +3,15 @@
 import { Search, ArrowUpRight } from "lucide-react"
 import { useMemo, useState, type CSSProperties } from "react"
 import type { Locale } from "@/lib/i18n"
-import { Hcu3DCanvas } from "@/components/hcu/hcu-3d-canvas"
+import dynamic from "next/dynamic"
 import { HcuAnalyticsOverview } from "@/components/hcu/hcu-analytics-overview"
 import { getHcuGateStatus, getHcuSecurityLevel, HCU_SECURITY_LEVELS } from "@/lib/hcu/security-state"
+
+// El lienzo 3D (~66 KB de fuente) se carga en un chunk diferido con
+// fallback declarado; el índice de registros sigue disponible sin él.
+const Hcu3DCanvas = dynamic(() => import("@/components/hcu/hcu-3d-canvas").then((module) => module.Hcu3DCanvas), {
+  loading: () => <p className="empty-state" role="status">Cargando campo 3D… / Loading 3D field…</p>,
+})
 
 type HcuDomain = { id: string; nameEs: string; nameEn: string; descriptionEs: string; descriptionEn: string; sortOrder: number }
 type HcuAtom = { id: string; domainId: string; nameEs: string; nameEn: string; descriptionEs: string; descriptionEn: string; influenceX: number; riskY: number; evidenceZ: number; isProvisional: boolean; isQuarantined: boolean }
@@ -72,20 +78,31 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
   }
   const domainMatchesQuery = (domain: HcuDomain) => !normalizedQuery || [domain.nameEs, domain.nameEn, domain.descriptionEs, domain.descriptionEn].join(" ").toLocaleLowerCase(english ? "en" : "es").includes(normalizedQuery)
   const edgeMatchesEvidence = (edge: HcuEdge) => evidenceFilter === "all" || (evidenceFilter === "hypothesis" ? edge.evidenceStatus.toLowerCase().includes("hypoth") : !edge.evidenceStatus.toLowerCase().includes("hypoth"))
-  const visibleAtoms = graph.atoms.filter((atom) => (domainFilter === "all" || atom.domainId === domainFilter) && atomMatchesQuery(atom))
-  const visibleAtomIds = new Set(visibleAtoms.map((atom) => atom.id))
-  const visibleEdges = graph.edges.filter((edge) => {
-    const inDomain = domainFilter === "all" || [...edge.sourceAtomIds, ...edge.targetAtomIds].some((id) => atomById.get(id)?.domainId === domainFilter)
-    const inSearch = !normalizedQuery || matchingEdgeIds.has(edge.id) || [...edge.sourceAtomIds, ...edge.targetAtomIds].some((id) => visibleAtomIds.has(id))
-    return edgeMatchesEvidence(edge) && inDomain && inSearch
-  })
-  const visibleEdgeIds = new Set(visibleEdges.map((edge) => edge.id))
+  // Memoizado: sin esto, cada tecla de búsqueda recreaba los arreglos de IDs
+  // y forzaba un re-render del lienzo aunque el conjunto visible no cambiara.
+  const { visibleAtoms, visibleAtomIdList, visibleEdges, visibleEdgeIdList } = useMemo(() => {
+    const atoms = graph.atoms.filter((atom) => (domainFilter === "all" || atom.domainId === domainFilter) && atomMatchesQuery(atom))
+    const atomIds = new Set(atoms.map((atom) => atom.id))
+    const edges = graph.edges.filter((edge) => {
+      const inDomain = domainFilter === "all" || [...edge.sourceAtomIds, ...edge.targetAtomIds].some((id) => atomById.get(id)?.domainId === domainFilter)
+      const inSearch = !normalizedQuery || matchingEdgeIds.has(edge.id) || [...edge.sourceAtomIds, ...edge.targetAtomIds].some((id) => atomIds.has(id))
+      return edgeMatchesEvidence(edge) && inDomain && inSearch
+    })
+    return { visibleAtoms: atoms, visibleAtomIdList: [...atomIds], visibleEdges: edges, visibleEdgeIdList: edges.map((edge) => edge.id) }
+    // atomMatchesQuery/edgeMatchesEvidence cierran sobre los valores listados.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [graph, domainFilter, evidenceFilter, normalizedQuery, matchingEdgeIds, matchingEdgeAtomIds, domainById, atomById, english])
   const selectedAtom = selection?.kind === "atom" ? atomById.get(selection.id) : undefined
   const selectedDomain = selection?.kind === "domain" ? domainById.get(selection.id) : undefined
   const selectedEdge = selection?.kind === "edge" ? graph.edges.find((edge) => edge.id === selection.id) : undefined
   const selectedDomainAtoms = selectedDomain ? graph.atoms.filter((atom) => atom.domainId === selectedDomain.id) : []
   const selectedAtomEdges = selectedAtom ? graph.edges.filter((edge) => edge.sourceAtomIds.includes(selectedAtom.id) || edge.targetAtomIds.includes(selectedAtom.id)) : []
   const hasActiveFilters = Boolean(normalizedQuery) || domainFilter !== "all" || evidenceFilter !== "all"
+  const recordDomainCount = graph.domains.filter((domain) => {
+    if (domainFilter !== "all" && domain.id !== domainFilter) return false
+    if (!normalizedQuery) return true
+    return domainMatchesQuery(domain) || graph.atoms.some((atom) => atom.domainId === domain.id && atomMatchesQuery(atom))
+  }).length
 
   function resetFilters() {
     setQuery("")
@@ -146,7 +163,7 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
 
     <div className="hcu-explorer-grid">
       <div className="hcu-map-column">
-        {view === "3d" ? <Hcu3DCanvas graph={graph} visibleAtomIds={[...visibleAtomIds]} visibleEdgeIds={[...visibleEdgeIds]} domainFilter={domainFilter === "all" ? "" : domainFilter} selection={selection} locale={locale} onSelect={setSelection} onNavigateRecord={selectAccessibleRecord} /> : <div className="hcu-records-view">
+        {graph.domains.length === 0 && graph.atoms.length === 0 ? <p className="empty-state" role="status">{english ? "No HCU records are available in this deployment yet. Nothing is shown in place of missing data." : "Aún no hay registros HCU disponibles en este despliegue. No se muestra nada en lugar de los datos faltantes."}</p> : view === "3d" ? <><Hcu3DCanvas graph={graph} visibleAtomIds={visibleAtomIdList} visibleEdgeIds={visibleEdgeIdList} domainFilter={domainFilter === "all" ? "" : domainFilter} selection={selection} locale={locale} onSelect={setSelection} onNavigateRecord={selectAccessibleRecord} />{visibleAtoms.length === 0 && graph.atoms.length > 0 && <p className="empty-state" role="status">{english ? "No nodes match the active filters." : "Ningún nodo coincide con los filtros activos."} <button type="button" className="hcu-reset-button" onClick={resetFilters}>{english ? "Reset filters" : "Limpiar filtros"}</button></p>}</> : <div className="hcu-records-view">
           {graph.domains.map((domain, index) => {
             const atoms = graph.atoms.filter((atom) => atom.domainId === domain.id && (domainFilter === "all" || domainFilter === domain.id) && atomMatchesQuery(atom))
             if (!domainMatchesQuery(domain) && atoms.length === 0 && normalizedQuery) return null
@@ -163,6 +180,7 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
               </li>)}</ul> : <p className="hcu-unmodeled-note">{english ? "Reference domain only; no modeled atoms or relationships yet." : "Dominio de referencia; aún no tiene átomos ni relaciones modeladas."}</p>}
             </article>
           })}
+          {recordDomainCount === 0 && <p className="empty-state" role="status">{english ? "No records match the active filters." : "Ningún registro coincide con los filtros activos."} <button type="button" className="hcu-reset-button" onClick={resetFilters}>{english ? "Reset filters" : "Limpiar filtros"}</button></p>}
         </div>}
       </div>
 

@@ -16,6 +16,8 @@ const genericJobsRoute = read("app/api/v1/federation/jobs/route.ts");
 const agent = read("services/federation-node/src/agent.mjs");
 const compose = read("docker-compose.federation.yml");
 const envExample = read(".env.example");
+const mesh = read("services/federation-node/src/mesh.mjs");
+const activation = read("scripts/bootstrap-heptafederation.mjs");
 
 test("el perfil operacional declara las siete federaciones del canon TAMV v2", () => {
   for (const [code, name] of [
@@ -106,4 +108,32 @@ test("el overlay Compose crea siete instancias lógicas con identidad y montaje 
   assert.match(compose, /cap_drop: \[ALL\]/);
   assert.match(compose, /no-new-privileges:true/);
   assert.match(compose, /federation-egress/);
+});
+
+test("la respuesta 202 del chat federado usa el sobre { success, data } que consume la consola", () => {
+  const console_ = read("components/isabella/isabella-console.tsx");
+  assert.match(console_, /record\.data\?\.status === "queued"/);
+  assert.match(console_, /record\.data\.pollUrl/);
+  assert.match(f5ChatRoute, /success: true,\s*\n\s*data: \{\s*\n\s*status: "queued",/);
+  assert.match(f5ChatRoute, /pollUrl: "\/api\/v1\/federation\/jobs\/" \+ queued\.jobId/);
+});
+
+test("la malla nativa exige siete identidades únicas, firma de eventos, anti-replay y quorum 4/7", () => {
+  assert.match(mesh, /TAMV:FEDERATION-MESH:EVENT:V1/);
+  assert.match(mesh, /TAMV:FEDERATION-MESH:REQUEST:V1/);
+  assert.match(mesh, /MESH_REPLAY/);
+  assert.match(mesh, /MESH_CHAIN_HEAD_MISMATCH/);
+  assert.match(mesh, /quorum = 4/);
+  assert.match(mesh, /committed: acknowledgements >= quorum/);
+  assert.match(mesh, /nodes.length !== 7/);
+  assert.match(mesh, /federations.has\(node.federationCode\)/);
+});
+
+test("el bootstrap real une PostgreSQL, siete federaciones y siete identidades Ed25519", () => {
+  assert.match(activation, /tamv-hepta-operational-v2/);
+  assert.match(activation, /FEDERATIONS = \['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7'\]/);
+  assert.match(activation, /public\.tamv_federation_nodes/);
+  assert.match(activation, /publicKey/);
+  assert.match(activation, /keyThumbprint/);
+  assert.match(activation, /TAMV_FEDERATION_BOOTSTRAP_USER_ID/);
 });

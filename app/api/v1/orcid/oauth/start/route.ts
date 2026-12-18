@@ -19,6 +19,7 @@ export async function POST(request: Request) {
 
   const session = await getRequestSession(request.headers)
   if (!session?.user) return apiError("Inicia sesión para vincular tu ORCID.", 401)
+  if (!session.user.emailVerified) return apiError("Verifica tu correo antes de vincular ORCID.", 403)
 
   try {
     const start = await beginOrcidLink(session.user.id)

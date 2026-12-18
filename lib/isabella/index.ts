@@ -1,6 +1,10 @@
 export * from "./types.ts";
 export { normalizeText, tokenize, splitSentences, coverage, round, clamp, excerptAround } from "./text.ts";
-export { searchCorpus, findArtifact } from "./orion.ts";
+export { searchCorpus, findArtifact, warmOrionIndex } from "./orion.ts";
+export { answerQuestion, warmAnswerIndex } from "./answer.ts";
+export type { IsabellaAnswer, AnswerIntent } from "./answer.ts";
+export { runIsabellaEval, ISABELLA_EVAL_CASES } from "./eval.ts";
+export type { IsabellaEvalCase, IsabellaEvalReport } from "./eval.ts";
 export { fitNativeTextVectorizer, transformNativeText, NativeTextVectorizerError } from "./text-vectorizer.ts";
 export type { NativeTextVectorizer } from "./text-vectorizer.ts";
 export { synthesize } from "./sophia.ts";
@@ -14,5 +18,7 @@ export {
   handleIsabellaRequest,
   isabellaManifest,
   loadCorpus,
+  invalidateCorpusCache,
+  CORPUS_CACHE_TTL_MS,
   type IsabellaApiOptions,
 } from "./api.ts";

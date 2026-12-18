@@ -92,3 +92,22 @@ export async function PUT(request: Request) {
 
   return apiJson({ profile, note: "Los identificadores se guardan como declarados. La sintaxis del ORCID se valida localmente; no se consulta un registro externo." })
 }
+
+export async function DELETE(request: Request) {
+  if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
+
+  const session = await auth.api.getSession({ headers: request.headers })
+  if (!session?.user) return apiError("Inicia sesión para eliminar tu ficha de investigación.", 401)
+  if (!session.user.emailVerified) return apiError("Verifica tu correo antes de eliminar tu ficha.", 403)
+
+  try {
+    const deleted = await db
+      .delete(researcherProfiles)
+      .where(eq(researcherProfiles.userId, session.user.id))
+      .returning({ id: researcherProfiles.id })
+
+    return apiJson({ deleted: deleted.length > 0 })
+  } catch {
+    return apiError("No fue posible eliminar la ficha en este momento.", 503)
+  }
+}

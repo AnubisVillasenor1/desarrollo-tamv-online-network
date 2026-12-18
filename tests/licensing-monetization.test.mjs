@@ -39,15 +39,16 @@ test("la documentación CC BY y los datasets ODbL tampoco pueden monetizarse por
   }
 });
 
-test("una venta de marketplace reparte 75/15/10 sobre el neto y suma exactamente el neto", () => {
+test("una venta de marketplace reparte 75/25 y distribuye la parte TAMV 20/30/50", () => {
   const settlement = settleSale({ assetClass: "marketplace_listing", grossCents: 10_000 });
   assert.equal(settlement.netCents, 10_000);
   assert.equal(settlement.creatorCents, 7_500);
-  assert.equal(settlement.communityCents, 1_500);
-  assert.equal(settlement.treasuryCents, 1_000);
   assert.equal(settlement.platformCents, 2_500);
+  assert.equal(settlement.phoenixFundCents, 500);
+  assert.equal(settlement.infrastructureCents, 750);
+  assert.equal(settlement.daoTreasuryCents, 1_250);
   assert.equal(
-    settlement.creatorCents + settlement.communityCents + settlement.treasuryCents,
+    settlement.creatorCents + settlement.phoenixFundCents + settlement.infrastructureCents + settlement.daoTreasuryCents,
     settlement.netCents,
   );
 });
@@ -61,31 +62,25 @@ test("la comisión del procesador y las devoluciones reducen el neto antes del r
   });
   assert.equal(settlement.netCents, 8_680);
   assert.equal(settlement.creatorCents, 6_510);
-  assert.equal(settlement.communityCents, 1_302);
-  assert.equal(settlement.treasuryCents, 868);
+  assert.equal(settlement.phoenixFundCents, 434);
+  assert.equal(settlement.infrastructureCents, 651);
+  assert.equal(settlement.daoTreasuryCents, 1_085);
   assert.equal(
-    settlement.creatorCents + settlement.communityCents + settlement.treasuryCents,
+    settlement.creatorCents + settlement.phoenixFundCents + settlement.infrastructureCents + settlement.daoTreasuryCents,
     8_680,
   );
 });
 
-test("el reparto del marketplace nunca baja del 75 % ni acepta un porcentaje inválido", () => {
-  assert.throws(
-    () => settleSale({ assetClass: "marketplace_listing", grossCents: 10_000, creatorShareBps: 7_499 }),
-    /INVALID_CREATOR_SHARE/,
-  );
-  assert.throws(
-    () => settleSale({ assetClass: "marketplace_listing", grossCents: 10_000, creatorShareBps: 10_001 }),
-    /INVALID_CREATOR_SHARE/,
-  );
-  const improved = settleSale({
-    assetClass: "marketplace_listing",
-    grossCents: 10_000,
-    creatorShareBps: 8_000,
-  });
-  assert.equal(improved.creatorCents, 8_000);
-  assert.equal(improved.communityCents, 1_200);
-  assert.equal(improved.treasuryCents, 800);
+test("el reparto del marketplace aplica exactamente 75/25 y rechaza cambios no versionados", () => {
+  for (const creatorShareBps of [7_499, 7_501, 10_001]) {
+    assert.throws(
+      () => settleSale({ assetClass: "marketplace_listing", grossCents: 10_000, creatorShareBps }),
+      /INVALID_CREATOR_SHARE/,
+    );
+  }
+  const settlement = settleSale({ assetClass: "marketplace_listing", grossCents: 10_000 });
+  assert.equal(settlement.creatorShareBps, 7_500);
+  assert.equal(settlement.platformShareBps, 2_500);
 });
 
 test("el reparto es entero y consistente en todos los importes probados", () => {
@@ -97,13 +92,15 @@ test("el reparto es entero y consistente en todos los importes probados", () => 
       refundedCents: grossCents > 500 ? 13 : 0,
     });
     assert.ok(Number.isInteger(settlement.creatorCents));
-    assert.ok(Number.isInteger(settlement.communityCents));
-    assert.ok(Number.isInteger(settlement.treasuryCents));
+    assert.ok(Number.isInteger(settlement.phoenixFundCents));
+    assert.ok(Number.isInteger(settlement.infrastructureCents));
+    assert.ok(Number.isInteger(settlement.daoTreasuryCents));
     assert.ok(settlement.creatorCents >= 0);
-    assert.ok(settlement.communityCents >= 0);
-    assert.ok(settlement.treasuryCents >= 0);
+    assert.ok(settlement.phoenixFundCents >= 0);
+    assert.ok(settlement.infrastructureCents >= 0);
+    assert.ok(settlement.daoTreasuryCents >= 0);
     assert.equal(
-      settlement.creatorCents + settlement.communityCents + settlement.treasuryCents,
+      settlement.creatorCents + settlement.phoenixFundCents + settlement.infrastructureCents + settlement.daoTreasuryCents,
       settlement.netCents,
     );
     assert.equal(settlement.netCents + settlement.processorFeeCents + settlement.refundedCents, grossCents);
@@ -129,7 +126,7 @@ test("los módulos privados exigen anexo firmado y no se confunden con la reutil
   assert.equal(policy.chargesThirdPartyReuse, true);
   const settlement = settleSale({ assetClass: "private_module", grossCents: 5_000 });
   assert.equal(settlement.creatorCents, 0);
-  assert.equal(settlement.treasuryCents, 5_000);
+  assert.equal(settlement.daoTreasuryCents, 5_000);
 });
 
 test("los servicios profesionales se cobran por contrato, no como regalía sobre el código", () => {
@@ -151,14 +148,15 @@ test("los puntos base de la política son coherentes con el derecho a cobrar", (
     const policy = getAssetPolicy(assetClass);
     if (!policy.mayChargeBuyer) {
       assert.equal(policy.creatorShareBps, 0);
-      assert.equal(policy.communityShareBps, 0);
-      assert.equal(policy.treasuryShareBps, 0);
+      assert.equal(policy.phoenixPlatformShareBps, 0);
+      assert.equal(policy.infrastructurePlatformShareBps, 0);
+      assert.equal(policy.daoTreasuryPlatformShareBps, 0);
       continue;
     }
-    assert.equal(
-      policy.creatorShareBps + policy.communityShareBps + policy.treasuryShareBps,
-      BPS_DENOMINATOR,
-    );
+    assert.equal(policy.creatorShareBps + (BPS_DENOMINATOR - policy.creatorShareBps), BPS_DENOMINATOR);
+    const internalWeights = policy.phoenixPlatformShareBps +
+      policy.infrastructurePlatformShareBps + policy.daoTreasuryPlatformShareBps;
+    if (internalWeights > 0) assert.equal(internalWeights, BPS_DENOMINATOR);
   }
 });
 

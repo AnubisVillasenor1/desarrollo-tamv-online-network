@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { PortalCheckboxField, PortalField, PortalFieldGroup } from "@/components/shared/portal-form-fields"
@@ -24,7 +25,9 @@ type OrcidSuggestions = {
   fetchedAt: string
 }
 
-export function ProfileForm({ initial, canImportOrcid = false }: { initial: ProfileFormValue; canImportOrcid?: boolean }) {
+export function ProfileForm({ initial, canImportOrcid = false, profileExists = false }: { initial: ProfileFormValue; canImportOrcid?: boolean; profileExists?: boolean }) {
+  const router = useRouter()
+  const [hasProfile, setHasProfile] = useState(profileExists)
   const [publicName, setPublicName] = useState(initial.publicName)
   const [affiliation, setAffiliation] = useState(initial.affiliation ?? "")
   const [orcid, setOrcid] = useState(initial.orcid ?? "")
@@ -35,6 +38,7 @@ export function ProfileForm({ initial, canImportOrcid = false }: { initial: Prof
   const [status, setStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [importLoading, setImportLoading] = useState(false)
   const [suggestions, setSuggestions] = useState<OrcidSuggestions | null>(null)
 
@@ -81,11 +85,44 @@ export function ProfileForm({ initial, canImportOrcid = false }: { initial: Prof
       const result = await response.json() as { profile?: { tri?: string }; error?: string }
       if (!response.ok) throw new Error(result.error ?? "No fue posible actualizar el perfil.")
       setTri(result.profile?.tri ?? tri)
+      setHasProfile(true)
       setStatus("Perfil actualizado. Los identificadores externos conservan estado declarado.")
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "No fue posible actualizar el perfil.")
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function deleteProfile() {
+    if (!hasProfile || loading || deleting) return
+    const confirmed = window.confirm("¿Eliminar tu ficha de investigación? Se quitarán sus datos y su identificador TRI. No se eliminarán tu cuenta TAMV, tus propuestas ni tu vínculo OAuth con ORCID. Esta acción no se puede deshacer.")
+    if (!confirmed) return
+
+    setStatus(null)
+    setError(null)
+    setDeleting(true)
+    try {
+      const response = await fetch("/api/v1/researcher-profile", { method: "DELETE", credentials: "same-origin" })
+      const result = await response.json().catch(() => ({})) as { deleted?: unknown; error?: string }
+      if (!response.ok) throw new Error(result.error ?? "No fue posible eliminar la ficha.")
+      setHasProfile(false)
+      setPublicName("")
+      setAffiliation("")
+      setOrcid("")
+      setIsni("")
+      setResearchLines("")
+      setIsPublic(false)
+      setTri(null)
+      setSuggestions(null)
+      setStatus(result.deleted === true
+        ? "Ficha de investigación eliminada. Tu cuenta TAMV, propuestas y vínculo OAuth con ORCID siguen activos."
+        : "La ficha ya no existía. Tu cuenta TAMV, propuestas y vínculo OAuth con ORCID siguen activos.")
+      router.refresh()
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "No fue posible eliminar la ficha.")
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -120,7 +157,13 @@ export function ProfileForm({ initial, canImportOrcid = false }: { initial: Prof
       <PortalCheckboxField id="profile-public" checked={isPublic} onCheckedChange={setIsPublic} label="Publicar mi nombre, afiliación, identificadores declarados y líneas de investigación en el directorio. El correo y los datos de acceso no se publican." />
       {status && <p className="form-status" role="status">{status}</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="button button-copper" type="submit" disabled={loading}>{loading ? "Guardando…" : "Guardar perfil"}</button>
+      <button className="button button-copper" type="submit" disabled={loading || deleting}>{loading ? "Guardando…" : "Guardar perfil"}</button>
+      {hasProfile && <div className="profile-delete-action">
+        <p className="form-note">Eliminar la ficha no elimina tu cuenta TAMV, tus propuestas ni el vínculo OAuth con ORCID.</p>
+        <button className="button button-secondary" type="button" onClick={() => void deleteProfile()} disabled={loading || deleting}>
+          {deleting ? "Eliminando ficha…" : "Eliminar ficha de investigación"}
+        </button>
+      </div>}
     </form>
   )
 }

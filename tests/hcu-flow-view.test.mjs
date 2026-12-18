@@ -16,7 +16,7 @@ test("public and federation profiles share one namespaced HCU field", () => {
 test("the active 3D canvas respects reduced-motion preferences", () => {
   const canvas = read("components/hcu/hcu-3d-canvas.tsx")
   assert.match(canvas, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/)
-  assert.match(canvas, /setMotion\(!preference\.matches\)/)
+  assert.match(canvas, /motionAfterPreferenceChange\(playingRef\.current, preference\.matches\)/)
   assert.match(canvas, /syncMotionPreference/)
   assert.match(canvas, /addEventListener\("change", syncMotionPreference\)/)
 })

@@ -5,6 +5,7 @@ import {
   randomBytes,
 } from "node:crypto";
 import { signFederationNodeRequest } from "./protocol.mjs";
+import { createMeshNode } from "./mesh.mjs";
 import { readFileSync } from "node:fs";
 import os from "node:os";
 
@@ -51,7 +52,35 @@ if (privateKey.asymmetricKeyType !== "ed25519") throw new Error("NODE_PRIVATE_KE
 const pollIntervalMs = Math.max(1_000, Math.min(30_000, Number(process.env.TAMV_FEDERATION_POLL_INTERVAL_MS ?? 4_000)));
 // Keep node task execution below the 90-second lease. Long-running tasks need lease renewal.
 const executorTimeoutMs = Math.max(5_000, Math.min(60_000, Number(process.env.TAMV_FEDERATION_EXECUTOR_TIMEOUT_MS ?? 45_000)));
-const agentVersion = "1.0.0";
+const agentVersion = "1.1.0";
+
+const meshEnabled = Boolean(process.env.TAMV_MESH_PEERS_FILE?.trim());
+const meshNode = meshEnabled
+  ? await createMeshNode({
+      nodeId,
+      federationCode,
+      port: Math.max(1, Math.min(65_535, Number(process.env.TAMV_MESH_PORT ?? 8080))),
+      bindHost: process.env.TAMV_MESH_BIND?.trim() || "0.0.0.0",
+      manifestPath: process.env.TAMV_MESH_PEERS_FILE,
+      privateKeyPath,
+      ledgerPath: process.env.TAMV_MESH_LEDGER_FILE?.trim() || "/var/lib/tamv-federation/mesh-ledger.jsonl",
+      quorum: Math.max(1, Math.min(7, Number(process.env.TAMV_MESH_QUORUM ?? 4))),
+      allowInsecureHttp: process.env.TAMV_MESH_ALLOW_INSECURE_HTTP === "true",
+    })
+  : null;
+
+if (meshNode) {
+  process.stdout.write("TAMV federation mesh online: " + nodeId + " / " + federationCode + " / " + meshNode.address() + "\\n");
+}
+
+async function shutdown(signal) {
+  try { await meshNode?.close(); } catch { /* best effort shutdown */ }
+  process.stderr.write("TAMV federation node shutdown: " + signal + "\\n");
+  process.exit(0);
+}
+
+process.once("SIGTERM", () => { void shutdown("SIGTERM"); });
+process.once("SIGINT", () => { void shutdown("SIGINT"); });
 
 function supportedTasks() {
   const result = ["runtime.health", "federation.echo"];
@@ -110,7 +139,8 @@ async function signedRequest(path, payload) {
     error.status = response.status;
     throw error;
   }
-  return data?.data ?? data;
+  if (data && typeof data === "object" && Object.prototype.hasOwnProperty.call(data, "data")) return data.data;
+  return data;
 }
 
 function canonicalHash(value) {

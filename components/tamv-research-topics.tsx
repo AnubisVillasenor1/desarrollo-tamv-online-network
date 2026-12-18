@@ -3,13 +3,27 @@
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { useState } from "react"
-import type { researchTopics } from "@/lib/db/schema"
 import { projectCategoryLabel, type Locale } from "@/lib/i18n"
 import { TamvDonationCTA } from "@/components/shared/tamv-donation-cta"
 
-type ParticipationMode = "join" | "cocreate" | "publish"
-type TopicFilter = "all" | ParticipationMode
-type ResearchTopic = typeof researchTopics.$inferSelect
+type ParticipationMode = "join" | "cocreate" | "publish" | "funding"
+type TopicFilter = "all" | Exclude<ParticipationMode, "funding">
+
+/** Structural topic shape: satisfied by DB rows and by the public topics API. */
+export type TamvResearchTopic = {
+  id: string
+  slug: string
+  area: string
+  titleEs: string
+  titleEn: string
+  questionEs: string
+  questionEn: string
+  contributorsEs: string
+  contributorsEn: string
+  formatEs: string
+  formatEn: string
+  modes: string[]
+}
 
 const filters: { id: TopicFilter; es: string; en: string }[] = [
   { id: "all", es: "Todos", en: "All" },
@@ -18,7 +32,7 @@ const filters: { id: TopicFilter; es: string; en: string }[] = [
   { id: "publish", es: "Publicar investigación", en: "Publish research" },
 ]
 
-export function TamvResearchTopics({ topics, locale = "es" }: { topics: ResearchTopic[]; locale?: Locale }) {
+export function TamvResearchTopics({ topics, locale = "es" }: { topics: TamvResearchTopic[]; locale?: Locale }) {
   const [activeFilter, setActiveFilter] = useState<TopicFilter>("all")
   const english = locale === "en"
   const visibleTopics = topics.filter((topic) => activeFilter === "all" || topic.modes.includes(activeFilter))
@@ -59,9 +73,9 @@ export function TamvResearchTopics({ topics, locale = "es" }: { topics: Research
                 <div><dt>{english ? "POSSIBLE FORMATS" : "FORMATOS POSIBLES"}</dt><dd>{english ? topic.formatEn : topic.formatEs}</dd></div>
               </dl>
               <div className="topic-modes" aria-label={english ? "Participation types" : "Formas de participación"}>
-                {topic.modes.map((mode) => <span className={`topic-mode topic-mode-${mode}`} key={mode}>{mode === "join" ? (english ? "Join" : "Sumarse") : mode === "cocreate" ? (english ? "Co-create" : "Cocrear") : (english ? "Publish" : "Publicar")}</span>)}
+                {topic.modes.map((mode) => <span className={`topic-mode topic-mode-${mode}`} key={mode}>{mode === "join" ? (english ? "Join" : "Sumarse") : mode === "cocreate" ? (english ? "Co-create" : "Cocrear") : mode === "funding" ? (english ? "Fund" : "Financiar") : (english ? "Publish" : "Publicar")}</span>)}
               </div>
-              <Link className="topic-action" href={`/investigacion/${topic.slug}?lang=${locale}`}>{english ? "View theme and participate" : "Ver tema y participar"} <ArrowUpRight aria-hidden="true" /></Link>
+              <Link className="topic-action" href={`/investigacion/${encodeURIComponent(topic.slug)}?lang=${locale}`}>{english ? "View theme and participate" : "Ver tema y participar"} <ArrowUpRight aria-hidden="true" /></Link>
             </article>
           ))}
         </div> : <p className="empty-state">{english ? "No themes are available in this view." : "No hay temas disponibles en esta vista."}</p>}

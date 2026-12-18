@@ -626,7 +626,7 @@ La madurez se evalúa por evidencia observable, no por el tono del README. La es
 
 ## 1. Stack del repositorio central
 
-El package manifest del corte declara Node.js >=22, pnpm 12.16.1, Next.js 16.4.6, React y React DOM 19.3.1, TypeScript 7.0.2, Better Auth, Drizzle ORM y PostgreSQL por pg. Entre las dependencias de runtime también aparecen AI SDK, @ai-sdk/react, jose, Zod, componentes Base UI/shadcn, Tailwind Merge y utilidades de Vercel Analytics y Speed Insights.
+El `package.json` vigente declara Node.js 24.x (`engines`), pnpm 12.16.1, Next.js 16.5.1, React y React DOM 19.3.1, TypeScript 7.0.2, Better Auth, Drizzle ORM y PostgreSQL por pg. Entre las dependencias de runtime también aparecen AI SDK, @ai-sdk/react, jose, Zod, componentes Base UI/shadcn, Tailwind Merge y utilidades de Vercel Analytics y Speed Insights.
 
 Estas son versiones declaradas por el manifiesto de este corte, no una certificación de que sean las versiones más recientes, estén desplegadas o que las dependencias transitivas sean seguras. Las versiones exactas y el lockfile deben revisarse conjuntamente en la validación de release.
 
@@ -1087,11 +1087,11 @@ Un depósito con DOI no garantiza preservación perpetua: depende de la polític
 
 ## 1. Dependencias del repositorio núcleo
 
-El package manifest del corte declara Node.js >=22 y pnpm 12.16.1. Las dependencias directas enumeradas son las siguientes; la existencia en package.json no prueba que cada biblioteca se utilice en producción en todas las rutas.
+El `package.json` vigente declara Node.js 24.x (`engines`) y pnpm 12.16.1 (`packageManager`). Las dependencias directas enumeradas son las siguientes; la existencia en package.json no prueba que cada biblioteca se utilice en producción en todas las rutas.
 
 | Paquete | Versión declarada en el corte | Rol nominal |
 |---|---|---|
-| next | 16.4.6 | Framework de aplicación web. |
+| next | 16.5.1 | Framework de aplicación web. |
 | react / react-dom | 19.3.1 / 19.3.1 | UI y rendering. |
 | typescript | 7.0.2 | Tipado estático y tooling. |
 | better-auth | ^1.7.28 | Sesiones/autenticación del núcleo. |

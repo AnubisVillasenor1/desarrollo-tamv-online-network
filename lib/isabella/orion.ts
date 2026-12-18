@@ -27,28 +27,60 @@ interface ScoredDocument {
   matched: string[];
 }
 
-function documentFrequency(documents: CorpusDocument[], terms: string[]): Map<string, number> {
-  const df = new Map<string, number>();
-  for (const document of documents) {
-    const tokens = new Set(tokenize(`${document.title} ${document.text} ${(document.tags ?? []).join(" ")}`));
-    for (const term of terms) if (tokens.has(term)) df.set(term, (df.get(term) ?? 0) + 1);
-  }
-  return df;
+interface PreparedDocument {
+  counts: Map<string, number>;
+  lengthNorm: number;
+  normalizedHaystack: string;
+  normalizedTags: Set<string>;
+}
+
+/**
+ * Índice por documento, cacheado por identidad del objeto del corpus.
+ * Antes cada consulta retokenizaba y renormalizaba los ~1.800 documentos
+ * (dos veces: frecuencia documental y puntuación). La preparación es
+ * determinista y el corpus es inmutable tras cargarse; cuando `loadCorpus`
+ * recarga el archivo produce objetos nuevos y esta caché se invalida sola
+ * (WeakMap: sin fuga si el corpus viejo se descarta). La puntuación no cambia.
+ */
+const preparedCache = new WeakMap<CorpusDocument, PreparedDocument>();
+
+function prepare(document: CorpusDocument): PreparedDocument {
+  const cached = preparedCache.get(document);
+  if (cached) return cached;
+  const haystack = `${document.title} ${document.text} ${(document.tags ?? []).join(" ")}`;
+  const tokens = tokenize(haystack);
+  const counts = new Map<string, number>();
+  for (const token of tokens) counts.set(token, (counts.get(token) ?? 0) + 1);
+  const prepared: PreparedDocument = {
+    counts,
+    lengthNorm: Math.sqrt(Math.max(tokens.length, 1)),
+    normalizedHaystack: normalizeText(haystack),
+    normalizedTags: new Set((document.tags ?? []).map(normalizeText)),
+  };
+  preparedCache.set(document, prepared);
+  return prepared;
+}
+
+/** Calienta el índice ORION (p. ej. al arrancar); devuelve documentos preparados. */
+export function warmOrionIndex(corpus: Corpus): number {
+  for (const document of corpus.documents) prepare(document);
+  return corpus.documents.length;
 }
 
 function scoreDocuments(corpus: Corpus, query: string): ScoredDocument[] {
   const queryTerms = [...new Set(tokenize(query))];
   if (queryTerms.length === 0) return [];
-  const df = documentFrequency(corpus.documents, queryTerms);
+  const prepared = corpus.documents.map(prepare);
+  const df = new Map<string, number>();
+  for (const item of prepared) {
+    for (const term of queryTerms) if (item.counts.has(term)) df.set(term, (df.get(term) ?? 0) + 1);
+  }
   const total = corpus.documents.length || 1;
+  const normalizedQuery = normalizeText(query);
 
   return corpus.documents
-    .map((document) => {
-      const haystack = `${document.title} ${document.text} ${(document.tags ?? []).join(" ")}`;
-      const tokens = tokenize(haystack);
-      const counts = new Map<string, number>();
-      for (const token of tokens) counts.set(token, (counts.get(token) ?? 0) + 1);
-      const lengthNorm = Math.sqrt(Math.max(tokens.length, 1));
+    .map((document, index) => {
+      const { counts, lengthNorm, normalizedHaystack, normalizedTags } = prepared[index];
       let score = 0;
       const matched: string[] = [];
       for (const term of queryTerms) {
@@ -58,12 +90,10 @@ function scoreDocuments(corpus: Corpus, query: string): ScoredDocument[] {
         const idf = Math.log(1 + total / Math.max(df.get(term) ?? 0, 1));
         score += idf * (count / lengthNorm);
       }
-      const normalizedQuery = normalizeText(query);
-      if (normalizedQuery.length > 6 && normalizeText(haystack).includes(normalizedQuery)) {
+      if (normalizedQuery.length > 6 && normalizedHaystack.includes(normalizedQuery)) {
         score += 0.75;
       }
-      const tags = new Set((document.tags ?? []).map(normalizeText));
-      score += matched.filter((term) => tags.has(term)).length * 0.15;
+      score += matched.filter((term) => normalizedTags.has(term)).length * 0.15;
       return { document, score, matched };
     })
     .filter((item) => item.score > 0)

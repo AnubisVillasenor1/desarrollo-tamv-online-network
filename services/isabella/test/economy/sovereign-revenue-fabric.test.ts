@@ -33,7 +33,7 @@ const eliteSettlement: SettlementInput = {
   taxEvidenceRef: "tax-determination-001",
 };
 
-describe("Isabella Sovereign Revenue Fabric v5", () => {
+describe("Isabella Sovereign Revenue Fabric v6", () => {
   it("calculates the weighted IETS score and tier deterministically", () => {
     expect(IsabellaEconomicTrustScore.calculate(components(70))).toMatchObject({
       score: 70,
@@ -52,12 +52,12 @@ describe("Isabella Sovereign Revenue Fabric v5", () => {
     expect(result.innovationVault).toBe("75.50");
     expect(result.treasuryVault).toBe("75.50");
     expect(result.distributablePool).toBe("7323.50");
-    expect(result.creatorShare).toBe("5858.80");
-    expect(result.platformShare).toBe("1464.70");
-    expect(result.platformPhoenixFund).toBe("292.94");
-    expect(result.platformInfrastructure).toBe("439.41");
-    expect(result.platformDao).toBe("732.35");
-    expect(Number(result.platformPhoenixFund) + Number(result.platformInfrastructure) + Number(result.platformDao)).toBe(Number(result.platformShare));
+    expect(result.creatorShare).toBe("5492.63");
+    expect(result.platformShare).toBe("1830.87");
+    expect(result.platformPhoenixFund).toBe("366.17");
+    expect(result.platformInfrastructure).toBe("549.26");
+    expect(result.platformDao).toBe("915.44");
+    expect(Math.round((Number(result.platformPhoenixFund) + Number(result.platformInfrastructure) + Number(result.platformDao)) * 100)).toBe(Math.round(Number(result.platformShare) * 100));
     expect(result.creatorRateBps + result.platformRateBps).toBe(10_000);
     expect(result.journal.debitTotalMinor).toBe("1000000");
     expect(result.journal.creditTotalMinor).toBe("1000000");
@@ -150,7 +150,7 @@ describe("Isabella Sovereign Revenue Fabric v5", () => {
       directCost: "0.00",
       taxAmount: "0.00",
       gatewayFee: "0.00",
-      dataVaultCreatorRateBps: 5000,
+      dataVaultCreatorRateBps: 7500,
     })).toThrow("REVENUE_CONSENT_EVIDENCE_REF_INVALID");
     const result = fabric.settle({
       idempotencyKey: "data-vault-with-evidence",
@@ -163,11 +163,11 @@ describe("Isabella Sovereign Revenue Fabric v5", () => {
       creatorId: "dataset-owner",
       creatorPlan: "premium",
       creatorSubscriptionStatus: "active",
-      dataVaultCreatorRateBps: 5000,
+      dataVaultCreatorRateBps: 7500,
       consentEvidenceRef: "consent-record-1",
       dataLicenceEvidenceRef: "licence-record-1",
     });
-    expect(result.creatorRateBps).toBe(5000);
+    expect(result.creatorRateBps).toBe(7500);
   });
 
   it("verifies the hash chain across multiple distinct settlements", () => {

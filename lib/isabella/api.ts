@@ -6,7 +6,7 @@
  * local y determinista. El modelo externo es opcional, se configura aparte y
  * pasa por LUMEN, redacción de secretos y auditoría antes de salir.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { authorizeEvolutionApi } from "../governance/evolution-api-auth.ts";
@@ -61,20 +61,57 @@ export interface IsabellaApiOptions {
   governanceContext?: IsabellaGovernanceContext;
 }
 
-let cachedCorpus: Corpus | null = null;
+/**
+ * Caché del corpus por ruta, con TTL de revalidación e invalidación por
+ * mtime+tamaño. Antes la primera carga ganaba para siempre (y para cualquier
+ * `root`): un corpus regenerado en disco nunca se servía sin reiniciar.
+ * Fail-closed: si el archivo cambió y la recarga es inválida o desapareció,
+ * se devuelve null (503 en las rutas) en vez de servir datos viejos en
+ * silencio. Una recarga válida produce objetos nuevos, lo que invalida los
+ * índices WeakMap de ORION y de respuestas extractivas.
+ */
+export const CORPUS_CACHE_TTL_MS = 30_000;
 
-export function loadCorpus(root = process.cwd()): Corpus | null {
-  if (cachedCorpus) return cachedCorpus;
+interface CorpusCacheEntry {
+  corpus: Corpus;
+  mtimeMs: number;
+  size: number;
+  checkedAtMs: number;
+}
+
+const corpusCache = new Map<string, CorpusCacheEntry>();
+
+/** Invalida la caché del corpus (operación/pruebas); la próxima carga relee disco. */
+export function invalidateCorpusCache(): void {
+  corpusCache.clear();
+}
+
+export function loadCorpus(root = process.cwd(), nowMs = Date.now()): Corpus | null {
   const path = join(root, "data", "isabella", "corpus.json");
-  if (!existsSync(path)) return null;
+  const cached = corpusCache.get(path);
+  if (cached && nowMs - cached.checkedAtMs < CORPUS_CACHE_TTL_MS) return cached.corpus;
+  let stat: { mtimeMs: number; size: number };
+  try {
+    stat = statSync(path);
+  } catch {
+    corpusCache.delete(path);
+    return null;
+  }
+  if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+    cached.checkedAtMs = nowMs;
+    return cached.corpus;
+  }
   try {
     const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
     if (!isRecord(parsed) || !Array.isArray(parsed.documents) || typeof parsed.schemaVersion !== "number") {
+      corpusCache.delete(path);
       return null;
     }
-    cachedCorpus = parsed as unknown as Corpus;
-    return cachedCorpus;
+    const corpus = parsed as unknown as Corpus;
+    corpusCache.set(path, { corpus, mtimeMs: stat.mtimeMs, size: stat.size, checkedAtMs: nowMs });
+    return corpus;
   } catch {
+    corpusCache.delete(path);
     return null;
   }
 }

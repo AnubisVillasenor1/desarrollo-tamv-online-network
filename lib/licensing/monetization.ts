@@ -42,8 +42,10 @@ export interface AssetPolicy {
   readonly minimumCreatorShareBps: number;
   /** Reparto por defecto; 0 cuando lo define un contrato. */
   readonly creatorShareBps: number;
-  readonly communityShareBps: number;
-  readonly treasuryShareBps: number;
+  /** Ponderaciones internas, aplicadas únicamente a la porción de plataforma. */
+  readonly phoenixPlatformShareBps: number;
+  readonly infrastructurePlatformShareBps: number;
+  readonly daoTreasuryPlatformShareBps: number;
   /** Si el mero uso por un tercero genera una obligación de pago. */
   readonly chargesThirdPartyReuse: boolean;
   readonly requiresSignedAnnex: boolean;
@@ -65,8 +67,9 @@ export const ASSET_POLICIES: Record<AssetClass, AssetPolicy> = {
     mayChargeBuyer: false,
     minimumCreatorShareBps: 0,
     creatorShareBps: 0,
-    communityShareBps: 0,
-    treasuryShareBps: 0,
+    phoenixPlatformShareBps: 0,
+    infrastructurePlatformShareBps: 0,
+    daoTreasuryPlatformShareBps: 0,
     chargesThirdPartyReuse: false,
     requiresSignedAnnex: false,
     requiresMarketplaceTerms: false,
@@ -80,8 +83,9 @@ export const ASSET_POLICIES: Record<AssetClass, AssetPolicy> = {
     mayChargeBuyer: false,
     minimumCreatorShareBps: 0,
     creatorShareBps: 0,
-    communityShareBps: 0,
-    treasuryShareBps: 0,
+    phoenixPlatformShareBps: 0,
+    infrastructurePlatformShareBps: 0,
+    daoTreasuryPlatformShareBps: 0,
     chargesThirdPartyReuse: false,
     requiresSignedAnnex: false,
     requiresMarketplaceTerms: false,
@@ -97,8 +101,9 @@ export const ASSET_POLICIES: Record<AssetClass, AssetPolicy> = {
     mayChargeBuyer: false,
     minimumCreatorShareBps: 0,
     creatorShareBps: 0,
-    communityShareBps: 0,
-    treasuryShareBps: 0,
+    phoenixPlatformShareBps: 0,
+    infrastructurePlatformShareBps: 0,
+    daoTreasuryPlatformShareBps: 0,
     chargesThirdPartyReuse: false,
     requiresSignedAnnex: false,
     requiresMarketplaceTerms: false,
@@ -114,8 +119,9 @@ export const ASSET_POLICIES: Record<AssetClass, AssetPolicy> = {
     mayChargeBuyer: true,
     minimumCreatorShareBps: 0,
     creatorShareBps: 0,
-    communityShareBps: 0,
-    treasuryShareBps: BPS_DENOMINATOR,
+    phoenixPlatformShareBps: 0,
+    infrastructurePlatformShareBps: 0,
+    daoTreasuryPlatformShareBps: BPS_DENOMINATOR,
     chargesThirdPartyReuse: true,
     requiresSignedAnnex: true,
     requiresMarketplaceTerms: false,
@@ -131,8 +137,9 @@ export const ASSET_POLICIES: Record<AssetClass, AssetPolicy> = {
     mayChargeBuyer: true,
     minimumCreatorShareBps: 7_500,
     creatorShareBps: 7_500,
-    communityShareBps: 1_500,
-    treasuryShareBps: 1_000,
+    phoenixPlatformShareBps: 2_000,
+    infrastructurePlatformShareBps: 3_000,
+    daoTreasuryPlatformShareBps: 5_000,
     chargesThirdPartyReuse: false,
     requiresSignedAnnex: false,
     requiresMarketplaceTerms: true,
@@ -149,8 +156,9 @@ export const ASSET_POLICIES: Record<AssetClass, AssetPolicy> = {
     mayChargeBuyer: true,
     minimumCreatorShareBps: 0,
     creatorShareBps: 0,
-    communityShareBps: 0,
-    treasuryShareBps: BPS_DENOMINATOR,
+    phoenixPlatformShareBps: 0,
+    infrastructurePlatformShareBps: 0,
+    daoTreasuryPlatformShareBps: BPS_DENOMINATOR,
     chargesThirdPartyReuse: false,
     requiresSignedAnnex: false,
     requiresMarketplaceTerms: false,
@@ -199,10 +207,12 @@ export interface Settlement {
   readonly refundedCents: number;
   readonly netCents: number;
   readonly creatorShareBps: number;
+  readonly platformShareBps: number;
   readonly creatorCents: number;
-  readonly communityCents: number;
-  readonly treasuryCents: number;
-  /** community + treasury: lo que retiene la operación TAMV. */
+  readonly phoenixFundCents: number;
+  readonly infrastructureCents: number;
+  readonly daoTreasuryCents: number;
+  /** Suma de los tres destinos internos de la porción TAMV. */
   readonly platformCents: number;
 }
 
@@ -236,7 +246,12 @@ export function settleSale(input: SettlementInput): Settlement {
 
   const netCents = input.grossCents - processorFeeCents - refundedCents;
   const creatorShareBps = input.creatorShareBps ?? policy.creatorShareBps;
-  if (!Number.isInteger(creatorShareBps) || creatorShareBps < policy.minimumCreatorShareBps || creatorShareBps > BPS_DENOMINATOR) {
+  if (
+    !Number.isInteger(creatorShareBps) ||
+    creatorShareBps < policy.minimumCreatorShareBps ||
+    creatorShareBps > BPS_DENOMINATOR ||
+    (policy.assetClass === "marketplace_listing" && creatorShareBps !== policy.creatorShareBps)
+  ) {
     throw new MonetizationError(
       "INVALID_CREATOR_SHARE",
       `El reparto del creador debe estar entre ${policy.minimumCreatorShareBps} y ${BPS_DENOMINATOR} puntos base.`,
@@ -247,12 +262,19 @@ export function settleSale(input: SettlementInput): Settlement {
   }
 
   const creatorCents = Math.floor((netCents * creatorShareBps) / BPS_DENOMINATOR);
-  const poolBps = policy.communityShareBps + policy.treasuryShareBps;
-  const remainingCents = netCents - creatorCents;
-  const communityCents = poolBps === 0
+  const platformCents = netCents - creatorCents;
+  const platformWeightBps = policy.phoenixPlatformShareBps +
+    policy.infrastructurePlatformShareBps + policy.daoTreasuryPlatformShareBps;
+  if (policy.mayChargeBuyer && platformWeightBps !== BPS_DENOMINATOR) {
+    throw new MonetizationError("INVALID_PLATFORM_ALLOCATION", "Las ponderaciones internas de TAMV deben sumar 10 000 puntos base.");
+  }
+  const phoenixFundCents = platformWeightBps === 0
     ? 0
-    : Math.floor((remainingCents * policy.communityShareBps) / poolBps);
-  const treasuryCents = remainingCents - communityCents;
+    : Math.floor((platformCents * policy.phoenixPlatformShareBps) / platformWeightBps);
+  const infrastructureCents = platformWeightBps === 0
+    ? 0
+    : Math.floor((platformCents * policy.infrastructurePlatformShareBps) / platformWeightBps);
+  const daoTreasuryCents = platformCents - phoenixFundCents - infrastructureCents;
 
   return {
     assetClass: policy.assetClass,
@@ -261,10 +283,12 @@ export function settleSale(input: SettlementInput): Settlement {
     refundedCents,
     netCents,
     creatorShareBps,
+    platformShareBps: BPS_DENOMINATOR - creatorShareBps,
     creatorCents,
-    communityCents,
-    treasuryCents,
-    platformCents: communityCents + treasuryCents,
+    phoenixFundCents,
+    infrastructureCents,
+    daoTreasuryCents,
+    platformCents,
   };
 }
 
@@ -280,8 +304,9 @@ export function describeRevenueModel(assetClass: AssetClass): string {
   if (policy.assetClass === "marketplace_listing") {
     return (
       "Marketplace: de cada venta neta procesada por TAMV (importe menos comisión del procesador y " +
-      "devoluciones), el creador recibe como mínimo el 75 %, la comunidad el 15 % y la operación el 10 %. " +
-      "No es una regalía sobre reutilización de código abierto ni sobre obras ya publicadas bajo CC BY."
+      "devoluciones), el creador recibe el 75 % y TAMV retiene el 25 %. De la parte de TAMV: 20 % al Fondo " +
+      "Fénix, 30 % a infraestructura y 50 % a DAO/tesorería. No es una regalía sobre reutilización de " +
+      "código abierto ni sobre obras ya publicadas bajo CC BY."
     );
   }
   return `${policy.labelEs}: se cobra por ${policy.chargeKind}. ${policy.rationaleEs}`;

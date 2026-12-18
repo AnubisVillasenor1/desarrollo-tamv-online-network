@@ -14,11 +14,11 @@ const POLICY = (over: Partial<typeof DEFAULT_SETTLEMENT_POLICY> = {}) => ({
 });
 
 describe('SCER settlement breakdown (bigint, exact conservation)', () => {
-  it('reparte bruto con la política por defecto 15/5 sin pérdida', () => {
+  it('reparte el marketplace con la política canónica 75/25 sin reserva implícita', () => {
     const b = computeSettlementBreakdown(100_000n, 'USD', POLICY());
-    expect(b.platformFeeMinor).toBe('15000');
-    expect(b.reserveMinor).toBe('5000');
-    expect(b.creatorNetMinor).toBe('80000');
+    expect(b.platformFeeMinor).toBe('25000');
+    expect(b.reserveMinor).toBe('0');
+    expect(b.creatorNetMinor).toBe('75000');
     expect(b.royaltyPoolMinor).toBe('0');
     expect(b.affiliateCommissionMinor).toBe('0');
     const sum =
@@ -36,7 +36,7 @@ describe('SCER settlement breakdown (bigint, exact conservation)', () => {
       { partyId: 'federation', role: 'federation', basisPoints: 4_000 },
     ]);
     expect(b.royaltyPoolMinor).toBe('20000');
-    expect(b.creatorNetMinor).toBe('60000');
+    expect(b.creatorNetMinor).toBe('55000');
     expect(b.royaltyShares.map((s) => s.amountMinor)).toEqual(['12000', '8000']);
   });
 
@@ -101,7 +101,7 @@ describe('SCER settlement lifecycle (maturation + fail-closed payouts)', () => {
     const matured = ctx.settlements.matureSettlements();
     expect(matured).toHaveLength(1);
     expect(matured[0]?.status).toBe('matured');
-    expect(ctx.settlements.availableBalance('c1')).toBe(80_000n);
+    expect(ctx.settlements.availableBalance('c1')).toBe(75_000n);
     expect(ctx.ledger.verifyIntegrity()).toBe(true);
   });
 
@@ -152,7 +152,7 @@ describe('SCER settlement lifecycle (maturation + fail-closed payouts)', () => {
       kycVerified: true,
     });
     expect(payout.status).toBe('requested');
-    expect(ctx.settlements.availableBalance('c1')).toBe(60_000n);
+    expect(ctx.settlements.availableBalance('c1')).toBe(55_000n);
 
     const paid = ctx.settlements.confirmPayoutPaid(payout.id);
     expect(paid.status).toBe('paid');

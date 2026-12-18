@@ -44,8 +44,8 @@
       "schedule": "0 6 * * *"
     },
     {
-      "path": "/api/v1/citemesh/internal/maintenance",
-      "schedule": "17 4 * * *"
+      "path": "/api/cron/notifications",
+      "schedule": "30 6 * * *"
     }
   ]
 }

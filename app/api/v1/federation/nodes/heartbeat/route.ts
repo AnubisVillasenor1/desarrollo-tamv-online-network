@@ -11,7 +11,8 @@ export const revalidate = 0;
 
 const schema = z.object({
   agentVersion: z.string().trim().min(1).max(64),
-  supportedTasks: z.array(z.enum(FEDERATION_TASKS)).max(FEDERATION_TASKS.length),
+  supportedTasks: z.array(z.enum(FEDERATION_TASKS)).min(2).max(FEDERATION_TASKS.length)
+    .refine((tasks) => tasks.includes("runtime.health") && tasks.includes("federation.echo"), "The node must retain the base health and echo tasks."),
   capabilities: z.object({
     platform: z.string().trim().max(64).optional(),
     architecture: z.string().trim().max(64).optional(),
@@ -26,10 +27,13 @@ export async function POST(request: Request): Promise<Response> {
     const authenticated = await authenticateFederationNode(request);
     const parsed = schema.safeParse(authenticated.body);
     if (!parsed.success) return federationProblem(422, "NODE_HEARTBEAT_SCHEMA_INVALID", "El heartbeat no coincide con el contrato.");
-    await pool.query(
-      \`UPDATE public.tamv_federation_nodes
+    if (!parsed.data.supportedTasks.every((task) => authenticated.node.allowedTasks.includes(task))) {
+      return federationProblem(403, "NODE_TASK_CAPABILITY_ESCALATION", "El nodo anunció capacidades no autorizadas por su registro administrativo.");
+    }
+    const updated = await pool.query(
+      `UPDATE public.tamv_federation_nodes
           SET agent_version = $3, capabilities = $4::jsonb
-        WHERE profile_id = $1 AND node_id = $2 AND status = 'active'\`,
+        WHERE profile_id = $1 AND node_id = $2 AND status = 'active'`,
       [
         "tamv-hepta-operational-v2",
         authenticated.node.nodeId,
@@ -40,6 +44,9 @@ export async function POST(request: Request): Promise<Response> {
         }),
       ],
     );
+    if (updated.rowCount !== 1) {
+      return federationProblem(401, "NODE_REVOKED_DURING_HEARTBEAT", "El nodo dejó de estar activo durante el heartbeat.");
+    }
     return NextResponse.json({
       success: true,
       data: {
