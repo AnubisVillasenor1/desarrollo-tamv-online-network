@@ -117,6 +117,7 @@ export function AuditSheetGenerator({ locale }: { locale: Locale }) {
       `record_id: ${meta.id}`,
       `timestamp_iso: ${meta.iso}`,
       `tamv_pack: ${pack.trim() || "—"} @ ${version.trim() || "—"}`,
+      "record_status: EXAMPLE_DEMONSTRATION_NOT_A_REAL_AUDIT_RECORD",
       `ai_step: ${step.trim() || "—"}`,
       `policy: ${POLICIES[policy] ?? policy}`,
       `identity_authority: ${identity.trim() || "—"}`,
@@ -140,7 +141,7 @@ export function AuditSheetGenerator({ locale }: { locale: Locale }) {
     return [
       "01 · Paso recibido y normalizado por el tamv-pack.",
       `02 · Política ${policy} evaluada: condiciones cumplidas y aprobación humana localizada.`,
-      "03 · Ejecución completada dentro del ámbito autorizado; salida registrada.",
+      "03 · Ejecución simulada en el navegador dentro del ámbito autorizado; sin efectos externos.",
       "04 · Registro sellado: digest SHA-512 calculado y firma Ed25519 verificada.",
     ]
   }, [isDeny, policy])
@@ -233,6 +234,7 @@ export function AuditSheetGenerator({ locale }: { locale: Locale }) {
     if (!meta) return ""
     const lines = [
       "# TAMV Creator Intelligence — Audit Record / Registro de auditoría",
+      "EJEMPLO DE DEMOSTRACIÓN — SIN VALIDEZ COMO REGISTRO DE AUDITORÍA REAL",
       "",
       "## Resumen — para auditores y reguladores",
       `01 · ID de registro y fecha-hora: ${meta.id} · ${meta.fecha}`,

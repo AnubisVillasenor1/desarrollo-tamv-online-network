@@ -94,5 +94,6 @@ test("LATIDO-G container entrypoint matches its Dockerfile command", async () =>
 test("the evolution engine cron is actually scheduled as the docs claim", () => {
   assert.deepEqual(config.crons, [
     { path: "/api/cron/evolution-engine", schedule: "0 6 * * *" },
+    { path: "/api/cron/notifications", schedule: "30 6 * * *" },
   ]);
 });

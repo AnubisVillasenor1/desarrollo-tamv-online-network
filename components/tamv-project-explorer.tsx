@@ -64,6 +64,7 @@ export function TamvProjectExplorer({ projects, locale = "es" }: { projects: Res
               <h3><Link href={`/proyectos/${project.slug}?lang=${locale}`}>{english ? project.titleEn : project.titleEs}</Link></h3>
               <p className="project-description">{english ? project.descriptionEn : project.descriptionEs}</p>
               <div className="project-status"><span className="status-dot" aria-hidden="true" /><span>{maturityLabels[project.maturity]?.[english ? 1 : 0] ?? project.maturity}</span></div>
+              <p className="project-provenance">{english ? "Record status" : "Estado del registro"}: {project.verificationStatus.replaceAll("_", " ")}</p>
               <details className="project-limits"><summary>{english ? "Scope & limitations" : "Alcance y límites"}</summary><p>{english ? project.limitsEn : project.limitsEs}</p></details>
             </article>
           ))}

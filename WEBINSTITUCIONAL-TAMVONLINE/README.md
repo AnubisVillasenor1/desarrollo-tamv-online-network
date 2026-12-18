@@ -2,20 +2,28 @@
 
 **EN.** Source of the public institutional site of TAMV Online Network, a
 one-person independent research network based in Mineral del Monte, Hidalgo,
-Mexico. Live at <https://tamvonline-t78x4mdi9wa.qoder.website> (Spanish) and
-`/en/` (English). This repository is the **static bilingual site**: 24 HTML
-pages, one stylesheet, one script, two machine-readable records, and the two
-reproducible pipelines that build them. It is published here so that a
+Mexico. Declared live at <https://tamvonline-t78x4mdi9wa.qoder.website> (Spanish) and
+`/en/` (English) — availability was not re-verified in the 2026-12-17
+documentation audit. This directory (inside the METAVERSO TAMV monorepo) is
+the **static bilingual site**: 26 HTML pages (13 ES + 13 EN, including
+`404.html`), stylesheets/scripts under `web/assets/` (including the `mapa/`
+graph), machine-readable records (`organization.json`,
+`ror-record-draft.json`, `sitemap.xml`, `robots.txt`), and the reproducible
+pipelines in `tools/` (17 scripts at the 2026-12-17 audit) that build them. It is published here so that a
 research-infrastructure curator, an editor or a university office can inspect
 the whole thing — including the parts we would rather not have inspected, which
 are declared on the site itself.
 
 **ES.** Fuente del sitio institucional público de TAMV Online Network, una red
 independiente de investigación con sede en Mineral del Monte, Hidalgo, México.
-Está publicado en <https://tamvonline-t78x4mdi9wa.qoder.website> (español) y
-`/en/` (inglés). Este repositorio es el **sitio estático bilingüe**: 24 páginas
-HTML, una hoja de estilos, un script, dos registros de máquina y los dos
-pipelines reproducibles que los generan. Se publica para que un curador de
+Se declara publicado en <https://tamvonline-t78x4mdi9wa.qoder.website> (español) y
+`/en/` (inglés); su disponibilidad no se reverificó en la auditoría documental
+del 2026-12-17. Este directorio (dentro del monorepo METAVERSO TAMV) es el
+**sitio estático bilingüe**: 26 páginas HTML (13 ES + 13 EN, incluido
+`404.html`), hojas de estilos y scripts en `web/assets/` (incluido el grafo
+`mapa/`), registros de máquina (`organization.json`, `ror-record-draft.json`,
+`sitemap.xml`, `robots.txt`) y los pipelines reproducibles de `tools/`
+(17 scripts al corte 2026-12-17) que los generan. Se publica para que un curador de
 infraestructura de investigación, una editorial o una oficina universitaria
 puedan inspeccionarlo entero — incluidos los puntos débiles, que el propio
 sitio declara.
@@ -35,8 +43,8 @@ sitio declara.
 
 ```
 web/                    raíz del sitio (esto es lo que se sirve)
-  index.html …          12 páginas en español
-  en/                   12 páginas en inglés, espejo 1:1
+  index.html …          13 páginas en español (incluida 404.html)
+  en/                   13 páginas en inglés, espejo 1:1
   assets/               site.css, site.js, fonts/, brand/, mark.svg
   organization.json     Schema.org: @graph con la ResearchOrganization y un
                         CodeRepository que apunta a este mismo repo
@@ -85,7 +93,7 @@ python tools/brand-inspect.py    diagnóstico de solo lectura (geometría del re
 Los originales completos (`tamv-wordmark.webp`, `isabella-hummingbird.webp`) no
 se modifican: se exponen tal cual en la página de identidad, con su descargo.
 `tools/redesign-patch.mjs` es el parche de migración que aplicó la última
-revisión visual a las 24 páginas; se conserva para que el cambio sea
+revisión visual a las páginas de entonces (24; hoy 26 con `404.html` y su espejo); se conserva para que el cambio sea
 reproducible, no para volver a ejecutarlo.
 
 ### 3. Enlace de la fuente — `tools/repo-link-patch.mjs`
@@ -129,7 +137,7 @@ La cabecera la fija el Worker al subir el artefacto y no hay parámetro de
 `prepare_site`, manifiesto ni ruta de función que la cambie para la URL canónica:
 las funciones viven bajo `/functions/v1/app` y no pueden sustituir a un archivo
 estático que existe. Como el protocolo de mapas no exige la cabecera, lo que sí
-puede afirmar el documento es su propio tipo: las 24 páginas llevan
+puede afirmar el documento es su propio tipo: las páginas llevan
 
 ```html
 <link rel="sitemap" type="application/xml" title="Mapa del sitio" href="/sitemap.xml">
@@ -142,7 +150,8 @@ por `/` contra la raíz de `web/`, no contra el directorio de la página.
 ## Reproducir el sitio
 
 ```
-git clone https://github.com/OsoPanda1/WEBINSTITUCIONAL-TAMVONLINE.git
+# Dentro del monorepo: cd WEBINSTITUCIONAL-TAMVONLINE
+# (el repositorio independiente histórico era OsoPanda1/WEBINSTITUCIONAL-TAMVONLINE)
 node tools/i18n.mjs audit      # debe salir limpio
 python tools/brand-build.py    # opcional, sólo si se tocan los logotipos
 ```

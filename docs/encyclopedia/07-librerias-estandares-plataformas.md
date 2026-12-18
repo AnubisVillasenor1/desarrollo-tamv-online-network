@@ -2,11 +2,11 @@
 
 ## 1. Dependencias del repositorio núcleo
 
-El package manifest del corte declara Node.js >=22 y pnpm 12.16.1. Las dependencias directas enumeradas son las siguientes; la existencia en package.json no prueba que cada biblioteca se utilice en producción en todas las rutas.
+El `package.json` vigente declara Node.js 24.x (`engines`) y pnpm 12.16.1 (`packageManager`). Las dependencias directas enumeradas son las siguientes; la existencia en package.json no prueba que cada biblioteca se utilice en producción en todas las rutas.
 
 | Paquete | Versión declarada en el corte | Rol nominal |
 |---|---|---|
-| next | 16.4.6 | Framework de aplicación web. |
+| next | 16.5.1 | Framework de aplicación web. |
 | react / react-dom | 19.3.1 / 19.3.1 | UI y rendering. |
 | typescript | 7.0.2 | Tipado estático y tooling. |
 | better-auth | ^1.7.28 | Sesiones/autenticación del núcleo. |

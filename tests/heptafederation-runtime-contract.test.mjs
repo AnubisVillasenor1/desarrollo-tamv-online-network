@@ -107,3 +107,11 @@ test("el overlay Compose crea siete instancias lógicas con identidad y montaje 
   assert.match(compose, /no-new-privileges:true/);
   assert.match(compose, /federation-egress/);
 });
+
+test("la respuesta 202 del chat federado usa el sobre { success, data } que consume la consola", () => {
+  const console_ = read("components/isabella/isabella-console.tsx");
+  assert.match(console_, /record\.data\?\.status === "queued"/);
+  assert.match(console_, /record\.data\.pollUrl/);
+  assert.match(f5ChatRoute, /success: true,\s*\n\s*data: \{\s*\n\s*status: "queued",/);
+  assert.match(f5ChatRoute, /pollUrl: "\/api\/v1\/federation\/jobs\/" \+ queued\.jobId/);
+});

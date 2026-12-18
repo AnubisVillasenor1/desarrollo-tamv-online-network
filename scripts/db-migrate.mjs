@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { classifyMigrationBaseline, createMigrationPlan, loadMigrationFiles } from "./db-migration-contract.mjs";
+import { classifyMigrationBaseline, createMigrationPlan, loadMigrationFiles, stripTransactionControl } from "./db-migration-contract.mjs";
 
 const { Pool } = pg;
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -178,7 +178,14 @@ async function main() {
             "applied_at timestamptz NOT NULL DEFAULT now())"
           );
         }
-        await client.query(migration.sql);
+        const executable = stripTransactionControl(migration.sql);
+        if (executable.stripped > 0) {
+          console.log(
+            "Note: " + migration.name + " declares " + executable.stripped +
+            " transaction-control statement(s); executing inside the migrator transaction so migration and tracker stay atomic."
+          );
+        }
+        await client.query(executable.sql);
         await client.query(
           "INSERT INTO public.tamv_schema_migrations (name, sha256) VALUES ($1, $2)",
           [migration.name, migration.sha256]

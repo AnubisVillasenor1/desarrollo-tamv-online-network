@@ -6,7 +6,8 @@ import { TamvAppShell } from "@/components/tamv-app-shell"
 import { TamvSectionMedia } from "@/components/tamv-section-media"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { PageIntro } from "@/components/shared/page-intro"
-import { projectCategoryLabel, resolveLocale } from "@/lib/i18n"
+import { resolveLocale } from "@/lib/i18n"
+import { TamvProjectExplorer } from "@/components/tamv-project-explorer"
 import { getPublicProjects } from "@/lib/research/queries"
 
 export const dynamic = "force-dynamic"
@@ -29,14 +30,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
     <section className="section public-list-section"><div className="container">
       <div className="public-list-heading"><div><p className="eyebrow">{english ? "CATALOG" : "CATÁLOGO"}</p><h2>{english ? "The ecosystem, one record at a time." : "El ecosistema, registro por registro."}</h2></div><p>{english ? "The catalog currently includes {n} public project records.".replace("{n}", String(projects.length)) : `El catálogo contiene ${projects.length} registros públicos de proyecto.`}</p></div>
       {!projectsResult && <DataUnavailable english={english} />}
-      <div className="project-directory-grid">{projects.map((project) => <article className="project-directory-card" key={project.id}>
-        <div className="directory-card-top"><span>{projectCategoryLabel(project.category, locale)}</span><span className="status-pill">{project.maturity}</span></div>
-        <p className="project-subtitle">{english ? project.subtitleEn : project.subtitleEs}</p>
-        <h2><Link href={`/proyectos/${project.slug}?lang=${locale}`}>{english ? project.titleEn : project.titleEs}</Link></h2>
-        <p>{english ? project.descriptionEn : project.descriptionEs}</p>
-        <p className="project-provenance">{english ? "Record status" : "Estado del registro"}: {project.verificationStatus.replaceAll("_", " ")}</p>
-        <Link className="text-link" href={`/proyectos/${project.slug}?lang=${locale}`}>{english ? "View record" : "Ver ficha"} <ArrowUpRight aria-hidden="true" /></Link>
-      </article>)}</div>
+      <TamvProjectExplorer projects={projects} locale={locale} />
       <p className="editorial-caveat">{english ? "Maturity terms are descriptive labels from project documentation, not a standardized readiness score." : "Las etiquetas de madurez describen el material del proyecto; no constituyen una escala estandarizada de preparación."}</p>
       <p><Link className="text-link" href={`/isabella?lang=${locale}`}>{english ? "Isabella — ask her about TAMV: local answers with sources, not certified for production" : "Isabella — pregúntale sobre TAMV: respuestas locales con fuentes, no certificada para producción"} <ArrowUpRight aria-hidden="true" /></Link></p>
     </div></section>

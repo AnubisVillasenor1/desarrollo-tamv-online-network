@@ -13,8 +13,9 @@ const pick = <T extends { id: string }>(list: T[], id: string): T => {
 }
 
 /**
- * Home-page visual band. The home route does not use the app shell, so it gets
- * its own composition: one capsule, one plate, one graph, and one mind map.
+ * Quick-reading visual band: one capsule, one plate, one graph, one mind map.
+ * Rendered on /ecosistema, not on the home route (the Living Atlas console
+ * owns the home composition; /atlas already shows every asset in full grids).
  */
 export function HomeVisualBand({ locale = "es" }: { locale?: Locale }) {
   const es = locale === "es"

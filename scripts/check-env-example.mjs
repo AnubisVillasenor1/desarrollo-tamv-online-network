@@ -52,6 +52,30 @@ const DELEGATED_SERVICE_KEYS = new Set([
   "LATIDO_G_API_KEYS_JSON",
   "LATIDO_G_FEDERATIONS_JSON",
   "LATIDO_G_TIMEUP_PRIVATE_KEY_FILE",
+  // Agente de nodos federados (`services/federation-node`) y su overlay
+  // `docker-compose.federation.yml`: el agente lee TAMV_FEDERATION_* y
+  // TAMV_KNOWLEDGE_EXECUTOR_*; las claves por federación TAMV_F1..F7_* las
+  // interpola Compose para montar identidad y clave de cada nodo. Se
+  // documentan en la plantilla única del operador, no las lee Next.js.
+  "TAMV_FEDERATION_CONTROL_PLANE_URL",
+  "TAMV_FEDERATION_POLL_INTERVAL_MS",
+  "TAMV_FEDERATION_EXECUTOR_TIMEOUT_MS",
+  "TAMV_KNOWLEDGE_EXECUTOR_URL",
+  "TAMV_KNOWLEDGE_EXECUTOR_TOKEN",
+  "TAMV_F1_NODE_ID",
+  "TAMV_F1_NODE_PRIVATE_KEY_FILE",
+  "TAMV_F2_NODE_ID",
+  "TAMV_F2_NODE_PRIVATE_KEY_FILE",
+  "TAMV_F3_NODE_ID",
+  "TAMV_F3_NODE_PRIVATE_KEY_FILE",
+  "TAMV_F4_NODE_ID",
+  "TAMV_F4_NODE_PRIVATE_KEY_FILE",
+  "TAMV_F5_NODE_ID",
+  "TAMV_F5_NODE_PRIVATE_KEY_FILE",
+  "TAMV_F6_NODE_ID",
+  "TAMV_F6_NODE_PRIVATE_KEY_FILE",
+  "TAMV_F7_NODE_ID",
+  "TAMV_F7_NODE_PRIVATE_KEY_FILE",
 ]);
 
 export function parseExampleKeys(text) {
@@ -86,6 +110,14 @@ export function extractEnvUsage(text) {
 
 export function analyze({ exampleText, sources }) {
   const documented = parseExampleKeys(exampleText);
+  const seen = new Set();
+  const duplicates = new Set();
+  for (const line of exampleText.split(/\r?\n/u)) {
+    const match = /^([A-Z][A-Z0-9_]*)=/u.exec(line.trim());
+    if (!match) continue;
+    if (seen.has(match[1])) duplicates.add(match[1]);
+    seen.add(match[1]);
+  }
   const used = new Set();
   for (const source of sources) for (const key of extractEnvUsage(source.text)) used.add(key);
   for (const key of PLATFORM_KEYS) used.delete(key);
@@ -95,6 +127,7 @@ export function analyze({ exampleText, sources }) {
     used: [...used].sort(),
     undocumented: [...used].filter((key) => !documentedSet.has(key)).sort(),
     unused: documented.filter((key) => !used.has(key) && !LIBRARY_KEYS.has(key) && !DELEGATED_SERVICE_KEYS.has(key)),
+    duplicates: [...duplicates].sort(),
   };
 }
 
@@ -121,9 +154,13 @@ function main() {
     process.stdout.write(`Variables leídas en código: ${report.used.length}\n`);
     process.stdout.write(`Sin documentar: ${report.undocumented.length}${report.undocumented.length ? ` → ${report.undocumented.join(", ")}` : ""}\n`);
     process.stdout.write(`Documentadas sin uso: ${report.unused.length}${report.unused.length ? ` → ${report.unused.join(", ")}` : ""}\n`);
+    process.stdout.write(`Duplicadas en la plantilla: ${report.duplicates.length}${report.duplicates.length ? ` → ${report.duplicates.join(", ")}` : ""}\n`);
   }
 
-  if (report.undocumented.length > 0) {
+  if (report.duplicates.length > 0) {
+    process.stderr.write("Hay variables duplicadas en .env.example; deja una sola entrada por variable.\n");
+    process.exitCode = 1;
+  } else if (report.undocumented.length > 0) {
     process.stderr.write("Hay variables de entorno usadas sin documentar en .env.example.\n");
     process.exitCode = 1;
   } else if (args.has("--strict") && report.unused.length > 0) {

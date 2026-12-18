@@ -7,6 +7,8 @@ import { PageIntro } from "@/components/shared/page-intro"
 import { localizedPath, resolveLocale } from "@/lib/i18n"
 import {
   ACCEPTANCE_GATES,
+  CRYPTO_INVENTORY,
+  CRYPTO_INVENTORY_SCAN,
   CRYPTO_RULES,
   DEFENSE_PIPELINE,
   EVIDENCE_RULES,
@@ -20,6 +22,7 @@ import {
   REFERENCES,
   TARGET_ARCHITECTURE,
   VERIFICATION_LEVELS,
+  summarizeCryptoInventory,
   type Bilingual,
   type ModuleStatus,
 } from "@/lib/architecture/quantum-readiness"
@@ -107,6 +110,7 @@ export default async function QuantumArchitecturePage({ searchParams }: { search
               ["modulos", english ? "Module decisions" : "Decisiones por módulo"],
               ["identidad", english ? "Identity and signatures" : "Identidad y firmas"],
               ["pqc", english ? "PQC route" : "Ruta PQC"],
+              ["inventario", english ? "Crypto inventory" : "Inventario criptográfico"],
               ["cuantica", english ? "Quantum technology" : "Tecnología cuántica"],
               ["evidencia", english ? "Evidence and audit" : "Evidencia y auditoría"],
               ["defensa", english ? "Defensive response" : "Respuesta defensiva"],
@@ -204,6 +208,48 @@ export default async function QuantumArchitecturePage({ searchParams }: { search
                 {english
                   ? "Use the normative names ML-KEM, ML-DSA, and SLH-DSA. “Kyber”, “Dilithium”, and “SPHINCS+” are the original design names, not the final FIPS 203–205 labels."
                   : "Usar los nombres normativos ML-KEM, ML-DSA y SLH-DSA. «Kyber», «Dilithium» y «SPHINCS+» son los nombres de los diseños de origen, no las etiquetas finales de FIPS 203–205."}
+              </p>
+            </section>
+
+            <section id="inventario" className="quantum-section" aria-labelledby="inventario-title">
+              {heading("inventario", "05.1", english ? "INVENTORY" : "INVENTARIO", english ? "Primitives actually used in this repo" : "Primitivas realmente usadas en este repo", english ? `Static scan ${CRYPTO_INVENTORY_SCAN.date}. ${CRYPTO_INVENTORY_SCAN.scope.en}` : `Escaneo estático ${CRYPTO_INVENTORY_SCAN.date}. ${CRYPTO_INVENTORY_SCAN.scope.es}`)}
+              {(() => {
+                const summary = summarizeCryptoInventory()
+                return (
+                  <p className="quantum-note">
+                    {english
+                      ? `Computed from the inventory below, not fixed text: ${summary["shor-broken-if-crqc"]} Shor-exposed if a CRQC existed, ${summary["grover-reduced"]} Grover-reduced symmetric/hash, ${summary["declared-unsupported"]} declared-unsupported PQC, ${summary["not-detected"]} not detected, ${summary["not-measured"]} not measured. No PQC is implemented in the main app today; the MSR verifier rejects ML-DSA/SLH-DSA (fail-closed).`
+                      : `Calculado desde el inventario siguiente, no texto fijo: ${summary["shor-broken-if-crqc"]} expuestas a Shor si existiera una CRQC, ${summary["grover-reduced"]} simétricas/hash reducidas por Grover, ${summary["declared-unsupported"]} PQC declaradas no soportadas, ${summary["not-detected"]} no detectadas, ${summary["not-measured"]} no medidas. Hoy no hay PQC implementada en la app principal; el verificador MSR rechaza ML-DSA/SLH-DSA (fail-closed).`}
+                  </p>
+                )
+              })()}
+              <div className="quantum-table-wrap">
+                <table className="quantum-table">
+                  <caption className="sr-only">{english ? "Cryptographic inventory of this repository" : "Inventario criptográfico de este repositorio"}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{english ? "Primitive" : "Primitiva"}</th>
+                      <th scope="col">{english ? "Use and evidence" : "Uso y evidencia"}</th>
+                      <th scope="col">{english ? "Exposure / state" : "Exposición / estado"}</th>
+                      <th scope="col">{english ? "Migration target" : "Destino de migración"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {CRYPTO_INVENTORY.map((entry) => (
+                      <tr key={entry.id}>
+                        <th scope="row">{entry.primitive}</th>
+                        <td>{t(entry.use)}{entry.evidencePaths.length > 0 ? <><br /><code>{entry.evidencePaths.join(" · ")}</code></> : null}</td>
+                        <td>{entry.exposure} · {entry.status}</td>
+                        <td>{t(entry.migrationTarget)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="quantum-note">
+                {english
+                  ? "Planning heuristics, declared as such: Grover bounds preimage search at roughly half the classical bits (SHA-256 ≈ 128, SHA-512 ≈ 256, AES-256 ≈ 128) under ideal assumptions; Mosca's inequality (data shelf life + migration years vs an assumed CRQC arrival) decides urgency. TAMV predicts no CRQC date, and a positive margin certifies nothing."
+                  : "Heurísticas de planificación, declaradas como tales: Grover acota la búsqueda de preimagen a ~la mitad de los bits clásicos (SHA-256 ≈ 128, SHA-512 ≈ 256, AES-256 ≈ 128) bajo supuestos ideales; la desigualdad de Mosca (vida útil del dato + años de migración frente a un supuesto de llegada de CRQC) decide la urgencia. TAMV no predice ninguna fecha de CRQC y un margen positivo no certifica nada."}
               </p>
             </section>
 

@@ -29,7 +29,7 @@
 
 # Security, identity and cryptography
 /SECURITY.md @OsoPanda1
-/lib/auth/ @OsoPanda1
+/lib/auth*.ts @OsoPanda1
 /lib/security/ @OsoPanda1
 
 # CI, builds and deployment definitions

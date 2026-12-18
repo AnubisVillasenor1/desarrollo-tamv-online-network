@@ -67,14 +67,44 @@ export function excerptAround(text: string, query: string, max = 280): string {
   return `${start > 0 ? "…" : ""}${slice}${start + max < text.length ? "…" : ""}`;
 }
 
+/**
+ * Secciones y sus conjuntos de tokens, cacheados por texto exacto con tope
+ * LRU: los documentos ganadores de ORION se repiten entre consultas y antes
+ * se retokenizaban enteros en cada una. Clave = texto completo, así que un
+ * corpus recargado con texto distinto nunca sirve secciones viejas.
+ */
+const PASSAGE_CACHE_MAX = 128;
+const passageCache = new Map<string, Array<{ part: string; tokens: Set<string> }>>();
+
+function passageSections(text: string): Array<{ part: string; tokens: Set<string> }> {
+  const cached = passageCache.get(text);
+  if (cached) {
+    passageCache.delete(text);
+    passageCache.set(text, cached);
+    return cached;
+  }
+  const sections = text
+    .split(/(?=^#{1,4}\s)/mu)
+    .filter((part) => part.trim().length > 0)
+    .map((part) => ({ part, tokens: new Set(tokenize(part)) }));
+  passageCache.set(text, sections);
+  if (passageCache.size > PASSAGE_CACHE_MAX) {
+    const oldest = passageCache.keys().next().value;
+    if (oldest !== undefined) passageCache.delete(oldest);
+  }
+  return sections;
+}
+
 /** Sección de Markdown que mejor cubre la consulta (la primera, si empatan). */
 export function bestPassage(text: string, query: string): { section: string | null; excerpt: string } {
   const terms = [...new Set(tokenize(query))];
-  const sections = text.split(/(?=^#{1,4}\s)/mu).filter((part) => part.trim().length > 0);
-  let best = sections[0] ?? text;
+  const sections = passageSections(text);
+  let best = sections[0]?.part ?? text;
   let bestScore = -1;
-  for (const part of sections) {
-    const score = coverage(terms, part);
+  for (const { part, tokens } of sections) {
+    const score = terms.length === 0
+      ? 0
+      : terms.filter((term) => tokens.has(term)).length / terms.length;
     if (score > bestScore) {
       best = part;
       bestScore = score;

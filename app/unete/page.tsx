@@ -6,6 +6,7 @@ import { TamvSectionMedia } from "@/components/tamv-section-media"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { PageIntro } from "@/components/shared/page-intro"
 import { resolveLocale } from "@/lib/i18n"
+import { TamvIntentionDiscovery } from "@/components/tamv-intention-discovery"
 
 type SearchParams = Promise<{ lang?: string }>
 
@@ -105,6 +106,8 @@ export default async function JoinPage({ searchParams }: { searchParams: SearchP
   const english = locale === "en"
   return <TamvAppShell locale={locale}>
     <PageIntro eyebrow={english ? "JOIN · TAMV COMMUNITY AND RESEARCH" : "ÚNETE · COMUNIDAD E INVESTIGACIÓN TAMV"} title={english ? "Four doors in," : "Cuatro puertas de entrada,"} accent={english ? "one standard." : "un mismo estándar."} description={english ? "Joining TAMV is not filling in a form and waiting: it is entering through a concrete door, with a TRI role, a first piece of evidence, and a record. Choose yours." : "Formar parte de TAMV no es llenar un formulario y esperar: es entrar por una puerta concreta, con un rol TRI, una primera evidencia y un registro. Elige la tuya."} locale={locale} actions={<LanguageSwitch pathname="/unete" locale={locale} />} />
+
+    <TamvIntentionDiscovery locale={locale} />
 
     <section className="section"><div className="container">
       <div className="section-heading-row">
