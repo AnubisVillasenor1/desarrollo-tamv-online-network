@@ -94,7 +94,14 @@ function canonicalJson(value: unknown): string {
     if (!Number.isFinite(value)) throw new TypeError("non-finite number");
     return JSON.stringify(value);
   }
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (Array.isArray(value)) {
+    const items: string[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      if (!(index in value)) throw new TypeError("sparse arrays are not canonical JSON");
+      items.push(canonicalJson(value[index]));
+    }
+    return `[${items.join(",")}]`;
+  }
   if (!isRecord(value)) throw new TypeError("non-JSON value");
   const prototype = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) throw new TypeError("non-plain object");
