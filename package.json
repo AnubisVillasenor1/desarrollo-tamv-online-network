@@ -86,7 +86,9 @@
     "redhat:preflight": "node scripts/redhat-preflight.mjs",
     "redhat:preflight:network": "node scripts/redhat-preflight.mjs --network",
     "redhat:test": "node --test tests/redhat-oauth-client.test.mjs",
-    "media:check": "node scripts/check-media-registry.mjs"
+    "media:check": "node scripts/check-media-registry.mjs",
+    "hepta:nodes:bootstrap": "node services/federation-node/scripts/bootstrap-seven-nodes.mjs",
+    "hepta:mesh:test": "node --test tests/federation-mesh.e2e.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.201",
