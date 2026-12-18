@@ -88,11 +88,18 @@ CREATE INDEX IF NOT EXISTS citemesh_media_quality_region_time_idx
 CREATE INDEX IF NOT EXISTS citemesh_media_quality_room_time_idx
   ON public.citemesh_media_quality_samples (room_id, sample_at DESC);
 
-REVOKE ALL ON public.citemesh_rooms FROM PUBLIC, anon, authenticated, service_role;
-REVOKE ALL ON public.citemesh_room_members FROM PUBLIC, anon, authenticated, service_role;
-REVOKE ALL ON public.citemesh_sfu_nodes FROM PUBLIC, anon, authenticated, service_role;
-REVOKE ALL ON public.citemesh_sfu_heartbeat_nonces FROM PUBLIC, anon, authenticated, service_role;
-REVOKE ALL ON public.citemesh_media_quality_samples FROM PUBLIC, anon, authenticated, service_role;
-REVOKE USAGE, SELECT ON SEQUENCE public.citemesh_media_quality_samples_sample_id_seq FROM PUBLIC, anon, authenticated, service_role;
+
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM pg_roles WHERE rolname IN ('anon', 'authenticated', 'service_role')) = 3 THEN
+    EXECUTE 'REVOKE ALL ON public.citemesh_rooms FROM PUBLIC, anon, authenticated, service_role;';
+    EXECUTE 'REVOKE ALL ON public.citemesh_room_members FROM PUBLIC, anon, authenticated, service_role;';
+    EXECUTE 'REVOKE ALL ON public.citemesh_sfu_nodes FROM PUBLIC, anon, authenticated, service_role;';
+    EXECUTE 'REVOKE ALL ON public.citemesh_sfu_heartbeat_nonces FROM PUBLIC, anon, authenticated, service_role;';
+    EXECUTE 'REVOKE ALL ON public.citemesh_media_quality_samples FROM PUBLIC, anon, authenticated, service_role;';
+    EXECUTE 'REVOKE USAGE, SELECT ON SEQUENCE public.citemesh_media_quality_samples_sample_id_seq FROM PUBLIC, anon, authenticated, service_role;';
+  END IF;
+END
+$$;
 
 COMMIT;
