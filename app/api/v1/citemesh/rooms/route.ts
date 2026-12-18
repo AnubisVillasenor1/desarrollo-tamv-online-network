@@ -30,7 +30,7 @@ export async function GET(request: Request): Promise<Response> {
 
   try {
     const result = await pool.query(
-      \`SELECT DISTINCT r.room_id, r.title, r.visibility, r.status, r.created_by, r.created_at,
+      `SELECT DISTINCT r.room_id, r.title, r.visibility, r.status, r.created_by, r.created_at,
               r.created_at AS updated_at,
               CASE
                 WHEN r.created_by = $1 THEN 'owner'
@@ -43,7 +43,7 @@ export async function GET(request: Request): Promise<Response> {
         WHERE r.status = 'active'
           AND (r.created_by = $1 OR m.user_id = $1 OR r.visibility = 'public')
         ORDER BY r.created_at DESC
-        LIMIT 50\`,
+        LIMIT 50`,
       [session.user.id],
     );
     return NextResponse.json({ success: true, data: result.rows }, {
@@ -79,17 +79,17 @@ export async function POST(request: Request): Promise<Response> {
   try {
     await client.query("BEGIN");
     const created = await client.query(
-      \`INSERT INTO public.citemesh_rooms (title, visibility, created_by)
+      `INSERT INTO public.citemesh_rooms (title, visibility, created_by)
        VALUES ($1,$2,$3)
-       RETURNING room_id, title, visibility, status, created_by, created_at\`,
+       RETURNING room_id, title, visibility, status, created_by, created_at`,
       [parsed.data.title, parsed.data.visibility, session.user.id],
     );
     const room = created.rows[0] as { room_id: string } | undefined;
     if (!room) throw new Error("CITEMESH_ROOM_INSERT_EMPTY");
     await client.query(
-      \`INSERT INTO public.citemesh_room_members (room_id, user_id, role, invited_by)
+      `INSERT INTO public.citemesh_room_members (room_id, user_id, role, invited_by)
        VALUES ($1,$2,'owner',$2)
-       ON CONFLICT (room_id, user_id) DO UPDATE SET role = 'owner'\`,
+       ON CONFLICT (room_id, user_id) DO UPDATE SET role = 'owner'`,
       [room.room_id, session.user.id],
     );
     await client.query("COMMIT");
