@@ -184,14 +184,31 @@ export function IsabellaConsole() {
         }),
       });
       const payload = await response.json().catch(() => null) as { success?: unknown; error?: unknown } | null;
-      if (!response.ok || payload?.success !== true) {
-        setError("No fue posible registrar la aceptación M.U.O.-TAMV. Revisa la configuración o vuelve a intentarlo.");
+      if (record.success !== true) {
+        setMessages((current) => [...current, { role: "assistant", content: publicError(typeof record.error === "string" ? record.error : undefined) }]);
         return;
       }
-      setMuoConsentRequired(null);
-      setError("Aceptación M.U.O.-TAMV registrada. Vuelve a enviar tu consulta para que pase por la compuerta de gobernanza.");
-    } catch {
-      setError("No se pudo contactar el servicio de consentimiento M.U.O.-TAMV.");
+
+      let answer: string;
+      if (response.status === 202 && record.data?.status === "queued" && typeof record.data.pollUrl === "string") {
+        const completed = await waitForFederatedResult(record.data.pollUrl);
+        answer = completed.content;
+      } else if (response.ok && typeof record.data?.content === "string") {
+        // Compatibility path: legacy synchronous model execution.
+        answer = record.data.content;
+      } else {
+        setMessages((current) => [...current, { role: "assistant", content: publicError(typeof record.error === "string" ? record.error : undefined) }]);
+        return;
+      }
+
+      const governanceNote = typeof record.data?.governance?.decision === "string"
+        ? `\n\nGobernanza: ${record.data.governance.decision}.${record.data.governance.requiresHumanReview === true ? " Requiere revisión humana." : ""}`
+        : "";
+      setMessages((current) => [...current, { role: "assistant", content: answer + governanceNote }]);
+    } catch (caught) {
+      const code = caught instanceof Error ? caught.message : "UNKNOWN";
+      setMessages((current) => [...current, { role: "assistant", content: publicError(code) }]);
+      setError("La ejecución de Isabella no terminó correctamente. No vuelvas a enviar la consulta hasta revisar el estado del trabajo.");
     } finally {
       setPending(false);
     }
