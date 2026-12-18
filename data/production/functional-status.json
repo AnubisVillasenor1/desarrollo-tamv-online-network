@@ -42,8 +42,8 @@
     {
       "area": "Cuentas",
       "name": "Recuperación de contraseña y verificación de correo",
-      "level": "missing",
-      "evidence": "lib/auth.ts"
+      "level": "tested",
+      "evidence": "tests/account-settings-recovery-contract.test.mjs; tests/auth-runtime-config.test.mjs; tests/auth-mail.test.mjs"
     },
     {
       "area": "Cuentas",

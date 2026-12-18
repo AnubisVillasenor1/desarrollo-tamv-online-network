@@ -77,22 +77,11 @@ export async function POST(request: Request, context: Context): Promise<Response
       return apiError("No tienes permiso para entrar en esta sala privada.", 404);
     }
 
-    const allowedSfuOrigins = [...new Set(
-      (process.env.CITEMESH_SFU_ORIGINS ?? "")
-        .split(",")
-        .map((value) => value.trim())
-        .filter((value) => {
-          try {
-            const origin = new URL(value);
-            return origin.protocol === "https:" && origin.origin === value;
-          } catch {
-            return false;
-          }
-        }),
-    )];
-    if (allowedSfuOrigins.length === 0) {
+    const originPolicy = resolveCitemeshSfuOrigins(process.env.CITEMESH_SFU_ORIGINS);
+    if (!originPolicy.ok) {
       return apiError("CITEMESH_SFU_ORIGINS no está configurado; el acceso queda cerrado.", 503);
     }
+    const allowedSfuOrigins = originPolicy.origins;
 
     const nodeResult = await pool.query(
       `SELECT node_id, region, public_http_url, public_ws_url, health,
@@ -106,6 +95,16 @@ export async function POST(request: Request, context: Context): Promise<Response
         LIMIT 32`,
       [allowedSfuOrigins],
     );
+    const eligibleNodes = nodeResult.rows.flatMap((node) => {
+      const endpoint = validateCitemeshSfuEndpoint(
+        node.public_http_url,
+        node.public_ws_url,
+        allowedSfuOrigins,
+      );
+      return endpoint.ok
+        ? [{ ...node, public_http_url: endpoint.httpOrigin, public_ws_url: endpoint.wsEndpoint }]
+        : [];
+    });
     if (eligibleNodes.length === 0) {
       return NextResponse.json({
         success: false,
