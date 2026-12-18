@@ -7,7 +7,20 @@ import test from "node:test";
 import { auditStaticPaths } from "../scripts/check-static-audit.mjs";
 
 test("auditoría estática: lib nuevos pasan la heurística", () => {
-  const result = auditStaticPaths(["lib"]);
+  // Alcance: solo los módulos nuevos de adjuntos. Auditar todo lib/ marca
+  // lecturas legítimas de process.env/red del monolito vigente; la auditoría
+  // AST de main (lib/isabella/static-audit.ts) cubre el árbol completo.
+  const result = auditStaticPaths([
+    "lib/architecture/on-spend-risk.ts",
+    "lib/environments/programgen.ts",
+    "lib/governance/canonical-json.ts",
+    "lib/governance/crown.ts",
+    "lib/governance/operations-gates.ts",
+    "lib/hcu/audit.ts",
+    "lib/isabella/scratchpad.ts",
+    "lib/proofs/formal-gate.ts",
+    "lib/research/source-registry.ts",
+  ]);
   assert.equal(result.ok, true, JSON.stringify(result.findings));
   assert.equal(result.heuristic, true);
   assert.ok(result.files_scanned >= 8);

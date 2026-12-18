@@ -147,6 +147,7 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/forum/moderation",
     "/api/forum/reports",
     "/api/forum/notifications",
+    "/api/v1/attachments/evaluate",
     "/api/forum/notifications/preferences",
     "/api/cron/notifications",
     "/api/forum/me",
