@@ -17,7 +17,7 @@ x-federation-node: &federation-node
   tmpfs:
     - /tmp:size=16m,noexec,nosuid,nodev
   profiles: ["federation"]
-  networks: [federation-egress]
+  networks: [federation-egress, federation-mesh]
 
 x-federation-node-env: &federation-node-env
   TAMV_CONTROL_PLANE_URL: ${TAMV_FEDERATION_CONTROL_PLANE_URL:-}
@@ -28,6 +28,12 @@ x-federation-node-env: &federation-node-env
   TAMV_ISABELLA_EXECUTOR_TOKEN: ${TAMV_ISABELLA_EXECUTOR_TOKEN:-}
   TAMV_KNOWLEDGE_EXECUTOR_URL: ${TAMV_KNOWLEDGE_EXECUTOR_URL:-}
   TAMV_KNOWLEDGE_EXECUTOR_TOKEN: ${TAMV_KNOWLEDGE_EXECUTOR_TOKEN:-}
+  TAMV_MESH_PEERS_FILE: /etc/tamv/mesh-manifest.json
+  TAMV_MESH_LEDGER_FILE: /var/lib/tamv-federation/mesh-ledger.jsonl
+  TAMV_MESH_PORT: ${TAMV_MESH_PORT:-8080}
+  TAMV_MESH_BIND: 0.0.0.0
+  TAMV_MESH_QUORUM: ${TAMV_MESH_QUORUM:-4}
+  TAMV_MESH_ALLOW_INSECURE_HTTP: ${TAMV_MESH_ALLOW_INSECURE_HTTP:-true}
 
 services:
   tamv-node-f1:
@@ -42,6 +48,13 @@ services:
         source: ${TAMV_F1_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f1-node.pem}
         target: /run/secrets/node.pem
         read_only: true
+      - type: bind
+        source: ${TAMV_FEDERATION_MESH_MANIFEST_FILE:-./secrets/federation-nodes/manifest.json}
+        target: /etc/tamv/mesh-manifest.json
+        read_only: true
+      - type: volume
+        source: tamv_f1_federation_data
+        target: /var/lib/tamv-federation
 
   tamv-node-f2:
     <<: *federation-node
@@ -55,6 +68,13 @@ services:
         source: ${TAMV_F2_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f2-node.pem}
         target: /run/secrets/node.pem
         read_only: true
+      - type: bind
+        source: ${TAMV_FEDERATION_MESH_MANIFEST_FILE:-./secrets/federation-nodes/manifest.json}
+        target: /etc/tamv/mesh-manifest.json
+        read_only: true
+      - type: volume
+        source: tamv_f2_federation_data
+        target: /var/lib/tamv-federation
 
   tamv-node-f3:
     <<: *federation-node
@@ -68,6 +88,13 @@ services:
         source: ${TAMV_F3_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f3-node.pem}
         target: /run/secrets/node.pem
         read_only: true
+      - type: bind
+        source: ${TAMV_FEDERATION_MESH_MANIFEST_FILE:-./secrets/federation-nodes/manifest.json}
+        target: /etc/tamv/mesh-manifest.json
+        read_only: true
+      - type: volume
+        source: tamv_f3_federation_data
+        target: /var/lib/tamv-federation
 
   tamv-node-f4:
     <<: *federation-node
@@ -81,6 +108,13 @@ services:
         source: ${TAMV_F4_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f4-node.pem}
         target: /run/secrets/node.pem
         read_only: true
+      - type: bind
+        source: ${TAMV_FEDERATION_MESH_MANIFEST_FILE:-./secrets/federation-nodes/manifest.json}
+        target: /etc/tamv/mesh-manifest.json
+        read_only: true
+      - type: volume
+        source: tamv_f4_federation_data
+        target: /var/lib/tamv-federation
 
   tamv-node-f5:
     <<: *federation-node
@@ -107,6 +141,13 @@ services:
         source: ${TAMV_F6_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f6-node.pem}
         target: /run/secrets/node.pem
         read_only: true
+      - type: bind
+        source: ${TAMV_FEDERATION_MESH_MANIFEST_FILE:-./secrets/federation-nodes/manifest.json}
+        target: /etc/tamv/mesh-manifest.json
+        read_only: true
+      - type: volume
+        source: tamv_f6_federation_data
+        target: /var/lib/tamv-federation
 
   tamv-node-f7:
     <<: *federation-node
@@ -120,7 +161,26 @@ services:
         source: ${TAMV_F7_NODE_PRIVATE_KEY_FILE:-./secrets/federation-nodes/f7-node.pem}
         target: /run/secrets/node.pem
         read_only: true
+      - type: bind
+        source: ${TAMV_FEDERATION_MESH_MANIFEST_FILE:-./secrets/federation-nodes/manifest.json}
+        target: /etc/tamv/mesh-manifest.json
+        read_only: true
+      - type: volume
+        source: tamv_f7_federation_data
+        target: /var/lib/tamv-federation
 
 networks:
   federation-egress:
     driver: bridge
+  federation-mesh:
+    driver: bridge
+    internal: true
+
+volumes:
+  tamv_f1_federation_data:
+  tamv_f2_federation_data:
+  tamv_f3_federation_data:
+  tamv_f4_federation_data:
+  tamv_f5_federation_data:
+  tamv_f6_federation_data:
+  tamv_f7_federation_data:
