@@ -293,14 +293,11 @@ export class WANClient extends EventEmitter {
    */
   private async prepareImageInput(input: WANImageInput): Promise<Record<string, unknown>> {
     if (!input || typeof input !== 'object') throw new Error('IMAGE_INPUT_INVALID');
-    const supplied = [
-      ['path', input.path],
-      ['url', input.url],
-      ['base64', input.base64],
-    ] as const;
-    const active = supplied.filter(([, value]) => value !== undefined && value !== null);
-    if (active.length !== 1 || typeof active[0][1] !== 'string' || active[0][1].trim().length === 0) {
-      throw new Error('IMAGE_INPUT_SOURCE_REQUIRED');
+    const sourceCount = [input.path, input.url, input.base64]
+      .filter((value) => value !== undefined && value !== null).length;
+    if (sourceCount !== 1) throw new Error('IMAGE_INPUT_SOURCE_REQUIRED');
+    if (input.mimeType !== undefined && !Object.hasOwn(IMAGE_MIME_EXTENSIONS, input.mimeType)) {
+      throw new Error('IMAGE_CONTENT_TYPE_UNSUPPORTED');
     }
 
     const result: Record<string, unknown> = {
@@ -309,6 +306,7 @@ export class WANClient extends EventEmitter {
     };
 
     if (input.path !== undefined) {
+      if (typeof input.path !== 'string') throw new Error('IMAGE_PATH_INVALID');
       const path = input.path.trim();
       if (
         path.length === 0 ||
@@ -319,6 +317,7 @@ export class WANClient extends EventEmitter {
       ) throw new Error('IMAGE_PATH_INVALID');
       result.path = path;
     } else if (input.url !== undefined) {
+      if (typeof input.url !== 'string') throw new Error('IMAGE_URL_INVALID');
       let space: URL;
       let image: URL;
       try {
@@ -337,7 +336,8 @@ export class WANClient extends EventEmitter {
       }
       result.url = image.toString();
     } else {
-      const decoded = decodeBase64Image(input.base64 as string, input.mimeType);
+      if (typeof input.base64 !== 'string') throw new Error('IMAGE_BASE64_EMPTY');
+      const decoded = decodeBase64Image(input.base64, input.mimeType);
       const filename = safeImageFilename(input.origName, decoded.mimeType);
       const uploaded = await this.uploadImage(decoded.buffer, filename, decoded.mimeType);
       result.path = uploaded.path;
@@ -345,11 +345,10 @@ export class WANClient extends EventEmitter {
       result.mime_type = uploaded.mimeType ?? decoded.mimeType;
     }
 
-    if (input.origName && input.base64 === undefined) {
+    if (input.base64 === undefined && input.origName !== undefined) {
       result.orig_name = safeImageFilename(input.origName, (input.mimeType ?? 'image/png') as SupportedImageMime);
     }
-    if (input.mimeType && input.base64 === undefined) {
-      if (!Object.hasOwn(IMAGE_MIME_EXTENSIONS, input.mimeType)) throw new Error('IMAGE_CONTENT_TYPE_UNSUPPORTED');
+    if (input.mimeType !== undefined && input.base64 === undefined) {
       result.mime_type = input.mimeType;
     }
     return result;
