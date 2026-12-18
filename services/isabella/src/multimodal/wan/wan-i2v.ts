@@ -134,12 +134,10 @@ const ENDPOINTS = {
  */
 export class WANClient extends EventEmitter {
   private config: WANConfig;
-  private sessionHash: string;
 
   constructor(config: Partial<WANConfig> = {}) {
     super();
     this.config = { ...DEFAULT_CONFIG, ...config };
-    this.sessionHash = this.generateSessionHash();
   }
 
   private generateSessionHash(): string {
@@ -267,21 +265,23 @@ export class WANClient extends EventEmitter {
       mergedParams.safeMode,
     ];
 
-    // Join queue
-    const joinResponse = await this.joinQueue(payload);
+    // Every operation receives an isolated Gradio session to prevent concurrent
+    // generation requests from consuming each other's queue events.
+    const sessionHash = this.generateSessionHash();
+    const joinResponse = await this.joinQueue(payload, sessionHash);
 
-    // Wait for completion
-    return this.waitForCompletion(joinResponse);
+    // Wait for completion on the same session that was admitted to the queue.
+    return this.waitForCompletion(joinResponse, sessionHash);
   }
 
-  private async joinQueue(data: unknown[]): Promise<WANQueueResponse> {
+  private async joinQueue(data: unknown[], sessionHash: string): Promise<WANQueueResponse> {
     const response = await fetch(`${this.config.spaceUrl}${ENDPOINTS.queueJoin}`, {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({
         data,
         fn_index: 0, // generate_video endpoint index
-        session_hash: this.sessionHash,
+        session_hash: sessionHash,
       }),
     });
 
@@ -292,12 +292,12 @@ export class WANClient extends EventEmitter {
     return response.json();
   }
 
-  private async waitForCompletion(joinResponse: WANQueueResponse): Promise<WANVideoOutput> {
+  private async waitForCompletion(joinResponse: WANQueueResponse, sessionHash: string): Promise<WANVideoOutput> {
     const startTime = Date.now();
     let lastPosition = joinResponse.queue_position;
 
     while (Date.now() - startTime < this.config.timeoutMs) {
-      const status = await this.checkStatus();
+      const status = await this.checkStatus(sessionHash);
 
       if (status.status === 'completed' && status.output) {
         this.emit('generation:completed', status.output);
@@ -314,15 +314,16 @@ export class WANClient extends EventEmitter {
       }
 
       // Wait before polling
-      await this.sleep(Math.min(2000 + status.position! * 100, 10000));
+      const queuePosition = Number.isSafeInteger(status.position) ? Math.max(0, status.position as number) : 0;
+      await this.sleep(Math.min(2000 + queuePosition * 100, 10000));
     }
 
     throw new Error('GENERATION_TIMEOUT');
   }
 
-  private async checkStatus(): Promise<WANJobStatus> {
+  private async checkStatus(sessionHash: string): Promise<WANJobStatus> {
     const response = await fetch(
-      `${this.config.spaceUrl}${ENDPOINTS.queueData}?session_hash=${this.sessionHash}`,
+      `${this.config.spaceUrl}${ENDPOINTS.queueData}?session_hash=${encodeURIComponent(sessionHash)}`,
       { headers: this.getHeaders() }
     );
 
@@ -368,18 +369,19 @@ export class WANClient extends EventEmitter {
   ): Promise<WANFrameExtractResult> {
     const payload = [{ video: videoPath, subtitles: null }, timestamp];
 
-    const joinResponse = await this.joinQueueWithFnIndex(payload, 1); // extract_frame is fn_index 1
-    return this.waitForFrameExtraction(joinResponse);
+    const sessionHash = this.generateSessionHash();
+    const joinResponse = await this.joinQueueWithFnIndex(payload, 1, sessionHash); // extract_frame is fn_index 1
+    return this.waitForFrameExtraction(joinResponse, sessionHash);
   }
 
-  private async joinQueueWithFnIndex(data: unknown[], fnIndex: number): Promise<WANQueueResponse> {
+  private async joinQueueWithFnIndex(data: unknown[], fnIndex: number, sessionHash: string): Promise<WANQueueResponse> {
     const response = await fetch(`${this.config.spaceUrl}${ENDPOINTS.queueJoin}`, {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({
         data,
         fn_index: fnIndex,
-        session_hash: this.generateSessionHash(), // New session for each call
+        session_hash: sessionHash,
       }),
     });
 
@@ -391,13 +393,14 @@ export class WANClient extends EventEmitter {
   }
 
   private async waitForFrameExtraction(
-    joinResponse: WANQueueResponse
+    _joinResponse: WANQueueResponse,
+    sessionHash: string,
   ): Promise<WANFrameExtractResult> {
     const startTime = Date.now();
 
     while (Date.now() - startTime < this.config.timeoutMs) {
       const response = await fetch(
-        `${this.config.spaceUrl}${ENDPOINTS.queueData}?session_hash=${this.sessionHash}`,
+        `${this.config.spaceUrl}${ENDPOINTS.queueData}?session_hash=${encodeURIComponent(sessionHash)}`,
         { headers: this.getHeaders() }
       );
 
