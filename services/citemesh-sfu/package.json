@@ -1,0 +1,24 @@
+{
+  "name": "@tamv/citemesh-sfu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "check": "node --check src/server.mjs && node --check src/security.mjs && node --check src/client.mjs",
+    "build:server": "esbuild src/server.mjs --bundle --platform=node --format=esm --target=node24 --packages=external --outfile=dist/server.mjs",
+    "build:client": "esbuild src/client.mjs --bundle --platform=browser --target=es2022 --outfile=public/citemesh-client.js --minify",
+    "build": "npm run build:server && npm run build:client",
+    "start": "node dist/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "preinstall": "node -e \"if (process.env.MEDIASOUP_FORCE_WORKER_PREBUILT_DOWNLOAD !== 'true') { console.error('Set MEDIASOUP_FORCE_WORKER_PREBUILT_DOWNLOAD=true before install.'); process.exit(1); }\""
+  },
+  "dependencies": {
+    "esbuild": "0.27.2",
+    "mediasoup": "3.34.0",
+    "mediasoup-client": "3.27.1",
+    "ws": "8.23.1"
+  }
+}
