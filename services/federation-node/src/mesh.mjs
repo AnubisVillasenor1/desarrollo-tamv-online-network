@@ -290,7 +290,6 @@ export async function createMeshNode({
 
     const nonceKey = peerId + ':' + nonce;
     if (seenNonces.has(nonceKey)) return sendJson(response, 409, { ok: false, error: 'MESH_REPLAY' });
-    seenNonces.set(nonceKey, Date.now() + NONCE_TTL);
 
     const publicRaw = fromB64(peer.publicKey);
     if (!verifyRequest(publicRaw, {
@@ -303,11 +302,28 @@ export async function createMeshNode({
       return sendJson(response, 401, { ok: false, error: 'MESH_SIGNATURE_INVALID' });
     }
 
+    // Do not let unauthenticated traffic consume anti-replay state.
+    seenNonces.set(nonceKey, Date.now() + NONCE_TTL);
+
     let event;
     try {
       event = JSON.parse(rawBody);
     } catch {
       return sendJson(response, 400, { ok: false, error: 'MESH_JSON_INVALID' });
+    }
+
+    if (!event || typeof event !== 'object' || Array.isArray(event)) {
+      return sendJson(response, 422, { ok: false, error: 'MESH_EVENT_SCHEMA_INVALID' });
+    }
+    if (!/^[0-9a-f]{32}$/u.test(String(event.eventId ?? '')) ||
+        !/^[0-9a-f]{64}$/u.test(String(event.previousDigest ?? '')) ||
+        !Number.isSafeInteger(event.originSequence) || event.originSequence < 1 ||
+        typeof event.createdAt !== 'string' || !Number.isFinite(Date.parse(event.createdAt)) ||
+        Math.abs(Date.now() - Date.parse(event.createdAt)) > CLOCK_SKEW ||
+        typeof event.eventType !== 'string' || event.eventType.length < 1 || event.eventType.length > 96 ||
+        !event.payload || typeof event.payload !== 'object' || Array.isArray(event.payload) ||
+        Buffer.byteLength(canonical(event.payload), 'utf8') > MAX_BODY) {
+      return sendJson(response, 422, { ok: false, error: 'MESH_EVENT_SCHEMA_INVALID' });
     }
 
     if (event.originNodeId !== peerId || event.originFederation !== peer.federationCode) {
