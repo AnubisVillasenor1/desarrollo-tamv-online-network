@@ -10,7 +10,7 @@ import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { authorizeEvolutionApi } from "../governance/evolution-api-auth.ts";
-import { evaluateCapability, type CapabilityEnvironment } from "./agent-capability-policy.ts";
+import { evaluateCapability, resolveCapabilityEnvironment } from "./agent-capability-policy.ts";
 import { authorizeIsabellaCapability, type IsabellaGovernanceContext, type IsabellaGovernanceResult } from "../governance/isabella-policy-gate.ts";
 import {
   MEMORY_KINDS,
@@ -57,6 +57,8 @@ export interface IsabellaApiOptions {
   model?: ModelRuntime;
   /** Test seam only; production uses the signed LATAMV policy gate. */
   governanceAuthorize?: (method: string, path: readonly string[], env: Env, now: Date) => IsabellaGovernanceResult | null;
+  /** Test seam only; production evaluates the registered capability policy. */
+  capabilityAuthorize?: typeof evaluateCapability;
   /** Trusted identity derived server-side (e.g. a verified Better Auth session). */
   governanceContext?: IsabellaGovernanceContext;
 }
@@ -297,18 +299,11 @@ export async function handleIsabellaRequest(
           ? { id: "memory.read" as const, scope: "memory:read", purpose: "isabella-mnemos-read" }
           : null;
   if (guardedCapability) {
-    const configuredEnvironment = env.NODE_ENV;
-    const environment: CapabilityEnvironment =
-      configuredEnvironment === "production"
-        ? "production"
-        : configuredEnvironment === "test"
-          ? "test"
-          : "development";
-    const capabilityDecision = evaluateCapability(guardedCapability.id, {
+    const capabilityDecision = (options.capabilityAuthorize ?? evaluateCapability)(guardedCapability.id, {
       authenticated: true,
       grantedScopes: [guardedCapability.scope],
       purpose: guardedCapability.purpose,
-      environment,
+      environment: resolveCapabilityEnvironment(env),
     });
     if (!capabilityDecision.allowed) {
       return error(403, `CAPABILITY_POLICY_${capabilityDecision.reasonCode}`, capabilityDecision.reason);

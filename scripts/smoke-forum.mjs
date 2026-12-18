@@ -164,6 +164,16 @@ async function main() {
     expect(await call(helper, "GET", "/api/forum/reports"), 403);
     expect(await call(mod, "GET", "/api/forum/reports"), 200);
     expect(await call(mod, "PATCH", `/api/forum/reports/${report.report.id}`, { action: "dismiss", note: "Revisado en la prueba automática." }), 200);
+    const dismissedInbox = expect(await call(helper, "GET", "/api/forum/notifications"), 200);
+    assert.ok(dismissedInbox.notifications.some((item) => item.type === "report_resolved" && item.topicId === topicId));
+
+    const hideReport = expect(await call(author, "POST", "/api/forum/reports", { targetType: "reply", targetId: replyId, reason }), 201);
+    expect(await call(mod, "PATCH", `/api/forum/reports/${hideReport.report.id}`, { action: "hide", note: "La respuesta infringe las reglas de la comunidad." }), 200);
+    const reporterInbox = expect(await call(author, "GET", "/api/forum/notifications"), 200);
+    assert.ok(reporterInbox.notifications.some((item) => item.type === "report_resolved" && item.replyId === replyId));
+    const replyAuthorInbox = expect(await call(helper, "GET", "/api/forum/notifications"), 200);
+    assert.ok(replyAuthorInbox.notifications.some((item) => item.type === "moderation" && item.replyId === replyId));
+    expect(await call(mod, "POST", "/api/forum/moderation", { entityType: "reply", entityId: replyId, visibility: "visible", reason: "Restauración tras validar el flujo de reporte." }), 200);
   });
   await check("moderación: ocultar, restaurar, cerrar y fijar", async () => {
     const reason = "Motivo suficiente para la prueba.";

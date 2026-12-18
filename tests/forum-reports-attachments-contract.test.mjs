@@ -59,6 +59,17 @@ test("hiding through a report writes the append-only audit in the same transacti
   assert.match(hide, /moderation_status = 'visible'/, "hide only applies to content that is still visible");
 });
 
+test("report outcomes notify reporters inside the resolution transaction", () => {
+  const hide = reportsLib.slice(reportsLib.indexOf('if (action === "hide")'));
+  const dismissStart = reportsLib.indexOf('SET status = \'dismissed\'');
+  const dismiss = reportsLib.slice(dismissStart);
+  assert.match(hide, /type: "report_resolved"/);
+  assert.match(hide, /type: "moderation"/);
+  assert.match(dismiss, /type: "report_resolved"/);
+  assert.ok(hide.indexOf("notifyForumMember") < hide.indexOf('await client.query("COMMIT")'));
+  assert.ok(dismiss.indexOf("notifyForumMember") < dismiss.indexOf('await client.query("COMMIT")'));
+});
+
 test("a moderator must give a substantive reason before hiding content", () => {
   assert.match(reportsLib, /action === "hide" && note\.length < FORUM_LIMITS\.moderationNoteMin/);
 });

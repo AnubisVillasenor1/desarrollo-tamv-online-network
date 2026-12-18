@@ -4,6 +4,7 @@ import {
   TAMV_AGENT_CAPABILITIES,
   TAMV_AGENT_POLICY_VERSION,
   evaluateCapability,
+  resolveCapabilityEnvironment,
 } from "../lib/isabella/agent-capability-policy.ts";
 
 const base = {
@@ -13,8 +14,15 @@ const base = {
   environment: "test",
 };
 
+test("deployment environment resolution preserves staging and fails closed on unknown configuration", () => {
+  assert.equal(resolveCapabilityEnvironment({ NODE_ENV: "staging" }), "staging");
+  assert.equal(resolveCapabilityEnvironment({ NODE_ENV: "production", TAMV_RUNTIME_ENV: "staging" }), "staging");
+  assert.equal(resolveCapabilityEnvironment({ NODE_ENV: "production", TAMV_RUNTIME_ENV: "stagin" }), "production");
+  assert.equal(resolveCapabilityEnvironment({ NODE_ENV: "unexpected" }), "production");
+});
+
 test("policy is versioned and registry is immutable", () => {
-  assert.equal(TAMV_AGENT_POLICY_VERSION, "tamv-agent-capability-policy/1.0.0");
+  assert.equal(TAMV_AGENT_POLICY_VERSION, "tamv-agent-capability-policy/1.1.0");
   assert.equal(Object.isFrozen(TAMV_AGENT_CAPABILITIES), true);
   assert.equal(Object.isFrozen(TAMV_AGENT_CAPABILITIES["knowledge.search"].requiredScopes), true);
 });

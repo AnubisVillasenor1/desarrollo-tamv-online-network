@@ -70,6 +70,67 @@ test("MNEMOS record reads pass the explicit memory.read capability gate", async 
   assert.equal(payload.error, "RECORD_NOT_FOUND");
 });
 
+test("a capability denial blocks Isabella dispatch before its handler runs", async () => {
+  let policyCalls = 0;
+  const request = new Request("http://localhost/api/v1/isabella/mnemos/verify", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ entry: { malformed: true } }),
+  });
+  const response = await handleIsabellaRequest(request, ["mnemos", "verify"], {
+    env,
+    corpus,
+    capabilityAuthorize: () => {
+      policyCalls += 1;
+      return {
+        allowed: false,
+        policyVersion: "tamv-agent-capability-policy/1.1.0",
+        capability: "evidence.verify",
+        reasonCode: "MISSING_SCOPE",
+        reason: "The principal lacks one or more required scopes.",
+        missingScopes: ["evidence:verify"],
+      };
+    },
+  });
+  assert.equal(policyCalls, 1);
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, "CAPABILITY_POLICY_MISSING_SCOPE");
+});
+
+test("a signed-governance denial blocks the AI Gateway adapter", async () => {
+  let generationCalls = 0;
+  const request = new Request("http://localhost/api/v1/isabella/model/chat", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ message: "Summarize this request" }),
+  });
+  const response = await handleIsabellaRequest(request, ["model", "chat"], {
+    env,
+    corpus,
+    governanceAuthorize: () => ({
+      ok: false,
+      status: 403,
+      code: "LATAMV_GOVERNANCE_DENIED",
+      reason: "No matching approval.",
+    }),
+    model: {
+      config: { model: "gateway/test-model", maxOutputTokens: 128, timeoutMs: 1_000, reasoning: "off" },
+      generate: async () => {
+        generationCalls += 1;
+        return { text: "should not be generated" };
+      },
+    },
+  });
+  assert.equal(response.status, 403);
+  assert.equal(generationCalls, 0);
+});
+
 test("internal Isabella routes reject unauthenticated callers before dispatch", async () => {
   const request = new Request("http://localhost/api/v1/isabella/orion/search", {
     method: "POST",
