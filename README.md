@@ -410,7 +410,7 @@ pnpm db:migrate:plan
 Aplicar solo con destino confirmado, respaldo, digest revisado y operador autorizado:
 
 ```bash
-pnpm db:migrate:apply
+pnpm db:migrate:apply -- --plan-digest <digest-del-plan-revisado>
 ```
 
 No ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato de migraciones](docs/database/migrations.md) antes de tocar una base compartida o productiva.

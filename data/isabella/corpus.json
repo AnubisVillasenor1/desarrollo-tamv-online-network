@@ -21,8 +21,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "51fee31be4f94a2b8445b8b94d538e9109a941db728e286681cb159398d1a57a",
-      "byteLength": 47623,
+      "sha256": "f79fdcc07cb817aea5668c5f5f86ed9b3d1960b16b32c1b6eb4a9037dd10707f",
+      "byteLength": 47667,
       "tags": [
         "institucional",
         "vision",
@@ -28364,13 +28364,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Base de datos y migraciones\n\nBase vacía:\n\n```bash\npnpm db:bootstrap\n```\n\nBase existente, primero solo lectura/plan:\n\n```bash\npnpm db:preflight\npnpm db:migrate:plan\n```\n\nAplicar solo con destino confirmado, respaldo, digest revisado y operador autorizado:\n\n```bash\npnpm db:migrate:apply\n```\n\nNo ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato de migraciones](docs/database/migrations.md) antes de tocar una base compartida o productiva.",
+      "text": "### Base de datos y migraciones\n\nBase vacía:\n\n```bash\npnpm db:bootstrap\n```\n\nBase existente, primero solo lectura/plan:\n\n```bash\npnpm db:preflight\npnpm db:migrate:plan\n```\n\nAplicar solo con destino confirmado, respaldo, digest revisado y operador autorizado:\n\n```bash\npnpm db:migrate:apply -- --plan-digest <digest-del-plan-revisado>\n```\n\nNo ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato de migraciones](docs/database/migrations.md) antes de tocar una base compartida o productiva.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "fe6c00166d900238b06f21f405ed0359ec73fe4a85dda405d86d9b6a1f8fe5a2",
+      "sha256": "d36c8fde2db5d72066ad5995d081b513c4ee50621ac0768e14a9f93c0995586e",
       "verified": true
     },
     {
