@@ -32,7 +32,9 @@ export async function POST(request: Request): Promise<Response> {
     }
     const updated = await pool.query(
       `UPDATE public.tamv_federation_nodes
-          SET agent_version = $3, capabilities = $4::jsonb
+          SET agent_version = $3,
+              capabilities = $4::jsonb,
+              last_seen_at = clock_timestamp()
         WHERE profile_id = $1 AND node_id = $2 AND status = 'active'`,
       [
         "tamv-hepta-operational-v2",
