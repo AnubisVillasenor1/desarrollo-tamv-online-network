@@ -1,9 +1,8 @@
 "use client"
 
-import Link from "next/link"
-import { ArrowUpRight, BookOpen, Users } from "lucide-react"
 import { useEffect, useState } from "react"
 import type { Locale } from "@/lib/i18n"
+import { TamvResearchTopics, type TamvResearchTopic } from "@/components/tamv-research-topics"
 
 type LocalizedText = { es: string; en: string }
 type TopicRecord = {
@@ -12,6 +11,8 @@ type TopicRecord = {
   area: string
   title: LocalizedText
   question: LocalizedText
+  contributors: LocalizedText
+  formats: LocalizedText
   modes: Array<"join" | "cocreate" | "publish" | "funding">
 }
 
@@ -30,16 +31,39 @@ function isTopicRecord(value: unknown): value is TopicRecord {
     && typeof topic.area === "string" && topic.area.length > 0 && topic.area.length <= 160
     && isLocalizedText(topic.title)
     && isLocalizedText(topic.question)
+    && isLocalizedText(topic.contributors)
+    && isLocalizedText(topic.formats)
     && Array.isArray(topic.modes)
     && topic.modes.length <= 4
     && new Set(topic.modes).size === topic.modes.length
     && topic.modes.every((mode) => mode === "join" || mode === "cocreate" || mode === "publish" || mode === "funding")
 }
 
+function toResearchTopic(record: TopicRecord): TamvResearchTopic {
+  return {
+    id: record.id,
+    slug: record.slug,
+    area: record.area,
+    titleEs: record.title.es,
+    titleEn: record.title.en,
+    questionEs: record.question.es,
+    questionEn: record.question.en,
+    contributorsEs: record.contributors.es,
+    contributorsEn: record.contributors.en,
+    formatEs: record.formats.es,
+    formatEn: record.formats.en,
+    modes: record.modes,
+  }
+}
+
+/**
+ * Loads the editorial catalog independently from the federated search and
+ * renders it through TamvResearchTopics. If the catalog API is unavailable
+ * it says so and offers a retry instead of showing simulated records.
+ */
 export function ResearchTopicCatalog({ locale = "es" }: { locale?: Locale }) {
   const english = locale === "en"
-  const [topics, setTopics] = useState<TopicRecord[]>([])
-  const [loading, setLoading] = useState(true)
+  const [topics, setTopics] = useState<TamvResearchTopic[] | null>(null)
   const [unavailable, setUnavailable] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -47,7 +71,7 @@ export function ResearchTopicCatalog({ locale = "es" }: { locale?: Locale }) {
     let active = true
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 2_500)
-    setLoading(true)
+    setTopics(null)
     setUnavailable(false)
 
     async function loadTopics() {
@@ -63,15 +87,14 @@ export function ResearchTopicCatalog({ locale = "es" }: { locale?: Locale }) {
         if (payload.version !== "1.0" || !Array.isArray(payload.records) || payload.records.length > 250 || !payload.records.every(isTopicRecord)) {
           throw new Error("catalog_invalid")
         }
-        if (active) setTopics(payload.records)
+        if (active) setTopics(payload.records.map(toResearchTopic))
       } catch {
         if (active) {
-          setTopics([])
+          setTopics(null)
           setUnavailable(true)
         }
       } finally {
         clearTimeout(timer)
-        if (active) setLoading(false)
       }
     }
 
@@ -83,32 +106,21 @@ export function ResearchTopicCatalog({ locale = "es" }: { locale?: Locale }) {
     }
   }, [attempt, locale])
 
-  if (loading) {
-    return <div className="federated-search-state" role="status">{english ? "Loading the editorial catalog…" : "Cargando el catálogo editorial…"}</div>
-  }
   if (unavailable) {
-    return <div className="federated-search-state" role="status">
-      <p>{english
-        ? "The editorial catalog is temporarily unavailable. Public research search below remains available and does not show simulated catalog records."
-        : "El catálogo editorial no está disponible temporalmente. La búsqueda pública de investigación sigue disponible y no muestra registros simulados del catálogo."}</p>
-      <button className="button button-copper" type="button" onClick={() => setAttempt((value) => value + 1)}>{english ? "Retry catalog" : "Reintentar catálogo"}</button>
-    </div>
+    return <section className="section research-topics-section"><div className="container">
+      <div className="federated-search-state" role="status">
+        <p>{english
+          ? "The editorial catalog is temporarily unavailable. Public research search below remains available and does not show simulated catalog records."
+          : "El catálogo editorial no está disponible temporalmente. La búsqueda pública de investigación sigue disponible y no muestra registros simulados del catálogo."}</p>
+        <button className="button button-copper" type="button" onClick={() => setAttempt((value) => value + 1)}>{english ? "Retry catalog" : "Reintentar catálogo"}</button>
+      </div>
+    </div></section>
   }
-  if (topics.length === 0) {
-    return <div className="federated-search-state" role="status">{english
-      ? "There are no open editorial topics published in this catalog yet."
-      : "Todavía no hay temas editoriales abiertos publicados en este catálogo."}</div>
+  if (topics === null) {
+    return <section className="section research-topics-section"><div className="container">
+      <div className="federated-search-state" role="status">{english ? "Loading the editorial catalog…" : "Cargando el catálogo editorial…"}</div>
+    </div></section>
   }
 
-  return <div className="topic-directory-grid">{topics.map((topic, index) => {
-    const href = `/investigacion/${encodeURIComponent(topic.slug)}?lang=${locale}`
-    return <article className="directory-card" key={topic.id}>
-      <div className="directory-card-top"><span>{String(index + 1).padStart(2, "0")}</span><span className="status-pill">{english ? "Proposed topic" : "Tema propuesto"}</span></div>
-      <p className="topic-area">{topic.area}</p>
-      <h2><Link href={href}>{english ? topic.title.en : topic.title.es}</Link></h2>
-      <p className="directory-question">{english ? topic.question.en : topic.question.es}</p>
-      <div className="directory-card-bottom"><span><Users aria-hidden="true" /> {english ? "Contributor profiles" : "Perfiles colaboradores"}</span><span><BookOpen aria-hidden="true" /> {topic.modes.length} {english ? "participation modes" : "formas de participar"}</span></div>
-      <Link className="text-link" href={href}>{english ? "Explore this topic" : "Explorar el tema"} <ArrowUpRight aria-hidden="true" /></Link>
-    </article>
-  })}</div>
+  return <TamvResearchTopics topics={topics} locale={locale} />
 }

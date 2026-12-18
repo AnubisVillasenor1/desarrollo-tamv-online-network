@@ -24,7 +24,8 @@ const pearl = await readFile(new URL("../app/pearl.css", import.meta.url), "utf8
 const researchPage = await readFile(new URL("../app/investigacion/page.tsx", import.meta.url), "utf8");
 const guidePage = await readFile(new URL("../app/guia/page.tsx", import.meta.url), "utf8");
 const startTour = await readFile(new URL("../components/tamv-start-tour.tsx", import.meta.url), "utf8");
-const topicCatalog = await readFile(new URL("../components/research/topic-catalog.tsx", import.meta.url), "utf8");
+const topicCatalog = await readFile(new URL("../app/investigacion/topic-catalog.tsx", import.meta.url), "utf8");
+const researchTopics = await readFile(new URL("../components/tamv-research-topics.tsx", import.meta.url), "utf8");
 const search = await readFile(new URL("../components/research-federated-search.tsx", import.meta.url), "utf8");
 
 test("central navigation separates audiences without changing server authorization", () => {
@@ -125,9 +126,12 @@ test("public research page loads its catalog independently from the federated se
   assert.match(topicCatalog, /mode === "join" \|\| mode === "cocreate" \|\| mode === "publish" \|\| mode === "funding"/);
   assert.match(topicCatalog, /topic\.modes\.length <= 4/);
   assert.match(topicCatalog, /new Set\(topic\.modes\)\.size === topic\.modes\.length/);
-  assert.match(topicCatalog, /encodeURIComponent\(topic\.slug\)/);
+  assert.match(topicCatalog, /<TamvResearchTopics topics=\{topics\} locale=\{locale\} \/>/);
+  assert.match(topicCatalog, /isLocalizedText\(topic\.contributors\)/);
+  assert.match(topicCatalog, /isLocalizedText\(topic\.formats\)/);
+  assert.match(researchTopics, /encodeURIComponent\(topic\.slug\)/);
+  assert.match(researchTopics, /No themes are available in this view/);
   assert.match(topicCatalog, /does not show simulated catalog records/);
-  assert.match(topicCatalog, /no open editorial topics published/);
   assert.match(topicCatalog, /Retry catalog/);
 });
 

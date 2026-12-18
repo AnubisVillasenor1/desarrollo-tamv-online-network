@@ -486,3 +486,227 @@ export const LIMITS: Bilingual[] = [
     en: "This document does not replace a technical, legal, social, or impact audit of the project.",
   },
 ]
+
+/**
+ * Inventario criptográfico anclado al repositorio (escaneo estático
+ * 2026-12-17 sobre lib/, app/ y components/ en *.ts/*.tsx, excluyendo este
+ * archivo). Cada entrada "implemented" cita archivos reales donde la
+ * primitiva se usa; el test de contrato verifica que esos archivos existen
+ * y contienen el token declarado, para que el inventario no derive a texto
+ * fijo. Lo que no se pudo medir se declara "not-measured", no se estima.
+ *
+ * Relación con el resto del sistema: la identidad y el ledger MSR/BookPI
+ * firman hoy con Ed25519 (clásico, vulnerable a Shor si existiera una CRQC);
+ * CROWN decide políticas y no aporta criptografía propia más allá de hashes
+ * SHA-256 de recibos. Ninguna ruta de la app principal implementa ML-KEM,
+ * ML-DSA ni SLH-DSA: el verificador MSR los rechaza (fail-closed).
+ *
+ * Conexión prevista con la calculadora on-spend (PR #34, no presente en esta
+ * rama; no duplicarla aquí): debe consumir CRYPTO_INVENTORY y
+ * moscaMigrationMargin con sus propios insumos declarados (vida útil del
+ * dato, años de migración, supuesto de CRQC), en vez de redefinir clases de
+ * exposición o la desigualdad de planificación.
+ */
+export type CryptoExposure =
+  | "shor-broken-if-crqc"
+  | "grover-reduced"
+  | "declared-unsupported"
+  | "not-detected"
+  | "not-measured"
+
+export type CryptoInventoryStatus =
+  | "implemented"
+  | "declared-unsupported"
+  | "not-detected-in-scan"
+  | "not-measured"
+
+export interface CryptoInventoryEntry {
+  id: string
+  primitive: string
+  use: Bilingual
+  exposure: CryptoExposure
+  status: CryptoInventoryStatus
+  /** Archivos del repo que evidencian el uso; vacío solo si no se midió. */
+  evidencePaths: string[]
+  /** Token que debe aparecer en al menos un archivo de evidencia. */
+  evidenceToken: string | null
+  migrationTarget: Bilingual
+}
+
+export const CRYPTO_INVENTORY_SCAN = {
+  date: "2026-12-17",
+  scope: {
+    es: "Escaneo estático de lib/, app/ y components/ (*.ts/*.tsx), excluyendo este archivo. No cubre dependencias (better-auth, jose), TLS del proveedor ni services/isabella ni security/pqc-bridge (laboratorio no conectado al tráfico de la app).",
+    en: "Static scan of lib/, app/, and components/ (*.ts/*.tsx), excluding this file. It does not cover dependencies (better-auth, jose), provider TLS, services/isabella, or security/pqc-bridge (a lab not wired into app traffic).",
+  },
+} as const
+
+export const CRYPTO_INVENTORY: CryptoInventoryEntry[] = [
+  {
+    id: "ed25519",
+    primitive: "Ed25519",
+    use: { es: "Firma de identidad MSR, votos de federación, recibos y puerta de políticas Isabella/CROWN.", en: "MSR identity signing, federation votes, receipts, and the Isabella/CROWN policy gate." },
+    exposure: "shor-broken-if-crqc",
+    status: "implemented",
+    evidencePaths: ["lib/msr/codec.ts", "lib/msr/v2/crypto.ts", "lib/governance/isabella-policy-gate.ts"],
+    evidenceToken: "ed25519",
+    migrationTarget: { es: "ML-DSA-65 declarado pero no implementado; el verificador MSR lo rechaza hoy (fail-closed).", en: "ML-DSA-65 declared but not implemented; the MSR verifier rejects it today (fail-closed)." },
+  },
+  {
+    id: "rsa-rs256",
+    primitive: "RSA RS256 (≥2048 bits)",
+    use: { es: "Firma de tokens TAMV Pass.", en: "TAMV Pass token signing." },
+    exposure: "shor-broken-if-crqc",
+    status: "implemented",
+    evidencePaths: ["lib/tamv-pass/tokens.ts", "lib/tamv-pass/verifier.ts"],
+    evidenceToken: "RS256",
+    migrationTarget: { es: "Sin ruta PQC declarada para TAMV Pass; requiere decisión de formato y rotación de claves.", en: "No declared PQC path for TAMV Pass; requires a format and key-rotation decision." },
+  },
+  {
+    id: "sha-256",
+    primitive: "SHA-256",
+    use: { es: "Hash canónico de ledger MSR/BookPI, recibos CROWN y procedencia.", en: "Canonical hashing for the MSR/BookPI ledger, CROWN receipts, and provenance." },
+    exposure: "grover-reduced",
+    status: "implemented",
+    evidencePaths: ["lib/msr/v2/canonical.ts", "lib/governance/decision-receipt.ts"],
+    evidenceToken: "sha256",
+    migrationTarget: { es: "Sin migración urgente por Grover (cota teórica ~128 bits de preimagen); vigilar colisiones y formato versionado.", en: "No urgent Grover-driven migration (theoretical ~128-bit preimage bound); watch collisions and versioned formats." },
+  },
+  {
+    id: "sha-512",
+    primitive: "SHA-512",
+    use: { es: "Huella del CLA de colaboradores e inventarios de auditoría.", en: "Collaborator CLA fingerprint and audit inventories." },
+    exposure: "grover-reduced",
+    status: "implemented",
+    evidencePaths: ["lib/collaboration/cla.ts"],
+    evidenceToken: "sha512",
+    migrationTarget: { es: "Sin migración urgente por Grover (cota teórica ~256 bits de preimagen).", en: "No urgent Grover-driven migration (theoretical ~256-bit preimage bound)." },
+  },
+  {
+    id: "hmac-sha-256",
+    primitive: "HMAC-SHA-256",
+    use: { es: "MAC simétrico de webhooks y pruebas internas; no es firma pública.", en: "Symmetric MAC for webhooks and internal proofs; not a public signature." },
+    exposure: "grover-reduced",
+    status: "implemented",
+    evidencePaths: ["lib/billing/signature.ts", "lib/account-policy-proof.ts"],
+    evidenceToken: "createHmac",
+    migrationTarget: { es: "Rotación de secretos y separación de dominios; Grover no lo rompe como a la criptografía asimétrica clásica.", en: "Secret rotation and domain separation; Grover does not break it the way Shor breaks classical asymmetric crypto." },
+  },
+  {
+    id: "aes-256-gcm",
+    primitive: "AES-256-GCM",
+    use: { es: "Cifrado autenticado de tokens ORCID y PAT.", en: "Authenticated encryption of ORCID and PAT tokens." },
+    exposure: "grover-reduced",
+    status: "implemented",
+    evidencePaths: ["lib/pat/crypto.ts", "lib/orcid/token-crypto.ts"],
+    evidenceToken: "aes-256-gcm",
+    migrationTarget: { es: "Sin migración urgente por Grover (cota teórica ~128 bits); la clave de envoltura sí depende de gestión de secretos.", en: "No urgent Grover-driven migration (theoretical ~128-bit bound); the wrapping key still depends on secret management." },
+  },
+  {
+    id: "x25519-ecdh",
+    primitive: "X25519 / ECDH / ECDSA P-256",
+    use: { es: "No detectado en el escaneo de la app principal; el texto sobre ECDSA P-256 de este informe describe fragmentos entregados, no este repo.", en: "Not detected in the main-app scan; this report's ECDSA P-256 text describes supplied fragments, not this repo." },
+    exposure: "not-detected",
+    status: "not-detected-in-scan",
+    evidencePaths: [],
+    evidenceToken: null,
+    migrationTarget: { es: "Si aparece intercambio de claves clásico, el destino es ML-KEM-768 en piloto medido.", en: "If classical key exchange appears, the target is a measured ML-KEM-768 pilot." },
+  },
+  {
+    id: "ml-dsa-slh-dsa",
+    primitive: "ML-DSA-65/87 · SLH-DSA-SHA2-128s",
+    use: { es: "Declarados como no soportados en MSR v2; el verificador los rechaza.", en: "Declared unsupported in MSR v2; the verifier rejects them." },
+    exposure: "declared-unsupported",
+    status: "declared-unsupported",
+    evidencePaths: ["lib/msr/v2/crypto.ts"],
+    evidenceToken: "DECLARED_UNSUPPORTED_SCHEMES",
+    migrationTarget: { es: "Implementación mantenida con vectores conocidos antes de aceptarlos; hoy aceptarlos sería fail-open.", en: "A maintained implementation with known-answer vectors before accepting them; accepting them today would be fail-open." },
+  },
+  {
+    id: "ml-kem",
+    primitive: "ML-KEM-768",
+    use: { es: "Ruta piloto especificada en este informe; sin implementación en la app principal.", en: "Pilot route specified in this report; no implementation in the main app." },
+    exposure: "declared-unsupported",
+    status: "declared-unsupported",
+    evidencePaths: ["lib/architecture/quantum-readiness.ts"],
+    evidenceToken: "ML-KEM-768",
+    migrationTarget: { es: "Piloto en un límite de confianza con interoperabilidad y rechazo de downgrade medidos.", en: "Pilot at one trust boundary with measured interoperability and downgrade rejection." },
+  },
+  {
+    id: "password-hashing",
+    primitive: "Hash de contraseñas (better-auth)",
+    use: { es: "Delegado a better-auth; el algoritmo y sus parámetros no están fijados en el código revisado de este repo.", en: "Delegated to better-auth; the algorithm and parameters are not pinned in the reviewed code of this repo." },
+    exposure: "not-measured",
+    status: "not-measured",
+    evidencePaths: ["lib/auth.ts"],
+    evidenceToken: "emailAndPassword",
+    migrationTarget: { es: "Medir algoritmo/parámetros reales antes de afirmar nada; no se declara Argon2id ni PBKDF2 sin evidencia.", en: "Measure the real algorithm/parameters before claiming anything; neither Argon2id nor PBKDF2 is claimed without evidence." },
+  },
+  {
+    id: "transport-tls",
+    primitive: "TLS / transporte del proveedor",
+    use: { es: "Terminación TLS y grupos de intercambio del proveedor de despliegue: fuera del escaneo.", en: "Deployment provider TLS termination and key-exchange groups: outside the scan." },
+    exposure: "not-measured",
+    status: "not-measured",
+    evidencePaths: [],
+    evidenceToken: null,
+    migrationTarget: { es: "Inventariar con el proveedor (grupos híbridos PQC ofrecidos) antes de declarar postura de transporte.", en: "Inventory with the provider (offered hybrid PQC groups) before declaring a transport posture." },
+  },
+]
+
+export function summarizeCryptoInventory(
+  entries: readonly CryptoInventoryEntry[] = CRYPTO_INVENTORY,
+): Record<CryptoExposure, number> {
+  const summary: Record<CryptoExposure, number> = {
+    "shor-broken-if-crqc": 0,
+    "grover-reduced": 0,
+    "declared-unsupported": 0,
+    "not-detected": 0,
+    "not-measured": 0,
+  }
+  for (const entry of entries) summary[entry.exposure] += 1
+  return summary
+}
+
+/**
+ * Cota teórica de Grover para búsqueda de preimagen: n bits clásicos rinden
+ * ~n/2 bits frente a un adversario cuántico ideal. Es una heurística de
+ * planificación con supuestos fuertes (oráculo ideal, sin costos de
+ * corrección de errores ni de memoria), no una medición ni una predicción.
+ */
+export function groverEffectivePreimageBits(classicalBits: number): number {
+  if (!Number.isSafeInteger(classicalBits) || classicalBits <= 0) {
+    throw new RangeError("classicalBits must be a positive safe integer")
+  }
+  return classicalBits / 2
+}
+
+export interface MoscaInputs {
+  /** Años que el dato debe seguir confidencial/íntegro. */
+  dataShelfLifeYears: number
+  /** Años que tomaría migrar el sistema. */
+  migrationYears: number
+  /** Supuesto declarado de años hasta una CRQC; TAMV no lo predice. */
+  yearsUntilCrqcAssumption: number
+}
+
+/**
+ * Desigualdad de planificación de Mosca: si vida útil + migración supera el
+ * supuesto de llegada de una CRQC, ya se está tarde para ese dato. Es una
+ * heurística de decisión con insumos declarados por quien la usa; no estima
+ * ninguna fecha de CRQC y un margen positivo no certifica seguridad.
+ * Fail-closed: insumos no finitos o negativos lanzan RangeError.
+ */
+export function moscaMigrationMargin(inputs: MoscaInputs): {
+  marginYears: number
+  atRisk: boolean
+  heuristic: true
+} {
+  const values = [inputs.dataShelfLifeYears, inputs.migrationYears, inputs.yearsUntilCrqcAssumption]
+  if (values.some((value) => !Number.isFinite(value) || value < 0)) {
+    throw new RangeError("Mosca inputs must be finite and non-negative")
+  }
+  const marginYears =
+    inputs.yearsUntilCrqcAssumption - (inputs.dataShelfLifeYears + inputs.migrationYears)
+  return { marginYears, atRisk: marginYears < 0, heuristic: true }
+}

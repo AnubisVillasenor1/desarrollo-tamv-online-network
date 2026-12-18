@@ -558,6 +558,7 @@ svg { flex-shrink: 0; }
 .topic-mode-join { border-color: #d0d7df; background: #f4f6f8; }
 .topic-mode-cocreate { border-color: #c9d5d4; background: #f2f6f4; }
 .topic-mode-publish { border-color: #e1cebd; background: #faf4ed; }
+.topic-mode-funding { border-color: #d8d2e0; background: #f5f3f8; }
 .topic-action { display: inline-flex; align-items: center; gap: 7px; width: fit-content; margin-top: auto; color: var(--navy); font-size: 10px; font-weight: 700; text-decoration-color: #b87955; text-underline-offset: 4px; }
 .topic-action svg { width: 14px; height: 14px; color: var(--copper-dark); }
 .topics-invitation { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 26px; margin-top: 29px; padding: 27px 30px; background: #132d44; color: #fffefa; }

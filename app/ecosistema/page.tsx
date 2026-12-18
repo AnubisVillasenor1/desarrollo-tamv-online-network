@@ -4,6 +4,7 @@ import { LanguageSwitch } from "@/components/shared/language-switch"
 import { PageIntro } from "@/components/shared/page-intro"
 import { EcosystemMetadataBoard } from "@/components/ecosystem-metadata-board"
 import { TamvMindMap } from "@/components/tamv-mind-map"
+import { HomeVisualBand } from "@/components/visuals/home-visual-band"
 import { resolveLocale } from "@/lib/i18n"
 
 type SearchParams = Promise<{ lang?: string }>
@@ -45,6 +46,7 @@ export default async function EcosystemPage({ searchParams }: { searchParams: Se
           <EcosystemMetadataBoard locale={locale} />
         </div>
       </section>
+      <HomeVisualBand locale={locale} />
     </TamvAppShell>
   )
 }

@@ -7,7 +7,7 @@ import { LanguageSwitch } from "@/components/shared/language-switch"
 import { PageIntro } from "@/components/shared/page-intro"
 import { resolveLocale } from "@/lib/i18n"
 import { ResearchFederatedSearch } from "@/components/research-federated-search"
-import { ResearchTopicCatalog } from "@/components/research/topic-catalog"
+import { ResearchTopicCatalog } from "./topic-catalog"
 import { OpenInvestigations } from "@/components/research/open-investigations"
 import { ResearchReviewProtocol } from "@/components/research/research-review-protocol"
 import { TamvMindMap } from "@/components/tamv-mind-map"
@@ -34,9 +34,8 @@ export default async function ResearchIndexPage({ searchParams }: { searchParams
     <TamvMindMap mapId="research" locale={locale} />
     <OpenInvestigations locale={locale} />
     <ResearchReviewProtocol locale={locale} />
+    <ResearchTopicCatalog locale={locale} />
     <section className="section public-list-section"><div className="container">
-      <div className="public-list-heading"><div><p className="eyebrow">{english ? "EDITORIAL AGENDA" : "AGENDA EDITORIAL"}</p><h2>{english ? "Six questions, multiple ways in." : "Seis preguntas, varias formas de entrar."}</h2></div><p>{english ? "Each topic includes a question, suggested contributors, and formats. The catalog is maintained as source data and served through a versioned API." : "Cada tema incluye una pregunta, perfiles que pueden aportar y formatos posibles. El catálogo se mantiene como dato fuente y se sirve mediante una API versionada."}</p></div>
-      <ResearchTopicCatalog locale={locale} />
       <div className="api-callout"><div><p className="eyebrow">{english ? "OPEN METADATA" : "METADATOS ABIERTOS"}</p><h3>{english ? "Build with the same catalog." : "Construye sobre el mismo catálogo."}</h3><p>{english ? "Read the topics from the public API or export FAIR-oriented metadata." : "Consulta los temas por API pública o descarga metadatos orientados a FAIR."}</p></div><Link className="button button-outline-light" href="/desarrolladores">{english ? "API documentation" : "Documentación API"} <ArrowUpRight aria-hidden="true" /></Link></div>
     </div></section>
     <section id="buscador-federado" className="section federated-research-section" aria-labelledby="federated-research-title">
