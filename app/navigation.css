@@ -389,3 +389,71 @@ body .site-header .utility-bar {
   color: var(--platinum) !important;
 }
 body .site-header .utility-bar .tamv-sound-toggle { color: var(--ivory); }
+
+.tamv-route-compass {
+  border-top: 1px solid color-mix(in srgb, var(--blue) 12%, var(--rule));
+  background: color-mix(in srgb, var(--blue-soft) 38%, var(--white));
+}
+
+.tamv-route-compass-inner {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(var(--container), calc(100% - 112px));
+  margin-inline: auto;
+}
+
+.tamv-route-compass-context,
+.tamv-route-compass-actions,
+.tamv-route-next {
+  display: flex;
+  align-items: center;
+}
+
+.tamv-route-compass-context { min-width: 0; gap: 12px; }
+.tamv-route-compass-kicker,
+.tamv-route-next-prefix {
+  flex: none;
+  color: var(--muted-ink);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.tamv-route-compass-copy { display: flex; min-width: 0; align-items: baseline; gap: 10px; }
+.tamv-route-compass-copy strong { flex: none; color: var(--navy); font-size: 12px; font-weight: 750; }
+.tamv-route-compass-copy > span { overflow: hidden; color: var(--muted-ink); font-size: 11px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.tamv-route-compass-actions { flex: none; gap: 14px; }
+.tamv-route-next,
+.tamv-route-help { gap: 7px; color: var(--navy); font-size: 11px; font-weight: 700; text-decoration: none; }
+.tamv-route-next { gap: 8px; }
+.tamv-route-next svg,
+.tamv-route-help svg { width: 14px; height: 14px; color: var(--blue); }
+.tamv-route-next:hover,
+.tamv-route-help:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.tamv-route-help { padding-left: 13px; border-left: 1px solid var(--rule); }
+
+@media (max-width: 980px) {
+  .tamv-route-compass-inner { width: min(var(--container), calc(100% - 72px)); }
+  .tamv-route-compass-copy > span { display: none; }
+}
+
+@media (max-width: 600px) {
+  .tamv-route-compass-inner {
+    min-height: 0;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    padding-block: 8px;
+  }
+  .tamv-route-compass-context { gap: 8px; }
+  .tamv-route-compass-kicker,
+  .tamv-route-next-prefix { display: none; }
+  .tamv-route-compass-copy strong { font-size: 11px; }
+  .tamv-route-compass-actions { width: 100%; justify-content: space-between; gap: 8px; }
+  .tamv-route-next,
+  .tamv-route-help { gap: 4px; font-size: 10px; }
+  .tamv-route-help { padding-left: 9px; }
+}
