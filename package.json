@@ -88,7 +88,8 @@
     "redhat:test": "node --test tests/redhat-oauth-client.test.mjs",
     "media:check": "node scripts/check-media-registry.mjs",
     "hepta:nodes:bootstrap": "node services/federation-node/scripts/bootstrap-seven-nodes.mjs",
-    "hepta:mesh:test": "node --test tests/federation-mesh.e2e.test.mjs"
+    "hepta:mesh:test": "node --test tests/federation-mesh.e2e.test.mjs",
+    "hepta:activate": "node scripts/bootstrap-heptafederation.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.201",
