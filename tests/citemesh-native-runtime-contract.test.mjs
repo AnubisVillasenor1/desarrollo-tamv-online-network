@@ -32,6 +32,11 @@ test("migration persists rooms, membership, regional SFUs, QoE samples and anti-
   }
   assert.match(migration, /sample_idempotency_key text[^,]*UNIQUE/);
   assert.match(migration, /last_seen_at timestamptz NOT NULL/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.citemesh_sfu_heartbeat_nonces \([\s\S]*?nonce text NOT NULL[\s\S]*?expires_at timestamptz NOT NULL[\s\S]*?PRIMARY KEY \(node_id, nonce\)/);
+  assert.match(migration, /REVOKE ALL ON public\.citemesh_rooms FROM PUBLIC, anon, authenticated, service_role/);
+  assert.equal((migration.match(/\bBEGIN;/g) ?? []).length, 1);
+  assert.equal((migration.match(/\bCOMMIT;/g) ?? []).length, 1);
+  assert.ok(migration.trimEnd().endsWith("COMMIT;"));
 });
 
 test("regional runtime uses native mediasoup and configured pipe relays", () => {
@@ -76,7 +81,7 @@ test("the join portal probes regional health and the iframe token is not encoded
   assert.match(portal, /new URL\(\"\/healthz\", node\.httpUrl\)/);
   assert.match(portal, /chooseCitemeshSfuRegion/);
   assert.match(portal, /postMessage/);
-  assert.match(portal, /token: join\.token/);
+  assert.match(portal, /token: joinToken/);
   assert.doesNotMatch(portal, /src=\{[^}]*\btoken\b/i);
 });
 

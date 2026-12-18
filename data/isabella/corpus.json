@@ -1312,8 +1312,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "6beb9516387269a5750bb2cf88d15419b39fe5d6469a1ced18f2ed3ccdb46eaf",
-      "byteLength": 54154,
+      "sha256": "1bfa3bc37e6de2a59f658f0ebb9ce0d878c668e6f7ad495e7495aed41b56ec2b",
+      "byteLength": 54075,
       "tags": [
         "institucional",
         "vision",
@@ -28504,13 +28504,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## CITEMESH — malla nativa de medios en tiempo real\n\nCITEMESH incorpora un servicio SFU regional propio basado en mediasoup/WebRTC, cliente mediasoup-client, relays interregionales SRTP, selección de ruta a partir de RTT medido, adaptación de capa de vídeo e instrumentación de calidad. Los nodos regionales no se consideran activos por existir en configuración: requieren heartbeats autenticados recientes. La llamada real requiere HTTPS/WSS, puertos UDP y conectividad entre peers desplegados.\n\n- Portal de salas autenticado: `/citemesh`\n- Sala de audio/vídeo: `/citemesh/rooms/:roomId`\n- Monitor de SFU y QoE: `/citemesh/monitoring` (admin)\n- Servicio de medios: `services/citemesh-sfu/`\n- Arquitectura y runbook: `docs/architecture/citemesh-native-media-mesh-v1.md`\n- CI del paquete SFU: `.github/workflows/citemesh-sfu-ci.yml`\n\nLa migración `0048_citemesh_native_media_mesh.sql` debe aplicarse antes del despliegue. La rama incluye código y pruebas; no implica que los secretos, DNS, puertos UDP, regiones ni proveedores de modelo estén configurados en producción.",
+      "text": "## CITEMESH — malla nativa de medios en tiempo real\n\nCITEMESH incorpora un servicio SFU regional propio basado en mediasoup/WebRTC, cliente mediasoup-client, relays interregionales SRTP, selección de ruta a partir de RTT medido, adaptación de capa de vídeo e instrumentación de calidad. Los nodos regionales no se consideran activos por existir en configuración: requieren heartbeats autenticados recientes. La llamada real requiere HTTPS/WSS, puertos UDP y conectividad entre peers desplegados.\n\n- Portal de salas autenticado: `/citemesh`\n- Sala de audio/vídeo: `/citemesh/rooms/:roomId`\n- Monitor de SFU y QoE: `/citemesh/monitoring` (admin)\n- Servicio de medios: `services/citemesh-sfu/`\n- CI del paquete SFU: `.github/workflows/citemesh-sfu-ci.yml`\n\nLa migración `0048_citemesh_native_media_mesh.sql` debe aplicarse antes del despliegue. La rama incluye código y pruebas; no implica que los secretos, DNS, puertos UDP, regiones ni proveedores de modelo estén configurados en producción.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "b688a048f87f75a64bb9ee6cde596268c1d0bd63152e0fa9dcab242154d233e7",
+      "sha256": "6fa4e606b24147016e7443831f3dfff658dea88a5aad8a2c65496051a591588c",
       "verified": true
     },
     {

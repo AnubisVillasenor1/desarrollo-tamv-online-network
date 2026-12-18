@@ -55,7 +55,7 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
   const initSentForNode = useRef(new Set<string>());
   const lastPersistedAt = useRef(0);
   const [join, setJoin] = useState<JoinResponse | null>(null);
-  const [candidates, setCandidates] = useState<CitemeshRouteCandidate[]>([]);
+  const [candidates, setCandidates] = useState<readonly CitemeshRouteCandidate[]>([]);
   const [candidateIndex, setCandidateIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
@@ -162,6 +162,7 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
 
   useEffect(() => {
     if (!selected || !selectedOrigin || !join || !iframeRef.current) return;
+    const joinToken = join.token;
     function onMessage(event: MessageEvent<unknown>) {
       if (!iframeRef.current || event.source !== iframeRef.current.contentWindow || event.origin !== selectedOrigin) return;
       if (!event.data || typeof event.data !== "object" || !("type" in event.data)) return;
@@ -177,7 +178,7 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
         initSentForNode.current.add(selected.node.nodeId);
         iframeRef.current.contentWindow?.postMessage({
           type: "citemesh.init",
-          token: join.token,
+          token: joinToken,
           roomId,
           region: {
             nodeId: selected.node.nodeId,
@@ -294,7 +295,8 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
             sandbox="allow-scripts allow-same-origin"
             referrerPolicy="no-referrer"
             onLoad={() => {
-              if (!iframeRef.current || !selectedOrigin || !join ||
+              const joinToken = join?.token;
+              if (!iframeRef.current || !selectedOrigin || !joinToken ||
                   initSentForNode.current.has(selected.node.nodeId)) return;
               // load fires after the regional module client has executed. This
               // recovers the init handshake if the child's first "ready" event
@@ -302,7 +304,7 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
               initSentForNode.current.add(selected.node.nodeId);
               iframeRef.current.contentWindow?.postMessage({
                 type: "citemesh.init",
-                token: join.token,
+          token: joinToken,
                 roomId,
                 region: {
                   nodeId: selected.node.nodeId,
