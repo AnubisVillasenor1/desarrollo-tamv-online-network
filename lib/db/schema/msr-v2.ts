@@ -65,7 +65,9 @@ export const msrReceipts = pgTable(
     canonicalPayloadHash: varchar("canonical_payload_hash", { length: 64 }).notNull(),
     checkpointRoot: varchar("checkpoint_root", { length: 71 }),
     merkleLeafIndex: bigint("merkle_leaf_index", { mode: "number" }),
-    evidenceState: varchar("evidence_state", { length: 32 }).notNull(),
+    evidenceState: varchar("evidence_state", { length: 32 })
+      .$type<"AUTHORIZED" | "COMMITTED" | "FINALIZED" | "MANUAL_REVIEW" | "REJECTED">()
+      .notNull(),
     signatureAlgorithm: varchar("signature_algorithm", { length: 32 }).notNull(),
     signatureValue: text("signature_value").notNull(),
     publicKeyFingerprint: varchar("public_key_fingerprint", { length: 64 }).notNull(),
