@@ -21,8 +21,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "bf88d45375425183ef020adad30f3b97fe4bb3f511d4e2a9f9e5867ba28f54d5",
-      "byteLength": 47445,
+      "sha256": "51fee31be4f94a2b8445b8b94d538e9109a941db728e286681cb159398d1a57a",
+      "byteLength": 47623,
       "tags": [
         "institucional",
         "vision",
@@ -28304,13 +28304,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Análisis total del árbol actual\n\nConteos estáticos del árbol `633a340`, excluyendo `.git`, `node_modules` y `.next`. Son inventario, no porcentaje de funcionamiento.\n\n| Superficie | Conteo observado | Lectura correcta |\n|---|---:|---|\n| Archivos versionados en el árbol analizado | 4.134 | Tamaño del monorepo; incluye un servicio Isabella vendorizado muy grande |\n| Páginas Next.js (`app/**/page.tsx`) | 89 | Superficies de interfaz declaradas en rutas |\n| Route Handlers (`app/api/**/route.ts`) | 180 | Endpoints implementados como archivos; no todos tienen prueba de ejecución |\n| Componentes React en `components/` | 153 archivos `.tsx` | Biblioteca de interfaz; conexión y uso varían por componente |\n| Módulos TypeScript en `lib/` | 284 archivos `.ts`/`.tsx` | Dominio, seguridad, datos, gobernanza y servicios internos |\n| Migraciones SQL | 55 archivos, numeración 0000–0050 | Esquema versionado; no prueba aplicación en producción |\n| Archivos de test raíz | 244 `tests/*.test.mjs` + 1 en `scripts/tests/` | Inventario de suites; el número de casos depende de la corrida |\n| Documentos Markdown en `docs/` | 303 | Especificaciones, auditorías, contratos y runbooks |\n| Claves en `.env.example` | 157 nombres únicos | Contrato de configuración; no prueba valores productivos |\n| Workflows GitHub | 14 | CI, CodeQL, secretos, licencias, Isabella, PQC, Vercel y otros |\n| Servicios en `services/` | 4 | `citemesh-sfu`, `federation-node`, `isabella`, `latido-g` |\n\nLa auditoría del 17 de diciembre sobre la base anterior encontró 0 TODO/FIXME reales en `app/`/`lib/`, 0 enlaces muertos en las superficies auditadas, 0 formularios sin destino y 0 mocks presentados como reales. La deuda principal no era de stubs: era cableado incompleto, duplicación entre subproyectos, taxonomías federadas divergentes, derivados que derivan entre ramas y compuertas externas sin cerrar. La misión posterior reparó sintaxis que rompía build/tests, conectó componentes restaurados, implementó notificaciones, mejoró HCU e Isabella ML, inventarió el puente quantum y fusionó federación, adjuntos, gobernanza UX, malla nativa y CITEMESH.",
+      "text": "## Análisis total del árbol actual\n\nConteos estáticos del árbol `633a340`, excluyendo `.git`, `node_modules` y `.next`. Son inventario, no porcentaje de funcionamiento.\n\n| Superficie | Conteo observado | Lectura correcta |\n|---|---:|---|\n| Archivos versionados en el árbol analizado | 4.134 | Tamaño del monorepo; incluye un servicio Isabella vendorizado muy grande |\n| Páginas Next.js (`app/**/page.tsx`) | 89 | Superficies de interfaz declaradas en rutas |\n| Route Handlers (`app/api/**/route.ts`) | 180 | Endpoints implementados como archivos; no todos tienen prueba de ejecución |\n| Componentes React en `components/` | 153 archivos `.tsx` | Biblioteca de interfaz; conexión y uso varían por componente |\n| Módulos TypeScript en `lib/` | 284 archivos `.ts`/`.tsx` | Dominio, seguridad, datos, gobernanza y servicios internos |\n| Migraciones SQL | 55 archivos, numeración 0000–0050 | Esquema versionado; no prueba aplicación en producción |\n| Archivos de test raíz | 244 `tests/*.test.mjs` + 1 en `scripts/tests/` | Inventario de suites; el número de casos depende de la corrida |\n| Documentos Markdown en `docs/` | 303 | Especificaciones, auditorías, contratos y runbooks |\n| Claves en `.env.example` | 159 nombres únicos | Contrato de configuración; no prueba valores productivos |\n| Workflows GitHub | 14 | CI, CodeQL, secretos, licencias, Isabella, PQC, Vercel y otros |\n| Servicios en `services/` | 4 | `citemesh-sfu`, `federation-node`, `isabella`, `latido-g` |\n\nLa auditoría del 17 de diciembre sobre la base anterior encontró 0 TODO/FIXME reales en `app/`/`lib/`, 0 enlaces muertos en las superficies auditadas, 0 formularios sin destino y 0 mocks presentados como reales. La deuda principal no era de stubs: era cableado incompleto, duplicación entre subproyectos, taxonomías federadas divergentes, derivados que derivan entre ramas y compuertas externas sin cerrar. La misión posterior reparó sintaxis que rompía build/tests, conectó componentes restaurados, implementó notificaciones, mejoró HCU e Isabella ML, inventarió el puente quantum y fusionó federación, adjuntos, gobernanza UX, malla nativa y CITEMESH.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "045498307109500fc0062d8a94b3b5b4f79abba5ce898762d171d802d7d67e5c",
+      "sha256": "15f9fea6d04587119cbb186806fc61ab35533a288e0e0a6bbc96bca8aa964e44",
       "verified": true
     },
     {
@@ -28514,13 +28514,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### HCU y puente quantum\n\nHCU ofrece exploración visual y territorial, grafo de conocimiento, endpoints compute-only de especificación/lint/replay y auditoría A1–A7 de adjuntos. La visualización 3D mejorada usa Canvas con proyección y controles accesibles; no se presenta como WebGL si el lienzo no lo es, ni como evidencia causal o predicción validada.\n\nEl puente quantum es preparación defensiva: inventario criptográfico anclado a archivos, primitivas expuestas a Shor/Grover clasificadas, heurísticas declaradas, calculadora de riesgo on-spend y ruta PQC especificada. ML-KEM/ML-DSA no están implementados como criptografía poscuántica operativa; el runtime debe rechazar o declarar no soportado lo que no implementa. No se predicen fechas CRQC ni se afirma capacidad cuántica.",
+      "text": "### HCU y puente quantum\n\nEl Observatorio HCU ofrece exploración visual y territorial, grafo de conocimiento, endpoints compute-only de especificación/lint/replay y auditoría A1–A7 de adjuntos; su contrato y la separación respecto del corpus institucional `graph.js` están en [docs/architecture/hcu-observatory-v2.md](docs/architecture/hcu-observatory-v2.md). La visualización 3D mejorada usa Canvas con proyección y controles accesibles; no se presenta como WebGL si el lienzo no lo es, ni como evidencia causal o predicción validada.\n\nEl puente quantum es preparación defensiva: inventario criptográfico anclado a archivos, primitivas expuestas a Shor/Grover clasificadas, heurísticas declaradas, calculadora de riesgo on-spend y ruta PQC especificada. ML-KEM/ML-DSA no están implementados como criptografía poscuántica operativa; el runtime debe rechazar o declarar no soportado lo que no implementa. No se predicen fechas CRQC ni se afirma capacidad cuántica.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "95d9f670f02611164efef3cb4e3c9ff880c30110b0b376f95233e374ad6fea20",
+      "sha256": "0c17d52a93ae4708b96d8b1c03ea1e5a78218e425a55440ed5a78f310be7c4b1",
       "verified": true
     },
     {
@@ -28619,13 +28619,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Licencias, uso y contribución\n\nEste es un **licenciamiento híbrido por alcance**. El código original se ofrece bajo Apache-2.0 según [LICENSE](LICENSE); la documentación narrativa original bajo CC BY 4.0 según [LICENSE-DOCS](LICENSE-DOCS); ODbL-1.0 solo aplica a datasets identificados expresamente y liberados con manifiesto; `services/isabella/` es propietario, todos los derechos reservados, y no se ofrece como open-source. Activos de terceros conservan sus licencias y avisos. Revisa [LICENSES.md](LICENSES.md) y [LICENSES/README.md](LICENSES/README.md) antes de reutilizar o redistribuir.\n\nLos perfiles, DOI y referencias de indexación no se interpretan como certificación de OpenAIRE ni como aval institucional. La referencia al Servidor MCP de investigación alphaXiv describe una superficie técnica documentada; no acredita credenciales, conexión activa ni despliegue.\n\nContribuye según [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) y [GOVERNANCE.md](GOVERNANCE.md). Para vulnerabilidades sigue [SECURITY.md](SECURITY.md) y no publiques secretos, datos personales ni detalles explotables antes de coordinar corrección.",
+      "text": "## Licencias, uso y contribución\n\nEste es un **licenciamiento híbrido por alcance**. El software original se ofrece bajo Apache-2.0 según [LICENSE](LICENSE); la documentación propia usa CC BY 4.0 según [LICENSE-DOCS](LICENSE-DOCS); ODbL-1.0 solo aplica a datasets identificados expresamente y liberados con manifiesto; `services/isabella/` es propietario, todos los derechos reservados, y no se ofrece como open-source. Los activos de terceros conservan sus avisos y condiciones. Revisa [LICENSES.md](LICENSES.md) y [LICENSES/README.md](LICENSES/README.md) antes de reutilizar o redistribuir.\n\nLos perfiles, DOI y referencias de indexación no se interpretan como certificación de OpenAIRE ni como aval institucional. La referencia al Servidor MCP de investigación alphaXiv describe una superficie técnica documentada; no acredita credenciales, conexión activa ni despliegue.\n\nContribuye según [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) y [GOVERNANCE.md](GOVERNANCE.md). Para vulnerabilidades sigue [SECURITY.md](SECURITY.md) y no publiques secretos, datos personales ni detalles explotables antes de coordinar corrección.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "51803d15d183635e1958098ff9e7c85f0638baee1c5e038a6afdfddf533e1b6c",
+      "sha256": "e9e46378e4e2743c8918d0b2033285f96d89ec1bd36d20a2bf39ea6be00c4cc6",
       "verified": true
     },
     {
@@ -28874,13 +28874,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Variables de entorno\n\n`.env.example` documenta **157 nombres únicos**. No se publican valores. Grupos principales:\n\n| Grupo | Nombres representativos | Uso |\n|---|---|---|\n| Base de datos | `DATABASE_URL`, `POSTGRES_URL`, `POSTGRES_PRISMA_URL`, `POSTGRES_URL_NON_POOLING`, `PG_POOL_MAX` | PostgreSQL y pool |\n| Auth y origen | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `APP_URL`, `BASE_URL` | Sesión y origen canónico |\n| Correo | `RESEND_API_KEY`, `RESEND_EMAIL_DOMAIN`, `AUTH_EMAIL_FROM`, `AUTH_EMAIL_REPLY_TO` | Auth y notificaciones |\n| MSR/BookPI | `MSR_V2_SIGNING_PRIVATE_KEY`, `BOOKPI_INTEGRITY_SECRET`, `TAMV_BOOKPI_OUTBOX_TOKEN`, `MSR_OUTBOX_HMAC_SECRET` | Firma, outbox y evidencia |\n| Identidad | `TAMV_PASS_PRIVATE_KEY_B64`, `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET`, `ORCID_TOKEN_ENCRYPTION_KEY` | TAMV Pass y ORCID |\n| Isabella/IA | `TAMV_ISABELLA_MODEL`, `TAMV_ISABELLA_FEDERATED_EXECUTION`, `TAMV_ISABELLA_EXECUTOR_MODEL`, `TAMV_ISABELLA_EXECUTOR_TOKEN` | Modelo externo y F5 |\n| Federación | `TAMV_FEDERATION_CONTROL_PLANE_URL`, `TAMV_F1_NODE_PRIVATE_KEY_FILE` … `TAMV_F7_NODE_PRIVATE_KEY_FILE`, `TAMV_KNOWLEDGE_EXECUTOR_URL` | Nodos F1–F7 y F4 |\n| CITEMESH | `CITEMESH_JOIN_TOKEN_SECRET`, `CITEMESH_CONTROL_PLANE_SECRET`, `CITEMESH_SFU_ORIGINS` | Salas, SFU y orígenes |\n| Pagos | `TAMV_BILLING_MODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, banderas legales/fiscales | Checkout solo con aprobación |\n| Operación | `CRON_SECRET`, `TAMV_INTERNAL_API_TOKEN`, `TAMV_ADMIN_BOOTSTRAP_TOKEN`, `GITHUB_WEBHOOK_SECRET` | Cron, APIs internas y webhooks |\n| Integraciones | `FIGSHARE_API_TOKEN`, `REDHAT_CLIENT_ID`, `REDHAT_CLIENT_SECRET`, `LATIDO_G_TOKEN` | Puentes opcionales |\n\nLos secretos productivos viven en el gestor de la plataforma. Las claves privadas de nodos viven solo en el host del nodo; el control plane registra claves públicas.",
+      "text": "### Variables de entorno\n\n`.env.example` documenta **159 nombres únicos**. No se publican valores. Grupos principales:\n\n| Grupo | Nombres representativos | Uso |\n|---|---|---|\n| Base de datos | `DATABASE_URL`, `POSTGRES_URL`, `POSTGRES_PRISMA_URL`, `POSTGRES_URL_NON_POOLING`, `PG_POOL_MAX` | PostgreSQL y pool |\n| Auth y origen | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `APP_URL`, `BASE_URL` | Sesión y origen canónico |\n| Correo | `RESEND_API_KEY`, `RESEND_EMAIL_DOMAIN`, `AUTH_EMAIL_FROM`, `AUTH_EMAIL_REPLY_TO` | Auth y notificaciones |\n| MSR/BookPI | `MSR_V2_SIGNING_PRIVATE_KEY`, `BOOKPI_INTEGRITY_SECRET`, `TAMV_BOOKPI_OUTBOX_TOKEN`, `MSR_OUTBOX_HMAC_SECRET` | Firma, outbox y evidencia |\n| Identidad | `TAMV_PASS_PRIVATE_KEY_B64`, `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET`, `ORCID_TOKEN_ENCRYPTION_KEY` | TAMV Pass y ORCID |\n| Isabella/IA | `TAMV_ISABELLA_MODEL`, `TAMV_ISABELLA_FEDERATED_EXECUTION`, `TAMV_ISABELLA_EXECUTOR_MODEL`, `TAMV_ISABELLA_EXECUTOR_TOKEN` | Modelo externo y F5 |\n| Federación | `TAMV_FEDERATION_CONTROL_PLANE_URL`, `TAMV_F1_NODE_PRIVATE_KEY_FILE` … `TAMV_F7_NODE_PRIVATE_KEY_FILE`, `TAMV_KNOWLEDGE_EXECUTOR_URL` | Nodos F1–F7 y F4 |\n| CITEMESH | `CITEMESH_JOIN_TOKEN_SECRET`, `CITEMESH_CONTROL_PLANE_SECRET`, `CITEMESH_SFU_ORIGINS` | Salas, SFU y orígenes |\n| Pagos | `TAMV_BILLING_MODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, banderas legales/fiscales | Checkout solo con aprobación |\n| Operación | `CRON_SECRET`, `TAMV_INTERNAL_API_TOKEN`, `TAMV_ADMIN_BOOTSTRAP_TOKEN`, `GITHUB_WEBHOOK_SECRET` | Cron, APIs internas y webhooks |\n| Integraciones | `FIGSHARE_API_TOKEN`, `REDHAT_CLIENT_ID`, `REDHAT_CLIENT_SECRET`, `LATIDO_G_TOKEN` | Puentes opcionales |\n\nLos secretos productivos viven en el gestor de la plataforma. Las claves privadas de nodos viven solo en el host del nodo; el control plane registra claves públicas.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "c1e2a1271e12001e41ad6093ac1d20e842529bd916490a2bcea56f1f530139f1",
+      "sha256": "f38b7f877484d7336677c5b8fb2e406fdc01afdbca163689528853e48c6a9bbe",
       "verified": true
     },
     {

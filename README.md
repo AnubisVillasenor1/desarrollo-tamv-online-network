@@ -71,7 +71,7 @@ Conteos estáticos del árbol `633a340`, excluyendo `.git`, `node_modules` y `.n
 | Migraciones SQL | 55 archivos, numeración 0000–0050 | Esquema versionado; no prueba aplicación en producción |
 | Archivos de test raíz | 244 `tests/*.test.mjs` + 1 en `scripts/tests/` | Inventario de suites; el número de casos depende de la corrida |
 | Documentos Markdown en `docs/` | 303 | Especificaciones, auditorías, contratos y runbooks |
-| Claves en `.env.example` | 157 nombres únicos | Contrato de configuración; no prueba valores productivos |
+| Claves en `.env.example` | 159 nombres únicos | Contrato de configuración; no prueba valores productivos |
 | Workflows GitHub | 14 | CI, CodeQL, secretos, licencias, Isabella, PQC, Vercel y otros |
 | Servicios en `services/` | 4 | `citemesh-sfu`, `federation-node`, `isabella`, `latido-g` |
 
@@ -180,7 +180,7 @@ Límites que se mantienen: no es blockchain pública; `PREPARED` o `LOCAL_DURABL
 
 ### HCU y puente quantum
 
-HCU ofrece exploración visual y territorial, grafo de conocimiento, endpoints compute-only de especificación/lint/replay y auditoría A1–A7 de adjuntos. La visualización 3D mejorada usa Canvas con proyección y controles accesibles; no se presenta como WebGL si el lienzo no lo es, ni como evidencia causal o predicción validada.
+El Observatorio HCU ofrece exploración visual y territorial, grafo de conocimiento, endpoints compute-only de especificación/lint/replay y auditoría A1–A7 de adjuntos; su contrato y la separación respecto del corpus institucional `graph.js` están en [docs/architecture/hcu-observatory-v2.md](docs/architecture/hcu-observatory-v2.md). La visualización 3D mejorada usa Canvas con proyección y controles accesibles; no se presenta como WebGL si el lienzo no lo es, ni como evidencia causal o predicción validada.
 
 El puente quantum es preparación defensiva: inventario criptográfico anclado a archivos, primitivas expuestas a Shor/Grover clasificadas, heurísticas declaradas, calculadora de riesgo on-spend y ruta PQC especificada. ML-KEM/ML-DSA no están implementados como criptografía poscuántica operativa; el runtime debe rechazar o declarar no soportado lo que no implementa. No se predicen fechas CRQC ni se afirma capacidad cuántica.
 
@@ -417,7 +417,7 @@ No ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato d
 
 ### Variables de entorno
 
-`.env.example` documenta **157 nombres únicos**. No se publican valores. Grupos principales:
+`.env.example` documenta **159 nombres únicos**. No se publican valores. Grupos principales:
 
 | Grupo | Nombres representativos | Uso |
 |---|---|---|
@@ -515,7 +515,7 @@ Los secretos productivos viven en el gestor de la plataforma. Las claves privada
 
 ## Licencias, uso y contribución
 
-Este es un **licenciamiento híbrido por alcance**. El código original se ofrece bajo Apache-2.0 según [LICENSE](LICENSE); la documentación narrativa original bajo CC BY 4.0 según [LICENSE-DOCS](LICENSE-DOCS); ODbL-1.0 solo aplica a datasets identificados expresamente y liberados con manifiesto; `services/isabella/` es propietario, todos los derechos reservados, y no se ofrece como open-source. Activos de terceros conservan sus licencias y avisos. Revisa [LICENSES.md](LICENSES.md) y [LICENSES/README.md](LICENSES/README.md) antes de reutilizar o redistribuir.
+Este es un **licenciamiento híbrido por alcance**. El software original se ofrece bajo Apache-2.0 según [LICENSE](LICENSE); la documentación propia usa CC BY 4.0 según [LICENSE-DOCS](LICENSE-DOCS); ODbL-1.0 solo aplica a datasets identificados expresamente y liberados con manifiesto; `services/isabella/` es propietario, todos los derechos reservados, y no se ofrece como open-source. Los activos de terceros conservan sus avisos y condiciones. Revisa [LICENSES.md](LICENSES.md) y [LICENSES/README.md](LICENSES/README.md) antes de reutilizar o redistribuir.
 
 Los perfiles, DOI y referencias de indexación no se interpretan como certificación de OpenAIRE ni como aval institucional. La referencia al Servidor MCP de investigación alphaXiv describe una superficie técnica documentada; no acredita credenciales, conexión activa ni despliegue.
 
