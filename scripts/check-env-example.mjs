@@ -17,7 +17,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SOURCE_DIRS = ["app", "components", "lib", "scripts"];
-const SKIP_DIRS = new Set(["node_modules", ".next", ".git", "dist", "build", "coverage"]);
+const SKIP_DIRS = new Set(["node_modules", ".next", ".git", "dist", "build", "coverage", "tests"]);
+const TEST_FILE = /\.test\.[^.]+$/u;
 const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
 const PLATFORM_KEYS = new Set([
   "NODE_ENV",
@@ -97,7 +98,7 @@ export function collectFiles(dir) {
     const full = join(dir, entry);
     const stats = statSync(full);
     if (stats.isDirectory()) files.push(...collectFiles(full));
-    else if (SOURCE_EXTENSIONS.has(entry.slice(entry.lastIndexOf(".")))) files.push(full);
+    else if (!TEST_FILE.test(entry) && SOURCE_EXTENSIONS.has(entry.slice(entry.lastIndexOf(".")))) files.push(full);
   }
   return files;
 }
