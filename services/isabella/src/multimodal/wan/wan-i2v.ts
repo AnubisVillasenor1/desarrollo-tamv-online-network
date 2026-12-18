@@ -202,7 +202,31 @@ export class WANClient extends EventEmitter {
     };
 
     if (input.path) result.path = input.path;
-    if (input.url) result.url = input.url;
+    if (input.url) {
+      let space: URL;
+      let image: URL;
+      try {
+        space = new URL(this.config.spaceUrl);
+        image = new URL(input.url);
+      } catch {
+        throw new Error('IMAGE_URL_INVALID');
+      }
+
+      if (space.protocol !== 'https:' || space.username || space.password) {
+        throw new Error('WAN_SPACE_URL_INVALID');
+      }
+      if (image.protocol !== 'https:') {
+        throw new Error('IMAGE_URL_SCHEME_NOT_ALLOWED');
+      }
+      if (
+        image.username ||
+        image.password ||
+        image.origin !== space.origin
+      ) {
+        throw new Error('IMAGE_URL_ORIGIN_NOT_ALLOWED');
+      }
+      result.url = image.toString();
+    }
     if (input.base64) {
       // Upload base64 and get path
       // This would need to be handled before calling generate
