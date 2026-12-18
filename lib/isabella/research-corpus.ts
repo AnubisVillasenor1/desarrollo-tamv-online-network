@@ -64,7 +64,9 @@ function loadChunks(root: string, now = Date.now()): { status: "available"; chun
 }
 
 function scoreChunk(row: ResearchChunk, queryTokens: string[], documentFrequency: Map<string, number>, total: number): { score: number; matched: string[] } {
-  const text = [row.metadata.title, row.metadata.authors?.join(" "), row.content, row.metadata.tags?.join(" ")].filter(Boolean).join(" ");
+  const authors = Array.isArray(row.metadata.authors) ? row.metadata.authors.join(" ") : "";
+  const tags = Array.isArray(row.metadata.tags) ? row.metadata.tags.join(" ") : "";
+  const text = [row.metadata.title, authors, row.content, tags].filter(Boolean).join(" ");
   const tokens = tokenize(text);
   if (!tokens.length) return { score: 0, matched: [] };
   const counts = new Map();
@@ -92,7 +94,8 @@ export function retrieveResearchContext(query: string, { root = process.cwd(), n
   if (!queryTokens.length) return { status: "no_match", citations: [], context: [], corpusSha256: loaded.corpusSha256 };
   const df = new Map();
   for (const row of loaded.chunks) {
-    const set = new Set(tokenize([row.metadata.title, row.content, row.metadata.tags?.join(" ")].filter(Boolean).join(" ")));
+    const tags = Array.isArray(row.metadata.tags) ? row.metadata.tags.join(" ") : "";
+    const set = new Set(tokenize([row.metadata.title, row.content, tags].filter(Boolean).join(" ")));
     for (const token of queryTokens) if (set.has(token)) df.set(token, (df.get(token) ?? 0) + 1);
   }
   const ranked = loaded.chunks.map((row) => ({ row, ...scoreChunk(row, queryTokens, df, loaded.chunks.length) }))
