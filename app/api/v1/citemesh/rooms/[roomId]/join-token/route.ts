@@ -51,13 +51,13 @@ export async function POST(request: Request, context: Context): Promise<Response
 
   try {
     const lookup = await pool.query(
-      \`SELECT r.room_id, r.title, r.visibility, r.status, r.created_by,
+      `SELECT r.room_id, r.title, r.visibility, r.status, r.created_by,
               m.role AS member_role
          FROM public.citemesh_rooms r
          LEFT JOIN public.citemesh_room_members m
            ON m.room_id = r.room_id AND m.user_id = $2
         WHERE r.room_id = $1
-        LIMIT 1\`,
+        LIMIT 1`,
       [roomId, session.user.id],
     );
     const room = lookup.rows[0] as {
