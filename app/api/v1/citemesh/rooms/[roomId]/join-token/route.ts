@@ -4,6 +4,7 @@ import { pool } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { apiError, isSameOriginRequest } from "@/lib/http";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { resolveCitemeshSfuOrigins, validateCitemeshSfuEndpoint } from "@/lib/citemesh/sfu-origins";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -76,17 +77,38 @@ export async function POST(request: Request, context: Context): Promise<Response
       return apiError("No tienes permiso para entrar en esta sala privada.", 404);
     }
 
+    const originPolicy = resolveCitemeshSfuOrigins(process.env.CITEMESH_SFU_ORIGINS);
+    if (!originPolicy.ok) {
+      return apiError(
+        originPolicy.reason === "not_configured"
+          ? "CITEMESH_SFU_ORIGINS no está configurado."
+          : "CITEMESH_SFU_ORIGINS contiene valores inválidos.",
+        503,
+      );
+    }
+
     const nodeResult = await pool.query(
-      \`SELECT node_id, region, public_http_url, public_ws_url, health,
+      `SELECT node_id, region, public_http_url, public_ws_url, health,
               active_rooms, participants, capacity, server_p95_latency_ms,
               packet_loss_pct, last_seen_at
          FROM public.citemesh_sfu_nodes
-        WHERE last_seen_at >= clock_timestamp() - interval '45 seconds'
+        WHERE public_http_url = ANY($1::text[])
+          AND last_seen_at >= clock_timestamp() - interval '45 seconds'
           AND health <> 'unhealthy'
         ORDER BY region, node_id
-        LIMIT 32\`,
+        LIMIT 32`,
+      [originPolicy.origins],
     );
-    if (nodeResult.rows.length === 0) {
+    // Revalidate persisted rows at consumption time. A stale or altered row
+    // must not turn this endpoint into an arbitrary SFU URL oracle.
+    const eligibleNodes = nodeResult.rows.filter((node) =>
+      validateCitemeshSfuEndpoint(
+        String(node.public_http_url ?? ""),
+        String(node.public_ws_url ?? ""),
+        originPolicy.origins,
+      ).ok,
+    );
+    if (eligibleNodes.length === 0) {
       return NextResponse.json({
         success: false,
         error: "CITEMESH_NO_LIVE_SFU_NODES",
@@ -110,7 +132,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       exp: expiresAt,
     }, secret);
 
-    const regions = nodeResult.rows.map((node) => ({
+    const regions = eligibleNodes.map((node) => ({
       nodeId: node.node_id,
       region: node.region,
       httpUrl: node.public_http_url,
