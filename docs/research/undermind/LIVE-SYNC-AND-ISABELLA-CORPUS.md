@@ -6,7 +6,7 @@
 
 ## Data path
 
-`Undermind export endpoint` → `scripts/sync-undermind-live.mjs` → `data/research/undermind/inbox/latest.json` → canonical importer → normalized records + manifest → `data/isabella/research-corpus.jsonl` → Isabella retrieval integration.
+`Undermind export endpoint` → `scripts/sync-undermind-live.mjs` → `data/research/undermind/inbox/latest.json` → canonical importer → normalized records + manifest → `data/isabella/research-corpus.jsonl` → `lib/isabella/research-corpus.ts` → `/api/v1/isabella/model/chat` → `/api/isabella/chat`.
 
 The endpoint must return UTF-8 JSON with `schemaVersion: "tamv.undermind.bundle.v1"` and a non-empty `records[]`. Supported record kinds: `workspace`, `folder`, `file`, `deep_search`, `reference`, `pdf`, `note`, `report`, `other`. Each record may contain `source`, `metadata`, and text `content`. This is a TAMV adapter contract, **not a claim that Undermind currently exposes this endpoint**.
 
@@ -32,7 +32,9 @@ The placeholders above are not a working endpoint or credential. Obtain the real
 - `data/isabella/research-corpus.jsonl` is a provenance-aware text-chunk export suitable for a retrieval/indexing adapter. Each chunk includes source metadata, content SHA-256, bundle digest, chunk identity, and evidence status.
 - Imported material is marked as **not independently source-verified** unless separately reviewed. A SHA-256 digest proves byte-level integrity of the captured content, not that a claim is true, complete, licensed, peer-reviewed, or implemented.
 - Every chunk is explicitly marked `training.eligible: false`. Retrieval permission is not training permission. Training eligibility requires documented rights/license, privacy review, provenance, quality filtering, deduplication, benchmark contamination checks, approval and a separate curated training manifest.
-- This bridge does not itself train or fine-tune a model, create embeddings, or prove that Isabella's runtime has loaded this corpus. The runtime must explicitly consume the generated JSONL through a tested retrieval adapter.
+- This bridge does not train or fine-tune a model and does not create embeddings. `lib/isabella/research-corpus.ts` now provides deterministic lexical retrieval and is wired into the model-chat path; returned chat data includes citation metadata and verification labels. The runtime validates JSONL shape, chunk content hashes, and the training-disabled gate before retrieval.
+- If the corpus file is absent or malformed, retrieval reports `unavailable` and the existing chat path remains available without research context. This is graceful degradation, not evidence-backed retrieval.
+- The scheduled workflow currently uploads the corpus as a GitHub Actions artifact; it does **not** install that artifact into Vercel or another production runtime. A private, controlled deployment/storage handoff and a live smoke test are still required before production can consume the corpus.
 
 ## Automation
 
@@ -44,11 +46,11 @@ The workflow `.github/workflows/undermind-live-sync.yml` supports manual executi
 2. First full export matches the expected workspace/folder/file/deep-search inventory; counts alone are not proof of completeness.
 3. Source and destination file hashes reconciled; binary/PDF extraction status explicit.
 4. Duplicate/version/rights review completed.
-5. RAG adapter tested with source citations and evidence-status labels.
+5. RAG adapter is wired in code; automated tests and deployment smoke test must pass with a real, rights-cleared corpus before declaring operational retrieval.
 6. Training dataset separately curated and approved.
 7. Negative tests confirm untrusted research content cannot issue tools, change policies, or bypass the execution gateway.
 8. Workflow run, test results, artifact digest, and resulting commit recorded.
 
 ## Important existing repository context
 
-The repository already contains `scripts/import-undermind-knowledge.mjs`, `scripts/build-isabella-corpus.mjs`, `scripts/hash-undermind-source-corpus.mjs`, and a migration-validation workflow. This bridge reuses the canonical importer rather than inventing a second normalization format. The current static Isabella corpus builder and the research JSONL are separate until a runtime retrieval adapter explicitly connects them.
+The repository already contains `scripts/import-undermind-knowledge.mjs`, `scripts/build-isabella-corpus.mjs`, `scripts/hash-undermind-source-corpus.mjs`, and a migration-validation workflow. This bridge reuses the canonical importer rather than inventing a second normalization format. The static Isabella document corpus (`data/isabella/corpus.json`) and Undermind research JSONL (`data/isabella/research-corpus.jsonl`) remain separate indexes with different loaders. The model-chat path can query the research JSONL when the file is present; this does not imply the corpus is already present in the deployed Vercel filesystem.
