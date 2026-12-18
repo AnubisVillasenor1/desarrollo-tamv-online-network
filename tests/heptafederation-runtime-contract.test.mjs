@@ -146,3 +146,11 @@ test("los secretos de cada executor sólo se inyectan en su federación", () => 
 test("la respuesta vacía del claim es null y no se procesa como trabajo", () => {
   assert.match(agent, /hasOwnProperty\.call\(data, "data"\)\) return data\.data/);
 });
+
+test("la respuesta 202 del chat federado usa el sobre { success, data } que consume la consola", () => {
+  const console_ = read("components/isabella/isabella-console.tsx");
+  assert.match(console_, /record\.data\?\.status === "queued"/);
+  assert.match(console_, /record\.data\.pollUrl/);
+  assert.match(f5ChatRoute, /success: true,\s*\n\s*data: \{\s*\n\s*status: "queued",/);
+  assert.match(f5ChatRoute, /pollUrl: "\/api\/v1\/federation\/jobs\/" \+ queued\.jobId/);
+});

@@ -222,22 +222,26 @@ export async function POST(request: Request): Promise<Response> {
         },
       },
     });
+    // Same { success, data } envelope as every other federation endpoint;
+    // the Isabella console polls data.pollUrl on the 202 response.
     return noStore({
       success: true,
-      status: "queued",
-      requestId,
-      federation: "F5",
-      jobId: queued.jobId,
-      pollUrl: "/api/v1/federation/jobs/" + queued.jobId,
-      payloadSha256: queued.payloadSha256,
-      governance: {
-        decision: "ALLOW",
-        policyVersion,
-        license,
-        intent: intentByDomain[intentDomain],
-        audit,
+      data: {
+        status: "queued",
+        requestId,
+        federation: "F5",
+        jobId: queued.jobId,
+        pollUrl: "/api/v1/federation/jobs/" + queued.jobId,
+        payloadSha256: queued.payloadSha256,
+        governance: {
+          decision: "ALLOW",
+          policyVersion,
+          license,
+          intent: intentByDomain[intentDomain],
+          audit,
+        },
+        execution: "ASYNC_NODE_FEDERATION",
       },
-      execution: "ASYNC_NODE_FEDERATION",
     }, 202);
   } catch {
     return apiError("No fue posible encolar la inferencia en F5. No se ejecutó el modelo.", 503);
