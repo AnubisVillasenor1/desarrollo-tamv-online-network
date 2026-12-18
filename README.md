@@ -21,9 +21,9 @@
 
 ## Corte de análisis y veredicto
 
-**Corte:** 17 de diciembre de 2026, noche (America/Mexico_City). **Base analizada:** `main` `633a340`, después de fusionar los PR #36, #39, #40, #41, #37 y #35. El único PR abierto al corte es el #38. Este README describe el árbol de ese commit y separa código, pruebas, integración y despliegue; no convierte una ruta, una migración o un documento en evidencia de producción.
+**Corte:** 18 de diciembre de 2026, 17:38 UTC. **Árbol analizado:** `main`, merge commit `14ced376`, que incorporó el PR #54; también contiene el PR #55, fusionado previamente. **PRs abiertos observados:** #56 (sucesor declarado del #38), #53 y #38. El corte separa el árbol de `main`, las comprobaciones remotas y el despliegue; código, rutas o migraciones no se toman como evidencia de producción.
 
-**Veredicto estricto:** TAMV tiene una base de código amplia, cableada y probada en múltiples frentes, pero **no está verificado como producción actual**. La preparación comprobable desde el repositorio es **65/100 (65 %)** según la rúbrica versionada; el despliegue verificado del SHA actual es **0/8 compuertas (0 %)** porque no consta proyecto Vercel accesible para este commit, CI integral verde del candidato, migraciones aplicadas a la base objetivo, secretos de producción validados, smoke en staging, smoke en producción del SHA actual, restauración de respaldo probada ni alertas/rollback ejercitados. Las cifras no se mezclan: cada porcentaje de este README declara numerador, denominador, fecha y alcance.
+**Veredicto estricto:** el monorepo contiene una plataforma extensa con subsistemas implementados y pruebas automatizadas, pero **no está verificado como producción para el commit analizado**. La scorecard versionada da **65/100 (65 %) de preparación verificable en el repositorio** —no es porcentaje de funcionalidades ni de producto terminado—. El despliegue verificado del SHA `14ced376` es **0/8 compuertas (0 %)**. En el merge commit, CI, Isabella CI, SBOM/licencias y escaneo de secretos aparecen exitosos; CodeQL seguía en curso al corte. No hay proyecto Vercel accesible en el contexto consultado, ni evidencia de migraciones productivas, secretos desplegados, smoke de staging/producción, restauración o rollback para este SHA. Cada cifra mantiene su numerador, denominador y alcance.
 
 La denominación oficial del ecosistema es **METAVERSO TAMV**. UTAMV funciona exclusivamente como academia y red de ciencia abierta: no opera como institución escolarizada con RVOE ni emite títulos o cédulas profesionales estatales. El modelo canónico es heptafederado, con siete federaciones F1–F7; coexisten perfiles históricos y operativos cuya equivalencia no está aprobada, por lo que este README identifica el perfil cuando importa.
 
@@ -59,23 +59,23 @@ No es, por el solo hecho de existir este código:
 
 ## Análisis total del árbol actual
 
-Conteos estáticos del árbol `633a340`, excluyendo `.git`, `node_modules` y `.next`. Son inventario, no porcentaje de funcionamiento.
+Conteos estáticos del árbol `14ced376`, obtenidos del checkout y del inventario versionado el 18 de diciembre de 2026. Son conteos de archivos/rutas, no mediciones de disponibilidad ni funcionamiento.
 
 | Superficie | Conteo observado | Lectura correcta |
 |---|---:|---|
-| Archivos versionados en el árbol analizado | 4.134 | Tamaño del monorepo; incluye un servicio Isabella vendorizado muy grande |
-| Páginas Next.js (`app/**/page.tsx`) | 89 | Superficies de interfaz declaradas en rutas |
-| Route Handlers (`app/api/**/route.ts`) | 180 | Endpoints implementados como archivos; no todos tienen prueba de ejecución |
-| Componentes React en `components/` | 153 archivos `.tsx` | Biblioteca de interfaz; conexión y uso varían por componente |
-| Módulos TypeScript en `lib/` | 284 archivos `.ts`/`.tsx` | Dominio, seguridad, datos, gobernanza y servicios internos |
-| Migraciones SQL | 55 archivos, numeración 0000–0050 | Esquema versionado; no prueba aplicación en producción |
-| Archivos de test raíz | 244 `tests/*.test.mjs` + 1 en `scripts/tests/` | Inventario de suites; el número de casos depende de la corrida |
-| Documentos Markdown en `docs/` | 303 | Especificaciones, auditorías, contratos y runbooks |
-| Claves en `.env.example` | 159 nombres únicos | Contrato de configuración; no prueba valores productivos |
-| Workflows GitHub | 14 | CI, CodeQL, secretos, licencias, Isabella, PQC, Vercel y otros |
+| Archivos versionados en el árbol analizado | 4.163 | Tamaño del monorepo; incluye subproyectos y activos vendorizados |
+| Páginas Next.js (`app/**/page.tsx`) | 88 | Superficies declaradas, no recorridos de usuario validados |
+| Route Handlers (`app/**/route.ts`) | 185 | Endpoints por archivo; cobertura e integración varían |
+| Componentes React en `components/` | 154 archivos `.tsx` | Inventario de componentes; no implica que todas las rutas los usen |
+| Módulos TypeScript en `lib/` | 267 archivos `.ts`/`.tsx` | Dominio, seguridad, datos, gobernanza y servicios internos |
+| Migraciones SQL | 56 archivos | Esquema versionado hasta 0051 en el árbol analizado; no acredita aplicación en producción |
+| Archivos de test | 248 en `tests/` + 4 en `scripts/tests/` | Inventario de archivos de suite, no de cobertura ni de casos aprobados |
+| Documentos Markdown en `docs/` | 306 | Especificaciones, auditorías, contratos y runbooks |
+| Variables en `.env.example` | 161 nombres documentados | Contrato de configuración; no prueba que existan valores productivos |
+| Workflows GitHub | 14 | Automatizaciones declaradas; el resultado depende de cada ejecución y SHA |
 | Servicios en `services/` | 4 | `citemesh-sfu`, `federation-node`, `isabella`, `latido-g` |
 
-La auditoría del 17 de diciembre sobre la base anterior encontró 0 TODO/FIXME reales en `app/`/`lib/`, 0 enlaces muertos en las superficies auditadas, 0 formularios sin destino y 0 mocks presentados como reales. La deuda principal no era de stubs: era cableado incompleto, duplicación entre subproyectos, taxonomías federadas divergentes, derivados que derivan entre ramas y compuertas externas sin cerrar. La misión posterior reparó sintaxis que rompía build/tests, conectó componentes restaurados, implementó notificaciones, mejoró HCU e Isabella ML, inventarió el puente quantum y fusionó federación, adjuntos, gobernanza UX, malla nativa y CITEMESH.
+La auditoría previa cubrió rutas y fuentes seleccionadas, no constituye una garantía de ausencia de deuda en todo el árbol actual. Este checkout incorpora, además de lo ya descrito, la sesión de agente fusionada en `main` (PR #55), el endpoint autenticado para listar evidencia de propuestas y la brújula de navegación móvil con su recorrido de bienvenida. Las ramas abiertas #54 y #56 no son parte de `main`; el contenido del PR #54 se describe como candidato hasta fusionarse. Persisten brechas de integración externa, operación real, coherencia entre subproyectos y verificación completa de cada ruta.
 
 ## Arquitectura
 
@@ -87,7 +87,7 @@ Next.js App Router (app/) + React + TypeScript
         |
         +-- Better Auth: sesión, roles y vinculación de cuentas
         +-- lib/: dominio, seguridad, gobernanza, Isabella, MSR/BookPI, HCU
-        +-- Route Handlers (app/api/): 180 endpoints
+        +-- Route Handlers (app/api/): 185 endpoints
         |
         v
 PostgreSQL + Drizzle + migraciones versionadas
@@ -127,7 +127,7 @@ La declaración en `vercel.json` no prueba que esos servicios estén desplegados
 
 ### Aplicación, comunidad e investigación
 
-La app reúne portada institucional, ecosistema, ciencia abierta, UTAMV, gobernanza, LATAMV, investigación, investigadores, enciclopedia, foro, comunidad, miembros, proyectos, desarrolladores, marketplace, membresías, cuenta, ajustes, HCU, Isabella, CITEMESH, atlas, soberanía digital y superficies administrativas. Hay 89 páginas y 22 grupos raíz de API: cuenta, admin, asistente, auth, billing, cron, enciclopedia, evolución, foro, health, integraciones, Isabella, LGS, marketplace, membresías, público, social relay, TAMV Pass, telemetría, v1, v2 y webhooks.
+La app reúne portada institucional, ecosistema, ciencia abierta, UTAMV, gobernanza, LATAMV, investigación, investigadores, enciclopedia, foro, comunidad, miembros, proyectos, desarrolladores, marketplace, membresías, cuenta, ajustes, HCU, Isabella, CITEMESH, atlas, soberanía digital y superficies administrativas. El árbol contiene 88 páginas Next.js y 185 Route Handlers en múltiples grupos de API; su presencia no implica que cada endpoint esté integrado con servicios productivos ni tenga cobertura e2e.
 
 El foro incluye publicación, respuestas, reacciones, encuestas, eventos, moderación, reportes, adjuntos, niveles de confianza y exportación de datos propios. Investigación incluye propuestas, revisión editorial, apelaciones, perfiles, catálogo, enciclopedia y vinculación ORCID. La emisión de DOI no está implementada como capacidad propia; los DOI de las insignias son referencias externas declaradas.
 
@@ -217,13 +217,13 @@ Los 16 adjuntos quedaron implementados o reconciliados sin duplicar lo que ya ex
 
 El corpus Isabella/ORION se genera desde documentos versionados y derivados reproducibles. La regeneración de presentación y corpus debe hacerse en orden canónico con `pnpm derived:build` y verificarse con `pnpm derived:check`; si una rama cambia documentos fuente, los derivados pueden derivar y CI debe marcarlo. El conteo histórico de 1.828/1.829 documentos depende del corte y de la regeneración; no certifica verdad, derechos ni cobertura completa.
 
-Migraciones: **55 archivos** de `0000` a `0050`. Hitos recientes: `0045` M.U.O., `0046` leases de outbox MSR, `0047` runtime heptafederado, dos `0048` (CITEMESH y notificaciones), `0049` capacidades de nodo federado y `0050` marketplace. Existen colisiones históricas de prefijo en `0016`, `0017`, `0031` y `0048`; están registradas como excepciones o deben reconciliarse en el contrato antes de promover. No renombres migraciones aplicadas para hacer pasar un chequeo: el historial y los checksums mandan.
+Migraciones: **56 archivos** en el árbol analizado; la última numeración presente en esta rama es `0051`. Entre los hitos recientes están `0045` M.U.O., `0046` leases de outbox MSR, `0047` runtime heptafederado, dos `0048` (CITEMESH y notificaciones), `0049` capacidades de nodo federado, `0050` marketplace y `0051` continuidad de sesiones de agente. Las migraciones `0052/0053` propuestas por el PR #56 no se incluyen en este árbol ni en `main` al corte. Persisten colisiones históricas de prefijo en `0016`, `0017`, `0031` y `0048`; revisa el contrato y los checksums antes de promover. El inventario local no demuestra que ninguna migración esté aplicada en producción.
 
 El migrador despoja control transaccional de nivel superior para preservar atomicidad migración+tracker sin reescribir historial. Aun así, aplicar a producción exige destino exacto, respaldo, preflight, plan revisado, ventana y rollback/forward-repair. **Migraciones aplicadas a la base productiva actual: no verificado.**
 
 ## Estado funcional declarado
 
-El bloque siguiente es generado desde `data/production/functional-status.json`, revisado el 2026-12-15. Se conserva como inventario fechado; no se subió su porcentaje por merges posteriores sin una nueva revisión función por función.
+El bloque siguiente se genera desde `data/production/functional-status.json`, cuya fecha de revisión es 2026-12-15. Se conserva como inventario de esa revisión, no como censo exhaustivo de las funciones agregadas después. En el registro existen 38 funciones clasificadas; los porcentajes describen solo esas filas y no deben confundirse con avance total del producto ni con disponibilidad productiva.
 
 <!-- functional-status:start -->
 Revisado el 2026-12-15. **38 funciones**: 26 construidas (**68 %**), de ellas 8 comprobadas en un servidor local (**21 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
@@ -278,7 +278,7 @@ Revisado el 2026-12-15. **38 funciones**: 26 construidas (**68 %**), de ellas 8 
 | Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
 <!-- functional-status:end -->
 
-Nota de vigencia: ese inventario es anterior a notificaciones por correo, runtime federado fusionado, malla nativa y CITEMESH. Strictly-wins impide subirlo sin reauditar cada función; también impide usarlo como estado actual completo. La fila histórica de correo/push, por ejemplo, ya no describe todo el código de notificaciones, pero push productivo sigue sin verificarse.
+Nota de alcance: el registro fechado no incorpora una reauditoría de todas las funciones frente al checkout `14ced376`. Puede omitir capacidades añadidas o cambios de estado posteriores; por tanto, no se presenta como porcentaje actual del producto. En particular, código añadido para correo/notificaciones no demuestra entrega en producción, y las funciones que dependen de proveedores siguen condicionadas a su configuración y pruebas.
 
 ## Avance real y rúbricas de producción y despliegue
 
@@ -286,23 +286,22 @@ Nota de vigencia: ese inventario es anterior a notificaciones por correo, runtim
 
 No hay un único porcentaje honesto de “TAMV terminado”. Hay rúbricas distintas. En evidencia gana la verificación más estricta: un porcentaje puede bajar al reverificar y nunca se infla por documentación, rutas o merges sin CI/despliegue del SHA exacto.
 
-| Rúbrica | Numerador / denominador | Porcentaje real | Fecha y alcance |
+| Rúbrica | Numerador / denominador | Porcentaje | Fecha y alcance |
 |---|---:|---:|---|
-| Funciones construidas del inventario funcional | 25 / 38 | **65,8 %** | Revisado 2026-12-15; construidas = local + probadas + externas configurables |
-| Funciones recorridas en servidor local | 8 / 38 | **21,1 %** | Revisado 2026-12-15; no producción |
-| Funciones parciales o no implementadas | 13 / 38 | **34,2 %** | 5 parciales + 8 no implementadas en ese inventario |
-| Capacidades Isabella implementadas | 3 / 20 | **15 %** | Registro revisado 2026-12-10; 12 parciales, 5 no implementadas |
-| Preparación verificable desde el repo | 65 / 100 | **65 %** | Scorecard versionado; suelo defendible |
-| Preparación declarada sin ejecución comprobable | 15 / 100 | **15 %** | No suma como verificado |
-| Preparación desconocida por sistema vivo | 20 / 100 | **20 %** | Requiere CI, BD, staging/producción o secretos |
-| Techo si todo lo declarado se confirma | 80 / 100 | **80 %** | Condicional; no es estado actual |
-| Heurística del scorecard | 72,5 / 100 | **72,5 %** | Convención: declarado al 50 %; no probabilidad ni producción |
-| Puertas críticas históricas de release | 3 / 4 | **75 %** | Corte 2026-12-15; puerta Vercel bloqueada y `ready: false` |
-| Checks del PR #37 fusionado | 17 success / (17 success + 7 failure) | **70,8 %** | 2 skipped excluidos; no fue CI integral verde |
-| Checks del PR #35 fusionado | 17 success / (17 success + 9 failure) | **65,4 %** | 2 skipped excluidos; no fue CI integral verde |
-| Protocolo federado e2e local | 26 / 26 | **100 % de esa suite** | Local con PGlite declarado; no producción |
-| Federaciones con heartbeat productivo verificado | 0 / 7 | **0 %** | Al corte; sin evidencia de nodos vivos productivos |
-| Despliegue verificado del SHA actual | 0 / 8 compuertas | **0 %** | Rúbrica de activación definida abajo |
+| Funciones en el registro fechado y clasificadas como construidas | 26 / 38 | **68,4 %** | Registro `functional-status.json`, revisado 2026-12-15; alcance limitado a sus 38 filas |
+| Funciones de ese registro comprobadas en servidor local | 8 / 38 | **21,1 %** | Registro fechado; ejecución local, no producción |
+| Funciones parciales o no implementadas en ese registro | 12 / 38 | **31,6 %** | 5 parciales + 7 no implementadas |
+| Capacidades Isabella marcadas implementadas | 3 / 20 | **15 %** | `capabilities.json`, revisado 2026-12-10; no es capacidad productiva comprobada |
+| Preparación verificable desde el repositorio | 65 / 100 | **65 %** | Scorecard versionado; no representa % de producto terminado |
+| Preparación declarada, sin ejecución comprobable | 15 / 100 | **15 %** | No suma al nivel verificado |
+| Preparación desconocida por depender de sistemas vivos | 20 / 100 | **20 %** | CI remoto, base objetivo, secretos, staging/producción y operación |
+| Techo condicional de preparación | 80 / 100 | **80 %** | Solo si se confirma todo lo declarado; no es estado actual |
+| Heurística de preparación del scorecard | 72,5 / 100 | **72,5 %** | Convención que pondera declaraciones al 50 %; no probabilidad |
+| Checks del PR #54 antes del merge | 24 / 30 concluidos con éxito | **80 % del total** | Corte 2026-12-18 17:35 UTC; 6 sin resultado final en ese instante |
+| Workflows principales sobre el merge `14ced376` | 4 / 5 finalizados con éxito | **80 % finalizados** | CI, Isabella CI, SBOM/licencias y secretos exitosos; CodeQL seguía en curso a las 17:38 UTC |
+| Protocolo federado e2e local | 26 / 26 | **100 % de esa suite** | Corrida local con PGlite declarado; no producción |
+| Federaciones con heartbeat productivo verificado | 0 / 7 | **0 %** | No se encontró evidencia de nodos productivos vivos al corte |
+| Despliegue verificado del SHA `14ced376` | 0 / 8 compuertas | **0 %** | Ninguna de las ocho compuertas de release se acredita para este SHA |
 
 ### Rúbrica de despliegue verificado del SHA actual: 0/8
 
@@ -317,7 +316,7 @@ Para declarar desplegado el commit candidato deben cumplirse las ocho compuertas
 7. Restauración de respaldo probada en entorno desechable.
 8. Alertas, incidentes y rollback/forward-repair ejercitados o aprobados con operador.
 
-Al corte ninguna consta completa para `633a340`. Hubo smoke HTTP histórico 11/11 el 2026-12-04 para `b062e18`; es evidencia histórica, no del SHA actual. Por eso el despliegue actual verificado es 0 %, aunque exista código de despliegue, `vercel.json`, preview histórico o portal enlazado.
+Al corte ninguna consta completa para `14ced376`. Hubo smoke HTTP histórico 11/11 el 2026-12-04 para `b062e18`; es evidencia de otro commit y no suma para el SHA actual. Por eso el despliegue verificado es 0 %, aunque exista código de despliegue, `vercel.json`, un preview anterior o un dominio conocido.
 
 ### Qué subiría cada cifra
 
@@ -340,9 +339,9 @@ Deuda y límites vigentes:
 - Cuatro implementaciones MSR/BookPI y múltiples canonicalizadores requieren convergencia.
 - Taxonomía federada única sin decidir; CROWN sin fórmula final aprobada; catálogo de membresías y precios requieren decisión y revisión legal/fiscal antes de checkout live.
 - Media: slots pendientes y guardas de integridad deliberadas; no se fabrican retratos, capturas, audios o videos como evidencia.
-- Permiso `workflows` de la app GitHub: jobs locales de latido-g/MSR no pudieron subirse por 403 en la misión; patch o permiso siguen siendo compuerta.
-- PR #38 abierto al corte; no forma parte de `main` analizado.
-- Los PR #35 y #37 se fusionaron con checks en failure registrados; por tanto `main` actual no se declara CI integral verde hasta una corrida completa verde del candidato.
+- El PR #54 se fusionó como `14ced376`; los workflows del merge se deben leer por SHA. Cuatro checks principales habían finalizado en éxito y CodeQL seguía en curso al corte.
+- El PR #56 está abierto sobre `main` y propone migraciones `0052/0053`; no forma parte del árbol analizado.
+- Los PR #53 y #38 también permanecen abiertos; #56 declara ser sucesor del #38, así que su contenido no se cuenta dos veces ni se considera integrado.
 
 ### Cadena de evidencia
 
@@ -417,7 +416,7 @@ No ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato d
 
 ### Variables de entorno
 
-`.env.example` documenta **159 nombres únicos**. No se publican valores. Grupos principales:
+`.env.example` documenta **161 nombres únicos**. No se publican valores. Grupos principales:
 
 | Grupo | Nombres representativos | Uso |
 |---|---|---|
@@ -502,16 +501,16 @@ Los secretos productivos viven en el gestor de la plataforma. Las claves privada
 
 ## Bloqueos exactos para producción y despliegue
 
-1. **Vercel/proyecto:** el conector disponible ve un equipo con 0 proyectos; no se puede verificar despliegue ni SHA servido desde aquí. Edwin debe confirmar cuenta/equipo/proyecto o conectar el correcto.
-2. **CI del candidato:** `main` actual incorpora merges con checks en failure; hace falta corrida integral verde sobre el SHA candidato exacto.
-3. **Base productiva:** destino, respaldo, preflight, aplicación de migraciones hasta 0050 y restauración probada no constan.
-4. **Secretos:** Resend/dominio, `CRON_SECRET`, AI Gateway/modelo, M.U.O., claves Ed25519 productivas, CITEMESH, Stripe y OAuth deben configurarse y probarse sin exponer valores.
-5. **Federación viva:** registrar 7 claves públicas, desplegar agentes, observar heartbeats 7/7, activar F5 solo con flag/modelo/token y resolver ejecutor F4.
-6. **CITEMESH vivo:** DNS/TLS/WSS, UDP, orígenes SFU, secretos y llamada real entre regiones.
-7. **Operación:** staging smoke, producción smoke del SHA, alertas, incidentes, rollback/forward-repair y operador responsable.
-8. **Decisiones:** taxonomía federada única, CROWN, catálogo/precios y aprobaciones legales/fiscales de cobro, slots de media y frecuencia/alcance de cron.
-9. **Permiso workflows:** conceder permiso a la app GitHub o aplicar el patch de CI guardado fuera del repo.
-10. **PR #38:** revisar/fusionar o cerrar; mientras siga abierto no forma parte de `main`.
+1. **Vercel/proyecto:** `vercel project inspect desarrollo-tamv-online-network` no encuentra un proyecto accesible bajo ese nombre en el contexto actual; no se puede confirmar despliegue ni SHA servido.
+2. **CI del candidato:** el PR #54 tenía 24 comprobaciones exitosas y 6 pendientes al corte; esperar a que terminen y resolver cualquier fallo sobre el SHA candidato.
+3. **Base productiva:** destino, respaldo, preflight, aplicación de las migraciones requeridas hasta 0051 y restauración probada no constan.
+4. **Secretos:** Resend/dominio, `CRON_SECRET`, AI Gateway/modelo, M.U.O., claves Ed25519 productivas, CITEMESH, Stripe y OAuth requieren configuración segura y verificación sin exponer valores.
+5. **Federación viva:** registrar claves públicas, desplegar agentes y observar heartbeats; solo se declara viva una federación con heartbeat reciente. La operación completa F1–F7 y F5/F4 dependen de credenciales y servicios externos.
+6. **CITEMESH vivo:** DNS/TLS/WSS, UDP, orígenes SFU, secretos y llamada real entre peers desplegados.
+7. **Operación:** staging smoke, smoke de producción para el SHA exacto, alertas, incidentes, restauración y rollback/forward-repair ejercitados.
+8. **Decisiones y cumplimiento:** taxonomía federada, CROWN, catálogo/precios y aprobaciones legales/fiscales de cobro; además de slots de media y alcance de cron.
+9. **PR #56:** revisar su propuesta de retención y migraciones `0052/0053` por separado; no contarla como funcionalidad integrada hasta su revisión y merge.
+10. **Sin porcentaje inflado:** el scorecard de 65 % refleja preparación verificable en el repositorio; la rúbrica de despliegue permanece 0/8 hasta evidenciar cada compuerta.
 
 ## Licencias, uso y contribución
 
