@@ -278,7 +278,7 @@ export async function authenticateFederationNode(request: Request): Promise<Sign
   }
 
   return {
-    node: { nodeId, federationCode: current.federation_code, keyThumbprint, allowedTasks: currentAllowedTasks },
+    node: { nodeId, federationCode: row.federation_code, keyThumbprint, allowedTasks },
     body: bodyValue,
   };
 }
