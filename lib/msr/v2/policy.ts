@@ -263,7 +263,7 @@ function chooseAction(actions: PolicyAction[]): PolicyAction {
   );
 }
 
-function validatePolicy(policy: MsrPolicy): string[] {
+export function validatePolicy(policy: MsrPolicy): string[] {
   const problems: string[] = [];
   if (!policy.policy_id.trim()) problems.push("policy_id vacío.");
   if (!/^\d+\.\d+\.\d+$/u.test(policy.version)) problems.push("version no es semver.");

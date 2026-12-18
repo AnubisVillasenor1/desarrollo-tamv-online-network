@@ -41,16 +41,24 @@ test("MSR v2 issue route places idempotency, receipt, and outbox writes inside o
   assert.match(transaction, /tx\.insert\(msrReceipts\)/u);
   assert.match(transaction, /tx\.insert\(msrOutbox\)/u);
   assert.match(transaction, /tx\.update\(msrIdempotencyKeys\)/u);
+  assert.match(route, /evidenceState: receipt\.state/u);
   assert.match(transaction, /MSR_IDEMPOTENCY_KEY_REUSED/u);
 });
 
-test("issued receipts do not falsely claim policy authorization or Merkle inclusion", async () => {
+test("issued receipts evaluate a trusted server policy fail-closed and default to manual review", async () => {
   const route = await source("app/api/v2/msr/receipts/issue/route.ts");
-  assert.match(route, /state: "MANUAL_REVIEW"/u);
-  assert.match(route, /policy_evaluated: false/u);
+  assert.match(route, /loadTrustedPolicyRegistry\(process\.env\)/u);
+  assert.match(route, /MSR_POLICY_REGISTRY_INVALID/u);
+  assert.match(route, /let receiptState: ReceiptState = "MANUAL_REVIEW"/u);
+  assert.match(route, /resolvePolicyEvaluation\(/u);
+  assert.match(route, /receiptStateForPolicyAction\(policyEvaluation\.action\)/u);
+  assert.match(route, /state: receiptState/u);
+  assert.match(route, /policy_evaluated: policyEvaluation !== null/u);
+  assert.match(route, /authorized: policyEvaluation\?\.action === "ALLOW"/u);
   assert.match(route, /checkpoint_included: false/u);
   assert.match(route, /checkpointRoot: null/u);
   assert.match(route, /merkleLeafIndex: null/u);
+  assert.doesNotMatch(route, /state: "MANUAL_REVIEW"/u);
 });
 
 test("MSR v2 receipt retrieval enforces owner scope and RFC 9457 errors", async () => {
