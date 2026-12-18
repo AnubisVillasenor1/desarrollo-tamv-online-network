@@ -21,6 +21,19 @@ test("notification API requires authentication and scopes reads and writes to th
   assert.match(route, /isSameOriginRequest\(request\)/);
 });
 
+test("report resolution notifies reporters and hidden-content authors transactionally", () => {
+  const reports = read("../lib/forum/reports.ts");
+  const hide = reports.slice(reports.indexOf('if (action === "hide")'));
+  const dismiss = reports.slice(reports.indexOf('    await client.query(\n      `UPDATE public.forum_reports\n          SET status = \'dismissed\''));
+  assert.match(hide, /SELECT reporter_user_id AS "userId" FROM public\.forum_reports[\s\S]*status = 'open'/);
+  assert.match(hide, /type: "moderation"/);
+  assert.match(hide, /type: "report_resolved"/);
+  assert.match(hide, /await client\.query\("COMMIT"\)/);
+  assert.match(dismiss, /type: "report_resolved"/);
+  assert.match(dismiss, /await client\.query\("COMMIT"\)/);
+  assert.ok(dismiss.indexOf("notifyForumMember") < dismiss.indexOf('await client.query("COMMIT")'));
+});
+
 test("reply notifications are created transactionally and the forum UI exposes the inbox", () => {
   const route = read("../app/api/forum/topics/[id]/replies/route.ts");
   const board = read("../components/forum/forum-board.tsx");

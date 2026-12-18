@@ -1,6 +1,6 @@
 # TAMV Governed Agent Runtime — evolution design
 
-**Status:** implementation increment 1 — capability policy primitive added; integration into execution routes remains pending.
+**Status:** implementation increment 2 — capability checks now guard internal read dispatch, the registered native-skill runner, public knowledge tools, and the AI Gateway signed-governance boundary; end-user/tenant authorization and durable decision evidence remain incomplete.
 **Review date:** 2026-12-13.
 **Scope:** native evolution of Isabella/LATAMV; not a Hermes Agent fork or a new agent framework.
 
@@ -8,7 +8,7 @@
 
 Adopt selected patterns from the supplied Hermes Agent source archive and DeepSeek LLM paper as design inputs, not as claims that TAMV can reproduce their training scale or complete runtime. Keep the existing Next.js/TypeScript/PostgreSQL/Drizzle architecture and extend the Isabella governance boundary in small, testable increments.
 
-The first increment adds a typed capability registry and a fail-closed policy evaluator at `lib/isabella/agent-capability-policy.ts`. It is now enforced at three internal read-only dispatch boundaries in `lib/isabella/api.ts`: `POST orion/search`, `POST mnemos/verify`, and `GET mnemos/record/:id`. It does not execute tools, and it is not yet wired into every route/skill/connector execution path. The next increment must inventory all effectful entry points, integrate the policy at each real execution boundary, and record decision evidence.
+The initial increment adds a typed capability registry and a fail-closed evaluator at `lib/isabella/agent-capability-policy.ts`. It is enforced at three internal read-only dispatch boundaries in `lib/isabella/api.ts`, the registered local-skill runner used by Isabella's native tools, and the two public knowledge tools. The AI Gateway and other effectful internal routes use the separate signed LATAMV governance gate. Route-level tests prove a denied decision prevents both the skill runner and model generator from being invoked. This is not full user/tenant authorization: the public tools use a server-owned read-only service scope, while signed-governance user routes pass verified session identity. Durable append-only decision evidence and a complete repository-wide tool/connector inventory remain pending; no connector dispatcher or shell execution has been enabled.
 
 ## What to adopt from Hermes — and what not to copy
 
@@ -73,7 +73,7 @@ A timeout or ambiguous external result must not be interpreted as success. For w
 
 - [ ] Wire the policy evaluator into every remaining Isabella skill/tool/connector dispatch path; enumerate all execution entry points first. Current integration covers `POST orion/search`, `POST mnemos/verify`, and `GET mnemos/record/:id`; remaining routes and tool/connector dispatch paths still require inventory and integration.
 - [x] Add route-level tests proving read-only internal routes pass the capability gate after internal authentication.
-- [ ] Add route-level tests proving a denied decision prevents adapter invocation for any future effectful adapter.
+- [x] Add route-level tests proving a signed-governance denial prevents AI Gateway generator invocation before dispatch; add equivalent tests for future effectful adapters before exposing them.
 - [ ] Add authenticated principal, tenant and purpose to the evaluation context from trusted server-side sources only.
 - [ ] Persist an append-only decision event through the existing BookPI/MSR boundary without storing secrets or raw sensitive payloads.
 - [ ] Add bounded timeout, cancellation and output-size limits at adapter boundaries.

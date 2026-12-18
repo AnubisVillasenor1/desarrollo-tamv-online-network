@@ -7,15 +7,35 @@
  * boundary and must never interpret a missing capability as allowed.
  */
 
-export const TAMV_AGENT_POLICY_VERSION = "tamv-agent-capability-policy/1.0.0" as const;
+export const TAMV_AGENT_POLICY_VERSION = "tamv-agent-capability-policy/1.1.0" as const;
 
 export type CapabilityRisk = "read" | "write" | "external" | "privileged";
 export type CapabilityEnvironment = "development" | "test" | "staging" | "production";
+
+/** Resolve deployment context only from server-controlled environment values. */
+export function resolveCapabilityEnvironment(
+  env: Readonly<Record<string, string | undefined>>,
+): CapabilityEnvironment {
+  const explicit = env.TAMV_RUNTIME_ENV?.trim().toLowerCase();
+  if (explicit) {
+    if (explicit === "development" || explicit === "test" || explicit === "staging" || explicit === "production") {
+      return explicit;
+    }
+    return "production";
+  }
+
+  if (env.NODE_ENV === "production") return "production";
+  if (env.NODE_ENV === "test") return "test";
+  if (env.NODE_ENV === "staging") return "staging";
+  if (!env.NODE_ENV || env.NODE_ENV === "development") return "development";
+  return "production";
+}
 
 export type CapabilityId =
   | "knowledge.search"
   | "evidence.verify"
   | "memory.read"
+  | "skill.invoke"
   | "memory.write"
   | "connector.invoke"
   | "publication.submit"
@@ -101,6 +121,15 @@ export const TAMV_AGENT_CAPABILITIES: Readonly<Record<CapabilityId, CapabilityDe
       id: "memory.read",
       description: "Read memory explicitly available to the current principal and purpose.",
       requiredScopes: Object.freeze(["memory:read"]),
+      risk: "read",
+      enabledByDefault: true,
+      requiresApproval: false,
+      allowedEnvironments: ALL_ENVIRONMENTS,
+    }),
+    "skill.invoke": Object.freeze({
+      id: "skill.invoke",
+      description: "Invoke a registered local TAMV skill that performs bounded analysis without external side effects.",
+      requiredScopes: Object.freeze(["skill:invoke"]),
       risk: "read",
       enabledByDefault: true,
       requiresApproval: false,
