@@ -329,7 +329,7 @@ export async function handleIsabellaRequest(
       }
       const research = retrieveResearchContext(body.value.message);
       const clientContext = Array.isArray(body.value.context)
-        ? (body.value.context as ModelChatInput["context"])
+        ? (body.value.context as NonNullable<ModelChatInput["context"]>)
         : [];
       const mergedContext = [...(research.context ?? []), ...clientContext].slice(0, 8);
       const input: ModelChatInput = {
