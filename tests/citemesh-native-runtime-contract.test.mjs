@@ -1,4 +1,5 @@
 import test from "node:test";
+import { resolveCitemeshSfuOrigins, validateCitemeshSfuEndpoint } from "../lib/citemesh/sfu-origins.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,6 +20,32 @@ const monitoringApi = read("app/api/v1/citemesh/monitoring/route.ts");
 const policy = read("services/isabella/src/fabric/citemesh-media-mesh.ts");
 const nextConfig = read("next.config.mjs");
 const portal = read("components/citemesh/citemesh-room.tsx");
+
+test("CITEMESH origin policy rejects unsafe origins and unpaired websocket endpoints", () => {
+  assert.deepEqual(resolveCitemeshSfuOrigins(undefined), { ok: false, reason: "not_configured" });
+  assert.deepEqual(resolveCitemeshSfuOrigins(""), { ok: false, reason: "not_configured" });
+  assert.deepEqual(resolveCitemeshSfuOrigins("http://sfu.example.test"), { ok: false, reason: "invalid" });
+  assert.deepEqual(resolveCitemeshSfuOrigins("https://sfu.example.test/private"), { ok: false, reason: "invalid" });
+
+  const policy = resolveCitemeshSfuOrigins("https://sfu.example.test, https://sfu.example.test/");
+  assert.deepEqual(policy, { ok: true, origins: ["https://sfu.example.test"] });
+  assert.deepEqual(
+    validateCitemeshSfuEndpoint("https://sfu.example.test", "wss://sfu.example.test/ws", policy.origins),
+    { ok: true, httpOrigin: "https://sfu.example.test", wsEndpoint: "wss://sfu.example.test/ws" },
+  );
+  assert.deepEqual(
+    validateCitemeshSfuEndpoint("https://attacker.example.test", "wss://attacker.example.test/ws", policy.origins),
+    { ok: false, reason: "origin_not_allowed" },
+  );
+  assert.deepEqual(
+    validateCitemeshSfuEndpoint("https://sfu.example.test", "wss://other.example.test/ws", policy.origins),
+    { ok: false, reason: "endpoint_invalid" },
+  );
+  assert.deepEqual(
+    validateCitemeshSfuEndpoint("https://sfu.example.test", "wss://sfu.example.test/other", policy.origins),
+    { ok: false, reason: "endpoint_invalid" },
+  );
+});
 
 test("migration persists rooms, membership, regional SFUs, QoE samples and anti-replay nonces", () => {
   for (const name of [

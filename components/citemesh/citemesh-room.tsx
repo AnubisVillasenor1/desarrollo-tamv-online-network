@@ -142,7 +142,7 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
         if (!best || ranked.length === 0) {
           throw new Error("Los nodos publicaron heartbeat, pero no se pudo validar una ruta HTTPS/WSS regional desde este navegador.");
         }
-        setCandidates(ranked);
+        setCandidates([...ranked]);
         setCandidateIndex(0);
         setStatus("Mejor ruta medida: " + best.node.region + " · " + Math.round(best.measuredRttMs) + " ms.");
       } catch (caught) {

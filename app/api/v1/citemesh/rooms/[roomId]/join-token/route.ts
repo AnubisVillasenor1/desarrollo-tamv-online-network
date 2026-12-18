@@ -4,6 +4,7 @@ import { pool } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { apiError, isSameOriginRequest } from "@/lib/http";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { resolveCitemeshSfuOrigins, validateCitemeshSfuEndpoint } from "@/lib/citemesh/sfu-origins";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -105,7 +106,7 @@ export async function POST(request: Request, context: Context): Promise<Response
         LIMIT 32`,
       [allowedSfuOrigins],
     );
-    if (nodeResult.rows.length === 0) {
+    if (eligibleNodes.length === 0) {
       return NextResponse.json({
         success: false,
         error: "CITEMESH_NO_LIVE_SFU_NODES",
@@ -129,7 +130,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       exp: expiresAt,
     }, secret);
 
-    const regions = nodeResult.rows.map((node) => ({
+    const regions = eligibleNodes.map((node) => ({
       nodeId: node.node_id,
       region: node.region,
       httpUrl: node.public_http_url,

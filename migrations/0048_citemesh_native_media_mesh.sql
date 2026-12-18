@@ -1,5 +1,5 @@
-BEGIN;
-
+-- Native CITEMESH media mesh persistence.
+-- Additive schema; transaction ownership belongs to scripts/db-migrate.mjs.
 CREATE TABLE IF NOT EXISTS public.citemesh_rooms (
   room_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL CHECK (length(btrim(title)) BETWEEN 1 AND 120),
@@ -14,7 +14,6 @@ CREATE TABLE IF NOT EXISTS public.citemesh_rooms (
 
 CREATE INDEX IF NOT EXISTS citemesh_rooms_created_by_idx
   ON public.citemesh_rooms (created_by, created_at DESC);
-
 CREATE INDEX IF NOT EXISTS citemesh_rooms_public_active_idx
   ON public.citemesh_rooms (created_at DESC)
   WHERE status = 'active' AND visibility = 'public';
@@ -27,7 +26,6 @@ CREATE TABLE IF NOT EXISTS public.citemesh_room_members (
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   PRIMARY KEY (room_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS citemesh_room_members_user_idx
   ON public.citemesh_room_members (user_id, created_at DESC);
 
@@ -53,7 +51,6 @@ CREATE TABLE IF NOT EXISTS public.citemesh_sfu_nodes (
   last_error_code text CHECK (last_error_code IS NULL OR length(last_error_code) <= 128),
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
-
 CREATE INDEX IF NOT EXISTS citemesh_sfu_nodes_live_idx
   ON public.citemesh_sfu_nodes (health, last_seen_at DESC, region);
 
@@ -64,7 +61,6 @@ CREATE TABLE IF NOT EXISTS public.citemesh_sfu_heartbeat_nonces (
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   PRIMARY KEY (node_id, nonce)
 );
-
 CREATE INDEX IF NOT EXISTS citemesh_sfu_heartbeat_nonces_expiry_idx
   ON public.citemesh_sfu_heartbeat_nonces (expires_at);
 
@@ -85,13 +81,10 @@ CREATE TABLE IF NOT EXISTS public.citemesh_media_quality_samples (
   region text,
   sample_idempotency_key text UNIQUE
 );
-
 CREATE INDEX IF NOT EXISTS citemesh_media_quality_time_idx
   ON public.citemesh_media_quality_samples (sample_at DESC);
-
 CREATE INDEX IF NOT EXISTS citemesh_media_quality_region_time_idx
   ON public.citemesh_media_quality_samples (region, sample_at DESC);
-
 CREATE INDEX IF NOT EXISTS citemesh_media_quality_room_time_idx
   ON public.citemesh_media_quality_samples (room_id, sample_at DESC);
 

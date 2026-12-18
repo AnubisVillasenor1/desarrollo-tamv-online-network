@@ -2,6 +2,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { pool } from "@/lib/db";
+import { resolveCitemeshSfuOrigins, validateCitemeshSfuEndpoint } from "@/lib/citemesh/sfu-origins";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -153,29 +154,19 @@ export async function POST(request: Request): Promise<Response> {
     return problem(422, "CITEMESH_HEARTBEAT_SCHEMA_INVALID", "El heartbeat no coincide con el contrato operativo del nodo.");
   }
   const data = parsed.data;
-  const httpUrl = new URL(data.publicHttpUrl);
-  const wsUrl = new URL(data.publicWsUrl);
-  const allowedSfuOrigins = new Set(
-    (process.env.CITEMESH_SFU_ORIGINS ?? "")
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean),
-  );
-  if (allowedSfuOrigins.size === 0) {
-    return problem(503, "CITEMESH_SFU_ORIGINS_NOT_CONFIGURED", "El registro regional está cerrado hasta configurar CITEMESH_SFU_ORIGINS.");
+  const originPolicy = resolveCitemeshSfuOrigins(process.env.CITEMESH_SFU_ORIGINS);
+  if (!originPolicy.ok) {
+    return problem(
+      503,
+      originPolicy.reason === "not_configured" ? "CITEMESH_SFU_ORIGINS_NOT_CONFIGURED" : "CITEMESH_SFU_ORIGINS_INVALID",
+      "El registro regional está cerrado hasta configurar una lista válida de orígenes SFU HTTPS.",
+    );
   }
-  if (!allowedSfuOrigins.has(httpUrl.origin)) {
-    return problem(403, "CITEMESH_SFU_ORIGIN_NOT_ALLOWED", "El nodo anunció un origen SFU que no está aprobado por TAMV.");
-  }
-  if (
-    httpUrl.protocol !== "https:" ||
-    wsUrl.protocol !== "wss:" ||
-    wsUrl.host !== httpUrl.host ||
-    wsUrl.pathname !== "/ws" ||
-    wsUrl.search !== "" ||
-    wsUrl.hash !== ""
-  ) {
-    return problem(422, "CITEMESH_HEARTBEAT_PUBLIC_ENDPOINT_INVALID", "El nodo debe anunciar HTTPS y WSS sobre el mismo origen.");
+  const endpoint = validateCitemeshSfuEndpoint(data.publicHttpUrl, data.publicWsUrl, originPolicy.origins);
+  if (!endpoint.ok) {
+    return endpoint.reason === "origin_not_allowed"
+      ? problem(403, "CITEMESH_SFU_ORIGIN_NOT_ALLOWED", "El nodo anunció un origen SFU que no está aprobado por TAMV.")
+      : problem(422, "CITEMESH_HEARTBEAT_PUBLIC_ENDPOINT_INVALID", "El nodo debe anunciar un origen HTTPS y un endpoint WSS /ws en el mismo host.");
   }
 
   const client = await pool.connect();
@@ -232,8 +223,8 @@ export async function POST(request: Request): Promise<Response> {
       [
         data.nodeId,
         data.region,
-        httpUrl.origin,
-        wsUrl.origin + "/ws",
+        endpoint.httpOrigin,
+        endpoint.wsEndpoint,
         data.health,
         data.activeRooms,
         data.participants,

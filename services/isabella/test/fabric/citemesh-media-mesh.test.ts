@@ -73,7 +73,7 @@ describe("CITEMESH media mesh region selection", () => {
   it("uses measured RTT and load/packet-loss penalties rather than a hard-coded country map", () => {
     const nodes = [
       node({ nodeId: "fast-full", participants: 95, capacity: 100, packetLossPct: 4 }),
-      node({ nodeId: "nearby-empty", region: "mx-central", nodeId: "nearby-empty", httpUrl: "https://mx.example.test", wsUrl: "wss://mx.example.test/ws", participants: 10, capacity: 100, packetLossPct: 0.1 }),
+      node({ region: "mx-central", nodeId: "nearby-empty", httpUrl: "https://mx.example.test", wsUrl: "wss://mx.example.test/ws", participants: 10, capacity: 100, packetLossPct: 0.1 }),
     ];
     const selected = chooseCitemeshSfuRegion({
       nodes,
