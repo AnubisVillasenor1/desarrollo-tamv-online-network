@@ -1,0 +1,503 @@
+{
+  "schema": "tamv-federation-registry/v2",
+  "registryRevision": 1,
+  "profileId": "tamv-hepta-operational-v2",
+  "profileVersion": "2.0.0",
+  "effectiveFrom": "2026-12-17",
+  "taxonomyScope": "canonical-operational-profile-only",
+  "statement": "Registro canónico versionado de la taxonomía operativa F1–F7 del perfil tamv-hepta-operational-v2. Fija códigos, nombres, responsabilidades, tareas permitidas y superficies del runtime v2. No declara equivalencia con otros perfiles F1–F7 ni con mapas históricos; esas correspondencias requieren una decisión explícita en config/federations/taxonomy-adapters.v1.json. No acredita migración aplicada, nodos vivos ni despliegue en producción.",
+  "sharedContracts": {
+    "jobInput": "FederationJobRequest/v2 (objeto JSON <= 32768 bytes; payload canónico con SHA-256)",
+    "jobOutput": "FederationJobResult/v2 (status, result, resultSha256, errorCode)",
+    "requiredNodeTasks": [
+      "runtime.health",
+      "federation.echo"
+    ],
+    "knownTaskTypes": [
+      "runtime.health",
+      "federation.echo",
+      "knowledge.lookup",
+      "isabella.inference"
+    ],
+    "heartbeatFreshnessSeconds": 90,
+    "maxJobPayloadBytes": 32768,
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/v1/federation/status",
+        "auth": "authenticated-session",
+        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "note": "Estado agregado por federación; operational sólo es true si las siete tienen al menos un nodo vivo."
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/federation/nodes",
+        "auth": "admin",
+        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "note": "Lista nodos del perfil; requiere rol admin y mismo origen."
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/federation/nodes",
+        "auth": "admin",
+        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "note": "Registra clave pública Ed25519 y allowedTasks autorizadas por administración."
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/v1/federation/nodes/{nodeId}",
+        "auth": "admin",
+        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "note": "Revoca el nodo y libera sus leases activos."
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/federation/nodes/heartbeat",
+        "auth": "ed25519-signed-request",
+        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "note": "Firma de nodo activo con nonce anti-replay; no puede elevar capacidades."
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/federation/jobs",
+        "auth": "admin",
+        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "note": "Encolado administrativo genérico limitado a runtime.health y federation.echo."
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/federation/jobs/claim",
+        "auth": "ed25519-signed-request",
+        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "note": "Reclama trabajos de la federación del nodo dentro de sus capacidades autorizadas."
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/federation/jobs/{jobId}/complete",
+        "auth": "ed25519-signed-request",
+        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "note": "Cierra la tarea con lease vigente del mismo nodo."
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/federation/jobs/{jobId}",
+        "auth": "owner-or-admin",
+        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "note": "Consulta de resultado sin exponer el payload original."
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/federation/isabella/chat",
+        "auth": "authenticated-session+consent+MUO",
+        "appliesTo": ["F5"],
+        "note": "Exige nodo F5 vivo con isabella.inference y encola la inferencia tras consentimiento y M.U.O."
+      }
+    ]
+  },
+  "federations": [
+    {
+      "code": "F1",
+      "id": "fed.identity-sovereignty",
+      "name": "Identidad y Soberanía",
+      "responsibility": "Identidad digital, credenciales, firma, control de usuarios y agentes; separación de datos personales.",
+      "functionalOwner": {
+        "status": "UNASSIGNED",
+        "requiredRole": "federation-domain-owner",
+        "note": "El repositorio no registra un propietario nominado para esta federación; no se infiere asignación."
+      },
+      "allowedTasks": [
+        "runtime.health",
+        "federation.echo"
+      ],
+      "contracts": {
+        "input": [
+          "FederationJobRequest/v2 (objeto JSON <= 32768 bytes; payload canónico con SHA-256)"
+        ],
+        "output": [
+          "FederationJobResult/v2 (status, result, resultSha256, errorCode)"
+        ],
+        "dedicatedRoutes": []
+      },
+      "allowedDependencies": [],
+      "dependencyNote": "Sin llamadas síncronas a otras federaciones declaradas en el perfil v2; la coordinación usa el plano de control y PostgreSQL.",
+      "permissions": {
+        "adminRole": "admin",
+        "nodeAuthentication": "ed25519-signed-request",
+        "sessionSurface": []
+      },
+      "availability": {
+        "minLiveNodes": 1,
+        "heartbeatFreshnessSeconds": 90,
+        "requiredForAllFederationsLive": true
+      },
+      "operationalState": {
+        "status": "UNVERIFIED",
+        "inRepoImplementation": [
+          "Registro y revocación de nodos Ed25519 con rol admin en /api/v1/federation/nodes",
+          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases"
+        ],
+        "gaps": [
+          "Sin propietario funcional nominado en el repositorio",
+          "Migración 0047/0049 aplicada, claves registradas y heartbeats reales no verificados en este entorno"
+        ]
+      },
+      "migrations": [
+        "migrations/0047_tamv_heptafederation_runtime.sql",
+        "migrations/0049_tamv_federation_node_capabilities.sql"
+      ],
+      "evidence": [
+        "lib/federation/heptafederation-runtime.ts",
+        "app/api/v1/federation/nodes/route.ts",
+        "app/api/v1/federation/nodes/heartbeat/route.ts",
+        "tests/heptafederation-runtime-contract.test.mjs",
+        "tests/heptafederation-node-capabilities.test.mjs"
+      ]
+    },
+    {
+      "code": "F2",
+      "id": "fed.governance-policy",
+      "name": "Gobernanza y Políticas",
+      "responsibility": "RBAC/ABAC, políticas constitucionales, coordinación, contratos, autorización y auditoría.",
+      "functionalOwner": {
+        "status": "UNASSIGNED",
+        "requiredRole": "federation-domain-owner",
+        "note": "El repositorio no registra un propietario nominado para esta federación; no se infiere asignación."
+      },
+      "allowedTasks": [
+        "runtime.health",
+        "federation.echo"
+      ],
+      "contracts": {
+        "input": [
+          "FederationJobRequest/v2 (objeto JSON <= 32768 bytes; payload canónico con SHA-256)"
+        ],
+        "output": [
+          "FederationJobResult/v2 (status, result, resultSha256, errorCode)"
+        ],
+        "dedicatedRoutes": []
+      },
+      "allowedDependencies": [],
+      "dependencyNote": "Sin llamadas síncronas a otras federaciones declaradas en el perfil v2; la ruta de chat F5 consulta M.U.O. y consentimiento en el plano de control, fuera del nodo F2.",
+      "permissions": {
+        "adminRole": "admin",
+        "nodeAuthentication": "ed25519-signed-request",
+        "sessionSurface": []
+      },
+      "availability": {
+        "minLiveNodes": 1,
+        "heartbeatFreshnessSeconds": 90,
+        "requiredForAllFederationsLive": true
+      },
+      "operationalState": {
+        "status": "UNVERIFIED",
+        "inRepoImplementation": [
+          "Tareas base runtime.health y federation.echo en cola PostgreSQL",
+          "Gobernanza M.U.O. aplicada en el plano de control antes de encolar la ruta de chat de Isabella (F5)"
+        ],
+        "gaps": [
+          "Sin ruta HTTP dedicada de políticas en el perfil operativo v2",
+          "El gateway de ejecución gobernada no forma parte de este registro ni está verificado en este entorno",
+          "Migración aplicada y nodos vivos no verificados en este entorno"
+        ]
+      },
+      "migrations": [
+        "migrations/0047_tamv_heptafederation_runtime.sql",
+        "migrations/0049_tamv_federation_node_capabilities.sql"
+      ],
+      "evidence": [
+        "lib/federation/heptafederation-runtime.ts",
+        "lib/governance/muo-tamv.ts",
+        "app/api/v1/federation/isabella/chat/route.ts",
+        "tests/heptafederation-runtime-contract.test.mjs"
+      ]
+    },
+    {
+      "code": "F3",
+      "id": "fed.compute-infrastructure",
+      "name": "Cómputo e Infraestructura",
+      "responsibility": "Nodos, cómputo distribuido, contenedores, GPU, cuotas y aislamiento de ejecución.",
+      "functionalOwner": {
+        "status": "UNASSIGNED",
+        "requiredRole": "federation-domain-owner",
+        "note": "El repositorio no registra un propietario nominado para esta federación; no se infiere asignación."
+      },
+      "allowedTasks": [
+        "runtime.health",
+        "federation.echo"
+      ],
+      "contracts": {
+        "input": [
+          "FederationJobRequest/v2 (objeto JSON <= 32768 bytes; payload canónico con SHA-256)"
+        ],
+        "output": [
+          "FederationJobResult/v2 (status, result, resultSha256, errorCode)"
+        ],
+        "dedicatedRoutes": []
+      },
+      "allowedDependencies": [],
+      "dependencyNote": "Sin llamadas síncronas a otras federaciones declaradas en el perfil v2; la coordinación usa el plano de control y PostgreSQL.",
+      "permissions": {
+        "adminRole": "admin",
+        "nodeAuthentication": "ed25519-signed-request",
+        "sessionSurface": []
+      },
+      "availability": {
+        "minLiveNodes": 1,
+        "heartbeatFreshnessSeconds": 90,
+        "requiredForAllFederationsLive": true
+      },
+      "operationalState": {
+        "status": "UNVERIFIED",
+        "inRepoImplementation": [
+          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases"
+        ],
+        "gaps": [
+          "Sin ejecutor de cómputo dedicado ni ruta de cuotas en el perfil operativo v2",
+          "Migración aplicada y nodos vivos no verificados en este entorno"
+        ]
+      },
+      "migrations": [
+        "migrations/0047_tamv_heptafederation_runtime.sql",
+        "migrations/0049_tamv_federation_node_capabilities.sql"
+      ],
+      "evidence": [
+        "lib/federation/heptafederation-runtime.ts",
+        "docker-compose.federation.yml",
+        "tests/heptafederation-runtime-contract.test.mjs"
+      ]
+    },
+    {
+      "code": "F4",
+      "id": "fed.knowledge-memory",
+      "name": "Conocimiento y Memoria",
+      "responsibility": "Fuentes, corpus, ontología, recuperación, linaje de datos y BookPI.",
+      "functionalOwner": {
+        "status": "UNASSIGNED",
+        "requiredRole": "federation-domain-owner",
+        "note": "El repositorio no registra un propietario nominado para esta federación; no se infiere asignación."
+      },
+      "allowedTasks": [
+        "runtime.health",
+        "federation.echo",
+        "knowledge.lookup"
+      ],
+      "contracts": {
+        "input": [
+          "FederationJobRequest/v2 (objeto JSON <= 32768 bytes; payload canónico con SHA-256)"
+        ],
+        "output": [
+          "FederationJobResult/v2 (status, result, resultSha256, errorCode)"
+        ],
+        "dedicatedRoutes": []
+      },
+      "allowedDependencies": [],
+      "dependencyNote": "Sin llamadas síncronas a otras federaciones declaradas en el perfil v2; la coordinación usa el plano de control y PostgreSQL.",
+      "permissions": {
+        "adminRole": "admin",
+        "nodeAuthentication": "ed25519-signed-request",
+        "sessionSurface": []
+      },
+      "availability": {
+        "minLiveNodes": 1,
+        "heartbeatFreshnessSeconds": 90,
+        "requiredForAllFederationsLive": true
+      },
+      "operationalState": {
+        "status": "UNVERIFIED",
+        "inRepoImplementation": [
+          "Tarea knowledge.lookup restringida a F4 por el runtime y por CHECK de la migración 0049"
+        ],
+        "gaps": [
+          "Sin ruta HTTP dedicada de knowledge.lookup en el perfil v2; depende del ejecutor del nodo",
+          "Migración aplicada y nodos vivos no verificados en este entorno"
+        ]
+      },
+      "migrations": [
+        "migrations/0047_tamv_heptafederation_runtime.sql",
+        "migrations/0049_tamv_federation_node_capabilities.sql"
+      ],
+      "evidence": [
+        "lib/federation/heptafederation-runtime.ts",
+        "migrations/0049_tamv_federation_node_capabilities.sql",
+        "tests/heptafederation-node-capabilities.test.mjs"
+      ]
+    },
+    {
+      "code": "F5",
+      "id": "fed.cognitive-systems",
+      "name": "Sistemas Cognitivos",
+      "responsibility": "Isabella AI, razonamiento, inferencia, planificación y evaluación de agentes.",
+      "functionalOwner": {
+        "status": "UNASSIGNED",
+        "requiredRole": "federation-domain-owner",
+        "note": "El repositorio no registra un propietario nominado para esta federación; no se infiere asignación."
+      },
+      "allowedTasks": [
+        "runtime.health",
+        "federation.echo",
+        "isabella.inference"
+      ],
+      "contracts": {
+        "input": [
+          "FederationJobRequest/v2 (objeto JSON <= 32768 bytes; payload canónico con SHA-256)",
+          "IsabellaFederatedChatRequest/v2 (POST /api/v1/federation/isabella/chat; mensaje y consent_granted=true)"
+        ],
+        "output": [
+          "FederationJobResult/v2 (status, result, resultSha256, errorCode)",
+          "IsabellaFederatedChatQueued/v2 (status=queued, jobId, pollUrl)"
+        ],
+        "dedicatedRoutes": [
+          "POST /api/v1/federation/isabella/chat"
+        ]
+      },
+      "allowedDependencies": [],
+      "dependencyNote": "Sin llamadas síncronas a nodos de otras federaciones en el perfil v2; la ruta de chat depende de sesión Better Auth, consentimiento y M.U.O. en el plano de control.",
+      "permissions": {
+        "adminRole": "admin",
+        "nodeAuthentication": "ed25519-signed-request",
+        "sessionSurface": [
+          "POST /api/v1/federation/isabella/chat"
+        ]
+      },
+      "availability": {
+        "minLiveNodes": 1,
+        "heartbeatFreshnessSeconds": 90,
+        "requiredForAllFederationsLive": true
+      },
+      "operationalState": {
+        "status": "UNVERIFIED",
+        "inRepoImplementation": [
+          "Ruta POST /api/v1/federation/isabella/chat con sesión, consentimiento, M.U.O., verificación de nodo F5 vivo y encolado",
+          "Tarea isabella.inference restringida a F5 por el runtime y por CHECK de la migración 0049",
+          "Agente F5 con Gateway fijo y modelo explícito en services/federation-node/src/agent.mjs"
+        ],
+        "gaps": [
+          "Sin prueba E2E contra PostgreSQL vivo, Vercel AI Gateway y nodo F5 real en este entorno",
+          "Migración aplicada, claves registradas y heartbeats reales no verificados en este entorno"
+        ]
+      },
+      "migrations": [
+        "migrations/0047_tamv_heptafederation_runtime.sql",
+        "migrations/0049_tamv_federation_node_capabilities.sql"
+      ],
+      "evidence": [
+        "app/api/v1/federation/isabella/chat/route.ts",
+        "lib/federation/heptafederation-runtime.ts",
+        "services/federation-node/src/agent.mjs",
+        "migrations/0049_tamv_federation_node_capabilities.sql",
+        "tests/heptafederation-runtime-contract.test.mjs",
+        "tests/heptafederation-node-capabilities.test.mjs"
+      ]
+    },
+    {
+      "code": "F6",
+      "id": "fed.network-economy",
+      "name": "Red y Economía",
+      "responsibility": "Mensajería federada, transporte seguro, operaciones económicas, medición y liquidación.",
+      "functionalOwner": {
+        "status": "UNASSIGNED",
+        "requiredRole": "federation-domain-owner",
+        "note": "El repositorio no registra un propietario nominado para esta federación; no se infiere asignación."
+      },
+      "allowedTasks": [
+        "runtime.health",
+        "federation.echo"
+      ],
+      "contracts": {
+        "input": [
+          "FederationJobRequest/v2 (objeto JSON <= 32768 bytes; payload canónico con SHA-256)"
+        ],
+        "output": [
+          "FederationJobResult/v2 (status, result, resultSha256, errorCode)"
+        ],
+        "dedicatedRoutes": []
+      },
+      "allowedDependencies": [],
+      "dependencyNote": "Sin llamadas síncronas a otras federaciones declaradas en el perfil v2; la coordinación usa el plano de control y PostgreSQL.",
+      "permissions": {
+        "adminRole": "admin",
+        "nodeAuthentication": "ed25519-signed-request",
+        "sessionSurface": []
+      },
+      "availability": {
+        "minLiveNodes": 1,
+        "heartbeatFreshnessSeconds": 90,
+        "requiredForAllFederationsLive": true
+      },
+      "operationalState": {
+        "status": "UNVERIFIED",
+        "inRepoImplementation": [
+          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases"
+        ],
+        "gaps": [
+          "Sin módulo de mensajería federada, medición económica ni liquidación en el perfil operativo v2",
+          "Migración aplicada y nodos vivos no verificados en este entorno"
+        ]
+      },
+      "migrations": [
+        "migrations/0047_tamv_heptafederation_runtime.sql",
+        "migrations/0049_tamv_federation_node_capabilities.sql"
+      ],
+      "evidence": [
+        "lib/federation/heptafederation-runtime.ts",
+        "tests/heptafederation-runtime-contract.test.mjs",
+        "tests/heptafederation-node-capabilities.test.mjs"
+      ]
+    },
+    {
+      "code": "F7",
+      "id": "fed.applications-interaction",
+      "name": "Aplicaciones e Interacción",
+      "responsibility": "Interfaces, paneles, CLI, voz, experiencias digitales e integración territorial.",
+      "functionalOwner": {
+        "status": "UNASSIGNED",
+        "requiredRole": "federation-domain-owner",
+        "note": "El repositorio no registra un propietario nominado para esta federación; no se infiere asignación."
+      },
+      "allowedTasks": [
+        "runtime.health",
+        "federation.echo"
+      ],
+      "contracts": {
+        "input": [
+          "FederationJobRequest/v2 (objeto JSON <= 32768 bytes; payload canónico con SHA-256)"
+        ],
+        "output": [
+          "FederationJobResult/v2 (status, result, resultSha256, errorCode)"
+        ],
+        "dedicatedRoutes": []
+      },
+      "allowedDependencies": [],
+      "dependencyNote": "Sin llamadas síncronas a otras federaciones declaradas en el perfil v2; la coordinación usa el plano de control y PostgreSQL.",
+      "permissions": {
+        "adminRole": "admin",
+        "nodeAuthentication": "ed25519-signed-request",
+        "sessionSurface": []
+      },
+      "availability": {
+        "minLiveNodes": 1,
+        "heartbeatFreshnessSeconds": 90,
+        "requiredForAllFederationsLive": true
+      },
+      "operationalState": {
+        "status": "UNVERIFIED",
+        "inRepoImplementation": [
+          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases"
+        ],
+        "gaps": [
+          "Sin rutas dedicadas de interacción, CLI o voz en el perfil operativo v2",
+          "Migración aplicada y nodos vivos no verificados en este entorno"
+        ]
+      },
+      "migrations": [
+        "migrations/0047_tamv_heptafederation_runtime.sql",
+        "migrations/0049_tamv_federation_node_capabilities.sql"
+      ],
+      "evidence": [
+        "lib/federation/heptafederation-runtime.ts",
+        "docker-compose.federation.yml",
+        "tests/heptafederation-runtime-contract.test.mjs"
+      ]
+    }
+  ]
+}

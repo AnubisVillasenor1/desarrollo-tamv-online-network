@@ -1,7 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
+import registryJson from "../../config/federations/registry.v2.json" with { type: "json" };
 import { pool } from "@/lib/db";
 import { canonicalJson, sha256Hex } from "@/lib/msr/v2/canonical";
 import { verifyFederationNodeRequest } from "@/services/federation-node/src/protocol.mjs";
+import {
+  isFederationTaskAllowed,
+  parseFederationRegistry,
+} from "./canonical-registry.ts";
 
 export const FEDERATION_PROFILE_ID = "tamv-hepta-operational-v2" as const;
 export const FEDERATION_PROFILE_VERSION = "2.0.0" as const;
@@ -15,15 +20,14 @@ export const FEDERATION_TASKS = [
 ] as const;
 export type FederationTask = (typeof FEDERATION_TASKS)[number];
 
-export const FEDERATION_DOMAINS = [
-  { code: "F1", name: "Identidad y Soberanía", responsibility: "Identidad digital, credenciales, firmas y control de usuarios y agentes." },
-  { code: "F2", name: "Gobernanza y Políticas", responsibility: "RBAC/ABAC, políticas constitucionales, coordinación, contratos y autorización." },
-  { code: "F3", name: "Cómputo e Infraestructura", responsibility: "Nodos, cómputo distribuido, contenedores, GPU, cuotas y aislamiento de ejecución." },
-  { code: "F4", name: "Conocimiento y Memoria", responsibility: "Fuentes, corpus, ontología, recuperación, linaje de datos y BookPI." },
-  { code: "F5", name: "Sistemas Cognitivos", responsibility: "Isabella AI, razonamiento, inferencia, planificación y evaluación de agentes." },
-  { code: "F6", name: "Red y Economía", responsibility: "Mensajería federada, transporte seguro, medición, operaciones económicas y liquidación." },
-  { code: "F7", name: "Aplicaciones e Interacción", responsibility: "Interfaces, paneles, CLI, voz, experiencias digitales e integración territorial." },
-] as const;
+export const CANONICAL_FEDERATION_REGISTRY = parseFederationRegistry(registryJson);
+
+// La taxonomía operativa v2 se deriva del registro versionado; no se duplica aquí.
+export const FEDERATION_DOMAINS = CANONICAL_FEDERATION_REGISTRY.federations.map((federation) => ({
+  code: federation.code,
+  name: federation.name,
+  responsibility: federation.responsibility,
+}));
 
 const MAX_SIGNED_BODY_BYTES = 64 * 1024;
 const MAX_CLOCK_SKEW_MS = 2 * 60 * 1000;
@@ -301,9 +305,12 @@ export async function registerFederationNode(input: {
       !allowedTasks.every(isTask) ||
       !allowedTasks.includes("runtime.health") ||
       !allowedTasks.includes("federation.echo") ||
-      (allowedTasks.includes("knowledge.lookup") && input.federationCode !== "F4") ||
-      (allowedTasks.includes("isabella.inference") && input.federationCode !== "F5")) {
-    throw new FederationRuntimeError("NODE_TASK_CAPABILITIES_INVALID", "Un nodo debe tener capacidades permitidas únicas e incluir runtime.health y federation.echo.", 422);
+      !allowedTasks.every((task) => isFederationTaskAllowed(CANONICAL_FEDERATION_REGISTRY, input.federationCode, task))) {
+    throw new FederationRuntimeError(
+      "NODE_TASK_CAPABILITIES_INVALID",
+      "Un nodo debe tener capacidades permitidas únicas e incluir runtime.health y federation.echo; knowledge.lookup sólo aplica a F4 e isabella.inference sólo a F5.",
+      422,
+    );
   }
   const keyThumbprint = createHash("sha256").update(input.publicKey).digest("hex");
   const client = await pool.connect();
@@ -385,11 +392,14 @@ export async function enqueueFederationJob(input: {
   if (!isTask(input.taskType)) {
     throw new FederationRuntimeError("FEDERATION_TASK_NOT_ALLOWED", "Tipo de tarea no permitido.", 422);
   }
-  if (input.taskType === "knowledge.lookup" && input.federationCode !== "F4") {
-    throw new FederationRuntimeError("FEDERATION_TASK_WRONG_DOMAIN", "knowledge.lookup sólo puede ejecutarse en F4.", 409);
-  }
-  if (input.taskType === "isabella.inference" && input.federationCode !== "F5") {
-    throw new FederationRuntimeError("FEDERATION_TASK_WRONG_DOMAIN", "isabella.inference sólo puede ejecutarse en F5.", 409);
+  if (!isFederationTaskAllowed(CANONICAL_FEDERATION_REGISTRY, input.federationCode, input.taskType)) {
+    if (input.taskType === "knowledge.lookup") {
+      throw new FederationRuntimeError("FEDERATION_TASK_WRONG_DOMAIN", "knowledge.lookup sólo puede ejecutarse en F4.", 409);
+    }
+    if (input.taskType === "isabella.inference") {
+      throw new FederationRuntimeError("FEDERATION_TASK_WRONG_DOMAIN", "isabella.inference sólo puede ejecutarse en F5.", 409);
+    }
+    throw new FederationRuntimeError("FEDERATION_TASK_WRONG_DOMAIN", "La tarea no está permitida para la federación seleccionada.", 409);
   }
   const payloadCanonical = canonicalJson(input.payload);
   if (Buffer.byteLength(payloadCanonical, "utf8") > 32 * 1024) {

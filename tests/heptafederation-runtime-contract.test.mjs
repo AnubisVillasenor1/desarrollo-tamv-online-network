@@ -4,8 +4,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { parseFederationRegistry } from "../lib/federation/canonical-registry.ts";
+
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFileSync(join(root, path), "utf8");
+const registry = parseFederationRegistry(JSON.parse(read("config/federations/registry.v2.json")));
 
 const migration = read("migrations/0047_tamv_heptafederation_runtime.sql");
 const runtime = read("lib/federation/heptafederation-runtime.ts");
@@ -20,7 +23,9 @@ const mesh = read("services/federation-node/src/mesh.mjs");
 const activation = read("scripts/bootstrap-heptafederation.mjs");
 
 test("el perfil operacional declara las siete federaciones del canon TAMV v2", () => {
-  for (const [code, name] of [
+  assert.equal(registry.profileId, "tamv-hepta-operational-v2");
+  assert.equal(registry.profileVersion, "2.0.0");
+  for (const [index, [code, name]] of [
     ["F1", "Identidad y Soberanía"],
     ["F2", "Gobernanza y Políticas"],
     ["F3", "Cómputo e Infraestructura"],
@@ -28,11 +33,16 @@ test("el perfil operacional declara las siete federaciones del canon TAMV v2", (
     ["F5", "Sistemas Cognitivos"],
     ["F6", "Red y Economía"],
     ["F7", "Aplicaciones e Interacción"],
-  ]) {
-    assert.match(runtime, new RegExp('code: "' + code + '"'));
-    assert.ok(runtime.includes('name: "' + name + '"'), "falta el nombre canónico " + name);
+  ].entries()) {
+    const federation = registry.federations[index];
+    assert.equal(federation.code, code);
+    assert.equal(federation.name, name);
     assert.ok(migration.includes("'" + code + "', '" + name + "'"), "falta el dominio SQL " + code);
+    assert.ok(!runtime.includes('name: "' + name + '"'), "el runtime duplica el nombre canónico " + name);
   }
+  assert.match(runtime, /config\/federations\/registry\.v2\.json/);
+  assert.match(runtime, /parseFederationRegistry\(registryJson\)/);
+  assert.match(runtime, /CANONICAL_FEDERATION_REGISTRY\.federations\.map/);
   assert.match(migration, /tamv-hepta-operational-v2/);
 });
 
@@ -131,7 +141,12 @@ test("la malla nativa exige siete identidades únicas, firma de eventos, anti-re
 
 test("el bootstrap real une PostgreSQL, siete federaciones y siete identidades Ed25519", () => {
   assert.match(activation, /tamv-hepta-operational-v2/);
-  assert.match(activation, /FEDERATIONS = \['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7'\]/);
+  assert.match(activation, /config\/federations\/registry\.v2\.json/);
+  assert.match(activation, /parseFederationRegistry/);
+  assert.match(activation, /registry\.federations\.map\(\(federation\) => federation\.code\)/);
+  assert.match(activation, /registry\.federations\.map\(\(federation\) => \[federation\.code, federation\.name\]\)/);
+  assert.doesNotMatch(activation, /const FEDERATIONS = \[/);
+  assert.equal(registry.federations.length, 7);
   assert.match(activation, /public\.tamv_federation_nodes/);
   assert.match(activation, /publicKey/);
   assert.match(activation, /keyThumbprint/);
