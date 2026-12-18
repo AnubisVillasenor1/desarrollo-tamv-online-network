@@ -6,6 +6,7 @@ const statuses = new Set(["proposed","specified","implemented","tested","observe
 const reviews = new Set(["unreviewed","in_review","reviewed","independent_review"]);
 const verifications = new Set(["unverified","metadata_checked","passage_checked","independently_verified"]);
 const relations = new Set(["supports","contradicts","contextualizes","reports"]);
+const sourceTypes = new Set(["paper","repository","file","commit","test","deployment","dataset","interview","other"]);
 const isoDate = v => typeof v === "string" && !Number.isNaN(Date.parse(v)) && /^\d{4}-\d{2}-\d{2}T/.test(v);
 function assert(ok, message) { if (!ok) throw new Error(message); }
 export function validateEntry(row, lineNumber = 1) {
@@ -17,7 +18,7 @@ export function validateEntry(row, lineNumber = 1) {
  if (typeof row.claim !== "string" || !row.claim.trim() || row.claim.length > 12000) fail("claim must be non-empty text up to 12000 characters");
  if (typeof row.language !== "string" || row.language.length < 2) fail("language is required");
  if (!statuses.has(row.status)) fail("invalid status");
- if (!Array.isArray(row.sources) || !Array.isArray(row.contraryEvidence)) fail("sources and contraryEvidence must be arrays");
+ if (!Array.isArray(row.sources) || row.sources.length === 0 || !Array.isArray(row.contraryEvidence)) fail("sources must contain at least one item and contraryEvidence must be an array");
  if (!row.review || typeof row.review !== "object" || !reviews.has(row.review.reviewState)) fail("invalid review state");
  if (!isoDate(row.createdAt) || !isoDate(row.updatedAt)) fail("createdAt and updatedAt must be ISO date-time strings");
  if (row.review.reviewedAt !== null && !isoDate(row.review.reviewedAt)) fail("review.reviewedAt must be ISO date-time or null");
@@ -27,6 +28,7 @@ export function validateEntry(row, lineNumber = 1) {
   if (!e || typeof e !== "object") fail(`evidence[${i}] must be an object`);
   for (const k of ["sourceId","sourceType","locator","passage","relationship","verification"]) if (!(k in e)) fail(`evidence[${i}] missing ${k}`);
   if (typeof e.sourceId !== "string" || !e.sourceId.trim()) fail(`evidence[${i}] has empty sourceId`);
+  if (!sourceTypes.has(e.sourceType)) fail(`evidence[${i}] has invalid sourceType`);
   if (typeof e.locator !== "string" || !e.locator.trim()) fail(`evidence[${i}] has empty locator`);
   if (typeof e.passage !== "string" || !e.passage.trim()) fail(`evidence[${i}] has empty passage`);
   if (!verifications.has(e.verification)) fail(`evidence[${i}] has invalid verification`);
