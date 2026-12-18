@@ -10,6 +10,7 @@ import {
   type TamvSkill,
 } from "./skills/index.ts"
 import type { Corpus } from "./isabella/types.ts"
+import { evaluateCapability, resolveCapabilityEnvironment } from "./isabella/agent-capability-policy.ts"
 
 const registry = createDefaultRegistry()
 let cachedCorpus: Corpus | null = null
@@ -45,6 +46,21 @@ function createSkillTool<TSchema extends z.ZodTypeAny>(
     description,
     inputSchema,
     execute: async (input) => {
+      const capability = evaluateCapability("skill.invoke", {
+        authenticated: true,
+        grantedScopes: ["skill:invoke"],
+        purpose: `isabella-native-tool:${skillId}`,
+        environment: resolveCapabilityEnvironment(process.env),
+      })
+      if (!capability.allowed) {
+        return {
+          skillId,
+          status: "blocked",
+          summary: "La política de capacidades bloqueó la ejecución de la skill.",
+          requiresHumanReview: true,
+          policy: { version: capability.policyVersion, reasonCode: capability.reasonCode },
+        }
+      }
       const skill = registry.get(skillId) as TamvSkill<unknown, unknown> | undefined
       if (!skill) return { skillId, status: "failed", summary: "La skill no está registrada.", requiresHumanReview: true }
       try {
@@ -52,6 +68,17 @@ function createSkillTool<TSchema extends z.ZodTypeAny>(
           skill,
           prepareInput(input as z.infer<TSchema>) as never,
           nativeContext(skill.federation, skill.id),
+          {
+            capability: {
+              id: "skill.invoke",
+              context: {
+                authenticated: true,
+                grantedScopes: ["skill:invoke"],
+                purpose: `isabella-native-tool:${skillId}`,
+                environment: resolveCapabilityEnvironment(process.env),
+              },
+            },
+          },
         )
         return {
           skillId: result.skillId,

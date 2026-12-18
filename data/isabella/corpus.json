@@ -203,8 +203,8 @@
     },
     {
       "path": "docs/architecture/tamv-agent-runtime-evolution.md",
-      "sha256": "af836bdd50888f80845a2583a39d07e796e9771b5b04da92df88381c6d0fced5",
-      "byteLength": 10081,
+      "sha256": "e11d86adeb31dc5bbf5f252d4a21d41cb4e9e4c149dbe7a51e04ca1c045f59c5",
+      "byteLength": 10643,
       "tags": [
         "isabella",
         "runtime",
@@ -4983,14 +4983,14 @@
       "documentTitle": "TAMV Governed Agent Runtime — evolution design",
       "path": "docs/architecture/tamv-agent-runtime-evolution.md",
       "sectionLevel": 2,
-      "text": "## Executive decision\n\nAdopt selected patterns from the supplied Hermes Agent source archive and DeepSeek LLM paper as design inputs, not as claims that TAMV can reproduce their training scale or complete runtime. Keep the existing Next.js/TypeScript/PostgreSQL/Drizzle architecture and extend the Isabella governance boundary in small, testable increments.\n\nThe first increment adds a typed capability registry and a fail-closed policy evaluator at `lib/isabella/agent-capability-policy.ts`. It is now enforced at three internal read-only dispatch boundaries in `lib/isabella/api.ts`: `POST orion/search`, `POST mnemos/verify`, and `GET mnemos/record/:id`. It does not execute tools, and it is not yet wired into every route/skill/connector execution path. The next increment must inventory all effectful entry points, integrate the policy at each real execution boundary, and record decision evidence.",
+      "text": "## Executive decision\n\nAdopt selected patterns from the supplied Hermes Agent source archive and DeepSeek LLM paper as design inputs, not as claims that TAMV can reproduce their training scale or complete runtime. Keep the existing Next.js/TypeScript/PostgreSQL/Drizzle architecture and extend the Isabella governance boundary in small, testable increments.\n\nThe initial increment adds a typed capability registry and a fail-closed evaluator at `lib/isabella/agent-capability-policy.ts`. It is enforced at three internal read-only dispatch boundaries in `lib/isabella/api.ts`, the registered local-skill runner used by Isabella's native tools, and the two public knowledge tools. The AI Gateway and other effectful internal routes use the separate signed LATAMV governance gate. Route-level tests prove a denied decision prevents both the skill runner and model generator from being invoked. This is not full user/tenant authorization: the public tools use a server-owned read-only service scope, while signed-governance user routes pass verified session identity. Durable append-only decision evidence and a complete repository-wide tool/connector inventory remain pending; no connector dispatcher or shell execution has been enabled.",
       "tags": [
         "isabella",
         "runtime",
         "agentes",
         "evolucion"
       ],
-      "sha256": "922d988c2a1d3fc9acc91249265f963311b9990111fc55809c38757be2a56a1b",
+      "sha256": "3331a1f6f27d56e78c67858910407981b0491be1aca2567de98e758214cd4677",
       "verified": true
     },
     {
@@ -4999,14 +4999,14 @@
       "documentTitle": "TAMV Governed Agent Runtime — evolution design",
       "path": "docs/architecture/tamv-agent-runtime-evolution.md",
       "sectionLevel": 3,
-      "text": "### P0 — before exposing tool execution\n\n- [ ] Wire the policy evaluator into every remaining Isabella skill/tool/connector dispatch path; enumerate all execution entry points first. Current integration covers `POST orion/search`, `POST mnemos/verify`, and `GET mnemos/record/:id`; remaining routes and tool/connector dispatch paths still require inventory and integration.\n- [x] Add route-level tests proving read-only internal routes pass the capability gate after internal authentication.\n- [ ] Add route-level tests proving a denied decision prevents adapter invocation for any future effectful adapter.\n- [ ] Add authenticated principal, tenant and purpose to the evaluation context from trusted server-side sources only.\n- [ ] Persist an append-only decision event through the existing BookPI/MSR boundary without storing secrets or raw sensitive payloads.\n- [ ] Add bounded timeout, cancellation and output-size limits at adapter boundaries.\n- [ ] Run repository CI, CodeQL, secret scanning, SBOM/license checks and Vercel validation on the exact candidate SHA.",
+      "text": "### P0 — before exposing tool execution\n\n- [ ] Wire the policy evaluator into every remaining Isabella skill/tool/connector dispatch path; enumerate all execution entry points first. Current integration covers `POST orion/search`, `POST mnemos/verify`, and `GET mnemos/record/:id`; remaining routes and tool/connector dispatch paths still require inventory and integration.\n- [x] Add route-level tests proving read-only internal routes pass the capability gate after internal authentication.\n- [x] Add route-level tests proving a signed-governance denial prevents AI Gateway generator invocation before dispatch; add equivalent tests for future effectful adapters before exposing them.\n- [ ] Add authenticated principal, tenant and purpose to the evaluation context from trusted server-side sources only.\n- [ ] Persist an append-only decision event through the existing BookPI/MSR boundary without storing secrets or raw sensitive payloads.\n- [ ] Add bounded timeout, cancellation and output-size limits at adapter boundaries.\n- [ ] Run repository CI, CodeQL, secret scanning, SBOM/license checks and Vercel validation on the exact candidate SHA.",
       "tags": [
         "isabella",
         "runtime",
         "agentes",
         "evolucion"
       ],
-      "sha256": "6fb4ed03c48f726abd36c8fc7918de0af7915ee5cfffab7519f7771c389fd943",
+      "sha256": "fd18180a522d4e23f9efc522cc073b307596ccf4232ac751403c0a847b9da72c",
       "verified": true
     },
     {
@@ -5079,14 +5079,14 @@
       "documentTitle": "TAMV Governed Agent Runtime — evolution design",
       "path": "docs/architecture/tamv-agent-runtime-evolution.md",
       "sectionLevel": 1,
-      "text": "# TAMV Governed Agent Runtime — evolution design\n\n**Status:** implementation increment 1 — capability policy primitive added; integration into execution routes remains pending.\n**Review date:** 2026-12-13.\n**Scope:** native evolution of Isabella/LATAMV; not a Hermes Agent fork or a new agent framework.",
+      "text": "# TAMV Governed Agent Runtime — evolution design\n\n**Status:** implementation increment 2 — capability checks now guard internal read dispatch, the registered native-skill runner, public knowledge tools, and the AI Gateway signed-governance boundary; end-user/tenant authorization and durable decision evidence remain incomplete.\n**Review date:** 2026-12-13.\n**Scope:** native evolution of Isabella/LATAMV; not a Hermes Agent fork or a new agent framework.",
       "tags": [
         "isabella",
         "runtime",
         "agentes",
         "evolucion"
       ],
-      "sha256": "955509c8a335378d173b147933047c0c6e382629d0c16afd10504e0904235f3f",
+      "sha256": "e973a97105d3f224f4ffbb4bee8540b268ffece3decdee259aad77e105aaf35a",
       "verified": true
     },
     {

@@ -129,6 +129,33 @@ test("la puerta de salida detecta patrones y redacta estructuras anidadas", () =
   assert.match(deep.nested[0].value, /REDACTADO/);
 });
 
+test("la política de capacidades deniega antes de ejecutar una skill", async () => {
+  let runCalls = 0;
+  const skill = {
+    id: "test.protected-skill",
+    name: "Skill protegida",
+    version: "1.0.0",
+    federation: "ETHICS",
+    risk: "low",
+    description: "Skill usada para comprobar denegación previa.",
+    canRun: () => true,
+    run: async () => {
+      runCalls += 1;
+      return makeResult({ skillId: "test.protected-skill", status: "success", summary: "no debe ejecutarse", data: null });
+    },
+  };
+  const result = await runSkill(skill, {}, context(), {
+    capability: {
+      id: "skill.invoke",
+      context: { authenticated: true, grantedScopes: [], purpose: "test-skill-invocation", environment: "test" },
+    },
+  });
+  assert.equal(result.status, "blocked");
+  assert.equal(result.requiresHumanReview, true);
+  assert.equal(runCalls, 0);
+  assert.ok(result.auditEvents.some((event) => event.detail === "capability-policy:MISSING_SCOPE"));
+});
+
 test("el ejecutor bloquea, falla por tiempo y degrada un éxito sin evidencia", async () => {
   const denied = await runSkill(
     { ...readinessSkill, canRun: () => false },

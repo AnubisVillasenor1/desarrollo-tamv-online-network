@@ -21,11 +21,14 @@ import {
   type TamvSkill,
 } from "./contracts.ts";
 import { redactDeep, scanForSecrets } from "./output-gate.ts";
+import { evaluateCapability, type CapabilityEvaluationContext } from "../isabella/agent-capability-policy.ts";
 
 type AnySkill = TamvSkill<any, any>;
 
 export interface RunSkillOptions {
   timeoutMs?: number;
+  /** Trusted server-side capability context; omitted only for local test callers. */
+  capability?: { id: string; context: CapabilityEvaluationContext };
 }
 
 export class SkillRegistry {
@@ -179,6 +182,22 @@ export async function runSkill<TInput, TOutput>(
   const startedAt = nowIso(clock);
   const invoked = createAuditEvent("skill.invoked", skill.id, startedAt, context.intent);
   const reviewRequired = requiresReviewForRisk(skill.risk);
+
+  if (options.capability) {
+    const decision = evaluateCapability(options.capability.id, options.capability.context);
+    if (!decision.allowed) {
+      const blocked = makeResult<TOutput>({
+        skillId: skill.id,
+        status: "blocked",
+        summary: "La política de capacidades bloqueó la ejecución de la skill.",
+        data: null as TOutput,
+        warnings: ["No se ejecutó la skill porque faltan requisitos de autorización."],
+        auditEvents: [createAuditEvent("skill.blocked", skill.id, nowIso(clock), `capability-policy:${decision.reasonCode}`)],
+        requiresHumanReview: true,
+      });
+      return applyOutputGate(skill.id, blocked, [invoked, ...blocked.auditEvents], clock, true);
+    }
+  }
 
   let allowed = false;
   try {
