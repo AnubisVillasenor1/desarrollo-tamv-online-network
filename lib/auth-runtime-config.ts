@@ -25,7 +25,13 @@ export type AuthEnvironment = Readonly<{
   VERCEL_PROJECT_PRODUCTION_URL?: string | undefined;
   V0_RUNTIME_URL?: string | undefined;
   BETTER_AUTH_SECRET?: string | undefined;
+  GITHUB_OAUTH_CLIENT_ID?: string | undefined;
+  GITHUB_OAUTH_CLIENT_SECRET?: string | undefined;
 }>;
+
+export function isGitHubOAuthConfigured(env: AuthEnvironment = process.env): boolean {
+  return Boolean(env.GITHUB_OAUTH_CLIENT_ID?.trim() && env.GITHUB_OAUTH_CLIENT_SECRET?.trim());
+}
 
 export interface AuthRuntimeConfig {
   secret: string;

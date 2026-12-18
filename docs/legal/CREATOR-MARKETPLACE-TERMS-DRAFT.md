@@ -36,12 +36,14 @@ El creador declara y garantiza que:
 ## 4. Precio, reparto y pagos
 
 1. El precio se expresa en pesos mexicanos y se muestra antes del pago.
-2. **Reparto sobre el neto:** de cada venta neta procesada por TAMV, el creador recibe como mínimo el **75 %**, la comunidad el **15 %** y la operación el **10 %**.
-3. **Neto** significa importe cobrado menos comisión real del procesador de pagos, devoluciones, contracargos e impuestos que TAMV deba retener o enterar.
-4. No se reparte dinero no cobrado. El redondeo se calcula en centavos y la suma de las partes es exactamente el neto.
-5. El pago al creador se realiza al alcanzar el mínimo de [importe] y tras completar identidad, datos fiscales y método de cobro. El plazo objetivo es [días] hábiles desde la venta o desde el cierre del periodo, el que ocurra después.
-6. TAMV puede compensar devoluciones, contracargos, fraude y comisiones revertidas contra ventas futuras del mismo creador.
-7. Las comisiones y condiciones del procesador pueden cambiar; el creador será informado antes de que el cambio afecte nuevas ventas.
+2. **Reparto sobre la base neta contractual:** el creador recibe el **75 %** y TAMV retiene el **25 %**.
+3. De la porción de TAMV, el **20 %** se asigna al Fondo Fénix, el **30 %** a infraestructura y el **50 %** a DAO/tesorería; estas proporciones se aplican al 25 % de TAMV, no a la base neta total.
+4. La base neta se define como el importe efectivamente cobrado menos impuestos/retenciones aplicables, devoluciones y contracargos confirmados, y otros costes únicamente cuando su deducción esté permitida por ley y autorizada expresamente en el contrato.
+5. Afiliación y adquisición de clientes se contabilizan por separado; no reducen de forma oculta la participación del creador.
+6. No se reparte dinero no cobrado. El cálculo se hace en unidades menores y el residuo de redondeo se asigna a DAO/tesorería para que las partes sumen exactamente la base neta.
+7. El payout al creador sólo podrá solicitarse tras completar el onboarding de Stripe Connect, las verificaciones fiscales aplicables, el mínimo de [importe] y las retenciones/conciliación requeridas. Plazo objetivo: [días] hábiles desde la venta o cierre del periodo, lo que ocurra después.
+8. Reembolsos, contracargos y fraude generan ajustes o reversos con evidencia; no se borra el asiento original.
+9. Las tarifas del procesador pueden cambiar; el creador será informado antes de que el cambio afecte nuevas ventas.
 
 ## 5. Licencia al comprador
 

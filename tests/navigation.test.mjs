@@ -29,7 +29,7 @@ const researchTopics = await readFile(new URL("../components/tamv-research-topic
 const search = await readFile(new URL("../components/research-federated-search.tsx", import.meta.url), "utf8");
 
 test("central navigation separates audiences without changing server authorization", () => {
-  assert.deepEqual(primaryNavigation.map((link) => link.href), ["/estudio", "/comunidad", "/proyectos", "/guia", "/foro", "/origenes", "/atlas"]);
+  assert.deepEqual(primaryNavigation.map((link) => link.href), ["/estudio", "/comunidad", "/proyectos", "/marketplace", "/guia", "/foro", "/origenes", "/atlas"]);
   assert.equal(discoveryNavigation.length, 11);
   assert.equal(discoveryNavigation.at(-1)?.href, "/soberania-digital");
   assert.equal(userNavigation.length, 4);

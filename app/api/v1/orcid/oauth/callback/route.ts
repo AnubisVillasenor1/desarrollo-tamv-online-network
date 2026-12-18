@@ -39,6 +39,7 @@ export async function GET(request: Request) {
 
   const session = await getRequestSession(request.headers)
   if (!session?.user) return apiError("Se requiere la misma sesión que inició el vínculo con ORCID.", 401)
+  if (!session.user.emailVerified) return redirect("failed")
 
   try {
     await completeOrcidLink({

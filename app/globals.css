@@ -39,19 +39,19 @@
   --muted: #e9edf2;
   --muted-foreground: #5d6c7b;
   --border: #cbd3dc;
-  --ring: #176df5;
+  --ring: #145dd0;
   --paper: #fffefa;
   --white: #fffefa;
   --navy: #10345f;
   --navy-deep: #091f3a;
-  --blue: #176df5;
+  --blue: #145dd0;
   --blue-soft: #e2ebfa;
   --copper: #c6a257;
   --copper-dark: #87631c;
   --ink: #102c4a;
   --muted-ink: #5d6c7b;
   --rule: #cbd3dc;
-  --electric-blue: #176df5;
+  --electric-blue: #145dd0;
   --platinum: #cbd3dc;
   --ivory: #fffefa;
   --gold: #c6a257;
@@ -59,7 +59,7 @@
   --sans: var(--font-dm-sans), Arial, sans-serif;
   --serif: var(--font-instrument-serif), Georgia, serif;
   --container: 1240px;
-  --latamv-primary: #176df5;
+  --latamv-primary: #145dd0;
   --latamv-ink: #102c4a;
   --latamv-paper: #fffefa;
   --latamv-line: #cbd3dc;
@@ -1755,7 +1755,7 @@ svg { flex-shrink: 0; }
   --copper: #c6a257;
   --copper-dark: #87631c;
   --rule: #cbd3dc;
-  --institutional-teal: #176df5;
+  --institutional-teal: #145dd0;
   --institutional-teal-light: #cbd3dc;
   --surface-raised: #fffefa;
   --surface-muted: #e9edf2;
@@ -6213,4 +6213,81 @@ a.orcid-id-badge:focus-visible { border-bottom-color: currentColor; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hcu-telemetry-item::after { animation: none; }
+}
+
+/* Shared interaction polish across the public site, member portal, and tools. */
+:where(a, button, summary, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:where(button:not(:disabled), [role="button"], a.button) {
+  transition: transform .2s ease, border-color .2s ease, background-color .2s ease, box-shadow .2s ease, color .2s ease;
+}
+
+:where(button:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+}
+
+:where(button:not(:disabled), [role="button"], a.button):active {
+  transform: translateY(1px) scale(.99);
+}
+
+:where(a, button, input, select, textarea, summary, [role="button"]):focus-visible {
+  outline-color: var(--blue);
+  outline-offset: 3px;
+}
+
+#contenido :is(article[class*="card"], a[class*="card"]):focus-within {
+  border-color: color-mix(in srgb, var(--blue) 52%, var(--rule));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 14%, transparent), 0 16px 38px color-mix(in srgb, var(--navy-deep) 12%, transparent);
+}
+
+#contenido :is(.page-intro, [class*="hero"] h1, section[aria-labelledby] > .container > h2) {
+  text-wrap: balance;
+}
+
+.site-header .menu-toggle,
+.site-header .nav-actions a,
+.site-header .nav-secondary a {
+  transition: transform .2s ease, border-color .2s ease, background-color .2s ease, box-shadow .2s ease, color .2s ease;
+}
+
+.site-header .menu-toggle:hover,
+.site-header .nav-actions a:hover,
+.site-header .nav-secondary a:hover {
+  transform: translateY(-1px);
+}
+
+.site-footer .footer-links a,
+.site-footer .footer-bottom a {
+  transition: color .18s ease, text-decoration-color .18s ease, transform .18s ease;
+}
+
+.site-footer .footer-links a:hover,
+.site-footer .footer-bottom a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  #contenido :is(article[class*="card"], a[class*="card"]):hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button:not(:disabled), [role="button"], a.button),
+  .site-header .menu-toggle,
+  .site-header .nav-actions a,
+  .site-header .nav-secondary a,
+  .site-footer .footer-links a,
+  .site-footer .footer-bottom a {
+    transition: none;
+  }
+
+  :where(button:not(:disabled), [role="button"], a.button):active,
+  .site-header .menu-toggle:hover,
+  .site-header .nav-actions a:hover,
+  .site-header .nav-secondary a:hover {
+    transform: none;
+  }
 }

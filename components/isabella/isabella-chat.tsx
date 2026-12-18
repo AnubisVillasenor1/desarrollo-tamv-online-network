@@ -173,18 +173,54 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const [input, setInput] = useState("");
   const [inputWarning, setInputWarning] = useState<string | null>(null);
+  const [fallbackReply, setFallbackReply] = useState<{ question: string; reply: Reply } | null>(null);
+  const [fallbackLoading, setFallbackLoading] = useState(false);
+  const [fallbackUnavailable, setFallbackUnavailable] = useState(false);
+  const pendingFallback = useRef<{ question: string; previousQuestion?: string } | null>(null);
   const end = useRef<HTMLDivElement>(null);
+
+  async function loadLocalFallback() {
+    const pending = pendingFallback.current;
+    if (!pending || pending.question.length > 500) {
+      setFallbackUnavailable(true);
+      return;
+    }
+
+    setFallbackLoading(true);
+    try {
+      const response = await fetch("/api/isabella/ask", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          question: pending.question,
+          ...(pending.previousQuestion ? { previous_question: pending.previousQuestion.slice(0, 500) } : {}),
+        }),
+      });
+      const payload = await response.json().catch(() => null) as { success?: unknown; data?: unknown } | null;
+      if (!response.ok || payload?.success !== true || !isReply(payload.data)) {
+        throw new Error("local_fallback_unavailable");
+      }
+      setFallbackReply({ question: pending.question, reply: payload.data });
+    } catch {
+      setFallbackUnavailable(true);
+    } finally {
+      setFallbackLoading(false);
+    }
+  }
+
   const { messages, sendMessage, status, error, stop } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/assistant",
       headers: { "x-tamv-current-route": pathname },
     }),
+    onError: () => { void loadLocalFallback() },
   });
-  const isBusy = status === "submitted" || status === "streaming";
+  const isBusy = status === "submitted" || status === "streaming" || fallbackLoading;
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [messages, status]);
+  }, [messages, status, fallbackReply, fallbackLoading]);
 
   function send(text: string) {
     const trimmed = text.trim();
@@ -200,6 +236,15 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
       return;
     }
     setInputWarning(null);
+    const previousMessage = [...messages].reverse().find((message) => message.role === "user");
+    const previousQuestion = previousMessage?.parts
+      .filter((part) => part.type === "text")
+      .map((part) => part.text)
+      .join(" ")
+      .trim();
+    pendingFallback.current = { question: trimmed, ...(previousQuestion ? { previousQuestion } : {}) };
+    setFallbackReply(null);
+    setFallbackUnavailable(false);
     sendMessage({ text: trimmed });
     setInput("");
   }
@@ -267,9 +312,26 @@ export function IsabellaConversationalChat({ locale }: { locale: Locale }) {
             </div>
           </article>
         ))}
-        {isBusy && <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} aria-hidden="true" />{english ? "Thinking and checking relevant sources…" : "Pensando y consultando fuentes pertinentes…"}</p>}
         {inputWarning && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{inputWarning}</p>}
-        {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{english ? "I couldn’t answer just now. Please try again in a moment." : "No pude responder en este momento. Inténtalo de nuevo en un momento."}</p>}
+        {fallbackReply && (
+          <article className="mr-auto max-w-[95%] space-y-3 rounded-2xl border border-border bg-muted p-4" aria-label={english ? "Local source-based answer" : "Respuesta local basada en fuentes"}>
+            <p className="text-xs font-semibold text-muted-foreground">{english ? "Local source-based answer" : "Respuesta local basada en fuentes"}</p>
+            <p className="whitespace-pre-wrap break-words text-sm leading-6 text-foreground">{fallbackReply.reply.answer}</p>
+            {fallbackReply.reply.sources.length > 0 && (
+              <ol className="space-y-1 text-xs text-muted-foreground">
+                {fallbackReply.reply.sources.map((source) => (
+                  <li key={source.ref}>
+                    [{source.ref}] <a className="break-all underline underline-offset-2" href={`${REPOSITORY}${source.path}`} target="_blank" rel="noopener noreferrer">{source.path}</a>
+                    {source.section ? ` — ${source.section}` : ""}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </article>
+        )}
+        {isBusy && <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} aria-hidden="true" />{fallbackLoading ? (english ? "Checking the local source corpus…" : "Consultando el corpus local de fuentes…") : (english ? "Thinking and checking relevant sources…" : "Pensando y consultando fuentes pertinentes…")}</p>}
+        {fallbackUnavailable && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{english ? "The conversation and local source-based answer are unavailable right now. Please try again later." : "La conversación y el respaldo local con fuentes no están disponibles ahora. Inténtalo más tarde."}</p>}
+        {error && !fallbackReply && !fallbackLoading && !fallbackUnavailable && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{english ? "I couldn’t answer just now. Please try again in a moment." : "No pude responder en este momento. Inténtalo de nuevo en un momento."}</p>}
         <div ref={end} />
       </div>
 

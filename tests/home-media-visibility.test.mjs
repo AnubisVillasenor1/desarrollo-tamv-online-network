@@ -57,3 +57,14 @@ test("homepage media distinguishes verified assets from pending editorial resour
   assert.match(media, /Editorial status: pending asset and rights review/)
   assert.match(media, /Estado editorial: recurso pendiente y revisión de derechos/)
 })
+
+test("conceptual artwork is not labeled as a real record, screenshot, ORCID identity or verification result", () => {
+  const media = read("components/tamv-section-media.tsx")
+  assert.match(media, /Diagrama conceptual de investigación reproducible; no es una ficha ni una captura de datos reales/)
+  assert.match(media, /Conceptual human-oversight diagram relevant to Isabella; it is not a product screenshot/)
+  assert.match(media, /no sustituye la infografía del Método 4L/)
+  assert.match(media, /no representa un resultado TPVA real ni un recibo firmado/)
+  assert.match(media, /no representa registros ORCID reales/)
+  assert.doesNotMatch(media, /Captura de ficha de investigación con referencias verificables/)
+  assert.doesNotMatch(media, /Real verification screenshot; never fabricate statuses or results/)
+})

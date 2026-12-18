@@ -13,10 +13,10 @@
  * - Splits are exact: `creatorMinor + platformMinor === totalMinor`, with the
  *   rounding remainder assigned to the platform (owner of the pool), never
  *   dropped or invented.
- * - The creator share is clamped to the repo-wide policy band 50–80% and the
- *   ratio is expressed in basis points so no floating point enters the ledger.
+ * - Creator-associated streams use the canonical 75/25 policy. The ratio is
+ *   expressed in basis points so no floating point enters the ledger.
  */
-import { MAX_USER_SHARE_BPS, MIN_USER_SHARE_BPS } from '../commerce/revenue-share';
+import { USER_SHARE_BPS } from '../commerce/revenue-share';
 
 /** Metering units the native runtime can actually count. */
 export type MonetizationUnit =
@@ -38,7 +38,7 @@ export interface MonetizationStreamSpec {
   readonly unitPriceMinor: number;
   readonly unit: MonetizationUnit;
   readonly cadence: MonetizationCadence;
-  /** Creator share in basis points (1/100 %). Clamped to the policy band. */
+  /** Creator share in basis points (1/100 %). Must equal the canonical 75 % (7500 bps). */
   readonly creatorShareBps: number;
   readonly description: string;
   /** Regulatory review is mandatory for money-movement-adjacent streams. */
@@ -78,7 +78,10 @@ export const MAX_DEMAND_MULTIPLIER_BPS = 30000;
 export const MAX_QUOTE_QUANTITY = 1_000_000_000;
 
 function clampShare(bps: number): number {
-  return Math.min(MAX_USER_SHARE_BPS, Math.max(MIN_USER_SHARE_BPS, Math.round(bps)));
+  if (!Number.isSafeInteger(bps) || bps !== USER_SHARE_BPS) {
+    throw new Error('MONETIZATION_CREATOR_SHARE_MUST_BE_7500_BPS');
+  }
+  return USER_SHARE_BPS;
 }
 
 /**
@@ -142,7 +145,7 @@ export const MONETIZATION_STREAMS: readonly MonetizationStreamSpec[] = Object.fr
     unitPriceMinor: 120,
     unit: 'vault_gb_month',
     cadence: 'recurring',
-    creatorShareBps: 7000,
+    creatorShareBps: 7500,
     description: 'Cobro mensual por GB alojado en la bóveda de datos con consentimiento explícito.',
     regulatoryReviewRequired: true,
   }),
@@ -152,7 +155,7 @@ export const MONETIZATION_STREAMS: readonly MonetizationStreamSpec[] = Object.fr
     unitPriceMinor: 90,
     unit: 'federation_hour',
     cadence: 'recurring',
-    creatorShareBps: 7000,
+    creatorShareBps: 7500,
     description: 'Cobro por hora de capacidad de cómputo federada compartida entre nodos CROWN.',
     regulatoryReviewRequired: true,
   }),

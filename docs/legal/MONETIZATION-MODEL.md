@@ -17,7 +17,7 @@ La corrección es separar tres relaciones distintas:
 | Relación | Instrumento | ¿Genera pago? |
 |---|---|---|
 | Reutilización de software o documentación ya publicados | Apache-2.0 / CC BY 4.0 | **No.** La licencia ya concedió esos derechos |
-| Venta de una obra original listada por su creador | Términos del marketplace + contrato de venta | **Sí.** Reparto del 75 % sobre el neto, si TAMV procesa el cobro |
+| Venta de una obra original listada por su creador | Términos del marketplace + contrato de venta | **Sí.** 75 % creador / 25 % TAMV sobre la base neta, si TAMV procesa el cobro |
 | Venta de módulos privados, servicios o acceso alojado | Licencia privada / contrato de servicios / suscripción | **Sí.** Según el contrato o el precio del servicio |
 
 ## 2. Qué se puede vender legalmente
@@ -35,7 +35,7 @@ La corrección es separar tres relaciones distintas:
 
 ## 3. La regla del 75 %
 
-El 75 % se aplica **sólo** a una venta del marketplace que cumpla todas estas condiciones:
+El reparto fijo 75 % / 25 % se aplica **sólo** a una venta del marketplace que cumpla todas estas condiciones:
 
 1. La obra es original del creador y no estaba ya publicada bajo una licencia que permita su reutilización gratuita.
 2. El comprador paga a través de la pasarela que TAMV opere como comerciante o intermediario.
@@ -43,17 +43,21 @@ El 75 % se aplica **sólo** a una venta del marketplace que cumpla todas estas c
 4. El creador completó identidad, datos fiscales y método de cobro.
 5. Existe un término de marketplace aceptado y versionado.
 
-El cálculo es:
+La política canónica fijada para ventas del marketplace es **75 % creador / 25 % TAMV** sobre una base neta documentada en el contrato. El cálculo deduce únicamente importes aplicables y contractualmente autorizados:
 
 ```text
-neto = importe cobrado − comisión del procesador − devoluciones y contracargos
-creador   = floor(neto × 75 %)
-resto     = neto − creador
-comunidad = floor(resto × 60 %)   // 15 % del neto
-operación = resto − comunidad      // 10 % del neto
+base_neta = importe efectivamente cobrado
+          − impuestos y retenciones legalmente aplicables
+          − reembolsos y contracargos confirmados
+          − comisiones/costes deducibles aceptados expresamente
+creador = floor(base_neta × 75 %)
+plataforma_TAMV = base_neta − creador
+Fondo_Fénix = floor(plataforma_TAMV × 20 %)
+infraestructura = floor(plataforma_TAMV × 30 %)
+DAO_tesorería = plataforma_TAMV − Fondo_Fénix − infraestructura
 ```
 
-La suma de las tres partes es exactamente el neto. No se reparte dinero que no se cobró, no se paga sobre el bruto anunciado y no se promete un porcentaje de ingresos futuros.
+Por tanto, en centavos ideales, la asignación interna equivale al 5 % de la base neta para Fondo Fénix, 7.5 % para infraestructura y 12.5 % para DAO/tesorería. El último destino absorbe el residuo de redondeo para conservar la suma exacta. Los tiers de confianza pueden afectar elegibilidad o acceso, pero no modifican el porcentaje de reparto. Las tasas históricas variables (50–80 %, 70/30, 80/15/5 y 15/5) no son defaults válidos para una venta de creador en TAMV. Afiliación es un coste comercial separado: no se descuenta de forma oculta del 75 % del creador y no se activa hasta tener su propia base aprobada. No se reparte dinero no cobrado ni se usa como base el precio bruto anunciado.
 
 **Lo que el 75 % no es:**
 
@@ -70,12 +74,13 @@ La suma de las tres partes es exactamente el neto. No se reparte dinero que no s
 | Política por tipo de activo | **Implementada** | `lib/licensing/monetization.ts` |
 | Calculadora de reparto con aritmética entera | **Implementada y probada** | `tests/licensing-monetization.test.mjs` |
 | Bloqueo de venta de activos abiertos | **Implementado** | `PUBLIC_ASSET_CANNOT_BE_SOLD` |
-| Bloqueo de reparto inferior al 75 % en marketplace | **Implementado** | `INVALID_CREATOR_SHARE` |
+| Rechazo de porcentajes de marketplace distintos del 75/25 versionado | **Implementado** | `INVALID_CREATOR_SHARE` |
 | Registro piloto MSR con reparto interno | **Piloto sin valor real** | `lib/msr/ledger.ts`, `tamv-msr/` |
 | Cobro de membresías con Stripe | **Implementado pero desactivado por compuertas** | `app/api/billing/*`, `docs/production/membership-billing-runbook.md` |
-| Marketplace con listados, checkout y payout | **No implementado** | No hay tablas, rutas ni proveedor conectado |
-| Verificación de identidad y datos fiscales del creador | **No implementado** | Requiere proveedor y revisión legal |
-| Retención de impuestos y facturación | **No implementado** | Requiere revisión fiscal |
+| Onboarding Stripe Connect Express y persistencia de cuenta | **Implementado en esta iteración; pendiente de prueba operativa** | `app/api/marketplace/connect`, `lib/marketplace/stripe-connect.ts`, migración `0045`; no acredita cuentas habilitadas |
+| Propuestas de productos y decisión administrativa | **Implementado en esta iteración; pendiente de prueba operativa** | `app/api/marketplace/products`, `app/api/admin/marketplace/products/[id]/review`; las propuestas aún no son comprables |
+| Checkout, webhooks de venta, ledger durable y payout de creador | **No implementado** | Cobros y liquidaciones siguen desactivados hasta cerrar revisión legal, fiscal, reembolsos, base neta y conciliación |
+| Verificación fiscal del creador, retenciones e impuestos | **No implementado** | Stripe Connect gestiona su onboarding; no sustituye las obligaciones fiscales de TAMV |
 | Conciliación, devoluciones y disputas del marketplace | **No implementado** | Requiere operación y contratos |
 
 ## 5. Qué se deja de afirmar

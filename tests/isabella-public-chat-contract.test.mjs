@@ -5,6 +5,7 @@ import test from "node:test";
 const route = await readFile(new URL("../app/api/isabella/chat/route.ts", import.meta.url), "utf8");
 const consoleComponent = await readFile(new URL("../components/isabella/isabella-console.tsx", import.meta.url), "utf8");
 const page = await readFile(new URL("../app/isabella/console/page.tsx", import.meta.url), "utf8");
+const conversationalChat = await readFile(new URL("../components/isabella/isabella-chat.tsx", import.meta.url), "utf8");
 
 test("public Isabella chat requires same-origin, shared rate limit and authenticated session", () => {
   assert.ok(route.indexOf("isSameOriginRequest(request)") < route.indexOf("auth.api.getSession"));
@@ -40,4 +41,12 @@ test("console requires user consent and never self-asserts privileged approval",
   assert.match(consoleComponent, /disabled=\{pending \|\| !message\.trim\(\) \|\| !consent\}/);
   assert.doesNotMatch(consoleComponent, /human_approved/);
   assert.match(page, /requireUser\("\/isabella\/console"\)/);
+});
+
+test("conversational Isabella degrades to cited local answers when the model stream fails", () => {
+  assert.match(conversationalChat, /onError: \(\) => \{ void loadLocalFallback\(\) \}/);
+  assert.match(conversationalChat, /fetch\("\/api\/isabella\/ask"/);
+  assert.match(conversationalChat, /isReply\(payload\.data\)/);
+  assert.match(conversationalChat, /Respuesta local basada en fuentes/);
+  assert.match(conversationalChat, /fallbackUnavailable/);
 });
