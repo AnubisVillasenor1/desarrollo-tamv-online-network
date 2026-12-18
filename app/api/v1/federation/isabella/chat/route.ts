@@ -3,7 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, pool } from "@/lib/db";
 import { accountPolicyConsents } from "@/lib/db/schema";
 import { classifyTamvIntent } from "@/lib/tamv-intent-classifier";
 import { POST as adjudicateMuoTamv } from "@/app/api/v1/governance/muo-tamv/route";
@@ -76,11 +76,27 @@ export async function POST(request: Request): Promise<Response> {
   const parsed = chatSchema.safeParse(rawBody);
   if (!parsed.success) return apiError("Solicitud inválida. Se requiere mensaje y consentimiento explícito.", 422);
 
-  const gatewayTokenConfigured = typeof process.env.TAMV_ISABELLA_EXECUTOR_TOKEN === "string" &&
-    process.env.TAMV_ISABELLA_EXECUTOR_TOKEN.length >= 32;
-  const gatewayModel = process.env.TAMV_ISABELLA_EXECUTOR_MODEL?.trim() ?? "";
-  if (!gatewayTokenConfigured || !/^[a-z0-9][a-z0-9._-]{0,63}\/[a-z0-9][a-z0-9._:/-]{0,127}$/iu.test(gatewayModel)) {
-    return apiError("El nodo F5 no tiene configurados el token y modelo de Vercel AI Gateway.", 503);
+  // Gateway credentials and model identifiers live on the F5 node, never on the
+  // web control plane. Capability advertisement is accepted only after a signed
+  // heartbeat from an administrator-authorized node.
+  let f5ExecutorAvailable = false;
+  try {
+    const executor = await pool.query(
+      `SELECT 1
+         FROM public.tamv_federation_nodes
+        WHERE profile_id = $1 AND federation_code = 'F5' AND status = 'active'
+          AND last_seen_at >= clock_timestamp() - interval '90 seconds'
+          AND allowed_tasks @> ARRAY['isabella.inference']::text[]
+          AND capabilities->'tasks' ? 'isabella.inference'
+        LIMIT 1`,
+      ["tamv-hepta-operational-v2"],
+    );
+    f5ExecutorAvailable = executor.rows.length > 0;
+  } catch {
+    return apiError("No fue posible verificar la disponibilidad del nodo cognitivo F5.", 503);
+  }
+  if (!f5ExecutorAvailable) {
+    return apiError("No hay un nodo F5 vivo y autorizado para ejecutar inferencia de Isabella.", 503);
   }
 
   // Reuse the existing identity/consent gate. Isabella's cognitive execution is F5;
@@ -191,7 +207,6 @@ export async function POST(request: Request): Promise<Response> {
         requestId,
         message: parsed.data.message,
         purpose: parsed.data.purpose ?? "general_assistance",
-        model: gatewayModel,
         context: parsed.data.context ?? [],
         governance: {
           protocol: "M.U.O.-TAMV",
