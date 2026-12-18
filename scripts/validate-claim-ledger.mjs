@@ -6,7 +6,7 @@ const statuses = new Set(["proposed","specified","implemented","tested","observe
 const reviews = new Set(["unreviewed","in_review","reviewed","independent_review"]);
 const verifications = new Set(["unverified","metadata_checked","passage_checked","independently_verified"]);
 const relations = new Set(["supports","contradicts","contextualizes","reports"]);
-const isoDate = v => typeof v === "string" && !Number.isNaN(Date.parse(v)) && /^\\d{4}-\\d{2}-\\d{2}T/.test(v);
+const isoDate = v => typeof v === "string" && !Number.isNaN(Date.parse(v)) && /^\d{4}-\d{2}-\d{2}T/.test(v);
 function assert(ok, message) { if (!ok) throw new Error(message); }
 export function validateEntry(row, lineNumber = 1) {
  const fail = message => { throw new Error(`line ${lineNumber}: ${message}`); };
@@ -46,7 +46,7 @@ async function main() {
  const input = process.argv[2];
  if (!input || input === "--help") { console.log("Usage: node scripts/validate-claim-ledger.mjs <ledger.jsonl>"); process.exitCode = input ? 0 : 2; return; }
  const raw = await readFile(path.resolve(input), "utf8");
- const lines = raw.split(/\\r?\\n/).filter(line => line.trim());
+ const lines = raw.split(/\r?\n/).filter(line => line.trim());
  assert(lines.length > 0, "ledger is empty");
  const ids = new Set();
  lines.forEach((line,index) => {
