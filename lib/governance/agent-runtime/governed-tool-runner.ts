@@ -361,6 +361,16 @@ export function createAgentGovernanceRuntime(options: AgentRuntimeOptions) {
           if (!request.childSafety) {
             return gateDecision(base, "DENY", "CAP-CHILD-SAFETY-CONTEXT-MISSING", "Sensitive community action requires trusted child-safety context.");
           }
+          const expectedSafetyAction = action.includes("direct_message")
+            ? "direct_message"
+            : action.includes("share_precise") || action.includes("location")
+              ? (action.includes("coarse") ? "share_coarse_location" : "share_precise_location")
+              : action.includes("offline_meeting")
+                ? "arrange_offline_meeting"
+                : null;
+          if (!expectedSafetyAction || request.childSafety.action !== expectedSafetyAction) {
+            return gateDecision(base, "DENY", "CAP-CHILD-SAFETY-ACTION-MISMATCH", "The child-safety context does not match the governed action.");
+          }
           let childSafetyDecision;
           try {
             childSafetyDecision = evaluateChildSafety(request.childSafety);
