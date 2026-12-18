@@ -284,9 +284,9 @@ test("the historical chain has exactly twelve self-wrapped migrations and all no
   const wrapped = files
     .map(({ name, sql }) => ({ name, ...stripTransactionControl(sql) }))
     .filter(({ stripped }) => stripped > 0);
-  // The current migration history contains fourteen self-wrapped migrations;
-  // the forward-only CITEMESH migration is included and normalized by the migrator.
-  assert.equal(wrapped.length, 14);
+  // Thirteen historical migrations are self-wrapped. The forward-only
+  // CITEMESH migration is transaction-managed by the migrator and is not counted.
+  assert.equal(wrapped.length, 13);
   assert.ok(wrapped.every(({ stripped }) => stripped === 2));
   assert.ok(wrapped.every(({ sql }) => !/^(BEGIN|COMMIT);$/mu.test(sql)));
 });
