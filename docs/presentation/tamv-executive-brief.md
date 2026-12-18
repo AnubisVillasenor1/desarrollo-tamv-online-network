@@ -17,7 +17,7 @@ Fuentes: docs/production/readiness-scorecard.md, docs/production/deployment-veri
 
 ## Evidencia 2
 
-- 242 archivos de prueba automatizados en el repositorio.
+- 245 archivos de prueba automatizados en el repositorio.
 - Versión declarada del paquete: 1.0.0, con Node 24.x.
 - El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.
 

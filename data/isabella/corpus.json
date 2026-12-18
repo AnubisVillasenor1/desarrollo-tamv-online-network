@@ -73,6 +73,17 @@
       ]
     },
     {
+      "path": "docs/architecture/federation-canonical-registry-v2.md",
+      "sha256": "55c1c8dddbd077063129f967bd071f86c7106d7b46e1c033eae14fd894d1ce9a",
+      "byteLength": 11936,
+      "tags": [
+        "federacion",
+        "registro",
+        "adaptadores",
+        "arquitectura"
+      ]
+    },
+    {
       "path": "docs/architecture/federation-contract.md",
       "sha256": "62d8657479c05bedb16868b7898c16095508c554a0ffe0128a5a4bf19591bcd4",
       "byteLength": 4793,
@@ -727,8 +738,8 @@
     },
     {
       "path": "docs/overview/technical-reference.md",
-      "sha256": "9e7dd49f46a12c9857a94a30d6fb1cce2a009a22bcc5ef490bfebd6aa72de322",
-      "byteLength": 39401,
+      "sha256": "68b370e61d585d8810f369564a7718aeb7f40ae86b0810b076aad32fff8e13fd",
+      "byteLength": 39871,
       "tags": [
         "referencia-tecnica",
         "arquitectura",
@@ -737,7 +748,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "89ebcd044f5e2cf0223f5031f03afa3d1a3d5d8c5a649b4285722bf69c986b82",
+      "sha256": "cfec059584719efa77c58c4f063ee3ccc3bb4dc9026b69086aa925fa754caaf4",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -1301,8 +1312,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "6aa7cfef0469294c9fa1ca6dd48a45cc668950b785a68bef4be796db4fdcd8dc",
-      "byteLength": 52683,
+      "sha256": "6beb9516387269a5750bb2cf88d15419b39fe5d6469a1ced18f2ed3ccdb46eaf",
+      "byteLength": 54154,
       "tags": [
         "institucional",
         "vision",
@@ -3067,6 +3078,150 @@
         "integridad"
       ],
       "sha256": "4f99babb32e88ad47410cffd97e1ab75db7761a43436521cd086c665d2e122e7",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-federation-canonical-registry-v2-md:1-fuentes-de-verdad-y-consumidores",
+      "title": "1. Fuentes de verdad y consumidores",
+      "documentTitle": "Registro federativo canónico v2 y adaptadores de taxonomías divergentes",
+      "path": "docs/architecture/federation-canonical-registry-v2.md",
+      "sectionLevel": 2,
+      "text": "## 1. Fuentes de verdad y consumidores\n\n| Artefacto | Función |\n|---|---|\n| `config/federations/registry.v2.json` | Registro versionado del perfil operativo v2: siete federaciones F1–F7, responsabilidades, tareas permitidas, contratos de rutas, permisos, disponibilidad, estado operativo declarado, propietario funcional y evidencia. |\n| `lib/federation/canonical-registry.ts` | Parser estricto sin dependencias de base de datos ni alias `@/`; rechaza campos desconocidos, cobertura incompleta, códigos duplicados, tareas fuera de política y estados verificados sin evidencia. Calcula un digest separado por dominio. |\n| `config/federations/taxonomy-adapters.v1.json` | Catálogo explícito de taxonomías divergentes y de decisiones de correspondencia. Con `decisions: []`, los 42 elementos catalogados resuelven `UNMAPPED`. |\n| `scripts/check-federation-registry.mjs` | Validador para CI (`federation:registry:check`): parsea ambos JSON, contrasta rutas con los Route Handlers, compara la migración 0047, comprueba la integración del runtime y del bootstrap y verifica que cada adaptador coincide con sus fuentes. |\n| `tests/federation-canonical-registry.test.mjs` | Pruebas de contrato del parser, digest, políticas de tareas, adaptadores, decisiones explícitas y fidelidad con las fuentes. |\n| `lib/federation/heptafederation-runtime.ts` | Importa `config/federations/registry.v2.json`, lo valida con `parseFederationRegistry` y deriva `FEDERATION_DOMAINS` y las comprobaciones de tareas permitidas. No duplica los nombres canónicos. |\n| `scripts/bootstrap-heptafederation.mjs` | Deriva del registro los códigos F1–F7 y sus nombres para el alta de los siete nodos; no mantiene una lista literal paralela. |\n\nLa migración `migrations/0047_tamv_heptafederation_runtime.sql` sigue siendo la fuente histórica de las tablas y semillas del perfil; no se edita ni se sustituye por el registro. El validador exige que los nombres y responsabilidades de sus siete filas coincidan literalmente con el registro. La migración `migrations/0049_tamv_federation_node_capabilities.sql` fija en SQL las restricciones de tareas de F4/F5, también verificadas por el validador.",
+      "tags": [
+        "federacion",
+        "registro",
+        "adaptadores",
+        "arquitectura"
+      ],
+      "sha256": "5bf4d362d38e8606e010038e8f6c8bfb3f7990f9a49f28b5d99128a1d10d6fe4",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-federation-canonical-registry-v2-md:2-taxonomia-operativa-v2",
+      "title": "2. Taxonomía operativa v2",
+      "documentTitle": "Registro federativo canónico v2 y adaptadores de taxonomías divergentes",
+      "path": "docs/architecture/federation-canonical-registry-v2.md",
+      "sectionLevel": 2,
+      "text": "## 2. Taxonomía operativa v2\n\n| Código | Nombre | Responsabilidad | Tareas permitidas |\n|---|---|---|---|\n| F1 | Identidad y Soberanía | Identidad digital, credenciales, firma, control de usuarios y agentes; separación de datos personales. | `runtime.health`, `federation.echo` |\n| F2 | Gobernanza y Políticas | RBAC/ABAC, políticas constitucionales, coordinación, contratos, autorización y auditoría. | `runtime.health`, `federation.echo` |\n| F3 | Cómputo e Infraestructura | Nodos, cómputo distribuido, contenedores, GPU, cuotas y aislamiento de ejecución. | `runtime.health`, `federation.echo` |\n| F4 | Conocimiento y Memoria | Fuentes, corpus, ontología, recuperación, linaje de datos y BookPI. | `runtime.health`, `federation.echo`, `knowledge.lookup` |\n| F5 | Sistemas Cognitivos | Isabella AI, razonamiento, inferencia, planificación y evaluación de agentes. | `runtime.health`, `federation.echo`, `isabella.inference` |\n| F6 | Red y Economía | Mensajería federada, transporte seguro, operaciones económicas, medición y liquidación. | `runtime.health`, `federation.echo` |\n| F7 | Aplicaciones e Interacción | Interfaces, paneles, CLI, voz, experiencias digitales e integración territorial. | `runtime.health`, `federation.echo` |\n\nReglas fijadas por el registro y aplicadas por el runtime y el validador:\n\n- Todo nodo debe declarar al menos `runtime.health` y `federation.echo`, sin duplicados, y sólo tareas admitidas por el registro para su federación.\n- `knowledge.lookup` sólo se admite en F4; `isabella.inference` sólo se admite en F5. El encolado genérico de administración no puede saltar esa compuerta.\n- Cada federación exige `minLiveNodes: 1` y heartbeat fresco de 90 segundos para el estado agregado; el payload máximo de trabajo es de 32 768 bytes.\n- El perfil declara diez rutas `/api/v1/federation/*`; el validador comprueba que el inventario de Route Handlers coincide con el registro y que las rutas dedicadas de F5 tienen declarado su contrato y superficie de sesión.\n- Los nombres y responsabilidades canónicos no se duplican en el runtime ni en el bootstrap: se leen del registro validado.",
+      "tags": [
+        "federacion",
+        "registro",
+        "adaptadores",
+        "arquitectura"
+      ],
+      "sha256": "db19c1f11b24d12d7beb241fae7aa1c56c23c2d85f8785cfe9db5475deb16bc9",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-federation-canonical-registry-v2-md:3-taxonomias-divergentes-y-adaptadores-explicitos",
+      "title": "3. Taxonomías divergentes y adaptadores explícitos",
+      "documentTitle": "Registro federativo canónico v2 y adaptadores de taxonomías divergentes",
+      "path": "docs/architecture/federation-canonical-registry-v2.md",
+      "sectionLevel": 2,
+      "text": "## 3. Taxonomías divergentes y adaptadores explícitos\n\nEl repositorio contiene varias taxonomías F1–F7 o conjuntos de siete federaciones que no son equivalentes entre sí. `docs/architecture/federation-reconciliation.md` §6 documenta tres taxonomías activas —áreas canónicas del repositorio, perfil operativo v2 e Isabella funcional— y deja la decisión de equivalencia pendiente del mantenedor. Además existen otros registros en el código con sus propias etiquetas o códigos. El catálogo de adaptadores los hace explícitos sin mezclarlos:\n\n| ID de taxonomía | Fuente principal | Tipo de divergencia | Elementos |\n|---|---|---|---|\n| `tamv-repository-areas` | `data/seed/hcu-federation-model.json`; roster `services/latido-g/config/federations.json` | Áreas canónicas del repositorio; usa también F1–F7 con dominios distintos (p. ej. F5 es Aprendizaje y academia). | 7 |\n| `isabella-functional-f1-f7` | `data/isabella/capabilities.json`; `docs/isabella/heptafederacion.md` | Taxonomía funcional de Isabella; F1 es Cognitiva y F5 es Operaciones. | 7 |\n| `isabella-yun-registry` | `services/isabella/src/federation/registry.ts`; `services/isabella/src/authority/method-id.ts` | Ids 1–7 y códigos YUN (`IDENTITY`, `PATRIMONY`, …); no usa F1–F7. | 7 |\n| `isabella-engine-labels` | `services/isabella/src/isabella/engine.ts` | Nombres de producto (`Sociologica`, `Identidad`, …); no usa F1–F7. | 7 |\n| `isabella-meta-orchestrator-master` | `services/isabella/src/cognition/heptafederated-meta-orchestrator.ts` | Federaciones maestras (`COGNITIVE`, `GOVERNANCE`, …); no usa F1–F7. | 7 |\n| `latamv-policy-federations` | `lib/governance/heptafederated-policy-adapter.ts` | Ámbitos del adaptador de políticas (`cognition`, `identity`, `vault`, …); no usa F1–F7. | 7 |\n\nLos seis mapas históricos de Drive de `docs/architecture/federation-reconciliation.md` §2 permanecen como transcripción documental histórica; no se presentan como taxonomías operativas ni como equivalencias aprobadas.",
+      "tags": [
+        "federacion",
+        "registro",
+        "adaptadores",
+        "arquitectura"
+      ],
+      "sha256": "f95e5e89c818d5565622623890e3d14bf09606976b476ab2ebcb27280e999ebd",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-federation-canonical-registry-v2-md:4-verificacion",
+      "title": "4. Verificación",
+      "documentTitle": "Registro federativo canónico v2 y adaptadores de taxonomías divergentes",
+      "path": "docs/architecture/federation-canonical-registry-v2.md",
+      "sectionLevel": 2,
+      "text": "## 4. Verificación\n\n```bash\nnode --experimental-strip-types scripts/check-federation-registry.mjs\nnode --experimental-strip-types scripts/check-federation-registry.mjs --json\nnode --experimental-strip-types --test tests/federation-canonical-registry.test.mjs \\\n  tests/heptafederation-runtime-contract.test.mjs tests/heptafederation-node-capabilities.test.mjs\n```\n\nTambién está expuesto como `pnpm federation:registry:check`. La salida normal resume el perfil, la revisión, el digest, las siete federaciones, los propietarios asignados, las rutas verificadas, el estado operativo declarado, las taxonomías divergentes, las decisiones y el conteo de resoluciones. El script falla cerrado si el registro, los adaptadores, la migración 0047, las restricciones de la migración 0049, las rutas del runtime, el bootstrap o las fuentes de taxonomía se desalinean.",
+      "tags": [
+        "federacion",
+        "registro",
+        "adaptadores",
+        "arquitectura"
+      ],
+      "sha256": "ef5d260924b292cf79ff1252f5c3bde559cc2c14ad34f6fa3950584b7d506919",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-federation-canonical-registry-v2-md:5-limites-explicitos",
+      "title": "5. Límites explícitos",
+      "documentTitle": "Registro federativo canónico v2 y adaptadores de taxonomías divergentes",
+      "path": "docs/architecture/federation-canonical-registry-v2.md",
+      "sectionLevel": 2,
+      "text": "## 5. Límites explícitos\n\n- **Producción y persistencia viva:** no hay evidencia en este cambio de migraciones aplicadas, nodos registrados, heartbeats reales, pruebas E2E contra PostgreSQL o despliegue en producción. Todo ello permanece `UNVERIFIED` y debe acreditarse con evidencia del entorno y SHA correspondientes.\n- **AHP:** este incremento no modifica ni valida el protocolo AHP, sus migraciones o su operación.\n- **Federación productiva:** el registro fija contratos y reglas del perfil v2; no establece que las siete federaciones estén interconectadas, consensuadas o activas fuera de las pruebas locales.\n- **Post-cuántica:** no se añade ni se declara criptografía post-cuántica; la autenticación de nodos descrita sigue siendo Ed25519.\n- **Equivalencias de taxonomías:** no se aprueba ninguna correspondencia entre taxonomías; la decisión sigue pendiente y cualquier `MAPPED`/`NO_EQUIVALENCE` futuro debe registrarse con sus fuentes y justificación.\n- **RFC 8785:** el digest reutiliza la canonicalización local documentada en `lib/msr/v2/canonical.ts`; no se declara conformidad formal completa con RFC 8785.",
+      "tags": [
+        "federacion",
+        "registro",
+        "adaptadores",
+        "arquitectura"
+      ],
+      "sha256": "2026443beda393f12869f53e55d5261c3d1d8789ce6343758446d604ce4b293c",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-federation-canonical-registry-v2-md:contrato-de-resolucion",
+      "title": "Contrato de resolución",
+      "documentTitle": "Registro federativo canónico v2 y adaptadores de taxonomías divergentes",
+      "path": "docs/architecture/federation-canonical-registry-v2.md",
+      "sectionLevel": 3,
+      "text": "### Contrato de resolución\n\n`parseTaxonomyAdapters(value, registry)` valida el catálogo con claves cerradas. Cada taxonomía debe declarar al menos un elemento con `legacyId` único y `label`; un `code` opcional no puede duplicarse dentro de la taxonomía. Las decisiones son la única vía de correspondencia:\n\n- `MAPPED`: exige `canonicalCode` F1–F7, `decidedBy`, `decidedAt`, `rationale` y `sourceRef`.\n- `NO_EQUIVALENCE`: prohíbe `canonicalCode` y documenta la decisión de no equivalencia.\n- Sólo puede existir una decisión por par `(taxonomyId, legacyId)`; los elementos y fuentes referenciados deben existir.\n\n`resolveLegacyFederation(catalog, taxonomyId, legacyId)` devuelve:\n\n- `UNMAPPED` con `canonicalCode: null` cuando no hay decisión registrada;\n- `MAPPED` con el `canonicalCode` sólo si existe una decisión `MAPPED`;\n- `NO_EQUIVALENCE` con `canonicalCode: null` si existe una decisión de no equivalencia;\n- error cerrado para taxonomía o elemento desconocidos.\n\nCon el catálogo versionado actual (`decisions: []`), los 42 elementos resuelven `UNMAPPED` (`MAPPED: 0`, `NO_EQUIVALENCE: 0`). Ningún código o nombre parecido se traduce automáticamente.",
+      "tags": [
+        "federacion",
+        "registro",
+        "adaptadores",
+        "arquitectura"
+      ],
+      "sha256": "8ef212e734d9e49c6346cfe70c36d2f7a4629050e45795e7ae446ed3da5bf02f",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-federation-canonical-registry-v2-md:digest-del-registro",
+      "title": "Digest del registro",
+      "documentTitle": "Registro federativo canónico v2 y adaptadores de taxonomías divergentes",
+      "path": "docs/architecture/federation-canonical-registry-v2.md",
+      "sectionLevel": 3,
+      "text": "### Digest del registro\n\n`federationRegistryDigest(registry)` calcula `sha256:<hex>` sobre el sobre `{ domain: \"TAMV-FEDERATION-REGISTRY-V2\", schema, value }` serializado con `canonicalJson` de `lib/msr/v2/canonical.ts`. Es un digest de integridad del contrato local, no una firma ni una certificación.\n\n- Revisión 1: `sha256:f87fc779166d711433003d8b247248acc6ddd6c7325855e9793f04c638347a51`\n\n`canonicalJson` implementa el subconjunto de JCS descrito en su propio archivo; este registro no declara conformidad formal completa con RFC 8785.",
+      "tags": [
+        "federacion",
+        "registro",
+        "adaptadores",
+        "arquitectura"
+      ],
+      "sha256": "4e18e098bd18fd3000076c076bbadbc9d8b6ae931e44c39ae281fcf136a38680",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-federation-canonical-registry-v2-md:propietarios-funcionales-y-estado-operativo",
+      "title": "Propietarios funcionales y estado operativo",
+      "documentTitle": "Registro federativo canónico v2 y adaptadores de taxonomías divergentes",
+      "path": "docs/architecture/federation-canonical-registry-v2.md",
+      "sectionLevel": 3,
+      "text": "### Propietarios funcionales y estado operativo\n\nLas siete entradas declaran `functionalOwner.status: \"UNASSIGNED\"` con el rol requerido `federation-domain-owner`. El repositorio no registra un propietario funcional nominado para ninguna federación y este cambio no infiere ni inventa asignaciones. Asignar un propietario requiere una edición explícita del registro con `ownerRef` verificable.\n\nLas siete entradas declaran `operationalState.status: \"UNVERIFIED\"` y enumera brechas que no pueden resolverse sólo con documentación. La implementación en el repositorio incluye el alta/revocación de nodos Ed25519, heartbeats firmados con nonce anti-replay, cola PostgreSQL con leases, evidencia encadenada y la ruta de chat de Isabella F5 con sesión, consentimiento y M.U.O. Eso no demuestra que la migración 0047/0049 esté aplicada en una base viva, que existan claves registradas, que haya heartbeats observados ni que el despliegue esté operativo en producción.",
+      "tags": [
+        "federacion",
+        "registro",
+        "adaptadores",
+        "arquitectura"
+      ],
+      "sha256": "4739e4407ad68fc824f3e93aa3c72aadeaa308eacd53daeb829cefd3d87028e1",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-federation-canonical-registry-v2-md:registro-federativo-canonico-v2-y-adaptadores-de-taxonomias-divergentes",
+      "title": "Registro federativo canónico v2 y adaptadores de taxonomías divergentes",
+      "documentTitle": "Registro federativo canónico v2 y adaptadores de taxonomías divergentes",
+      "path": "docs/architecture/federation-canonical-registry-v2.md",
+      "sectionLevel": 1,
+      "text": "# Registro federativo canónico v2 y adaptadores de taxonomías divergentes\n\n**Vigente desde:** 2026-12-17 · **Perfil:** `tamv-hepta-operational-v2` · **Versión del perfil:** 2.0.0 · **Revisión del registro:** 1\n**Estado de esta implementación:** código, configuración, validador y pruebas presentes en el repositorio. Migraciones aplicadas, claves registradas, nodos vivos y despliegue en producción: **UNVERIFIED**.\n\n> **Alcance.** Este documento y sus archivos fijan la taxonomía y las reglas de tareas del perfil operativo `tamv-hepta-operational-v2`. No declaran equivalencia entre ese perfil y ninguna otra taxonomía F1–F7, ni con los seis mapas históricos de Drive. Toda afirmación sobre una correspondencia entre taxonomías requiere una decisión registrada en `config/federations/taxonomy-adapters.v1.json`; por defecto el resultado es `UNMAPPED`.",
+      "tags": [
+        "federacion",
+        "registro",
+        "adaptadores",
+        "arquitectura"
+      ],
+      "sha256": "9e4fe598300c671f397f545239da373128bf3882f163080d6aa8e6fd2df757e8",
       "verified": true
     },
     {
@@ -17614,13 +17769,13 @@
       "documentTitle": "TAMV Online Network — referencia técnica detallada",
       "path": "docs/overview/technical-reference.md",
       "sectionLevel": 2,
-      "text": "## API pública y federación\n\nContrato machine-readable: [`public/openapi.yaml`](../../public/openapi.yaml). Guía: [`docs/api/public-api-quickstart.md`](../../docs/api/public-api-quickstart.md).\n\n| Método y ruta | Alcance |\n|---|---|\n| `GET /api/health` | Liveness, independiente de PostgreSQL |\n| `GET /api/health/ready` | Readiness con PostgreSQL; 503 si falta la dependencia |\n| `GET /api/v1/research/topics` | Catálogo público de temas |\n| `GET /api/v1/research/projects` | Proyectos públicos |\n| `GET /api/v1/researchers` | Perfiles opt-in |\n| `GET /api/v1/hcu/graph` | Grafo declarativo HCU |\n| `GET /api/v1/exports/research` | Exportaciones JSON-LD/CSV |\n| `GET /api/v1/ecosystem` | Catálogo de sistemas |\n| `GET /api/v1/ecosystem/metadata` | Metadatos públicos de GitHub con dominio fijo |\n| `GET /api/v1/huggingface` | Snapshots locales; sin llamadas al Hub en runtime |\n| `POST /api/v1/provenance/validate` | Validación de envelope; no prueba autoría |\n| `POST /api/v1/evidence/receipts/verify` | Verificación stateless de forma e integridad CEV |\n| `POST /api/v1/research/federated` | Puente institucional, deshabilitado sin URL HTTPS |\n\nLos estados del catálogo separan `catalogued`, `contracted`, `adapter_implemented` y `verified`. Un sistema catalogado no es un sistema integrado o verificado.",
+      "text": "## API pública y federación\n\nContrato machine-readable: [`public/openapi.yaml`](../../public/openapi.yaml). Guía: [`docs/api/public-api-quickstart.md`](../../docs/api/public-api-quickstart.md).\n\n| Método y ruta | Alcance |\n|---|---|\n| `GET /api/health` | Liveness, independiente de PostgreSQL |\n| `GET /api/health/ready` | Readiness con PostgreSQL; 503 si falta la dependencia |\n| `GET /api/v1/research/topics` | Catálogo público de temas |\n| `GET /api/v1/research/projects` | Proyectos públicos |\n| `GET /api/v1/researchers` | Perfiles opt-in |\n| `GET /api/v1/hcu/graph` | Grafo declarativo HCU |\n| `GET /api/v1/exports/research` | Exportaciones JSON-LD/CSV |\n| `GET /api/v1/ecosystem` | Catálogo de sistemas |\n| `GET /api/v1/ecosystem/metadata` | Metadatos públicos de GitHub con dominio fijo |\n| `GET /api/v1/huggingface` | Snapshots locales; sin llamadas al Hub en runtime |\n| `POST /api/v1/provenance/validate` | Validación de envelope; no prueba autoría |\n| `POST /api/v1/evidence/receipts/verify` | Verificación stateless de forma e integridad CEV |\n| `POST /api/v1/research/federated` | Puente institucional, deshabilitado sin URL HTTPS |\n\nEl perfil operativo `tamv-hepta-operational-v2` se fija en un registro versionado F1–F7 consumido por el runtime y el bootstrap; las taxonomías divergentes se catalogan aparte y, sin decisión explícita, resuelven `UNMAPPED`. Contrato, adaptadores y validador: [registro federativo canónico v2](../../docs/architecture/federation-canonical-registry-v2.md) y `pnpm federation:registry:check`. El registro no acredita migración aplicada, nodos vivos ni despliegue.\n\nLos estados del catálogo separan `catalogued`, `contracted`, `adapter_implemented` y `verified`. Un sistema catalogado no es un sistema integrado o verificado.",
       "tags": [
         "referencia-tecnica",
         "arquitectura",
         "sistemas"
       ],
-      "sha256": "d72158977ce4b57fd9cdc948aae62b68493beaf51363386d7d33ec7c0bd677bb",
+      "sha256": "0cd7307650280da4399b2411368a11d7f94e92d36c3e446e2b03060743be83fd",
       "verified": true
     },
     {
@@ -18243,12 +18398,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 242 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 245 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "f9223edddde6bebe2770e419041c9cdf8f1f109ed24415b8073fcf12f491a38d",
+      "sha256": "48a470dc74040154a847f645d17720af0226a60f260960656e3c54a7aa279083",
       "verified": true
     },
     {
@@ -28344,6 +28499,21 @@
       "verified": true
     },
     {
+      "id": "doc:readme-md:citemesh-malla-nativa-de-medios-en-tiempo-real",
+      "title": "CITEMESH — malla nativa de medios en tiempo real",
+      "documentTitle": "README.md",
+      "path": "README.md",
+      "sectionLevel": 2,
+      "text": "## CITEMESH — malla nativa de medios en tiempo real\n\nCITEMESH incorpora un servicio SFU regional propio basado en mediasoup/WebRTC, cliente mediasoup-client, relays interregionales SRTP, selección de ruta a partir de RTT medido, adaptación de capa de vídeo e instrumentación de calidad. Los nodos regionales no se consideran activos por existir en configuración: requieren heartbeats autenticados recientes. La llamada real requiere HTTPS/WSS, puertos UDP y conectividad entre peers desplegados.\n\n- Portal de salas autenticado: `/citemesh`\n- Sala de audio/vídeo: `/citemesh/rooms/:roomId`\n- Monitor de SFU y QoE: `/citemesh/monitoring` (admin)\n- Servicio de medios: `services/citemesh-sfu/`\n- Arquitectura y runbook: `docs/architecture/citemesh-native-media-mesh-v1.md`\n- CI del paquete SFU: `.github/workflows/citemesh-sfu-ci.yml`\n\nLa migración `0048_citemesh_native_media_mesh.sql` debe aplicarse antes del despliegue. La rama incluye código y pruebas; no implica que los secretos, DNS, puertos UDP, regiones ni proveedores de modelo estén configurados en producción.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "b688a048f87f75a64bb9ee6cde596268c1d0bd63152e0fa9dcab242154d233e7",
+      "verified": true
+    },
+    {
       "id": "doc:readme-md:comandos-de-inventario-y-auditoria-local",
       "title": "Comandos de inventario y auditoría local",
       "documentTitle": "README.md",
@@ -28694,13 +28864,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Navegación rápida\n\n| Necesito… | Empieza aquí |\n|---|---|\n| Entender el código y la arquitectura completa | [Referencia técnica detallada](docs/overview/technical-reference.md) |\n| Encontrar la documentación canónica | [Índice de documentación](docs/README.md) |\n| Explorar la enciclopedia nativa | [Enciclopedia de conocimiento](docs/encyclopedia/README.md) |\n| Instalar, ejecutar y validar localmente | [Inicio rápido](#inicio-rápido) |\n| Revisar MSR, recibos y evidencia criptográfica | [MSR: estado y límites](#msr-y-bookpi) · [Arquitectura MSR v2](docs/architecture/msr-v2.md) |\n| Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |\n| Operar F1–F7 con nodos digitales | [Runtime heptafederado v2](docs/architecture/tamv-heptafederation-runtime-v2.md) · [Agente de nodos](services/federation-node/README.md) |\n| Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |\n| Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |\n| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |\n| Integrar investigación y código con trazabilidad | [Guía de implementación](docs/research/RESEARCH-TO-ENGINEERING-IMPLEMENTATION-GUIDE-v0.2.md) · [Matriz de aceptación](docs/research/implementation-matrix-v0.1.md) · [Catálogo bibliográfico](docs/research/bibliography/README.md) |\n| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |\n| Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |\n| Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |\n| Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |\n| Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |\n| Reportar una vulnerabilidad | [Política de seguridad](SECURITY.md) |",
+      "text": "## Navegación rápida\n\n| Necesito… | Empieza aquí |\n|---|---|\n| Entender el código y la arquitectura completa | [Referencia técnica detallada](docs/overview/technical-reference.md) |\n| Encontrar la documentación canónica | [Índice de documentación](docs/README.md) |\n| Explorar la enciclopedia nativa | [Enciclopedia de conocimiento](docs/encyclopedia/README.md) |\n| Instalar, ejecutar y validar localmente | [Inicio rápido](#inicio-rápido) |\n| Revisar MSR, recibos y evidencia criptográfica | [MSR: estado y límites](#msr-y-bookpi) · [Arquitectura MSR v2](docs/architecture/msr-v2.md) |\n| Revisar el estado federado MSR-F | [Informe de evidencia MSR-F v2](docs/architecture/msr-f-v2-estado-2026-12-12.md) |\n| Operar F1–F7 con nodos digitales | [Runtime heptafederado v2](docs/architecture/tamv-heptafederation-runtime-v2.md) · [Agente de nodos](services/federation-node/README.md) · [Registro canónico v2](docs/architecture/federation-canonical-registry-v2.md) |\n| Consultar API transaccional MSR | [Contrato de API transaccional](docs/architecture/msr-v2-transactional-api.md) |\n| Revisar Isabella y gobernanza | [Arquitectura Isabella](docs/architecture/isabella-governance-core.md) · [Runtime de ML nativo](docs/architecture/isabella-native-ml-runtime.md) |\n| Revisar la compuerta SVP y la auditoría estática | [SVP gate y auditoría AST](docs/architecture/isabella-svp-static-audit.md) |\n| Integrar investigación y código con trazabilidad | [Guía de implementación](docs/research/RESEARCH-TO-ENGINEERING-IMPLEMENTATION-GUIDE-v0.2.md) · [Matriz de aceptación](docs/research/implementation-matrix-v0.1.md) · [Catálogo bibliográfico](docs/research/bibliography/README.md) |\n| Revisar HCU | [Observatorio HCU](app/hcu/) · [Referencia técnica](docs/overview/technical-reference.md#hcu-y-visualización-territorial) · [Límites de fuentes](docs/architecture/hcu-observatory-v2.md) |\n| Consultar la enciclopedia de conocimiento | [Índice canónico](docs/encyclopedia/README.md) |\n| Consultar migraciones y su aplicación segura | [Contrato de migraciones](docs/database/migrations.md) |\n| Revisar preparación para producción | [Marcador de preparación](docs/production/readiness-scorecard.md) · [Seguridad y release](docs/security/release-readiness.md) |\n| Revisar licencias y atribución | [Licencias por alcance](LICENSES.md) · [Índice de licencias](LICENSES/README.md) |\n| Reportar una vulnerabilidad | [Política de seguridad](SECURITY.md) |",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "75727311d9417e89381f13457e075e78b57e1d8e20b09b96042f63458952cf6f",
+      "sha256": "dea65f03d25d0785859e9fe259921b6293fe8325053b0516d078401165b2b6c2",
       "verified": true
     },
     {
@@ -28769,13 +28939,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Runtime heptafederado operativo v2\n\nEsta rama incorpora un plano de control PostgreSQL para siete dominios lógicos, alta y revocación de nodos Ed25519, heartbeat firmado, nonces anti-replay, cola de tareas con leases/reintentos, evidencia encadenada por federación y siete instancias opcionales Docker Compose. Isabella F5 dispone de una ruta de chat asíncrono que conserva sesión, consentimiento y decisión M.U.O. antes de encolar inferencia; el nodo F5 llama a Vercel AI Gateway con un modelo explícito.\n\n**Estado de liberación:** el código y los tests están versionados en este repositorio. La migración 0047, el despliegue del control plane, la configuración del AI Gateway, el registro de claves y la ejecución real de los siete nodos siguen siendo puertas operativas separadas. El endpoint de estado declara una federación viva sólo tras recibir un heartbeat reciente; nunca infiere disponibilidad por la existencia de un servicio o una clave.\n\nManual de operación: [runtime heptafederado v2](docs/architecture/tamv-heptafederation-runtime-v2.md).",
+      "text": "## Runtime heptafederado operativo v2\n\nEsta rama incorpora un plano de control PostgreSQL para siete dominios lógicos, alta y revocación de nodos Ed25519, heartbeat firmado, nonces anti-replay, cola de tareas con leases/reintentos, evidencia encadenada por federación y siete instancias opcionales Docker Compose. Isabella F5 dispone de una ruta de chat asíncrono que conserva sesión, consentimiento y decisión M.U.O. antes de encolar inferencia; el nodo F5 llama a Vercel AI Gateway con un modelo explícito.\n\n**Estado de liberación:** el código y los tests están versionados en este repositorio. La migración 0047, el despliegue del control plane, la configuración del AI Gateway, el registro de claves y la ejecución real de los siete nodos siguen siendo puertas operativas separadas. El endpoint de estado declara una federación viva sólo tras recibir un heartbeat reciente; nunca infiere disponibilidad por la existencia de un servicio o una clave.\n\nManual de operación: [runtime heptafederado v2](docs/architecture/tamv-heptafederation-runtime-v2.md). Registro versionado, adaptadores de taxonomías divergentes y validador: [registro federativo canónico v2](docs/architecture/federation-canonical-registry-v2.md).",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "ec9e8be77eb28ba56116fb1f86747d87b4009ce1a37ecc9ce7e09da91083687b",
+      "sha256": "8fce4ec2f14d56f6b3c3b52c635807b6872bd21a7f4f7a0e7984b3961a77ba4c",
       "verified": true
     },
     {
@@ -28799,13 +28969,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## TAMV Online Network\n\nTAMV Online Network es una iniciativa tecnológica independiente nacida en Real del Monte (Mineral del Monte), Hidalgo, México. La denominación oficial del ecosistema es **METAVERSO TAMV**; UTAMV funciona exclusivamente como academia y red de ciencia abierta, sin RVOE ni emisión de títulos o cédulas profesionales estatales. Este repositorio reúne la aplicación web, APIs, herramientas de gobernanza, sistemas de evidencia, datos de conocimiento, migraciones y documentación técnica de TAMV.\n\nEl mapa histórico de F1–F7 permanece documentado en `docs/architecture/federation-reconciliation.md`. **Divergencia vigente (auditoría 2026-12-17):** coexisten al menos tres taxonomías F1–F7 en uso (áreas canónicas del repositorio, perfil operativo v2 e Isabella funcional) además de seis variantes históricas; ninguna equivalencia entre ellas está aprobada. La tabla de variantes y la decisión pendiente de Edwin están en `docs/architecture/federation-reconciliation.md` §6. Este repositorio incorpora además el perfil operativo versionado `tamv-hepta-operational-v2`: F1 Identidad y Soberanía; F2 Gobernanza y Políticas; F3 Cómputo e Infraestructura; F4 Conocimiento y Memoria; F5 Sistemas Cognitivos; F6 Red y Economía; F7 Aplicaciones e Interacción. El código de control plane, los nodos Ed25519, la cola PostgreSQL y el agente F5 están en este repositorio (`main` en `2b8348c` al corte de la auditoría 2026-12-17; solape anotado con la PR #33 draft heptafederado v2/F5, no tocada por esta auditoría); **no significa que la migración esté aplicada ni que los siete nodos estén activos**. La activación sólo se acredita con deployment, migración 0047, claves registradas y heartbeats observados en cada federación. Una ruta o una configuración no prueban por sí solas un despliegue operativo.",
+      "text": "## TAMV Online Network\n\nTAMV Online Network es una iniciativa tecnológica independiente nacida en Real del Monte (Mineral del Monte), Hidalgo, México. La denominación oficial del ecosistema es **METAVERSO TAMV**; UTAMV funciona exclusivamente como academia y red de ciencia abierta, sin RVOE ni emisión de títulos o cédulas profesionales estatales. Este repositorio reúne la aplicación web, APIs, herramientas de gobernanza, sistemas de evidencia, datos de conocimiento, migraciones y documentación técnica de TAMV.\n\nEl mapa histórico de F1–F7 permanece documentado en `docs/architecture/federation-reconciliation.md`. **Divergencia vigente (auditoría 2026-12-17):** coexisten al menos tres taxonomías F1–F7 en uso (áreas canónicas del repositorio, perfil operativo v2 e Isabella funcional) además de seis variantes históricas; ninguna equivalencia entre ellas está aprobada. La tabla de variantes y la decisión pendiente de Edwin están en `docs/architecture/federation-reconciliation.md` §6. Este repositorio incorpora además el perfil operativo versionado `tamv-hepta-operational-v2` (registro `config/federations/registry.v2.json` y adaptadores en `config/federations/taxonomy-adapters.v1.json`, sin equivalencias inferidas): F1 Identidad y Soberanía; F2 Gobernanza y Políticas; F3 Cómputo e Infraestructura; F4 Conocimiento y Memoria; F5 Sistemas Cognitivos; F6 Red y Economía; F7 Aplicaciones e Interacción. El código de control plane, los nodos Ed25519, la cola PostgreSQL y el agente F5 están en este repositorio (`main` en `2b8348c` al corte de la auditoría 2026-12-17; solape anotado con la PR #33 draft heptafederado v2/F5, no tocada por esta auditoría); **no significa que la migración esté aplicada ni que los siete nodos estén activos**. La activación sólo se acredita con deployment, migración 0047, claves registradas y heartbeats observados en cada federación. Una ruta o una configuración no prueban por sí solas un despliegue operativo.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "4a97700d3dce18987b8e838e8aa7a2b363aec315b8f97d9fed1be9864024668a",
+      "sha256": "5850ad4fe597dcea514064d04fdec6ee7ed483d6f17a0d076fd784305a6951a3",
       "verified": true
     },
     {

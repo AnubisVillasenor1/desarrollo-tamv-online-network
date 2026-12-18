@@ -1,12 +1,20 @@
 #!/usr/bin/env node
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { access, chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { parseFederationRegistry } from '../lib/federation/canonical-registry.ts';
 
 const { Pool } = pg;
-const FEDERATIONS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7'];
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const registry = parseFederationRegistry(
+  JSON.parse(readFileSync(join(repoRoot, 'config/federations/registry.v2.json'), 'utf8')),
+);
 const PROFILE_ID = 'tamv-hepta-operational-v2';
+if (registry.profileId !== PROFILE_ID) throw new Error('FEDERATION_PROFILE_ID_MISMATCH');
+const FEDERATIONS = registry.federations.map((federation) => federation.code);
 const outputDirectory = resolve(process.env.TAMV_FEDERATION_NODE_KEY_DIR ?? './secrets/federation-nodes');
 const manifestPath = resolve(process.env.TAMV_FEDERATION_MESH_MANIFEST_FILE ?? join(outputDirectory, 'manifest.json'));
 const databaseUrl = process.env.DATABASE_URL?.trim();
@@ -16,15 +24,9 @@ const overwrite = process.argv.includes('--overwrite');
 if (!databaseUrl) throw new Error('DATABASE_URL_REQUIRED');
 if (!registeredBy) throw new Error('TAMV_FEDERATION_BOOTSTRAP_USER_ID_REQUIRED');
 
-const names = {
-  F1: 'Identidad y Soberanía',
-  F2: 'Gobernanza y Políticas',
-  F3: 'Cómputo e Infraestructura',
-  F4: 'Conocimiento y Memoria',
-  F5: 'Sistemas Cognitivos',
-  F6: 'Red y Economía',
-  F7: 'Aplicaciones e Interacción',
-};
+const names = Object.fromEntries(
+  registry.federations.map((federation) => [federation.code, federation.name]),
+);
 
 function publicKeyBytes(key) {
   const der = key.export({ format: 'der', type: 'spki' });

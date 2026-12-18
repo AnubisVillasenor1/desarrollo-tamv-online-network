@@ -1,0 +1,275 @@
+{
+  "schema": "tamv-federation-taxonomy-adapters/v1",
+  "revision": 1,
+  "targetProfileId": "tamv-hepta-operational-v2",
+  "targetProfileVersion": "2.0.0",
+  "mappingPolicy": {
+    "defaultOutcome": "UNMAPPED",
+    "rule": "Ninguna taxonomía divergente se traduce al perfil operativo v2 por similitud de código o de nombre. Cada correspondencia requiere una decisión registrada en decisions con outcome MAPPED o NO_EQUIVALENCE, autor, fecha, justificación y fuente; sin decisión, el adaptador devuelve UNMAPPED y canonicalCode null. Los seis mapas históricos de Drive siguen siendo sólo transcripción documental en docs/architecture/federation-reconciliation.md §2.",
+    "decisionAuthority": "Decisión pendiente del mantenedor según docs/architecture/federation-reconciliation.md §6; este archivo no la anticipa."
+  },
+  "taxonomies": [
+    {
+      "id": "tamv-repository-areas",
+      "profileLabel": "A. Áreas canónicas del repositorio",
+      "status": "legacy-divergent",
+      "sourceRefs": [
+        "docs/architecture/federation-reconciliation.md",
+        "data/seed/hcu-federation-model.json",
+        "services/latido-g/config/federations.json"
+      ],
+      "note": "Mapa de las siete áreas usado por el hub, el perfil de simulación HCU y el roster de LATIDO-G. Comparte notación F1–F7 con el perfil operativo v2 pero asigna otro dominio a cada código: por ejemplo F5 aquí es Aprendizaje y academia, no Sistemas Cognitivos.",
+      "items": [
+        {
+          "legacyId": "hcu-fed-identity-trust",
+          "code": "F1",
+          "label": "Identidad y confianza"
+        },
+        {
+          "legacyId": "hcu-fed-knowledge-research",
+          "code": "F2",
+          "label": "Conocimiento e investigación"
+        },
+        {
+          "legacyId": "hcu-fed-governance-accountability",
+          "code": "F3",
+          "label": "Gobernanza y responsabilidad"
+        },
+        {
+          "legacyId": "hcu-fed-artificial-intelligence",
+          "code": "F4",
+          "label": "Inteligencia artificial"
+        },
+        {
+          "legacyId": "hcu-fed-learning-academia",
+          "code": "F5",
+          "label": "Aprendizaje y academia"
+        },
+        {
+          "legacyId": "hcu-fed-economy-participation",
+          "code": "F6",
+          "label": "Economía y participación"
+        },
+        {
+          "legacyId": "hcu-fed-place-community",
+          "code": "F7",
+          "label": "Territorio y comunidad"
+        }
+      ]
+    },
+    {
+      "id": "isabella-functional-f1-f7",
+      "profileLabel": "C. Isabella funcional",
+      "status": "legacy-divergent",
+      "sourceRefs": [
+        "data/isabella/capabilities.json",
+        "docs/isabella/heptafederacion.md",
+        "lib/isabella/federation.ts"
+      ],
+      "note": "Taxonomía funcional de Isabella y del registro de capacidades. Comparte códigos F1–F7 con el perfil operativo v2 pero con dominios distintos: F1 aquí es Cognitiva y F5 es Operaciones, no Sistemas Cognitivos.",
+      "items": [
+        {
+          "legacyId": "F1",
+          "code": "F1",
+          "label": "Cognitiva"
+        },
+        {
+          "legacyId": "F2",
+          "code": "F2",
+          "label": "Memoria"
+        },
+        {
+          "legacyId": "F3",
+          "code": "F3",
+          "label": "Gobernanza"
+        },
+        {
+          "legacyId": "F4",
+          "code": "F4",
+          "label": "Seguridad"
+        },
+        {
+          "legacyId": "F5",
+          "code": "F5",
+          "label": "Operaciones"
+        },
+        {
+          "legacyId": "F6",
+          "code": "F6",
+          "label": "Infraestructura"
+        },
+        {
+          "legacyId": "F7",
+          "code": "F7",
+          "label": "Evolución"
+        }
+      ]
+    },
+    {
+      "id": "isabella-yun-registry",
+      "profileLabel": "Registro YUN de Isabella",
+      "status": "legacy-divergent",
+      "sourceRefs": [
+        "services/isabella/src/federation/registry.ts",
+        "services/isabella/src/authority/method-id.ts"
+      ],
+      "note": "Identidad estable 1..7 con código YUN de method-id. No usa códigos F1–F7 y no se traduce automáticamente al perfil operativo v2.",
+      "items": [
+        {
+          "legacyId": "1",
+          "code": "IDENTITY",
+          "label": "Identidad"
+        },
+        {
+          "legacyId": "2",
+          "code": "PATRIMONY",
+          "label": "Patrimonio"
+        },
+        {
+          "legacyId": "3",
+          "code": "TOURISM",
+          "label": "Turismo"
+        },
+        {
+          "legacyId": "4",
+          "code": "ECONOMY",
+          "label": "Economía"
+        },
+        {
+          "legacyId": "5",
+          "code": "TWINS",
+          "label": "Gemelos Digitales"
+        },
+        {
+          "legacyId": "6",
+          "code": "COLLECTIVE_INTELLIGENCE",
+          "label": "Inteligencia Colectiva"
+        },
+        {
+          "legacyId": "7",
+          "code": "RESILIENCE",
+          "label": "Resiliencia"
+        }
+      ]
+    },
+    {
+      "id": "isabella-engine-labels",
+      "profileLabel": "Etiquetas de motor de Isabella",
+      "status": "legacy-divergent",
+      "sourceRefs": [
+        "services/isabella/src/isabella/engine.ts",
+        "services/isabella/src/federation/registry.ts"
+      ],
+      "note": "Nombres de producto usados por el motor de Isabella y transcritos como divergencia en el registro YUN. Sin códigos F1–F7.",
+      "items": [
+        {
+          "legacyId": "Sociologica",
+          "label": "Sociológica"
+        },
+        {
+          "legacyId": "Identidad",
+          "label": "Identidad"
+        },
+        {
+          "legacyId": "Gobernanza",
+          "label": "Gobernanza"
+        },
+        {
+          "legacyId": "Territorial",
+          "label": "Territorial"
+        },
+        {
+          "legacyId": "Educativa",
+          "label": "Educativa"
+        },
+        {
+          "legacyId": "Tecnologica",
+          "label": "Tecnológica"
+        },
+        {
+          "legacyId": "Economica",
+          "label": "Económica"
+        }
+      ]
+    },
+    {
+      "id": "isabella-meta-orchestrator-master",
+      "profileLabel": "Orquestador maestro heptafederado",
+      "status": "legacy-divergent",
+      "sourceRefs": [
+        "services/isabella/src/cognition/heptafederated-meta-orchestrator.ts"
+      ],
+      "note": "Siete federaciones maestras del meta-orquestador de servicios/isabella. No usa códigos F1–F7 ni declara equivalencia con el runtime operativo v2.",
+      "items": [
+        {
+          "legacyId": "COGNITIVE",
+          "label": "Cognitiva"
+        },
+        {
+          "legacyId": "GOVERNANCE",
+          "label": "Gobernanza"
+        },
+        {
+          "legacyId": "SECURITY",
+          "label": "Seguridad"
+        },
+        {
+          "legacyId": "MEMORY",
+          "label": "Memoria"
+        },
+        {
+          "legacyId": "OPERATIONAL",
+          "label": "Operacional"
+        },
+        {
+          "legacyId": "INFRASTRUCTURAL",
+          "label": "Infraestructural"
+        },
+        {
+          "legacyId": "STRATEGIC",
+          "label": "Estratégica"
+        }
+      ]
+    },
+    {
+      "id": "latamv-policy-federations",
+      "profileLabel": "Federaciones del adaptador de políticas LATAMV",
+      "status": "legacy-divergent",
+      "sourceRefs": [
+        "lib/governance/heptafederated-policy-adapter.ts"
+      ],
+      "note": "Siete ámbitos del adaptador de políticas LATAMV para superficies network/filesystem/mcp. No usa códigos F1–F7 ni declara equivalencia con el perfil operativo v2.",
+      "items": [
+        {
+          "legacyId": "cognition",
+          "label": "Cognición"
+        },
+        {
+          "legacyId": "identity",
+          "label": "Identidad"
+        },
+        {
+          "legacyId": "vault",
+          "label": "Bóveda"
+        },
+        {
+          "legacyId": "governance",
+          "label": "Gobernanza"
+        },
+        {
+          "legacyId": "persistence",
+          "label": "Persistencia"
+        },
+        {
+          "legacyId": "territory",
+          "label": "Territorio"
+        },
+        {
+          "legacyId": "education-culture",
+          "label": "Educación y cultura"
+        }
+      ]
+    }
+  ],
+  "decisions": []
+}
