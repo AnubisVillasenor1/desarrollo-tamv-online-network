@@ -54,6 +54,7 @@
 
 .hero h1,
 .intro h2,
+.visualGuide h2,
 .forum h2,
 .adoption h2,
 .explore h2 {
@@ -154,9 +155,43 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1.82;
-  object-fit: contain;
+  aspect-ratio: 1.75;
+  object-fit: cover;
 }
+
+.heroPathways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 16px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--welcome-white) 24%, transparent);
+}
+
+.heroPathways > span {
+  color: color-mix(in srgb, var(--welcome-white) 68%, transparent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+
+.heroPathways a {
+  color: var(--welcome-white);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration-color: var(--welcome-accent);
+  text-underline-offset: 4px;
+}
+
+.heroPathways a:hover { color: var(--welcome-accent); }
+
+.microcopy a {
+  color: var(--welcome-white);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
 
 .heroVisual figcaption {
   padding: 12px 14px;
@@ -178,6 +213,7 @@
 }
 
 .intro h2,
+.visualGuide h2,
 .forum h2,
 .adoption h2,
 .explore h2 {
@@ -247,6 +283,82 @@
   font-size: 13px;
   line-height: 1.65;
 }
+
+.visualGuide {
+  padding-block: 58px 64px;
+  background: var(--welcome-white);
+}
+
+.visualGuideHeading {
+  display: grid;
+  gap: 16px;
+  align-items: end;
+}
+
+.visualGuideHeading > p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--welcome-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.visualGuideGrid {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.visualGuideCard {
+  min-width: 0;
+  background: var(--welcome-paper);
+}
+
+.visualGuideImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--welcome-navy);
+}
+
+.visualGuideCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 17px 18px 19px;
+}
+
+.visualGuideCopy h3 {
+  margin: 0;
+  color: var(--welcome-navy);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+
+.visualGuideCopy p {
+  margin: 9px 0 15px;
+  color: var(--welcome-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.visualGuideCopy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  color: var(--welcome-navy);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration-color: var(--welcome-accent);
+  text-underline-offset: 4px;
+}
+
+.visualGuideCopy a:hover { color: var(--copper-dark); }
+.visualGuideCopy a svg { width: 14px; height: 14px; }
 
 .forum {
   padding-block: 58px;
@@ -486,6 +598,11 @@
 
   .benefitGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .visualGuideGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
 
   .destinationGrid {
