@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { pool } from "@/lib/db";
-import { FEDERATION_CODES, registerFederationNode } from "@/lib/federation/heptafederation-runtime";
+import { FEDERATION_CODES, FEDERATION_TASKS, registerFederationNode } from "@/lib/federation/heptafederation-runtime";
 import {
   FEDERATION_NO_STORE,
   federationProblem,
@@ -19,6 +19,7 @@ const schema = z.object({
   nodeId: z.string().min(3).max(128).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]+$/u),
   federationCode: z.enum(FEDERATION_CODES),
   publicKey: z.string().min(43).max(43).regex(/^[A-Za-z0-9_-]+$/u),
+  allowedTasks: z.array(z.enum(FEDERATION_TASKS)).min(2).max(FEDERATION_TASKS.length).default(["runtime.health", "federation.echo"]),
 }).strict();
 
 export async function GET(request: Request): Promise<Response> {
@@ -27,7 +28,7 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const result = await pool.query(
       `SELECT n.node_id, n.federation_code, n.key_thumbprint, n.status,
-              n.capabilities, n.agent_version, n.created_at, n.last_seen_at, n.revoked_at,
+              n.allowed_tasks, n.capabilities, n.agent_version, n.created_at, n.last_seen_at, n.revoked_at,
               d.display_name
          FROM public.tamv_federation_nodes n
          JOIN public.tamv_federation_domains d
@@ -60,6 +61,7 @@ export async function POST(request: Request): Promise<Response> {
       nodeId: parsed.data.nodeId,
       federationCode: parsed.data.federationCode,
       publicKey,
+      allowedTasks: parsed.data.allowedTasks,
       registeredBy: operator.userId,
     });
     return NextResponse.json({ success: true, data: node }, { status: 201, headers: FEDERATION_NO_STORE });
