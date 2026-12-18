@@ -76,7 +76,7 @@ test("the join portal probes regional health and the iframe token is not encoded
   assert.match(portal, /new URL\(\"\/healthz\", node\.httpUrl\)/);
   assert.match(portal, /chooseCitemeshSfuRegion/);
   assert.match(portal, /postMessage/);
-  assert.match(portal, /token: join\.token/);
+  assert.match(portal, /token: joinToken/);
   assert.doesNotMatch(portal, /src=\{[^}]*\btoken\b/i);
 });
 

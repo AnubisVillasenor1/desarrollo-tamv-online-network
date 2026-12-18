@@ -50,13 +50,13 @@ export async function POST(request: Request, context: Context): Promise<Response
 
   try {
     const lookup = await pool.query(
-      \`SELECT r.room_id, r.title, r.visibility, r.status, r.created_by,
+      `SELECT r.room_id, r.title, r.visibility, r.status, r.created_by,
               m.role AS member_role
          FROM public.citemesh_rooms r
          LEFT JOIN public.citemesh_room_members m
            ON m.room_id = r.room_id AND m.user_id = $2
         WHERE r.room_id = $1
-        LIMIT 1\`,
+        LIMIT 1`,
       [roomId, session.user.id],
     );
     const room = lookup.rows[0] as {
@@ -76,15 +76,34 @@ export async function POST(request: Request, context: Context): Promise<Response
       return apiError("No tienes permiso para entrar en esta sala privada.", 404);
     }
 
+    const allowedSfuOrigins = [...new Set(
+      (process.env.CITEMESH_SFU_ORIGINS ?? "")
+        .split(",")
+        .map((value) => value.trim())
+        .filter((value) => {
+          try {
+            const origin = new URL(value);
+            return origin.protocol === "https:" && origin.origin === value;
+          } catch {
+            return false;
+          }
+        }),
+    )];
+    if (allowedSfuOrigins.length === 0) {
+      return apiError("CITEMESH_SFU_ORIGINS no está configurado; el acceso queda cerrado.", 503);
+    }
+
     const nodeResult = await pool.query(
-      \`SELECT node_id, region, public_http_url, public_ws_url, health,
+      `SELECT node_id, region, public_http_url, public_ws_url, health,
               active_rooms, participants, capacity, server_p95_latency_ms,
               packet_loss_pct, last_seen_at
          FROM public.citemesh_sfu_nodes
-        WHERE last_seen_at >= clock_timestamp() - interval '45 seconds'
+        WHERE public_http_url = ANY($1::text[])
+          AND last_seen_at >= clock_timestamp() - interval '45 seconds'
           AND health <> 'unhealthy'
         ORDER BY region, node_id
-        LIMIT 32\`,
+        LIMIT 32`,
+      [allowedSfuOrigins],
     );
     if (nodeResult.rows.length === 0) {
       return NextResponse.json({

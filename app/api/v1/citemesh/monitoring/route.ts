@@ -47,16 +47,16 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const [nodeResult, qualityResult, roomResult] = await Promise.all([
       pool.query(
-        \`SELECT node_id, region, public_http_url, public_ws_url, health,
+        `SELECT node_id, region, public_http_url, public_ws_url, health,
                 active_rooms, participants, capacity, producers, cpu_percent,
                 memory_percent, mesh_links, mesh_latency, server_p95_latency_ms,
                 packet_loss_pct, version, started_at, last_seen_at, last_error_code,
                 (last_seen_at >= clock_timestamp() - interval '45 seconds') AS heartbeat_fresh
            FROM public.citemesh_sfu_nodes
-          ORDER BY region, node_id\`,
+          ORDER BY region, node_id`,
       ),
       pool.query(
-        \`SELECT region,
+        `SELECT region,
                 count(*)::integer AS samples,
                 percentile_cont(0.50) WITHIN GROUP (ORDER BY rtt_ms)
                   FILTER (WHERE rtt_ms IS NOT NULL) AS rtt_p50_ms,
@@ -78,12 +78,12 @@ export async function GET(request: Request): Promise<Response> {
            FROM public.citemesh_media_quality_samples
           WHERE sample_at >= clock_timestamp() - interval '30 minutes'
           GROUP BY region
-          ORDER BY region\`,
+          ORDER BY region`,
       ),
       pool.query(
-        \`SELECT count(*) FILTER (WHERE status = 'active')::integer AS active_rooms,
+        `SELECT count(*) FILTER (WHERE status = 'active')::integer AS active_rooms,
                 count(*) FILTER (WHERE status = 'ended')::integer AS ended_rooms
-           FROM public.citemesh_rooms\`,
+           FROM public.citemesh_rooms`,
       ),
     ]);
 
