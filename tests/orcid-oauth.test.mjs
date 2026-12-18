@@ -230,6 +230,8 @@ test("ORCID: las rutas no devuelven tokens ni el verificador", () => {
   const service = read("lib/orcid/service.ts")
   const store = read("lib/orcid/store.ts")
 
+  assert.match(start, /session\.user\.emailVerified/)
+  assert.match(callback, /session\.user\.emailVerified/)
   assert.match(start, /name: ORCID_PKCE_COOKIE/)
   assert.match(start, /httpOnly: true/)
   assert.match(start, /sameSite: "lax"/)

@@ -17,6 +17,7 @@ export const primaryNavigation: NavigationLink[] = [
   { href: "/estudio", labelEs: "Estudio e investigación", labelEn: "Study & research" },
   { href: "/comunidad", labelEs: "Community Devs", labelEn: "Community Devs" },
   { href: "/proyectos", labelEs: "Proyectos", labelEn: "Projects" },
+  { href: "/marketplace", labelEs: "Marketplace", labelEn: "Marketplace" },
   { href: "/guia", labelEs: "Guía práctica", labelEn: "Practical guide" },
   { href: "/foro", labelEs: "Foro", labelEn: "Forum" },
   { href: "/origenes", labelEs: "Orígenes", labelEn: "Origins" },

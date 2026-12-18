@@ -1301,8 +1301,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "abeb846b63be6af068d46f8c667a3db5b3a21d1a1cddbc9d0b7dd5821360a36e",
-      "byteLength": 51763,
+      "sha256": "6aa7cfef0469294c9fa1ca6dd48a45cc668950b785a68bef4be796db4fdcd8dc",
+      "byteLength": 52683,
       "tags": [
         "institucional",
         "vision",
@@ -28784,13 +28784,13 @@
       "documentTitle": "README.md",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Superficies públicas y apoyo institucional\n\n- **Apoyar** (`/apoyar`): página de apoyo institucional (institutional support). No procesa pagos ni colecta datos financieros; solo puede redirigir a un destino HTTPS explícitamente permitido cuando `TAMV_DONATION_URL` está configurado.\n- **Membresías y pagos** (`/planes`): superficies de planes/membresía. La disponibilidad real de cobros depende de configuración y proveedor externos.\n- **Observatorio HCU / HCU y visualización territorial** (`/hcu`): exploración visual del grafo HCU público/perfil federativo documentado. El corpus institucional `WEBINSTITUCIONAL-TAMVONLINE/web/assets/mapa/graph.js` es una fuente documental distinta y no se sincroniza automáticamente con PostgreSQL.",
+      "text": "## Superficies públicas y apoyo institucional\n\n- **Apoyar** (`/apoyar`): página de apoyo institucional (institutional support). No procesa pagos ni colecta datos financieros; solo puede redirigir a un destino HTTPS explícitamente permitido cuando `TAMV_DONATION_URL` está configurado.\n- **Membresías y pagos** (`/planes`): superficies de planes/membresía. La disponibilidad real de cobros depende de configuración y proveedor externos.\n- **Marketplace** (`/marketplace`) y **espacio de creadores** (`/marketplace/creator`): catálogo de capacidades, onboarding Stripe Connect Express y propuestas con revisión administrativa; sólo productos aprobados se listan públicamente y ninguno se puede comprar todavía. Reparto canónico seleccionado: 75 % creador / 25 % TAMV sobre base neta contractual; la parte TAMV se asigna 20 % Fondo Fénix, 30 % infraestructura y 50 % DAO/tesorería. Todavía no hay checkout de creadores, webhooks de venta, ledger de marketplace ni liquidaciones; propuesta o aprobación no significan disponibilidad comercial.\n- **Observatorio HCU / HCU y visualización territorial** (`/hcu`): exploración visual del grafo HCU público/perfil federativo documentado. El corpus institucional `WEBINSTITUCIONAL-TAMVONLINE/web/assets/mapa/graph.js` es una fuente documental distinta y no se sincroniza automáticamente con PostgreSQL.\n\nLa política de monetización se describe en [docs/legal/MONETIZATION-MODEL.md](docs/legal/MONETIZATION-MODEL.md) y los términos del marketplace continúan en borrador sujeto a revisión jurídica y fiscal. El distintivo, imagen y tabla de identidad al inicio de este README se conservan deliberadamente.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "e20284d6e4701b3781e36911d1f19a4e0bcfab528d54b2e9866ba363ed9f7b32",
+      "sha256": "92543589f97d231bc0d7ae85929da7ac5efdb1496a9a641ee8c624b5b8b93fb4",
       "verified": true
     },
     {

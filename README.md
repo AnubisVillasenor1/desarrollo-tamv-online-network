@@ -333,7 +333,10 @@ Las contribuciones deben seguir [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CON
 
 - **Apoyar** (`/apoyar`): página de apoyo institucional (institutional support). No procesa pagos ni colecta datos financieros; solo puede redirigir a un destino HTTPS explícitamente permitido cuando `TAMV_DONATION_URL` está configurado.
 - **Membresías y pagos** (`/planes`): superficies de planes/membresía. La disponibilidad real de cobros depende de configuración y proveedor externos.
+- **Marketplace** (`/marketplace`) y **espacio de creadores** (`/marketplace/creator`): catálogo de capacidades, onboarding Stripe Connect Express y propuestas con revisión administrativa; sólo productos aprobados se listan públicamente y ninguno se puede comprar todavía. Reparto canónico seleccionado: 75 % creador / 25 % TAMV sobre base neta contractual; la parte TAMV se asigna 20 % Fondo Fénix, 30 % infraestructura y 50 % DAO/tesorería. Todavía no hay checkout de creadores, webhooks de venta, ledger de marketplace ni liquidaciones; propuesta o aprobación no significan disponibilidad comercial.
 - **Observatorio HCU / HCU y visualización territorial** (`/hcu`): exploración visual del grafo HCU público/perfil federativo documentado. El corpus institucional `WEBINSTITUCIONAL-TAMVONLINE/web/assets/mapa/graph.js` es una fuente documental distinta y no se sincroniza automáticamente con PostgreSQL.
+
+La política de monetización se describe en [docs/legal/MONETIZATION-MODEL.md](docs/legal/MONETIZATION-MODEL.md) y los términos del marketplace continúan en borrador sujeto a revisión jurídica y fiscal. El distintivo, imagen y tabla de identidad al inicio de este README se conservan deliberadamente.
 
 ## Principio de publicación
 

@@ -159,6 +159,37 @@ export const membershipSubscriptions = pgTable("membership_subscriptions", {
   updatedAt: timestamptz("updated_at").notNull().defaultNow(),
 })
 
+export const creatorStripeAccounts = pgTable("creator_stripe_accounts", {
+  userId: text("user_id").primaryKey(),
+  stripeAccountId: text("stripe_account_id").notNull().unique(),
+  country: text("country").notNull(),
+  onboardingStatus: text("onboarding_status").$type<"pending" | "restricted" | "enabled" | "disabled">().notNull().default("pending"),
+  chargesEnabled: boolean("charges_enabled").notNull().default(false),
+  payoutsEnabled: boolean("payouts_enabled").notNull().default(false),
+  detailsSubmitted: boolean("details_submitted").notNull().default(false),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  stripeIdempotencyKey: text("stripe_idempotency_key").unique(),
+})
+
+export const creatorMarketplaceProducts = pgTable("creator_marketplace_products", {
+  id: text("id").primaryKey(),
+  sellerUserId: text("seller_user_id").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  priceMinor: integer("price_minor").notNull(),
+  currency: text("currency").$type<"usd" | "mxn">().notNull().default("usd"),
+  status: text("status").$type<"pending_review" | "approved" | "rejected" | "archived">().notNull().default("pending_review"),
+  platformFeePercent: smallint("platform_fee_percent").notNull().default(25),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  reviewedBy: text("reviewed_by"),
+  reviewedAt: timestamptz("reviewed_at"),
+}, (table) => [
+  index("creator_marketplace_products_public_idx").on(table.status, table.createdAt),
+  index("creator_marketplace_products_seller_idx").on(table.sellerUserId, table.createdAt),
+])
+
 export const billingWebhookEvents = pgTable("billing_webhook_events", {
   eventId: text("event_id").primaryKey(),
   eventType: text("event_type").notNull(),
