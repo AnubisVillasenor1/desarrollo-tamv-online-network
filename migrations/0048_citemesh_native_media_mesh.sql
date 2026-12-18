@@ -1,5 +1,5 @@
 -- Native CITEMESH media mesh persistence.
--- Additive schema; transaction ownership belongs to scripts/db-migrate.mjs.
+BEGIN;
 CREATE TABLE IF NOT EXISTS public.citemesh_rooms (
   room_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL CHECK (length(btrim(title)) BETWEEN 1 AND 120),
