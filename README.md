@@ -226,15 +226,15 @@ El migrador despoja control transaccional de nivel superior para preservar atomi
 El bloque siguiente es generado desde `data/production/functional-status.json`, revisado el 2026-12-15. Se conserva como inventario fechado; no se subió su porcentaje por merges posteriores sin una nueva revisión función por función.
 
 <!-- functional-status:start -->
-Revisado el 2026-12-15. **38 funciones**: 25 construidas (**66 %**), de ellas 8 comprobadas en un servidor local (**21 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-15. **38 funciones**: 26 construidas (**68 %**), de ellas 8 comprobadas en un servidor local (**21 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
 | Comprobada en un servidor local | 8 | 21 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 10 | 26 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 11 | 29 % |
 | Implementada, requiere configurar un servicio externo | 7 | 18 % |
 | Parcial | 5 | 13 % |
-| No implementada | 8 | 21 % |
+| No implementada | 7 | 18 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -243,7 +243,7 @@ Revisado el 2026-12-15. **38 funciones**: 25 construidas (**66 %**), de ellas 8 
 | Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Cuentas | Recuperación de contraseña y verificación de correo | No implementada | `lib/auth.ts` |
+| Cuentas | Recuperación de contraseña y verificación de correo | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/account-settings-recovery-contract.test.mjs; tests/auth-runtime-config.test.mjs; tests/auth-mail.test.mjs` |
 | Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
 | Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
 | Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
