@@ -197,8 +197,8 @@ describe('WAN image URL uploads', () => {
 
   it('allows canonical HTTPS URLs on the configured Gradio origin', async () => {
     const client = new WANClient();
-    const result = (client as unknown as {
-      prepareImageInput(input: { url: string }): Record<string, unknown>;
+    const result = await (client as unknown as {
+      prepareImageInput(input: { url: string }): Promise<Record<string, unknown>>;
     }).prepareImageInput({ url: 'https://kulkas2pintu-wan777.hf.space/file=image.png' });
 
     expect(result.url).toBe('https://kulkas2pintu-wan777.hf.space/file=image.png');
