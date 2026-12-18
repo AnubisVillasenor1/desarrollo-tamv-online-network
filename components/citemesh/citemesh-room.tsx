@@ -142,7 +142,7 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
         if (!best || ranked.length === 0) {
           throw new Error("Los nodos publicaron heartbeat, pero no se pudo validar una ruta HTTPS/WSS regional desde este navegador.");
         }
-        setCandidates(ranked);
+        setCandidates([...ranked]);
         setCandidateIndex(0);
         setStatus("Mejor ruta medida: " + best.node.region + " · " + Math.round(best.measuredRttMs) + " ms.");
       } catch (caught) {
@@ -162,6 +162,7 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
 
   useEffect(() => {
     if (!selected || !selectedOrigin || !join || !iframeRef.current) return;
+    const joinToken = join.token;
     function onMessage(event: MessageEvent<unknown>) {
       if (!iframeRef.current || event.source !== iframeRef.current.contentWindow || event.origin !== selectedOrigin) return;
       if (!event.data || typeof event.data !== "object" || !("type" in event.data)) return;
@@ -177,7 +178,7 @@ export function CitemeshRoom({ roomId }: { roomId: string }) {
         initSentForNode.current.add(selected.node.nodeId);
         iframeRef.current.contentWindow?.postMessage({
           type: "citemesh.init",
-          token: join.token,
+          token: joinToken,
           roomId,
           region: {
             nodeId: selected.node.nodeId,
