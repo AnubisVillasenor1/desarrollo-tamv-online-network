@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
@@ -13,7 +14,7 @@ function fixture(t, rows) {
  return root;
 }
 function row(id, content, title="Isabella") {
- return {schemaVersion:"tamv.isabella.research-chunk.v1",id,source:{sourceId:"test:"+id,path:"docs/"+id},metadata:{title,tags:["isabella"],url:null,doi:null},content,contentSha256:"a".repeat(64),provenance:{sourceVerification:"not_independently_verified",licenseVerification:"not_independently_verified"},retrieval:{eligible:true},training:{eligible:false}};
+ return {schemaVersion:"tamv.isabella.research-chunk.v1",id,source:{sourceId:"test:"+id,path:"docs/"+id},metadata:{title,tags:["isabella"],url:null,doi:null},content,contentSha256:createHash("sha256").update(content).digest("hex"),provenance:{sourceVerification:"not_independently_verified",licenseVerification:"not_independently_verified"},retrieval:{eligible:true},training:{eligible:false}};
 }
 test("retrieves relevant research and marks unverified provenance", t=>{
  const root=fixture(t,[row("a","Isabella research corpus retrieval evidence","Research retrieval"),row("b","Tourism historic buildings")]);
