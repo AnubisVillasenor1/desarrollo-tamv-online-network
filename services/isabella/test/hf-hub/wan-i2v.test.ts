@@ -97,7 +97,7 @@ describe('WAN image upload and request validation', () => {
   });
 
   it('does not queue a request when Gradio returns malformed upload metadata', async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ path: '/tmp/image.png' }), { status: 200 }));
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ path: '/tmp/image.png' }), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     const client = new WANClient();
 
