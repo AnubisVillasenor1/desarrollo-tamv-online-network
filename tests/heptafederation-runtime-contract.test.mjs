@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFileSync(join(root, path), "utf8");
 
 const migration = read("migrations/0047_tamv_heptafederation_runtime.sql");
-const capabilityMigration = read("migrations/0048_tamv_federation_node_capabilities.sql");
+const capabilityMigration = read("migrations/0049_tamv_federation_node_capabilities.sql");
 const runtime = read("lib/federation/heptafederation-runtime.ts");
 const statusRoute = read("app/api/v1/federation/status/route.ts");
 const f5ChatRoute = read("app/api/v1/federation/isabella/chat/route.ts");
