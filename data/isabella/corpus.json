@@ -727,8 +727,8 @@
     },
     {
       "path": "docs/overview/technical-reference.md",
-      "sha256": "9e7dd49f46a12c9857a94a30d6fb1cce2a009a22bcc5ef490bfebd6aa72de322",
-      "byteLength": 39401,
+      "sha256": "072fbd9fd68229da97da08562975aa1814cdc22dccc9c7108b70b89a5d1ae458",
+      "byteLength": 40359,
       "tags": [
         "referencia-tecnica",
         "arquitectura",
@@ -737,7 +737,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "89ebcd044f5e2cf0223f5031f03afa3d1a3d5d8c5a649b4285722bf69c986b82",
+      "sha256": "273c805029a3c472f0c40b9cb4a599e12b3ca6167f5f3d1f4390abb462f8236d",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -17729,6 +17729,21 @@
       "verified": true
     },
     {
+      "id": "doc:docs-overview-technical-reference-md:continuidad-de-sesiones-de-agente",
+      "title": "Continuidad de sesiones de agente",
+      "documentTitle": "TAMV Online Network — referencia técnica detallada",
+      "path": "docs/overview/technical-reference.md",
+      "sectionLevel": 3,
+      "text": "### Continuidad de sesiones de agente\n\n`lib/agent-session/` añade un contrato nativo inspirado en el Agent Host Protocol (AHP), sin declarar compatibilidad con AHP: intención inmutable con criterios de aceptación, canales URI `tamv://agent-session/<id>/<canal>`, acciones ordenadas con versión esperada, reductores deterministas, replay idempotente por `action_id`, cadena de digests por evento y cursor de reanudación. La persistencia vive en `agent_sessions`/`agent_session_events` (migración `0050_agent_sessions.sql`) y se expone en `/api/v2/agent-sessions/*` con autenticación de propietario. Límites: no es AHP, no hay transporte WebSocket/SSE ni federación, los digests no están firmados y la migración no se verificó contra PostgreSQL vivo en este entorno. Detalle en [`docs/architecture/tamv-agent-session-continuity.md`](../../docs/architecture/tamv-agent-session-continuity.md) y pruebas en `tests/agent-session-continuity.test.mjs`.",
+      "tags": [
+        "referencia-tecnica",
+        "arquitectura",
+        "sistemas"
+      ],
+      "sha256": "65cf1129203bd851384f206d5ed36d858ab238f4ae43ac88dea2dbfb3fbca472",
+      "verified": true
+    },
+    {
       "id": "doc:docs-overview-technical-reference-md:contribuir",
       "title": "Contribuir",
       "documentTitle": "TAMV Online Network — referencia técnica detallada",
@@ -18243,12 +18258,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 242 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 243 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "f9223edddde6bebe2770e419041c9cdf8f1f109ed24415b8073fcf12f491a38d",
+      "sha256": "6434332e5fc5817a7ed199fd29feede7b5fb4c3015c22f2829d184e971b511cb",
       "verified": true
     },
     {

@@ -200,6 +200,10 @@ Esta capa no firma, no persiste, no llama a red, no crea `/api/v1/proofs`, no co
 
 El gate nunca convierte un `DENY` en `ALLOW`. No hay herramientas, conectores ni efectos incorporados; el runtime no trae red, shell, lectura de `process.env`, firmas ni persistencia. Pruebas: `tests/agent-governance-runtime.test.mjs`.
 
+### Continuidad de sesiones de agente
+
+`lib/agent-session/` añade un contrato nativo inspirado en el Agent Host Protocol (AHP), sin declarar compatibilidad con AHP: intención inmutable con criterios de aceptación, canales URI `tamv://agent-session/<id>/<canal>`, acciones ordenadas con versión esperada, reductores deterministas, replay idempotente por `action_id`, cadena de digests por evento y cursor de reanudación. La persistencia vive en `agent_sessions`/`agent_session_events` (migración `0050_agent_sessions.sql`) y se expone en `/api/v2/agent-sessions/*` con autenticación de propietario. Límites: no es AHP, no hay transporte WebSocket/SSE ni federación, los digests no están firmados y la migración no se verificó contra PostgreSQL vivo en este entorno. Detalle en [`docs/architecture/tamv-agent-session-continuity.md`](../../docs/architecture/tamv-agent-session-continuity.md) y pruebas en `tests/agent-session-continuity.test.mjs`.
+
 ### LATAMV 2.0
 
 [`lib/governance/latamv-v2.ts`](../../lib/governance/latamv-v2.ts) es un evaluador local determinista documentado en [`docs/governance/latamv-v2-specification.md`](../../docs/governance/latamv-v2-specification.md). Límites: `requiredApprovals()` calcula cantidades pero no verifica identidades ni firmas; `signatureMetadata` es declarativo; `verifyRuntimeProvenance()` no está integrado. No se presentan como implementados ZK, quórum criptográfico, auto-sanación, pasaporte soberano ni cumplimiento legal.
