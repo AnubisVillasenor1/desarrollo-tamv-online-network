@@ -66,7 +66,7 @@ test("MSR v2 database schema is registered in the shared Drizzle instance", asyn
   const db = await source("lib/db/index.ts");
   const schema = await source("lib/db/schema/msr-v2.ts");
   assert.match(db, /import \* as msrV2Schema from "\.\/schema\/msr-v2"/u);
-  assert.match(db, /schema: \{ \.\.\.schema, \.\.\.msrV2Schema \}/u);
+  assert.match(db, /schema: \{[^}]*\.\.\.msrV2Schema[^}]*\}/u);
   assert.match(schema, /export const msrIdempotencyKeys/u);
   assert.match(schema, /export const msrReceipts/u);
   assert.match(schema, /export const msrOutbox/u);
