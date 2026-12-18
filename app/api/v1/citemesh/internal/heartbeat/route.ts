@@ -177,8 +177,8 @@ export async function POST(request: Request): Promise<Response> {
     );
     try {
       await client.query(
-        \`INSERT INTO public.citemesh_sfu_heartbeat_nonces (node_id, nonce, expires_at)
-         VALUES ($1,$2,clock_timestamp() + interval '2 minutes')\`,
+        `INSERT INTO public.citemesh_sfu_heartbeat_nonces (node_id, nonce, expires_at)
+         VALUES ($1,$2,clock_timestamp() + interval '2 minutes')`,
         [nodeId, nonce],
       );
     } catch (error) {
@@ -190,7 +190,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const write = await client.query(
-      \`INSERT INTO public.citemesh_sfu_nodes
+      `INSERT INTO public.citemesh_sfu_nodes
         (node_id, region, public_http_url, public_ws_url, health, active_rooms,
          participants, capacity, producers, cpu_percent, memory_percent, mesh_links,
          mesh_latency, server_p95_latency_ms, packet_loss_pct, version, started_at,
@@ -219,7 +219,7 @@ export async function POST(request: Request): Promise<Response> {
          last_error_code = EXCLUDED.last_error_code,
          updated_at = clock_timestamp()
        WHERE public.citemesh_sfu_nodes.last_seen_at <= EXCLUDED.last_seen_at
-       RETURNING node_id, last_seen_at\`,
+       RETURNING node_id, last_seen_at`,
       [
         data.nodeId,
         data.region,
