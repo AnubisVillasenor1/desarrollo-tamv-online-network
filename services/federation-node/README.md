@@ -65,3 +65,57 @@ El agente envía heartbeat, reclama una tarea con lease, la ejecuta con un handl
 ## Límites de confianza
 
 El agente no demuestra attestation de hardware, residencia de datos ni aislamiento de kernel. Las capacidades de CPU/memoria son telemetría declarada por el proceso. La autenticación prueba posesión de una clave registrada, no la identidad física del host. Para nodos de mayor riesgo, integra SPIRE/SPIFFE, mTLS y políticas de red del runtime de contenedores.
+
+## Malla federativa nativa F1-F7
+
+Además del plano de control PostgreSQL, el agente puede levantar una malla directa entre los siete nodos mediante `services/federation-node/src/mesh.mjs`.
+
+La malla utiliza:
+
+- identidad Ed25519 por nodo y una clave distinta por federación;
+- firma HTTP con método, ruta, timestamp, nonce, nodeId y SHA-256 del cuerpo;
+- firma individual de cada evento con separación de dominio;
+- cadena de integridad independiente por `originNodeId`, por lo que F1 y F2 pueden publicar simultáneamente sin compartir una única secuencia global;
+- ledger JSONL local append-only por nodo;
+- anti-replay por nonce y detección de bifurcación por cabeza de cadena;
+- quorum operativo configurable, por defecto 4/7;
+- red Docker privada `federation-mesh` para los siete workers sobre infraestructura física compartida.
+
+Esto es transporte federado autenticado + entrega por quorum. No se etiqueta como consenso BFT ni como blockchain. La finalidad criptográfica fuerte de operaciones TAMV continúa perteneciendo a MSR-F/BookPI.
+
+### Activación completa de los siete nodos
+
+Con PostgreSQL disponible y una cuenta administrativa:
+
+```bash
+pnpm hepta:activate
+```
+
+Variables necesarias:
+
+```bash
+TAMV_FEDERATION_BOOTSTRAP_USER_ID=<id-del-operador-admin>
+DATABASE_URL=<postgresql-url>
+```
+
+El bootstrap crea/reutiliza siete identidades Ed25519, verifica que los siete dominios estén activos, registra las claves públicas en `tamv_federation_nodes`, crea las cabezas de evidencia y genera `secrets/federation-nodes/manifest.json`. Nunca imprime la clave privada.
+
+Después:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.federation.yml --profile federation up -d --build
+```
+
+El overlay arranca un proceso por F1-F7, cada uno con su clave privada de solo lectura, volumen de ledger independiente y acceso a la red interna de malla. F5 utiliza el mismo runtime para ejecutar `isabella.inference`; el trabajo solo puede ser creado por la ruta de Isabella protegida por sesión, consentimiento y M.U.O.
+
+Para pruebas locales deterministas:
+
+```bash
+pnpm hepta:mesh:test
+```
+
+La prueba levanta siete nodos reales del runtime de malla dentro de un único proceso de test, publica eventos desde F1 y F2 en paralelo y comprueba que los siete nodos verifican ambas cadenas de origen y alcanzan quorum 4/7.
+
+### Seguridad de despliegue
+
+`TAMV_MESH_ALLOW_INSECURE_HTTP=true` queda como valor de desarrollo para los contenedores de la red privada. En nodos distribuidos por Internet debe usarse `false` y endpoints HTTPS. Para un despliegue de mayor garantía, el siguiente endurecimiento es SPIFFE/SPIRE + mTLS y políticas de red del orquestador; las firmas Ed25519 de TAMV permanecen como capa de autenticidad del mensaje.
