@@ -71,7 +71,7 @@ Conteos estáticos del árbol `633a340`, excluyendo `.git`, `node_modules` y `.n
 | Migraciones SQL | 55 archivos, numeración 0000–0050 | Esquema versionado; no prueba aplicación en producción |
 | Archivos de test raíz | 244 `tests/*.test.mjs` + 1 en `scripts/tests/` | Inventario de suites; el número de casos depende de la corrida |
 | Documentos Markdown en `docs/` | 303 | Especificaciones, auditorías, contratos y runbooks |
-| Claves en `.env.example` | 156 nombres únicos | Contrato de configuración; no prueba valores productivos |
+| Claves en `.env.example` | 157 nombres únicos | Contrato de configuración; no prueba valores productivos |
 | Workflows GitHub | 14 | CI, CodeQL, secretos, licencias, Isabella, PQC, Vercel y otros |
 | Servicios en `services/` | 4 | `citemesh-sfu`, `federation-node`, `isabella`, `latido-g` |
 
@@ -417,7 +417,7 @@ No ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato d
 
 ### Variables de entorno
 
-`.env.example` documenta **156 nombres únicos**. No se publican valores. Grupos principales:
+`.env.example` documenta **157 nombres únicos**. No se publican valores. Grupos principales:
 
 | Grupo | Nombres representativos | Uso |
 |---|---|---|
