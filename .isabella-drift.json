@@ -5,7 +5,7 @@
   "vendoredPath": "services/isabella",
   "upstreamCommit": "unknown",
   "fileCount": 1941,
-  "treeHash": "sha256:65df2b32cd65f995347fbe9c28805a07e0b1059813be40e255ef191d0b3c42cc",
+  "treeHash": "sha256:1fe81f668e0c022fb46e92ad98af854c1e2fd232fcda8b6eac3cca24146235a4",
   "excludes": [
     "node_modules",
     ".git",
@@ -15,6 +15,6 @@
     "__pycache__",
     ".turbo"
   ],
-  "generatedAt": "2026-12-18T06:26:25.336Z",
+  "generatedAt": "2026-12-18T06:27:56.174Z",
   "generatedBy": "scripts/check-isabella-drift.mjs --print (verified by Isabella Drift Gate)"
 }
