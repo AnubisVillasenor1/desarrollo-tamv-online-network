@@ -67,6 +67,8 @@ jobs:
         run: pnpm evolution:check
       - name: Validate generated presentation
         run: pnpm presentation:check
+      - name: Validate capability coverage registry
+        run: pnpm coverage:check
       - name: Validate reproducible Isabella corpus
         run: pnpm isabella:corpus:check
       - name: Validate release-gate evidence snapshot
