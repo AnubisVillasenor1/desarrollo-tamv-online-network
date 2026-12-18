@@ -13,6 +13,8 @@ const redirect = read("lib/safe-redirect.ts");
 const provenance = read("lib/ecosystem/provenance.ts");
 const agent = read("lib/isabella-agent.ts");
 const limiter = read("lib/rate-limit/server.ts");
+const researcherProfileRoute = read("app/api/v1/researcher-profile/route.ts");
+const profileForm = read("components/portal/profile-form.tsx");
 const releaseReadiness = read("docs/security/release-readiness.md");
 
 test("triple-hardening control map covers all three planes without a certification claim", () => {
@@ -71,6 +73,17 @@ test("private write routes authenticate and scope every operation to the session
     const source = read(path);
     for (const marker of markers) assert.match(source, marker, path);
   }
+});
+
+test("researcher profile deletion is verified, owner-scoped, and isolated from TAMV login and ORCID OAuth", () => {
+  const deleteHandler = researcherProfileRoute.split("export async function DELETE(request: Request)")[1] ?? "";
+  assert.match(deleteHandler, /isSameOriginRequest\(request\)/);
+  assert.match(deleteHandler, /auth\.api\.getSession\(\{ headers: request\.headers \}\)/);
+  assert.match(deleteHandler, /session\.user\.emailVerified/);
+  assert.match(deleteHandler, /where\(eq\(researcherProfiles\.userId, session\.user\.id\)\)/);
+  assert.doesNotMatch(deleteHandler, /auth\.api\.deleteUser|disconnectOrcidAccount|revokeOrcidConnection/);
+  assert.match(profileForm, /window\.confirm\(/);
+  assert.match(profileForm, /No se eliminarán tu cuenta TAMV, tus propuestas ni tu vínculo OAuth con ORCID/);
 });
 
 test("public rate limiter is shared, hashed and fail-closed while login remains an open gate", () => {

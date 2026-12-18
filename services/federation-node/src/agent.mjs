@@ -139,7 +139,8 @@ async function signedRequest(path, payload) {
     error.status = response.status;
     throw error;
   }
-  return data?.data ?? data;
+  if (data && typeof data === "object" && Object.prototype.hasOwnProperty.call(data, "data")) return data.data;
+  return data;
 }
 
 function canonicalHash(value) {

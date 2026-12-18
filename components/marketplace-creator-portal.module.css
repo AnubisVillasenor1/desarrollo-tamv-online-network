@@ -1,0 +1,200 @@
+.portal {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.panel,
+.submissions {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  box-shadow: 0 12px 36px rgb(16 44 74 / 6%);
+}
+
+.panelHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.panelHeading > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--latamv-primary);
+}
+
+.panelHeading h2,
+.submissions h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(1.25rem, 3vw, 1.7rem);
+  line-height: 1.2;
+}
+
+.kicker {
+  margin: 0 0 .45rem;
+  color: var(--muted-foreground);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.description {
+  margin: 1rem 0;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+
+.state,
+.warning,
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  margin: 1rem 0;
+  line-height: 1.5;
+}
+
+.state svg,
+.warning svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: .15rem;
+}
+
+.warning {
+  border-left: 3px solid var(--latamv-signal);
+  padding: .65rem .85rem;
+  background: color-mix(in srgb, var(--latamv-signal) 12%, var(--card));
+}
+
+.notice {
+  color: var(--latamv-primary);
+}
+
+.field {
+  display: grid;
+  gap: .4rem;
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 2.9rem;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--background);
+  color: var(--foreground);
+  padding: .65rem .75rem;
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.hint {
+  margin: .45rem 0 1rem;
+  color: var(--muted-foreground);
+  font-size: .9rem;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.priceRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .8rem;
+}
+
+.primaryButton {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border: 1px solid var(--primary);
+  border-radius: .6rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: .65rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryButton:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.secondaryButton {
+  min-height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: transparent;
+  color: var(--foreground);
+  padding: .5rem .75rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondaryButton:disabled {
+  cursor: wait;
+  opacity: .58;
+}
+
+.primaryButton svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.submissions h2 {
+  margin-bottom: 1rem;
+}
+
+.submissions ul {
+  display: grid;
+  gap: .7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.submissions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: .8rem;
+}
+
+.submissions li p {
+  margin: .25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: .9rem;
+}
+
+.submissions li > span {
+  color: var(--latamv-primary);
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .priceRow {
+    grid-template-columns: 1fr;
+  }
+}

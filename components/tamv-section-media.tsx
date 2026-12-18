@@ -181,6 +181,15 @@ const publishedAssets: Record<string, PublishedAsset> = {
     sourceLabelEs: "Diagrama original TAMV · arquitectura de conectores",
     sourceLabelEn: "Original TAMV diagram · connector architecture",
   },
+  "IMG-21": {
+    kind: "image",
+    src: "/visuals/human-oversight-ai.svg",
+    altEs: "Modelo conceptual de supervisión humana de IA con revisión, parada segura, reversión y reparación.",
+    altEn: "Conceptual AI human-oversight model with review, safe stop, rollback and repair.",
+    sourceUrl: "https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/public/visuals/human-oversight-ai.svg",
+    sourceLabelEs: "Diagrama original TAMV · supervisión humana",
+    sourceLabelEn: "Original TAMV diagram · human oversight",
+  },
   "IMG-20": {
     kind: "image",
     src: "/visuals/evidence-gated-roadmap.svg",
@@ -241,14 +250,14 @@ const slots: MediaSlot[] = [
   { id: "IMG-05", kind: "image", area: "architecture", titleEs: "Límites de confianza y secretos", titleEn: "Trust boundaries and secrets", purposeEs: "Diagrama conceptual de seguridad; no constituye una auditoría ni prueba de la configuración de producción.", purposeEn: "Conceptual security diagram; it is not an audit or proof of production configuration.", ratio: "16 / 9" },
   { id: "IMG-06", kind: "image", area: "hcu", titleEs: "Atlas HCU", titleEn: "HCU Atlas", purposeEs: "Visualización real del grafo, con nota de fuente y limitaciones.", purposeEn: "Actual graph visualization with source and limitation notes.", ratio: "16 / 9" },
   { id: "IMG-07", kind: "image", area: "sources", titleEs: "Procedencia de evidencia", titleEn: "Evidence provenance", purposeEs: "Diagrama del recorrido de un artefacto y su recibo.", purposeEn: "Diagram showing an artifact's provenance and receipt.", ratio: "16 / 9" },
-  { id: "IMG-08", kind: "image", area: "research", titleEs: "Investigación abierta", titleEn: "Open research", purposeEs: "Diagrama conceptual de investigación abierta y reproducible; no representa una ficha o captura de producto.", purposeEn: "Conceptual open and reproducible research diagram; not a product record or screenshot.", ratio: "4 / 3" },
+  { id: "IMG-08", kind: "image", area: "research", titleEs: "Investigación abierta", titleEn: "Open research", purposeEs: "Diagrama conceptual de investigación reproducible; no es una ficha ni una captura de datos reales.", purposeEn: "Conceptual open and reproducible research diagram; not a product record or screenshot.", ratio: "4 / 3" },
   { id: "IMG-09", kind: "image", area: "community", titleEs: "Comunidad creadora", titleEn: "Creator community", purposeEs: "Fotografía autorizada de colaboración, sin sugerir afiliaciones inexistentes.", purposeEn: "Authorized collaboration photo without implying nonexistent affiliations.", ratio: "4 / 3" },
   { id: "IMG-10", kind: "image", area: "isabella", titleEs: "Isabella AI", titleEn: "Isabella AI", purposeEs: "Imagen de producto rotulada como captura o concepto, según corresponda.", purposeEn: "Product image labeled as a screenshot or concept, as appropriate.", ratio: "4 / 3" },
   { id: "IMG-11", kind: "image", area: "projects", titleEs: "Calles de Real del Monte", titleEn: "Streets of Real del Monte", purposeEs: "Fotografía de archivo del acceso a la plaza; imagen territorial de referencia, no una captura de RDM Digital.", purposeEn: "Archival photograph of the street leading to the plaza; a territorial reference, not a screenshot of RDM Digital.", ratio: "4 / 3" },
-  { id: "IMG-12", kind: "image", area: "excellence", titleEs: "Método 4L", titleEn: "4L Method", purposeEs: "Infografía del método, citando la versión fuente.", purposeEn: "Method infographic citing its source version.", ratio: "4 / 3" },
+  { id: "IMG-12", kind: "image", area: "excellence", titleEs: "Método 4L", titleEn: "4L Method", purposeEs: "Infografía del método, citando la versión fuente; un diagrama genérico no sustituye la infografía del Método 4L.", purposeEn: "Method infographic citing its source version.", ratio: "4 / 3" },
   { id: "IMG-13", kind: "image", area: "governance", titleEs: "Gobernanza y transparencia", titleEn: "Governance and transparency", purposeEs: "Matriz de responsabilidades con fecha de revisión.", purposeEn: "Responsibility matrix with review date.", ratio: "4 / 3" },
-  { id: "IMG-14", kind: "image", area: "audit", titleEs: "Verificación TPVA", titleEn: "TPVA verification", purposeEs: "Captura de verificación real; nunca maquillar estados o resultados.", purposeEn: "Real verification screenshot; never fabricate statuses or results.", ratio: "16 / 9" },
-  { id: "IMG-15", kind: "image", area: "researchers", titleEs: "Identificadores persistentes", titleEn: "Persistent identifiers", purposeEs: "Esquema de relaciones entre persona, organización, obra y versión.", purposeEn: "Diagram connecting person, organization, work and version.", ratio: "4 / 3" },
+  { id: "IMG-14", kind: "image", area: "audit", titleEs: "Verificación TPVA", titleEn: "TPVA verification", purposeEs: "Captura de verificación real pendiente; no representa un resultado TPVA real ni un recibo firmado hasta publicar una captura verificada.", purposeEn: "Verified TPVA screenshot pending; never fabricate statuses or results.", ratio: "16 / 9" },
+  { id: "IMG-15", kind: "image", area: "researchers", titleEs: "Identificadores persistentes", titleEn: "Persistent identifiers", purposeEs: "Esquema de relaciones entre persona, organización, obra y versión; no representa registros ORCID reales.", purposeEn: "Diagram connecting person, organization, work and version.", ratio: "4 / 3" },
   { id: "IMG-16", kind: "image", area: "learning", titleEs: "Ruta de aprendizaje progresivo", titleEn: "Progressive learning pathway", purposeEs: "Diagrama original que explica orientación, práctica, evidencia y revisión; no implica certificación.", purposeEn: "Original diagram explaining orientation, practice, evidence and review; it does not imply certification.", ratio: "4 / 3" },
   { id: "IMG-17", kind: "image", area: "guide", titleEs: "Accesibilidad por diseño", titleEn: "Accessibility by design", purposeEs: "Modelo conceptual de estructura semántica, teclado, contraste, texto alternativo y reducción de movimiento.", purposeEn: "Conceptual model for semantic structure, keyboard, contrast, alt text and reduced motion.", ratio: "4 / 3" },
   { id: "IMG-18", kind: "image", area: "join", titleEs: "Colaboración externa segura", titleEn: "Secure external collaboration", purposeEs: "Flujo de contribución por staging, pull request, revisión de seguridad y migración autorizada.", purposeEn: "Contribution flow through staging, pull request, security review and authorized migration.", ratio: "4 / 3" },
@@ -256,6 +265,8 @@ const slots: MediaSlot[] = [
   { id: "IMG-20", kind: "image", area: "institutionalization", titleEs: "Hoja de ruta basada en evidencia", titleEn: "Evidence-gated roadmap", purposeEs: "Distingue propuesto, implementado, probado, desplegado y verificado; no se avanza de estado sin evidencia.", purposeEn: "Separates proposed, implemented, tested, deployed and verified; states do not advance without evidence.", ratio: "16 / 9" },
 
   { id: "AUD-01", kind: "audio", area: "who-we-are", titleEs: "Ecos de Real del Monte · podcast comunitario", titleEn: "Echoes of Real del Monte · community podcast", purposeEs: "Reproductor de audio accesible para episodios publicados con autorización, créditos y transcripción; permanece pendiente hasta disponer de un archivo o feed oficial verificable.", purposeEn: "Accessible audio player for authorized episodes with credits and transcript; remains pending until a verifiable official file or feed is available.", ratio: "16 / 9" },
+
+  { id: "IMG-21", kind: "image", area: "isabella", titleEs: "Supervisión humana para Isabella", titleEn: "Human oversight for Isabella", purposeEs: "Diagrama conceptual de supervisión humana aplicable a Isabella; no es una captura del producto.", purposeEn: "Conceptual human-oversight diagram relevant to Isabella; it is not a product screenshot.", ratio: "4 / 3" },
 
   { id: "VID-01", kind: "video", area: "home", titleEs: "Presentación institucional", titleEn: "Institutional introduction", purposeEs: "Video principal de 60–120 s; subtítulos ES/EN y transcripción.", purposeEn: "60–120 s main video; ES/EN captions and transcript.", ratio: "16 / 9" },
   { id: "VID-02", kind: "video", area: "origins", titleEs: "La historia de los orígenes", titleEn: "The origins story", purposeEs: "Relato de autoría y motivación, con fechas y contexto comprobables.", purposeEn: "Authorship and motivation story with checkable dates and context.", ratio: "16 / 9" },

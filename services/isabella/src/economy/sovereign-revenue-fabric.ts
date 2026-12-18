@@ -9,7 +9,7 @@ import {
 import type { PlanId, SubscriptionStatus } from '../commerce/types';
 
 /**
- * Isabella Sovereign Revenue Fabric v5 — canonical 50–80 creator policy with paid-active gating.
+ * Isabella Sovereign Revenue Fabric v6 — fixed 75/25 creator policy with paid-active gating.
  *
  * Monetary inputs are decimal strings and are converted to integer minor units.
  * This module is an in-process prototype: its hash chain and idempotency registry

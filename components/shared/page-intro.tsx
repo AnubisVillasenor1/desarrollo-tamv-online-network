@@ -22,7 +22,7 @@ export function PageIntro({
     <header className="page-intro" lang={locale}>
       <div className="container page-intro-inner">
         <p className="eyebrow">{number ? `${number} / ` : ""}{eyebrow}</p>
-        <h1>{title}{accent && <> <em>{accent}</em></>}</h1>
+        <h1>{title}{accent && <>{" "}<em>{accent}</em></>}</h1>
         <p className="page-intro-description">{description}</p>
         <SectionAudioGuide title={[eyebrow, title, accent].filter(Boolean).join(". ")} description={description} locale={locale} />
         {actions && <div className="page-intro-actions">{actions}</div>}

@@ -1,0 +1,43 @@
+.catalog { margin-top: 34px; }
+.controls { display: flex; flex-direction: column; gap: 16px; }
+.search { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--rule); background: var(--paper); color: var(--muted-ink); }
+.search svg { width: 17px; height: 17px; }
+.search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+.search input:focus-visible { outline: 0; }
+.search:focus-within { outline: 2px solid var(--copper-dark); outline-offset: 2px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter, .filterActive { display: inline-flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 12px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font-size: 11px; font-weight: 650; cursor: pointer; }
+.filter:hover { border-color: var(--copper-dark); }
+.filterActive { border-color: var(--navy); background: var(--navy); color: var(--paper); }
+.filter span, .filterActive span { color: inherit; opacity: .72; font: 10px var(--mono); }
+.resultCount { margin: 18px 0 13px; color: var(--muted-ink); font: 10px var(--mono); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.card { display: flex; flex-direction: column; min-height: 284px; padding: 18px; border: 1px solid var(--rule); background: var(--paper); }
+.cardTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kind { display: inline-flex; align-items: center; gap: 7px; color: var(--copper-dark); font: 700 9px/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.kind svg { width: 15px; height: 15px; }
+.version { color: var(--muted-ink); font: 9px var(--mono); }
+.card h3 { margin: 22px 0 9px; color: var(--navy); font: 25px/1.08 var(--serif); overflow-wrap: anywhere; }
+.description { margin: 0; color: var(--muted-ink); font-size: 12px; line-height: 1.65; }
+.status { display: flex; align-items: center; gap: 7px; margin-top: 18px; color: var(--muted-ink); font-size: 10px; }
+.status svg { width: 14px; height: 14px; color: var(--copper-dark); }
+.details { margin-top: auto; padding-top: 15px; }
+.details summary { padding-top: 11px; border-top: 1px solid var(--rule); color: var(--navy); font-size: 11px; font-weight: 700; cursor: pointer; }
+.details dl { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.details dl div { display: grid; grid-template-columns: minmax(78px, .38fr) minmax(0, 1fr); gap: 9px; }
+.details dt { color: var(--muted-ink); font-size: 10px; font-weight: 700; }
+.details dd { min-width: 0; margin: 0; color: var(--ink); font: 10px/1.55 var(--mono); overflow-wrap: anywhere; }
+.details > a { display: inline-flex; align-items: center; gap: 7px; color: var(--navy); font-size: 10px; font-weight: 700; text-underline-offset: 3px; }
+.details > a svg { width: 13px; height: 13px; }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px 20px; border: 1px dashed var(--rule); text-align: center; }
+.empty > svg { width: 24px; height: 24px; color: var(--copper-dark); }
+.empty p { margin: 0; color: var(--muted-ink); }
+.empty button { padding: 7px 10px; border: 1px solid var(--rule); background: transparent; color: var(--navy); font-size: 11px; font-weight: 700; cursor: pointer; }
+
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .catalog { margin-top: 26px; }
+  .grid { grid-template-columns: 1fr; }
+  .card { min-height: 250px; }
+  .filter, .filterActive { min-height: 36px; font-size: 10px; }
+}

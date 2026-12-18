@@ -27,11 +27,12 @@ Registra la clave pública en `POST /api/v1/federation/nodes` usando una sesión
 {
   "nodeId": "tamv-f5-isabella-01",
   "federationCode": "F5",
-  "publicKey": "CLAVE_PUBLICA_BASE64URL"
+  "publicKey": "CLAVE_PUBLICA_BASE64URL",
+  "allowedTasks": ["runtime.health", "federation.echo", "isabella.inference"]
 }
 ```
 
-El endpoint devuelve el thumbprint SHA-256. Conserva ese valor en el inventario de custodia de claves.
+El endpoint devuelve el thumbprint SHA-256 y las tareas permitidas. La lista `allowedTasks` es autoridad del administrador: el heartbeat sólo puede anunciar un subconjunto de esas tareas y la API rechaza cualquier intento de elevar capacidades. Conserva el thumbprint y la lista en el inventario de custodia de claves.
 
 ## Variables del agente
 

@@ -5,6 +5,7 @@ import { TamvAppShell } from "@/components/tamv-app-shell"
 import { getServerSession } from "@/lib/auth-helpers"
 import { resolveLocale } from "@/lib/i18n"
 import { resolveInternalRedirect } from "@/lib/safe-redirect"
+import { isGitHubOAuthConfigured } from "@/lib/auth-runtime-config"
 
 type SearchParams = Promise<{ lang?: string; next?: string; callbackURL?: string }>
 
@@ -19,5 +20,5 @@ export default async function SignUpPage({ searchParams }: { searchParams: Searc
   const redirectTo = resolveInternalRedirect(params.callbackURL ?? params.next)
   const session = await getServerSession()
   if (session?.user) redirect(redirectTo)
-  return <TamvAppShell locale={locale}><section className="auth-section container"><AuthForm mode="sign-up" locale={locale} redirectTo={redirectTo} /></section></TamvAppShell>
+  return <TamvAppShell locale={locale}><section className="auth-section container"><AuthForm mode="sign-up" locale={locale} redirectTo={redirectTo} githubEnabled={isGitHubOAuthConfigured(process.env)} /></section></TamvAppShell>
 }
