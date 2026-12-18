@@ -72,7 +72,26 @@ export {
   policyBody,
   policyContentDigest,
   sealPolicy,
+  validatePolicy,
 } from "./policy.ts";
+export {
+  MAX_REGISTRY_BYTES,
+  MAX_REGISTRY_KEYS,
+  MAX_REGISTRY_POLICIES,
+  POLICY_REGISTRY_SCHEMA,
+  loadTrustedPolicyRegistry,
+  parsePolicyRegistry,
+  receiptStateForPolicyAction,
+  resolvePolicyEvaluation,
+} from "./policy-registry.ts";
+export type {
+  LoadPolicyRegistryResult,
+  ParsePolicyRegistryResult,
+  PolicyReference,
+  PolicyRegistryErrorCode,
+  PolicyResolution,
+  TrustedPolicyRegistry,
+} from "./policy-registry.ts";
 export type {
   Condition,
   ConditionOperator,
@@ -107,6 +126,7 @@ export type {
   ReceiptAnchor,
   ReceiptCheckpointRef,
   ReceiptDraft,
+  ReceiptPolicyEvaluation,
   ReceiptPolicyRef,
   ReceiptState,
   ReceiptVerification,

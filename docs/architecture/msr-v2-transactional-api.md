@@ -24,15 +24,21 @@ The current endpoint intentionally fixes `tenant_id = default`. It does not trus
 
 ## Trust and finality limitations
 
-The endpoint signs a submission receipt, not an authorization decision. It sets `state = MANUAL_REVIEW`, reports `policy_evaluated = false`, and includes no checkpoint or Merkle proof. The caller-supplied policy digest is recorded as a reference; the endpoint does not fetch, validate, or execute that policy. The receipt's `LOCAL_DURABLE` finality means the receipt is stored durably by this PostgreSQL transaction, not that it has been included in a Merkle checkpoint or witnessed by an independent node.
+Without a configured policy registry, the endpoint signs a submission receipt, not an authorization decision. It sets `state = MANUAL_REVIEW`, reports `policy_evaluated = false`, and includes no checkpoint or Merkle proof. The caller-supplied policy digest is recorded as a reference only.
+
+When `MSR_V2_POLICY_REGISTRY_FILE` points to a server-owned JSON registry (`schema = MSR-POLICY-REGISTRY-V2`) with the trusted key manifest and signed policies, issuance loads it in fail-closed mode, resolves the referenced policy by `policy_id` + exact version + digest (digest recomputed server-side), and evaluates it with `lib/msr/v2/policy.ts`. Any missing policy, duplicate version, digest mismatch, invalid registry, invalid/revoked signing key, expired/revoked/unsigned policy or `DENY` action prevents authorization. The receipt then records a signed `policy_evaluation` summary and uses `AUTHORIZED` only for `ALLOW`, `REJECTED` for `DENY`, and `MANUAL_REVIEW` for every other action. An `ALLOW` evaluation authorizes at most the policy decision; it still does not claim business execution, witness quorum, external anchoring or Merkle checkpoint inclusion. The registry has no database-backed CRUD, admin API or hot-rotation endpoint; updates are file replacements validated on each request. The `AUTHORIZED` state requires migration `0049_msr_receipts_authorized_state.sql`.
+
+The receipt's `LOCAL_DURABLE` finality means the receipt is stored durably by this PostgreSQL transaction, not that it has been included in a Merkle checkpoint or witnessed by an independent node.
 
 The receipt does not retain the submitted payload. It stores a digest and bounded metadata. The privacy scan is heuristic and must not be treated as a complete DLP control.
 
 ## Retention and operational readiness
 
-No automated retention or deletion worker is implemented. Receipt rows and completed idempotency responses have no configured TTL cleanup in this change set; the `expires_at` column is not a deletion policy. Before applying migration 0013 outside a disposable test database, the operator must approve the retention period, subject-access/export/deletion handling, backup retention, and the treatment of pending outbox events. Do not infer deletion or erasure from the presence of an expiry column.
+`scripts/msr-retention.mjs` (`pnpm msr:retention`) is a one-shot, opt-in worker. It is **dry-run by default** and only deletes data with `--apply`, `DATABASE_URL` and an explicit `MSR_RETENTION_DAYS` window (1-3650 days). It removes completed idempotency responses and dispatched outbox rows older than that window. Receipt rows are retained unless `MSR_RETENTION_RECEIPT_DAYS` is also explicitly configured; even then, only receipts older than that window with no remaining non-expiring outbox row are deleted. Apply runs execute in one transaction and record cutoffs, counts and actor in `public.msr_retention_runs` (migration `0050_msr_retention_audit.sql`); no payloads are stored in the audit trail. Dry-runs use `BEGIN READ ONLY` and write nothing.
 
-The outbox dispatcher, delivery retry/recovery process, and idempotent downstream sink are also not implemented. Events remain pending until those components are added; this is durable enqueueing, not completed event delivery.
+The worker is not a scheduler, does not define legal retention exceptions, does not implement subject access/export endpoints, and does not verify backups. Operators must approve retention periods, legal holds, backup retention and deletion handling before scheduling `--apply` against staging or production. Do not infer deletion or erasure from the presence of an expiry column.
+
+The outbox dispatcher is implemented in `scripts/msr-outbox-dispatch.mjs` and requires a configured receiver; events remain pending until that worker runs with a sink configured.
 
 ## Required server configuration
 
@@ -42,6 +48,8 @@ Configure only in the server secret manager:
 - `MSR_V2_EXPECTED_CHAIN_ID`: optional server-side chain pin for the stateless verification endpoint; when empty, that endpoint does not enforce an expected chain ID.
 - `MSR_V2_SIGNING_KEY_ID`: identifier for the Ed25519 signing key.
 - `MSR_V2_SIGNING_PRIVATE_KEY`: Ed25519 private key in PEM PKCS#8 form; never expose it to the client or commit it.
+- `MSR_V2_POLICY_REGISTRY_FILE`: optional server-owned JSON registry with the trusted key manifest and signed policies (see `lib/msr/v2/policy-registry.ts`). Empty keeps legacy `MANUAL_REVIEW` behavior.
+- `MSR_RETENTION_DAYS` (and optional `MSR_RETENTION_RECEIPT_DAYS`, `MSR_RETENTION_ACTOR`): configuration for the opt-in retention worker; no values are enabled automatically.
 - `DATABASE_URL` and the existing shared rate-limit settings.
 
 The route returns HTTP 503 when signing configuration is absent or invalid. Do not generate a key on each serverless invocation; the configured key must remain stable across instances and rotations must be explicit.
@@ -49,10 +57,11 @@ The route returns HTTP 503 when signing configuration is absent or invalid. Do n
 ## Not implemented / not claimed
 
 - `GET /api/v2/msr/checkpoints/latest`: this separate alias is omitted; use the existing moderator-only checkpoint listing endpoint.
-- A trusted server-owned public-key registry or key-rotation/revocation endpoint.
+- A database-backed trusted policy CRUD/admin API, hot policy rotation API, or trusted server-side key registry for the standalone verify endpoint (verification still uses the caller-supplied manifest; policy issuance uses the server registry file when configured).
 - Checkpoint signatures, independent witness nodes, m-of-n witness quorum, RFC 3161 timestamping, ML-DSA/SLH-DSA, and distributed consensus.
-- Automatic CROWN/LATAMV policy evaluation or rollback of business operations. The issue endpoint is not yet coupled to those decision points.
+- Automatic CROWN/LATAMV policy evaluation or rollback of business operations beyond the opt-in MSR policy registry evaluation at receipt issuance.
 - A true 50-request PostgreSQL concurrency integration test. Static contract tests do not prove database race behavior; run integration tests against a disposable PostgreSQL instance before production.
+- A scheduled retention job, subject access/export endpoints, or legal-hold automation beyond the one-shot opt-in worker.
 - Migration application or production deployment.
 
 ## Release gates
@@ -76,6 +85,6 @@ A one-shot dispatcher is now implemented in `scripts/msr-outbox-dispatch.mjs` an
 - The receiver must verify the signature and deduplicate the event ID. Delivery is **at-least-once**, not exactly-once; a remote success followed by a local update failure can cause a retry.
 - Failures use bounded diagnostics (HTTP status class, timeout or unreachable) rather than persisting response bodies or potentially sensitive remote errors.
 - This worker does not make the endpoint a policy evaluator, does not create distributed consensus, and does not imply that any production sink is configured.
-- Apply migration 0037 only through the repository migration runner after reviewing the migration plan. Run the focused test `pnpm exec node --test tests/msr-outbox-dispatch.test.mjs` and full CI before enabling a scheduled worker.
+- Apply migration `0046_msr_outbox_delivery_leases.sql` only through the repository migration runner after reviewing the migration plan. Run the focused test `pnpm exec node --test tests/msr-outbox-dispatch.test.mjs` and full CI before enabling a scheduled worker.
 
-Production activation remains blocked until a real receiver is provisioned, its HMAC verification and replay window are tested, migration 0037 is applied in staging, and delivery/recovery behavior is exercised against PostgreSQL.
+Production activation remains blocked until a real receiver is provisioned, its HMAC verification and replay window are tested, migration `0046` is applied in staging, and delivery/recovery behavior is exercised against PostgreSQL.
