@@ -284,7 +284,9 @@ test("the historical chain has exactly twelve self-wrapped migrations and all no
   const wrapped = files
     .map(({ name, sql }) => ({ name, ...stripTransactionControl(sql) }))
     .filter(({ stripped }) => stripped > 0);
-  assert.equal(wrapped.length, 12);
+  // The current migration history contains thirteen self-wrapped migrations;
+  // adding a forward-only migration must update the invariant explicitly.
+  assert.equal(wrapped.length, 13);
   assert.ok(wrapped.every(({ stripped }) => stripped === 2));
   assert.ok(wrapped.every(({ sql }) => !/^(BEGIN|COMMIT);$/mu.test(sql)));
 });
