@@ -7,15 +7,29 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_CHUNKS = 100_000;
 const MAX_CONTEXT_ITEMS = 3;
 const MAX_CONTEXT_CHARS = 12_000;
-let cache = null;
 
-function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
-function tokenize(value) {
+interface ResearchChunk {
+  schemaVersion: string;
+  id: string;
+  source: { sourceId?: string | null; path?: string | null; [key: string]: unknown };
+  metadata: { title?: string | null; authors?: string[]; tags?: string[]; url?: string | null; doi?: string | null; [key: string]: unknown };
+  content: string;
+  contentSha256?: string;
+  provenance: { sourceVerification?: string; licenseVerification?: string; [key: string]: unknown };
+  retrieval: { eligible: boolean; [key: string]: unknown };
+  training?: { eligible?: boolean; [key: string]: unknown };
+}
+interface ResearchCache { file: string; mtimeMs: number; size: number; checkedAt: number; chunks: ResearchChunk[]; corpusSha256: string }
+interface ResearchOptions { root?: string; now?: number; limit?: number }
+let cache: ResearchCache | null = null;
+
+function sha256(value: string): string { return createHash("sha256").update(value).digest("hex"); }
+function tokenize(value: string): string[] {
   return (value.toLocaleLowerCase("und").normalize("NFKD").replace(/[\u0300-\u036f]/gu, "").match(/[\p{L}\p{N}]{2,}/gu) ?? []);
 }
-function isRecord(value) { return value !== null && typeof value === "object" && !Array.isArray(value); }
+function isRecord(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === "object" && !Array.isArray(value); }
 
-function loadChunks(root, now = Date.now()) {
+function loadChunks(root: string, now = Date.now()): { status: "available"; chunks: ResearchChunk[]; corpusSha256: string } | { status: "unavailable"; reason: string; chunks: [] } {
   const file = join(root, "data", "isabella", "research-corpus.jsonl");
   let stat;
   try { stat = statSync(file); } catch { cache = null; return { status: "unavailable", reason: "corpus_missing", chunks: [] }; }
@@ -48,7 +62,7 @@ function loadChunks(root, now = Date.now()) {
   }
 }
 
-function scoreChunk(row, queryTokens, documentFrequency, total) {
+function scoreChunk(row: ResearchChunk, queryTokens: string[], documentFrequency: Map<string, number>, total: number): { score: number; matched: string[] } {
   const text = [row.metadata.title, row.metadata.authors?.join(" "), row.content, row.metadata.tags?.join(" ")].filter(Boolean).join(" ");
   const tokens = tokenize(text);
   if (!tokens.length) return { score: 0, matched: [] };
@@ -69,7 +83,7 @@ function scoreChunk(row, queryTokens, documentFrequency, total) {
   return { score, matched };
 }
 
-export function retrieveResearchContext(query, { root = process.cwd(), now = Date.now(), limit = MAX_CONTEXT_ITEMS } = {}) {
+export function retrieveResearchContext(query: string, { root = process.cwd(), now = Date.now(), limit = MAX_CONTEXT_ITEMS }: ResearchOptions = {}) {
   if (typeof query !== "string" || query.trim().length < 2) return { status: "no_query", citations: [], context: [] };
   const loaded = loadChunks(root, now);
   if (loaded.status !== "available") return { status: loaded.status, reason: loaded.reason, citations: [], context: [] };
