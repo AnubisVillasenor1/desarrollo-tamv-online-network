@@ -40,6 +40,7 @@ export interface FederationNodeIdentity {
   nodeId: string;
   federationCode: FederationCode;
   keyThumbprint: string;
+  allowedTasks: FederationTask[];
 }
 
 export interface SignedNodeRequest {
@@ -163,7 +164,7 @@ export async function authenticateFederationNode(request: Request): Promise<Sign
   }
 
   const registry = await pool.query(
-    `SELECT federation_code, public_key, key_thumbprint, status, last_seen_at
+`SELECT federation_code, public_key, key_thumbprint, allowed_tasks, status, last_seen_at
        FROM public.tamv_federation_nodes
       WHERE profile_id = $1 AND node_id = $2
       LIMIT 1`,
@@ -173,6 +174,7 @@ export async function authenticateFederationNode(request: Request): Promise<Sign
     federation_code: string;
     public_key: Buffer;
     key_thumbprint: string;
+    allowed_tasks: string[];
     status: string;
     last_seen_at: Date | string | null;
   } | undefined;
@@ -184,6 +186,10 @@ export async function authenticateFederationNode(request: Request): Promise<Sign
   const keyThumbprint = createHash("sha256").update(rawKey).digest("hex");
   if (keyThumbprint !== row.key_thumbprint) {
     throw new FederationRuntimeError("NODE_KEY_REGISTRY_CORRUPT", "La huella de la clave no coincide con el registro.", 503);
+  }
+  const allowedTasks = Array.isArray(row.allowed_tasks) ? row.allowed_tasks.filter(isTask) : [];
+  if (allowedTasks.length === 0 || allowedTasks.length !== row.allowed_tasks.length) {
+    throw new FederationRuntimeError("NODE_TASK_CAPABILITIES_INVALID", "El registro de capacidades permitidas del nodo es inválido.", 503);
   }
   const signatureValid = verifyFederationNodeRequest({
     method: request.method,
@@ -202,6 +208,35 @@ export async function authenticateFederationNode(request: Request): Promise<Sign
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    // Serialize authentication with node revocation. A signature checked just
+    // before a concurrent revoke must not be accepted after the revoke commits.
+    const lockedNode = await client.query(
+      `SELECT federation_code, status, public_key, key_thumbprint, allowed_tasks, last_seen_at
+         FROM public.tamv_federation_nodes
+        WHERE profile_id = $1 AND node_id = $2
+        FOR UPDATE`,
+      [FEDERATION_PROFILE_ID, nodeId],
+    );
+    const current = lockedNode.rows[0] as {
+      federation_code: string;
+      status: string;
+      public_key: Buffer;
+      key_thumbprint: string;
+      allowed_tasks: string[];
+      last_seen_at: Date | string | null;
+    } | undefined;
+    if (!current || current.status !== "active" ||
+        createHash("sha256").update(Buffer.from(current.public_key)).digest("hex") !== current.key_thumbprint ||
+        current.key_thumbprint !== keyThumbprint) {
+      throw new FederationRuntimeError("NODE_NOT_REGISTERED_OR_REVOKED", "El nodo fue revocado o su identidad cambió durante la autenticación.", 401);
+    }
+    const currentAllowedTasks = Array.isArray(current.allowed_tasks) ? current.allowed_tasks.filter(isTask) : [];
+    if (!isFederationCode(current.federation_code) || current.federation_code !== row.federation_code ||
+        currentAllowedTasks.length === 0 || currentAllowedTasks.length !== current.allowed_tasks.length ||
+        currentAllowedTasks.length !== allowedTasks.length ||
+        currentAllowedTasks.some((task) => !allowedTasks.includes(task))) {
+      throw new FederationRuntimeError("NODE_TASK_CAPABILITIES_INVALID", "El registro de capacidades permitidas del nodo es inválido.", 503);
+    }
     try {
       await client.query(
         `INSERT INTO public.tamv_federation_node_nonces
@@ -215,7 +250,7 @@ export async function authenticateFederationNode(request: Request): Promise<Sign
       }
       throw error;
     }
-    const previousSeen = row.last_seen_at ? new Date(row.last_seen_at).getTime() : 0;
+    const previousSeen = current.last_seen_at ? new Date(current.last_seen_at).getTime() : 0;
     await client.query(
       `UPDATE public.tamv_federation_nodes
           SET last_seen_at = clock_timestamp()
@@ -243,7 +278,7 @@ export async function authenticateFederationNode(request: Request): Promise<Sign
   }
 
   return {
-    node: { nodeId, federationCode: row.federation_code, keyThumbprint },
+    node: { nodeId, federationCode: current.federation_code, keyThumbprint, allowedTasks: currentAllowedTasks },
     body: bodyValue,
   };
 }
@@ -252,6 +287,7 @@ export async function registerFederationNode(input: {
   nodeId: string;
   federationCode: FederationCode;
   publicKey: Buffer;
+  allowedTasks: readonly FederationTask[];
   registeredBy: string;
 }) {
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/u.test(input.nodeId)) {
@@ -259,6 +295,15 @@ export async function registerFederationNode(input: {
   }
   if (input.publicKey.byteLength !== 32) {
     throw new FederationRuntimeError("NODE_PUBLIC_KEY_INVALID", "La clave Ed25519 debe contener 32 bytes.", 422);
+  }
+  const allowedTasks = [...new Set(input.allowedTasks)];
+  if (allowedTasks.length === 0 || allowedTasks.length !== input.allowedTasks.length ||
+      !allowedTasks.every(isTask) ||
+      !allowedTasks.includes("runtime.health") ||
+      !allowedTasks.includes("federation.echo") ||
+      (allowedTasks.includes("knowledge.lookup") && input.federationCode !== "F4") ||
+      (allowedTasks.includes("isabella.inference") && input.federationCode !== "F5")) {
+    throw new FederationRuntimeError("NODE_TASK_CAPABILITIES_INVALID", "Un nodo debe tener capacidades permitidas únicas e incluir runtime.health y federation.echo.", 422);
   }
   const keyThumbprint = createHash("sha256").update(input.publicKey).digest("hex");
   const client = await pool.connect();
@@ -275,15 +320,15 @@ export async function registerFederationNode(input: {
     }
     await client.query(
       `INSERT INTO public.tamv_federation_nodes
-        (profile_id, federation_code, node_id, public_key, key_thumbprint, registered_by)
-       VALUES ($1,$2,$3,$4,$5,$6)`,
-      [FEDERATION_PROFILE_ID, input.federationCode, input.nodeId, input.publicKey, keyThumbprint, input.registeredBy],
+        (profile_id, federation_code, node_id, public_key, key_thumbprint, allowed_tasks, registered_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [FEDERATION_PROFILE_ID, input.federationCode, input.nodeId, input.publicKey, keyThumbprint, allowedTasks, input.registeredBy],
     );
     await appendFederationEvent(client, input.federationCode, "node.registered", "user", input.registeredBy, {
       nodeId: input.nodeId, keyThumbprint,
     });
     await client.query("COMMIT");
-    return { nodeId: input.nodeId, federationCode: input.federationCode, keyThumbprint };
+    return { nodeId: input.nodeId, federationCode: input.federationCode, keyThumbprint, allowedTasks };
   } catch (error) {
     try { await client.query("ROLLBACK"); } catch { /* keep primary error */ }
     if (error instanceof FederationRuntimeError) throw error;
@@ -340,6 +385,12 @@ export async function enqueueFederationJob(input: {
   if (!isTask(input.taskType)) {
     throw new FederationRuntimeError("FEDERATION_TASK_NOT_ALLOWED", "Tipo de tarea no permitido.", 422);
   }
+  if (input.taskType === "knowledge.lookup" && input.federationCode !== "F4") {
+    throw new FederationRuntimeError("FEDERATION_TASK_WRONG_DOMAIN", "knowledge.lookup sólo puede ejecutarse en F4.", 409);
+  }
+  if (input.taskType === "isabella.inference" && input.federationCode !== "F5") {
+    throw new FederationRuntimeError("FEDERATION_TASK_WRONG_DOMAIN", "isabella.inference sólo puede ejecutarse en F5.", 409);
+  }
   const payloadCanonical = canonicalJson(input.payload);
   if (Buffer.byteLength(payloadCanonical, "utf8") > 32 * 1024) {
     throw new FederationRuntimeError("FEDERATION_JOB_PAYLOAD_TOO_LARGE", "La tarea supera 32 KiB.", 413);
@@ -380,6 +431,9 @@ export async function enqueueFederationJob(input: {
 
 export async function claimFederationJob(node: FederationNodeIdentity, supportedTasks: readonly FederationTask[], requestedLimit: number): Promise<ClaimedFederationJob | null> {
   if (supportedTasks.length === 0 || !supportedTasks.every(isTask)) throw new FederationRuntimeError("NODE_TASK_CAPABILITIES_INVALID", "El nodo debe declarar tareas soportadas válidas.", 422);
+  if (!supportedTasks.every((task) => node.allowedTasks.includes(task))) {
+    throw new FederationRuntimeError("NODE_TASK_CAPABILITY_ESCALATION", "El nodo solicitó capacidades que el administrador no autorizó.", 403);
+  }
   const limit = Math.max(1, Math.min(3, Math.floor(requestedLimit)));
   const client = await pool.connect();
   try {
@@ -583,9 +637,10 @@ export async function hasLiveFederationTaskWorker(
           AND federation_code = $2
           AND status = 'active'
           AND last_seen_at >= clock_timestamp() - interval '90 seconds'
-          AND capabilities->'tasks' @> $3::jsonb
+          AND allowed_tasks @> ARRAY[$3]::text[]
+          AND capabilities->'tasks' @> $4::jsonb
      ) AS available`,
-    [FEDERATION_PROFILE_ID, federationCode, JSON.stringify([taskType])],
+    [FEDERATION_PROFILE_ID, federationCode, taskType, JSON.stringify([taskType])],
   );
   return result.rows[0]?.available === true;
 }
