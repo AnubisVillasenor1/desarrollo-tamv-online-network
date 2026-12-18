@@ -60,11 +60,11 @@ test("migration persists rooms, membership, regional SFUs, QoE samples and anti-
   assert.match(migration, /sample_idempotency_key text[^,]*UNIQUE/);
   assert.match(migration, /last_seen_at timestamptz NOT NULL/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.citemesh_sfu_heartbeat_nonces \([\s\S]*?nonce text NOT NULL[\s\S]*?expires_at timestamptz NOT NULL[\s\S]*?PRIMARY KEY \(node_id, nonce\)/);
-  assert.match(migration, /REVOKE ALL ON TABLE[\\s\\S]*?FROM PUBLIC/);
+  assert.match(migration, /REVOKE ALL ON TABLE[\s\S]*?FROM PUBLIC/);
   assert.match(migration, /IF EXISTS \\(SELECT 1 FROM pg_roles WHERE rolname = role_name\\)/);
   assert.match(migration, /REVOKE ALL ON TABLE public\\.%I FROM %I/);
-  assert.equal((migration.match(/\\bBEGIN;/g) ?? []).length, 0);
-  assert.equal((migration.match(/\\bCOMMIT;/g) ?? []).length, 0);
+  assert.equal((migration.match(/\bBEGIN;/g) ?? []).length, 0);
+  assert.equal((migration.match(/\bCOMMIT;/g) ?? []).length, 0);
 });
 
 test("regional runtime uses native mediasoup and configured pipe relays", () => {
