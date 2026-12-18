@@ -30,6 +30,22 @@ No convertir `needs_verification` en porcentaje de avance. Los cambios de estado
 - La ejecución de CI `50354930756` falló en `pnpm isabella:corpus:check`, porque el corpus reproducible estaba desactualizado. El pipeline detuvo los controles posteriores, por lo que TypeScript y build no quedaron validados en esa ejecución.
 - La sincronización de investigación con Undermind sigue dependiendo de un endpoint y credenciales configurados; una tarea omitida por ausencia de secretos no constituye sincronización exitosa ni despliegue del corpus en el runtime.
 
+## 2A. Código operativo añadido en esta rama
+
+### Consentimiento legible
+- `lib/governance/consent-simulator.ts`: valida un contrato cerrado de datos, finalidad, destinatarios, permisos, retención, revocación, impacto, reversibilidad y supervisión humana.
+- `POST /api/governance/consent/preview`: endpoint same-origin con lectura JSON limitada; genera la vista previa sin persistir el payload ni autorizar efectos.
+- `/consentimiento-legible`: interfaz que presenta la explicación y los bloqueos al usuario.
+- `tests/consent-simulator.test.mjs`: pruebas de digest determinista, destinatarios/retención no especificados, alto impacto, irreversibilidad y campos desconocidos.
+- **Límite:** el digest SHA-256 no es firma, prueba de identidad ni prueba de consentimiento voluntario. El endpoint es una previsualización; el ejecutor debe validar la autorización final.
+
+### Protección infantil en el punto de efecto
+- `lib/governance/child-safety.ts`: política determinista para mensajes directos, ubicación precisa/aproximada, reuniones presenciales y denuncia.
+- `lib/governance/agent-runtime/intent-router.ts`: rutas explícitas para acciones comunitarias sensibles.
+- `lib/governance/agent-runtime/governed-tool-runner.ts`: deniega si falta el contexto de seguridad, si no corresponde a la acción, o si la política bloquea; convierte escalamiento en requisito de aprobación antes del efecto.
+- `tests/child-safety.test.mjs` y ampliaciones de `tests/agent-governance-runtime.test.mjs`: pruebas negativas y de frontera de efecto.
+- **Límite:** el contexto de edad debe originarse en un adaptador servidor confiable. No se debe aceptar una afirmación enviada por el cliente como verificación de edad. El runtime es in-memory; persistencia de revocación/aprobaciones y enforcement transversal en todos los sistemas requieren integración adicional.
+
 ## 3. Matriz de cobertura
 
 La matriz ejecutable es `config/coverage/tamv-capability-coverage.v1.json`. Cubre:
