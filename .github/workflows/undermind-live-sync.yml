@@ -11,10 +11,12 @@ on:
       - "scripts/sync-undermind-live.mjs"
       - "scripts/import-undermind-knowledge.mjs"
       - "scripts/validate-claim-ledger.mjs"
+      - "scripts/validate-research-corpus.mjs"
       - "lib/isabella/research-corpus.ts"
       - "lib/isabella/api.ts"
       - "app/api/isabella/chat/route.ts"
       - "tests/research-corpus.test.mjs"
+      - "tests/research-corpus-validation.test.mjs"
       - "tests/claim-ledger.test.mjs"
       - ".github/workflows/undermind-live-sync.yml"
       - "docs/research/undermind/LIVE-SYNC-AND-ISABELLA-CORPUS.md"
@@ -53,7 +55,8 @@ jobs:
         run: |
           node --check scripts/sync-undermind-live.mjs
           node --check scripts/validate-claim-ledger.mjs
-          node --test tests/claim-ledger.test.mjs
+          node --check scripts/validate-research-corpus.mjs
+          node --test tests/claim-ledger.test.mjs tests/research-corpus-validation.test.mjs
           node --experimental-strip-types --test tests/research-corpus.test.mjs
       - name: Fetch and normalize Undermind export
         if: steps.config.outputs.configured == 'true'
@@ -61,17 +64,9 @@ jobs:
           UNDERMIND_SYNC_URL: ${{ secrets.UNDERMIND_SYNC_URL }}
           UNDERMIND_SYNC_TOKEN: ${{ secrets.UNDERMIND_SYNC_TOKEN }}
         run: node scripts/sync-undermind-live.mjs
-      - name: Validate generated artifacts
+      - name: Validate generated research corpus
         if: steps.config.outputs.configured == 'true'
-        run: |
-          node scripts/build-isabella-corpus.mjs --check
-          node --input-type=module -e '
-            import { readFileSync, statSync } from "node:fs";
-            const report = JSON.parse(readFileSync("data/research/undermind/sync-report.json", "utf8"));
-            const corpus = statSync("data/isabella/research-corpus.jsonl");
-            if (!report.recordsReceived || !report.retrievalChunks || corpus.size === 0) throw new Error("Empty research corpus");
-            console.log(JSON.stringify({records: report.recordsReceived, chunks: report.retrievalChunks, bytes: corpus.size, status: report.status}));
-          '
+        run: node scripts/validate-research-corpus.mjs
       - name: Upload migration evidence
         if: steps.config.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
