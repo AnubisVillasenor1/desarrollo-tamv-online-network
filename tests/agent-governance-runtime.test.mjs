@@ -623,3 +623,27 @@ test("precise location sharing by a minor is denied before effect", async () => 
   assert.equal(result.decision.matchedRuleId, "CAP-CHILD-SAFETY-POLICY");
   assert.equal(called, false);
 });
+
+test("child-safety context cannot be reused to authorize a different action", async () => {
+  const governed = runtime();
+  let called = false;
+  const result = await governed.invoke({
+    requestId: "child-context-mismatch-1",
+    intentText: "Enviar mensaje directo a otra cuenta",
+    tool: "tool.web.read",
+    evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
+    childSafety: {
+      ageAssurance: "adult",
+      action: "share_precise_location",
+      authenticated: true,
+      consentPresent: true,
+      consentPurposeMatches: true,
+      recipientKnown: true,
+    },
+    effect: () => { called = true; return "should-not-run"; },
+  });
+  assert.equal(result.decision.verdict, "DENY");
+  assert.equal(result.decision.matchedRuleId, "CAP-CHILD-SAFETY-ACTION-MISMATCH");
+  assert.equal(called, false);
+});
