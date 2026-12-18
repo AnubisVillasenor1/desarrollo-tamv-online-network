@@ -10,6 +10,12 @@ on:
     paths:
       - "scripts/sync-undermind-live.mjs"
       - "scripts/import-undermind-knowledge.mjs"
+      - "scripts/validate-claim-ledger.mjs"
+      - "lib/isabella/research-corpus.ts"
+      - "lib/isabella/api.ts"
+      - "app/api/isabella/chat/route.ts"
+      - "tests/research-corpus.test.mjs"
+      - "tests/claim-ledger.test.mjs"
       - ".github/workflows/undermind-live-sync.yml"
       - "docs/research/undermind/LIVE-SYNC-AND-ISABELLA-CORPUS.md"
 
@@ -48,6 +54,7 @@ jobs:
           node --check scripts/sync-undermind-live.mjs
           node --check scripts/validate-claim-ledger.mjs
           node --test tests/claim-ledger.test.mjs
+          node --experimental-strip-types --test tests/research-corpus.test.mjs
       - name: Fetch and normalize Undermind export
         if: steps.config.outputs.configured == 'true'
         env:
