@@ -8,26 +8,30 @@ const shell = readFileSync("components/tamv-app-shell.tsx", "utf8");
 const home = readFileSync("components/tamv-institutional-site.tsx", "utf8");
 const sitemap = readFileSync("app/sitemap.ts", "utf8");
 const css = readFileSync("app/globals.css", "utf8");
+const siteGuide = readFileSync("components/tamv-site-guide.tsx", "utf8");
 
 test("TAMV guide explains the initiative, gives a practical route, and preserves evidence boundaries", () => {
   for (const heading of [
     "WHAT IT IS",
-    "WHERE TO GO",
     "HOW TO USE IT",
     "READ STATUS RESPONSIBLY",
     "CONTINUE",
   ]) assert.ok(guide.includes(heading), `missing guide section: ${heading}`);
 
+  // The practical route itself is TamvSiteGuide, connected on /guia
+  // (it replaced the duplicated destination cards that lived in the page).
+  assert.match(guide, /<TamvSiteGuide locale=\{locale\} \/>/);
+  assert.doesNotMatch(guide, /tamv-guide-cards|getGuideCards/);
   for (const route of [
-    'href: "/proyectos"',
-    'href: "/investigacion"',
-    'href: "/hcu"',
-    'href: "/ecosistema"',
-    'href: "/desarrolladores"',
-    'href: "/comunidad"',
-  ]) assert.ok(guide.includes(route), `missing guide destination: ${route}`);
+    'localizedPath("/proyectos", locale)',
+    'localizedPath("/hcu", locale)',
+    'localizedPath("/fuentes", locale)',
+    'localizedPath("/comunidad", locale)',
+  ]) assert.ok(siteGuide.includes(route), `missing guide destination: ${route}`);
+  assert.match(siteGuide, /does not imply formal affiliation/);
+  assert.match(guide, /localizedPath\("\/desarrolladores", locale\)/);
 
-  assert.match(guide, /no garantiza aceptación|does not guarantee acceptance/i);
+  assert.match(siteGuide, /no garantiza aceptación|not a promise of acceptance/i);
   assert.match(guide, /no demuestra|does not prove/i);
   assert.match(guide, /TAMV es una iniciativa mexicana independiente|TAMV Online Network is an independent Mexican initiative/i);
 });
