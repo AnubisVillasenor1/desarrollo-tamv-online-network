@@ -2,18 +2,19 @@
  * TAMV governed execution boundary.
  *
  * Enforces capability policy, verified server-side identity, tenant binding,
- * purpose, consent, bounded JSON payloads and metadata-only audit records before
- * invoking a registered tool. This module does not authenticate requests itself:
- * callers must construct the context from trusted server-side session/policy data.
+ * purpose, consent, bounded JSON payloads and audit append before invoking a
+ * registered tool. Callers must construct context from trusted server-side
+ * session/policy data. The audit appender must resolve only after durable commit;
+ * this module cannot prove the durability of an injected implementation.
  */
 import { createHash, randomUUID } from "node:crypto";
 import { evaluateCapability, type CapabilityEnvironment, type CapabilityId } from "../isabella/agent-capability-policy.ts";
 
-export const EXECUTION_GATEWAY_VERSION = "tamv-execution-gateway/1.0.0" as const;
+export const EXECUTION_GATEWAY_VERSION = "tamv-execution-gateway/1.1.0" as const;
 export const DEFAULT_MAX_INPUT_BYTES = 65_536;
 export const DEFAULT_MAX_OUTPUT_BYTES = 131_072;
 
-export type AuditOutcome = "denied" | "started" | "succeeded" | "failed";
+export type AuditOutcome = "denied" | "started" | "succeeded" | "failed" | "unknown";
 
 export interface TrustedExecutionContext {
   readonly authenticated: true;
@@ -48,6 +49,8 @@ export interface ToolContract<I = unknown, O = unknown> {
 
 export interface ExecutionAuditEvent {
   readonly eventId: string;
+  /** Correlates the decision, start and terminal event for one invocation. */
+  readonly executionId: string;
   readonly timestamp: string;
   readonly gatewayVersion: typeof EXECUTION_GATEWAY_VERSION;
   readonly contractId: string;
@@ -63,7 +66,11 @@ export interface ExecutionAuditEvent {
   readonly durationMs?: number;
 }
 
-export type AuditSink = (event: ExecutionAuditEvent) => Promise<void> | void;
+/**
+ * The appender must be asynchronous and resolve only after its durable commit.
+ * A volatile/in-memory implementation is suitable for tests, not production.
+ */
+export type AuditSink = (event: ExecutionAuditEvent) => Promise<void>;
 
 export interface GovernedExecutionRequest {
   readonly contractId: string;
@@ -74,8 +81,23 @@ export interface GovernedExecutionRequest {
 }
 
 export type GovernedExecutionResult =
-  | { readonly ok: true; readonly executionId: string; readonly output: unknown; readonly audit: "recorded" }
-  | { readonly ok: false; readonly executionId: string; readonly status: 400 | 403 | 413 | 500 | 503; readonly code: string };
+  | {
+      readonly ok: true;
+      readonly executionId: string;
+      readonly output: unknown;
+      readonly audit: "recorded";
+      readonly executionState: "completed";
+    }
+  | {
+      readonly ok: false;
+      readonly executionId: string;
+      readonly status: 400 | 403 | 413 | 500 | 503;
+      readonly code: string;
+      readonly executionState?: "not_started" | "completed" | "unknown";
+      /** False after invocation starts unless a target-specific reconciler proves no effect. */
+      readonly retryable?: false;
+      readonly outputDigest?: string;
+    };
 
 export class ExecutionGatewayConfigurationError extends Error {
   constructor(message: string) {
@@ -123,6 +145,7 @@ function safePurpose(value: unknown): value is string {
 function makeEvent(
   contract: ToolContract,
   context: TrustedExecutionContext,
+  executionId: string,
   purpose: string,
   inputDigest: string,
   outcome: AuditOutcome,
@@ -132,6 +155,7 @@ function makeEvent(
 ): ExecutionAuditEvent {
   return Object.freeze({
     eventId: randomUUID(),
+    executionId,
     timestamp: now.toISOString(),
     gatewayVersion: EXECUTION_GATEWAY_VERSION,
     contractId: contract.id,
@@ -149,7 +173,8 @@ function makeEvent(
 
 /**
  * Execute one registered tool only after every gate passes.
- * A durable audit sink is mandatory; no request or response payload is written to audit.
+ * The audit sink is mandatory and awaited before execution; the production
+ * caller must inject a BookPI/MSR-backed durable appender.
  */
 export async function executeGovernedTool(
   request: GovernedExecutionRequest,
@@ -160,15 +185,15 @@ export async function executeGovernedTool(
 ): Promise<GovernedExecutionResult> {
   const executionId = randomUUID();
   const now = options.now ?? (() => new Date());
-  if (typeof audit !== "function") throw new ExecutionGatewayConfigurationError("A durable audit sink is required.");
+  if (typeof audit !== "function") throw new ExecutionGatewayConfigurationError("An asynchronous audit sink is required.");
   if (!isRecord(request) || !context || context.authenticated !== true) {
-    return { ok: false, executionId, status: 403, code: "TRUSTED_IDENTITY_REQUIRED" };
+    return { ok: false, executionId, status: 403, code: "TRUSTED_IDENTITY_REQUIRED", executionState: "not_started", retryable: false };
   }
   if (typeof request.contractId !== "string" || !request.contractId.trim()) {
-    return { ok: false, executionId, status: 400, code: "CONTRACT_ID_REQUIRED" };
+    return { ok: false, executionId, status: 400, code: "CONTRACT_ID_REQUIRED", executionState: "not_started", retryable: false };
   }
   const contract = contracts.get(request.contractId);
-  if (!contract) return { ok: false, executionId, status: 403, code: "CONTRACT_NOT_REGISTERED" };
+  if (!contract) return { ok: false, executionId, status: 403, code: "CONTRACT_NOT_REGISTERED", executionState: "not_started", retryable: false };
 
   let inputDigest: string;
   let inputBytes: number;
@@ -177,16 +202,25 @@ export async function executeGovernedTool(
     inputBytes = new TextEncoder().encode(serialized).byteLength;
     inputDigest = digest(request.input);
   } catch {
-    return { ok: false, executionId, status: 400, code: "INPUT_NOT_CANONICAL_JSON" };
+    return { ok: false, executionId, status: 400, code: "INPUT_NOT_CANONICAL_JSON", executionState: "not_started", retryable: false };
   }
 
   const deny = async (status: 400 | 403 | 413 | 503, code: string): Promise<GovernedExecutionResult> => {
     try {
-      await audit(makeEvent(contract, context, safePurpose(request.purpose) ? request.purpose : "invalid-purpose", inputDigest, "denied", code, now()));
+      await audit(makeEvent(
+        contract,
+        context,
+        executionId,
+        safePurpose(request.purpose) ? request.purpose : "invalid-purpose",
+        inputDigest,
+        "denied",
+        code,
+        now(),
+      ));
     } catch {
-      return { ok: false, executionId, status: 503, code: "AUDIT_UNAVAILABLE" };
+      return { ok: false, executionId, status: 503, code: "AUDIT_UNAVAILABLE", executionState: "not_started", retryable: false };
     }
-    return { ok: false, executionId, status, code };
+    return { ok: false, executionId, status, code, executionState: "not_started", retryable: false };
   };
 
   if (request.principalId !== context.principalId || request.tenantId !== context.tenantId) {
@@ -204,6 +238,7 @@ export async function executeGovernedTool(
       return deny(403, "VERIFIED_CONSENT_REQUIRED");
     }
   }
+
   const capability = evaluateCapability(contract.capability, {
     authenticated: context.authenticated,
     grantedScopes: context.grantedScopes,
@@ -219,46 +254,169 @@ export async function executeGovernedTool(
   if (!contract.validateInput(request.input)) return deny(400, "INPUT_SCHEMA_REJECTED");
 
   try {
-    await audit(makeEvent(contract, context, request.purpose, inputDigest, "started", "AUTHORIZED", now()));
+    await audit(makeEvent(contract, context, executionId, request.purpose, inputDigest, "started", "AUTHORIZED", now()));
   } catch {
-    return { ok: false, executionId, status: 503, code: "AUDIT_UNAVAILABLE" };
+    return { ok: false, executionId, status: 503, code: "AUDIT_UNAVAILABLE", executionState: "not_started", retryable: false };
   }
 
   const startedAt = now().getTime();
+  const executionContext = {
+    principalId: context.principalId,
+    tenantId: context.tenantId,
+    purpose: request.purpose,
+  };
+
+  let rawOutput: unknown;
   try {
-    const rawOutput = await contract.execute(request.input as never, {
-      principalId: context.principalId,
-      tenantId: context.tenantId,
-      purpose: request.purpose,
-    });
-    const output = contract.sanitizeOutput ? contract.sanitizeOutput(rawOutput) : rawOutput;
-    let outputBytes: number;
-    let outputDigest: string;
-    try {
-      outputBytes = new TextEncoder().encode(canonicalJson(output)).byteLength;
-      outputDigest = digest(output);
-    } catch {
-      await audit(makeEvent(contract, context, request.purpose, inputDigest, "failed", "OUTPUT_NOT_CANONICAL_JSON", now(), { durationMs: Math.max(0, now().getTime() - startedAt) }));
-      return { ok: false, executionId, status: 500, code: "OUTPUT_NOT_CANONICAL_JSON" };
-    }
-    const maxOutputBytes = Math.min(contract.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES, options.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES);
-    if (outputBytes > maxOutputBytes) {
-      await audit(makeEvent(contract, context, request.purpose, inputDigest, "failed", "OUTPUT_SIZE_LIMIT_EXCEEDED", now(), { outputDigest, durationMs: Math.max(0, now().getTime() - startedAt) }));
-      return { ok: false, executionId, status: 413, code: "OUTPUT_SIZE_LIMIT_EXCEEDED" };
-    }
-    try {
-      await audit(makeEvent(contract, context, request.purpose, inputDigest, "succeeded", "EXECUTED", now(), { outputDigest, durationMs: Math.max(0, now().getTime() - startedAt) }));
-    } catch {
-      // The tool may already have performed side effects. Never claim the audit committed.
-      return { ok: false, executionId, status: 503, code: "AUDIT_COMMIT_FAILED_AFTER_EXECUTION" };
-    }
-    return { ok: true, executionId, output, audit: "recorded" };
+    rawOutput = await contract.execute(request.input as never, executionContext);
   } catch {
+    // A thrown adapter call can have committed remotely before losing its
+    // response. Do not label it "failed" or invite a blind retry.
     try {
-      await audit(makeEvent(contract, context, request.purpose, inputDigest, "failed", "TOOL_EXECUTION_FAILED", now(), { durationMs: Math.max(0, now().getTime() - startedAt) }));
+      await audit(makeEvent(
+        contract,
+        context,
+        executionId,
+        request.purpose,
+        inputDigest,
+        "unknown",
+        "TOOL_EXECUTION_OUTCOME_UNKNOWN",
+        now(),
+        { durationMs: Math.max(0, now().getTime() - startedAt) },
+      ));
     } catch {
-      return { ok: false, executionId, status: 503, code: "AUDIT_COMMIT_FAILED_AFTER_FAILURE" };
+      return {
+        ok: false,
+        executionId,
+        status: 503,
+        code: "AUDIT_COMMIT_FAILED_AFTER_UNKNOWN_OUTCOME",
+        executionState: "unknown",
+        retryable: false,
+      };
     }
-    return { ok: false, executionId, status: 500, code: "TOOL_EXECUTION_FAILED" };
+    return {
+      ok: false,
+      executionId,
+      status: 503,
+      code: "EXECUTION_OUTCOME_UNKNOWN",
+      executionState: "unknown",
+      retryable: false,
+    };
   }
+
+  let output: unknown;
+  let outputBytes: number;
+  let outputDigest: string;
+  try {
+    output = contract.sanitizeOutput
+      ? contract.sanitizeOutput(rawOutput as never)
+      : rawOutput;
+    outputBytes = new TextEncoder().encode(canonicalJson(output)).byteLength;
+    outputDigest = digest(output);
+  } catch {
+    // The adapter returned; serialization/sanitization failure is not evidence
+    // that the external operation did not happen.
+    try {
+      await audit(makeEvent(
+        contract,
+        context,
+        executionId,
+        request.purpose,
+        inputDigest,
+        "succeeded",
+        "OUTPUT_SUPPRESSED_NON_CANONICAL",
+        now(),
+        { durationMs: Math.max(0, now().getTime() - startedAt) },
+      ));
+    } catch {
+      return {
+        ok: false,
+        executionId,
+        status: 503,
+        code: "AUDIT_COMMIT_FAILED_AFTER_EXECUTION",
+        executionState: "completed",
+        retryable: false,
+      };
+    }
+    return {
+      ok: false,
+      executionId,
+      status: 500,
+      code: "OUTPUT_NOT_CANONICAL_JSON",
+      executionState: "completed",
+      retryable: false,
+    };
+  }
+
+  const maxOutputBytes = Math.min(contract.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES, options.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES);
+  if (outputBytes > maxOutputBytes) {
+    try {
+      await audit(makeEvent(
+        contract,
+        context,
+        executionId,
+        request.purpose,
+        inputDigest,
+        "succeeded",
+        "OUTPUT_SUPPRESSED_SIZE_LIMIT_EXCEEDED",
+        now(),
+        {
+          outputDigest,
+          durationMs: Math.max(0, now().getTime() - startedAt),
+        },
+      ));
+    } catch {
+      return {
+        ok: false,
+        executionId,
+        status: 503,
+        code: "AUDIT_COMMIT_FAILED_AFTER_EXECUTION",
+        executionState: "completed",
+        retryable: false,
+        outputDigest,
+      };
+    }
+    return {
+      ok: false,
+      executionId,
+      status: 500,
+      code: "OUTPUT_SIZE_LIMIT_EXCEEDED",
+      executionState: "completed",
+      retryable: false,
+      outputDigest,
+    };
+  }
+
+  try {
+    await audit(makeEvent(
+      contract,
+      context,
+      executionId,
+      request.purpose,
+      inputDigest,
+      "succeeded",
+      "EXECUTED",
+      now(),
+      { outputDigest, durationMs: Math.max(0, now().getTime() - startedAt) },
+    ));
+  } catch {
+    // Tool execution completed, but the terminal evidence did not commit.
+    return {
+      ok: false,
+      executionId,
+      status: 503,
+      code: "AUDIT_COMMIT_FAILED_AFTER_EXECUTION",
+      executionState: "completed",
+      retryable: false,
+      outputDigest,
+    };
+  }
+
+  return {
+    ok: true,
+    executionId,
+    output,
+    audit: "recorded",
+    executionState: "completed",
+  };
 }
