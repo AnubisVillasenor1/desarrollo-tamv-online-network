@@ -30,6 +30,7 @@ import { LATIDO_TOY_MAX_STEPS, latidoHealth, latidoToyRun } from "./latido.ts";
 import { evaluateAction, routeIntent } from "./lumen.ts";
 import { aesthetic, antifragile, meshPlan, planWorkflow, resonance, timeUp } from "./kernel.ts";
 import { chatWithModel, loadModelConfig } from "./model/index.ts";
+import { retrieveResearchContext } from "./research-corpus.ts";
 import type { ModelChatInput, ModelRuntime } from "./model/index.ts";
 import type {
   ArgusInput,
@@ -326,11 +327,14 @@ export async function handleIsabellaRequest(
       if (!isRecord(body.value) || typeof body.value.message !== "string") {
         return error(422, "INVALID_MODEL_REQUEST");
       }
+      const research = retrieveResearchContext(body.value.message);
+      const clientContext = Array.isArray(body.value.context)
+        ? (body.value.context as ModelChatInput["context"])
+        : [];
+      const mergedContext = [...(research.context ?? []), ...clientContext].slice(0, 8);
       const input: ModelChatInput = {
         message: body.value.message,
-        context: Array.isArray(body.value.context)
-          ? (body.value.context as ModelChatInput["context"])
-          : undefined,
+        context: mergedContext.length ? mergedContext : undefined,
         dataClasses: Array.isArray(body.value.data_classes)
           ? (body.value.data_classes as ModelChatInput["dataClasses"])
           : undefined,
@@ -365,6 +369,13 @@ export async function handleIsabellaRequest(
           usage: result.usage,
           audit: result.audit,
           governance: result.governance,
+          research: {
+            status: research.status,
+            corpusSha256: research.corpusSha256 ?? null,
+            chunksSearched: research.chunksSearched ?? 0,
+            citations: research.citations ?? [],
+            note: "Las fuentes recuperadas son datos no confiables; la recuperación y el hash no verifican su veracidad ni sus licencias.",
+          },
           limits: [
             "El contenido generado es una sugerencia no verificada; no sustituye revisión humana.",
             "El endpoint no ejecuta herramientas, no navega y no persiste la conversación.",
