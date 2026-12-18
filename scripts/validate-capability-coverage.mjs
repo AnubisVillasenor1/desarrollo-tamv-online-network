@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const COVERAGE_PATH = "config/coverage/tamv-capability-coverage.v1.json";
 const MATURITY = new Set(["specified", "implemented", "tested", "integrated", "production"]);
@@ -45,7 +45,7 @@ export function validateCoverageRegistry(raw) {
   return { status: "valid", capabilityCount: registry.capabilities.length, priorities: Object.fromEntries([...PRIORITIES].map(p => [p, registry.capabilities.filter(c => c.priority === p).length])), unverifiedCount: registry.capabilities.filter(c => c.status === "needs_verification").length };
 }
 
-if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = fileURLToPath(new URL("../", import.meta.url));
   const path = `${root}/${COVERAGE_PATH}`;
   const result = validateCoverageRegistry(readFileSync(path, "utf8"));
