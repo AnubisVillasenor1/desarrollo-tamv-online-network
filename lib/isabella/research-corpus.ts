@@ -31,7 +31,7 @@ function isRecord(value: unknown): value is Record<string, unknown> { return val
 
 function loadChunks(root: string, now = Date.now()): { status: "available"; chunks: ResearchChunk[]; corpusSha256: string } | { status: "unavailable"; reason: string; chunks: [] } {
   const file = join(root, "data", "isabella", "research-corpus.jsonl");
-  let stat;
+  let stat: ReturnType<typeof statSync>;
   try { stat = statSync(file); } catch { cache = null; return { status: "unavailable", reason: "corpus_missing", chunks: [] }; }
   if (!stat.isFile() || stat.size <= 0 || stat.size > MAX_FILE_BYTES) {
     cache = null; return { status: "unavailable", reason: "corpus_size_invalid", chunks: [] };
