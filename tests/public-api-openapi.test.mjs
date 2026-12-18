@@ -180,6 +180,9 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/v1/federation/status",
     "/api/v1/federation/nodes",
     "/api/v1/federation/jobs/[jobId]",
+    "/api/v1/citemesh/monitoring",
+    "/api/v1/citemesh/rooms",
+    "/api/v1/citemesh/internal/maintenance",
     "/api/v2/msr/checkpoints",
     "/api/v2/msr/checkpoints/[id]/proof",
     "/api/v2/msr/receipts/[id]",
@@ -211,6 +214,9 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/integrations/figshare/status",
     "/api/integrations/figshare/articles",
     "/api/integrations/figshare/articles/[id]",
+    "/api/v1/citemesh/internal/maintenance",
+    "/api/v1/citemesh/monitoring",
+    "/api/v1/citemesh/rooms",
   ]);
 
   const allGets = getRoutes().sort();
