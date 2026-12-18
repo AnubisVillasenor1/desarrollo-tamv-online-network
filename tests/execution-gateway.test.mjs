@@ -26,15 +26,23 @@ const contract = (overrides = {}) => ({
 function fixture(overrides = {}) {
   const events = [];
   let calls = 0;
-  const tool = contract({ execute: async (input, identity) => {
-    calls += 1;
-    return { answer: input.query, tenant: identity.tenantId };
-  }, ...(overrides.contract ?? {}) });
+  const suppliedContract = overrides.contract ?? {};
+  const execute = suppliedContract.execute ?? (async (input, identity) => ({
+    answer: input.query,
+    tenant: identity.tenantId,
+  }));
+  const tool = contract({
+    ...suppliedContract,
+    execute: async (input, identity) => {
+      calls += 1;
+      return execute(input, identity);
+    },
+  });
   return {
     events,
     tool,
     contracts: new Map([[tool.id, tool]]),
-    audit: (event) => events.push(event),
+    audit: async (event) => { events.push(event); },
     calls: () => calls,
     context: context(overrides.context),
   };
@@ -49,13 +57,16 @@ const request = (overrides = {}) => ({
   ...overrides,
 });
 
-test("executes a registered tool only after policy gates and records metadata-only audit", async () => {
+test("executes a registered tool only after policy gates and records correlated metadata-only audit", async () => {
   const f = fixture();
   const result = await executeGovernedTool(request(), f.context, f.contracts, f.audit);
   assert.equal(result.ok, true);
   assert.deepEqual(result.output, { answer: "TAMV", tenant: "tenant-a" });
+  assert.equal(result.executionState, "completed");
   assert.equal(f.calls(), 1);
   assert.deepEqual(f.events.map((event) => event.outcome), ["started", "succeeded"]);
+  assert.equal(f.events[0].executionId, result.executionId);
+  assert.equal(f.events[1].executionId, result.executionId);
   assert.match(f.events[0].inputDigest, /^sha256:[a-f0-9]{64}$/);
   assert.match(f.events[1].outputDigest, /^sha256:[a-f0-9]{64}$/);
   assert.equal(JSON.stringify(f.events).includes("TAMV"), false);
@@ -68,6 +79,7 @@ test("denies cross-tenant identity before tool execution", async () => {
   assert.deepEqual({ ok: result.ok, status: result.status, code: result.code }, {
     ok: false, status: 403, code: "IDENTITY_OR_TENANT_MISMATCH",
   });
+  assert.equal(result.executionState, "not_started");
   assert.equal(f.calls(), 0);
   assert.equal(f.events[0].outcome, "denied");
 });
@@ -114,26 +126,70 @@ test("fails closed when the audit sink is unavailable before execution", async (
   assert.equal(result.ok, false);
   assert.equal(result.status, 503);
   assert.equal(result.code, "AUDIT_UNAVAILABLE");
+  assert.equal(result.executionState, "not_started");
   assert.equal(f.calls(), 0);
   assert.equal(JSON.stringify(result).includes("sensitive internal error"), false);
 });
 
-test("enforces input and output budgets", async (t) => {
-  await t.test("input budget", async () => {
-    const f = fixture();
-    const result = await executeGovernedTool(request({ input: { query: "x".repeat(500) } }), f.context, f.contracts, f.audit, { maxInputBytes: 64 });
-    assert.equal(result.ok, false);
-    assert.equal(result.code, "INPUT_SIZE_LIMIT_EXCEEDED");
-    assert.equal(f.calls(), 0);
-  });
-  await t.test("output budget", async () => {
-    const f = fixture({ contract: { execute: async () => ({ data: "x".repeat(500) }) } });
-    const result = await executeGovernedTool(request(), f.context, f.contracts, f.audit, { maxOutputBytes: 64 });
-    assert.equal(result.ok, false);
-    assert.equal(result.code, "OUTPUT_SIZE_LIMIT_EXCEEDED");
-    assert.equal(f.calls(), 1);
-    assert.equal(f.events.at(-1).outcome, "failed");
-  });
+test("enforces input limits before execution", async () => {
+  const f = fixture();
+  const result = await executeGovernedTool(
+    request({ input: { query: "x".repeat(500) } }),
+    f.context,
+    f.contracts,
+    f.audit,
+    { maxInputBytes: 64 },
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.code, "INPUT_SIZE_LIMIT_EXCEEDED");
+  assert.equal(result.executionState, "not_started");
+  assert.equal(f.calls(), 0);
+});
+
+test("an oversized output is suppressed after completion without inviting a blind retry", async () => {
+  const f = fixture({ contract: { execute: async () => ({ data: "x".repeat(500) }) } });
+  const result = await executeGovernedTool(request(), f.context, f.contracts, f.audit, { maxOutputBytes: 64 });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 500);
+  assert.equal(result.code, "OUTPUT_SIZE_LIMIT_EXCEEDED");
+  assert.equal(result.executionState, "completed");
+  assert.equal(result.retryable, false);
+  assert.equal(f.calls(), 1);
+  assert.equal(f.events.at(-1).outcome, "succeeded");
+  assert.equal(f.events.at(-1).reasonCode, "OUTPUT_SUPPRESSED_SIZE_LIMIT_EXCEEDED");
+});
+
+test("a tool exception produces an unknown outcome, not a false no-effect failure", async () => {
+  const f = fixture({ contract: { execute: async () => { throw new Error("lost upstream response"); } } });
+  const result = await executeGovernedTool(request(), f.context, f.contracts, f.audit);
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 503);
+  assert.equal(result.code, "EXECUTION_OUTCOME_UNKNOWN");
+  assert.equal(result.executionState, "unknown");
+  assert.equal(result.retryable, false);
+  assert.equal(f.calls(), 1);
+  assert.equal(f.events.at(-1).outcome, "unknown");
+  assert.equal(JSON.stringify(f.events).includes("lost upstream response"), false);
+});
+
+test("a lost terminal audit append does not invite replay after execution completed", async () => {
+  const f = fixture();
+  let terminalAttempts = 0;
+  const audit = async (event) => {
+    if (event.outcome === "succeeded") {
+      terminalAttempts += 1;
+      throw new Error("audit store unavailable");
+    }
+    f.events.push(event);
+  };
+  const result = await executeGovernedTool(request(), f.context, f.contracts, audit);
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 503);
+  assert.equal(result.code, "AUDIT_COMMIT_FAILED_AFTER_EXECUTION");
+  assert.equal(result.executionState, "completed");
+  assert.equal(result.retryable, false);
+  assert.equal(terminalAttempts, 1);
+  assert.equal(f.calls(), 1);
 });
 
 test("unknown contracts are denied and never dynamically resolved", async () => {
