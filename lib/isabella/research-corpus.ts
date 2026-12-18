@@ -51,7 +51,7 @@ function loadChunks(root: string, now = Date.now()): { status: "available"; chun
           !isRecord(row.retrieval) || row.retrieval.eligible !== true) {
         throw new Error("invalid_chunk_" + (index + 1));
       }
-      return row;
+      return row as unknown as ResearchChunk;
     });
     if (chunks.length === 0) throw new Error("empty_corpus");
     cache = { file, mtimeMs: stat.mtimeMs, size: stat.size, checkedAt: now, chunks, corpusSha256: sha256(raw) };
