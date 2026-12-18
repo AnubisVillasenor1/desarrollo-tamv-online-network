@@ -18,7 +18,7 @@
  * recarga); no hay almacén en base de datos, UI de administración, ni endpoint
  * de rotación. Esas piezas siguen siendo responsabilidad operativa.
  */
-import { readFileSync, statSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { isDigest } from "./canonical.ts";
@@ -238,8 +238,12 @@ export function loadTrustedPolicyRegistry(
   if (!configuredPath) return { configured: false, ok: true, registry: null };
   const filePath = resolve(options.cwd ?? process.cwd(), configuredPath);
   let text: string;
+  let fd: number | null = null;
   try {
-    const stats = statSync(filePath);
+    // Un solo descriptor: se verifica y se lee el mismo archivo abierto,
+    // sin ventana entre comprobación y lectura (TOCTOU).
+    fd = openSync(filePath, "r");
+    const stats = fstatSync(fd);
     if (!stats.isFile()) {
       return { configured: true, ok: false, code: "POLICY_REGISTRY_UNREADABLE", detail: "La ruta no es un archivo regular." };
     }
@@ -251,7 +255,22 @@ export function loadTrustedPolicyRegistry(
         detail: `El registro supera el límite de ${MAX_REGISTRY_BYTES} bytes.`,
       };
     }
-    text = readFileSync(filePath, "utf8");
+    const buffer = Buffer.alloc(MAX_REGISTRY_BYTES + 1);
+    let offset = 0;
+    while (offset < buffer.length) {
+      const bytesRead = readSync(fd, buffer, offset, buffer.length - offset, null);
+      if (bytesRead === 0) break;
+      offset += bytesRead;
+    }
+    if (offset > MAX_REGISTRY_BYTES) {
+      return {
+        configured: true,
+        ok: false,
+        code: "POLICY_REGISTRY_TOO_LARGE",
+        detail: `El registro supera el límite de ${MAX_REGISTRY_BYTES} bytes.`,
+      };
+    }
+    text = buffer.subarray(0, offset).toString("utf8");
   } catch {
     return {
       configured: true,
@@ -259,6 +278,8 @@ export function loadTrustedPolicyRegistry(
       code: "POLICY_REGISTRY_UNREADABLE",
       detail: "No se pudo leer el archivo del registro de políticas.",
     };
+  } finally {
+    if (fd !== null) closeSync(fd);
   }
   let parsed: unknown;
   try {
