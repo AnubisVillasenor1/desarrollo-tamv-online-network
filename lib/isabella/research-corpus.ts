@@ -1,0 +1,115 @@
+import { createHash } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+const CACHE_TTL_MS = 30_000;
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
+const MAX_CHUNKS = 100_000;
+const MAX_CONTEXT_ITEMS = 3;
+const MAX_CONTEXT_CHARS = 12_000;
+let cache = null;
+
+function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
+function tokenize(value) {
+  return (value.toLocaleLowerCase("und").normalize("NFKD").replace(/[\u0300-\u036f]/gu, "").match(/[\p{L}\p{N}]{2,}/gu) ?? []);
+}
+function isRecord(value) { return value !== null && typeof value === "object" && !Array.isArray(value); }
+
+function loadChunks(root, now = Date.now()) {
+  const file = join(root, "data", "isabella", "research-corpus.jsonl");
+  let stat;
+  try { stat = statSync(file); } catch { cache = null; return { status: "unavailable", reason: "corpus_missing", chunks: [] }; }
+  if (!stat.isFile() || stat.size <= 0 || stat.size > MAX_FILE_BYTES) {
+    cache = null; return { status: "unavailable", reason: "corpus_size_invalid", chunks: [] };
+  }
+  if (cache && cache.file === file && cache.mtimeMs === stat.mtimeMs && cache.size === stat.size && now - cache.checkedAt < CACHE_TTL_MS) {
+    return { status: "available", chunks: cache.chunks, corpusSha256: cache.corpusSha256 };
+  }
+  try {
+    const raw = readFileSync(file, "utf8");
+    const lines = raw.split(/\r?\n/u).filter((line) => line.trim());
+    if (lines.length > MAX_CHUNKS) throw new Error("chunk_limit");
+    const chunks = lines.map((line, index) => {
+      const row = JSON.parse(line);
+      if (!isRecord(row) || row.schemaVersion !== "tamv.isabella.research-chunk.v1" ||
+          typeof row.id !== "string" || typeof row.content !== "string" || !row.content.trim() ||
+          !isRecord(row.source) || !isRecord(row.metadata) || !isRecord(row.provenance) ||
+          !isRecord(row.retrieval) || row.retrieval.eligible !== true) {
+        throw new Error("invalid_chunk_" + (index + 1));
+      }
+      return row;
+    });
+    if (chunks.length === 0) throw new Error("empty_corpus");
+    cache = { file, mtimeMs: stat.mtimeMs, size: stat.size, checkedAt: now, chunks, corpusSha256: sha256(raw) };
+    return { status: "available", chunks, corpusSha256: cache.corpusSha256 };
+  } catch {
+    cache = null;
+    return { status: "unavailable", reason: "corpus_invalid", chunks: [] };
+  }
+}
+
+function scoreChunk(row, queryTokens, documentFrequency, total) {
+  const text = [row.metadata.title, row.metadata.authors?.join(" "), row.content, row.metadata.tags?.join(" ")].filter(Boolean).join(" ");
+  const tokens = tokenize(text);
+  if (!tokens.length) return { score: 0, matched: [] };
+  const counts = new Map();
+  for (const token of tokens) counts.set(token, (counts.get(token) ?? 0) + 1);
+  const norm = Math.sqrt(tokens.length);
+  let score = 0;
+  const matched = [];
+  for (const token of queryTokens) {
+    const count = counts.get(token) ?? 0;
+    if (!count) continue;
+    matched.push(token);
+    const idf = Math.log(1 + total / Math.max(documentFrequency.get(token) ?? 0, 1));
+    score += idf * (count / norm);
+  }
+  const titleTokens = new Set(tokenize(String(row.metadata.title ?? "")));
+  score += matched.filter((token) => titleTokens.has(token)).length * 0.35;
+  return { score, matched };
+}
+
+export function retrieveResearchContext(query, { root = process.cwd(), now = Date.now(), limit = MAX_CONTEXT_ITEMS } = {}) {
+  if (typeof query !== "string" || query.trim().length < 2) return { status: "no_query", citations: [], context: [] };
+  const loaded = loadChunks(root, now);
+  if (loaded.status !== "available") return { status: loaded.status, reason: loaded.reason, citations: [], context: [] };
+  const queryTokens = [...new Set(tokenize(query))].slice(0, 64);
+  if (!queryTokens.length) return { status: "no_match", citations: [], context: [], corpusSha256: loaded.corpusSha256 };
+  const df = new Map();
+  for (const row of loaded.chunks) {
+    const set = new Set(tokenize([row.metadata.title, row.content, row.metadata.tags?.join(" ")].filter(Boolean).join(" ")));
+    for (const token of queryTokens) if (set.has(token)) df.set(token, (df.get(token) ?? 0) + 1);
+  }
+  const ranked = loaded.chunks.map((row) => ({ row, ...scoreChunk(row, queryTokens, df, loaded.chunks.length) }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || String(a.row.id).localeCompare(String(b.row.id)))
+    .slice(0, Math.max(1, Math.min(limit, MAX_CONTEXT_ITEMS)));
+  const context = [];
+  const citations = [];
+  let remaining = MAX_CONTEXT_CHARS;
+  for (const item of ranked) {
+    if (remaining <= 0) break;
+    const row = item.row;
+    const title = String(row.metadata.title || row.source.path || row.source.sourceId || "Fuente de investigación");
+    const sourceId = String(row.source.sourceId || row.id);
+    const locator = String(row.source.path || row.metadata.url || row.metadata.doi || sourceId);
+    const sourceStatus = String(row.provenance.sourceVerification || "not_independently_verified");
+    const licenseStatus = String(row.provenance.licenseVerification || "not_independently_verified");
+    const header = "Estado de evidencia: " + sourceStatus + "; licencia: " + licenseStatus + ".\nFuente: " + locator + "\n";
+    const text = (header + row.content).slice(0, Math.min(4_000, remaining));
+    if (!text.trim()) continue;
+    context.push({ title: "Investigación TAMV — " + title, text, ...(row.metadata.url ? { url: String(row.metadata.url) } : {}) });
+    citations.push({
+      id: String(row.id), sourceId, title, locator,
+      doi: typeof row.metadata.doi === "string" ? row.metadata.doi : null,
+      url: typeof row.metadata.url === "string" ? row.metadata.url : null,
+      contentSha256: typeof row.contentSha256 === "string" ? row.contentSha256 : null,
+      sourceVerification: sourceStatus, licenseVerification: licenseStatus,
+      trainingEligible: row.training?.eligible === true, score: Number(item.score.toFixed(6))
+    });
+    remaining -= text.length;
+  }
+  return { status: context.length ? "retrieved_unverified_sources" : "no_match", corpusSha256: loaded.corpusSha256, chunksSearched: loaded.chunks.length, citations, context };
+}
+
+export function invalidateResearchCorpusCache() { cache = null; }
