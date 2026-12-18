@@ -80,8 +80,10 @@ export function auditRepositoryGaps() {
   const findings = [];
   const add = (severity, code, message) => findings.push({ severity, code, message });
   const allFiles = walk(ROOT);
-  const pages = new Set(allFiles.filter((file) => file.endsWith(`${sep}page.tsx`)).map(appRoute));
-  const apiRoutes = new Set(allFiles.filter((file) => file.endsWith(`${sep}route.ts`)).map(appRoute));
+  const appRoot = `${resolve(ROOT, "app")}${sep}`;
+  const appFiles = allFiles.filter((file) => file.startsWith(appRoot));
+  const pages = new Set(appFiles.filter((file) => file.endsWith(`${sep}page.tsx`)).map(appRoute));
+  const apiRoutes = new Set(appFiles.filter((file) => file.endsWith(`${sep}route.ts`)).map(appRoute));
   const routes = new Set([...pages, ...apiRoutes]);
 
   const sourceFiles = allFiles.filter((file) => rel(file).startsWith("app/") || rel(file).startsWith("components/")).filter((file) => [".ts", ".tsx"].includes(extname(file)));
