@@ -23,7 +23,7 @@ Do not reuse `TAMV_EVOLUTION_API_TOKEN` or `GENESIS_ADMIN_API_TOKEN`. Never plac
 
 ## Security behavior
 
-The proxy denies requests when authentication or configuration is missing, allowlists four route shapes, checks the pinned chain before every operation, rejects redirects, enforces HTTPS, bounds request/response bodies and timeouts, validates response schemas, disables caching, and suppresses upstream error bodies. This route does not include a durable distributed rate limiter; apply edge/platform rate limiting before production use.
+The proxy applies the shared PostgreSQL-backed distributed rate limiter before authentication and upstream calls (60 requests per ingress identity per minute). It denies requests when authentication or configuration is missing, allowlists four route shapes, checks the pinned chain before every operation, rejects redirects, enforces HTTPS, bounds request/response bodies and timeouts, validates response schemas, disables caching, and suppresses upstream error bodies. The shared limiter fails closed (503) if its salt is invalid or its counter store is unavailable and returns 429 when the limit is exceeded. Production activation requires the documented `TAMV_RATE_LIMIT_SALT` and the rate-limit migration to be applied and verified before deployment; configure additional edge/platform limits as defense in depth.
 
 ## Pilot limitations
 

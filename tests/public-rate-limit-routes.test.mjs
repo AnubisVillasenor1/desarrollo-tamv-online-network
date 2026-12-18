@@ -25,6 +25,13 @@ test("all abusable public endpoints use the shared distributed limiter", () => {
   }
 });
 
+test("MSR pilot proxy uses the shared distributed limiter before authentication", () => {
+  const proxy = read("lib/msr/msr-proxy.ts");
+  assert.match(proxy, /enforcePublicRateLimit/);
+  assert.match(proxy, /scope: "msr-proxy",\s*limit: 60,\s*windowMs: 60_000/u);
+  assert.ok(proxy.indexOf("await rateLimit(request") < proxy.indexOf("authorizeEvolutionApi("));
+});
+
 test("shared limiter is fail-closed and emits bounded 429 responses", () => {
   const server = read("lib/rate-limit/server.ts");
   assert.match(server, /if \(!runtime\.isEnabled\(\)\) return null/);
