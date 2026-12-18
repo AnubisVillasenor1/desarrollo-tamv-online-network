@@ -49,6 +49,16 @@ test("author resubmission uses the declared changes-requested transition", () =>
   assert.equal(moderationSchema.safeParse({ outcome: "in_review", feedback: "Revisión editorial solicitada." }).success, false)
 })
 
+test("proposal evidence listing is authenticated and scoped to its owner", () => {
+  const route = read("app/api/v1/research/proposals/[id]/evidence/route.ts")
+  const getHandler = route.slice(route.indexOf("export async function GET"), route.indexOf("export async function POST"))
+  assert.match(getHandler, /auth\.api\.getSession/)
+  assert.match(getHandler, /eq\(researchProposals\.userId, session\.user\.id\)/)
+  assert.match(getHandler, /eq\(proposalEvidence\.userId, session\.user\.id\)/)
+  assert.match(getHandler, /verificationStatus: proposalEvidence\.verificationStatus/)
+  assert.match(getHandler, /not verified automatically|no se verifican automáticamente/i)
+})
+
 test("resubmission route binds owner, state, content and provenance atomically", () => {
   const route = read("app/api/v1/research/proposals/[id]/resubmit/route.ts")
   assert.match(route, /isSameOriginRequest\(request\)/)
