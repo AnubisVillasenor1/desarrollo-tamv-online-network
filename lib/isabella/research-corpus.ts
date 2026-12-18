@@ -48,7 +48,8 @@ function loadChunks(root: string, now = Date.now()): { status: "available"; chun
       if (!isRecord(row) || row.schemaVersion !== "tamv.isabella.research-chunk.v1" ||
           typeof row.id !== "string" || typeof row.content !== "string" || !row.content.trim() ||
           !isRecord(row.source) || !isRecord(row.metadata) || !isRecord(row.provenance) ||
-          !isRecord(row.retrieval) || row.retrieval.eligible !== true) {
+          !isRecord(row.retrieval) || row.retrieval.eligible !== true ||
+          row.contentSha256 !== sha256(row.content) || !isRecord(row.training) || row.training.eligible !== false) {
         throw new Error("invalid_chunk_" + (index + 1));
       }
       return row as unknown as ResearchChunk;
