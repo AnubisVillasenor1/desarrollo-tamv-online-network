@@ -8,6 +8,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFileSync(join(root, path), "utf8");
 
 const migration = read("migrations/0047_tamv_heptafederation_runtime.sql");
+const capabilityMigration = read("migrations/0048_tamv_federation_node_capabilities.sql");
 const runtime = read("lib/federation/heptafederation-runtime.ts");
 const statusRoute = read("app/api/v1/federation/status/route.ts");
 const f5ChatRoute = read("app/api/v1/federation/isabella/chat/route.ts");
@@ -43,6 +44,13 @@ test("PostgreSQL persiste nodos, nonces anti-replay, cola de tareas y evidencia 
     "tamv_federation_events",
   ]) assert.match(migration, new RegExp("CREATE TABLE IF NOT EXISTS public\\." + table));
   assert.match(migration, /FORCE ROW LEVEL SECURITY/);
+  assert.doesNotMatch(migration, /allowed_tasks text\[\]/);
+  assert.match(capabilityMigration, /ADD COLUMN IF NOT EXISTS allowed_tasks text\[\]/);
+  assert.match(capabilityMigration, /tamv_federation_nodes_allowed_tasks_whitelist/);
+  assert.match(capabilityMigration, /tamv_federation_nodes_knowledge_f4/);
+  assert.match(capabilityMigration, /tamv_federation_nodes_isabella_f5/);
+  assert.match(capabilityMigration, /tamv_federation_jobs_knowledge_f4/);
+  assert.match(capabilityMigration, /tamv_federation_jobs_isabella_f5/);
   assert.match(migration, /app\.tamv_federation_code/);
   assert.match(migration, /BEFORE UPDATE OR DELETE ON public\.tamv_federation_events/);
   assert.match(migration, /BEFORE TRUNCATE ON public\.tamv_federation_events/);
@@ -59,10 +67,17 @@ test("los trabajos se reclaman con bloqueo concurrente, lease y filtro de capaci
   assert.match(runtime, /job\.dead_letter/);
 });
 
+test("los ejecutores de conocimiento e Isabella quedan ligados a F4 y F5", () => {
+  assert.match(runtime, /FEDERATION_TASK_WRONG_DOMAIN/);
+  assert.match(runtime, /knowledge\.lookup sólo puede ejecutarse en F4/);
+  assert.match(runtime, /isabella\.inference sólo puede ejecutarse en F5/);
+});
+
 test("el estado global comprueba cobertura viva de cada federación, no solo el total de nodos", () => {
   assert.match(statusRoute, /missingLiveFederations/);
   assert.match(statusRoute, /\.filter\(\(item\) => Number\(item\.liveNodes/);
   assert.match(statusRoute, /allFederationsLive/);
+  assert.match(statusRoute, /federations\.length === 7/);
   assert.match(runtime, /setDomainScope\(client, "\*"\)/);
 });
 
@@ -106,4 +121,28 @@ test("el overlay Compose crea siete instancias lógicas con identidad y montaje 
   assert.match(compose, /cap_drop: \[ALL\]/);
   assert.match(compose, /no-new-privileges:true/);
   assert.match(compose, /federation-egress/);
+});
+
+test("las capacidades de nodo las fija admin y un heartbeat no puede elevar privilegios", () => {
+  const registrationRoute = read("app/api/v1/federation/nodes/route.ts");
+  const heartbeatRoute = read("app/api/v1/federation/nodes/heartbeat/route.ts");
+  assert.match(registrationRoute, /allowedTasks: z\.array/);
+  assert.match(registrationRoute, /allowedTasks: parsed\.data\.allowedTasks/);
+  assert.match(runtime, /NODE_TASK_CAPABILITY_ESCALATION/);
+  assert.match(runtime, /allowed_tasks/);
+  assert.match(heartbeatRoute, /authenticated\.node\.allowedTasks\.includes/);
+});
+
+test("los secretos de cada executor sólo se inyectan en su federación", () => {
+  const f4 = compose.split("tamv-node-f4:")[1]?.split("tamv-node-f5:")[0] ?? "";
+  const f5 = compose.split("tamv-node-f5:")[1]?.split("tamv-node-f6:")[0] ?? "";
+  const f3 = compose.split("tamv-node-f3:")[1]?.split("tamv-node-f4:")[0] ?? "";
+  assert.match(f4, /TAMV_KNOWLEDGE_EXECUTOR_TOKEN/);
+  assert.doesNotMatch(f4, /TAMV_ISABELLA_EXECUTOR_TOKEN/);
+  assert.match(f5, /TAMV_ISABELLA_EXECUTOR_TOKEN/);
+  assert.doesNotMatch(f3, /TAMV_ISABELLA_EXECUTOR_TOKEN|TAMV_KNOWLEDGE_EXECUTOR_TOKEN/);
+});
+
+test("la respuesta vacía del claim es null y no se procesa como trabajo", () => {
+  assert.match(agent, /hasOwnProperty\.call\(data, "data"\)\) return data\.data/);
 });
