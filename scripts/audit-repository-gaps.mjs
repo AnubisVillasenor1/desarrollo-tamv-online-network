@@ -200,9 +200,9 @@ const assetPattern = /["'`](\/[^"'`\s]+\.(?:svg|png|jpg|jpeg|webp|gif|ico|json|b
   }
   const sequence = [...sequenceOwners.keys()].map(Number).sort((a, b) => a - b);
   const documentedGaps = new Map([
-    [51, {
+    [54, {
       resumeAt: 55,
-      reason: "the supplied canonical Isabella MLOps migration is numbered 0055; the 0051–0054 historical SQL files are absent from this checkout and must be recovered from the upstream migration ledger rather than fabricated as no-op files",
+      reason: "the supplied canonical Isabella MLOps migration is numbered 0055; the 0054 historical SQL file is absent from this checkout and must be recovered from the upstream migration ledger rather than fabricated as a no-op file",
     }],
   ]);
   let expectedSequence = 0;

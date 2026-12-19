@@ -9,6 +9,8 @@
  * - El correo solo se encola para cuentas con correo verificado.
  */
 
+import type { NotificationSoundCategory } from "./sounds.ts"
+
 export type NotificationType = "reply" | "report_resolved" | "moderation" | "accepted"
 
 export const NOTIFICATION_TYPES: readonly NotificationType[] = [
@@ -25,6 +27,12 @@ export type NotificationPreferences = Readonly<{
   emailAccepted: boolean
   emailModeration: boolean
   emailReportResolved: boolean
+  soundEnabled: boolean
+  soundSocial: boolean
+  soundMensajeria: boolean
+  soundSistema: boolean
+  soundEconomia: boolean
+  soundSeguridad: boolean
 }>
 
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = Object.freeze({
@@ -34,6 +42,12 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = Object.
   emailAccepted: true,
   emailModeration: true,
   emailReportResolved: true,
+  soundEnabled: true,
+  soundSocial: true,
+  soundMensajeria: true,
+  soundSistema: true,
+  soundEconomia: true,
+  soundSeguridad: true,
 })
 
 const PREFERENCE_KEYS = [
@@ -43,7 +57,29 @@ const PREFERENCE_KEYS = [
   "emailAccepted",
   "emailModeration",
   "emailReportResolved",
+  "soundEnabled",
+  "soundSocial",
+  "soundMensajeria",
+  "soundSistema",
+  "soundEconomia",
+  "soundSeguridad",
 ] as const satisfies readonly (keyof NotificationPreferences)[]
+
+const SOUND_PREFERENCE_KEY: Readonly<Record<NotificationSoundCategory, keyof NotificationPreferences>> = {
+  social: "soundSocial",
+  mensajeria: "soundMensajeria",
+  sistema: "soundSistema",
+  economia: "soundEconomia",
+  seguridad: "soundSeguridad",
+}
+
+/** Un sonido suena solo si el interruptor general y el de su categoría están activos. */
+export function isNotificationSoundEnabled(
+  preferences: NotificationPreferences,
+  category: NotificationSoundCategory,
+): boolean {
+  return preferences.soundEnabled && preferences[SOUND_PREFERENCE_KEY[category]]
+}
 
 export type NotificationPreferencePatch = {
   -readonly [K in keyof NotificationPreferences]?: NotificationPreferences[K]
@@ -121,6 +157,12 @@ export type NotificationPreferenceRow = Partial<{
   email_accepted: boolean | null
   email_moderation: boolean | null
   email_report_resolved: boolean | null
+  sound_enabled: boolean | null
+  sound_social: boolean | null
+  sound_mensajeria: boolean | null
+  sound_sistema: boolean | null
+  sound_economia: boolean | null
+  sound_seguridad: boolean | null
 }> | null | undefined
 
 export function preferencesFromRow(row: NotificationPreferenceRow): NotificationPreferences {
@@ -137,5 +179,11 @@ export function preferencesFromRow(row: NotificationPreferenceRow): Notification
       row.email_report_resolved,
       DEFAULT_NOTIFICATION_PREFERENCES.emailReportResolved,
     ),
+    soundEnabled: pick(row.sound_enabled, DEFAULT_NOTIFICATION_PREFERENCES.soundEnabled),
+    soundSocial: pick(row.sound_social, DEFAULT_NOTIFICATION_PREFERENCES.soundSocial),
+    soundMensajeria: pick(row.sound_mensajeria, DEFAULT_NOTIFICATION_PREFERENCES.soundMensajeria),
+    soundSistema: pick(row.sound_sistema, DEFAULT_NOTIFICATION_PREFERENCES.soundSistema),
+    soundEconomia: pick(row.sound_economia, DEFAULT_NOTIFICATION_PREFERENCES.soundEconomia),
+    soundSeguridad: pick(row.sound_seguridad, DEFAULT_NOTIFICATION_PREFERENCES.soundSeguridad),
   }
 }

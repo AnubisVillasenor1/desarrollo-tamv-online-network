@@ -13,7 +13,9 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const SELECT_PREFERENCES = `SELECT in_app_enabled, email_enabled, email_reply, email_accepted,
-       email_moderation, email_report_resolved
+       email_moderation, email_report_resolved,
+       sound_enabled, sound_social, sound_mensajeria, sound_sistema,
+       sound_economia, sound_seguridad
   FROM public.notification_preferences WHERE user_id = $1`;
 
 function payload(preferences: NotificationPreferences) {
@@ -56,8 +58,10 @@ export async function PATCH(request: Request) {
     await pool.query(
       `INSERT INTO public.notification_preferences
          (user_id, in_app_enabled, email_enabled, email_reply, email_accepted,
-          email_moderation, email_report_resolved, updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,now())
+          email_moderation, email_report_resolved,
+          sound_enabled, sound_social, sound_mensajeria, sound_sistema,
+          sound_economia, sound_seguridad, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now())
        ON CONFLICT (user_id) DO UPDATE SET
          in_app_enabled = EXCLUDED.in_app_enabled,
          email_enabled = EXCLUDED.email_enabled,
@@ -65,6 +69,12 @@ export async function PATCH(request: Request) {
          email_accepted = EXCLUDED.email_accepted,
          email_moderation = EXCLUDED.email_moderation,
          email_report_resolved = EXCLUDED.email_report_resolved,
+         sound_enabled = EXCLUDED.sound_enabled,
+         sound_social = EXCLUDED.sound_social,
+         sound_mensajeria = EXCLUDED.sound_mensajeria,
+         sound_sistema = EXCLUDED.sound_sistema,
+         sound_economia = EXCLUDED.sound_economia,
+         sound_seguridad = EXCLUDED.sound_seguridad,
          updated_at = now()`,
       [
         session.user.id,
@@ -74,6 +84,12 @@ export async function PATCH(request: Request) {
         next.emailAccepted,
         next.emailModeration,
         next.emailReportResolved,
+        next.soundEnabled,
+        next.soundSocial,
+        next.soundMensajeria,
+        next.soundSistema,
+        next.soundEconomia,
+        next.soundSeguridad,
       ],
     );
     return apiJson(payload(next));
