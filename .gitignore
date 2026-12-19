@@ -50,3 +50,7 @@ __pycache__/
 
 # Pinned Auth0 agent skill is restored by pnpm skills:auth0:install; do not commit generated third-party copy.
 /.agents/skills/auth0/
+
+# Generated from an authenticated Undermind export; never commit private source bundles or generated retrieval artifacts.
+/data/isabella/research-corpus.jsonl
+/data/research/undermind/sync-report.json
