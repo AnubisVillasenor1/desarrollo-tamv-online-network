@@ -9,6 +9,8 @@ import {
   transitionContribution,
   validateGovernanceDecision,
   validateCompatibilityContract,
+  verifyArtifactHash,
+  sha256Hex,
 } from "../lib/isabella/biblio-graph/governance-v1.ts";
 
 test("SPDX expressions accept a known license and reject ambiguous or unknown identifiers", () => {
@@ -143,4 +145,11 @@ test("compatibility contracts require independently versioned numeric schemas", 
     version: "latest",
     compatibility: { graphSchema: "next" },
   }).valid, false);
+});
+
+test("artifact digest is checked against actual bytes, not only manifest shape", () => {
+  const bytes = Buffer.from("TAMV artifact bytes", "utf8");
+  const manifest = { artifactHashSha256: sha256Hex(bytes) };
+  assert.equal(verifyArtifactHash(manifest, bytes), true);
+  assert.equal(verifyArtifactHash(manifest, Buffer.from("tampered", "utf8")), false);
 });
