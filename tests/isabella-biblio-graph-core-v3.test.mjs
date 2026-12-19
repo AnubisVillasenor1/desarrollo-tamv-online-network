@@ -46,6 +46,7 @@ test("scientific edges require evidence and compatible endpoint types", async ()
   const graph = new BiblioGraphCoreV3(authorization(), "policy-v1");
   await graph.registerEntity("principal-1", entity("claim-1", "CLAIM"));
   await graph.registerEntity("principal-1", entity("paper-1", "PAPER"));
+  await graph.registerEntity("principal-1", entity("evidence-1", "EVIDENCE"));
   await assert.rejects(() => graph.proposeEdge("principal-1", {
     sourceId: "paper-1", targetId: "claim-1", relation: "SUPPORTS", direction: "DIRECTED",
     weight: 0.9, evidenceIds: [], provenanceId: "prov-1",
