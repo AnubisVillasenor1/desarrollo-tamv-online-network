@@ -151,7 +151,13 @@ function buildWorldLayout(graph: Graph) {
     atoms.push(node)
     byId.set(atom.id, node)
   })
-  return { domains, atoms, byId }
+  return {
+    domains,
+    atoms,
+    byId,
+    domainById: new Map(graph.domains.map((domain) => [domain.id, domain])),
+    atomById: new Map(graph.atoms.map((atom) => [atom.id, atom])),
+  }
 }
 function localized(es: string, en: string, locale: Locale) {
   return locale === "en" ? en : es
@@ -595,8 +601,8 @@ export function Hcu3DCanvas({
       const visibleAtoms = new Set(current.visibleAtomIds)
       const visibleEdges = new Set(current.visibleEdgeIds)
       const focusDomain = focusDomainRef.current
-      const domainById = new Map(currentGraph.domains.map((domain) => [domain.id, domain]))
-      const atomById = new Map(currentGraph.atoms.map((atom) => [atom.id, atom]))
+      const domainById = currentLayout.domainById
+      const atomById = currentLayout.atomById
 
       currentLayout.atoms.forEach((node) => {
         const domainNode = currentLayout.byId.get(node.domainId)
@@ -1014,19 +1020,31 @@ export function Hcu3DCanvas({
       const nextShell: ShellSatellite | "user" | null = satHit ? satHit.satellite : userHit ? "user" : null
       if (hoverShellRef.current !== nextShell) {
         hoverShellRef.current = nextShell
-        canvas.style.cursor = nextShell ? "help" : "grab"
         requestRender()
       }
       const selection = nextShell ? null : pick(point)
       const hoverId = selection?.id ?? null
       if (hoverIdRef.current !== hoverId) {
         hoverIdRef.current = hoverId
-        canvas.style.cursor = hoverId ? "pointer" : "grab"
+        requestRender()
+      }
+      // El cursor se decide una sola vez: antes, el segundo bloque pisaba el
+      // cursor "help" de los satélites con "grab" en el mismo movimiento.
+      const nextCursor = nextShell ? "help" : hoverId ? "pointer" : "grab"
+      if (canvas.style.cursor !== nextCursor) canvas.style.cursor = nextCursor
+    }
+    const onPointerLeave = () => {
+      if (drag || pinch) return
+      if (hoverIdRef.current !== null || hoverShellRef.current !== null) {
+        hoverIdRef.current = null
+        hoverShellRef.current = null
+        canvas.style.cursor = "grab"
         requestRender()
       }
     }
     const onPointerUp = (event: PointerEvent) => {
       activePointers.delete(event.pointerId)
+      if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId)
       if (pinch) {
         if (activePointers.size < 2) pinch = null
         drag = null
@@ -1066,9 +1084,13 @@ export function Hcu3DCanvas({
       pageVisible = document.visibilityState !== "hidden"
       if (pageVisible) requestRender()
     }
+    const onWindowResize = () => {
+      resize()
+      requestRender()
+    }
     const resizeObserver = "ResizeObserver" in window ? new ResizeObserver(() => { resize(); requestRender() }) : null
     resizeObserver?.observe(stage)
-    window.addEventListener("resize", resize)
+    window.addEventListener("resize", onWindowResize)
     document.addEventListener("visibilitychange", onVisibilityChange)
     if ("IntersectionObserver" in window) {
       intersectionObserver = new IntersectionObserver((entries) => {
@@ -1082,6 +1104,7 @@ export function Hcu3DCanvas({
     canvas.addEventListener("pointermove", onPointerMove)
     canvas.addEventListener("pointerup", onPointerUp)
     canvas.addEventListener("pointercancel", onPointerUp)
+    canvas.addEventListener("pointerleave", onPointerLeave)
     canvas.addEventListener("wheel", onWheel, { passive: false })
     canvas.addEventListener("keydown", onKeyDown)
 
@@ -1094,12 +1117,13 @@ export function Hcu3DCanvas({
       if (frameId !== null) window.cancelAnimationFrame(frameId)
       resizeObserver?.disconnect()
       intersectionObserver?.disconnect()
-      window.removeEventListener("resize", resize)
+      window.removeEventListener("resize", onWindowResize)
       document.removeEventListener("visibilitychange", onVisibilityChange)
       canvas.removeEventListener("pointerdown", onPointerDown)
       canvas.removeEventListener("pointermove", onPointerMove)
       canvas.removeEventListener("pointerup", onPointerUp)
       canvas.removeEventListener("pointercancel", onPointerUp)
+      canvas.removeEventListener("pointerleave", onPointerLeave)
       canvas.removeEventListener("wheel", onWheel)
       canvas.removeEventListener("keydown", onKeyDown)
       requestRenderRef.current = null

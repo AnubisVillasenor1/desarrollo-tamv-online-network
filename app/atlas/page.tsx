@@ -11,6 +11,7 @@ import { MindMap } from "@/components/visuals/mind-map"
 import { TelemetryDeck } from "@/components/visuals/telemetry"
 import { WebVitalsDeck } from "@/components/visuals/web-vitals-deck"
 import { MermaidDiagram } from "@/components/visuals/mermaid-diagram"
+import { KnowledgeConstellation } from "@/components/knowledge/knowledge-constellation"
 import { SectionAudioGuide } from "@/components/shared/section-audio-guide"
 import { graphs, mindMaps, plates, videos } from "@/lib/visuals/catalog"
 import { resolveLocale } from "@/lib/i18n"
@@ -126,6 +127,21 @@ export default async function AtlasPage({ searchParams }: { searchParams: Search
               ? "Los grafos 09 y 10 viven en el panel de observabilidad de arriba: son mediciones de esta instancia, no ilustraciones."
               : "Graphs 09 and 10 live in the observability deck above: they are measurements from this instance, not illustrations."}
           </p>
+        </div>
+      </section>
+
+      <section className="section atlas-section" id="constelacion">
+        <div className="container">
+          <header className="atlas-head">
+            <p className="eyebrow">{es ? "CONSTELACIÓN 3D" : "3D CONSTELLATION"}</p>
+            <h2>{es ? "El grafo público de conocimiento en tres dimensiones" : "The public knowledge graph in three dimensions"}</h2>
+            <p>
+              {es
+                ? "Una lectura espacial del grafo JSON-LD público: cada nodo es un registro versionado y cada línea una relación explícita. Los cúmulos agrupan registros por tipo; la geometría es una ayuda de lectura, no una medición."
+                : "A spatial reading of the public JSON-LD graph: every node is a versioned record and every line an explicit relation. Clusters group records by type; geometry is a reading aid, not a measurement."}
+            </p>
+          </header>
+          <KnowledgeConstellation locale={locale} />
         </div>
       </section>
 

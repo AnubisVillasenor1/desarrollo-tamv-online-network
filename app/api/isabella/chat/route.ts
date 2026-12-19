@@ -226,6 +226,7 @@ export async function POST(request: Request) {
       governance?: { decision?: unknown; requiresHumanReview?: unknown };
       research?: { status?: unknown; corpusSha256?: unknown; chunksSearched?: unknown; citations?: unknown; note?: unknown };
       audit?: { request_digest?: unknown; response_digest?: unknown; redactions?: unknown; timestamp?: unknown };
+      research?: { status?: unknown; corpusSha256?: unknown; chunksSearched?: unknown; citations?: unknown; note?: unknown };
     };
   };
   if (record.success !== true || typeof record.data?.content !== "string") {

@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Activity, ArrowUpRight, BookOpen, Database, FileSearch, GitBranch, Layers3, Network, RefreshCw, Search, ShieldCheck } from "lucide-react"
 import type { Locale } from "@/lib/i18n"
+import { KnowledgeGraph3D } from "@/components/knowledge/knowledge-graph-3d"
 
 type GraphNode = {
   "@id": string
@@ -75,6 +76,7 @@ export function PublicKnowledgeExplorer({ locale }: { locale: Locale }) {
   const [typeFilter, setTypeFilter] = useState("all")
   const [selectedId, setSelectedId] = useState("")
   const [reload, setReload] = useState(0)
+  const [view, setView] = useState<"3d" | "list">("3d")
 
   const loadGraph = useCallback(async (signal: AbortSignal) => {
     setLoading(true)
@@ -116,6 +118,10 @@ export function PublicKnowledgeExplorer({ locale }: { locale: Locale }) {
     })
   }, [graphNodes, query, typeFilter, english])
   const visibleNodes = filtered.slice(0, 120)
+  const visibleRelations = useMemo(() => {
+    const visibleIds = new Set(visibleNodes.map((node) => node["@id"]))
+    return relations.filter((relation) => Boolean(relation.subject && relation.object && visibleIds.has(relation.subject) && visibleIds.has(relation.object)))
+  }, [relations, visibleNodes])
   const related = useMemo(() => {
     if (!selected) return []
     return relations.flatMap<RelatedGraphRecord>((relation) => {
@@ -177,7 +183,13 @@ export function PublicKnowledgeExplorer({ locale }: { locale: Locale }) {
       <div className="knowledge-browser-panel">
         <div className="knowledge-browser-panel__heading">
           <div><p className="eyebrow">{english ? "INDEX / QUERY" : "ÍNDICE / CONSULTA"}</p><h3>{english ? "Browse graph records" : "Explorar registros del grafo"}</h3></div>
-          <button type="button" className="knowledge-icon-button" onClick={() => setReload((value) => value + 1)} disabled={loading} aria-label={english ? "Reload graph" : "Recargar grafo"} title={english ? "Reload graph" : "Recargar grafo"}><RefreshCw size={17} aria-hidden="true" /></button>
+          <div className="knowledge-browser-panel__actions">
+            <div className="knowledge-view-toggle" role="group" aria-label={english ? "Visualization mode" : "Modo de visualización"}>
+              <button type="button" className={view === "3d" ? "is-active" : ""} aria-pressed={view === "3d"} onClick={() => setView("3d")}>{english ? "3D constellation" : "Constelación 3D"}</button>
+              <button type="button" className={view === "list" ? "is-active" : ""} aria-pressed={view === "list"} onClick={() => setView("list")}>{english ? "List" : "Lista"}</button>
+            </div>
+            <button type="button" className="knowledge-icon-button" onClick={() => setReload((value) => value + 1)} disabled={loading} aria-label={english ? "Reload graph" : "Recargar grafo"} title={english ? "Reload graph" : "Recargar grafo"}><RefreshCw size={17} aria-hidden="true" /></button>
+          </div>
         </div>
         <label className="knowledge-search">
           <Search size={17} aria-hidden="true" />
@@ -194,7 +206,12 @@ export function PublicKnowledgeExplorer({ locale }: { locale: Locale }) {
         <div className="knowledge-results-heading"><span>{english ? "Matching records" : "Registros coincidentes"}</span><strong>{filtered.length.toLocaleString(english ? "en-US" : "es-MX")}</strong></div>
         {loading && <p className="knowledge-state-message"><Activity size={17} aria-hidden="true" /> {english ? "Loading the public knowledge graph…" : "Cargando el grafo público de conocimiento…"}</p>}
         {!loading && error && <div className="knowledge-state-message knowledge-state-message--error"><p>{error}</p><button type="button" className="knowledge-action knowledge-action--dark" onClick={() => setReload((value) => value + 1)}>{english ? "Try again" : "Reintentar"}</button></div>}
-        {!loading && !error && <div className="knowledge-record-list">
+        {!loading && !error && view === "3d" && <div className="knowledge-3d-panel">
+          <KnowledgeGraph3D nodes={visibleNodes} relations={visibleRelations} selectedId={selectedId} onSelect={setSelectedId} locale={locale} />
+          {filtered.length > visibleNodes.length && <p className="knowledge-list-cap">{english ? `The constellation shows the first 120 of ${filtered.length} results. Refine the search to narrow the field.` : `La constelación muestra los primeros 120 de ${filtered.length} resultados. Refina la búsqueda para reducir el campo.`}</p>}
+          {filtered.length === 0 && <p className="knowledge-state-message">{english ? "No records match this query." : "Ningún registro coincide con la consulta."}</p>}
+        </div>}
+        {!loading && !error && view === "list" && <div className="knowledge-record-list">
           {visibleNodes.map((node) => <button type="button" key={node["@id"]} className={selectedId === node["@id"] ? "knowledge-record is-selected" : "knowledge-record"} onClick={() => setSelectedId(node["@id"])}>
             <span className="knowledge-record__type">{displayType(node["@type"], english)}</span>
             <strong>{node.name ?? node["@id"]}</strong>

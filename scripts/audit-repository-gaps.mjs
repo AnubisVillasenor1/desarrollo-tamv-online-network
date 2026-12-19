@@ -7,7 +7,7 @@ import { LEGACY_SEQUENCE_COLLISIONS } from "./db-migration-contract.mjs";
 const ROOT = process.cwd();
 const EXCLUDED_DIRS = new Set(["node_modules", ".next", ".git", ".vercel", "coverage", "dist"]);
 const RUNTIME_ENV = new Set([
-  "NODE_ENV", "CI", "PORT", "TZ", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_REGION",
+  "NODE_ENV", "CI", "TAMV_TEST_CONFIG_INT", "PORT", "TZ", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_REGION",
   "NEXT_RUNTIME", "NEXT_PHASE", "NEXT_PUBLIC_VERCEL_ENV", "NEXT_PUBLIC_VERCEL_URL",
   "GITHUB_REPOSITORY_OWNER", "GITHUB_SHA", "GITHUB_REF_NAME",
   "VERCEL_GIT_COMMIT_SHA", "VERCEL_GIT_COMMIT_REF", "VERCEL_PROJECT_PRODUCTION_URL",
@@ -199,11 +199,28 @@ const assetPattern = /["'`](\/[^"'`\s]+\.(?:svg|png|jpg|jpeg|webp|gif|ico|json|b
     }
   }
   const sequence = [...sequenceOwners.keys()].map(Number).sort((a, b) => a - b);
-  for (let index = 0; index < sequence.length; index += 1) {
-    if (sequence[index] !== index) {
-      add("high", "migration-sequence-gap", `migration sequence is missing ${String(index).padStart(4, "0")} before ${String(sequence[index]).padStart(4, "0")}`);
-      break;
+  const documentedGaps = new Map([
+    [54, {
+      resumeAt: 55,
+      reason: "the supplied canonical Isabella MLOps migration is numbered 0055; the 0054 historical SQL file is absent from this checkout and must be recovered from the upstream migration ledger rather than fabricated as a no-op file",
+    }],
+  ]);
+  let expectedSequence = 0;
+  for (const sequenceNumber of sequence) {
+    if (sequenceNumber !== expectedSequence) {
+      const documentedGap = documentedGaps.get(expectedSequence);
+      if (documentedGap && sequenceNumber === documentedGap.resumeAt) {
+        add("medium", "documented-migration-sequence-gap",
+          "migration sequence " + String(expectedSequence).padStart(4, "0") + "–" +
+          String(sequenceNumber - 1).padStart(4, "0") + " is explicitly documented: " + documentedGap.reason);
+      } else {
+        add("high", "migration-sequence-gap",
+          "migration sequence is missing " + String(expectedSequence).padStart(4, "0") +
+          " before " + String(sequenceNumber).padStart(4, "0"));
+        break;
+      }
     }
+    expectedSequence = sequenceNumber + 1;
   }
 
   const counts = {

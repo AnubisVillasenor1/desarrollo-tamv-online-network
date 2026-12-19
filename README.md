@@ -21,9 +21,9 @@
 
 ## Corte de análisis y veredicto
 
-**Corte:** 17 de diciembre de 2026, noche (America/Mexico_City). **Base analizada:** `main` `633a340`, después de fusionar los PR #36, #39, #40, #41, #37 y #35. El único PR abierto al corte es el #38. Este README describe el árbol de ese commit y separa código, pruebas, integración y despliegue; no convierte una ruta, una migración o un documento en evidencia de producción.
+**Corte:** 18 de diciembre de 2026 (America/Mexico_City). **Base analizada:** rama `feat/undermind-github-live-bridge-2026-12-18`, que incorpora `main` y el incremento de ML soberano de Isabella (módulos `lib/isabella/aibom-generator.ts`, `policy-evaluator.ts`, `drift-detector.ts`, `svp-execution-gate.ts`, `watermark.ts`, `heartbeat-integration.ts`, `mlops-worker.ts`; rutas `app/api/v2/msr/isabella` y `app/api/v2/msr/verify-document`; script `scripts/isabella-watermark.mjs`). Este README describe el árbol de ese corte y separa código, pruebas, integración y despliegue; no convierte una ruta, una migración o un documento en evidencia de producción.
 
-**Veredicto estricto:** TAMV tiene una base de código amplia, cableada y probada en múltiples frentes, pero **no está verificado como producción actual**. La preparación comprobable desde el repositorio es **65/100 (65 %)** según la rúbrica versionada; el despliegue verificado del SHA actual es **0/8 compuertas (0 %)** porque no consta proyecto Vercel accesible para este commit, CI integral verde del candidato, migraciones aplicadas a la base objetivo, secretos de producción validados, smoke en staging, smoke en producción del SHA actual, restauración de respaldo probada ni alertas/rollback ejercitados. Las cifras no se mezclan: cada porcentaje de este README declara numerador, denominador, fecha y alcance.
+**Veredicto estricto:** TAMV tiene una base de código amplia, cableada y probada en múltiples frentes, pero **no está verificado como producción actual**. La preparación comprobable desde el repositorio es **65/100 (65 %)** según la rúbrica versionada; el despliegue verificado del SHA actual es **0/8 compuertas (0 %)** porque no consta proyecto Vercel accesible para este commit, CI integral verde del candidato, migraciones aplicadas a la base objetivo, secretos de producción validados, smoke en staging, smoke en producción del SHA actual, restauración de respaldo probada ni alertas/rollback ejercitados. Las cifras no se mezclan: cada porcentaje de este README declara numerador, denominador, fecha y alcance. El incremento de ML de Isabella se verificó con pruebas automatizadas y auditoría estática local; **no** se declara migración aplicada, secreto configurado, nodo federado vivo ni despliegue productivo.
 
 La denominación oficial del ecosistema es **METAVERSO TAMV**. UTAMV funciona exclusivamente como academia y red de ciencia abierta: no opera como institución escolarizada con RVOE ni emite títulos o cédulas profesionales estatales. El modelo canónico es heptafederado, con siete federaciones F1–F7; coexisten perfiles históricos y operativos cuya equivalencia no está aprobada, por lo que este README identifica el perfil cuando importa.
 
@@ -36,7 +36,7 @@ La denominación oficial del ecosistema es **METAVERSO TAMV**. UTAMV funciona ex
 | Instalar y validar localmente | [Inicio rápido](#inicio-rápido) |
 | Revisar porcentajes y bloqueos | [Avance real y rúbricas](#avance-real-y-rúbricas-de-producción-y-despliegue) |
 | Operar las siete federaciones | [Runtime heptafederado v2](docs/architecture/tamv-heptafederation-runtime-v2.md) · [Reconciliación federada](docs/architecture/federation-reconciliation.md) · [Registro canónico v2](docs/architecture/federation-canonical-registry-v2.md) |
-| Revisar Isabella, ML y gobernanza | [Gobernanza Isabella](docs/architecture/isabella-governance-core.md) · [ML nativo](docs/architecture/isabella-native-ml-runtime.md) · [SVP y auditoría estática](docs/architecture/isabella-svp-static-audit.md) |
+| Revisar Isabella, ML y gobernanza | [Gobernanza Isabella](docs/architecture/isabella-governance-core.md) · [ML nativo](docs/architecture/isabella-native-ml-runtime.md) · [MLOps soberano](docs/architecture/isabella-mlops-governance.md) · [SVP y auditoría estática](docs/architecture/isabella-svp-static-audit.md) |
 | Revisar MSR y BookPI | [MSR v2](docs/architecture/msr-v2.md) · [API transaccional](docs/architecture/msr-v2-transactional-api.md) · [Estado MSR-F](docs/architecture/msr-f-v2-estado-2026-12-12.md) |
 | Revisar adjuntos implementados | [Implementación de adjuntos](docs/adjuntos-implementacion-2026-12-13.md) |
 | Consultar migraciones | [Contrato de migraciones](docs/database/migrations.md) |
@@ -59,20 +59,20 @@ No es, por el solo hecho de existir este código:
 
 ## Análisis total del árbol actual
 
-Conteos estáticos del árbol `633a340`, excluyendo `.git`, `node_modules` y `.next`. Son inventario, no porcentaje de funcionamiento.
+Conteos estáticos del árbol al corte del 18 de diciembre de 2026, excluyendo `.git`, `node_modules` y `.next`. Son inventario, no porcentaje de funcionamiento.
 
 | Superficie | Conteo observado | Lectura correcta |
 |---|---:|---|
-| Archivos versionados en el árbol analizado | 4.134 | Tamaño del monorepo; incluye un servicio Isabella vendorizado muy grande |
-| Páginas Next.js (`app/**/page.tsx`) | 89 | Superficies de interfaz declaradas en rutas |
-| Route Handlers (`app/api/**/route.ts`) | 180 | Endpoints implementados como archivos; no todos tienen prueba de ejecución |
-| Componentes React en `components/` | 153 archivos `.tsx` | Biblioteca de interfaz; conexión y uso varían por componente |
-| Módulos TypeScript en `lib/` | 284 archivos `.ts`/`.tsx` | Dominio, seguridad, datos, gobernanza y servicios internos |
-| Migraciones SQL | 55 archivos, numeración 0000–0050 | Esquema versionado; no prueba aplicación en producción |
-| Archivos de test raíz | 244 `tests/*.test.mjs` + 1 en `scripts/tests/` | Inventario de suites; el número de casos depende de la corrida |
-| Documentos Markdown en `docs/` | 303 | Especificaciones, auditorías, contratos y runbooks |
-| Claves en `.env.example` | 159 nombres únicos | Contrato de configuración; no prueba valores productivos |
-| Workflows GitHub | 14 | CI, CodeQL, secretos, licencias, Isabella, PQC, Vercel y otros |
+| Archivos versionados en el árbol analizado | 4.233 | Tamaño del monorepo; incluye un servicio Isabella vendorizado muy grande |
+| Páginas Next.js (`app/**/page.tsx`) | 90 | Superficies de interfaz declaradas en rutas |
+| Route Handlers (`app/api/**/route.ts`) | 193 | Endpoints implementados como archivos; no todos tienen prueba de ejecución |
+| Componentes React en `components/` | 159 archivos `.tsx` | Biblioteca de interfaz; conexión y uso varían por componente |
+| Módulos TypeScript en `lib/` | 311 archivos `.ts`/`.tsx` | Dominio, seguridad, datos, gobernanza y servicios internos |
+| Migraciones SQL | 61 archivos, numeración 0000–0057 | Esquema versionado; no prueba aplicación en producción |
+| Archivos de test raíz | 266 `tests/*.test.mjs` + 4 en `scripts/tests/` | Inventario de suites; el número de casos depende de la corrida |
+| Documentos Markdown en `docs/` | 311 | Especificaciones, auditorías, contratos y runbooks |
+| Claves en `.env.example` | 183 nombres únicos | Contrato de configuración; no prueba valores productivos |
+| Workflows GitHub | 16 | CI, CodeQL, secretos, licencias, Isabella, PQC, Vercel y otros |
 | Servicios en `services/` | 4 | `citemesh-sfu`, `federation-node`, `isabella`, `latido-g` |
 
 La auditoría del 17 de diciembre sobre la base anterior encontró 0 TODO/FIXME reales en `app/`/`lib/`, 0 enlaces muertos en las superficies auditadas, 0 formularios sin destino y 0 mocks presentados como reales. La deuda principal no era de stubs: era cableado incompleto, duplicación entre subproyectos, taxonomías federadas divergentes, derivados que derivan entre ramas y compuertas externas sin cerrar. La misión posterior reparó sintaxis que rompía build/tests, conectó componentes restaurados, implementó notificaciones, mejoró HCU e Isabella ML, inventarió el puente quantum y fusionó federación, adjuntos, gobernanza UX, malla nativa y CITEMESH.
@@ -141,12 +141,40 @@ Isabella tiene varias superficies con niveles distintos:
 
 - **Respuesta local con fuentes:** recuperación léxica/ORION sobre corpus versionado, citas y fallback declarado. La misión midió en local búsqueda p50 de 283,5 ms a 3,9 ms y respuesta extractiva p50 de 9,8 ms a 1,2 ms; son cifras de esa máquina y corrida, no SLA de producción.
 - **ML nativo:** registro, consentimientos de entrenamiento, revisión, inferencia y arnés `pnpm isabella:ml-eval` con casos fijos. No equivale a un modelo fundacional propio entrenado.
-- **SVP y auditoría estática:** `lib/isabella/svp-gate.ts` y `lib/isabella/static-audit.ts` implementan compuerta y auditoría AST sin ejecutar código candidato. CLI `pnpm isabella:static-audit`; endpoint `POST /api/isabella/svp/audit` con mismo origen, rate limit y límite de cuerpo.
+- **MLOps soberano (F1–F7):** registro gobernado con AIBOM SPDX 3.0 firmado Ed25519, promoción con quórum heptafederado, drift KS/PSI/MMD con cuarentena automática, cola durable con leases y fencing, inferencia gobernada por la ecuación ALLOW y recibos criptográficos encadenados. Detalle en [MLOps soberano de Isabella](#mlops-soberano-de-isabella--implementación-real).
+- **ILWP (marca de agua criptográfica):** marca de agua invisible de ancho cero + recibo Ed25519 + verificación en `POST /api/v2/msr/verify-document` y CLI `pnpm isabella:watermark`.
+- **SVP y auditoría estática:** `lib/isabella/svp-gate.ts`, `lib/isabella/svp-execution-gate.ts` y `lib/isabella/static-audit.ts` implementan compuerta y auditoría AST sin ejecutar código candidato. CLI `pnpm isabella:static-audit`; endpoint `POST /api/isabella/svp/audit` con mismo origen, rate limit y límite de cuerpo.
 - **Generativo externo:** chat y guía pueden usar modelo externo si se configura proveedor/modelo; sin esa configuración deben fallar cerrado o declarar fallback.
 - **F5 federado:** chat asíncrono con sesión, consentimiento y decisión M.U.O. antes de encolar inferencia; el nodo F5 llama a Vercel AI Gateway solo con token/modelo configurados y flag de ejecución federada activo.
 - **Servicio `services/isabella/`:** runtime amplio y propietario, con ciclo propio. Su presencia y tamaño no prueban despliegue ni equivalencia con el Isabella local de `lib/isabella/`.
 
 CROWN se usa como arbitraje de gobernanza con veredictos fail-closed. El sexto factor `V = VALIDITY` circula como **propuesta no aprobada por Edwin**; no debe presentarse como definición cerrada ni como aprobación institucional.
+
+### MLOps soberano de Isabella — implementación real
+
+El motor de ML de Isabella se implementó como runtime real, no como simulación. Cada pieza tiene código, prueba automatizada y límite declarado:
+
+| Componente | Archivo | Qué hace de forma real | Límite |
+|---|---|---|---|
+| Entrenamiento nativo | `lib/isabella/native-ml.ts` | Regresión logística estandarizada con gradiente descendente, L2, holdout determinista, métricas accuracy/precision/recall/F1/log-loss, hash SHA-256 del dataset y del artefacto | Clasificación binaria acotada; no es un LLM ni un modelo fundacional |
+| Vectorizador nativo | `lib/isabella/text-vectorizer.ts` | TF-IDF de unigramas con normalización Unicode, vocabulario acotado a 64 términos, artefacto con hash | Representación de texto local; no sustituye al proveedor generativo |
+| Consentimiento | `migrations/0031_isabella_ml_training_consents.sql` + `POST /api/v1/isabella/ml/train` | Verifica fila activa por `consentRef`, territorio, dataset, propósito y SHA-256 exacto del dataset | La concesión se provisiona por proceso administrativo de confianza; no hay endpoint público para crearla |
+| Aprobación humana | `POST /api/v1/isabella/ml/models/[id]/approve` | Revisión transaccional con revisor fijado en servidor, justificación y hash de decisión | Atestación de aplicación; no es firma criptográfica ni CROWN |
+| Registro gobernado | `POST /api/v1/isabella/ml/registry` + `lib/isabella/aibom-generator.ts` | Verifica AIBOM JSON-LD SPDX 3.0 con firma Ed25519 contra clave pública autorizada; vincula UUID gobernado con `native_model_id`; deja el modelo en `DRAFT` inactivo | No activa el modelo; no descarga artefactos de URLs arbitrarias |
+| Promoción | `POST /api/v1/isabella/ml/models/[id]/promote` + `scripts/isabella-hepta-vote.mjs` | Transiciones controladas; `CANARY`, `PRODUCTION` y `ROLLED_BACK` exigen siete votos Ed25519 frescos F1–F7; `PRODUCTION` exige hash coincidente con el artefacto nativo aprobado | Requiere nodos activos en `tamv_federation_nodes`; sin ellos falla cerrado |
+| Drift | `POST /api/v1/isabella/ml/drift` + `lib/isabella/drift-detector.ts` | KS con p-valor asintótico, PSI y MMD RBF por característica; persiste eventos y pone el modelo en `QUARANTINED` si detecta drift | Señal estadística por característica; no es certificación de calidad, sesgo ni causalidad |
+| Cola durable | `POST /api/v1/isabella/ml/jobs` + `lib/isabella/mlops-worker.ts` + `scripts/isabella-ml-worker.mjs` | `FOR UPDATE SKIP LOCKED`, leases con vencimiento, fencing token, reintentos con backoff, dead-letter y resultado con digest | Requiere worker persistente y tokens separados |
+| Inferencia gobernada | `POST /api/v1/isabella/ml/predict` + `POST /api/v2/msr/isabella` | Exige modelo `PRODUCTION` activo, AIBOM verificado, hash coincidente, heartbeat F1–F7 ≤ 120 s, PSI ≤ 0.25 y auditoría estática atestiguada; escribe recibo antes de responder | Sin secretos, base o atestación falla cerrado |
+| Política ALLOW | `lib/isabella/policy-evaluator.ts` + `lib/isabella/mlops-policy.ts` | `ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY`; cualquier factor en 0 deniega | Los factores se derivan en servidor; no se confía en valores del cliente |
+| Compuerta SVP | `lib/isabella/svp-execution-gate.ts` + `lib/isabella/static-audit.ts` | Verifica air-gap, límite de memoria y auditoría AST sin ejecutar el payload | PASS solo significa que las reglas configuradas no coincidieron |
+| Recibos | `lib/isabella/mlops-store.ts` + `migrations/0055_isabella_mlops_governance.sql` | Recibos append-only con triggers SQL, encadenados por `prev_receipt_hash`, firmados Ed25519 | La resistencia frente a un administrador de base requiere checkpoints independientes |
+| Heartbeat | `lib/isabella/heartbeat-integration.ts` | Circuit breaker de latidos por nodo con umbral de 120 s; registro vacío no es operativo | En memoria; la fuente de verdad es `tamv_federation_nodes` |
+| ILWP | `lib/isabella/watermark.ts` + `scripts/isabella-watermark.mjs` + `POST /api/v2/msr/verify-document` | Marca de agua invisible de ancho cero (U+200B/U+200C/U+200D) + recibo SHA-256/Ed25519; veredictos `AUTHENTIC`, `TAMPERED`, `NOT_GENERATED_BY_ISABELLA`, `SIGNATURE_INVALID` | La capa embebida se pierde si se eliminan los caracteres de ancho cero; por eso existe el recibo externo MSR |
+| Auditoría estática | `scripts/isabella-ml-static-audit.mjs` | Audita 22 archivos del runtime ML con reglas AST y genera atestación SHA-256; `pnpm build` la re-ejecuta | Heurística declarada; no es certificación de seguridad general |
+
+**Verificación local de este incremento:** `pnpm typecheck` sin errores; 64/64 pruebas de las suites ML en verde (incluidas 10 nuevas en `tests/isabella-mlops-runtime.test.mjs`); auditoría estática ML con 22 archivos y 0 violaciones; `pnpm isabella:ml-eval` y `pnpm isabella:static-audit` disponibles. Estas cifras son de esta corrida local y no equivalen a despliegue ni a migración aplicada.
+
+**Secretos nuevos (solo servidor):** `ISABELLA_ML_ACTOR_PUBLIC_KEY_HEX` (clave pública Ed25519 del actor para `POST /api/v2/msr/isabella`), `ISABELLA_WATERMARK_PUBLIC_KEY_HEX` y `ISABELLA_WATERMARK_SIGNING_PRIVATE_KEY_PEM` (ILWP). Sin ellos, las rutas correspondientes responden 503 fail-closed.
 
 ### Las siete federaciones
 
@@ -217,24 +245,24 @@ Los 16 adjuntos quedaron implementados o reconciliados sin duplicar lo que ya ex
 
 El corpus Isabella/ORION se genera desde documentos versionados y derivados reproducibles. La regeneración de presentación y corpus debe hacerse en orden canónico con `pnpm derived:build` y verificarse con `pnpm derived:check`; si una rama cambia documentos fuente, los derivados pueden derivar y CI debe marcarlo. El conteo histórico de 1.828/1.829 documentos depende del corte y de la regeneración; no certifica verdad, derechos ni cobertura completa.
 
-Migraciones: **55 archivos** de `0000` a `0050`. Hitos recientes: `0045` M.U.O., `0046` leases de outbox MSR, `0047` runtime heptafederado, dos `0048` (CITEMESH y notificaciones), `0049` capacidades de nodo federado y `0050` marketplace. Existen colisiones históricas de prefijo en `0016`, `0017`, `0031` y `0048`; están registradas como excepciones o deben reconciliarse en el contrato antes de promover. No renombres migraciones aplicadas para hacer pasar un chequeo: el historial y los checksums mandan.
+Migraciones: **61 archivos** de `0000` a `0057`. Hitos recientes: `0045` M.U.O., `0046` leases de outbox MSR, `0047` runtime heptafederado, dos `0048` (CITEMESH y notificaciones), `0049` capacidades de nodo federado, `0050` marketplace, `0051` sesiones de agente, `0052` estado autorizado de recibos MSR, `0053` auditoría de retención MSR, `0055` gobernanza MLOps de Isabella, `0056` vínculo de artefacto nativo y `0057` preferencias de sonido de notificaciones. Existen colisiones históricas de prefijo en `0016`, `0017`, `0031` y `0048`; están registradas como excepciones o deben reconciliarse en el contrato antes de promover. No renombres migraciones aplicadas para hacer pasar un chequeo: el historial y los checksums mandan.
 
 El migrador despoja control transaccional de nivel superior para preservar atomicidad migración+tracker sin reescribir historial. Aun así, aplicar a producción exige destino exacto, respaldo, preflight, plan revisado, ventana y rollback/forward-repair. **Migraciones aplicadas a la base productiva actual: no verificado.**
 
 ## Estado funcional declarado
 
-El bloque siguiente es generado desde `data/production/functional-status.json`, revisado el 2026-12-15. Se conserva como inventario fechado; no se subió su porcentaje por merges posteriores sin una nueva revisión función por función.
+El bloque siguiente es generado desde `data/production/functional-status.json`, revisado el 2026-12-18. Se conserva como inventario fechado; no se subió su porcentaje por merges posteriores sin una nueva revisión función por función. La revisión del 18 de diciembre añadió 12 funciones del runtime ML de Isabella (2 con pruebas automatizadas y 10 que requieren configurar base, secretos o nodos federados).
 
 <!-- functional-status:start -->
-Revisado el 2026-12-15. **38 funciones**: 26 construidas (**68 %**), de ellas 8 comprobadas en un servidor local (**21 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-18. **50 funciones**: 38 construidas (**76 %**), de ellas 8 comprobadas en un servidor local (**16 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
-| Comprobada en un servidor local | 8 | 21 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 11 | 29 % |
-| Implementada, requiere configurar un servicio externo | 7 | 18 % |
-| Parcial | 5 | 13 % |
-| No implementada | 7 | 18 % |
+| Comprobada en un servidor local | 8 | 16 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 13 | 26 % |
+| Implementada, requiere configurar un servicio externo | 17 | 34 % |
+| Parcial | 5 | 10 % |
+| No implementada | 7 | 14 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -252,6 +280,18 @@ Revisado el 2026-12-15. **38 funciones**: 26 construidas (**68 %**), de ellas 8 
 | Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |
 | Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |
 | Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |
+| Isabella ML | ML nativo: entrenamiento supervisado con consentimiento verificado | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/train; tests/isabella-native-ml.test.mjs; tests/isabella-native-ml-api-contract.test.mjs` |
+| Isabella ML | ML nativo: aprobación humana y registro de artefactos | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/models/[id]/approve; tests/isabella-native-ml.test.mjs` |
+| Isabella ML | MLOps: registro gobernado con AIBOM SPDX 3.0 firmado Ed25519 | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/registry; lib/isabella/aibom-generator.ts; tests/isabella-aibom.test.mjs; tests/isabella-mlops-governance.test.mjs` |
+| Isabella ML | MLOps: promoción con quórum heptafederado F1–F7 | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/models/[id]/promote; scripts/isabella-hepta-vote.mjs; tests/isabella-hepta-vote.test.mjs` |
+| Isabella ML | MLOps: detección de drift KS/PSI/MMD y cuarentena automática | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/drift; lib/isabella/drift-detector.ts; tests/isabella-mlops-governance.test.mjs; tests/isabella-mlops-runtime.test.mjs` |
+| Isabella ML | MLOps: cola durable con leases, fencing y dead-letter | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/jobs; lib/isabella/mlops-worker.ts; tests/isabella-ml-worker.test.mjs` |
+| Isabella ML | MLOps: inferencia gobernada con ecuación ALLOW y recibos encadenados | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/predict; lib/isabella/policy-evaluator.ts; tests/isabella-mlops-runtime.test.mjs` |
+| Isabella ML | MLOps: worker durable de trabajos ML | Implementada, requiere configurar un servicio externo | `scripts/isabella-ml-worker.mjs; tests/isabella-ml-worker.test.mjs` |
+| Isabella ML | MLOps: compuerta SVP de ejecución y auditoría AST | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/svp-execution-gate.ts; tests/isabella-svp-gate.test.mjs; tests/isabella-static-audit.test.mjs` |
+| Isabella ML | ILWP: marca de agua criptográfica de documentos y verificación | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/watermark.ts; scripts/isabella-watermark.mjs; tests/isabella-mlops-runtime.test.mjs` |
+| Isabella ML | MSR v2: inferencia gobernada de Isabella | Implementada, requiere configurar un servicio externo | `app/api/v2/msr/isabella; tests/isabella-mlops-runtime.test.mjs` |
+| Isabella ML | MSR v2: verificación de documentos con marca de agua ILWP | Implementada, requiere configurar un servicio externo | `app/api/v2/msr/verify-document; tests/isabella-mlops-runtime.test.mjs` |
 | Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
 | Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |
@@ -288,10 +328,12 @@ No hay un único porcentaje honesto de “TAMV terminado”. Hay rúbricas disti
 
 | Rúbrica | Numerador / denominador | Porcentaje real | Fecha y alcance |
 |---|---:|---:|---|
-| Funciones construidas del inventario funcional | 25 / 38 | **65,8 %** | Revisado 2026-12-15; construidas = local + probadas + externas configurables |
-| Funciones recorridas en servidor local | 8 / 38 | **21,1 %** | Revisado 2026-12-15; no producción |
-| Funciones parciales o no implementadas | 13 / 38 | **34,2 %** | 5 parciales + 8 no implementadas en ese inventario |
+| Funciones construidas del inventario funcional | 38 / 50 | **76,0 %** | Revisado 2026-12-18; construidas = local + probadas + externas configurables |
+| Funciones recorridas en servidor local | 8 / 50 | **16,0 %** | Revisado 2026-12-18; no producción |
+| Funciones parciales o no implementadas | 12 / 50 | **24,0 %** | 5 parciales + 7 no implementadas en ese inventario |
 | Capacidades Isabella implementadas | 3 / 20 | **15 %** | Registro revisado 2026-12-10; 12 parciales, 5 no implementadas |
+| MLOps Isabella: archivos del runtime auditados sin violaciones AST | 22 / 22 | **100 % de esa suite** | `pnpm isabella:ml:static-audit`; heurística local, no certificación |
+| MLOps Isabella: pruebas automatizadas del runtime ML | 64 / 64 | **100 % de esa suite** | 12 suites ML y de gobernanza relacionadas (`isabella-*ml*`, `isabella-aibom`, `isabella-hepta-vote`, `isabella-svp-gate`, `isabella-static-audit`); corrida local, no producción |
 | Preparación verificable desde el repo | 65 / 100 | **65 %** | Scorecard versionado; suelo defendible |
 | Preparación declarada sin ejecución comprobable | 15 / 100 | **15 %** | No suma como verificado |
 | Preparación desconocida por sistema vivo | 20 / 100 | **20 %** | Requiere CI, BD, staging/producción o secretos |
@@ -321,7 +363,8 @@ Al corte ninguna consta completa para `633a340`. Hubo smoke HTTP histórico 11/1
 
 ### Qué subiría cada cifra
 
-- El inventario funcional sube solo reauditorando función por función y actualizando `data/production/functional-status.json` con evidencia.
+- El inventario funcional sube solo reauditorando función por función y actualizando `data/production/functional-status.json` con evidencia. La revisión del 18 de diciembre añadió 12 funciones ML: 2 quedaron en «pruebas automatizadas» y 10 en «requiere configurar servicio externo»; ninguna se declaró comprobada en servidor local ni en producción.
+- La rúbrica de MLOps Isabella sube solo con una corrida nueva de `pnpm isabella:ml:static-audit` y de las suites `tests/isabella-*ml*.test.mjs` sobre el commit candidato; no se hereda de esta corrida local.
 - El scorecard sube cuando controles declarados/desconocidos pasan a verificados con ejecución remota o sistema vivo.
 - CI sube a 100 % de la rúbrica solo con todos los checks aplicables en success sobre el candidato; skipped no cuenta como success.
 - Federación viva sube por heartbeat reciente por dominio: 1/7, 2/7, etc.; `operational=true` exige 7/7.
@@ -387,6 +430,7 @@ pnpm derived:check
 pnpm readiness:scorecard:check
 pnpm msr:v2:vectors:check
 pnpm isabella:ml-eval
+pnpm isabella:ml:static-audit
 pnpm isabella:static-audit
 ```
 
@@ -417,7 +461,7 @@ No ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato d
 
 ### Variables de entorno
 
-`.env.example` documenta **159 nombres únicos**. No se publican valores. Grupos principales:
+`.env.example` documenta **183 nombres únicos**. No se publican valores. Grupos principales:
 
 | Grupo | Nombres representativos | Uso |
 |---|---|---|
@@ -427,6 +471,7 @@ No ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato d
 | MSR/BookPI | `MSR_V2_SIGNING_PRIVATE_KEY`, `BOOKPI_INTEGRITY_SECRET`, `TAMV_BOOKPI_OUTBOX_TOKEN`, `MSR_OUTBOX_HMAC_SECRET` | Firma, outbox y evidencia |
 | Identidad | `TAMV_PASS_PRIVATE_KEY_B64`, `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET`, `ORCID_TOKEN_ENCRYPTION_KEY` | TAMV Pass y ORCID |
 | Isabella/IA | `TAMV_ISABELLA_MODEL`, `TAMV_ISABELLA_FEDERATED_EXECUTION`, `TAMV_ISABELLA_EXECUTOR_MODEL`, `TAMV_ISABELLA_EXECUTOR_TOKEN` | Modelo externo y F5 |
+| Isabella ML/MLOps | `ISABELLA_ML_TRAIN_TOKEN`, `ISABELLA_ML_REVIEW_TOKEN`, `ISABELLA_ML_INFERENCE_TOKEN`, `ISABELLA_ML_WORKER_TOKEN`, `ISABELLA_ML_REVIEWER_ID`, `ISABELLA_ML_SIGNING_PRIVATE_KEY_PEM`, `ISABELLA_ML_AIBOM_SIGNER_PUBLIC_KEY_HEX`, `ISABELLA_ML_AIBOM_SIGNING_PRIVATE_KEY_PEM`, `ISABELLA_ML_STATIC_AUDIT_VERIFIED`, `ISABELLA_ML_STATIC_AUDIT_SHA256`, `ISABELLA_ML_ACTOR_PUBLIC_KEY_HEX`, `ISABELLA_WATERMARK_PUBLIC_KEY_HEX`, `ISABELLA_WATERMARK_SIGNING_PRIVATE_KEY_PEM` | Tokens, firmas, AIBOM, atestación y actor MSR v2 |
 | Federación | `TAMV_FEDERATION_CONTROL_PLANE_URL`, `TAMV_F1_NODE_PRIVATE_KEY_FILE` … `TAMV_F7_NODE_PRIVATE_KEY_FILE`, `TAMV_KNOWLEDGE_EXECUTOR_URL` | Nodos F1–F7 y F4 |
 | CITEMESH | `CITEMESH_JOIN_TOKEN_SECRET`, `CITEMESH_CONTROL_PLANE_SECRET`, `CITEMESH_SFU_ORIGINS` | Salas, SFU y orígenes |
 | Pagos | `TAMV_BILLING_MODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, banderas legales/fiscales | Checkout solo con aprobación |
@@ -450,6 +495,11 @@ Los secretos productivos viven en el gestor de la plataforma. Las claves privada
 | `pnpm readiness:scorecard:json` | Marcador de preparación en JSON |
 | `pnpm release:gates` | Estado de puertas de release |
 | `pnpm isabella:ml-eval` | Arnés de evaluación ML Isabella |
+| `pnpm isabella:ml:worker` | Worker durable de trabajos ML (TRAIN/RETRAINING/EVALUATION/DRIFT_CHECK/INFERENCE) |
+| `pnpm isabella:ml:aibom` | Genera y opcionalmente registra un AIBOM SPDX 3.0 firmado Ed25519 |
+| `pnpm isabella:ml:vote` | Voto Ed25519 local de un nodo F1–F7 para promoción |
+| `pnpm isabella:ml:static-audit` | Auditoría AST del runtime ML y atestación SHA-256 |
+| `pnpm isabella:watermark` | CLI ILWP: embebe o verifica marca de agua criptográfica en documentos |
 | `pnpm isabella:static-audit` | Auditoría AST/SVP local |
 | `pnpm msr:v2:vectors:check` / `pnpm msr:v2:verify` | Vectores y verificación MSR |
 | `pnpm hepta:nodes:bootstrap` / `pnpm hepta:activate` | Bootstrap/activación federada según runbook |
@@ -466,11 +516,11 @@ Los secretos productivos viven en el gestor de la plataforma. Las claves privada
 | `app/` | Páginas y Route Handlers Next.js |
 | `components/` | Interfaz, visualización, foro, HCU, Isabella, CITEMESH y marketplace |
 | `lib/` | Dominio, seguridad, datos, gobernanza, Isabella, MSR, federación y notificaciones |
-| `migrations/` | 55 migraciones SQL versionadas |
+| `migrations/` | 61 migraciones SQL versionadas |
 | `data/` | Corpus, registros, producción, operaciones y conocimiento |
-| `docs/` | 303 documentos Markdown de arquitectura, operación, investigación y auditoría |
+| `docs/` | 311 documentos Markdown de arquitectura, operación, investigación y auditoría |
 | `scripts/` | Migraciones, derivados, evidencia, seguridad, smoke e inventario |
-| `tests/` | 244 archivos de test raíz |
+| `tests/` | 266 archivos de test raíz |
 | `services/federation-node/` | Agente F1–F7 |
 | `services/citemesh-sfu/` | SFU mediasoup |
 | `services/isabella/` | Runtime Isabella propietario |
@@ -488,6 +538,7 @@ Los secretos productivos viven en el gestor de la plataforma. Las claves privada
 - [Reconciliación federada](docs/architecture/federation-reconciliation.md)
 - [Gobernanza Isabella](docs/architecture/isabella-governance-core.md)
 - [ML nativo Isabella](docs/architecture/isabella-native-ml-runtime.md)
+- [MLOps soberano de Isabella](docs/architecture/isabella-mlops-governance.md)
 - [SVP y auditoría estática](docs/architecture/isabella-svp-static-audit.md)
 - [MSR v2](docs/architecture/msr-v2.md)
 - [API transaccional MSR](docs/architecture/msr-v2-transactional-api.md)

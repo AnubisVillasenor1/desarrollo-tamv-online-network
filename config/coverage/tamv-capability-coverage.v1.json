@@ -1,0 +1,297 @@
+{
+  "schemaVersion": "tamv.capability-coverage.v1",
+  "updatedAt": "2026-12-18",
+  "repository": "AnubisVillasenor1/desarrollo-tamv-online-network",
+  "branch": "feat/undermind-github-live-bridge-2026-12-18",
+  "policy": {
+    "maturityLevels": [
+      "specified",
+      "implemented",
+      "tested",
+      "integrated",
+      "production"
+    ],
+    "rule": "A capability cannot be promoted without evidence for that maturity level; source-code presence alone is not operational proof.",
+    "defaultStatus": "needs_verification"
+  },
+  "capabilities": [
+    {
+      "id": "GOV-CONSENT-001",
+      "domain": "consent",
+      "title": "Legible informed consent",
+      "priority": "P0",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "lib/governance/consent-simulator.ts",
+        "app/api/governance/consent/preview/route.ts",
+        "app/consentimiento-legible/page.tsx",
+        "components/governance/consent-preview-form.tsx",
+        "tests/consent-simulator.test.mjs",
+        "app/api/account/consent/route.ts",
+        "app/api/account/consent/proof/route.ts"
+      ],
+      "acceptance": [
+        "Explain data, purpose, recipient, permission, duration and revocation before sensitive action",
+        "Persist versioned consent receipt tied to policy digest",
+        "Reject action when consent is missing, stale or out of scope"
+      ],
+      "testsRequired": [
+        "unit",
+        "integration",
+        "negative",
+        "production-smoke"
+      ],
+      "owner": "governance"
+    },
+    {
+      "id": "GOV-DELEGATION-001",
+      "domain": "agent-governance",
+      "title": "Bounded agent delegation",
+      "priority": "P0",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "/api/v2/agent-sessions",
+        "lib/governance/agent-runtime/"
+      ],
+      "acceptance": [
+        "Explicit allowed actions and resource scope",
+        "Expiry and persistent revocation enforced at execution point",
+        "High-impact actions require configured human approval policy",
+        "Idempotent retries cannot duplicate external effects"
+      ],
+      "testsRequired": [
+        "unit",
+        "database-integration",
+        "negative",
+        "concurrency",
+        "production-smoke"
+      ],
+      "owner": "isabella-governance"
+    },
+    {
+      "id": "INFRA-TRANSPARENCY-001",
+      "domain": "infrastructure",
+      "title": "Evidence-backed infrastructure dependency atlas",
+      "priority": "P0",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "docs/atlas/sovereign-infrastructure-atlas.md",
+        "app/atlas-infraestructura-digital/page.tsx"
+      ],
+      "acceptance": [
+        "Every critical dependency declares provider, role, data class, portability and fallback",
+        "Observed, declared and recovery-tested facts are distinguishable",
+        "Recovery exercise records RTO/RPO or explicitly reports them unknown"
+      ],
+      "testsRequired": [
+        "schema",
+        "integration",
+        "recovery-drill"
+      ],
+      "owner": "platform"
+    },
+    {
+      "id": "SAFETY-CHILD-001",
+      "domain": "child-protection",
+      "title": "Cross-surface child safety controls",
+      "priority": "P0",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "lib/governance/child-safety.ts",
+        "lib/governance/agent-runtime/governed-tool-runner.ts",
+        "lib/governance/agent-runtime/intent-router.ts",
+        "tests/child-safety.test.mjs",
+        "tests/agent-governance-runtime.test.mjs",
+        "docs/community/forum-tamv.md",
+        "docs/architecture/community-forum-moderation.md"
+      ],
+      "acceptance": [
+        "Sensitive location disclosure is minimized and prohibited where policy requires",
+        "Contact, reporting, escalation and retention controls are documented and enforced",
+        "Unknown age does not trigger excessive data collection or silently bypass safeguards"
+      ],
+      "testsRequired": [
+        "policy-unit",
+        "api-integration",
+        "abuse-case",
+        "accessibility"
+      ],
+      "owner": "trust-safety"
+    },
+    {
+      "id": "SUST-METRICS-001",
+      "domain": "sustainability",
+      "title": "Measured compute and impact ledger",
+      "priority": "P1",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "lib/isabella/"
+      ],
+      "acceptance": [
+        "Observed values are separated from estimates",
+        "Every metric includes method, units, provenance, time window and uncertainty",
+        "Equivalent tasks compare deterministic/local and model-backed execution where applicable"
+      ],
+      "testsRequired": [
+        "schema",
+        "measurement-replay",
+        "regression"
+      ],
+      "owner": "observability"
+    },
+    {
+      "id": "IDENTITY-VC-001",
+      "domain": "identity",
+      "title": "Privacy-preserving verifiable credentials",
+      "priority": "P1",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "app/api/",
+        "docs/architecture/orcid-oauth-config.md"
+      ],
+      "acceptance": [
+        "Credential issuer and verifier use a documented interoperable format",
+        "PII remains off-chain by default",
+        "Verification, expiry and revocation/status checks are explicit"
+      ],
+      "testsRequired": [
+        "conformance",
+        "privacy",
+        "negative",
+        "interop"
+      ],
+      "owner": "identity"
+    },
+    {
+      "id": "IP-PROVENANCE-001",
+      "domain": "intellectual-property",
+      "title": "Digital asset rights and provenance register",
+      "priority": "P1",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "docs/governance/licensing-status.md",
+        "CITATION.cff"
+      ],
+      "acceptance": [
+        "Asset records link source, declared rights holder, license and version",
+        "Incompatible or unknown licensing is not silently accepted",
+        "Integrity hashes are not represented as proof of legal ownership"
+      ],
+      "testsRequired": [
+        "schema",
+        "license-compatibility",
+        "provenance"
+      ],
+      "owner": "research-integrity"
+    },
+    {
+      "id": "FED-INTEROP-001",
+      "domain": "federation",
+      "title": "Versioned inter-federation event contract",
+      "priority": "P1",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "config/federations/registry.v2.json"
+      ],
+      "acceptance": [
+        "Events have schema version, issuer, idempotency key, timestamp and provenance",
+        "Adapters reject unknown mappings by default",
+        "Compatibility and replay/recovery behavior are tested"
+      ],
+      "testsRequired": [
+        "contract",
+        "compatibility",
+        "replay",
+        "failure-injection"
+      ],
+      "owner": "federation"
+    },
+    {
+      "id": "EVIDENCE-CLAIMS-001",
+      "domain": "research-integrity",
+      "title": "Claim-to-evidence ledger",
+      "priority": "P1",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "scripts/validate-claim-ledger.mjs",
+        "tests/claim-ledger.test.mjs"
+      ],
+      "acceptance": [
+        "Material claims link to source, commit or artifact and verification state",
+        "Contradictory evidence and unresolved uncertainty are representable",
+        "Integrity is not conflated with truth or legal authority"
+      ],
+      "testsRequired": [
+        "unit",
+        "provenance",
+        "tamper"
+      ],
+      "owner": "research"
+    },
+    {
+      "id": "ACCESS-A11Y-001",
+      "domain": "accessibility",
+      "title": "Accessible and low-bandwidth critical journeys",
+      "priority": "P1",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "app/",
+        "components/"
+      ],
+      "acceptance": [
+        "Critical journeys support keyboard and visible focus",
+        "Automated accessibility checks are supplemented by manual review",
+        "Core information remains usable without animation or high-bandwidth media"
+      ],
+      "testsRequired": [
+        "axe-or-equivalent",
+        "keyboard-manual",
+        "responsive"
+      ],
+      "owner": "experience"
+    },
+    {
+      "id": "TERRITORY-PRIVACY-001",
+      "domain": "territory",
+      "title": "Territorial digital-twin provenance and spatial privacy",
+      "priority": "P1",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "app/",
+        "docs/atlas/sovereign-infrastructure-atlas.md"
+      ],
+      "acceptance": [
+        "Real, simulated, historical and generated data are clearly labeled",
+        "Every data layer records source and observation time",
+        "Sensitive location precision and retention follow explicit policy"
+      ],
+      "testsRequired": [
+        "schema",
+        "privacy",
+        "source-provenance"
+      ],
+      "owner": "rdm-digital"
+    },
+    {
+      "id": "COMM-GOV-001",
+      "domain": "community-governance",
+      "title": "Appealable and capture-resistant community decisions",
+      "priority": "P2",
+      "status": "needs_verification",
+      "existingEvidence": [
+        "docs/community/governance-charter.md"
+      ],
+      "acceptance": [
+        "Proposal, eligibility, quorum, conflict-of-interest and result are auditable",
+        "Appeal and correction routes are defined",
+        "No token or account possession grants unrestricted execution authority"
+      ],
+      "testsRequired": [
+        "policy",
+        "workflow-integration",
+        "abuse-case"
+      ],
+      "owner": "community"
+    }
+  ]
+}
