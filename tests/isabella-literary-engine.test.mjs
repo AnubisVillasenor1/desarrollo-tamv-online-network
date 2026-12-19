@@ -6,7 +6,8 @@ import {
   appendResearchLedgerEvent,
   assessClaimAgainstQuote,
   createEvidenceAnchor,
-  searchLiterature,\n  resolveDoi,
+  searchLiterature,
+  resolveDoi,
   verifyEvidenceAnchor,
   verifyResearchLedger,
 } from "../lib/isabella/literary-engine.ts";
