@@ -5,8 +5,8 @@ import { useMemo, useState } from "react"
 import { ArrowDownToLine, ArrowUpRight, BookOpen, Search } from "lucide-react"
 import type { Locale } from "@/lib/i18n"
 
-type Chapter = { id: string; title: string; description: string; href: string }
-const chapters: Chapter[] = [
+export type Chapter = { id: string; title: string; description: string; href: string }
+export const chapters: Chapter[] = [
   { id: "00", title: "Prefacio y metodología", description: "Alcance, atribución, clasificación de evidencia y límites de las afirmaciones.", href: "00-prefacio-metodologia.md" },
   { id: "01", title: "Taxonomía del ecosistema", description: "Mapa conceptual de áreas, componentes y relaciones documentadas.", href: "01-taxonomia-del-ecosistema.md" },
   { id: "02", title: "Federaciones y mapas históricos", description: "Ámbitos federativos, variantes históricas y reconciliación del HCU.", href: "02-federaciones-y-modelos-historicos.md" },
@@ -30,7 +30,7 @@ const chapters: Chapter[] = [
   { id: "20", title: "Citas, referencias y anexos no canónicos", description: "Referencias, citas y material de investigación íntegro, marcado como no canónico.", href: "20-anexos-no-canonicos-y-referencias.md" },
 ]
 
-const CHAPTER_SLUGS: Record<string, string> = {
+export const CHAPTER_SLUGS: Record<string, string> = {
   "00": "00-prefacio-metodologia", "01": "01-taxonomia-del-ecosistema", "02": "02-federaciones-y-modelos-historicos",
   "03": "03-proyectos-y-subproyectos", "04": "04-modulos-tecnicos", "05": "05-gobernanza-identidad-seguridad",
   "06": "06-ciencia-abierta-evidencia", "07": "07-librerias-estandares-plataformas", "08": "08-registro-bibliografico",
@@ -39,7 +39,7 @@ const CHAPTER_SLUGS: Record<string, string> = {
   "15": "15-reconciliacion-versiones-respaldo", "16": "16-arquitectura-multiuniverso-conocimiento-abierto", "17": "17-hcu-perfiles-reproducibilidad", "18": "18-registro-integracion", "19": "19-secciones-pendientes", "20": "20-anexos-no-canonicos",
 }
 const GITHUB_DOCS = "https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/docs/encyclopedia/"
-const groups = [
+export const groups = [
   { id: "foundations", ids: ["00", "01", "02", "03"], titleEs: "Fundamentos y mapa del ecosistema", titleEn: "Foundations and ecosystem map", descriptionEs: "Identidad, alcance y estructura de los espacios de conocimiento.", descriptionEn: "Identity, scope, and structure of the knowledge spaces." },
   { id: "architecture", ids: ["04", "05", "07", "11", "12", "17"], titleEs: "Arquitectura, módulos y gobernanza", titleEn: "Architecture, modules and governance", descriptionEs: "Sistemas técnicos, seguridad, estándares y modelos alternativos.", descriptionEn: "Technical systems, security, standards, and alternative models." },
   { id: "research", ids: ["06", "08", "09", "13", "20"], titleEs: "Investigación, fuentes y trazabilidad", titleEn: "Research, sources and traceability", descriptionEs: "Métodos, bibliografía, afirmaciones y protocolos de consolidación.", descriptionEn: "Methods, bibliography, claims, and consolidation protocols." },
