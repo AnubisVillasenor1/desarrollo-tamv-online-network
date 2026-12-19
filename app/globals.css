@@ -6312,7 +6312,10 @@ a.orcid-id-badge:focus-visible { border-bottom-color: currentColor; }
   border-radius: 999px;
   background: #fff;
   color: #142b40;
-  font: 600 .875rem/1.2 inherit;
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
 }
 .section-audio-guide-button svg,
