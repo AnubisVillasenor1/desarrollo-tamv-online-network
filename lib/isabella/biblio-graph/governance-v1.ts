@@ -53,8 +53,10 @@ export function validateSpdxExpression(expression: string): { valid: boolean; re
   if (!nonEmpty(expression) || expression.length > 256) {
     return { valid: false, reason: "SPDX expression is empty or too long." };
   }
-  const tokens = expression.match(/[A-Za-z0-9.-]+|\(|\)|\bAND\b|\bOR\b|\bWITH\b/g);
-  if (!tokens || tokens.join(" ").replace(/\s+/g, " ").trim() !== expression.replace(/\s+/g, " ").trim()) {
+  const tokenPattern = /[A-Za-z0-9.-]+|\(|\)|\bAND\b|\bOR\b|\bWITH\b/g;
+  const tokens = expression.match(tokenPattern);
+  const residue = expression.replace(tokenPattern, "").replace(/\s+/g, "");
+  if (!tokens || residue.length > 0) {
     return { valid: false, reason: "SPDX expression contains unsupported syntax." };
   }
   let expectLicense = true;
@@ -194,6 +196,11 @@ export function validateAuthorshipManifest(manifest: TAMVAuthorshipManifest): { 
  * The artifact bytes must be hashed separately and compared with artifactHashSha256.
  * A valid signature proves control of the supplied public key, not legal ownership.
  */
+export function verifyArtifactHash(manifest: TAMVAuthorshipManifest, artifactBytes: string | Uint8Array): boolean {
+  return /^[a-f0-9]{64}$/i.test(manifest.artifactHashSha256)
+    && sha256Hex(artifactBytes).toLowerCase() === manifest.artifactHashSha256.toLowerCase();
+}
+
 export function verifyAuthorshipManifestSignature(
   manifest: TAMVAuthorshipManifest,
   publicKeyPem: string,
@@ -202,7 +209,7 @@ export function verifyAuthorshipManifestSignature(
   const validation = validateAuthorshipManifest(manifest);
   if (!validation.valid) return false;
   try {
-    const payload = canonicalizeManifestPayload({
+    const metadata = canonicalizeManifestPayload({
       schemaVersion: manifest.schemaVersion,
       projectId: manifest.projectId,
       artifactId: manifest.artifactId,
@@ -215,6 +222,8 @@ export function verifyAuthorshipManifestSignature(
       ...(manifest.sourceCommit ? { sourceCommit: manifest.sourceCommit } : {}),
       createdAtIso: manifest.createdAtIso,
     });
+    // Bind the digest into the signed payload to prevent digest substitution.
+    const payload = JSON.stringify({ metadata, artifactHashSha256: manifest.artifactHashSha256.toLowerCase() });
     return verifySignature(
       null,
       Buffer.from(payload, "utf8"),
@@ -307,7 +316,7 @@ export function validateGovernanceDecision(decision: GovernanceDecision): { vali
   if (DECISION_TYPES_REQUIRING_EVIDENCE.has(decision.decisionType) && decision.supportingEvidenceIds.length === 0) {
     reasons.push(`${decision.decisionType} requires supporting evidence references.`);
   }
-  if (decision.approverIds.includes(decision.proposerId) && decision.status === "APPROVED") {
+  if (decision.approverIds.length === 1 && decision.approverIds[0] === decision.proposerId && decision.status === "APPROVED") {
     reasons.push("The proposer cannot be the sole approver of their own decision.");
   }
   return { valid: reasons.length === 0, reasons };
