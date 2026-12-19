@@ -8,3 +8,9 @@ description = "Allow the Ed25519PrivateKey Python type annotation in the preserv
 regexTarget = "secret"
 regexes = ['''^Ed25519PrivateKey$''']
 paths = ['''^docs/research/undermind/source-documents/workspace-licensing/ISA_X_Sovereign_Protocol\.txt$''']
+
+[[allowlists]]
+description = "False positive: MSR_V2_SIGNING_PRIVATE_KEY is an environment-variable name, not a credential value."
+regexTarget = "line"
+regexes = ['''MSR_V2_SIGNING_PRIVATE_KEY_B64''', '''MSR_V2_SIGNING_PRIVATE_KEY''']
+paths = ['''^lib/isabella/runtime\.ts$''']
