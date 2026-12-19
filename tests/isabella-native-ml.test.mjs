@@ -5,6 +5,7 @@ import {
   NativeMLValidationError,
   approveNativeMLModel,
   assessFeatureDrift,
+  evaluateBinaryClassifier,
   hashNativeMLDataset,
   predictBinaryClassifier,
   trainBinaryClassifier,
@@ -132,4 +133,15 @@ test("native TF-IDF rejects oversized vocabulary requests and tampered artifacts
   assert.throws(() => transformNativeText(tampered, ["evidencia"]), (error) => error instanceof NativeTextVectorizerError && error.code === "VECTORIZER_HASH_MISMATCH");
   const malformed = { ...fitted, vocabulary: [null] };
   assert.throws(() => transformNativeText(malformed, ["evidencia"]), (error) => error instanceof NativeTextVectorizerError && error.code === "VECTORIZER_SCHEMA_INVALID");
+});
+
+
+test("evaluates only human-approved models and validates evaluation labels", () => {
+  const trained = trainBinaryClassifier(dataset(), { epochs: 400 });
+  assert.throws(() => evaluateBinaryClassifier(trained.model, [[0]], [0]), (error) => error instanceof NativeMLPolicyError && error.code === "MODEL_NOT_APPROVED");
+  const approved = approveNativeMLModel(trained.model, { reviewerId: "reviewer-ml-01", rationale: "Validation fixture approved for the isolated unit test." });
+  const result = evaluateBinaryClassifier(approved, [[-10], [10]], [0, 1]);
+  assert.equal(result.evaluatedRows, 2);
+  assert.ok(result.accuracy >= 0 && result.accuracy <= 1);
+  assert.throws(() => evaluateBinaryClassifier(approved, [[0], [1]], [0]), (error) => error instanceof NativeMLValidationError && error.code === "LABELS_INVALID");
 });
