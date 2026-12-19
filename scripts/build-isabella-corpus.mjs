@@ -113,6 +113,7 @@ const SOURCES = [
   { path: "docs/strategy/tamv-platform-excellence-roadmap.md", tags: ["roadmap", "plataforma", "calidad"] },
   { path: "docs/architecture/federation-reconciliation.md", tags: ["federacion", "arquitectura"] },
   { path: "docs/architecture/federation-canonical-registry-v2.md", tags: ["federacion", "registro", "adaptadores", "arquitectura"] },
+  { path: "docs/architecture/citemesh-native-media-mesh-v1.md", tags: ["citemesh", "webrtc", "sfu", "multimedia", "seguridad"] },
 
   { path: "docs/architecture/federation-contract.md", tags: ["federacion", "contrato"] },
   { path: "GOVERNANCE.md", tags: ["gobernanza"] },

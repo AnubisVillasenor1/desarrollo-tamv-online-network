@@ -172,7 +172,7 @@ export function createMigrationPlan({
  * Removes top-level transaction-control statements (BEGIN / COMMIT /
  * ROLLBACK / START TRANSACTION / END) from migration SQL before execution.
  *
- * Historical migrations 0035-0047 wrap themselves in `BEGIN; ... COMMIT;`.
+ * Historical migrations 0035-0048 wrap themselves in `BEGIN; ... COMMIT;`.
  * Executed verbatim inside the migrator's own transaction, the inner COMMIT
  * confirms that transaction early and leaves the tracker INSERT outside it:
  * if the insert fails or the process dies in between, the migration is
