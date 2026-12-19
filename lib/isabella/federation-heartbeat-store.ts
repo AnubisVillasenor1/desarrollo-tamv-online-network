@@ -18,7 +18,8 @@ export async function ingestSignedFederationHeartbeat(
   }
 
   const heartbeat = verified.heartbeat;
-  const client = await pool.connect();
+  const client = await pool.connect().catch(() => null);
+  if (!client) return { ok: false, status: 503, code: "HEARTBEAT_PERSISTENCE_UNAVAILABLE" };
   try {
     await client.query("BEGIN");
     const nonce = await client.query(
