@@ -43,12 +43,18 @@ export async function ingestSignedFederationHeartbeat(
              operational = TRUE,
              updated_at = CURRENT_TIMESTAMP
        WHERE public.isabella_federation_state.last_seq < EXCLUDED.last_seq
+         AND public.isabella_federation_state.last_verified_at <= EXCLUDED.last_verified_at
        RETURNING federation`,
       [heartbeat.federation, heartbeat.issuedAt, heartbeat.sequence],
     );
     if (state.rowCount !== 1) {
       await client.query("ROLLBACK");
       return { ok: false, status: 409, code: "HEARTBEAT_SEQUENCE_NOT_MONOTONIC" };
+    }
+    if (heartbeat.sequence % 100 === 0) {
+      await client.query(
+        "DELETE FROM public.isabella_replay_nonces WHERE seen_at < CURRENT_TIMESTAMP - INTERVAL '1 day'",
+      );
     }
     await client.query("COMMIT");
     return {
