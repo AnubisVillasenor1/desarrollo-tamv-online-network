@@ -73,6 +73,7 @@ export const biblioGraphAuditEvents = pgTable("biblio_graph_audit_events", {
   payloadHashSha256: varchar("payload_hash_sha256", { length: 64 }).notNull(),
   previousHashSha256: varchar("previous_hash_sha256", { length: 64 }),
   eventHashSha256: varchar("event_hash_sha256", { length: 64 }).notNull(),
+  occurredAt: timestamptz("occurred_at").notNull(),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 }, (table) => [
   uniqueIndex("biblio_graph_audit_owner_sequence_uq").on(table.ownerId, table.sequence),
