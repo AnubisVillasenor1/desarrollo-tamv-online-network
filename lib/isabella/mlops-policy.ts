@@ -1,3 +1,4 @@
+import { ISABELLA_ML_STATIC_AUDIT_ATTESTATION_SHA256 } from "./ml-static-audit-attestation.generated.ts";
 import type { PoolClient } from "pg";
 
 const FEDERATIONS = ["F1", "F2", "F3", "F4", "F5", "F6", "F7"] as const;
@@ -112,8 +113,10 @@ export async function inspectMLOpsOperationalSafety(client: PoolClient, modelId:
   const ageMs = Date.now() - evaluatedAtMs;
   const driftAgeValid = Number.isFinite(evaluatedAtMs) && ageMs >= -30_000 && ageMs <= DRIFT_MAX_AGE_MS;
   const driftSafe = sampleCount > 0 && row.safe === true && driftAgeValid;
+  const suppliedAuditHash = process.env.ISABELLA_ML_STATIC_AUDIT_SHA256 ?? "";
   const staticAuditVerified = process.env.ISABELLA_ML_STATIC_AUDIT_VERIFIED === "true" &&
-    /^[a-f0-9]{64}$/.test(process.env.ISABELLA_ML_STATIC_AUDIT_SHA256 ?? "");
+    /^[a-f0-9]{64}$/.test(suppliedAuditHash) &&
+    suppliedAuditHash === ISABELLA_ML_STATIC_AUDIT_ATTESTATION_SHA256;
 
   const reasons: string[] = [];
   if (!heartbeatFresh) reasons.push("HEPTA_HEARTBEAT_STALE_OR_FEDERATION_MISSING");
