@@ -321,7 +321,7 @@ export async function resolveDoi(doiInput: string, timeoutMs = DEFAULT_TIMEOUT_M
     throw new LiteraryEngineError("DOI_INVALID", "El identificador no cumple el formato DOI esperado.");
   }
   const timeout = Math.max(500, Math.min(20_000, Math.floor(timeoutMs)));
-  const url = new URL(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
+  const url = new URL(`https://api.crossref.org/works/${doi.split("/").map(encodeURIComponent).join("/")}`);
   const endpoint = url.origin + "/works/{doi}";
   const json = parseJson(await requestText(url, {}, timeout));
   const item = json.message;
@@ -389,7 +389,6 @@ export async function searchLiterature(input: {
   const limit = Math.max(1, Math.min(MAX_RESULTS_PER_PROVIDER, Math.floor(input.limit ?? 10)));
   const timeoutMs = Math.max(500, Math.min(20_000, Math.floor(input.timeoutMs ?? DEFAULT_TIMEOUT_MS)));
   const startedAt = new Date().toISOString();
-  const started = Date.now();
   const settled = await Promise.all(providers.map(async (provider): Promise<ProviderResult> => {
     const providerStarted = Date.now();
     try {
@@ -409,7 +408,6 @@ export async function searchLiterature(input: {
     if (!unique.has(key)) unique.set(key, item);
   }
   const completedAt = new Date().toISOString();
-  void started;
   return {
     schemaVersion: "isabella.lit.search.v1",
     executionId: input.executionId ?? `lit-${sha256(`${startedAt}:${input.query}`).slice(0, 20)}`,
