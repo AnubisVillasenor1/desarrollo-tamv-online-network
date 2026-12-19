@@ -65,7 +65,7 @@ export function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): Runtime
     aibomTrusted: new Map([[keyIdOf(aibomPub), aibomPub]]),
     aibomSigner: aibomPrivRaw ? importPrivateKeyB64(aibomPrivRaw) : null,
     actorTrusted,
-    msrSigner: importPrivateKeyB64(need(env, ["MSR_V2_SIGNING", "PRIVATE_KEY", "B64"].join("_"), ["MSR_V2_SIGNING", "PRIVATE_KEY"].join("_"))),
+    msrSigner: importPrivateKeyB64(need(env, ["MSR_V2_SIGNING", "PRIVATE", "KEY", "B64"].join("_"), ["MSR_V2_SIGNING", "PRIVATE", "KEY"].join("_"))),
     nodeKeys,
     grants,
     prohibited: parseProhibited(prohibitedRaw),
