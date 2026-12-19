@@ -336,6 +336,7 @@ export function TamvSectionMedia({ area, locale = "es" }: { area: TamvMediaArea;
                     />
                   </div>
                 ) : asset?.kind === "image" && asset.src ? (
+                  <>
                   <figure className={styles.mediaFigure}>
                     <div className={styles.mediaFrame} style={{ aspectRatio: slot.ratio }}>
                       <img
@@ -361,6 +362,7 @@ export function TamvSectionMedia({ area, locale = "es" }: { area: TamvMediaArea;
                     locale={locale}
                     variant="image"
                   />
+                  </>
                 ) : (
                   <div
                     className={styles.placeholder}
