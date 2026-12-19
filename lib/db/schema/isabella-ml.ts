@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean, char, doublePrecision, index, integer, jsonb, pgEnum, pgTable,
   text, timestamp, uniqueIndex, uuid, varchar,
@@ -18,6 +19,7 @@ export const isabellaReceiptTypeEnum = pgEnum("isabella_receipt_type", [
 
 export const isabellaModels = pgTable("isabella_models", {
   id: uuid("id").defaultRandom().primaryKey(),
+  nativeModelId: varchar("native_model_id", { length: 180 }),
   modelName: varchar("model_name", { length: 128 }).notNull(),
   version: varchar("version", { length: 64 }).notNull(),
   framework: varchar("framework", { length: 64 }).default("OpenFL-Native").notNull(),
@@ -33,6 +35,7 @@ export const isabellaModels = pgTable("isabella_models", {
   index("idx_isabella_models_status_active").on(table.status, table.isActive),
   index("idx_isabella_models_sha256").on(table.weightsSha256),
   index("idx_isabella_models_latest_version").on(table.modelName, table.createdAt.desc()),
+  uniqueIndex("idx_isabella_models_native_artifact").on(table.nativeModelId).where(sql`${table.nativeModelId} IS NOT NULL`),
 ]);
 
 export const isabellaAibomManifests = pgTable("isabella_aibom_manifests", {
