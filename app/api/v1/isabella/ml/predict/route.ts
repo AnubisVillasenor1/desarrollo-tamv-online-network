@@ -7,7 +7,7 @@ import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const schema = z.object({
-  modelId: z.string().min(3).max(180),
+  modelId: z.string().uuid(),
   X: z.array(z.array(z.number().finite()).min(1).max(64)).min(1).max(2_000),
 });
 
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return mlJson(400, { error: "ML_PREDICTION_INPUT_INVALID" });
   try {
     const governed = await pool.query(
-      "SELECT m.id,m.status,m.is_active,m.weights_sha256,EXISTS(SELECT 1 FROM public.isabella_aibom_manifests a WHERE a.model_id=m.id AND a.verified_at IS NOT NULL) AS aibom_verified FROM public.isabella_models m WHERE m.id=$1",
+      "SELECT m.id,m.native_model_id,m.status,m.is_active,m.weights_sha256,EXISTS(SELECT 1 FROM public.isabella_aibom_manifests a WHERE a.model_id=m.id AND a.verified_at IS NOT NULL) AS aibom_verified FROM public.isabella_models m WHERE m.id=$1",
       [parsed.data.modelId],
     );
     if (governed.rowCount !== 1 || governed.rows[0].status !== "PRODUCTION" || governed.rows[0].is_active !== true || governed.rows[0].aibom_verified !== true) {
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     }
     const found = await pool.query(
       "SELECT model_artifact,model_hash FROM public.isabella_ml_models WHERE model_id=$1 AND status='APPROVED'",
-      [parsed.data.modelId],
+      [governed.rows[0].native_model_id],
     );
     if (found.rowCount !== 1) return mlJson(404, { error: "APPROVED_MODEL_NOT_FOUND" });
     const model = found.rows[0].model_artifact as NativeMLModel;
