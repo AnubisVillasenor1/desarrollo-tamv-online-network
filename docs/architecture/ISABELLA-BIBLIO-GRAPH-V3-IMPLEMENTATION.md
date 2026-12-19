@@ -22,7 +22,7 @@ This module is the governed knowledge-graph core for the existing TAMV Next.js r
 - The migration has been authored but must pass the repository migration bootstrap/replay CI before it can be considered validated against a real PostgreSQL instance.
 - The durable audit chain is append-oriented at the schema/service level, but no database trigger or privilege boundary yet forbids direct SQL mutation. Tamper-evidence requires verification and a trusted checkpoint; hashes alone do not prove authenticity.
 - Authorization security depends on the injected `AuthorizationBoundary` implementation being server-owned and correctly connected to TAMV policy infrastructure. This core cannot prove that an arbitrary adapter is trustworthy.
-- The relation-pair catalog is intentionally partial. An unlisted relation is accepted only if its endpoints exist and the relation is in the registered enum; add pair constraints before enabling that relation in production.
+- The relation-pair catalog is intentionally partial and fails closed: a relation without an explicit endpoint-type policy is rejected. Add and test pair constraints before enabling that relation in production.
 - A state called `VERIFIED` means only that the graph's configured policy accepted a state transition with evidence references. It does not establish scientific truth.
 - Canonical serialization here is deterministic for the supported JSON-like values but is not represented as RFC 8785 conformance.
 
