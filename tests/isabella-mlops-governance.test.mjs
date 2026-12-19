@@ -1,3 +1,4 @@
+import { evaluateMLOpsPolicy } from "../lib/isabella/mlops-policy.ts";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
 import test from "node:test";
@@ -51,4 +52,12 @@ test("runtime endpoints require separate credential scopes, signed manifest and 
  assert.match(promotion,/ISABELLA_ML_REVIEW_TOKEN/);assert.match(promotion,/verifyHeptaQuorum/);
  assert.match(drift,/QUARANTINED/);assert.match(jobs,/SKIP LOCKED/);
  assert.match(predict,/GOVERNED_PRODUCTION_MODEL_REQUIRED/);assert.match(predict,/appendMLReceipt/);
+});
+
+
+test("MLOps constitutional policy multiplies all five server-evaluated factors",()=>{
+ const safe={identityVerified:true,authorityGranted:true,policyCompliant:true,evidenceValidated:true,safetyPassed:true};
+ const allowed=evaluateMLOpsPolicy(safe);assert.equal(allowed.allowed,true);assert.equal(allowed.allowProduct,1);assert.deepEqual(allowed.failedFactors,[]);
+ const denied=evaluateMLOpsPolicy({...safe,evidenceValidated:false,safetyPassed:false,safetyReasons:["HEPTA_HEARTBEAT_STALE_OR_FEDERATION_MISSING"]});
+ assert.equal(denied.allowed,false);assert.equal(denied.allowProduct,0);assert.ok(denied.failedFactors.includes("EVIDENCE"));assert.ok(denied.failedFactors.includes("SAFETY"));assert.ok(denied.reasons.includes("HEPTA_HEARTBEAT_STALE_OR_FEDERATION_MISSING"));
 });
