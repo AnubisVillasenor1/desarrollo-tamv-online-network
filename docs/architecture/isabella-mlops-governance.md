@@ -14,6 +14,7 @@
 - POST /api/v1/isabella/ml/jobs: enqueue/claim/complete/fail con leases, fencing tokens, reintentos, resultados con digest y dead-letter. Enqueue usa `ISABELLA_ML_TRAIN_TOKEN`; claim/complete/fail usan `ISABELLA_ML_WORKER_TOKEN`.
 - POST /api/v1/isabella/ml/evaluate: evalúa un modelo nativo aprobado con etiquetas explícitas y persiste recibo criptográfico.
 - `scripts/isabella-ml-worker.mjs`: worker ejecutable para TRAIN/RETRAINING, EVALUATION, DRIFT_CHECK e INFERENCE.
+- `scripts/isabella-aibom.mjs`: genera un manifiesto JSON-LD con firma Ed25519 para un artefacto nativo aprobado; por defecto imprime el payload y `--submit` lo registra sin activar el modelo.
 - POST /api/v1/isabella/ml/predict: requiere modelo PRODUCTION activo, AIBOM verificado, hash de artefacto coincidente y escritura del recibo antes de devolver el resultado.
 
 ## Secretos de runtime (sólo servidor)
@@ -23,6 +24,7 @@
 - ISABELLA_ML_WORKER_ID (opcional) e ISABELLA_ML_WORKER_POLL_MS (250–60000 ms).
 - ISABELLA_ML_REVIEWER_ID: identidad del revisor fijada en el servidor, no desde el cliente.
 - ISABELLA_ML_AIBOM_SIGNER_PUBLIC_KEY_HEX: clave pública Ed25519 raw de 32 bytes (64 caracteres hex) para el firmante AIBOM autorizado.
+- ISABELLA_ML_AIBOM_SIGNING_PRIVATE_KEY_PEM: clave privada Ed25519 PKCS#8 para generar AIBOM; debe corresponder a la clave pública autorizada y permanecer sólo en el entorno del operador.
 - ISABELLA_ML_SIGNING_PRIVATE_KEY_PEM: clave privada Ed25519 PKCS#8 del firmante de recibos. Guardarla en un gestor de secretos; no en el repositorio.
 - ISABELLA_ML_SIGNER_NODE: etiqueta de nodo para los recibos, por ejemplo F5_ISABELLA.
 
@@ -32,7 +34,7 @@ Las claves públicas F1-F7 se consultan desde el registro de nodos activos. Se r
 
 1. Ejecutar pnpm db:migrate para obtener un plan y digest nuevos.
 2. Revisar el destino y aplicar sólo mediante el flujo de migración aprobado del repositorio; la app web no ejecuta DDL.
-3. Configurar los secretos en staging, generar un AIBOM firmado y registrar un artefacto nativo ya aprobado.
+3. Configurar los secretos en staging; generar un AIBOM firmado con `pnpm isabella:ml:aibom -- --native-model-id <id-nativo> --registry-model-id <uuid> --model-name <nombre> --version <versión>` y añadir `--submit` sólo cuando se quiera registrar el candidato en DRAFT.
 4. Transitar DRAFT → STAGING → CANARY → PRODUCTION por la ruta gobernada, con pruebas reales de los nodos.
 5. Ejecutar `pnpm isabella:ml:worker` en un proceso persistente separado de las funciones web, con los cuatro tokens y la URL configurados.
 6. Probar cuarentena por drift, integridad de recibos y rollback antes de usar el runtime productivo.
