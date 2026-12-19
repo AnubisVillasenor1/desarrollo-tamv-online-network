@@ -84,7 +84,7 @@ test("el ledger es append-only por secuencia y detecta alteración de payload", 
 
 test("la búsqueda rechaza proveedores no autorizados antes de ejecutar red", async () => {
   await assert.rejects(
-    searchLiterature({ query: "federated governance", providers: ["internal" as never] }),
+    searchLiterature({ query: "federated governance", providers: ["internal"] }),
     (error) => error instanceof LiteraryEngineError && error.code === "PROVIDER_UNSUPPORTED",
   );
   await assert.rejects(
@@ -93,7 +93,7 @@ test("la búsqueda rechaza proveedores no autorizados antes de ejecutar red", as
   );
 });
 
-test("la búsqueda federada expone fallos parciales por proveedor en vez de ocultarlos", async () => {
+test("la búsqueda federada expone fallos parciales por proveedor en vez de ocultarlos", { skip: process.env.ISABELLA_LIT_NETWORK_TESTS !== "1" }, async () => {
   const result = await searchLiterature({
     query: "TAMV Isabella",
     providers: ["crossref", "zenodo"],
