@@ -647,3 +647,4 @@ test("child-safety context cannot be reused to authorize a different action", as
   assert.equal(result.decision.matchedRuleId, "CAP-CHILD-SAFETY-ACTION-MISMATCH");
   assert.equal(called, false);
 });
+

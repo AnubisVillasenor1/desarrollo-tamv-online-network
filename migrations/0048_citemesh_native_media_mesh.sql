@@ -1,5 +1,5 @@
 -- Native CITEMESH media mesh persistence.
-BEGIN;
+-- Additive schema; transaction ownership belongs to scripts/db-migrate.mjs.
 CREATE TABLE IF NOT EXISTS public.citemesh_rooms (
   room_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL CHECK (length(btrim(title)) BETWEEN 1 AND 120),
@@ -89,17 +89,39 @@ CREATE INDEX IF NOT EXISTS citemesh_media_quality_room_time_idx
   ON public.citemesh_media_quality_samples (room_id, sample_at DESC);
 
 
-DO $$
-BEGIN
-  IF (SELECT count(*) FROM pg_roles WHERE rolname IN ('anon', 'authenticated', 'service_role')) = 3 THEN
-    EXECUTE 'REVOKE ALL ON public.citemesh_rooms FROM PUBLIC, anon, authenticated, service_role;';
-    EXECUTE 'REVOKE ALL ON public.citemesh_room_members FROM PUBLIC, anon, authenticated, service_role;';
-    EXECUTE 'REVOKE ALL ON public.citemesh_sfu_nodes FROM PUBLIC, anon, authenticated, service_role;';
-    EXECUTE 'REVOKE ALL ON public.citemesh_sfu_heartbeat_nonces FROM PUBLIC, anon, authenticated, service_role;';
-    EXECUTE 'REVOKE ALL ON public.citemesh_media_quality_samples FROM PUBLIC, anon, authenticated, service_role;';
-    EXECUTE 'REVOKE USAGE, SELECT ON SEQUENCE public.citemesh_media_quality_samples_sample_id_seq FROM PUBLIC, anon, authenticated, service_role;';
-  END IF;
-END
-$$;
+-- The migration runner owns the transaction. PUBLIC is always revoked; hosted
+-- roles are revoked only when present so clean PostgreSQL CI databases work
+-- without provider-specific role bootstrap.
+REVOKE ALL ON TABLE
+  public.citemesh_rooms,
+  public.citemesh_room_members,
+  public.citemesh_sfu_nodes,
+  public.citemesh_sfu_heartbeat_nonces,
+  public.citemesh_media_quality_samples
+FROM PUBLIC;
+REVOKE USAGE, SELECT ON SEQUENCE public.citemesh_media_quality_samples_sample_id_seq FROM PUBLIC;
 
-COMMIT;
+DO $citemesh_privileges$
+DECLARE
+  role_name text;
+  table_name text;
+BEGIN
+  FOREACH role_name IN ARRAY ARRAY['anon', 'authenticated', 'service_role'] LOOP
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
+      FOREACH table_name IN ARRAY ARRAY[
+        'citemesh_rooms',
+        'citemesh_room_members',
+        'citemesh_sfu_nodes',
+        'citemesh_sfu_heartbeat_nonces',
+        'citemesh_media_quality_samples'
+      ] LOOP
+        EXECUTE format('REVOKE ALL ON TABLE public.%I FROM %I', table_name, role_name);
+      END LOOP;
+      EXECUTE format(
+        'REVOKE USAGE, SELECT ON SEQUENCE public.citemesh_media_quality_samples_sample_id_seq FROM %I',
+        role_name
+      );
+    END IF;
+  END LOOP;
+END
+$citemesh_privileges$;

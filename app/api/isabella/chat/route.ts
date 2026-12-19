@@ -224,6 +224,7 @@ export async function POST(request: Request) {
     data?: {
       content?: unknown;
       governance?: { decision?: unknown; requiresHumanReview?: unknown };
+      research?: { status?: unknown; corpusSha256?: unknown; chunksSearched?: unknown; citations?: unknown; note?: unknown };
       audit?: { request_digest?: unknown; response_digest?: unknown; redactions?: unknown; timestamp?: unknown };
       research?: { status?: unknown; corpusSha256?: unknown; chunksSearched?: unknown; citations?: unknown; note?: unknown };
     };
