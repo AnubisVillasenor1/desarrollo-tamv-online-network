@@ -14,6 +14,7 @@ export const DOCUMENTED_LEGACY_COLLISIONS = Object.freeze([
   Object.freeze({ sequence: "0016", names: Object.freeze(["0016_community_forum_moderation.sql", "0016_orcid_oauth.sql"]) }),
   Object.freeze({ sequence: "0017", names: Object.freeze(["0017_encyclopedia_private_content.sql", "0017_forum_moderation_audit.sql"]) }),
   Object.freeze({ sequence: "0031", names: Object.freeze(["0031_forum_community_features.sql", "0031_isabella_ml_training_consents.sql"]) }),
+  Object.freeze({ sequence: "0048", names: Object.freeze(["0048_citemesh_native_media_mesh.sql", "0048_notification_preferences_email_outbox.sql"]) }),
 ]);
 
 export const LEGACY_SEQUENCE_COLLISIONS = new Map(
@@ -171,7 +172,7 @@ export function createMigrationPlan({
  * Removes top-level transaction-control statements (BEGIN / COMMIT /
  * ROLLBACK / START TRANSACTION / END) from migration SQL before execution.
  *
- * Historical migrations 0035-0047 wrap themselves in `BEGIN; ... COMMIT;`.
+ * Historical migrations 0035-0048 wrap themselves in `BEGIN; ... COMMIT;`.
  * Executed verbatim inside the migrator's own transaction, the inner COMMIT
  * confirms that transaction early and leaves the tracker INSERT outside it:
  * if the insert fails or the process dies in between, the migration is

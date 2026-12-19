@@ -53,20 +53,40 @@ Este inventario se contrasta con los archivos versionados del directorio `migrat
 | 0032 | `0032_msr_federated_quorum.sql` |
 | 0033 | `0033_msr_v2_token_oracle.sql` |
 | 0034 | `0034_membership_price_ladder.sql` |
+| 0035 | `0035_msr_v2_hwm_heads.sql` |
+| 0036 | `0036_msr_v2_lane_semantics.sql` |
+| 0037 | `0037_msr_v2_hwm_attestation_index.sql` |
+| 0038 | `0038_msr_v2_lane_bound_votes.sql` |
+| 0039 | `0039_msr_f_bookpi_outbox.sql` |
+| 0040 | `0040_bookpi_actor_scoped_ledger.sql` |
+| 0041 | `0041_bookpi_actor_scoped_chain_validation.sql` |
+| 0042 | `0042_msr_f_bookpi_outbox_crash_recovery.sql` |
+| 0043 | `0043_bookpi_actor_chain_sequence_canonical_validation.sql` |
+| 0044 | `0044_msr_v2_persist_certificate_body.sql` |
+| 0045 | `0045_muo_tamv_runtime.sql` |
+| 0046 | `0046_msr_outbox_delivery_leases.sql` |
+| 0047 | `0047_tamv_heptafederation_runtime.sql` |
+| 0048 | `0048_citemesh_native_media_mesh.sql` |
+| 0048 | `0048_notification_preferences_email_outbox.sql` |
+| 0049 | `0049_tamv_federation_node_capabilities.sql` |
+| 0050 | `0050_creator_marketplace.sql` |
 
 **Precaución de compatibilidad:** antes de aplicar cualquier plan a una base compartida, inspecciona `public.tamv_schema_migrations`. Si un entorno externo registró manualmente el antiguo nombre `0014_msr_gasless_checkpoints.sql`, no elimines ni edites su registro para forzar una ejecución. Detén el despliegue y realiza una reconciliación de historial aprobada, respaldada y comprobada. No se ejecuta ni se recomienda ejecutar ninguna migración contra producción como parte de la sanitización documental.
 
 Se añadió una prueba de regresión para cargar el directorio real `migrations/` y comprobar que los identificadores numéricos sean únicos, además de las pruebas unitarias del contrato del plan.
 
-## Colisiones legadas documentadas (0016, 0017 y 0031)
+## Colisiones legadas documentadas (0016, 0017, 0031 y 0048)
 
-Tres prefijos aparecen en dos archivos cada uno. Estas colisiones son deuda histórica, no un patrón permitido para nuevas migraciones. Los nombres existentes se conservan porque el migrador registra cada archivo por nombre y SHA-256; renombrar una migración ya aplicada la haría parecer pendiente. La lista canónica vive en `DOCUMENTED_LEGACY_COLLISIONS` (`scripts/db-migration-contract.mjs`) y la comparten el migrador, la auditoría y las pruebas. Cualquier colisión no listada —incluida una tercera migración que reutilice uno de estos prefijos— sigue siendo de severidad alta y bloquea `--strict`. Las migraciones nuevas deben usar prefijos únicos posteriores al máximo existente.
+Cuatro prefijos aparecen en dos archivos cada uno. Estas colisiones son deuda histórica, no un patrón permitido para nuevas migraciones. Los nombres existentes se conservan porque el migrador registra cada archivo por nombre y SHA-256; renombrar una migración ya aplicada la haría parecer pendiente. La lista canónica vive en `DOCUMENTED_LEGACY_COLLISIONS` (`scripts/db-migration-contract.mjs`) y la comparten el migrador, la auditoría y las pruebas. Cualquier colisión no listada —incluida una tercera migración que reutilice uno de estos prefijos— sigue siendo de severidad alta y bloquea `--strict`. Las migraciones nuevas deben usar prefijos únicos posteriores al máximo existente.
 
 - `0016_community_forum_moderation.sql` y `0016_orcid_oauth.sql`
 - `0017_encyclopedia_private_content.sql` y `0017_forum_moderation_audit.sql`
 - `0031_forum_community_features.sql` y `0031_isabella_ml_training_consents.sql`
+- `0048_citemesh_native_media_mesh.sql` y `0048_notification_preferences_email_outbox.sql`
 
 Reconciliar la línea base de la base compartida (cuáles nombres están registrados) requiere inspeccionar `public.tamv_schema_migrations` en cada entorno. Hasta entonces, no se renombran ni se reordenan estos archivos.
+
+**Nota de reparación 0048 CITEMESH (2026-12-18):** el archivo `0048_citemesh_native_media_mesh.sql` contenido en `main` estaba sintácticamente corrupto (fragmentos duplicados y una cadena sin cerrar), por lo que no podía aplicarse con éxito en PostgreSQL. Se corrigió su contenido conservando nombre e identidad de secuencia; la colisión 0048 quedó registrada en `DOCUMENTED_LEGACY_COLLISIONS` en lugar de renumerar el archivo. Antes de aplicar el plan, comprueba en `public.tamv_schema_migrations` que ningún entorno haya registrado manualmente `0048_citemesh_native_media_mesh.sql` con un SHA-256 distinto: si existe esa fila, detén el despliegue y reconcilia el historial con respaldo aprobado.
 
 ## Community forum moderation
 

@@ -34,12 +34,12 @@ export async function GET(request: Request): Promise<Response> {
     try {
       await client.query("BEGIN");
       const samples = await client.query(
-        \`DELETE FROM public.citemesh_media_quality_samples
-          WHERE sample_at < clock_timestamp() - interval '90 days'\`,
+        `DELETE FROM public.citemesh_media_quality_samples
+          WHERE sample_at < clock_timestamp() - interval '90 days'`,
       );
       const nonces = await client.query(
-        \`DELETE FROM public.citemesh_sfu_heartbeat_nonces
-          WHERE expires_at <= clock_timestamp()\`,
+        `DELETE FROM public.citemesh_sfu_heartbeat_nonces
+          WHERE expires_at <= clock_timestamp()`,
       );
       await client.query("COMMIT");
       return NextResponse.json({

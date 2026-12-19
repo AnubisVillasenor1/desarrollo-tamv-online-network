@@ -13,6 +13,25 @@ const TOKEN_ISSUER = "tamv-citemesh";
 const TOKEN_AUDIENCE = "citemesh-sfu";
 const ROOM_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 
+function parseAllowedSfuOrigins(): { origins: string[] } | { error: string } {
+  const origins = new Set<string>();
+  for (const part of (process.env.CITEMESH_SFU_ORIGINS ?? "").split(",")) {
+    const value = part.trim();
+    if (!value) continue;
+    let parsed: URL;
+    try {
+      parsed = new URL(value);
+    } catch {
+      return { error: "CITEMESH_SFU_ORIGINS contiene una entrada inválida." };
+    }
+    if (parsed.protocol !== "https:" || parsed.origin !== value) {
+      return { error: "CITEMESH_SFU_ORIGINS sólo admite orígenes HTTPS exactos, sin rutas ni credenciales." };
+    }
+    origins.add(parsed.origin);
+  }
+  return { origins: [...origins].sort() };
+}
+
 function signJoinToken(claims: Record<string, unknown>, secret: string): string {
   const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
   const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
@@ -47,16 +66,21 @@ export async function POST(request: Request, context: Context): Promise<Response
   if (typeof secret !== "string" || secret.length < 32) {
     return apiError("CITEMESH_JOIN_TOKEN_SECRET no está configurado en el control plane.", 503);
   }
+  const allowedOrigins = parseAllowedSfuOrigins();
+  if ("error" in allowedOrigins) return apiError(allowedOrigins.error, 503);
+  if (allowedOrigins.origins.length === 0) {
+    return apiError("CITEMESH_SFU_ORIGINS no está configurado en el control plane.", 503);
+  }
 
   try {
     const lookup = await pool.query(
-      \`SELECT r.room_id, r.title, r.visibility, r.status, r.created_by,
+      `SELECT r.room_id, r.title, r.visibility, r.status, r.created_by,
               m.role AS member_role
          FROM public.citemesh_rooms r
          LEFT JOIN public.citemesh_room_members m
            ON m.room_id = r.room_id AND m.user_id = $2
         WHERE r.room_id = $1
-        LIMIT 1\`,
+        LIMIT 1`,
       [roomId, session.user.id],
     );
     const room = lookup.rows[0] as {
@@ -77,14 +101,16 @@ export async function POST(request: Request, context: Context): Promise<Response
     }
 
     const nodeResult = await pool.query(
-      \`SELECT node_id, region, public_http_url, public_ws_url, health,
+      `SELECT node_id, region, public_http_url, public_ws_url, health,
               active_rooms, participants, capacity, server_p95_latency_ms,
               packet_loss_pct, last_seen_at
          FROM public.citemesh_sfu_nodes
         WHERE last_seen_at >= clock_timestamp() - interval '45 seconds'
           AND health <> 'unhealthy'
+          AND public_http_url = ANY($1::text[])
         ORDER BY region, node_id
-        LIMIT 32\`,
+        LIMIT 32`,
+      [allowedOrigins.origins],
     );
     if (nodeResult.rows.length === 0) {
       return NextResponse.json({

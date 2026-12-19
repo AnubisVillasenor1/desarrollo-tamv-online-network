@@ -34,6 +34,18 @@
       ]
     },
     {
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sha256": "32c472cad60be67e176b9696165ac7ba9b8eeb407b6c0a40147146e534ed205c",
+      "byteLength": 18868,
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ]
+    },
+    {
       "path": "docs/architecture/community-forum-moderation.md",
       "sha256": "875434755f902c52d51b6e251ae6ffac552463193c49f6244766f2bd9a9529b0",
       "byteLength": 5551,
@@ -255,8 +267,8 @@
     },
     {
       "path": "docs/architecture/technical-debt-register.md",
-      "sha256": "9b55e3b0249337dff2858034df41322f2aa3478f99772db0a6fc17933562d143",
-      "byteLength": 18698,
+      "sha256": "f47b4bd7fb6e247e586eda4b9df9f2a7db9538eba9581a9ce819bcdaa965a804",
+      "byteLength": 21635,
       "tags": [
         "arquitectura",
         "brechas",
@@ -1887,6 +1899,278 @@
         "gobernanza"
       ],
       "sha256": "135eddaec1dff624a3cdb6bbff8456daceb3d233bfab2c06d9d1b4e5a97eec31",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:allowlist-de-origenes-sfu",
+      "title": "Allowlist de orígenes SFU",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 3,
+      "text": "### Allowlist de orígenes SFU\n\n`CITEMESH_SFU_ORIGINS` es una lista separada por comas de orígenes HTTPS exactos (`https://host[:puerto]`, sin rutas, credenciales, query ni hash).\n\n- `next.config.mjs` valida las entradas y deriva `Permissions-Policy` (`camera`, `microphone`) y CSP (`frame-src`, `connect-src` HTTP/WSS).\n- El heartbeat rechaza nodos cuyo `publicHttpUrl` no esté en la allowlist (`403 CITEMESH_SFU_ORIGIN_NOT_ALLOWED`), exige HTTPS y WSS sobre el mismo host con ruta `/ws`, y falla cerrado con `503 CITEMESH_SFU_ORIGINS_NOT_CONFIGURED` si está vacía.\n- El join-token normaliza y valida la misma variable, falla cerrado si hay entradas inválidas o está vacía, y filtra los nodos anunciados con `public_http_url = ANY($1::text[])`.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "1cff453ac85fba374a5c0b18d5ef7194f784254b3e135f085b4cfce93447bec8",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:api-del-plano-de-control",
+      "title": "API del plano de control",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## API del plano de control\n\nTodas las rutas se ejecutan en Node.js (`runtime = \"nodejs\"`, `dynamic = \"force-dynamic\"`, `revalidate = 0`) y responden con `Cache-Control: no-store`.\n\n| Método y ruta | Autenticación y límites | Comportamiento |\n|---|---|---|\n| `GET /api/v1/citemesh/rooms` | Same-origin + sesión Better Auth | Lista hasta 50 salas activas creadas por el usuario, donde es miembro o públicas |\n| `POST /api/v1/citemesh/rooms` | Same-origin + sesión + rate-limit 10/min + body cap 8 KiB | Crea sala (`private`, `unlisted` o `public`) y membresía `owner` en transacción |\n| `POST /api/v1/citemesh/rooms/{roomId}/join-token` | Same-origin + sesión + rate-limit 20/min | Valida sala/rol, exige `CITEMESH_JOIN_TOKEN_SECRET` (>=32) y `CITEMESH_SFU_ORIGINS`; filtra nodos y emite token + regiones; `503` si falta configuración o no hay nodos vivos |\n| `POST /api/v1/citemesh/telemetry` | Same-origin + sesión + rate-limit 40/min + schema Zod estricto | Verifica acceso a sala activa y frescura del nodo; inserta muestra con clave idempotente `userId:sampleId` y `ON CONFLICT DO NOTHING` |\n| `GET /api/v1/citemesh/monitoring` | Same-origin + sesión + rol `admin` + rate-limit 60/min | Agrega nodos, salud efectiva por frescura, salas activas/terminadas y percentiles p50/p95 de QoE por región |\n| `POST /api/v1/citemesh/internal/heartbeat` | HMAC `CITEMESH:INTERNAL:V1` con `CITEMESH_CONTROL_PLANE_SECRET` (>=32) | Verifica firma, ventana de reloj ±60 s, nonce anti-replay y allowlist de orígenes; hace upsert del nodo y descarta heartbeats obsoletos |\n| `GET /api/v1/citemesh/internal/maintenance` | `Authorization: Bearer <CRON_SECRET>` (>=32) con comparación en tiempo constante | Elimina muestras de calidad con más de 90 días y nonces expirados |\n\nLas rutas internas y de salas/telemetría/monitorización están clasificadas como `privateGets` en `tests/public-api-openapi.test.mjs`; no se publican en `public/openapi.yaml`.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "5a150482c667310fa1fbedf04230d3c87d3822a7683fe2c3697109dcf8ad0725",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:citemesh-malla-nativa-de-medios-v1",
+      "title": "CITEMESH — malla nativa de medios v1",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 1,
+      "text": "# CITEMESH — malla nativa de medios v1\n\n**Estado de este documento:** describe la implementación versionada en el repositorio y su verificación local. No certifica despliegue, conectividad WebRTC real, disponibilidad regional ni operación en producción.\n\n| Dimensión | Estado verificable |\n|---|---|\n| Código de control plane, SFU, cliente y migración | `IMPLEMENTED` en el árbol de este repositorio |\n| Pruebas unitarias y contractuales locales | `TESTED` sólo tras ejecutar los comandos de la sección [Verificación local](#verificación-local) sobre el SHA candidato |\n| Migración aplicada en PostgreSQL | `NOT VERIFIED`: no hay base de datos de producción en esta verificación |\n| Nodos SFU desplegados, DNS/TLS, puertos UDP y relays entre regiones | `NOT VERIFIED`: requiere infraestructura y evidencia de ejecución reales |",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "421f01fc9f5e777f0bd9525a22ba507466dd8eb70e22f149262acecfa9983372",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:configuracion-de-arranque",
+      "title": "Configuración de arranque",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 3,
+      "text": "### Configuración de arranque\n\n`loadConfig()` falla al iniciar con códigos `CONFIG_*` si falta o es inválido:\n\n- `CITEMESH_NODE_ID` y `CITEMESH_REGION`;\n- `CITEMESH_PUBLIC_HTTP_URL` (HTTPS; HTTP sólo en loopback) y `CITEMESH_PUBLIC_WS_URL` (`wss://` mismo host, ruta `/ws`, sin query/hash; `ws://` sólo loopback);\n- `CITEMESH_JOIN_TOKEN_SECRET` (>=32);\n- en producción, `CITEMESH_CONTROL_PLANE_URL` HTTPS y `CITEMESH_CONTROL_PLANE_SECRET` (>=32);\n- `CITEMESH_ALLOWED_ORIGINS` (orígenes exactos; obligatorio en producción);\n- `CITEMESH_MESH_PEERS_JSON` (hasta 32 peers con `nodeId`, `region`, `baseUrl` HTTPS o loopback y `meshAddress`) y `CITEMESH_MESH_SHARED_SECRET` (>=32) cuando hay peers;\n- `CITEMESH_ANNOUNCED_ADDRESS`, `CITEMESH_METRICS_TOKEN` (>=32 en producción), `CITEMESH_WORKERS`, capacidad, puertos RTC y `CITEMESH_HEARTBEAT_INTERVAL_MS` (5–60 s).\n\nEl contenedor de `docker-compose.citemesh.yml` se ejecuta con `read_only`, `cap_drop: [ALL]`, `no-new-privileges`, tmpfs y límites de memoria/CPU/PIDs; publica HTTP y el rango UDP RTC. `CITEMESH_MESH_SHARED_SECRET` debe pasarse al contenedor para despliegues multi-región.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "c55cedd64ffd662965cbd3be4d4d0ed7f593ad61d6874d017e14f7b370ab244d",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:endpoints-http-y-websocket",
+      "title": "Endpoints HTTP y WebSocket",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 3,
+      "text": "### Endpoints HTTP y WebSocket\n\n| Ruta | Método | Acceso | Función |\n|---|---|---|---|\n| `/healthz` | GET | Público con rate-limit | Estado del proceso, región, salas, participantes y hora |\n| `/metrics` | GET | Token `x-citemesh-metrics-token`; en producción obligatorio | Métricas Prometheus de nodo, contadores y latencia/loss |\n| `/app` | GET | Iframe con `frame-ancestors` limitado a `CITEMESH_ALLOWED_ORIGINS` | Página del cliente CITEMESH |\n| `/assets/citemesh-client.js` | GET | Público; lo sirve el bundle generado | Cliente `mediasoup-client` |\n| `/ws` | Upgrade WebSocket | Origen permitido; auth por join-token en 5 s; rate-limit 40/min | Señalización de salas, transportes, producers y consumers |\n| `/internal/v1/mesh/ping` | POST | Firma `CITEMESH:INTERNAL:V1` + nonce | Comprobación entre nodos |\n| `/internal/v1/rooms/{roomId}/pipes/ensure` | POST | Firma interna + peer registrado | Crea/negocia `PipeTransport` con SRTP |\n| `/internal/v1/rooms/{roomId}/pipes/connect` | POST | Firma interna | Conecta el `PipeTransport` al peer con `srtpParameters` |\n| `/internal/v1/rooms/{roomId}/pipes/reset` | POST | Firma interna | Cierra un pipe con `pipeId` esperado |\n| `/internal/v1/rooms/{roomId}/producers/mirror` | POST | Firma interna | Replica un producer remoto en la sala local |\n| `/internal/v1/rooms/{roomId}/producers/unmirror` | POST | Firma interna | Cierra un producer replicado |\n\nLímites de runtime: `CITEMESH_MAX_PARTICIPANTS_PER_ROOM` (2–250, por defecto 40), `CITEMESH_MAX_ROOMS` (1–10000, por defecto 1000), `MAX_TRANSPORTS_PER_PEER=4`, `MAX_PRODUCERS_PER_PEER=4`, `MAX_CONSUMERS_PER_PEER=96`, mensajes WS <= 128 KiB, requests internos <= 256 KiB y rate-limit HTTP 120/min por IP. Los heartbeats salientes se envían cada `CITEMESH_HEARTBEAT_INTERVAL_MS` y las salas vacías se recolectan a los 120 s.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "9f1785c69299b0916172e9007b711409e65f5c05b0d490fc44cdb3e7e493b716",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:flujo-de-extremo-a-extremo",
+      "title": "Flujo de extremo a extremo",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## Flujo de extremo a extremo\n\n1. Un usuario autenticado crea o abre una sala desde `/citemesh`.\n2. El navegador solicita `POST /api/v1/citemesh/rooms/{roomId}/join-token` con credenciales same-origin.\n3. El control plane valida sesión, visibilidad/rol, `CITEMESH_JOIN_TOKEN_SECRET` y `CITEMESH_SFU_ORIGINS`; consulta nodos con heartbeat reciente, salud distinta de `unhealthy` y `public_http_url = ANY($1::text[])` restringido a los orígenes permitidos.\n4. El control plane emite un JWT HS256 propio con `iss: \"tamv-citemesh\"`, `aud: \"citemesh-sfu\"`, `sub`, `roomId`, `role`, `jti`, `iat` y `exp` (TTL 3600 s) y devuelve la lista de regiones.\n5. El componente React sondea `GET /healthz` en cada región para medir RTT, ordena candidatos con `rankCitemeshSfuRegions` y carga el SFU en un `iframe` (`/app`).\n6. El portal entrega el token al iframe mediante `postMessage` dirigido al origen exacto del SFU; el token no se coloca en la URL del `iframe`.\n7. El cliente embebido (`mediasoup-client`) abre el WebSocket `/ws`, autentica la sala, crea transportes y produce/consume audio y vídeo.\n8. Periódicamente el cliente envía `POST /api/v1/citemesh/telemetry` con muestras de RTT, jitter, pérdida, bitrate y capa; el SFU publica su estado mediante `POST /api/v1/citemesh/internal/heartbeat`.\n9. El monitor admin consulta `GET /api/v1/citemesh/monitoring`; el mantenimiento programado llama `GET /api/v1/citemesh/internal/maintenance`.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "6ba0fba8c310410ad4cfeef060e2c79d3b23adc0343a4577d6ac07ab423d339b",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:heartbeat-firmado",
+      "title": "Heartbeat firmado",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 3,
+      "text": "### Heartbeat firmado\n\nLa cadena firmada es:\n\n```text\nCITEMESH:INTERNAL:V1\n<METHOD>\n<pathname>\n<timestamp-ms-13-digitos>\n<nonce-uuid>\n<nodeId>\n<sha256-hex-del-cuerpo-crudo>\n```\n\nEl SFU firma con `createCitemeshInternalSignature` (`services/citemesh-sfu/src/security.mjs`) y el control plane recalcula el digest con `timingSafeEqual`. El timestamp debe ser de 13 dígitos y estar dentro de ±60 s; el nonce UUID se inserta en `citemesh_sfu_heartbeat_nonces` con expiración de 2 minutos y clave primaria `(node_id, nonce)`, de modo que un replay devuelve `409 CITEMESH_HEARTBEAT_REPLAYED`. El body máximo es 64 KiB y el esquema Zod es estricto.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "8168f0d7f84def85a5068b9038ca3433f3c69d8ec21c4e410443949aff30f157",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:persistencia",
+      "title": "Persistencia",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## Persistencia\n\nLa migración `migrations/0048_citemesh_native_media_mesh.sql` crea, dentro de una transacción:\n\n| Tabla | Contenido principal |\n|---|---|\n| `public.citemesh_rooms` | `room_id` UUID, título (1–120), visibilidad, estado `active`/`ended`, `created_by`, timestamps y coherencia `ended_at`/`status` |\n| `public.citemesh_room_members` | PK `(room_id, user_id)`, rol `owner`/`moderator`/`participant`, `invited_by`, timestamps |\n| `public.citemesh_sfu_nodes` | `node_id`, `region`, URLs HTTP/WSS, salud, capacidad, contadores, CPU/memoria, enlaces de malla, latencia, versión, `started_at`, `last_seen_at`, `last_error_code` |\n| `public.citemesh_sfu_heartbeat_nonces` | PK `(node_id, nonce)`, `expires_at`, `created_at` e índice de expiración |\n| `public.citemesh_media_quality_samples` | Muestras con métricas RTT/jitter/pérdida/bitrate/FPS, `quality_tier`, `source`, `region`, `sample_idempotency_key UNIQUE` e índices temporales/región/sala |\n\nLa migración revoca `ALL` de las cinco tablas para `PUBLIC` y `USAGE, SELECT` de la secuencia de muestras. No define políticas RLS: el acceso previsto es mediante los Route Handlers server-side con el rol de base de datos configurado; cualquier exposición directa adicional debe revisarse.\n\n**Identidad de migración:** la secuencia `0048` está compartida por `0048_notification_preferences_email_outbox.sql` (anterior) y `0048_citemesh_native_media_mesh.sql`. Conforme a `docs/database/migrations.md`, la colisión está registrada en `DOCUMENTED_LEGACY_COLLISIONS` de `scripts/db-migration-contract.mjs` y los nombres no se renombran. El archivo CITEMESH llegó a `main` con fragmentos duplicados y una cadena sin cerrar; fue reparado conservando su nombre, sin que exista evidencia de una aplicación previa. Antes de aplicar el plan debe comprobarse `public.tamv_schema_migrations`: si algún entorno registró ese nombre con otro SHA-256, hay que detener el despliegue y reconciliar el historial con respaldo aprobado.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "1d063e6d4090d4c45e9dedd4465df6ddcb42b60ec3d0837c46de151cc4de260b",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:proposito-y-limites",
+      "title": "Propósito y límites",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## Propósito y límites\n\nCITEMESH implementa salas de audio/vídeo sobre WebRTC con un SFU regional propio basado en `mediasoup`, selección de región medida desde el navegador, relays interregionales mediante `PipeTransport` con SRTP y un plano de control Next.js que persiste salas, nodos, heartbeats y muestras de calidad en PostgreSQL.\n\nLímites explícitos:\n\n- Un nodo configurado no se considera vivo: requiere un heartbeat autenticado y reciente (`<= 45 s`) y el endpoint de join-token sólo anuncia nodos cuyo origen HTTPS exacto esté en `CITEMESH_SFU_ORIGINS`.\n- Los tests no generan tráfico RTP real ni prueban NAT traversal; la conectividad depende de DNS, certificados TLS, puertos UDP `CITEMESH_RTC_MIN_PORT`–`CITEMESH_RTC_MAX_PORT` y direccionamiento entre peers desplegados.\n- Este repositorio no aprovisiona TURN ni infraestructura de red; no hay evidencia de conectividad entre regiones sin verificación operativa independiente.\n- La selección de región es enrutamiento consultivo, no autorización. La pertenencia a la sala y su visibilidad se validan en el servidor.\n- No se declara cumplimiento de producción, conformidad post-cuántica, equivalencia taxonómica ni certificación externa.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "d47dabd20881d3d5ff715cdf405afac623b2a2c61e9589e6485e45c5716d4f5c",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:referencias",
+      "title": "Referencias",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## Referencias\n\n- `README.md` — sección CITEMESH.\n- `docs/database/migrations.md` — contrato de migraciones y colisiones legadas.\n- `tests/citemesh-native-runtime-contract.test.mjs` — contrato de runtime.\n- `services/citemesh-sfu/test/security.test.mjs` — pruebas de firma, tokens y expiración.\n- `services/isabella/test/fabric/citemesh.test.ts` y `citemesh-media-mesh.test.ts` — pruebas de bus, ranking y política adaptativa.\n- `docker-compose.citemesh.yml` y `services/citemesh-sfu/.env.example` — configuración del contenedor.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "598d36c7ab57020b1b2de81a361ce444348c6dc10a10a695aacae0d3f0900a1f",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:runbook-de-despliegue-puertas-no-ejecutadas-por-esta-verificacion",
+      "title": "Runbook de despliegue (puertas no ejecutadas por esta verificación)",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## Runbook de despliegue (puertas no ejecutadas por esta verificación)\n\n1. Confirmar en `public.tamv_schema_migrations` que `0048_citemesh_native_media_mesh.sql` no está registrado con un SHA-256 distinto; si lo está, detener y reconciliar. Generar un plan con `pnpm db:migrate:plan` sobre la base identificada y aplicar sólo con `pnpm db:migrate:apply --plan-digest <DIGEST>` tras respaldo verificado.\n2. Configurar `CITEMESH_JOIN_TOKEN_SECRET`, `CITEMESH_CONTROL_PLANE_SECRET`, `CITEMESH_SFU_ORIGINS` (Next y build), `CRON_SECRET` y, si hay varias regiones, `CITEMESH_MESH_SHARED_SECRET` en cada SFU.\n3. Desplegar cada SFU con `CITEMESH_NODE_ID` y `CITEMESH_REGION` únicos, HTTPS/WSS válidos, `CITEMESH_ANNOUNCED_ADDRESS` alcanzable y el rango UDP RTC abierto; registrar sus URLs exactas en `CITEMESH_SFU_ORIGINS`.\n4. Verificar `/healthz`, `/metrics` con token, el heartbeat en `citemesh_sfu_nodes` (`last_seen_at` reciente) y la monitorización admin.\n5. Probar una llamada real entre dos navegadores en la misma región y, si hay peers, entre regiones; comprobar enlaces de malla, calidad y recuperación ante reinicio de un nodo.\n6. Programar `GET /api/v1/citemesh/internal/maintenance` con el `CRON_SECRET` configurado y verificar la retención de 90 días.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "3b8719fef274d35d1eff2e34838c634c89af663e7cb29afa31c3080577c1523e",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:seguridad-y-superficie-de-navegador",
+      "title": "Seguridad y superficie de navegador",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## Seguridad y superficie de navegador\n\n- `next.config.mjs` restringe `Permissions-Policy` (`camera`/`microphone` sólo para `self` y orígenes SFU configurados; `geolocation=()`), `frame-src` y `connect-src` (HTTPS/WSS de los SFU permitidos) y añade `frame-ancestors 'self'` en CSP report-only.\n- El portal entrega el token al iframe mediante `postMessage` hacia `selectedOrigin`; el token no viaja en la URL ni en atributos `src`.\n- El SFU restringe el `Origin` de upgrade WebSocket y responde con CORS sólo a orígenes permitidos; `/app` limita `frame-ancestors` a los orígenes padre.\n- Todos los secretos (`CITEMESH_JOIN_TOKEN_SECRET`, `CITEMESH_CONTROL_PLANE_SECRET`, `CITEMESH_METRICS_TOKEN`, `CITEMESH_MESH_SHARED_SECRET`, `CRON_SECRET`) son server-side; ninguno debe usar prefijo `NEXT_PUBLIC_`.\n- Las respuestas de error del control plane no exponen el error interno de PostgreSQL.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "d372e166db3834f37378f63c4127559cb21abf391adcb86590eb1c9b3125a038",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:seleccion-de-region-y-politica-adaptativa",
+      "title": "Selección de región y política adaptativa",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## Selección de región y política adaptativa\n\n`services/isabella/src/fabric/citemesh-media-mesh.ts` es determinista y no depende de globals del navegador:\n\n- **Ranking:** descarta nodos sin heartbeat dentro de 45 s, con salud `unhealthy`, URLs que no sean HTTPS/WSS, capacidad inválida, probes fallidos o con antigüedad > 15 s o RTT > 2000 ms. La puntuación es `RTT + loadRatio*90 + p95*0.15 + packetLoss*12 + penalización(80 si degraded)`; un nodo se marca `degraded` si su salud lo es, la pérdida >= 3 % o la carga >= 0.85.\n- **Tiers:** `low` (capa espacial 0, 200 kbps, 12 fps, downscale 4), `balanced` (capa 1, 650 kbps, 20 fps, downscale 2) y `high` (capa 2, 1.5 Mbps, 30 fps, downscale 1).\n- **Histéresis:** las bajadas por congestión son inmediatas; las subidas requieren tres muestras consecutivas con condiciones de la capa superior. Umbrales: `low` si pérdida >= 10 %, RTT >= 450 ms, jitter >= 45 ms o bitrate disponible < 220 kbps; `high` si pérdida <= 2 %, RTT <= 160 ms, jitter <= 16 ms y bitrate disponible >= 1.2 Mbps.\n- **RTCStats:** `summarizeCitemeshRtcStats` resume `candidate-pair`, `inbound-rtp`, `remote-inbound-rtp` y `outbound-rtp` para calcular RTT, jitter, pérdida, bitrate y FPS.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "caddc38a6c568d9ebfadec1b9dacce404df7fa3fa4a7ceeb6d5311a8dec38341",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:servicio-sfu-regional",
+      "title": "Servicio SFU regional",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## Servicio SFU regional\n\n`services/citemesh-sfu` es un paquete Node 24 ESM con dependencias fijadas: `mediasoup 3.34.0`, `mediasoup-client 3.27.1`, `ws 8.23.1` y `esbuild 0.27.2`. Su script `preinstall` exige `MEDIASOUP_FORCE_WORKER_PREBUILT_DOWNLOAD=true`.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "97f23eeffad32ae9e7e000e3a56bf950f9fbc2d01f9b1993dca62668147f7ca8",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:superficies-implementadas",
+      "title": "Superficies implementadas",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## Superficies implementadas\n\n| Capa | Rutas principales | Responsabilidad |\n|---|---|---|\n| Portal web | `app/citemesh/page.tsx`, `app/citemesh/rooms/[roomId]/page.tsx`, `app/citemesh/monitoring/page.tsx` | UI autenticada de salas, llamada y monitorización admin |\n| Componentes | `components/citemesh/citemesh-rooms.tsx`, `citemesh-room.tsx`, `citemesh-monitor.tsx` | Crear/listar salas, incrustar el SFU vía `iframe`, medir RTT y enviar telemetría |\n| Control plane | `app/api/v1/citemesh/**/route.ts` | Salas, join-token, telemetría, monitorización, heartbeat y mantenimiento |\n| Política pura | `services/isabella/src/fabric/citemesh-media-mesh.ts` | Ranking de regiones, frescura de heartbeat/probe, plan adaptativo y resumen de `RTCStatsReport` |\n| Bus de eventos | `services/isabella/src/fabric/citemesh.ts` | `CitemeshBus` para eventos del SFU y del plano de control |\n| SFU regional | `services/citemesh-sfu/src/server.mjs`, `security.mjs`, `client.mjs` | Señalización WS, salas mediasoup, relays SRTP, heartbeat saliente, métricas y cliente embebido |\n| Persistencia | `migrations/0048_citemesh_native_media_mesh.sql` | Tablas de salas, miembros, nodos, nonces y muestras de calidad |\n| Configuración | `.env.example`, `services/citemesh-sfu/.env.example`, `next.config.mjs`, `docker-compose.citemesh.yml` | Secretos server-side, orígenes permitidos, CSP/Permissions-Policy y contenedor del SFU |\n| CI y contrato | `.github/workflows/citemesh-sfu-ci.yml`, `tests/citemesh-native-runtime-contract.test.mjs`, `services/citemesh-sfu/test/security.test.mjs` | Verificación del paquete SFU y del contrato de runtime |",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "c68f5c13d59ac8d2caa4801d0497f19a4cd5f9aa53d44d72b37458c1ec453951",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-citemesh-native-media-mesh-v1-md:verificacion-local",
+      "title": "Verificación local",
+      "documentTitle": "CITEMESH — malla nativa de medios v1",
+      "path": "docs/architecture/citemesh-native-media-mesh-v1.md",
+      "sectionLevel": 2,
+      "text": "## Verificación local\n\nEjecutar desde la raíz del repositorio, con el SHA candidato y `node_modules` instalado cuando corresponda:\n\n```bash\nnode --experimental-strip-types --test tests/citemesh-native-runtime-contract.test.mjs\nnode --experimental-strip-types --test tests/db-migration-contract.test.mjs tests/public-api-openapi.test.mjs\nnode scripts/audit-repository-gaps.mjs --strict\nnode scripts/check-env-example.mjs --strict\nnode --experimental-strip-types scripts/check-federation-registry.mjs\nnpx tsc --noEmit\n```\n\nDesde la raíz del repositorio, para el paquete SFU (sin instalar dependencias del monorepo):\n\n```bash\nMEDIASOUP_FORCE_WORKER_PREBUILT_DOWNLOAD=true npm --prefix services/citemesh-sfu install --no-audit --no-fund\nnpm --prefix services/citemesh-sfu run check\nnpm --prefix services/citemesh-sfu run build\nnpm --prefix services/citemesh-sfu test\n```\n\nEl workflow `.github/workflows/citemesh-sfu-ci.yml` ejecuta el contrato CITEMESH y las pruebas de migración/OpenAPI en un job, y `check`, `build` y `test` del paquete SFU en otro job con Node 24 en GitHub Actions. Su existencia no demuestra que el check remoto del commit candidato haya corrido en verde.",
+      "tags": [
+        "citemesh",
+        "webrtc",
+        "sfu",
+        "multimedia",
+        "seguridad"
+      ],
+      "sha256": "b9c3168109aced3655501b8ab4de6afce9f9286cc2b3b63769864bc6183ebfc9",
       "verified": true
     },
     {
@@ -6002,13 +6286,13 @@
       "documentTitle": "Registro de deuda técnica — TAMV Online Network",
       "path": "docs/architecture/technical-debt-register.md",
       "sectionLevel": 2,
-      "text": "## Estado ejecutivo\n\n| Área | Estado revisado | Acción realizada en esta rama | Lo que aún no puede afirmarse |\n|---|---|---|---|\n| Verificación de correo y recuperación de contraseña | Se añadieron callbacks de Better Auth y transporte transaccional Resend; el callback de verificación está dentro de emailVerification y el envío se agenda con Next.js after() | lib/email/auth-mail.ts, configuración de lib/auth.ts, variables documentadas y pruebas unitarias | No funciona en un entorno hasta configurar una clave Resend y un remitente verificado; falta probar el flujo E2E con correo real y ejecutar CI |\n| Borrado de cuenta y bitácoras auditadas | Abierto; la eliminación física no es segura sin política de retención, anonimización y obligaciones de conservación | No se ejecuta borrado ni se altera la retención de auditoría | Falta decisión de producto/privacidad, modelo de solicitud, exportación, periodo de gracia, pseudonimización y pruebas de irreversibilidad |\n| Búsqueda léxica Isabella | La ruta actual POST /api/isabella/search usa loadCorpus() desde el corpus versionado local y no consulta la base de datos | Se corrige la descripción de deuda obsoleta: no es una dependencia de PostgreSQL según el código inspeccionado | Si se observa un fallo, revisar empaquetado/lectura de data/isabella/corpus.json, despliegue y límite compartido de tasa; el límite actual es 30 solicitudes/minuto por identidad agrupada |\n| Colisiones de prefijo de migraciones | Legado en 0016, 0017 y 0031 | Se conserva la protección de historial y se documenta como deuda de compatibilidad | No renombrar ni editar migraciones ya potencialmente aplicadas. La resolución exige una estrategia de identidad estable y reconciliación aprobada del historial en cada entorno |\n| Cobertura OpenAPI | Parcial: existen especificaciones por superficie, incluida API de ecosistema y PAT | Se define como tarea incremental verificable, no como “documentación” genérica | Inventariar Route Handlers, métodos, auth, errores y esquemas; añadir comprobación automática de rutas nuevas sin contrato |\n| CI remoto | Fallos observados en checks de GitHub/Vercel; la documentación previa atribuye el bloqueo a facturación, pero no se ha verificado desde este cambio | No se modifica el proveedor ni se simula un check verde | Requiere acceso administrativo/facturación y logs de ejecución. Hasta entonces, los checks remotos son bloqueantes y la validación local debe adjuntarse como evidencia separada |\n| services/isabella con dependencias propias | Servicio Node independiente con scripts de build/test/deploy y ciclo de ejecución propio | Se clasifica como límite arquitectónico intencional mientras no exista un plan de migración | No fusionar dependencias a ciegas: primero inventariar imports, runtime, lockfile, secretos, Docker/Kubernetes, despliegue y contratos. La unificación debe tener PR y plan de rollback propios |",
+      "text": "## Estado ejecutivo\n\n| Área | Estado revisado | Acción realizada en esta rama | Lo que aún no puede afirmarse |\n|---|---|---|---|\n| Verificación de correo y recuperación de contraseña | Se añadieron callbacks de Better Auth y transporte transaccional Resend; el callback de verificación está dentro de emailVerification y el envío se agenda con Next.js after() | lib/email/auth-mail.ts, configuración de lib/auth.ts, variables documentadas y pruebas unitarias | No funciona en un entorno hasta configurar una clave Resend y un remitente verificado; falta probar el flujo E2E con correo real y ejecutar CI |\n| Borrado de cuenta y bitácoras auditadas | Abierto; la eliminación física no es segura sin política de retención, anonimización y obligaciones de conservación | No se ejecuta borrado ni se altera la retención de auditoría | Falta decisión de producto/privacidad, modelo de solicitud, exportación, periodo de gracia, pseudonimización y pruebas de irreversibilidad |\n| Búsqueda léxica Isabella | La ruta actual POST /api/isabella/search usa loadCorpus() desde el corpus versionado local y no consulta la base de datos | Se corrige la descripción de deuda obsoleta: no es una dependencia de PostgreSQL según el código inspeccionado | Si se observa un fallo, revisar empaquetado/lectura de data/isabella/corpus.json, despliegue y límite compartido de tasa; el límite actual es 30 solicitudes/minuto por identidad agrupada |\n| Colisiones de prefijo de migraciones | Legado en 0016, 0017, 0031 y 0048 | Se conserva la protección de historial, se registra cada par en `DOCUMENTED_LEGACY_COLLISIONS` y se documenta como deuda de compatibilidad | No renombrar ni editar migraciones ya potencialmente aplicadas. La resolución exige una estrategia de identidad estable y reconciliación aprobada del historial en cada entorno |\n| Cobertura OpenAPI | Parcial: existen especificaciones por superficie, incluida API de ecosistema y PAT | Se define como tarea incremental verificable, no como “documentación” genérica | Inventariar Route Handlers, métodos, auth, errores y esquemas; añadir comprobación automática de rutas nuevas sin contrato |\n| CI remoto | Fallos observados en checks de GitHub/Vercel; la documentación previa atribuye el bloqueo a facturación, pero no se ha verificado desde este cambio | No se modifica el proveedor ni se simula un check verde | Requiere acceso administrativo/facturación y logs de ejecución. Hasta entonces, los checks remotos son bloqueantes y la validación local debe adjuntarse como evidencia separada |\n| services/isabella con dependencias propias | Servicio Node independiente con scripts de build/test/deploy y ciclo de ejecución propio | Se clasifica como límite arquitectónico intencional mientras no exista un plan de migración | No fusionar dependencias a ciegas: primero inventariar imports, runtime, lockfile, secretos, Docker/Kubernetes, despliegue y contratos. La unificación debe tener PR y plan de rollback propios |",
       "tags": [
         "arquitectura",
         "brechas",
         "priorizacion"
       ],
-      "sha256": "d104dc8cdf1f99e14c9839058d372ebed23162419e3d34a3fe65317f01d3a21d",
+      "sha256": "54eda3e70405395a2d76671b7117b3d4b84fad55d8508772045c45a20f82b351",
       "verified": true
     },
     {
@@ -6077,13 +6361,13 @@
       "documentTitle": "Registro de deuda técnica — TAMV Online Network",
       "path": "docs/architecture/technical-debt-register.md",
       "sectionLevel": 2,
-      "text": "## Migraciones legadas\n\nLas colisiones conocidas de prefijo (0016, 0017, 0031) se mantienen sin renombrar. Para nuevas migraciones, el proceso debe rechazar colisiones y registrar digest del archivo. La corrección futura debe introducir una identidad de migración no ambigua sin reescribir el historial ya aplicado; se requiere compatibilidad explícita con public.tamv_schema_migrations, preflight y ensayo en una copia restaurable.",
+      "text": "## Migraciones legadas\n\nLas colisiones conocidas de prefijo (0016, 0017, 0031 y 0048) se mantienen sin renombrar. Para nuevas migraciones, el proceso debe rechazar colisiones y registrar digest del archivo. La corrección futura debe introducir una identidad de migración no ambigua sin reescribir el historial ya aplicado; se requiere compatibilidad explícita con public.tamv_schema_migrations, preflight y ensayo en una copia restaurable.",
       "tags": [
         "arquitectura",
         "brechas",
         "priorizacion"
       ],
-      "sha256": "70b44e19cb5e89f30f807d9710fa741f66de4f4f5db92fbbc1123e368847c3f9",
+      "sha256": "40f2f9f3da7824d708c343d77a37967e7f2f4c0191174712b32617376ce44cc6",
       "verified": true
     },
     {
@@ -6129,6 +6413,21 @@
         "priorizacion"
       ],
       "sha256": "4054b92a1cf97ed5e841226f35bf595b6aea7f938951c665a2f0c3dcff0e43f3",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-technical-debt-register-md:reduccion-de-deuda-citemesh-y-colision-0048-2026-12-18",
+      "title": "Reducción de deuda CITEMESH y colisión 0048 — 2026-12-18",
+      "documentTitle": "Registro de deuda técnica — TAMV Online Network",
+      "path": "docs/architecture/technical-debt-register.md",
+      "sectionLevel": 2,
+      "text": "## Reducción de deuda CITEMESH y colisión 0048 — 2026-12-18\n\nRevisión local sobre `bbe34d28` en la rama `fix/runtime-debt-citemesh-20261218`:\n\n- **Migración 0048 CITEMESH:** `migrations/0048_citemesh_native_media_mesh.sql` estaba corrupta (fragmentos duplicados de tablas/índices, cadenas sin cerrar y tres `COMMIT`). Se reconstruyó conservando nombre e identidad `0048`, con cinco tablas, índices, `CHECK`, `REVOKE` y una sola transacción `BEGIN; ... COMMIT;`. La colisión con `0048_notification_preferences_email_outbox.sql` se registró en `DOCUMENTED_LEGACY_COLLISIONS` (`scripts/db-migration-contract.mjs`), pasando de tres a cuatro pares legados; las pruebas del contrato y la documentación se actualizaron en consecuencia. No hay evidencia de aplicación previa en una base real; si `public.tamv_schema_migrations` contiene `0048_citemesh_native_media_mesh.sql` con otro SHA-256, hay que detener el despliegue y reconciliar el historial con respaldo aprobado.\n- **Rutas CITEMESH:** se corrigieron seis Route Handlers con un literal `\\`` accidental en sus consultas SQL (`heartbeat`, `internal/maintenance`, `monitoring`, `rooms`, `rooms/[roomId]/join-token`, `telemetry`). Las tres rutas GET nuevas se clasificaron como `privateGets` en `tests/public-api-openapi.test.mjs`.\n- **Join token y allowlist:** `POST /api/v1/citemesh/rooms/[roomId]/join-token` valida `CITEMESH_SFU_ORIGINS` en modo fail-closed (orígenes HTTPS exactos, 503 si está vacía o es inválida) y filtra nodos con `public_http_url = ANY($1::text[])`.\n- **Malla multi-región:** el SFU exige `CITEMESH_MESH_SHARED_SECRET` (32+ caracteres) cuando `CITEMESH_MESH_PEERS_JSON` no está vacío; la variable se añadió a `services/citemesh-sfu/.env.example`, se reenvió en `docker-compose.citemesh.yml` y se documentó en `docs/architecture/citemesh-native-media-mesh-v1.md`.\n- **Portal:** `components/citemesh/citemesh-room.tsx` corrigió dos errores de tipos detectados por `tsc --noEmit` (asignación de candidatos `readonly` y estrechamiento de `join` nulo); el token se captura antes del efecto `postMessage`.\n- **Documentación, CI y derivados:** se creó `docs/architecture/citemesh-native-media-mesh-v1.md` (incluido en `SOURCES` del corpus), el workflow `.github/workflows/citemesh-sfu-ci.yml`, se regeneraron `data/isabella/corpus.json` y `.isabella-drift.json` (1941 archivos) y se verificó la presentación ejecutiva.\n\n**Límites:** la verificación es local y estática/contractual; no se aplicó SQL en PostgreSQL real, no se desplegaron nodos SFU ni se probó conectividad WebRTC/SRTP entre navegadores o regiones, y no se ejecutó el workflow remoto de GitHub Actions. `audit:gaps --strict` termina con código 0 y mantiene los cuatro avisos medios de colisiones legadas documentadas (0016, 0017, 0031 y 0048) y dos avisos informativos del asset generado en build.",
+      "tags": [
+        "arquitectura",
+        "brechas",
+        "priorizacion"
+      ],
+      "sha256": "d56188f26972489e067bb3c437254c28bedcc3b0fb6809ba2eb3b6c9e601ef6a",
       "verified": true
     },
     {

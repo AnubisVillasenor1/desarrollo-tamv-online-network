@@ -246,7 +246,7 @@ test("repository gap audit warns about documented legacy collisions instead of f
   const legacy = findings.filter(({ code }) => code === "documented-legacy-migration-sequence");
 
   assert.deepEqual(migrationHigh, []);
-  assert.equal(legacy.length, 3);
+  assert.equal(legacy.length, 4);
   assert.ok(legacy.every(({ severity }) => severity === "medium"));
 });
 
@@ -279,14 +279,14 @@ test("stripTransactionControl handles START TRANSACTION and COMMIT WORK variants
   assert.equal(result.sql, "\nSELECT 1;\n\n");
 });
 
-test("the historical chain has exactly twelve self-wrapped migrations and all normalize cleanly", async () => {
+test("the historical chain has exactly fourteen self-wrapped migrations and all normalize cleanly", async () => {
   const files = await loadMigrationFiles(fileURLToPath(new URL("../migrations", import.meta.url)));
   const wrapped = files
     .map(({ name, sql }) => ({ name, ...stripTransactionControl(sql) }))
     .filter(({ stripped }) => stripped > 0);
-  // The current migration history contains thirteen self-wrapped migrations;
+  // The current migration history contains fourteen self-wrapped migrations;
   // adding a forward-only migration must update the invariant explicitly.
-  assert.equal(wrapped.length, 13);
+  assert.equal(wrapped.length, 14);
   assert.ok(wrapped.every(({ stripped }) => stripped === 2));
   assert.ok(wrapped.every(({ sql }) => !/^(BEGIN|COMMIT);$/mu.test(sql)));
 });
