@@ -92,7 +92,10 @@
     "hepta:nodes:bootstrap": "node services/federation-node/scripts/bootstrap-seven-nodes.mjs",
     "hepta:mesh:test": "node --test tests/federation-mesh.e2e.test.mjs",
     "hepta:activate": "node scripts/bootstrap-heptafederation.mjs",
-    "federation:registry:check": "node --experimental-strip-types scripts/check-federation-registry.mjs"
+    "federation:registry:check": "node --experimental-strip-types scripts/check-federation-registry.mjs",
+    "undermind:sync": "node scripts/sync-undermind-live.mjs",
+    "research:claim-ledger:validate": "node scripts/validate-claim-ledger.mjs",
+    "research:corpus:validate": "node scripts/validate-research-corpus.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.201",
