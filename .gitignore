@@ -33,6 +33,9 @@ yarn-error.log*
 # local AI/editor tooling may contain workstation paths, prompts, and execution instructions
 **/.qoder/
 
+# local Isabella ML bootstrap output (generated keys and env; never commit)
+.isabella-local/
+
 # vercel
 .vercel
 
