@@ -188,7 +188,10 @@ function validateEdgeTypes(source: GraphEntityV3, target: GraphEntityV3, relatio
     AUTHORIZED_BY: [["AUDIT_EVENT", "AUTHORIZATION_DECISION"], ["KNOWLEDGE_VERSION", "AUTHORIZATION_DECISION"]],
   };
   const allowed = pairs[relation];
-  if (allowed && !allowed.some(([from, to]) => source.kind === from && target.kind === to)) {
+  if (!allowed) {
+    throw new BiblioGraphError("EDGE_RELATION_PAIR_UNDEFINED", `La relación ${relation} aún no tiene una política explícita de tipos; se rechaza por defecto.`);
+  }
+  if (!allowed.some(([from, to]) => source.kind === from && target.kind === to)) {
     throw new BiblioGraphError("EDGE_TYPE_PAIR_INVALID", `${relation} no está permitido entre ${source.kind} y ${target.kind}.`);
   }
 }
