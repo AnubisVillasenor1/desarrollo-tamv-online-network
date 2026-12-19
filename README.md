@@ -333,7 +333,7 @@ No hay un único porcentaje honesto de “TAMV terminado”. Hay rúbricas disti
 | Funciones parciales o no implementadas | 12 / 50 | **24,0 %** | 5 parciales + 7 no implementadas en ese inventario |
 | Capacidades Isabella implementadas | 3 / 20 | **15 %** | Registro revisado 2026-12-10; 12 parciales, 5 no implementadas |
 | MLOps Isabella: archivos del runtime auditados sin violaciones AST | 22 / 22 | **100 % de esa suite** | `pnpm isabella:ml:static-audit`; heurística local, no certificación |
-| MLOps Isabella: pruebas automatizadas del runtime ML | 64 / 64 | **100 % de esa suite** | Suites `tests/isabella-*ml*.test.mjs`; corrida local, no producción |
+| MLOps Isabella: pruebas automatizadas del runtime ML | 64 / 64 | **100 % de esa suite** | 12 suites ML y de gobernanza relacionadas (`isabella-*ml*`, `isabella-aibom`, `isabella-hepta-vote`, `isabella-svp-gate`, `isabella-static-audit`); corrida local, no producción |
 | Preparación verificable desde el repo | 65 / 100 | **65 %** | Scorecard versionado; suelo defendible |
 | Preparación declarada sin ejecución comprobable | 15 / 100 | **15 %** | No suma como verificado |
 | Preparación desconocida por sistema vivo | 20 / 100 | **20 %** | Requiere CI, BD, staging/producción o secretos |
