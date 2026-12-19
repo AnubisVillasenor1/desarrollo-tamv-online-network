@@ -4,6 +4,7 @@ import { pool } from "@/lib/db";
 import { authorizeMLRequest, mlJson, readMLJson } from "@/lib/isabella/ml-http";
 import { verifyAibomSignature, verifyHeptaQuorum, type ActiveFederationNode, type HeptaVote, type ModelLifecycleStatus, sha256Canonical } from "@/lib/isabella/mlops-crypto";
 import { appendMLReceipt } from "@/lib/isabella/mlops-store";
+import { evaluateMLOpsPolicy, inspectMLOpsOperationalSafety } from "@/lib/isabella/mlops-policy";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 
 export const runtime="nodejs";
@@ -47,6 +48,9 @@ export async function POST(request:Request,context:{params:Promise<{id:string}>}
       if(native.rowCount!==1||native.rows[0].status!=="APPROVED"||String(native.rows[0].model_hash).trim()!==weightsSha256){
         await client.query("ROLLBACK");return mlJson(403,{error:"PRODUCTION_REQUIRES_APPROVED_HASH_MATCHING_NATIVE_MODEL"});
       }
+      const safety=await inspectMLOpsOperationalSafety(client,id);
+      const verdict=evaluateMLOpsPolicy({identityVerified:true,authorityGranted:true,policyCompliant:true,evidenceValidated:true,safetyPassed:safety.allowed,safetyReasons:safety.reasons});
+      if(!verdict.allowed){await client.query("ROLLBACK");return mlJson(403,{error:"ML_OPERATIONAL_SAFETY_BLOCKED",verdict,safety});}
       await client.query("UPDATE public.isabella_models SET status='DEPRECATED',is_active=false,updated_at=now() WHERE model_name=$1 AND is_active IS TRUE AND id<>$2",[model.model_name,id]);
     }
     await client.query("UPDATE public.isabella_models SET is_active=false WHERE id=$1",[id]);
