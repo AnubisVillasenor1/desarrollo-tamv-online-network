@@ -5,6 +5,8 @@ import { resolveDatabaseUrl } from "./database-url"
 import * as schema from "./schema"
 import * as agentSessionSchema from "./schema/agent-session"
 import * as msrV2Schema from "./schema/msr-v2"
+import * as isabellaMlSchema from "./schema/isabella-ml"
+import * as isabellaRuntimeSchema from "./schema/isabella-runtime"
 
 const globalForPool = globalThis as typeof globalThis & { tamvPool?: Pool }
 
@@ -19,4 +21,4 @@ export const pool =
 
 if (process.env.NODE_ENV !== "production") globalForPool.tamvPool = pool
 
-export const db = drizzle(pool, { schema: { ...schema, ...agentSessionSchema, ...msrV2Schema } })
+export const db = drizzle(pool, { schema: { ...schema, ...agentSessionSchema, ...msrV2Schema, ...isabellaMlSchema, ...isabellaRuntimeSchema } })
