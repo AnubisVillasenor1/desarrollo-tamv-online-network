@@ -63,6 +63,14 @@ export function verifyAibomSignature(input:AibomSignatureInput,trustedPublicKeyH
     return ok?{ok:true,payload}:{ok:false,code:"AIBOM_SIGNATURE_INVALID"};
   }catch{return {ok:false,code:"AIBOM_SIGNATURE_VALIDATION_FAILED"};}
 }
+export function verifyEd25519Signature(payload:string,signatureBase64:string,publicKeyHex:string):boolean{
+  try{
+    if(!/^[a-f0-9]{64}$/.test(publicKeyHex))return false;
+    const signature=Buffer.from(signatureBase64,"base64");
+    if(signature.length!==64||signature.toString("base64")!==signatureBase64)return false;
+    return cryptoVerify(null,Buffer.from(payload,"utf8"),rawPublicKey(publicKeyHex),signature);
+  }catch{return false;}
+}
 export function heptaVotePayload(subject:HeptaVoteSubject,vote:Pick<HeptaVote,"federationCode"|"nodeId"|"issuedAt">):string{
   return canonicalJson({schema:"tamv.isabella.hepta-vote.v1",modelId:subject.modelId,weightsSha256:subject.weightsSha256,
     manifestId:subject.manifestId,targetStatus:subject.targetStatus,federationCode:vote.federationCode,nodeId:vote.nodeId,issuedAt:vote.issuedAt});

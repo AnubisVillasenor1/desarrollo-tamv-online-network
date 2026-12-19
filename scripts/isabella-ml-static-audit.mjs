@@ -12,6 +12,13 @@ const paths = [
   "lib/isabella/mlops-metrics.ts",
   "lib/isabella/mlops-policy.ts",
   "lib/isabella/mlops-store.ts",
+  "lib/isabella/mlops-worker.ts",
+  "lib/isabella/aibom-generator.ts",
+  "lib/isabella/policy-evaluator.ts",
+  "lib/isabella/drift-detector.ts",
+  "lib/isabella/svp-execution-gate.ts",
+  "lib/isabella/watermark.ts",
+  "lib/isabella/heartbeat-integration.ts",
   "app/api/v1/isabella/ml/registry/route.ts",
   "app/api/v1/isabella/ml/models/[id]/promote/route.ts",
   "app/api/v1/isabella/ml/predict/route.ts",
@@ -20,6 +27,8 @@ const paths = [
   "app/api/v1/isabella/ml/jobs/route.ts",
   "app/api/v1/isabella/ml/train/route.ts",
   "app/api/v1/isabella/ml/models/[id]/approve/route.ts",
+  "app/api/v2/msr/isabella/route.ts",
+  "app/api/v2/msr/verify-document/route.ts",
 ];
 
 const results = paths.map((path) => {

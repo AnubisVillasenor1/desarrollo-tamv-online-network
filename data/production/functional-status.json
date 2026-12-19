@@ -1,6 +1,6 @@
 {
   "schema": "tamv-functional-status/v1",
-  "reviewedAt": "2026-12-15",
+  "reviewedAt": "2026-12-18",
   "levels": {
     "e2e": "Comprobada en un servidor local",
     "tested": "Implementada con pruebas automatizadas, sin recorrido de extremo a extremo",
@@ -92,6 +92,78 @@
       "name": "Modelo de lenguaje propio entrenado",
       "level": "missing",
       "evidence": "data/isabella/capabilities.json"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "ML nativo: entrenamiento supervisado con consentimiento verificado",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/train; tests/isabella-native-ml.test.mjs; tests/isabella-native-ml-api-contract.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "ML nativo: aprobación humana y registro de artefactos",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/models/[id]/approve; tests/isabella-native-ml.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: registro gobernado con AIBOM SPDX 3.0 firmado Ed25519",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/registry; lib/isabella/aibom-generator.ts; tests/isabella-aibom.test.mjs; tests/isabella-mlops-governance.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: promoción con quórum heptafederado F1–F7",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/models/[id]/promote; scripts/isabella-hepta-vote.mjs; tests/isabella-hepta-vote.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: detección de drift KS/PSI/MMD y cuarentena automática",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/drift; lib/isabella/drift-detector.ts; tests/isabella-mlops-governance.test.mjs; tests/isabella-mlops-runtime.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: cola durable con leases, fencing y dead-letter",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/jobs; lib/isabella/mlops-worker.ts; tests/isabella-ml-worker.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: inferencia gobernada con ecuación ALLOW y recibos encadenados",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/predict; lib/isabella/policy-evaluator.ts; tests/isabella-mlops-runtime.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: worker durable de trabajos ML",
+      "level": "external",
+      "evidence": "scripts/isabella-ml-worker.mjs; tests/isabella-ml-worker.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: compuerta SVP de ejecución y auditoría AST",
+      "level": "tested",
+      "evidence": "lib/isabella/svp-execution-gate.ts; tests/isabella-svp-gate.test.mjs; tests/isabella-static-audit.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "ILWP: marca de agua criptográfica de documentos y verificación",
+      "level": "tested",
+      "evidence": "lib/isabella/watermark.ts; scripts/isabella-watermark.mjs; tests/isabella-mlops-runtime.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MSR v2: inferencia gobernada de Isabella",
+      "level": "external",
+      "evidence": "app/api/v2/msr/isabella; tests/isabella-mlops-runtime.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MSR v2: verificación de documentos con marca de agua ILWP",
+      "level": "external",
+      "evidence": "app/api/v2/msr/verify-document; tests/isabella-mlops-runtime.test.mjs"
     },
     {
       "area": "Investigación",

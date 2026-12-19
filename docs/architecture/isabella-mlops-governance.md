@@ -20,6 +20,16 @@
 - `lib/isabella/mlops-policy.ts`: aplica la ecuación ALLOW multiplicativa y consulta en PostgreSQL el heartbeat de F1–F7 y la última evaluación de drift antes de promoción a producción e inferencia.
 - `scripts/isabella-ml-static-audit.mjs`: audita con reglas AST los archivos del runtime MLOps y genera una huella SHA-256 del conjunto auditado; `pnpm build` vuelve a ejecutar esta comprobación.
 - POST /api/v1/isabella/ml/predict: requiere modelo PRODUCTION activo, AIBOM verificado, hash de artefacto coincidente y escritura del recibo antes de devolver el resultado.
+- lib/isabella/aibom-generator.ts: `AIBOMGenerator` construye el manifiesto JSON-LD SPDX 3.0, firma el payload canónico con Ed25519 y expone `verifyAIBOM`; es la versión de librería del generador que usa el registro.
+- lib/isabella/policy-evaluator.ts: `PolicyEvaluator` evalúa la ecuación ALLOW multiplicativa con umbral de heartbeat ≤ 120 s y PSI ≤ 0.25; es pura y no lee base ni reloj.
+- lib/isabella/drift-detector.ts: `DriftDetector` calcula PSI, KS con p-valor asintótico y analiza drift por característica con umbral configurable.
+- lib/isabella/svp-execution-gate.ts: `SVPGate.validateExecution` verifica air-gap, límite de memoria y auditoría AST estática antes de permitir el payload.
+- lib/isabella/watermark.ts: ILWP (Isabella Latent Watermark Protocol) con esteganografía de ancho cero (U+200B/U+200C/U+200D), recibo SHA-256/Ed25519 y veredictos `AUTHENTIC`, `TAMPERED`, `NOT_GENERATED_BY_ISABELLA`, `SIGNATURE_INVALID`, `WATERMARK_MALFORMED`.
+- lib/isabella/heartbeat-integration.ts: `HeartbeatIntegration` mantiene el circuit breaker de latidos por nodo con umbral de 120 s; un registro vacío no es operativo.
+- lib/isabella/mlops-worker.ts: `MLOpsWorker` expone claim/complete/fail sobre la cola durable con el mismo SQL `FOR UPDATE SKIP LOCKED`, fencing token y recibo encadenado.
+- POST /api/v2/msr/isabella: inferencia gobernada v2 MSR. Exige token de inferencia, firma Ed25519 del actor sobre el payload canónico, compuerta SVP, modelo PRODUCTION activo con AIBOM verificado, hash coincidente, heartbeat y drift en base, y escribe recibo antes de responder. Si la política deniega responde 403 `FAIL_CLOSED_REJECTED` con fallback extractivo local.
+- POST /api/v2/msr/verify-document: verificación pública con rate limit de documentos marcados con ILWP; responde el veredicto y el digest calculado. Sin clave pública de confianza responde 503.
+- scripts/isabella-watermark.mjs: CLI `pnpm isabella:watermark` para embeber (`embed`) o verificar (`verify`) documentos con ILWP.
 
 ## Secretos de runtime (sólo servidor)
 
@@ -33,6 +43,8 @@
 - ISABELLA_ML_SIGNING_PRIVATE_KEY_PEM: clave privada Ed25519 PKCS#8 del firmante de recibos. Guardarla en un gestor de secretos; no en el repositorio.
 - ISABELLA_ML_SIGNER_NODE: etiqueta de nodo para los recibos, por ejemplo F5_ISABELLA.
 - En cada nodo federado: `ISABELLA_HEPTA_FEDERATION_CODE`, `ISABELLA_HEPTA_NODE_ID` e `ISABELLA_HEPTA_NODE_PRIVATE_KEY_PEM`, con clave privada local que corresponda al registro activo de `tamv_federation_nodes`.
+- ISABELLA_ML_ACTOR_PUBLIC_KEY_HEX: clave pública Ed25519 raw (64 hex) del actor autorizado para `POST /api/v2/msr/isabella`. Sin ella la ruta responde 503.
+- ISABELLA_WATERMARK_PUBLIC_KEY_HEX e ISABELLA_WATERMARK_SIGNING_PRIVATE_KEY_PEM: clave pública de verificación y clave privada PKCS#8 del operador para ILWP. La clave privada solo vive en el entorno del operador.
 
 Las claves públicas F1-F7 se consultan desde el registro de nodos activos. Cada nodo genera su voto con `pnpm isabella:ml:vote -- --model-id <uuid> --weights-sha256 <sha256> --manifest-id <uuid> --target-status PRODUCTION`. Se rechaza un voto ausente, duplicado, con firma inválida, más antiguo de cinco minutos, futuro más de treinta segundos o vinculado a otro modelo/hash/manifiesto/transición.
 

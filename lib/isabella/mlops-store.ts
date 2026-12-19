@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
-import { createSignedReceipt, sha256Canonical, sha256Hex, type ReceiptInput } from "@/lib/isabella/mlops-crypto";
+import { createSignedReceipt, sha256Canonical, sha256Hex, type ReceiptInput } from "./mlops-crypto.ts";
 
 const GENESIS="0".repeat(64);
 function signer():{privateKeyPem:string;signerNode:string}{
