@@ -52,7 +52,7 @@ test("scientific edges require evidence and compatible endpoint types", async ()
     weight: 0.9, evidenceIds: [], provenanceId: "prov-1",
   }), (error) => error instanceof BiblioGraphError && error.code === "EDGE_EVIDENCE_REQUIRED");
   await assert.rejects(() => graph.proposeEdge("principal-1", {
-    sourceId: "paper-1", targetId: "claim-1", relation: "SUPPORTS", direction: "DIRECTED",
+    sourceId: "paper-1", targetId: "claim-1", relation: "CITES", direction: "DIRECTED",
     weight: 0.9, evidenceIds: ["evidence-1"], provenanceId: "prov-1",
   }), (error) => error instanceof BiblioGraphError && error.code === "EDGE_TYPE_PAIR_INVALID");
 });
