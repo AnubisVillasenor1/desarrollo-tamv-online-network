@@ -2,7 +2,7 @@
 
 **Estado:** implementación inicial en revisión; no declarada lista para producción.  
 **Runtime:** Node.js / TypeScript del repositorio TAMV.  
-**API:** `POST /api/v2/research/literature`.
+**API:** `POST /api/v2/research/literature` y `POST /api/v2/research/literature/identifier`.
 
 ## Alcance entregado
 
@@ -10,7 +10,7 @@
 - Registro de proveedores limitado a dominios HTTPS explícitos; no se acepta una URL arbitraria del usuario.
 - Redirecciones HTTP bloqueadas, timeout por proveedor, límite de bytes de respuesta y máximo de resultados.
 - Fallos independientes por proveedor con estado `COMPLETED`, `PARTIAL` o `FAILED`; una fuente caída no se oculta como búsqueda vacía exitosa.
-- Normalización bibliográfica con proveedor, endpoint, fecha de recuperación y digest SHA-256 de la representación normalizada.
+- Normalización bibliográfica con proveedor, endpoint, fecha de recuperación y digest SHA-256 de la representación normalizada.\n- Resolución DOI en Crossref con comprobación de coincidencia exacta entre el identificador solicitado y el devuelto.
 - Anclajes documentales que verifican hash SHA-512 del texto, offsets y hash SHA-256 de la cita exacta.
 - Evaluación literal conservadora: la coincidencia exacta se registra como soporte textual, pero `verifiedScientificTruth` permanece siempre `false`. Sin coincidencia exacta el resultado es `undetermined`.
 - Ledger encadenado con secuencia, digest del payload y hash de evento; detecta modificación, secuencias rotas y enlaces previos inconsistentes.
@@ -36,7 +36,7 @@ Content-Type: application/json
 
 `providers` y `limit` son opcionales. Si se omiten los proveedores, se consultan los cinco conectores habilitados. El endpoint requiere una sesión reconocida por el middleware de sesiones de agente y rechaza solicitudes cross-origin.
 
-La respuesta contiene `status`, `records`, `providerResults`, `providersPlanned` y `providersCompleted`. Cada resultado de proveedor fallido incluye un código de error estable, sin exponer el contenido de excepciones, secretos ni URLs arbitrarias.
+La respuesta contiene `status`, `records`, `providerResults`, `providersPlanned` y `providersCompleted`.\n\nResolución DOI: `POST /api/v2/research/literature/identifier` con `{"doi":"10.xxxx/identifier","consent_granted":true}`. El endpoint comprueba identidad DOI exacta; no adquiere el documento ni verifica afirmaciones científicas. Cada resultado de proveedor fallido incluye un código de error estable, sin exponer el contenido de excepciones, secretos ni URLs arbitrarias.
 
 ## Límites deliberados
 
