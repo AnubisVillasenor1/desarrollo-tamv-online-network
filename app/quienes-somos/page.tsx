@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { TamvAppShell } from "@/components/tamv-app-shell"
 import { TamvSectionMedia } from "@/components/tamv-section-media"
+import { SectionAudioGuide } from "@/components/shared/section-audio-guide"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { localizedPath, resolveLocale, type Locale } from "@/lib/i18n"
 
@@ -48,6 +49,7 @@ export default async function WhoWeArePage({ searchParams }: { searchParams: Sea
               <p className="tamv-charter-eyebrow"><span>CANON / 01</span> {english ? "FOUNDATION & PURPOSE" : "FUNDAMENTO Y PROPÓSITO"}</p>
               <h1>{english ? <>Technology with <em>territory.</em><br />Infrastructure with <em>memory.</em></> : <>Tecnología con <em>territorio.</em><br />Infraestructura con <em>memoria.</em></>}</h1>
               <p className="tamv-charter-lead">{english ? "TAMV is an independent Mexican initiative connecting research, software, digital communities and living territorial memory. Its ambition is measured by useful capability, transparent evidence and the autonomy it helps build." : "TAMV es una iniciativa mexicana independiente que conecta investigación, software, comunidades digitales y memoria territorial viva. Su ambición se mide por la capacidad útil, la evidencia transparente y la autonomía que ayuda a construir."}</p>
+              <SectionAudioGuide title={english ? "Who we are. Foundation and purpose" : "Quiénes somos. Fundamento y propósito"} description={english ? "TAMV is an independent Mexican initiative connecting research, software, digital communities and living territorial memory." : "TAMV es una iniciativa mexicana independiente que conecta investigación, software, comunidades digitales y memoria territorial viva."} locale={locale} registeredGuide />
               <div className="tamv-charter-actions">
                 <Link className="tamv-charter-primary" href={localizedPath("/unete", locale)}>{english ? "Find your way to contribute" : "Encuentra tu forma de contribuir"} <span>↗</span></Link>
                 <LanguageSwitch pathname="/quienes-somos" locale={locale} />
