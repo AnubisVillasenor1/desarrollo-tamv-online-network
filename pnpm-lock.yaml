@@ -4176,6 +4176,12 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
+  lucide-react@1.92.0(@types/react@19.3.4)(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.4
+
   magic-string@1.4.5:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
