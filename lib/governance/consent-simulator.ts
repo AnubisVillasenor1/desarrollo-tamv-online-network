@@ -80,8 +80,8 @@ export function buildConsentPreview(raw: unknown): ConsentPreview {
 
   const blockers: string[] = [];
   if (recipients.some((item) => /unknown|unspecified|tbd|por definir/i.test(item))) blockers.push("recipient_not_specific");
-  if (retention.some((item) => /unknown|unspecified|tbd|por definir/i.test(item))) blockers.push("retention_not_specific");
-  if (revocation.some((item) => /unknown|unspecified|tbd|por definir|cannot revoke|irrevocable/i.test(item))) blockers.push("revocation_not_sufficiently_defined");
+  if (/unknown|unspecified|tbd|por definir/i.test(retention)) blockers.push("retention_not_specific");
+  if (/unknown|unspecified|tbd|por definir|cannot revoke|irrevocable/i.test(revocation)) blockers.push("revocation_not_sufficiently_defined");
   if (["high", "critical"].includes(String(impact)) && !humanApprovalRequired) blockers.push("high_impact_requires_human_approval");
   if (!reversible && !humanApprovalRequired) blockers.push("irreversible_action_requires_human_approval");
 
