@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     const found = await client.query(
       `SELECT m.id, m.status, m.weights_sha256, n.model_artifact, n.model_hash
        FROM public.isabella_models m
-       JOIN public.isabella_ml_models n ON n.model_id = m.id
+       JOIN public.isabella_ml_models n ON n.model_id = m.native_model_id
        WHERE m.id = $1 AND n.status = 'APPROVED'
        FOR SHARE OF m, n`,
       [parsed.data.modelId],
