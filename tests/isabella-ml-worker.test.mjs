@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import { executeMLJob, executorForJob, processOneMLJob, validateWorkerConfig } from "../scripts/isabella-ml-worker.mjs";
 
 const env = (overrides = {}) => ({
@@ -70,4 +71,14 @@ test("worker completes or safely fails a lease without logging payloads", async 
 test("worker rejects a lease claimed by a different worker identity", async () => {
   const config = validateWorkerConfig(env());
   await assert.rejects(() => executeMLJob({ id: "job-2", lease_token: "lease-2", lease_owner: "other-worker", job_type: "TRAIN", payload: {} }, config, async () => ({ ok: true })), /ML_JOB_CLAIM_INVALID/);
+});
+
+
+test("queue API separates producer and worker credentials and retains fencing checks", async () => {
+  const route = await readFile(new URL("../app/api/v1/isabella/ml/jobs/route.ts", import.meta.url), "utf8");
+  assert.match(route, /ISABELLA_ML_TRAIN_TOKEN/);
+  assert.match(route, /ISABELLA_ML_WORKER_TOKEN/);
+  assert.match(route, /FOR UPDATE SKIP LOCKED/);
+  assert.match(route, /lease_token=\$3/);
+  assert.match(route, /ML_JOB_LEASE_LOST/);
 });
