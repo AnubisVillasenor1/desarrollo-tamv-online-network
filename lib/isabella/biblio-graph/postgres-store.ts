@@ -126,6 +126,7 @@ export class PostgresBiblioGraphStore {
           payloadHashSha256: unsigned.payloadHashSha256,
           previousHashSha256: unsigned.previousHashSha256,
           eventHashSha256: sha256(canonical(unsigned)),
+          occurredAt: new Date(now),
           createdAt: new Date(now),
         });
         return entity;
@@ -138,8 +139,9 @@ export class PostgresBiblioGraphStore {
     }
   }
 
-  async getEntity(ownerId: string, entityId: string): Promise<GraphEntityV3 | null> {
-    if (!ownerId.trim() || !entityId.trim()) throw new BiblioGraphPersistenceError("ENTITY_LOOKUP_INVALID", "ownerId y entityId son obligatorios.");
+  async getEntity(ownerId: string, principalId: string, entityId: string): Promise<GraphEntityV3 | null> {
+    if (!ownerId.trim() || !principalId.trim() || !entityId.trim()) throw new BiblioGraphPersistenceError("ENTITY_LOOKUP_INVALID", "ownerId, principalId y entityId son obligatorios.");
+    await this.#authorize(principalId, entityId, "graph.read");
     const [row] = await this.database.select({ payload: biblioGraphEntities.payload })
       .from(biblioGraphEntities)
       .where(and(eq(biblioGraphEntities.id, entityId), eq(biblioGraphEntities.ownerId, ownerId)))
