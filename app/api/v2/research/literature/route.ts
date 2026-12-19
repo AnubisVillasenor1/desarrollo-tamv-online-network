@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -53,14 +54,14 @@ export async function POST(request: Request): Promise<Response> {
       query: parsed.data.query,
       providers: parsed.data.providers as LiteraryProvider[] | undefined,
       limit: parsed.data.limit,
-      executionId: `lit-${crypto.randomUUID()}`,
+      executionId: `lit-${randomUUID()}`,
     });
     const httpStatus = result.status === "FAILED" ? 502 : 200;
     return NextResponse.json(
       {
         ...result,
         audit: {
-          actorId: actor.userId,
+          actor: "authenticated-user",
           authorization: "authenticated-session",
           consent: "explicit",
           persistence: "not_persisted",
