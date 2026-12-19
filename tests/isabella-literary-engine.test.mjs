@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  LiteraryEngineError,
+  appendResearchLedgerEvent,
+  assessClaimAgainstQuote,
+  createEvidenceAnchor,
+  searchLiterature,
+  verifyEvidenceAnchor,
+  verifyResearchLedger,
+} from "../lib/isabella/literary-engine.ts";
+
+test("el anclaje de evidencia liga el fragmento a una representación exacta", () => {
+  const documentText = "Introducción. La muestra incluyó 42 participantes. Conclusión.";
+  const quoteText = "La muestra incluyó 42 participantes.";
+  const anchor = createEvidenceAnchor({
+    documentId: "doc:test:1",
+    documentText,
+    quoteText,
+    extractionVersion: "plain-text-v1",
+    location: { page: 3, section: "Métodos" },
+  });
+  assert.equal(verifyEvidenceAnchor(documentText, anchor), true);
+  assert.equal(verifyEvidenceAnchor(documentText + " alterado", anchor), false);
+  assert.throws(() => createEvidenceAnchor({
+    documentId: "doc:test:1",
+    documentText,
+    quoteText: "Esta frase no existe.",
+    extractionVersion: "plain-text-v1",
+  }), (error) => error instanceof LiteraryEngineError && error.code === "QUOTE_NOT_FOUND");
+});
+
+test("el evaluador literal no confunde una coincidencia con verdad científica", () => {
+  const exact = assessClaimAgainstQuote({
+    claimId: "claim:energy-001",
+    evidenceId: "evidence:001",
+    claim: "El consumo disminuyó un 12%.",
+    quoteText: "El consumo disminuyó un 12%. El ensayo fue exploratorio.",
+  });
+  assert.equal(exact.relation, "supports");
+  assert.equal(exact.verifiedScientificTruth, false);
+  const weak = assessClaimAgainstQuote({
+    claimId: "claim:security-001",
+    evidenceId: "evidence:002",
+    claim: "El sistema es completamente seguro.",
+    quoteText: "Se observaron mejoras en algunas pruebas de seguridad.",
+  });
+  assert.equal(weak.relation, "undetermined");
+  assert.equal(weak.verifiedScientificTruth, false);
+});
+
+test("el ledger es append-only por secuencia y detecta alteración de payload", () => {
+  const first = appendResearchLedgerEvent([], {
+    eventId: "evt-1",
+    sessionId: "session-1",
+    eventType: "literature.search.completed",
+    actorId: "isabella-core",
+    payload: { providers: ["crossref"], status: "COMPLETED" },
+    occurredAt: "2026-12-19T10:00:00.000Z",
+  });
+  const second = appendResearchLedgerEvent(first, {
+    eventId: "evt-2",
+    sessionId: "session-1",
+    eventType: "evidence.anchor.created",
+    actorId: "isabella-core",
+    payload: { evidenceId: "evidence-1" },
+    occurredAt: "2026-12-19T10:00:01.000Z",
+  });
+  assert.equal(verifyResearchLedger(second).valid, true);
+  assert.equal(second[1].sequence, 2);
+  assert.equal(second[1].previousEventHashSha256, second[0].eventHashSha256);
+  assert.throws(() => appendResearchLedgerEvent(second, {
+    eventId: "evt-1",
+    sessionId: "session-1",
+    eventType: "duplicate",
+    actorId: "isabella-core",
+    payload: {},
+  }), (error) => error instanceof LiteraryEngineError && error.code === "LEDGER_EVENT_DUPLICATE");
+  const tampered = second.map((event) => ({ ...event }));
+  tampered[0].eventType = "literature.search.failed";
+  assert.equal(verifyResearchLedger(tampered).valid, false);
+});
+
+test("la búsqueda rechaza proveedores no autorizados antes de ejecutar red", async () => {
+  await assert.rejects(
+    searchLiterature({ query: "federated governance", providers: ["internal" as never] }),
+    (error) => error instanceof LiteraryEngineError && error.code === "PROVIDER_UNSUPPORTED",
+  );
+  await assert.rejects(
+    searchLiterature({ query: "x", providers: ["crossref"] }),
+    (error) => error instanceof LiteraryEngineError && error.code === "QUERY_INVALID",
+  );
+});
+
+test("la búsqueda federada expone fallos parciales por proveedor en vez de ocultarlos", async () => {
+  const result = await searchLiterature({
+    query: "TAMV Isabella",
+    providers: ["crossref", "zenodo"],
+    limit: 2,
+    timeoutMs: 500,
+    executionId: "test-execution",
+  });
+  assert.equal(result.executionId, "test-execution");
+  assert.ok(["COMPLETED", "PARTIAL", "FAILED"].includes(result.status));
+  assert.equal(result.providerResults.length, 2);
+  assert.equal(result.providersPlanned.length, 2);
+  for (const provider of result.providerResults) {
+    assert.ok(["COMPLETED", "FAILED", "BLOCKED"].includes(provider.status));
+    if (provider.status === "FAILED") assert.ok(provider.errorCode);
+  }
+});
