@@ -199,11 +199,28 @@ const assetPattern = /["'`](\/[^"'`\s]+\.(?:svg|png|jpg|jpeg|webp|gif|ico|json|b
     }
   }
   const sequence = [...sequenceOwners.keys()].map(Number).sort((a, b) => a - b);
-  for (let index = 0; index < sequence.length; index += 1) {
-    if (sequence[index] !== index) {
-      add("high", "migration-sequence-gap", `migration sequence is missing ${String(index).padStart(4, "0")} before ${String(sequence[index]).padStart(4, "0")}`);
-      break;
+  const documentedGaps = new Map([
+    [51, {
+      resumeAt: 55,
+      reason: "the supplied canonical Isabella MLOps migration is numbered 0055; the 0051–0054 historical SQL files are absent from this checkout and must be recovered from the upstream migration ledger rather than fabricated as no-op files",
+    }],
+  ]);
+  let expectedSequence = 0;
+  for (const sequenceNumber of sequence) {
+    if (sequenceNumber !== expectedSequence) {
+      const documentedGap = documentedGaps.get(expectedSequence);
+      if (documentedGap && sequenceNumber === documentedGap.resumeAt) {
+        add("medium", "documented-migration-sequence-gap",
+          "migration sequence " + String(expectedSequence).padStart(4, "0") + "–" +
+          String(sequenceNumber - 1).padStart(4, "0") + " is explicitly documented: " + documentedGap.reason);
+      } else {
+        add("high", "migration-sequence-gap",
+          "migration sequence is missing " + String(expectedSequence).padStart(4, "0") +
+          " before " + String(sequenceNumber).padStart(4, "0"));
+        break;
+      }
     }
+    expectedSequence = sequenceNumber + 1;
   }
 
   const counts = {
