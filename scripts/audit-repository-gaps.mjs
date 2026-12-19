@@ -7,7 +7,7 @@ import { LEGACY_SEQUENCE_COLLISIONS } from "./db-migration-contract.mjs";
 const ROOT = process.cwd();
 const EXCLUDED_DIRS = new Set(["node_modules", ".next", ".git", ".vercel", "coverage", "dist"]);
 const RUNTIME_ENV = new Set([
-  "NODE_ENV", "CI", "PORT", "TZ", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_REGION",
+  "NODE_ENV", "CI", "TAMV_TEST_CONFIG_INT", "PORT", "TZ", "VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_REGION",
   "NEXT_RUNTIME", "NEXT_PHASE", "NEXT_PUBLIC_VERCEL_ENV", "NEXT_PUBLIC_VERCEL_URL",
   "GITHUB_REPOSITORY_OWNER", "GITHUB_SHA", "GITHUB_REF_NAME",
   "VERCEL_GIT_COMMIT_SHA", "VERCEL_GIT_COMMIT_REF", "VERCEL_PROJECT_PRODUCTION_URL",
