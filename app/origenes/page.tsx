@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowDown, ArrowUpRight, BookOpen, Heart, Sparkles } from "lucide-react"
 import { TamvAppShell } from "@/components/tamv-app-shell"
 import { TamvSectionMedia } from "@/components/tamv-section-media"
+import { SectionAudioGuide } from "@/components/shared/section-audio-guide"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { localizedPath, resolveLocale } from "@/lib/i18n"
 
@@ -190,6 +191,7 @@ export default async function OriginsPage({ searchParams }: { searchParams: Sear
               <p className="tamv-origins-overline">{english ? "BEFORE THE NETWORK, THERE WAS A STORY" : "ANTES DE LA RED, HUBO UNA HISTORIA"}</p>
               <h1>{english ? "ORIGINS" : "ORÍGENES"}<span>TAMV</span></h1>
               <p className="tamv-origins-subtitle">{english ? "The story behind the decision to build a place where people can belong." : "La historia detrás de la decisión de construir un lugar donde las personas puedan pertenecer."}</p>
+              <SectionAudioGuide title={english ? "Origins. The human origin of TAMV" : "Orígenes. El origen humano de TAMV"} description={english ? "The story behind the decision to build a place where people can belong." : "La historia detrás de la decisión de construir un lugar donde las personas puedan pertenecer."} locale={locale} registeredGuide />
             </div>
             <div className="tamv-origins-hero-bottom">
               <div className="tamv-origins-signature">
