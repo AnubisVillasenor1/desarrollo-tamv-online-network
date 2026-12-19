@@ -96,12 +96,6 @@ function safeIso(value: unknown): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
-function strings(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.map((item) => typeof item === "string" ? item.trim() : "")
-    .filter(Boolean).slice(0, 100);
-}
-
 function cleanText(value: unknown, max = 30_000): string | undefined {
   if (typeof value !== "string") return undefined;
   const text = value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
