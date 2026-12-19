@@ -35,7 +35,7 @@ export function evaluateMLOpsPolicy(input: MLOpsPolicyInput): MLOpsPolicyVerdict
     SAFETY: input.safetyPassed === true ? 1 as const : 0 as const,
   };
   const bits = [factors.IDENTITY, factors.AUTHORITY, factors.POLICY, factors.EVIDENCE, factors.SAFETY];
-  const allowProduct = bits.reduce((product, bit) => product * bit, 1) as 0 | 1;
+  const allowProduct = bits.every((bit) => bit === 1) ? 1 : 0;
   const failedFactors = Object.entries(factors).filter(([, value]) => value === 0).map(([key]) => key);
   const reasons = failedFactors.map((factor) => factor + "_FACTOR_FAILED");
   if (factors.SAFETY === 0) reasons.push(...(input.safetyReasons ?? ["OPERATIONAL_SAFETY_UNVERIFIED"]));
@@ -69,15 +69,16 @@ export async function inspectMLOpsOperationalSafety(client: PoolClient, modelId:
     `SELECT d.federation_code,
             (COUNT(n.node_id) FILTER (WHERE n.status = 'active'))::int AS active_nodes,
             (COUNT(n.node_id) FILTER (WHERE n.status = 'active'
-              AND n.last_seen_at >= clock_timestamp() - interval '120 seconds'))::int AS fresh_nodes,
+              AND n.last_seen_at >= clock_timestamp() - ($1 * interval '1 second')))::int AS fresh_nodes,
             (COUNT(n.node_id) FILTER (WHERE n.status = 'active'
-              AND (n.last_seen_at IS NULL OR n.last_seen_at < clock_timestamp() - interval '120 seconds')))::int AS stale_nodes
+              AND (n.last_seen_at IS NULL OR n.last_seen_at < clock_timestamp() - ($1 * interval '1 second'))))::int AS stale_nodes
        FROM public.tamv_federation_domains d
        LEFT JOIN public.tamv_federation_nodes n
          ON n.profile_id = d.profile_id AND n.federation_code = d.federation_code
       WHERE d.profile_id = 'tamv-hepta-operational-v2' AND d.status = 'active'
       GROUP BY d.federation_code
       ORDER BY d.federation_code`,
+    [HEARTBEAT_MAX_AGE_SECONDS],
   );
   const heartbeat = heartbeatResult.rows.map((row) => ({
     federationCode: String(row.federation_code),
