@@ -55,6 +55,10 @@ test("scientific edges require evidence and compatible endpoint types", async ()
     sourceId: "paper-1", targetId: "claim-1", relation: "CITES", direction: "DIRECTED",
     weight: 0.9, evidenceIds: ["evidence-1"], provenanceId: "prov-1",
   }), (error) => error instanceof BiblioGraphError && error.code === "EDGE_TYPE_PAIR_INVALID");
+  await assert.rejects(() => graph.proposeEdge("principal-1", {
+    sourceId: "paper-1", targetId: "claim-1", relation: "GENERATED_BY", direction: "DIRECTED",
+    weight: null, evidenceIds: [], provenanceId: "prov-1",
+  }), (error) => error instanceof BiblioGraphError && error.code === "EDGE_RELATION_PAIR_UNDEFINED");
 });
 
 test("optimistic revision prevents stale promotion and VERIFIED needs evidence", async () => {
