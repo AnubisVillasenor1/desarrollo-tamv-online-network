@@ -48,6 +48,7 @@
     "isabella:drift:update": "node scripts/check-isabella-drift.mjs --update",
     "isabella:static-audit": "node --experimental-strip-types scripts/tamv-static-audit.mjs",
     "isabella:ml-eval": "node --experimental-strip-types scripts/isabella-ml-eval.mjs --check",
+    "isabella:ml:worker": "node scripts/isabella-ml-worker.mjs",
     "corpus:inventory": "node scripts/inventory-external-corpus.mjs",
     "msr:node": "node --experimental-strip-types scripts/msr-node.mjs",
     "msr:v2:vectors": "node --experimental-strip-types scripts/msr-v2-vectors.mjs",
