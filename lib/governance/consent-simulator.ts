@@ -103,6 +103,6 @@ export function buildConsentPreview(raw: unknown): ConsentPreview {
   return {
     schema: CONSENT_SIMULATOR_VERSION, actionId, actionLabel, impact: impact as ConsentImpact,
     ready: blockers.length === 0, blockers, explanation, policyDigest,
-    disclaimer: "Este es un resumen de comprensión, no una concesión de autoridad ni una prueba de consentimiento. El ejecutor debe volver a validar identidad, política, vigencia, alcance y revocación.",
+    disclaimer: "Este es un resumen de comprensión; no es una concesión de autoridad ni una prueba de consentimiento. El ejecutor debe volver a validar identidad, política, vigencia, alcance y revocación.",
   };
 }
