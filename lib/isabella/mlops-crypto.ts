@@ -81,7 +81,7 @@ export function verifyHeptaQuorum(votes:HeptaVote[],nodes:ActiveFederationNode[]
     }catch{return {ok:false,code:"HEPTA_SIGNATURE_VALIDATION_FAILED"};}
   }
   if(federations.size!==7||!HEPTA_CODES.every(f=>federations.has(f)))return {ok:false,code:"HEPTA_QUORUM_INCOMPLETE"};
-  return {ok:true,verifiedFederations:HEPTA_CODES};
+  return {ok:true,verifiedFederations:[...HEPTA_CODES]};
 }
 export interface ReceiptInput {
   id:string;receiptType:"INFERENCE"|"RETRAINING"|"EVALUATION"|"ROLLBACK"|"QUARANTINE_TRIGGER";
