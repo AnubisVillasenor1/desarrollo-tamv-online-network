@@ -16,6 +16,7 @@
 - POST /api/v1/isabella/ml/evaluate: evalúa un modelo nativo aprobado con etiquetas explícitas y persiste recibo criptográfico.
 - `scripts/isabella-ml-worker.mjs`: worker ejecutable para TRAIN/RETRAINING, EVALUATION, DRIFT_CHECK e INFERENCE.
 - `scripts/isabella-aibom.mjs`: genera un manifiesto JSON-LD con firma Ed25519 para un artefacto nativo aprobado; por defecto imprime el payload y `--submit` lo registra sin activar el modelo.
+- `scripts/isabella-hepta-vote.mjs`: cada nodo F1–F7 genera localmente su firma de voto ligada al modelo, hash, manifiesto y transición; la clave privada nunca se centraliza.
 - POST /api/v1/isabella/ml/predict: requiere modelo PRODUCTION activo, AIBOM verificado, hash de artefacto coincidente y escritura del recibo antes de devolver el resultado.
 
 ## Secretos de runtime (sólo servidor)
@@ -28,8 +29,9 @@
 - ISABELLA_ML_AIBOM_SIGNING_PRIVATE_KEY_PEM: clave privada Ed25519 PKCS#8 para generar AIBOM; debe corresponder a la clave pública autorizada y permanecer sólo en el entorno del operador.
 - ISABELLA_ML_SIGNING_PRIVATE_KEY_PEM: clave privada Ed25519 PKCS#8 del firmante de recibos. Guardarla en un gestor de secretos; no en el repositorio.
 - ISABELLA_ML_SIGNER_NODE: etiqueta de nodo para los recibos, por ejemplo F5_ISABELLA.
+- En cada nodo federado: `ISABELLA_HEPTA_FEDERATION_CODE`, `ISABELLA_HEPTA_NODE_ID` e `ISABELLA_HEPTA_NODE_PRIVATE_KEY_PEM`, con clave privada local que corresponda al registro activo de `tamv_federation_nodes`.
 
-Las claves públicas F1-F7 se consultan desde el registro de nodos activos. Se rechaza un voto ausente, duplicado, con firma inválida, más antiguo de cinco minutos, futuro más de treinta segundos o vinculado a otro modelo/hash/manifiesto/transición.
+Las claves públicas F1-F7 se consultan desde el registro de nodos activos. Cada nodo genera su voto con `pnpm isabella:ml:vote -- --model-id <uuid> --weights-sha256 <sha256> --manifest-id <uuid> --target-status PRODUCTION`. Se rechaza un voto ausente, duplicado, con firma inválida, más antiguo de cinco minutos, futuro más de treinta segundos o vinculado a otro modelo/hash/manifiesto/transición.
 
 ## Operación
 
