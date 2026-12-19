@@ -45,6 +45,7 @@ import {
 import { createKillSwitch, type KillSwitchState } from "./kill-switch.ts";
 import { routeIntent, type IntentRoute } from "./intent-router.ts";
 import { redactSensitiveText, safeLabel } from "./redaction.ts";
+import { evaluateChildSafety, type ChildSafetyRequest } from "../child-safety.ts";
 
 const REQUEST_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
 const TOOL_ID = /^[a-z][a-z0-9._:-]{0,79}$/;
@@ -92,6 +93,8 @@ export interface GovernedInvocation {
   credentialRefs?: readonly string[];
   context?: Record<string, unknown>;
   args?: unknown;
+  /** Must be assembled by a trusted server adapter; never trust age claims from client JSON. */
+  childSafety?: ChildSafetyRequest;
   effect?: (input: GovernedEffectInput) => unknown | Promise<unknown>;
 }
 
@@ -351,6 +354,34 @@ export function createAgentGovernanceRuntime(options: AgentRuntimeOptions) {
             const label = safeLabel(candidate, 120);
             redactions.push(...label.redactions);
             return gateDecision(base, "DENY", "CAP-PATH-OUT-OF-SCOPE", `Path '${label.text}' is outside the capability contract.`);
+          }
+        }
+        const safetySensitiveAction = /(?:direct[._:-]?message|share[._:-]?(?:precise|coarse)[._:-]?location|location|offline[._:-]?meeting|community[._:-]?contact)/i.test(action);
+        if (safetySensitiveAction) {
+          if (!request.childSafety) {
+            return gateDecision(base, "DENY", "CAP-CHILD-SAFETY-CONTEXT-MISSING", "Sensitive community action requires trusted child-safety context.");
+          }
+          const expectedSafetyAction = action.includes("direct_message")
+            ? "direct_message"
+            : action.includes("share_precise") || action.includes("location")
+              ? (action.includes("coarse") ? "share_coarse_location" : "share_precise_location")
+              : action.includes("offline_meeting")
+                ? "arrange_offline_meeting"
+                : null;
+          if (!expectedSafetyAction || request.childSafety.action !== expectedSafetyAction) {
+            return gateDecision(base, "DENY", "CAP-CHILD-SAFETY-ACTION-MISMATCH", "The child-safety context does not match the governed action.");
+          }
+          let childSafetyDecision;
+          try {
+            childSafetyDecision = evaluateChildSafety(request.childSafety);
+          } catch {
+            return gateDecision(base, "DENY", "CAP-CHILD-SAFETY-CONTEXT-INVALID", "Child-safety context is invalid.");
+          }
+          if (childSafetyDecision.outcome === "DENY") {
+            return gateDecision(base, "DENY", "CAP-CHILD-SAFETY-POLICY", childSafetyDecision.reasons.join(" "));
+          }
+          if (childSafetyDecision.outcome === "ESCALATE") {
+            return gateDecision(base, "REQUIRE_APPROVAL", "CAP-CHILD-SAFETY-REVIEW", childSafetyDecision.reasons.join(" "));
           }
         }
         if (killSwitch.snapshot().halted) {
