@@ -72,7 +72,7 @@ function assertProvider(provider: unknown): asserts provider is LiteraryProvider
 }
 
 function canonicalize(value: unknown): string {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
   if (Array.isArray(value)) return `[${value.map(canonicalize).join(",")}]`;
   const obj = value as Record<string, unknown>;
   return `{${Object.keys(obj).sort().map((key) => `${JSON.stringify(key)}:${canonicalize(obj[key])}`).join(",")}}`;
@@ -142,11 +142,32 @@ function record(
 async function readBoundedResponse(response: Response): Promise<string> {
   const declared = Number(response.headers.get("content-length") ?? "0");
   if (declared > MAX_PROVIDER_RESPONSE_BYTES) {
+    await response.body?.cancel().catch(() => undefined);
     throw new LiteraryEngineError("PROVIDER_RESPONSE_TOO_LARGE", "El proveedor excedió el límite de respuesta.");
   }
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength > MAX_PROVIDER_RESPONSE_BYTES) {
-    throw new LiteraryEngineError("PROVIDER_RESPONSE_TOO_LARGE", "El proveedor excedió el límite de respuesta.");
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_PROVIDER_RESPONSE_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        throw new LiteraryEngineError("PROVIDER_RESPONSE_TOO_LARGE", "El proveedor excedió el límite de respuesta.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
   }
   return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
 }
