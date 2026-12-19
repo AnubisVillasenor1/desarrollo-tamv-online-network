@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS public.biblio_graph_audit_events (
   payload_hash_sha256 varchar(64) NOT NULL CHECK (payload_hash_sha256 ~ '^[0-9a-f]{64}$'),
   previous_hash_sha256 varchar(64) CHECK (previous_hash_sha256 IS NULL OR previous_hash_sha256 ~ '^[0-9a-f]{64}$'),
   event_hash_sha256 varchar(64) NOT NULL CHECK (event_hash_sha256 ~ '^[0-9a-f]{64}$'),
+  occurred_at timestamptz NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT biblio_graph_audit_owner_sequence_uq UNIQUE (owner_id, sequence),
   CONSTRAINT biblio_graph_audit_owner_event_hash_uq UNIQUE (owner_id, event_hash_sha256)
