@@ -5,6 +5,7 @@
 ## Componentes
 
 - migrations/0055_isabella_mlops_governance.sql: registro versionado, AIBOM JSON-LD Ed25519, eventos de drift, cola durable con SKIP LOCKED/leases/tokens de fencing y recibos append-only.
+- migrations/0056_isabella_ml_native_artifact_link.sql: relación explícita entre UUID del registro gobernado y `model_id` del artefacto nativo; registros legacy sin vínculo quedan bloqueados para promoción e inferencia.
 - lib/db/schema/isabella-ml.ts: tipado Drizzle del modelo, manifiesto, drift, trabajos y recibos.
 - lib/isabella/mlops-crypto.ts: JSON canónico, SHA-256, verificación Ed25519, quorum F1-F7 y firmas de recibos.
 - lib/isabella/mlops-metrics.ts: KS con p-valor asintótico, PSI y distancia MMD RBF por característica.
