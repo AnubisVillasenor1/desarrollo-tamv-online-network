@@ -17,6 +17,8 @@
 - `scripts/isabella-ml-worker.mjs`: worker ejecutable para TRAIN/RETRAINING, EVALUATION, DRIFT_CHECK e INFERENCE.
 - `scripts/isabella-aibom.mjs`: genera un manifiesto JSON-LD con firma Ed25519 para un artefacto nativo aprobado; por defecto imprime el payload y `--submit` lo registra sin activar el modelo.
 - `scripts/isabella-hepta-vote.mjs`: cada nodo F1–F7 genera localmente su firma de voto ligada al modelo, hash, manifiesto y transición; la clave privada nunca se centraliza.
+- `lib/isabella/mlops-policy.ts`: aplica la ecuación ALLOW multiplicativa y consulta en PostgreSQL el heartbeat de F1–F7 y la última evaluación de drift antes de promoción a producción e inferencia.
+- `scripts/isabella-ml-static-audit.mjs`: audita con reglas AST los archivos del runtime MLOps y genera una huella SHA-256 del conjunto auditado; `pnpm build` vuelve a ejecutar esta comprobación.
 - POST /api/v1/isabella/ml/predict: requiere modelo PRODUCTION activo, AIBOM verificado, hash de artefacto coincidente y escritura del recibo antes de devolver el resultado.
 
 ## Secretos de runtime (sólo servidor)
@@ -27,6 +29,7 @@
 - ISABELLA_ML_REVIEWER_ID: identidad del revisor fijada en el servidor, no desde el cliente.
 - ISABELLA_ML_AIBOM_SIGNER_PUBLIC_KEY_HEX: clave pública Ed25519 raw de 32 bytes (64 caracteres hex) para el firmante AIBOM autorizado.
 - ISABELLA_ML_AIBOM_SIGNING_PRIVATE_KEY_PEM: clave privada Ed25519 PKCS#8 para generar AIBOM; debe corresponder a la clave pública autorizada y permanecer sólo en el entorno del operador.
+- ISABELLA_ML_STATIC_AUDIT_VERIFIED=true e ISABELLA_ML_STATIC_AUDIT_SHA256=<huella exacta emitida por `pnpm isabella:ml:static-audit` para el mismo código desplegado>. Sin ambos valores coincidentes, la política bloquea inferencia y promoción a producción.
 - ISABELLA_ML_SIGNING_PRIVATE_KEY_PEM: clave privada Ed25519 PKCS#8 del firmante de recibos. Guardarla en un gestor de secretos; no en el repositorio.
 - ISABELLA_ML_SIGNER_NODE: etiqueta de nodo para los recibos, por ejemplo F5_ISABELLA.
 - En cada nodo federado: `ISABELLA_HEPTA_FEDERATION_CODE`, `ISABELLA_HEPTA_NODE_ID` e `ISABELLA_HEPTA_NODE_PRIVATE_KEY_PEM`, con clave privada local que corresponda al registro activo de `tamv_federation_nodes`.
@@ -40,7 +43,7 @@ Las claves públicas F1-F7 se consultan desde el registro de nodos activos. Cada
 3. Configurar los secretos en staging; generar un AIBOM firmado con `pnpm isabella:ml:aibom -- --native-model-id <id-nativo> --registry-model-id <uuid> --model-name <nombre> --version <versión>` y añadir `--submit` sólo cuando se quiera registrar el candidato en DRAFT.
 4. Transitar DRAFT → STAGING → CANARY → PRODUCTION por la ruta gobernada, con pruebas reales de los nodos.
 5. Ejecutar `pnpm isabella:ml:worker` en un proceso persistente separado de las funciones web, con los cuatro tokens y la URL configurados.
-6. Probar cuarentena por drift, integridad de recibos y rollback antes de usar el runtime productivo.
+6. Configurar la atestación de auditoría estática para el mismo commit; después, probar cuarentena por drift, integridad de recibos y rollback antes de usar el runtime productivo.
 
 ## Límites y rigor de evidencia
 
