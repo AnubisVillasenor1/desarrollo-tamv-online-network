@@ -10,7 +10,7 @@ import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 const schema=z.object({modelId:z.string().uuid(),featureNames:z.array(z.string().trim().min(1).max(128)).min(1).max(32),
   reference:z.array(z.array(z.number().finite()).min(1).max(32)).min(2).max(300),current:z.array(z.array(z.number().finite()).min(1).max(32)).min(2).max(300),
-  psiThreshold:z.number().positive().max(10).optional(),ksAlpha:z.number().positive().max(0.99).optional()}).strict();
+  psiThreshold:z.number().positive().max(0.25).optional(),ksAlpha:z.number().positive().max(0.01).optional()}).strict();
 export async function POST(request:Request){
   const limited=await enforcePublicRateLimit(request,{scope:"isabella-ml-drift",limit:12,windowMs:60_000});if(limited)return limited;
   const auth=authorizeMLRequest(request,"ISABELLA_ML_REVIEW_TOKEN");if(auth==="not_configured")return mlJson(503,{error:"ML_REVIEW_NOT_CONFIGURED"});if(auth!=="ok")return mlJson(401,{error:"UNAUTHORIZED"});
@@ -29,7 +29,7 @@ export async function POST(request:Request){
     const receipt=await appendMLReceipt(client,{receiptType:driftDetected?"QUARANTINE_TRIGGER":"EVALUATION",modelId:parsed.data.modelId,aibomManifestId:null,
       inputHash:sha256Canonical({reference:parsed.data.reference,current:parsed.data.current,featureNames:parsed.data.featureNames}),outputHash:sha256Canonical(metrics),
       policyDecision:{action:"STATISTICAL_DRIFT_CHECK",driftDetected,quarantineApplied:driftDetected,previousStatus:model.status,finalStatus:driftDetected?"QUARANTINED":model.status,
-        thresholds:{psi:parsed.data.psiThreshold??0.2,ksAlpha:parsed.data.ksAlpha??0.05}},heptaQuorumValid:false});
+        thresholds:{psi:parsed.data.psiThreshold??0.25,ksAlpha:parsed.data.ksAlpha??0.01}},heptaQuorumValid:false});
     await client.query("COMMIT");
     return mlJson(200,{modelId:parsed.data.modelId,previousStatus:model.status,status:driftDetected?"QUARANTINED":model.status,isActive:driftDetected?false:model.is_active,
       driftDetected,features:metrics,receiptHash:receipt.receiptHash});
