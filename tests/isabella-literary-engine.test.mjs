@@ -6,7 +6,7 @@ import {
   appendResearchLedgerEvent,
   assessClaimAgainstQuote,
   createEvidenceAnchor,
-  searchLiterature,
+  searchLiterature,\n  resolveDoi,
   verifyEvidenceAnchor,
   verifyResearchLedger,
 } from "../lib/isabella/literary-engine.ts";
@@ -109,4 +109,15 @@ test("la búsqueda federada expone fallos parciales por proveedor en vez de ocul
     assert.ok(["COMPLETED", "FAILED", "BLOCKED"].includes(provider.status));
     if (provider.status === "FAILED") assert.ok(provider.errorCode);
   }
+});
+
+test("el resolvedor DOI rechaza identificadores malformados antes de contactar la red", async () => {
+  await assert.rejects(
+    resolveDoi("https://example.com/not-a-doi"),
+    (error) => error instanceof LiteraryEngineError && error.code === "DOI_INVALID",
+  );
+  await assert.rejects(
+    resolveDoi("10.1234/doi with spaces"),
+    (error) => error instanceof LiteraryEngineError && error.code === "DOI_INVALID",
+  );
 });
