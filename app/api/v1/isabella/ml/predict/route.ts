@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       return mlJson(403, { error: "GOVERNED_PRODUCTION_MODEL_REQUIRED" });
     }
     const found = await client.query(
-      "SELECT model_artifact,model_hash FROM public.isabella_ml_models WHERE model_id=$1 AND status='APPROVED' FOR SHARE",
+      "SELECT model_artifact,model_hash FROM public.isabella_ml_models WHERE model_id = $1 AND status = 'APPROVED' FOR SHARE",
       [governed.rows[0].native_model_id],
     );
     if (found.rowCount !== 1) {
@@ -90,7 +90,7 @@ export async function POST(request: Request) {
       heptaQuorumValid: false,
     });
     await client.query("COMMIT");
-    return mlJson(200, { modelId: model.modelId, modelHash: model.modelHash, predictions, receiptHash: receipt.receiptHash, policy: verdict });
+    return mlJson(200, { modelId: parsed.data.modelId, nativeModelId: model.modelId, modelHash: model.modelHash, predictions, receiptHash: receipt.receiptHash, policy: verdict });
   } catch (error) {
     try { if (client) await client.query("ROLLBACK"); } catch { /* best effort */ }
     const code = error instanceof Error && "code" in error && typeof error.code === "string" ? error.code : "";
