@@ -148,6 +148,13 @@ test("deterministic router classifies known intents and leaves ambiguity unclass
   assert.equal(routeIntent("").intent, "unclassified");
 });
 
+test("deterministic router classifies sensitive community actions", () => {
+  assert.equal(routeIntent("Enviar mensaje directo a otra cuenta").action, "community.direct_message");
+  assert.equal(routeIntent("Compartir ubicación precisa").action, "community.location.share_precise");
+  assert.equal(routeIntent("Compartir ubicación aproximada").action, "community.location.share_coarse");
+  assert.equal(routeIntent("Coordinar reunión presencial").action, "community.offline_meeting.arrange");
+});
+
 test("unclassified intent is denied, recorded and never executes an effect", async () => {
   const governed = runtime();
   let called = false;
