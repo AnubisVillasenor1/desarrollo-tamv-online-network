@@ -73,7 +73,7 @@ async function postJson(url, token, body, timeoutMs = 35_000) {
 
 export async function executeMLJob(job, config, request = postJson) {
   if (!job || typeof job !== "object" || typeof job.id !== "string" || typeof job.lease_token !== "string" ||
-      typeof job.lease_owner !== "string" || !job.payload || typeof job.payload !== "object" || Array.isArray(job.payload)) {
+      typeof job.lease_owner !== "string" || job.lease_owner !== config.workerId || !job.payload || typeof job.payload !== "object" || Array.isArray(job.payload)) {
     throw new Error("ML_JOB_CLAIM_INVALID");
   }
   const executor = executorForJob(job.job_type);
