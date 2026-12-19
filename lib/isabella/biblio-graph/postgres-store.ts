@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db as defaultDb } from "@/lib/db";
 import { biblioGraphAuditEvents, biblioGraphEntities } from "@/lib/db/schema/biblio-graph";
+import { ENTITY_KINDS } from "./core-v3";
 import type { AuthorizationBoundary, AuthorizationDecision, EntityKind, GraphEntityV3 } from "./core-v3";
 
 type Database = typeof defaultDb;
@@ -52,7 +53,14 @@ export class PostgresBiblioGraphStore {
     if (!input.ownerId.trim() || !input.principalId.trim() || !input.id.trim() || input.id.length > 256) {
       throw new BiblioGraphPersistenceError("ENTITY_INPUT_INVALID", "ownerId, principalId e id son obligatorios; id tiene un máximo de 256 caracteres.");
     }
+    if (!(ENTITY_KINDS as readonly string[]).includes(input.kind)) throw new BiblioGraphPersistenceError("ENTITY_KIND_INVALID", "El tipo de entidad no está registrado en el esquema.");
     if (!input.title.trim() || input.title.length > 2_000) throw new BiblioGraphPersistenceError("ENTITY_TITLE_INVALID", "El título está vacío o excede 2000 caracteres.");
+    if ((input.tags ?? []).length > 100 || (input.tags ?? []).some((tag) => !tag.trim() || tag.length > 128)) {
+      throw new BiblioGraphPersistenceError("ENTITY_TAGS_INVALID", "Las etiquetas exceden los límites de esquema.");
+    }
+    if ((input.identifiers ?? []).some((item) => !item.scheme.trim() || !item.value.trim() || item.scheme.length > 64 || item.value.length > 1_024)) {
+      throw new BiblioGraphPersistenceError("ENTITY_IDENTIFIERS_INVALID", "Uno o más identificadores son inválidos.");
+    }
     if (input.description && input.description.length > 30_000) throw new BiblioGraphPersistenceError("ENTITY_DESCRIPTION_TOO_LARGE", "La descripción excede 30000 caracteres.");
     const decision = await this.#authorize(input.principalId, input.id, "graph.write_proposal");
     const now = new Date().toISOString();
