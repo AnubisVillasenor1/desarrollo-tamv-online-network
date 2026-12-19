@@ -12,12 +12,15 @@ This module is the governed knowledge-graph core for the existing TAMV Next.js r
 - Fail-closed checks for principal/resource/action binding, policy version and expiry.
 - Defensive copies on reads.
 - Hash-chained audit receipts with integrity verification.
-- No database writes, external search, or network behavior inside the graph core.
+- PostgreSQL schema/migration for entities, edges and audit receipts; tenant-scoped foreign keys and database uniqueness constraints.
+- A PostgreSQL adapter that creates an entity and appends its audit receipt in one transaction, using a per-owner advisory transaction lock to serialize audit sequence allocation.
+- External literature retrieval remains in `lib/isabella/literary-engine.ts`; no search/network behavior is embedded in the graph core.
 
 ## Explicit limitations
 
-- The current implementation stores graph objects and audit events in process memory. It does **not** survive restarts or coordinate concurrent application instances.
-- The audit chain is tamper-evident only while its events and trusted checkpoint are retained; an in-memory attacker able to rewrite the entire chain can reconstruct hashes.
+- `BiblioGraphCoreV3` remains an in-memory reference implementation for deterministic unit tests. `PostgresBiblioGraphStore` provides a durable create/read vertical slice, but edge writes, state transitions, full graph queries and audit verification are not yet wired to PostgreSQL.
+- The migration has been authored but must pass the repository migration bootstrap/replay CI before it can be considered validated against a real PostgreSQL instance.
+- The durable audit chain is append-oriented at the schema/service level, but no database trigger or privilege boundary yet forbids direct SQL mutation. Tamper-evidence requires verification and a trusted checkpoint; hashes alone do not prove authenticity.
 - Authorization security depends on the injected `AuthorizationBoundary` implementation being server-owned and correctly connected to TAMV policy infrastructure. This core cannot prove that an arbitrary adapter is trustworthy.
 - The relation-pair catalog is intentionally partial. An unlisted relation is accepted only if its endpoints exist and the relation is in the registered enum; add pair constraints before enabling that relation in production.
 - A state called `VERIFIED` means only that the graph's configured policy accepted a state transition with evidence references. It does not establish scientific truth.
@@ -25,8 +28,8 @@ This module is the governed knowledge-graph core for the existing TAMV Next.js r
 
 ## Next integration steps
 
-1. Add Drizzle/PostgreSQL persistence with unique constraints, foreign keys, and serializable or optimistic concurrency controls.
+1. Extend PostgreSQL persistence to edge writes, state transitions, scoped graph queries and transactional bundle imports with optimistic revision checks.
 2. Bind the authorization boundary to the canonical TAMV authorization service, never to client-provided JSON.
-3. Store audit events durably and verify the chain against a trusted checkpoint.
+3. Verify the durable audit chain against a trusted checkpoint and add database privilege/trigger controls against UPDATE/DELETE.
 4. Adapt normalized records from `lib/isabella/literary-engine.ts` into document entities and provenance records.
 5. Add evidence spans, contradiction records, bundle import quarantine, and conformance tests before exposing write tools or MCP endpoints.
