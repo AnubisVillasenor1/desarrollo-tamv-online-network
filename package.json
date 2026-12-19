@@ -50,6 +50,7 @@
     "isabella:ml-eval": "node --experimental-strip-types scripts/isabella-ml-eval.mjs --check",
     "isabella:ml:worker": "node scripts/isabella-ml-worker.mjs",
     "isabella:ml:aibom": "node --experimental-strip-types scripts/isabella-aibom.mjs",
+    "isabella:ml:vote": "node --experimental-strip-types scripts/isabella-hepta-vote.mjs",
     "corpus:inventory": "node scripts/inventory-external-corpus.mjs",
     "msr:node": "node --experimental-strip-types scripts/msr-node.mjs",
     "msr:v2:vectors": "node --experimental-strip-types scripts/msr-v2-vectors.mjs",
