@@ -33,7 +33,7 @@ export function computeDistributionDrift(input:{featureNames:string[];reference:
   const {featureNames,reference,current}=input;
   if(!Array.isArray(featureNames)||featureNames.length<1||featureNames.length>32||featureNames.some(n=>typeof n!=="string"||!n.trim()||n.length>128)||new Set(featureNames).size!==featureNames.length)throw new TypeError("DRIFT_FEATURE_NAMES_INVALID");
   validateSamples(reference,featureNames.length);validateSamples(current,featureNames.length);
-  const threshold=input.psiThreshold??0.2,alpha=input.ksAlpha??0.05;
+  const threshold=input.psiThreshold??0.25,alpha=input.ksAlpha??0.01;
   if(!Number.isFinite(threshold)||threshold<=0||threshold>10||!Number.isFinite(alpha)||alpha<=0||alpha>=1)throw new TypeError("DRIFT_THRESHOLD_INVALID");
   return featureNames.map((featureName,index)=>{const a=reference.map(r=>r[index]),b=current.map(r=>r[index]),ks=ksStatistic(a,b),p=ksPValue(ks,a.length,b.length),psi=psiScore(a,b),mmd=mmdRbf(a,b);
     return {featureName,ksStatistic:ks,ksPValue:p,psiScore:psi,mmdDistance:mmd,driftDetected:p<alpha||psi>=threshold,sampleSizeReference:a.length,sampleSizeCurrent:b.length};});
