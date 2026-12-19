@@ -22,8 +22,8 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const VERSION = "tamv.undermind.bundle.v1";
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 
-function requiredEnv(name) {
-  const value = process.env[name]?.trim();
+function requiredEnv(name, configuredValue) {
+  const value = (configuredValue ?? process.env[name])?.trim();
   if (!value) throw new Error(`Missing required environment variable: ${name}`);
   return value;
 }
@@ -65,8 +65,8 @@ function chunks(text, maxChars = 12_000) {
   return result;
 }
 async function main() {
-  const endpoint = validateUrl(requiredEnv("UNDERMIND_SYNC_URL"));
-  const token = requiredEnv("UNDERMIND_SYNC_TOKEN");
+  const endpoint = validateUrl(requiredEnv("UNDERMIND_SYNC_URL", process.env.UNDERMIND_SYNC_URL));
+  const token = requiredEnv("UNDERMIND_SYNC_TOKEN", process.env.UNDERMIND_SYNC_TOKEN);
   const maxBytes = Number(process.env.UNDERMIND_SYNC_MAX_BYTES || 25 * 1024 * 1024);
   const timeoutMs = Number(process.env.UNDERMIND_SYNC_TIMEOUT_MS || 60_000);
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1024 || maxBytes > 100 * 1024 * 1024) throw new Error("Invalid UNDERMIND_SYNC_MAX_BYTES");

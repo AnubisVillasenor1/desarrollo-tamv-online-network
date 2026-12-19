@@ -16,7 +16,7 @@
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:migrate:plan": "node scripts/db-migrate.mjs",
     "db:migrate:apply": "node scripts/db-migrate.mjs --apply",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs scripts/tests/*.test.mjs",
+    "test": "pnpm isabella:corpus && node --experimental-strip-types --test tests/*.test.mjs scripts/tests/*.test.mjs",
     "db:preflight": "node scripts/db-preflight.mjs",
     "db:preflight:0008": "node scripts/db-preflight.mjs --strict --expect-0008",
     "evidence:pack": "node scripts/build-tpva-evidence-pack.mjs",
@@ -100,7 +100,8 @@
     "federation:registry:check": "node --experimental-strip-types scripts/check-federation-registry.mjs",
     "undermind:sync": "node scripts/sync-undermind-live.mjs",
     "research:claim-ledger:validate": "node scripts/validate-claim-ledger.mjs",
-    "research:corpus:validate": "node scripts/validate-research-corpus.mjs"
+    "research:corpus:validate": "node scripts/validate-research-corpus.mjs",
+    "coverage:check": "node scripts/validate-capability-coverage.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.203",
