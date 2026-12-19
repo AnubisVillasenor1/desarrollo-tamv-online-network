@@ -15,12 +15,15 @@ const failSchema=z.object({action:z.literal("fail"),jobId:z.string().uuid(),work
 
 export async function POST(request:Request){
   const limited=await enforcePublicRateLimit(request,{scope:"isabella-ml-jobs",limit:60,windowMs:60_000});if(limited)return limited;
-  const auth=authorizeMLRequest(request,"ISABELLA_ML_TRAIN_TOKEN");if(auth==="not_configured")return mlJson(503,{error:"ML_WORKER_NOT_CONFIGURED"});if(auth!=="ok")return mlJson(401,{error:"UNAUTHORIZED"});
   const body=await readMLJson(request,256_000);if(!body.ok)return mlJson(body.status,{error:body.code});
   if(!body.value||typeof body.value!=="object"||Array.isArray(body.value)||!("action" in body.value))return mlJson(400,{error:"ML_JOB_ACTION_REQUIRED"});
   const action=(body.value as {action?:unknown}).action;
   const parsed=action==="enqueue"?enqueueSchema.safeParse(body.value):action==="claim"?claimSchema.safeParse(body.value):action==="complete"?completeSchema.safeParse(body.value):action==="fail"?failSchema.safeParse(body.value):null;
   if(!parsed||!parsed.success)return mlJson(400,{error:"ML_JOB_INPUT_INVALID"});
+  const credential = parsed.data.action === "enqueue" ? "ISABELLA_ML_TRAIN_TOKEN" : "ISABELLA_ML_WORKER_TOKEN";
+  const auth=authorizeMLRequest(request,credential);
+  if(auth==="not_configured")return mlJson(503,{error:credential+"_NOT_CONFIGURED"});
+  if(auth!=="ok")return mlJson(401,{error:"UNAUTHORIZED"});
   let client:PoolClient|undefined;
   try{
     if(parsed.data.action==="enqueue"){
