@@ -65,3 +65,9 @@ test("worker completes or safely fails a lease without logging payloads", async 
   assert.equal(failed.errorCode, "ML_JOB_TYPE_UNSUPPORTED");
   assert.equal(failedCalls.at(-1).action, "fail");
 });
+
+
+test("worker rejects a lease claimed by a different worker identity", async () => {
+  const config = validateWorkerConfig(env());
+  await assert.rejects(() => executeMLJob({ id: "job-2", lease_token: "lease-2", lease_owner: "other-worker", job_type: "TRAIN", payload: {} }, config, async () => ({ ok: true })), /ML_JOB_CLAIM_INVALID/);
+});
