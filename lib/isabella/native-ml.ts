@@ -208,6 +208,18 @@ export function predictBinaryClassifier(model: NativeMLModel, X: number[][]): Na
     return { probability, label: probability >= model.threshold ? 1 : 0, threshold: model.threshold, modelId: model.modelId, modelHash: model.modelHash };
   });
 }
+export function evaluateBinaryClassifier(model: NativeMLModel, X: number[][], y: BinaryLabel[]): NativeMLMetrics {
+  validateModel(model);
+  if (model.status !== "APPROVED" || !model.approval) {
+    throw new NativeMLPolicyError("MODEL_NOT_APPROVED", "Only human-approved model artifacts can be evaluated for governed MLOps.");
+  }
+  assertFiniteMatrix(X, model.featureNames.length);
+  if (!Array.isArray(y) || y.length !== X.length || !y.every((label) => label === 0 || label === 1)) {
+    throw new NativeMLValidationError("LABELS_INVALID", "Evaluation labels must match the feature rows and be binary.");
+  }
+  return metrics(y, X.map((row) => score(model, row)), model.threshold);
+}
+
 export function assessFeatureDrift(reference: number[][], current: number[][], threshold = 0.25) {
   assertFiniteMatrix(reference);
   assertFiniteMatrix(current, reference[0].length);
