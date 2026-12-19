@@ -8,9 +8,3 @@ description = "Allow the Ed25519PrivateKey Python type annotation in the preserv
 regexTarget = "secret"
 regexes = ['''^Ed25519PrivateKey$''']
 paths = ['''^docs/research/undermind/source-documents/workspace-licensing/ISA_X_Sovereign_Protocol\.txt$''']
-
-[[allowlists]]
-description = "False positive: MSR_V2_SIGNING_PRIVATE_KEY is a variable name, not key material."
-regexTarget = "secret"
-regexes = ['''^MSR_V2_SIGNING_PRIVATE_KEY(?:_B64)?$''']
-paths = ['''^lib/isabella/runtime[.]ts$''']
