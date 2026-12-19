@@ -1,5 +1,6 @@
 import { Film, Headphones, Image as ImageIcon } from "lucide-react"
 import type { Locale } from "@/lib/i18n"
+import { SectionAudioGuide } from "@/components/shared/section-audio-guide"
 import styles from "./tamv-section-media.module.css"
 
 export type TamvMediaArea =
@@ -335,6 +336,7 @@ export function TamvSectionMedia({ area, locale = "es" }: { area: TamvMediaArea;
                     />
                   </div>
                 ) : asset?.kind === "image" && asset.src ? (
+                  <>
                   <figure className={styles.mediaFigure}>
                     <div className={styles.mediaFrame} style={{ aspectRatio: slot.ratio }}>
                       <img
@@ -354,6 +356,13 @@ export function TamvSectionMedia({ area, locale = "es" }: { area: TamvMediaArea;
                       {asset.licenseLabelEs && <span>{en ? asset.licenseLabelEn : asset.licenseLabelEs}</span>}
                     </figcaption>
                   </figure>
+                  <SectionAudioGuide
+                    title={title}
+                    description={en ? asset.altEn ?? title : asset.altEs ?? title}
+                    locale={locale}
+                    variant="image"
+                  />
+                  </>
                 ) : (
                   <div
                     className={styles.placeholder}
