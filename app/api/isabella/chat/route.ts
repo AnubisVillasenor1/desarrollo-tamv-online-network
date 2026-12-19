@@ -224,6 +224,7 @@ export async function POST(request: Request) {
     data?: {
       content?: unknown;
       governance?: { decision?: unknown; requiresHumanReview?: unknown };
+      research?: { status?: unknown; corpusSha256?: unknown; chunksSearched?: unknown; citations?: unknown; note?: unknown };
       audit?: { request_digest?: unknown; response_digest?: unknown; redactions?: unknown; timestamp?: unknown };
     };
   };
@@ -248,6 +249,13 @@ export async function POST(request: Request) {
           intent: intentByDomain[intentDomain],
           audit: muoAudit,
         },
+      },
+      research: {
+        status: typeof record.data.research?.status === "string" ? record.data.research.status : "unavailable",
+        corpusSha256: typeof record.data.research?.corpusSha256 === "string" ? record.data.research.corpusSha256 : null,
+        chunksSearched: typeof record.data.research?.chunksSearched === "number" ? record.data.research.chunksSearched : 0,
+        citations: Array.isArray(record.data.research?.citations) ? record.data.research.citations : [],
+        note: typeof record.data.research?.note === "string" ? record.data.research.note : "No se recibió evidencia del corpus de investigación.",
       },
       audit: {
         request_digest: typeof record.data.audit?.request_digest === "string" ? record.data.audit.request_digest : null,
