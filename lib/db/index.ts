@@ -4,6 +4,7 @@ import { getPoolMax } from "./pool-config"
 import { resolveDatabaseUrl } from "./database-url"
 import * as schema from "./schema"
 import * as msrV2Schema from "./schema/msr-v2"
+import * as isabellaMLSchema from "./schema/isabella-ml"
 
 const globalForPool = globalThis as typeof globalThis & { tamvPool?: Pool }
 
@@ -18,4 +19,4 @@ export const pool =
 
 if (process.env.NODE_ENV !== "production") globalForPool.tamvPool = pool
 
-export const db = drizzle(pool, { schema: { ...schema, ...msrV2Schema } })
+export const db = drizzle(pool, { schema: { ...schema, ...msrV2Schema, ...isabellaMLSchema } })

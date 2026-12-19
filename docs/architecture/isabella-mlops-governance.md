@@ -1,0 +1,38 @@
+# Isabella — MLOps nativo soberano y gobernado
+
+**Estado del incremento:** implementación añadida a la rama del PR. No se afirma que la migración esté aplicada, que los secretos existan, que los siete nodos estén activos ni que haya despliegue productivo.
+
+## Componentes
+
+- migrations/0055_isabella_mlops_governance.sql: registro versionado, AIBOM JSON-LD Ed25519, eventos de drift, cola durable con SKIP LOCKED/leases/tokens de fencing y recibos append-only.
+- lib/db/schema/isabella-ml.ts: tipado Drizzle del modelo, manifiesto, drift, trabajos y recibos.
+- lib/isabella/mlops-crypto.ts: JSON canónico, SHA-256, verificación Ed25519, quorum F1-F7 y firmas de recibos.
+- lib/isabella/mlops-metrics.ts: KS con p-valor asintótico, PSI y distancia MMD RBF por característica.
+- POST /api/v1/isabella/ml/registry: registra sólo un artefacto nativo previamente aprobado y conserva el nuevo registro en DRAFT e inactivo.
+- POST /api/v1/isabella/ml/models/:id/promote: transiciones controladas; CANARY, PRODUCTION y rollback exigen siete firmas F1-F7 frescas. PRODUCTION requiere hash coincidente con el artefacto nativo aprobado.
+- POST /api/v1/isabella/ml/drift: persiste métricas y pone el artefacto en cuarentena si PSI o KS detectan drift.
+- POST /api/v1/isabella/ml/jobs: enqueue/claim/complete/fail con leases, fencing tokens, reintentos, resultados con digest y dead-letter.
+- POST /api/v1/isabella/ml/predict: requiere modelo PRODUCTION activo, AIBOM verificado, hash de artefacto coincidente y escritura del recibo antes de devolver el resultado.
+
+## Secretos de runtime (sólo servidor)
+
+- ISABELLA_ML_TRAIN_TOKEN, ISABELLA_ML_REVIEW_TOKEN, ISABELLA_ML_INFERENCE_TOKEN: credenciales independientes de al menos 32 caracteres.
+- ISABELLA_ML_REVIEWER_ID: identidad del revisor fijada en el servidor, no desde el cliente.
+- ISABELLA_ML_AIBOM_SIGNER_PUBLIC_KEY_HEX: clave pública Ed25519 raw de 32 bytes (64 caracteres hex) para el firmante AIBOM autorizado.
+- ISABELLA_ML_SIGNING_PRIVATE_KEY_PEM: clave privada Ed25519 PKCS#8 del firmante de recibos. Guardarla en un gestor de secretos; no en el repositorio.
+- ISABELLA_ML_SIGNER_NODE: etiqueta de nodo para los recibos, por ejemplo F5_ISABELLA.
+
+Las claves públicas F1-F7 se consultan desde el registro de nodos activos. Se rechaza un voto ausente, duplicado, con firma inválida, más antiguo de cinco minutos, futuro más de treinta segundos o vinculado a otro modelo/hash/manifiesto/transición.
+
+## Operación
+
+1. Ejecutar pnpm db:migrate para obtener un plan y digest nuevos.
+2. Revisar el destino y aplicar sólo mediante el flujo de migración aprobado del repositorio; la app web no ejecuta DDL.
+3. Configurar los secretos en staging, generar un AIBOM firmado y registrar un artefacto nativo ya aprobado.
+4. Transitar DRAFT → STAGING → CANARY → PRODUCTION por la ruta gobernada, con pruebas reales de los nodos.
+5. Desplegar un worker externo autenticado que consuma la cola; el esquema de cola no representa por sí mismo un worker operativo.
+6. Probar cuarentena por drift, integridad de recibos y rollback antes de usar el runtime productivo.
+
+## Límites y rigor de evidencia
+
+La migración no activa modelos ni crea consentimientos, firmas o nodos. El registro no descarga artefactos desde URLs arbitrarias; usa un URI interno de PostgreSQL y compara el hash con el artefacto nativo persistido. Los resultados KS usan una aproximación asintótica; PSI y MMD son señales por característica, no una certificación de calidad. El ledger de recibos es append-only por triggers SQL y encadena hashes; la resistencia frente a un administrador de base de datos requiere checkpoints independientes. Código presente no implica prueba superada, secretos configurados, migración aplicada ni producción.
