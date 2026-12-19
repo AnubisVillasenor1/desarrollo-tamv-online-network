@@ -14,9 +14,14 @@ function trustedKeysFromEnvironment(): Readonly<Record<string, string>> | null {
     const entries = Object.entries(value as Record<string, unknown>);
     if (entries.length === 0 || entries.length > 7) return null;
     const keys: Record<string, string> = {};
+    const configuredFederations = new Set<string>();
     for (const [identity, key] of entries) {
       if (!/^[F][1-7]:[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/.test(identity)) return null;
+      const federation = identity.slice(0, 2);
+      // The durable sequence table is one row per federation; enforce one active node per F1-F7.
+      if (configuredFederations.has(federation)) return null;
       if (typeof key !== "string" || !/^[a-f0-9]{64}$/.test(key)) return null;
+      configuredFederations.add(federation);
       keys[identity] = key;
     }
     return keys;
