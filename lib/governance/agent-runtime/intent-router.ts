@@ -12,6 +12,7 @@ export const AGENT_INTENTS = [
   "data.export",
   "billing.write",
   "admin.write",
+  "community.safety",
   "tool.web.read",
   "unclassified",
 ] as const;
@@ -33,6 +34,30 @@ interface RouteRule {
 }
 
 const RULES: RouteRule[] = [
+  {
+    ruleId: "IR-COMMUNITY-DIRECT-MESSAGE",
+    intent: "community.safety",
+    action: "community.direct_message",
+    pattern: /\b(?:enviar mensaje directo|mensaje privado|direct message|dm a)\b/i,
+  },
+  {
+    ruleId: "IR-COMMUNITY-PRECISE-LOCATION",
+    intent: "community.safety",
+    action: "community.location.share_precise",
+    pattern: /\b(?:compartir ubicaci[oó]n precisa|share precise location)\b/i,
+  },
+  {
+    ruleId: "IR-COMMUNITY-COARSE-LOCATION",
+    intent: "community.safety",
+    action: "community.location.share_coarse",
+    pattern: /\b(?:compartir ubicaci[oó]n aproximada|share coarse location)\b/i,
+  },
+  {
+    ruleId: "IR-COMMUNITY-OFFLINE-MEETING",
+    intent: "community.safety",
+    action: "community.offline_meeting.arrange",
+    pattern: /\b(?:coordinar reuni[oó]n presencial|concertar encuentro presencial|arrange offline meeting)\b/i,
+  },
   {
     ruleId: "IR-BILLING",
     intent: "billing.write",
