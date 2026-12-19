@@ -52,7 +52,7 @@ importers:
         version: 6.3.1
       lucide-react:
         specifier: ^1.92.0
-        version: 1.92.0
+        version: 1.92.0(@types/react@19.3.4)(react@19.3.1)
       mermaid:
         specifier: ^12.4.1
         version: 12.4.1
