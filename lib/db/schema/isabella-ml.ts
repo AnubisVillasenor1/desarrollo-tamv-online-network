@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import {
   boolean, char, doublePrecision, index, integer, jsonb, pgEnum, pgTable,
   text, timestamp, uniqueIndex, uuid, varchar,
@@ -73,7 +72,7 @@ export const isabellaMLJobs = pgTable("isabella_ml_jobs", {
   id: uuid("id").defaultRandom().primaryKey(),
   jobType: varchar("job_type", { length: 64 }).notNull(),
   modelId: uuid("model_id").references(() => isabellaModels.id, { onDelete: "set null" }),
-  payload: jsonb("payload").$type<Record<string, unknown>>().default(sql'{}').notNull(),
+  payload: jsonb("payload").$type<Record<string, unknown>>().default({}).notNull(),
   result: jsonb("result").$type<Record<string, unknown>>(),
   resultSha256: char("result_sha256", { length: 64 }),
   status: isabellaJobStatusEnum("status").default("PENDING").notNull(),

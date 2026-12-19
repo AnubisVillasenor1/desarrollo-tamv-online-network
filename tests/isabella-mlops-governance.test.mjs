@@ -34,7 +34,7 @@ test("KS/PSI/MMD detect shifted and preserve stable feature",()=>{
 });
 test("migration has append-only receipts, fenced jobs and no automatic model activation",async()=>{
  const migration=await readFile(new URL("../migrations/0055_isabella_mlops_governance.sql",import.meta.url),"utf8");
- assert.match(migration,/FOR UPDATE OR DELETE/);
+ assert.match(migration,/BEFORE UPDATE OR DELETE/);
  assert.match(migration,/BEFORE TRUNCATE/);
  assert.match(migration,/lease_token/);
  assert.match(migration,/SKIP LOCKED/);
