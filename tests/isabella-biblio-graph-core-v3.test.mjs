@@ -60,9 +60,16 @@ test("optimistic revision prevents stale promotion and VERIFIED needs evidence",
   const graph = new BiblioGraphCoreV3(authorization(), "policy-v1");
   await graph.registerEntity("principal-1", entity("claim-1", "CLAIM"));
   await assert.rejects(() => graph.promoteState("principal-1", "claim-1", "VERIFIED", 1), /exige referencias de evidencia/);
-  const revised = await graph.promoteState("principal-1", "claim-1", "DOCUMENTED", 1);
+  const revised = await graph.promoteState("principal-1", "claim-1", "IDENTIFIED", 1);
   assert.equal(revised.temporal.revision, 2);
-  await assert.rejects(() => graph.promoteState("principal-1", "claim-1", "VERIFIED", 1, ["evidence-1"]), (error) => error instanceof BiblioGraphError && error.code === "REVISION_CONFLICT");
+  await assert.rejects(() => graph.promoteState("principal-1", "claim-1", "DOCUMENTED", 1), (error) => error instanceof BiblioGraphError && error.code === "REVISION_CONFLICT");
+  await graph.registerEntity("principal-1", entity("evidence-1", "EVIDENCE"));
+  const documented = await graph.promoteState("principal-1", "claim-1", "DOCUMENTED", 2);
+  assert.equal(documented.temporal.revision, 3);
+  const anchored = await graph.promoteState("principal-1", "claim-1", "EVIDENCE_ANCHORED", 3, ["evidence-1"]);
+  assert.equal(anchored.state, "EVIDENCE_ANCHORED");
+  const verified = await graph.promoteState("principal-1", "claim-1", "VERIFIED", 4, ["evidence-1"]);
+  assert.equal(verified.state, "VERIFIED");
 });
 
 test("audit events form a verifiable append-only hash chain", async () => {
