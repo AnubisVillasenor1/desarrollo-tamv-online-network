@@ -1,5 +1,5 @@
+-- Native CITEMESH media mesh persistence.
 BEGIN;
-
 CREATE TABLE IF NOT EXISTS public.citemesh_rooms (
   room_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL CHECK (length(btrim(title)) BETWEEN 1 AND 120),
@@ -14,7 +14,6 @@ CREATE TABLE IF NOT EXISTS public.citemesh_rooms (
 
 CREATE INDEX IF NOT EXISTS citemesh_rooms_created_by_idx
   ON public.citemesh_rooms (created_by, created_at DESC);
-
 CREATE INDEX IF NOT EXISTS citemesh_rooms_public_active_idx
   ON public.citemesh_rooms (created_at DESC)
   WHERE status = 'active' AND visibility = 'public';
@@ -27,7 +26,6 @@ CREATE TABLE IF NOT EXISTS public.citemesh_room_members (
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   PRIMARY KEY (room_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS citemesh_room_members_user_idx
   ON public.citemesh_room_members (user_id, created_at DESC);
 
@@ -37,34 +35,32 @@ CREATE TABLE IF NOT EXISTS public.citemesh_sfu_nodes (
   public_http_url text NOT NULL CHECK (public_http_url LIKE 'https://%'),
   public_ws_url text NOT NULL CHECK (public_ws_url LIKE 'wss://%'),
   health text NOT NULL DEFAULT 'healthy' CHECK (health IN ('healthy', 'degraded', 'unhealthy')),
-  active_rooms integer NOT NULL DEFAULT 0 CHECK (active_rooms >= 0),
-  participants integer NOT NULL DEFAULT 0 CHECK (participants >= 0),
-  capacity integer NOT NULL DEFAULT 100 CHECK (capacity BETWEEN 1 AND 100000),
-  producers integer NOT NULL DEFAULT 0 CHECK (producers >= 0),
+  active_rooms integer NOT NULL DEFAULT 0 CHECK (active_rooms BETWEEN 0 AND 100000),
+  participants integer NOT NULL DEFAULT 0 CHECK (participants BETWEEN 0 AND 1000000),
+  capacity integer NOT NULL DEFAULT 100 CHECK (capacity BETWEEN 1 AND 1000000),
+  producers integer NOT NULL DEFAULT 0 CHECK (producers BETWEEN 0 AND 1000000),
   cpu_percent double precision CHECK (cpu_percent IS NULL OR cpu_percent BETWEEN 0 AND 100),
   memory_percent double precision CHECK (memory_percent IS NULL OR memory_percent BETWEEN 0 AND 100),
   mesh_links jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(mesh_links) = 'array'),
   mesh_latency jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(mesh_latency) = 'object'),
   server_p95_latency_ms double precision CHECK (server_p95_latency_ms IS NULL OR server_p95_latency_ms BETWEEN 0 AND 60000),
   packet_loss_pct double precision CHECK (packet_loss_pct IS NULL OR packet_loss_pct BETWEEN 0 AND 100),
-  version text NOT NULL DEFAULT '1.0.0',
+  version text NOT NULL DEFAULT '1.0.0' CHECK (length(version) BETWEEN 1 AND 64),
   started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   last_seen_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   last_error_code text CHECK (last_error_code IS NULL OR length(last_error_code) <= 128),
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
-
 CREATE INDEX IF NOT EXISTS citemesh_sfu_nodes_live_idx
   ON public.citemesh_sfu_nodes (health, last_seen_at DESC, region);
 
 CREATE TABLE IF NOT EXISTS public.citemesh_sfu_heartbeat_nonces (
   node_id text NOT NULL CHECK (node_id ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$'),
-  nonce text NOT NULL CHECK (nonce ~ '^[0-9a-f-]{36}$'),
+  nonce text NOT NULL CHECK (nonce ~ '^[0-9A-Fa-f-]{36}$'),
   expires_at timestamptz NOT NULL,
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   PRIMARY KEY (node_id, nonce)
 );
-
 CREATE INDEX IF NOT EXISTS citemesh_sfu_heartbeat_nonces_expiry_idx
   ON public.citemesh_sfu_heartbeat_nonces (expires_at);
 
@@ -85,21 +81,25 @@ CREATE TABLE IF NOT EXISTS public.citemesh_media_quality_samples (
   region text,
   sample_idempotency_key text UNIQUE
 );
-
 CREATE INDEX IF NOT EXISTS citemesh_media_quality_time_idx
   ON public.citemesh_media_quality_samples (sample_at DESC);
-
 CREATE INDEX IF NOT EXISTS citemesh_media_quality_region_time_idx
   ON public.citemesh_media_quality_samples (region, sample_at DESC);
-
 CREATE INDEX IF NOT EXISTS citemesh_media_quality_room_time_idx
   ON public.citemesh_media_quality_samples (room_id, sample_at DESC);
 
-REVOKE ALL ON public.citemesh_rooms FROM PUBLIC;
-REVOKE ALL ON public.citemesh_room_members FROM PUBLIC;
-REVOKE ALL ON public.citemesh_sfu_nodes FROM PUBLIC;
-REVOKE ALL ON public.citemesh_sfu_heartbeat_nonces FROM PUBLIC;
-REVOKE ALL ON public.citemesh_media_quality_samples FROM PUBLIC;
-REVOKE USAGE, SELECT ON SEQUENCE public.citemesh_media_quality_samples_sample_id_seq FROM PUBLIC;
+
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM pg_roles WHERE rolname IN ('anon', 'authenticated', 'service_role')) = 3 THEN
+    EXECUTE 'REVOKE ALL ON public.citemesh_rooms FROM PUBLIC, anon, authenticated, service_role;';
+    EXECUTE 'REVOKE ALL ON public.citemesh_room_members FROM PUBLIC, anon, authenticated, service_role;';
+    EXECUTE 'REVOKE ALL ON public.citemesh_sfu_nodes FROM PUBLIC, anon, authenticated, service_role;';
+    EXECUTE 'REVOKE ALL ON public.citemesh_sfu_heartbeat_nonces FROM PUBLIC, anon, authenticated, service_role;';
+    EXECUTE 'REVOKE ALL ON public.citemesh_media_quality_samples FROM PUBLIC, anon, authenticated, service_role;';
+    EXECUTE 'REVOKE USAGE, SELECT ON SEQUENCE public.citemesh_media_quality_samples_sample_id_seq FROM PUBLIC, anon, authenticated, service_role;';
+  END IF;
+END
+$$;
 
 COMMIT;

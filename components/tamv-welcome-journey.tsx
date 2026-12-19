@@ -80,6 +80,73 @@ const BENEFITS = [
   },
 ]
 
+const ECOSYSTEM_VISUALS = [
+  {
+    image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-UCCQKfkXt3nYg0gaD20tutXz1SZqmD.png",
+    width: 472,
+    height: 221,
+    alt: {
+      es: "Collage tecnológico de hexágonos que conecta personas, datos y dispositivos digitales.",
+      en: "Technology collage of hexagons connecting people, data and digital devices.",
+    },
+    title: { es: "Conexiones e infraestructura", en: "Connections and infrastructure" },
+    description: {
+      es: "Observa cómo se relacionan herramientas, personas y fuentes antes de elegir una ruta para explorar.",
+      en: "See how tools, people and sources relate before choosing a route to explore.",
+    },
+    href: "/ecosistema",
+    link: { es: "Explorar el ecosistema", en: "Explore the ecosystem" },
+  },
+  {
+    image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-8kjKaG5CImrv15mRLKzSL90Per5jqv.png",
+    width: 1792,
+    height: 1024,
+    alt: {
+      es: "Ilustración conceptual de una red digital de salud en México, con hospitales, datos y servicios conectados.",
+      en: "Conceptual illustration of a digital health network in Mexico, connecting hospitals, data and services.",
+    },
+    title: { es: "Tecnología vinculada al territorio", en: "Technology connected to place" },
+    description: {
+      es: "Un ejemplo visual de cómo una red tecnológica podría relacionar información y servicios locales; no representa una plataforma clínica de TAMV.",
+      en: "A visual example of how a technology network could connect local information and services; it does not depict a TAMV clinical platform.",
+    },
+    href: "/investigacion",
+    link: { es: "Conocer la investigación", en: "Explore research" },
+  },
+  {
+    image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-kdUcD80ktCV8yJuiIuyZI9onoHSCec.png",
+    width: 1925,
+    height: 986,
+    alt: {
+      es: "Mano robótica que sostiene una bombilla iluminada con una red de ideas y conexiones digitales.",
+      en: "Robotic hand holding a lit bulb with a network of ideas and digital connections.",
+    },
+    title: { es: "Ideas que se convierten en proyectos", en: "Ideas becoming projects" },
+    description: {
+      es: "Sigue una idea desde la pregunta inicial hasta sus fuentes, prototipos y aprendizajes compartidos.",
+      en: "Follow an idea from its first question through sources, prototypes and shared learning.",
+    },
+    href: "/proyectos",
+    link: { es: "Ver proyectos", en: "View projects" },
+  },
+  {
+    image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-BBlMUo4dvLU02e610vBMVZI0ZquWuZ.png",
+    width: 1280,
+    height: 720,
+    alt: {
+      es: "Globo de conocimiento rodeado de símbolos de privacidad, equidad, protección de datos y gobernanza ética de IA.",
+      en: "Knowledge globe surrounded by symbols for privacy, equity, data protection and ethical AI governance.",
+    },
+    title: { es: "Gobernanza y confianza", en: "Governance and trust" },
+    description: {
+      es: "Conoce principios y límites para interpretar cómo se propone usar la tecnología y quién conserva la supervisión.",
+      en: "Learn the principles and boundaries that explain how technology is intended to be used and who retains oversight.",
+    },
+    href: "/gobernanza",
+    link: { es: "Revisar la gobernanza", en: "Review governance" },
+  },
+]
+
 export function TamvWelcomeJourney({ locale = "es" }: { locale?: Locale }) {
   const english = locale === "en"
   const signUpHref = `${localizedPath("/sign-up", locale)}&next=${encodeURIComponent("/portal/perfil")}`
@@ -99,33 +166,39 @@ export function TamvWelcomeJourney({ locale = "es" }: { locale?: Locale }) {
                 : "TAMV conecta personas, ideas y tecnología abierta para investigar, compartir y crear proyectos útiles."}
             </p>
             <div className={styles.heroActions}>
-              <Link className={styles.primaryButton} href={signUpHref}>
-                {english ? "Create my profile" : "Crear mi perfil"} <ArrowUpRight aria-hidden="true" />
+              <Link className={styles.primaryButton} href={localizedPath("/ecosistema", locale)}>
+                {english ? "Explore the ecosystem" : "Explorar el ecosistema"} <ArrowUpRight aria-hidden="true" />
+              </Link>
+              <Link className={styles.secondaryButton} href={localizedPath("/guia", locale)}>
+                {english ? "Follow a guided route" : "Seguir una ruta guiada"} <Compass aria-hidden="true" />
               </Link>
               <a className={styles.secondaryButton} href="#tamv-benefits">
                 {english ? "See what you gain" : "Conocer mis beneficios"} <ArrowDown aria-hidden="true" />
               </a>
-              <Link className={styles.secondaryButton} href={localizedPath("/guia", locale)}>
-                {english ? "Start the guided tour" : "Iniciar recorrido guiado"} <Compass aria-hidden="true" />
-              </Link>
             </div>
             <p className={styles.microcopy}>
-              {english ? "No technical background needed to get started." : "No necesitas experiencia técnica para comenzar."}
+              {english ? "No technical background needed. Already know you want to contribute?" : "No necesitas experiencia técnica. ¿Ya sabes que quieres participar?"} <Link href={signUpHref}>{english ? "Create a profile" : "Crea tu perfil"}</Link>
             </p>
+            <nav className={styles.heroPathways} aria-label={english ? "Choose a starting route" : "Elige una ruta para comenzar"}>
+              <span>{english ? "START WITH" : "EMPIEZA POR"}</span>
+              <Link href={localizedPath("/estudio", locale)}>{english ? "Learn" : "Aprender"}</Link>
+              <Link href={localizedPath("/investigacion", locale)}>{english ? "Research" : "Investigar"}</Link>
+              <Link href={localizedPath("/comunidad", locale)}>{english ? "Collaborate" : "Colaborar"}</Link>
+            </nav>
           </div>
           <figure className={styles.heroVisual}>
             <img
-              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Emblema%20TAMV_%20Tecnolog%C3%ADa%20y%20Herencia%20Latinoamericana%20%281%29-4iaGN1bW54kc41YyX2mbdFl9OXMnuw.png"
+              src="/images/tamv-research-network.png"
               alt={english
-                ? "TAMV emblem: a luminous globe connecting the Americas, Latino heritage, research, technology and open knowledge."
-                : "Emblema TAMV: un globo luminoso que conecta las Américas, la herencia latinoamericana, la investigación, la tecnología y el conocimiento abierto."}
-              width={1672}
-              height={941}
+                ? "Researchers and engineers in a modern workspace studying a map and digital information together."
+                : "Investigadores e ingenieros en un espacio de trabajo moderno que estudian juntos un mapa e información digital."}
+              width={1344}
+              height={768}
               fetchPriority="high"
               decoding="async"
               className={styles.heroImage}
             />
-            <figcaption>{english ? "TAMV Online Network · technology rooted in Latin American heritage" : "TAMV Online Network · tecnología con raíces en la herencia latinoamericana"}</figcaption>
+            <figcaption>{english ? "Ideas, evidence and technology connected to place." : "Ideas, evidencia y tecnología conectadas con el territorio."}</figcaption>
           </figure>
         </div>
       </section>
@@ -153,6 +226,40 @@ export function TamvWelcomeJourney({ locale = "es" }: { locale?: Locale }) {
               </div>
               <h3>{english ? ["A profile with purpose", "Conversations that move forward", "Ideas that leave a trace"][index] : title}</h3>
               <p>{english ? ["Share your interests and find a starting point that fits what you want to learn or contribute.", "Ask questions, share experience and join respectful discussions with people from different fields.", "Explore projects and open knowledge, then add your contributions to initiatives that can grow together."][index] : description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.visualGuide} aria-labelledby="tamv-visual-guide-title">
+        <div className={`${styles.container} ${styles.visualGuideHeading}`}>
+          <div>
+            <p className={styles.eyebrow}>{english ? "A VISUAL GUIDE TO THE ECOSYSTEM" : "UNA GUÍA VISUAL DEL ECOSISTEMA"}</p>
+            <h2 id="tamv-visual-guide-title">{english ? "See how the pieces connect." : "Mira cómo se conectan las ideas."}</h2>
+          </div>
+          <p>{english
+            ? "These illustrations offer a simple way into the topics. They are conceptual references, not evidence that a specific service or deployment exists."
+            : "Estas ilustraciones ofrecen una entrada sencilla a los temas. Son referencias conceptuales, no evidencia de que exista un servicio o despliegue específico."}</p>
+        </div>
+        <div className={`${styles.container} ${styles.visualGuideGrid}`}>
+          {ECOSYSTEM_VISUALS.map((visual) => (
+            <article className={styles.visualGuideCard} key={visual.title.es}>
+              <img
+                className={styles.visualGuideImage}
+                src={visual.image}
+                alt={visual.alt[english ? "en" : "es"]}
+                width={visual.width}
+                height={visual.height}
+                loading="lazy"
+                decoding="async"
+              />
+              <div className={styles.visualGuideCopy}>
+                <h3>{visual.title[english ? "en" : "es"]}</h3>
+                <p>{visual.description[english ? "en" : "es"]}</p>
+                <Link href={localizedPath(visual.href, locale)}>
+                  {visual.link[english ? "en" : "es"]} <ArrowRight aria-hidden="true" />
+                </Link>
+              </div>
             </article>
           ))}
         </div>

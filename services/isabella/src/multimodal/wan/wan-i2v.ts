@@ -129,17 +129,89 @@ const ENDPOINTS = {
   upload: '/gradio_api/upload',
 };
 
+const MAX_IMAGE_UPLOAD_BYTES = 10 * 1024 * 1024;
+const IMAGE_MIME_EXTENSIONS = Object.freeze({
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+} as const);
+type SupportedImageMime = keyof typeof IMAGE_MIME_EXTENSIONS;
+
+function detectImageMime(buffer: Buffer): SupportedImageMime | null {
+  if (
+    buffer.length >= 8 &&
+    buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  ) return 'image/png';
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  if (
+    buffer.length >= 12 &&
+    buffer.toString('ascii', 0, 4) === 'RIFF' &&
+    buffer.toString('ascii', 8, 12) === 'WEBP'
+  ) return 'image/webp';
+  return null;
+}
+
+function decodeBase64Image(value: string, declaredMime?: string): { buffer: Buffer; mimeType: SupportedImageMime } {
+  if (typeof value !== 'string' || value.length === 0) throw new Error('IMAGE_BASE64_EMPTY');
+  let encoded = value.trim();
+  let dataUriMime: string | undefined;
+  if (encoded.startsWith('data:')) {
+    const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/u.exec(encoded);
+    if (!match) throw new Error('IMAGE_DATA_URI_INVALID');
+    dataUriMime = match[1];
+    encoded = match[2];
+  }
+  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(encoded)) {
+    throw new Error('IMAGE_BASE64_INVALID');
+  }
+  const buffer = Buffer.from(encoded, 'base64');
+  if (
+    buffer.length === 0 ||
+    buffer.length > MAX_IMAGE_UPLOAD_BYTES ||
+    buffer.toString('base64').replace(/=+$/u, '') !== encoded.replace(/=+$/u, '')
+  ) throw new Error('IMAGE_BASE64_INVALID');
+
+  const detectedMime = detectImageMime(buffer);
+  if (!detectedMime) throw new Error('IMAGE_CONTENT_TYPE_UNSUPPORTED');
+  const expectedMime = declaredMime ?? dataUriMime;
+  if (expectedMime && expectedMime !== detectedMime) throw new Error('IMAGE_MIME_MISMATCH');
+  return { buffer, mimeType: detectedMime };
+}
+
+function safeImageFilename(value: string | undefined, mimeType: SupportedImageMime): string {
+  const fallback = `image.${IMAGE_MIME_EXTENSIONS[mimeType]}`;
+  const leaf = (value ?? fallback).split(/[\\/]/u).pop() ?? fallback;
+  const safe = leaf
+    .normalize('NFKC')
+    .replace(/[^A-Za-z0-9._-]/gu, '_')
+    .replace(/^\.+/u, '')
+    .slice(0, 120);
+  return safe.length > 0 ? safe : fallback;
+}
+
+function isGradioFileData(value: unknown): value is WANFileData {
+  if (!value || typeof value !== 'object') return false;
+  const file = value as Partial<WANFileData>;
+  return typeof file.path === 'string' &&
+    file.path.length > 0 &&
+    file.path.length <= 4096 &&
+    !!file.meta &&
+    typeof file.meta === 'object' &&
+    file.meta._type === 'gradio.FileData';
+}
+
+
 /**
  * WAN I2V Client - Native Gradio API Integration
  */
 export class WANClient extends EventEmitter {
   private config: WANConfig;
-  private sessionHash: string;
 
   constructor(config: Partial<WANConfig> = {}) {
     super();
     this.config = { ...DEFAULT_CONFIG, ...config };
-    this.sessionHash = this.generateSessionHash();
   }
 
   private generateSessionHash(): string {
@@ -164,53 +236,121 @@ export class WANClient extends EventEmitter {
     filename: string,
     mimeType: string
   ): Promise<WANFileData> {
-    const formData = new FormData();
-
+    let buffer: Buffer;
+    let detectedMime: SupportedImageMime;
     if (typeof file === 'string') {
-      // Only base64 payloads are accepted as strings.
-      // Reject URI-like inputs to prevent SSRF via server-side fetch.
-      if (/^[a-z][a-z\d+.-]*:/i.test(file)) {
+      if (/^[a-z][a-z\d+.-]*:/iu.test(file) && !file.startsWith('data:')) {
         throw new Error('IMAGE_URL_SCHEME_NOT_ALLOWED');
       }
-
-      const buffer = Buffer.from(file, 'base64');
-      formData.append('files', new Blob([new Uint8Array(buffer)]), filename);
+      const decoded = decodeBase64Image(file, mimeType);
+      buffer = decoded.buffer;
+      detectedMime = decoded.mimeType;
     } else {
-      formData.append('files', new Blob([new Uint8Array(file)]), filename);
+      if (!Buffer.isBuffer(file) || file.length === 0 || file.length > MAX_IMAGE_UPLOAD_BYTES) {
+        throw new Error('IMAGE_UPLOAD_SIZE_INVALID');
+      }
+      buffer = file;
+      const actualMime = detectImageMime(buffer);
+      if (!actualMime) throw new Error('IMAGE_CONTENT_TYPE_UNSUPPORTED');
+      if (mimeType !== actualMime) throw new Error('IMAGE_MIME_MISMATCH');
+      detectedMime = actualMime;
     }
 
-    const response = await fetch(`${this.config.spaceUrl}${ENDPOINTS.upload}`, {
+    if (!Object.hasOwn(IMAGE_MIME_EXTENSIONS, detectedMime)) {
+      throw new Error('IMAGE_CONTENT_TYPE_UNSUPPORTED');
+    }
+    let space: URL;
+    try {
+      space = new URL(this.config.spaceUrl);
+    } catch {
+      throw new Error('WAN_SPACE_URL_INVALID');
+    }
+    if (space.protocol !== 'https:' || space.username || space.password) {
+      throw new Error('WAN_SPACE_URL_INVALID');
+    }
+
+    const safeFilename = safeImageFilename(filename, detectedMime);
+    const formData = new FormData();
+    formData.append('files', new Blob([new Uint8Array(buffer)], { type: detectedMime }), safeFilename);
+
+    const response = await fetch(new URL(ENDPOINTS.upload, space).toString(), {
       method: 'POST',
       headers: this.config.hfToken ? { Authorization: `Bearer ${this.config.hfToken}` } : {},
       body: formData,
+      signal: AbortSignal.timeout(this.config.timeoutMs),
     });
 
-    if (!response.ok) {
-      throw new Error(`UPLOAD_FAILED: ${response.statusText}`);
+    if (!response.ok) throw new Error('UPLOAD_FAILED');
+    const result: unknown = await response.json().catch(() => null);
+    if (!Array.isArray(result) || !isGradioFileData(result[0])) {
+      throw new Error('UPLOAD_RESPONSE_INVALID');
     }
-
-    const result = await response.json();
-    return result[0] as WANFileData;
+    return result[0];
   }
 
   /**
    * Prepare image input for Gradio API
    */
-  private prepareImageInput(input: WANImageInput): Record<string, unknown> {
+  private async prepareImageInput(input: WANImageInput): Promise<Record<string, unknown>> {
+    if (!input || typeof input !== 'object') throw new Error('IMAGE_INPUT_INVALID');
+    const sourceCount = [input.path, input.url, input.base64]
+      .filter((value) => value !== undefined && value !== null).length;
+    if (sourceCount !== 1) throw new Error('IMAGE_INPUT_SOURCE_REQUIRED');
+    if (input.mimeType !== undefined && !Object.hasOwn(IMAGE_MIME_EXTENSIONS, input.mimeType)) {
+      throw new Error('IMAGE_CONTENT_TYPE_UNSUPPORTED');
+    }
+
     const result: Record<string, unknown> = {
       meta: { _type: 'gradio.FileData' },
+      is_stream: false,
     };
 
-    if (input.path) result.path = input.path;
-    if (input.url) result.url = input.url;
-    if (input.base64) {
-      // Upload base64 and get path
-      // This would need to be handled before calling generate
-    }
-    if (input.origName) result.orig_name = input.origName;
-    if (input.mimeType) result.mime_type = input.mimeType;
-    result.is_stream = false;
+    if (input.path !== undefined) {
+      if (typeof input.path !== 'string') throw new Error('IMAGE_PATH_INVALID');
+      const path = input.path.trim();
+      if (
+        path.length === 0 ||
+        path.length > 4096 ||
+        /[\u0000-\u001f\u007f]/u.test(path) ||
+        /^[a-z][a-z\d+.-]*:/iu.test(path) ||
+        path.split(/[\\/]/u).includes('..')
+      ) throw new Error('IMAGE_PATH_INVALID');
+      result.path = path;
+    } else if (input.url !== undefined) {
+      if (typeof input.url !== 'string') throw new Error('IMAGE_URL_INVALID');
+      let space: URL;
+      let image: URL;
+      try {
+        space = new URL(this.config.spaceUrl);
+        image = new URL(input.url);
+      } catch {
+        throw new Error('IMAGE_URL_INVALID');
+      }
 
+      if (space.protocol !== 'https:' || space.username || space.password) {
+        throw new Error('WAN_SPACE_URL_INVALID');
+      }
+      if (image.protocol !== 'https:') throw new Error('IMAGE_URL_SCHEME_NOT_ALLOWED');
+      if (image.username || image.password || image.origin !== space.origin) {
+        throw new Error('IMAGE_URL_ORIGIN_NOT_ALLOWED');
+      }
+      result.url = image.toString();
+    } else {
+      if (typeof input.base64 !== 'string') throw new Error('IMAGE_BASE64_EMPTY');
+      const decoded = decodeBase64Image(input.base64, input.mimeType);
+      const filename = safeImageFilename(input.origName, decoded.mimeType);
+      const uploaded = await this.uploadImage(decoded.buffer, filename, decoded.mimeType);
+      result.path = uploaded.path;
+      result.orig_name = uploaded.origName ?? filename;
+      result.mime_type = uploaded.mimeType ?? decoded.mimeType;
+    }
+
+    if (input.base64 === undefined && input.origName !== undefined) {
+      result.orig_name = safeImageFilename(input.origName, (input.mimeType ?? 'image/png') as SupportedImageMime);
+    }
+    if (input.mimeType !== undefined && input.base64 === undefined) {
+      result.mime_type = input.mimeType;
+    }
     return result;
   }
 
@@ -222,11 +362,16 @@ export class WANClient extends EventEmitter {
     params: Partial<WANGenerateParams> = {}
   ): Promise<WANVideoOutput> {
     const mergedParams = { ...this.config.defaultParams, ...params };
+    const validation = this.validateParams(mergedParams);
+    if (!validation.valid) throw new Error(`WAN_PARAMS_INVALID: ${validation.errors.join('; ')}`);
 
-    // Prepare payload
+    // Resolve image sources before queue admission. Base64 payloads are uploaded
+    // through the Gradio upload endpoint and converted into verified FileData.
+    const primaryImage = await this.prepareImageInput(inputImage);
+    const lastImage = params.lastImage ? await this.prepareImageInput(params.lastImage) : null;
     const payload = [
-      this.prepareImageInput(inputImage),
-      params.lastImage ? this.prepareImageInput(params.lastImage) : null,
+      primaryImage,
+      lastImage,
       mergedParams.prompt,
       mergedParams.steps,
       mergedParams.negativePrompt,
@@ -243,21 +388,23 @@ export class WANClient extends EventEmitter {
       mergedParams.safeMode,
     ];
 
-    // Join queue
-    const joinResponse = await this.joinQueue(payload);
+    // Every operation receives an isolated Gradio session to prevent concurrent
+    // generation requests from consuming each other's queue events.
+    const sessionHash = this.generateSessionHash();
+    const joinResponse = await this.joinQueue(payload, sessionHash);
 
-    // Wait for completion
-    return this.waitForCompletion(joinResponse);
+    // Wait for completion on the same session that was admitted to the queue.
+    return this.waitForCompletion(joinResponse, sessionHash);
   }
 
-  private async joinQueue(data: unknown[]): Promise<WANQueueResponse> {
+  private async joinQueue(data: unknown[], sessionHash: string): Promise<WANQueueResponse> {
     const response = await fetch(`${this.config.spaceUrl}${ENDPOINTS.queueJoin}`, {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({
         data,
         fn_index: 0, // generate_video endpoint index
-        session_hash: this.sessionHash,
+        session_hash: sessionHash,
       }),
     });
 
@@ -268,12 +415,12 @@ export class WANClient extends EventEmitter {
     return response.json();
   }
 
-  private async waitForCompletion(joinResponse: WANQueueResponse): Promise<WANVideoOutput> {
+  private async waitForCompletion(joinResponse: WANQueueResponse, sessionHash: string): Promise<WANVideoOutput> {
     const startTime = Date.now();
     let lastPosition = joinResponse.queue_position;
 
     while (Date.now() - startTime < this.config.timeoutMs) {
-      const status = await this.checkStatus();
+      const status = await this.checkStatus(sessionHash);
 
       if (status.status === 'completed' && status.output) {
         this.emit('generation:completed', status.output);
@@ -290,15 +437,16 @@ export class WANClient extends EventEmitter {
       }
 
       // Wait before polling
-      await this.sleep(Math.min(2000 + status.position! * 100, 10000));
+      const queuePosition = Number.isSafeInteger(status.position) ? Math.max(0, status.position as number) : 0;
+      await this.sleep(Math.min(2000 + queuePosition * 100, 10000));
     }
 
     throw new Error('GENERATION_TIMEOUT');
   }
 
-  private async checkStatus(): Promise<WANJobStatus> {
+  private async checkStatus(sessionHash: string): Promise<WANJobStatus> {
     const response = await fetch(
-      `${this.config.spaceUrl}${ENDPOINTS.queueData}?session_hash=${this.sessionHash}`,
+      `${this.config.spaceUrl}${ENDPOINTS.queueData}?session_hash=${encodeURIComponent(sessionHash)}`,
       { headers: this.getHeaders() }
     );
 
@@ -344,18 +492,19 @@ export class WANClient extends EventEmitter {
   ): Promise<WANFrameExtractResult> {
     const payload = [{ video: videoPath, subtitles: null }, timestamp];
 
-    const joinResponse = await this.joinQueueWithFnIndex(payload, 1); // extract_frame is fn_index 1
-    return this.waitForFrameExtraction(joinResponse);
+    const sessionHash = this.generateSessionHash();
+    const joinResponse = await this.joinQueueWithFnIndex(payload, 1, sessionHash); // extract_frame is fn_index 1
+    return this.waitForFrameExtraction(joinResponse, sessionHash);
   }
 
-  private async joinQueueWithFnIndex(data: unknown[], fnIndex: number): Promise<WANQueueResponse> {
+  private async joinQueueWithFnIndex(data: unknown[], fnIndex: number, sessionHash: string): Promise<WANQueueResponse> {
     const response = await fetch(`${this.config.spaceUrl}${ENDPOINTS.queueJoin}`, {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({
         data,
         fn_index: fnIndex,
-        session_hash: this.generateSessionHash(), // New session for each call
+        session_hash: sessionHash,
       }),
     });
 
@@ -367,13 +516,14 @@ export class WANClient extends EventEmitter {
   }
 
   private async waitForFrameExtraction(
-    joinResponse: WANQueueResponse
+    _joinResponse: WANQueueResponse,
+    sessionHash: string,
   ): Promise<WANFrameExtractResult> {
     const startTime = Date.now();
 
     while (Date.now() - startTime < this.config.timeoutMs) {
       const response = await fetch(
-        `${this.config.spaceUrl}${ENDPOINTS.queueData}?session_hash=${this.sessionHash}`,
+        `${this.config.spaceUrl}${ENDPOINTS.queueData}?session_hash=${encodeURIComponent(sessionHash)}`,
         { headers: this.getHeaders() }
       );
 
@@ -426,44 +576,53 @@ export class WANClient extends EventEmitter {
    */
   validateParams(params: Partial<WANGenerateParams>): { valid: boolean; errors: string[] } {
     const errors: string[] = [];
+    const finiteRange = (value: unknown, min: number, max: number, integer = false): boolean =>
+      typeof value === 'number' &&
+      Number.isFinite(value) &&
+      value >= min &&
+      value <= max &&
+      (!integer || Number.isInteger(value));
 
-    if (params.steps !== undefined && (params.steps < 1 || params.steps > 30)) {
-      errors.push('steps must be between 1 and 30');
+    if (typeof params.prompt !== 'string' || params.prompt.trim().length === 0 || params.prompt.length > 8000) {
+      errors.push('prompt must contain 1..8000 characters');
     }
-    if (
-      params.durationSeconds !== undefined &&
-      (params.durationSeconds < 0.5 || params.durationSeconds > 10)
-    ) {
+    if (params.negativePrompt !== undefined &&
+        (typeof params.negativePrompt !== 'string' || params.negativePrompt.length > 8000)) {
+      errors.push('negativePrompt must be a string of at most 8000 characters');
+    }
+    if (params.steps !== undefined && !finiteRange(params.steps, 1, 30, true)) {
+      errors.push('steps must be an integer between 1 and 30');
+    }
+    if (params.durationSeconds !== undefined && !finiteRange(params.durationSeconds, 0.5, 10)) {
       errors.push('durationSeconds must be between 0.5 and 10');
     }
-    if (
-      params.guidanceScale !== undefined &&
-      (params.guidanceScale < 0 || params.guidanceScale > 10)
-    ) {
+    if (params.guidanceScale !== undefined && !finiteRange(params.guidanceScale, 0, 10)) {
       errors.push('guidanceScale must be between 0 and 10');
     }
-    if (
-      params.guidanceScale2 !== undefined &&
-      (params.guidanceScale2 < 0 || params.guidanceScale2 > 10)
-    ) {
+    if (params.guidanceScale2 !== undefined && !finiteRange(params.guidanceScale2, 0, 10)) {
       errors.push('guidanceScale2 must be between 0 and 10');
     }
-    if (params.seed !== undefined && (params.seed < 0 || params.seed > 2147483647)) {
-      errors.push('seed must be between 0 and 2147483647');
+    if (params.seed !== undefined && !finiteRange(params.seed, 0, 2147483647, true)) {
+      errors.push('seed must be an integer between 0 and 2147483647');
     }
-    if (params.quality !== undefined && (params.quality < 1 || params.quality > 10)) {
-      errors.push('quality must be between 1 and 10');
+    if (params.quality !== undefined && !finiteRange(params.quality, 1, 10, true)) {
+      errors.push('quality must be an integer between 1 and 10');
     }
-    if (params.flowShift !== undefined && (params.flowShift < 0.5 || params.flowShift > 15)) {
+    if (params.flowShift !== undefined && !finiteRange(params.flowShift, 0.5, 15)) {
       errors.push('flowShift must be between 0.5 and 15');
     }
-    if (params.frameMultiplier && !['16', '32', '64', '128'].includes(params.frameMultiplier)) {
+    if (params.frameMultiplier !== undefined &&
+        !(['16', '32', '64', '128'] as const).includes(params.frameMultiplier)) {
       errors.push('frameMultiplier must be one of: 16, 32, 64, 128');
     }
-    if (params.scheduler && !this.getSchedulers().includes(params.scheduler)) {
+    if (params.scheduler !== undefined && !this.getSchedulers().includes(params.scheduler)) {
       errors.push(`scheduler must be one of: ${this.getSchedulers().join(', ')}`);
     }
-
+    for (const key of ['randomizeSeed', 'safeMode', 'displayResult'] as const) {
+      if (params[key] !== undefined && typeof params[key] !== 'boolean') {
+        errors.push(`${key} must be a boolean`);
+      }
+    }
     return { valid: errors.length === 0, errors };
   }
 

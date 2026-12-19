@@ -1,4 +1,5 @@
 import test from "node:test";
+import { resolveCitemeshSfuOrigins, validateCitemeshSfuEndpoint } from "../lib/citemesh/sfu-origins.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -23,6 +24,32 @@ const sfuEnvExample = read("services/citemesh-sfu/.env.example");
 const sfuCompose = read("docker-compose.citemesh.yml");
 const architecture = read("docs/architecture/citemesh-native-media-mesh-v1.md");
 
+test("CITEMESH origin policy rejects unsafe origins and unpaired websocket endpoints", () => {
+  assert.deepEqual(resolveCitemeshSfuOrigins(undefined), { ok: false, reason: "not_configured" });
+  assert.deepEqual(resolveCitemeshSfuOrigins(""), { ok: false, reason: "not_configured" });
+  assert.deepEqual(resolveCitemeshSfuOrigins("http://sfu.example.test"), { ok: false, reason: "invalid" });
+  assert.deepEqual(resolveCitemeshSfuOrigins("https://sfu.example.test/private"), { ok: false, reason: "invalid" });
+
+  const policy = resolveCitemeshSfuOrigins("https://sfu.example.test, https://sfu.example.test/");
+  assert.deepEqual(policy, { ok: true, origins: ["https://sfu.example.test"] });
+  assert.deepEqual(
+    validateCitemeshSfuEndpoint("https://sfu.example.test", "wss://sfu.example.test/ws", policy.origins),
+    { ok: true, httpOrigin: "https://sfu.example.test", wsEndpoint: "wss://sfu.example.test/ws" },
+  );
+  assert.deepEqual(
+    validateCitemeshSfuEndpoint("https://attacker.example.test", "wss://attacker.example.test/ws", policy.origins),
+    { ok: false, reason: "origin_not_allowed" },
+  );
+  assert.deepEqual(
+    validateCitemeshSfuEndpoint("https://sfu.example.test", "wss://other.example.test/ws", policy.origins),
+    { ok: false, reason: "endpoint_invalid" },
+  );
+  assert.deepEqual(
+    validateCitemeshSfuEndpoint("https://sfu.example.test", "wss://sfu.example.test/other", policy.origins),
+    { ok: false, reason: "endpoint_invalid" },
+  );
+});
+
 test("migration persists rooms, membership, regional SFUs, QoE samples and anti-replay nonces", () => {
   for (const name of [
     "citemesh_rooms",
@@ -35,10 +62,10 @@ test("migration persists rooms, membership, regional SFUs, QoE samples and anti-
   }
   assert.match(migration, /sample_idempotency_key text[^,]*UNIQUE/);
   assert.match(migration, /last_seen_at timestamptz NOT NULL/);
-  assert.equal((migration.match(/CREATE TABLE IF NOT EXISTS public\./g) ?? []).length, 5);
-  assert.equal((migration.match(/CREATE TABLE IF NOT EXISTS public\.citemesh_media_quality_samples/g) ?? []).length, 1);
-  assert.equal((migration.match(/^BEGIN;$/gmu) ?? []).length, 1);
-  assert.equal((migration.match(/^COMMIT;$/gmu) ?? []).length, 1);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.citemesh_sfu_heartbeat_nonces \([\s\S]*?nonce text NOT NULL[\s\S]*?expires_at timestamptz NOT NULL[\s\S]*?PRIMARY KEY \(node_id, nonce\)/);
+  assert.match(migration, /REVOKE ALL ON public\.citemesh_rooms FROM PUBLIC, anon, authenticated, service_role/);
+  assert.equal((migration.match(/\bBEGIN;/g) ?? []).length, 1);
+  assert.equal((migration.match(/\bCOMMIT;/g) ?? []).length, 1);
   assert.ok(migration.trimEnd().endsWith("COMMIT;"));
 });
 
@@ -116,6 +143,7 @@ test("multi-region mesh configuration documents and forwards the shared secret a
   assert.match(sfu, /CITEMESH_MESH_SHARED_SECRET/);
   assert.match(sfuEnvExample, /CITEMESH_MESH_SHARED_SECRET=/);
   assert.match(sfuCompose, /CITEMESH_MESH_SHARED_SECRET:/);
+  assert.match(architecture, /CITEMESH_MESH_SHARED_SECRET/);
   assert.match(architecture, /CITEMESH:INTERNAL:V1/);
   assert.match(architecture, /CITEMESH_SFU_ORIGINS/);
   assert.match(architecture, /0048_citemesh_native_media_mesh\.sql/);

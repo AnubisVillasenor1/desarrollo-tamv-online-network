@@ -1,5 +1,6 @@
 import { tool } from "ai"
 import { z } from "zod"
+import { evaluateCapability, resolveCapabilityEnvironment } from "@/lib/isabella/agent-capability-policy"
 import { rankPublicRecords } from "@/lib/isabella-search"
 import {
   getPublicHcuGraph,
@@ -7,6 +8,15 @@ import {
   getPublicResearchTopics,
   getPublishedProposals,
 } from "@/lib/research/queries"
+
+function authorizePublicKnowledgeTool(purpose: string) {
+  return evaluateCapability("knowledge.search", {
+    authenticated: true,
+    grantedScopes: ["knowledge:read"],
+    purpose: `isabella-public-tool:${purpose}`,
+    environment: resolveCapabilityEnvironment(process.env),
+  })
+}
 
 function safeSourceUrl(value: string | null | undefined) {
   if (!value) return null
@@ -31,6 +41,10 @@ export const isabellaTools = {
       collection: z.enum(["all", "projects", "research", "publications"]).optional().describe("Optional public record group to search."),
     }),
     execute: async ({ query, collection = "all" }) => {
+      const capability = authorizePublicKnowledgeTool("search-public-materials")
+      if (!capability.allowed) {
+        return { error: `CAPABILITY_POLICY_${capability.reasonCode}`, matches: [] }
+      }
       const [projects, topics, proposals] = await Promise.all([
         collection === "all" || collection === "projects" ? getPublicProjects() : Promise.resolve([]),
         collection === "all" || collection === "research" ? getPublicResearchTopics() : Promise.resolve([]),
@@ -95,6 +109,10 @@ export const isabellaTools = {
       limit: z.number().int().min(1).max(8).optional().describe("Maximum matching nodes to return; defaults to 6."),
     }),
     execute: async ({ query = "", limit = 6 }) => {
+      const capability = authorizePublicKnowledgeTool("inspect-public-hcu-map")
+      if (!capability.allowed) {
+        return { error: `CAPABILITY_POLICY_${capability.reasonCode}`, nodes: [], relationships: [] }
+      }
       const graph = await getPublicHcuGraph()
       const domains = new Map(graph.domains.map((domain) => [domain.id, domain]))
       const candidates = graph.atoms.map((atom) => {

@@ -4,6 +4,7 @@ import { pool } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { apiError, isSameOriginRequest } from "@/lib/http";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { resolveCitemeshSfuOrigins, validateCitemeshSfuEndpoint } from "@/lib/citemesh/sfu-origins";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,25 +13,6 @@ export const revalidate = 0;
 const TOKEN_ISSUER = "tamv-citemesh";
 const TOKEN_AUDIENCE = "citemesh-sfu";
 const ROOM_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
-
-function parseAllowedSfuOrigins(): { origins: string[] } | { error: string } {
-  const origins = new Set<string>();
-  for (const part of (process.env.CITEMESH_SFU_ORIGINS ?? "").split(",")) {
-    const value = part.trim();
-    if (!value) continue;
-    let parsed: URL;
-    try {
-      parsed = new URL(value);
-    } catch {
-      return { error: "CITEMESH_SFU_ORIGINS contiene una entrada inválida." };
-    }
-    if (parsed.protocol !== "https:" || parsed.origin !== value) {
-      return { error: "CITEMESH_SFU_ORIGINS sólo admite orígenes HTTPS exactos, sin rutas ni credenciales." };
-    }
-    origins.add(parsed.origin);
-  }
-  return { origins: [...origins].sort() };
-}
 
 function signJoinToken(claims: Record<string, unknown>, secret: string): string {
   const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
@@ -66,11 +48,6 @@ export async function POST(request: Request, context: Context): Promise<Response
   if (typeof secret !== "string" || secret.length < 32) {
     return apiError("CITEMESH_JOIN_TOKEN_SECRET no está configurado en el control plane.", 503);
   }
-  const allowedOrigins = parseAllowedSfuOrigins();
-  if ("error" in allowedOrigins) return apiError(allowedOrigins.error, 503);
-  if (allowedOrigins.origins.length === 0) {
-    return apiError("CITEMESH_SFU_ORIGINS no está configurado en el control plane.", 503);
-  }
 
   try {
     const lookup = await pool.query(
@@ -100,19 +77,35 @@ export async function POST(request: Request, context: Context): Promise<Response
       return apiError("No tienes permiso para entrar en esta sala privada.", 404);
     }
 
+    const originPolicy = resolveCitemeshSfuOrigins(process.env.CITEMESH_SFU_ORIGINS);
+    if (!originPolicy.ok) {
+      return apiError("CITEMESH_SFU_ORIGINS no está configurado; el acceso queda cerrado.", 503);
+    }
+    const allowedSfuOrigins = originPolicy.origins;
+
     const nodeResult = await pool.query(
       `SELECT node_id, region, public_http_url, public_ws_url, health,
               active_rooms, participants, capacity, server_p95_latency_ms,
               packet_loss_pct, last_seen_at
          FROM public.citemesh_sfu_nodes
-        WHERE last_seen_at >= clock_timestamp() - interval '45 seconds'
+        WHERE public_http_url = ANY($1::text[])
+          AND last_seen_at >= clock_timestamp() - interval '45 seconds'
           AND health <> 'unhealthy'
-          AND public_http_url = ANY($1::text[])
         ORDER BY region, node_id
         LIMIT 32`,
-      [allowedOrigins.origins],
+      [allowedSfuOrigins],
     );
-    if (nodeResult.rows.length === 0) {
+    const eligibleNodes = nodeResult.rows.flatMap((node) => {
+      const endpoint = validateCitemeshSfuEndpoint(
+        node.public_http_url,
+        node.public_ws_url,
+        allowedSfuOrigins,
+      );
+      return endpoint.ok
+        ? [{ ...node, public_http_url: endpoint.httpOrigin, public_ws_url: endpoint.wsEndpoint }]
+        : [];
+    });
+    if (eligibleNodes.length === 0) {
       return NextResponse.json({
         success: false,
         error: "CITEMESH_NO_LIVE_SFU_NODES",
@@ -136,7 +129,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       exp: expiresAt,
     }, secret);
 
-    const regions = nodeResult.rows.map((node) => ({
+    const regions = eligibleNodes.map((node) => ({
       nodeId: node.node_id,
       region: node.region,
       httpUrl: node.public_http_url,

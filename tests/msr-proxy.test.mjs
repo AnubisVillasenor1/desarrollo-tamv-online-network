@@ -21,6 +21,28 @@ const request = (path, method = "GET", body) => new Request("https://tamv.exampl
   ...(body === undefined ? {} : { body: JSON.stringify(body) }),
 });
 
+test("applies the shared distributed limiter before proxy authentication or upstream requests", async () => {
+  let rateLimitCalls = 0;
+  let upstreamCalls = 0;
+  const blocked = Response.json({ error: "rate_limit_exceeded" }, { status: 429 });
+  const response = await handleMsrProxyRequest(
+    new Request("https://tamv.example/api/v1/msr/info"),
+    ["info"],
+    env,
+    async () => { upstreamCalls += 1; return json(info); },
+    async (receivedRequest, policy) => {
+      rateLimitCalls += 1;
+      assert.equal(receivedRequest.url, "https://tamv.example/api/v1/msr/info");
+      assert.deepEqual(policy, { scope: "msr-proxy", limit: 60, windowMs: 60_000 });
+      return blocked;
+    },
+  );
+
+  assert.equal(response, blocked);
+  assert.equal(rateLimitCalls, 1);
+  assert.equal(upstreamCalls, 0);
+});
+
 test("fails closed without proxy token and rejects invalid credentials before network I/O", async () => {
   let calls = 0;
   const fetchImpl = async () => { calls++; return json(info); };

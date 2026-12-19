@@ -31,6 +31,7 @@ This index organizes repository sources. Documentation describes contracts, deci
 ## Main entries
 
 - [TAMV Governed Agent Runtime — evolution design](architecture/tamv-agent-runtime-evolution.md): capability policy primitive, Hermes-derived capability patterns, DeepSeek-derived model evaluation lessons, and explicit integration gates.
+- [TAMV Agent Session Continuity](architecture/tamv-agent-session-continuity.md): host-authoritative agent sessions inspired by AHP (not AHP-compatible): channels, ordered actions, reducers, idempotent replay, reconnect cursor and immutable intent, with explicit limits.
 - [Repository README and quick start](../README.md).
 - [Technical reference](overview/technical-reference.md).
 - [Auditoría operativa y deuda técnica — 2026-12-15](audits/repository-audit-2026-12-15.md).
@@ -78,5 +79,3 @@ This index organizes repository sources. Documentation describes contracts, deci
 - `.mcp.json` and `.cursor/mcp.json` are equivalent configuration for different consumers.
 - `examples/standard-declaration.json` and `public/standards/example-declaration.json` are editable source and published copy; tests should detect drift.
 - Historical audits preserve different states and must not be collapsed by deleting dates.
-
-- [CITEMESH native media mesh v1](architecture/citemesh-native-media-mesh-v1.md): regional mediasoup SFUs, SRTP mesh relays, adaptive bitrate, QoE monitoring and production runbook.

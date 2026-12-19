@@ -272,6 +272,33 @@ test("idempotencia: replay devuelve el original y conflicto no sobrescribe", () 
   );
 });
 
+test("idempotencia devuelve snapshots y no expone el valor almacenado mutable", () => {
+  const registry = new IdempotencyRegistry();
+  const input = {
+    tenant_id: "t1",
+    principal_id: "alice",
+    scope: "operations",
+    key: "idem-0004",
+    request_digest: REQUEST_DIGEST,
+    now: NOW,
+  };
+  registry.execute(input, () => ({ id: "op-original", metadata: { state: "stored" } }));
+
+  const read = registry.get(input);
+  assert.ok(read);
+  read.value.metadata.state = "mutated through get";
+
+  const replay = registry.execute(input, () => ({ id: "must-not-run" }));
+  assert.equal(replay.kind, "replay");
+  assert.equal(replay.entry.value.id, "op-original");
+  assert.equal(replay.entry.value.metadata.state, "stored");
+  replay.entry.value.metadata.state = "mutated through replay";
+
+  const nextReplay = registry.execute(input, () => ({ id: "must-not-run" }));
+  assert.equal(nextReplay.kind, "replay");
+  assert.equal(nextReplay.entry.value.metadata.state, "stored");
+});
+
 test("idempotencia rechaza claves demasiado cortas", () => {
   const registry = new IdempotencyRegistry();
   assert.throws(

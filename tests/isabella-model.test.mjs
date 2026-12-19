@@ -94,6 +94,37 @@ test("una solicitud ya cancelada no llega al proveedor", async () => {
   assert.equal(sent.length, 0);
 });
 
+test("una respuesta tardía no se acepta si el generador ignora el timeout", async () => {
+  const generate = async ({ signal }) => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(signal.aborted, true);
+    return { text: "llegó demasiado tarde" };
+  };
+  const result = await chatWithModel(
+    { message: "hola" },
+    { config: { ...config, timeoutMs: 5 }, generate },
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 504);
+  assert.equal(result.code, "MODEL_TIMEOUT");
+});
+
+test("una respuesta tardía no se acepta después de cancelar la solicitud", async () => {
+  const controller = new AbortController();
+  const generate = async () => {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return { text: "respuesta cancelada" };
+  };
+  setTimeout(() => controller.abort(), 5);
+  const result = await chatWithModel(
+    { message: "hola", signal: controller.signal },
+    { config, generate },
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 499);
+  assert.equal(result.code, "MODEL_UPSTREAM_ERROR");
+});
+
 test("el modelo clasifica límites del proveedor sin exponer el error remoto", async () => {
   const generate = async () => {
     const error = new Error("provider detail must not be returned");

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { auditRepositoryGaps } from "../scripts/audit-repository-gaps.mjs";
+import { collectRouteInventory } from "../scripts/route-inventory.mjs";
 import { classifyMigrationBaseline, createMigrationPlan, DOCUMENTED_LEGACY_COLLISIONS, LEGACY_SEQUENCE_COLLISIONS, loadMigrationFiles, stripTransactionControl } from "../scripts/db-migration-contract.mjs";
 
 const identity = {
@@ -241,12 +242,13 @@ test("checked-in migration directory permits only the documented immutable legac
 });
 
 test("repository gap audit warns about documented legacy collisions instead of failing strict mode", () => {
-  const { findings } = auditRepositoryGaps();
+  const { counts, findings } = auditRepositoryGaps();
+  assert.equal(counts.apiRoutes, collectRouteInventory().routeFiles);
   const migrationHigh = findings.filter(({ severity, code }) => severity === "high" && code.includes("migration"));
   const legacy = findings.filter(({ code }) => code === "documented-legacy-migration-sequence");
 
   assert.deepEqual(migrationHigh, []);
-  assert.equal(legacy.length, 4);
+  assert.equal(legacy.length, DOCUMENTED_LEGACY_COLLISIONS.length);
   assert.ok(legacy.every(({ severity }) => severity === "medium"));
 });
 
@@ -284,8 +286,7 @@ test("the historical chain has exactly fourteen self-wrapped migrations and all 
   const wrapped = files
     .map(({ name, sql }) => ({ name, ...stripTransactionControl(sql) }))
     .filter(({ stripped }) => stripped > 0);
-  // The current migration history contains fourteen self-wrapped migrations;
-  // adding a forward-only migration must update the invariant explicitly.
+  // This fixed count makes every new self-wrapped migration an explicit review.
   assert.equal(wrapped.length, 14);
   assert.ok(wrapped.every(({ stripped }) => stripped === 2));
   assert.ok(wrapped.every(({ sql }) => !/^(BEGIN|COMMIT);$/mu.test(sql)));

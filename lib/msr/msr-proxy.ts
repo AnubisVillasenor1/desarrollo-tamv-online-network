@@ -1,4 +1,5 @@
 import { authorizeEvolutionApi } from "../governance/evolution-api-auth.ts";
+import { enforcePublicRateLimit } from "../rate-limit/server.ts";
 
 type Env = Readonly<Record<string, string | undefined>>;
 type FetchLike = typeof fetch;
@@ -71,7 +72,15 @@ export async function handleMsrProxyRequest(
   path: string[],
   env: Env = process.env,
   fetchImpl: FetchLike = fetch,
+  rateLimit: typeof enforcePublicRateLimit = enforcePublicRateLimit,
 ): Promise<Response> {
+  const rateLimited = await rateLimit(request, {
+    scope: "msr-proxy",
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (rateLimited) return rateLimited;
+
   const auth = authorizeEvolutionApi(request.headers.get("authorization"), env.TAMV_MSR_PROXY_TOKEN);
   if (!auth.ok) return json(auth.reason === "not_configured" ? 503 : 401,
     { success: false, error: auth.reason === "not_configured" ? "MSR_PROXY_NOT_CONFIGURED" : "UNAUTHORIZED" });
