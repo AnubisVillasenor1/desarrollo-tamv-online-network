@@ -119,7 +119,7 @@ Nodo de un solo operador con cadena de hashes SHA-256, reloj de Lamport, firmas 
 
 ### MSR v2 (`lib/msr/v2/`)
 
-Biblioteca y superficie HTTP de evidencia verificable. La implementación incluye `POST /api/v2/msr/receipts/issue`, `GET /api/v2/msr/receipts/:id`, `POST /api/v2/msr/receipts/verify`, `POST/GET /api/v2/msr/checkpoints` y `GET /api/v2/msr/checkpoints/:id/proof`. La emisión exige claves Ed25519 de servidor, conserva el estado `MANUAL_REVIEW` y declara que no evalúa la política. La verificación con manifiesto de claves aportado por el solicitante no equivale a identidad institucional autoritativa. Los checkpoints son locales: no crean transacciones EVM ni afirman finalidad externa. La ruta, la migración y los tests que existen en Git no sustituyen pruebas de integración ni evidencia de despliegue.
+Biblioteca y superficie HTTP de evidencia verificable. La implementación incluye `POST /api/v2/msr/receipts/issue`, `GET /api/v2/msr/receipts/:id`, `POST /api/v2/msr/receipts/verify`, `POST/GET /api/v2/msr/checkpoints` y `GET /api/v2/msr/checkpoints/:id/proof`. La emisión exige claves Ed25519 de servidor; sin registro confiable de políticas configurado conserva el estado `MANUAL_REVIEW` y declara que no evalúa la política, y con `MSR_V2_POLICY_REGISTRY_FILE` resuelve y evalúa la política firmada en el servidor en modo fail-closed (`AUTHORIZED` solo con `ALLOW`, `REJECTED` con `DENY`). La verificación con manifiesto de claves aportado por el solicitante no equivale a identidad institucional autoritativa. Los checkpoints son locales: no crean transacciones EVM ni afirman finalidad externa. La ruta, la migración y los tests que existen en Git no sustituyen pruebas de integración ni evidencia de despliegue.
 
 | Capacidad | Archivo | Prueba |
 |---|---|---|
@@ -199,6 +199,10 @@ Esta capa no firma, no persiste, no llama a red, no crea `/api/v1/proofs`, no co
 - `governed-tool-runner.ts`: gatea antes del efecto, reutiliza LATAMV y LGS y ejecuta sólo con veredicto `ALLOW`.
 
 El gate nunca convierte un `DENY` en `ALLOW`. No hay herramientas, conectores ni efectos incorporados; el runtime no trae red, shell, lectura de `process.env`, firmas ni persistencia. Pruebas: `tests/agent-governance-runtime.test.mjs`.
+
+### Continuidad de sesiones de agente
+
+`lib/agent-session/` añade un contrato nativo inspirado en el Agent Host Protocol (AHP), sin declarar compatibilidad con AHP: intención inmutable con criterios de aceptación, canales URI `tamv://agent-session/<id>/<canal>`, acciones ordenadas con versión esperada, reductores deterministas, replay idempotente por `action_id`, cadena de digests por evento y cursor de reanudación. La persistencia vive en `agent_sessions`/`agent_session_events` (migración `0051_agent_sessions.sql`) y se expone en `/api/v2/agent-sessions/*` con autenticación de propietario. Límites: no es AHP, no hay transporte WebSocket/SSE ni federación, los digests no están firmados y la migración no se verificó contra PostgreSQL vivo en este entorno. Detalle en [`docs/architecture/tamv-agent-session-continuity.md`](../../docs/architecture/tamv-agent-session-continuity.md) y pruebas en `tests/agent-session-continuity.test.mjs`.
 
 ### LATAMV 2.0
 

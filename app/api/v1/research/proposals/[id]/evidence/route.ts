@@ -7,6 +7,37 @@ import { and, desc, eq } from "drizzle-orm"
 
 export const dynamic = "force-dynamic"
 
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const session = await auth.api.getSession({ headers: request.headers })
+  if (!session?.user) return apiError("Inicia sesión para consultar las referencias.", 401)
+  const { id: proposalId } = await context.params
+  const [proposal] = await db
+    .select({ id: researchProposals.id })
+    .from(researchProposals)
+    .where(and(eq(researchProposals.id, proposalId), eq(researchProposals.userId, session.user.id)))
+    .limit(1)
+  if (!proposal) return apiError("No se encontró la propuesta.", 404)
+
+  const records = await db
+    .select({
+      id: proposalEvidence.id,
+      label: proposalEvidence.label,
+      kind: proposalEvidence.kind,
+      url: proposalEvidence.url,
+      description: proposalEvidence.description,
+      license: proposalEvidence.license,
+      version: proposalEvidence.version,
+      visibility: proposalEvidence.visibility,
+      verificationStatus: proposalEvidence.verificationStatus,
+      createdAt: proposalEvidence.createdAt,
+    })
+    .from(proposalEvidence)
+    .where(and(eq(proposalEvidence.proposalId, proposalId), eq(proposalEvidence.userId, session.user.id)))
+    .orderBy(desc(proposalEvidence.version))
+
+  return apiJson({ records, note: "Las referencias son metadatos declarados; su URL, autoría y licencia no se verifican automáticamente." })
+}
+
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const session = await auth.api.getSession({ headers: request.headers })

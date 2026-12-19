@@ -13,6 +13,7 @@ import {
   type SignatureAcceptance,
 } from "./crypto.ts";
 import type { FinalityLevel } from "./state.ts";
+import type { DecisionClass, PolicyAction } from "./policy.ts";
 
 export const RECEIPT_VERSION = "MSR-RECEIPT-V2" as const;
 export const RECEIPT_PURPOSE = "RECEIPT_SIGNATURE" as const;
@@ -27,7 +28,7 @@ export const FINALITY_LEVELS: FinalityLevel[] = [
   "ANCHORED",
 ];
 
-export type ReceiptState = "COMMITTED" | "FINALIZED" | "MANUAL_REVIEW" | "REJECTED";
+export type ReceiptState = "AUTHORIZED" | "COMMITTED" | "FINALIZED" | "MANUAL_REVIEW" | "REJECTED";
 
 export interface ReceiptPolicyRef {
   policy_id: string;
@@ -59,6 +60,17 @@ export interface ReceiptAnchor {
   anchored_at: string | null;
 }
 
+export interface ReceiptPolicyEvaluation {
+  action: PolicyAction;
+  decision_class: DecisionClass;
+  policy_digest: string;
+  operation_digest: string;
+  evaluated_at: string;
+  matched_rules: string[];
+  failures: string[];
+  requires_human_approval: boolean;
+}
+
 export interface ReceiptVerification {
   receipt_digest: string;
   proof_url?: string;
@@ -78,6 +90,7 @@ export interface MsrReceipt {
   canonicalization: string;
   domain_separator: string;
   policy: ReceiptPolicyRef;
+  policy_evaluation?: ReceiptPolicyEvaluation;
   state: ReceiptState;
   finality_level: FinalityLevel;
   provider_reference?: string;
@@ -221,12 +234,54 @@ export function isReceiptShape(value: unknown): value is MsrReceipt {
   if (receipt.canonicalization !== MSR_CANONICALIZATION) return false;
   if (receipt.domain_separator !== MSR_DOMAIN) return false;
   if (!FINALITY_LEVELS.includes(receipt.finality_level as FinalityLevel)) return false;
-  if (!["COMMITTED", "FINALIZED", "MANUAL_REVIEW", "REJECTED"].includes(receipt.state as string)) return false;
+  if (
+    !["AUTHORIZED", "COMMITTED", "FINALIZED", "MANUAL_REVIEW", "REJECTED"].includes(receipt.state as string)
+  ) {
+    return false;
+  }
   if (!Number.isFinite(Date.parse(receipt.issued_at as string))) return false;
   if (receipt.expires_at !== null && !Number.isFinite(Date.parse(receipt.expires_at as string))) return false;
   if (!receipt.policy || typeof receipt.policy !== "object") return false;
   const policy = receipt.policy as Record<string, unknown>;
   if (typeof policy.policy_id !== "string" || typeof policy.policy_version !== "string" || !isDigest(policy.policy_digest)) {
+    return false;
+  }
+  if (receipt.policy_evaluation !== undefined) {
+    const evaluation = receipt.policy_evaluation;
+    if (!evaluation || typeof evaluation !== "object" || Array.isArray(evaluation)) return false;
+    const e = evaluation as Record<string, unknown>;
+    const actions = [
+      "ALLOW",
+      "DENY",
+      "REQUIRE_HUMAN_APPROVAL",
+      "REQUIRE_ADDITIONAL_SIGNATURE",
+      "REQUIRE_MANUAL_REVIEW",
+      "BLOCK_AUTOMATIC_RETRY",
+      "REQUIRE_COMPENSATION",
+      "ESCALATE_GOVERNANCE",
+    ];
+    if (!actions.includes(e.action as string)) return false;
+    if (!["D0", "D1", "D2", "D3"].includes(e.decision_class as string)) return false;
+    if (!isDigest(e.policy_digest) || e.policy_digest !== policy.policy_digest) return false;
+    if (!isDigest(e.operation_digest)) return false;
+    if (!Number.isFinite(Date.parse(e.evaluated_at as string))) return false;
+    if (
+      !Array.isArray(e.matched_rules) ||
+      !e.matched_rules.every((item) => typeof item === "string")
+    ) {
+      return false;
+    }
+    if (!Array.isArray(e.failures) || !e.failures.every((item) => typeof item === "string")) return false;
+    if (typeof e.requires_human_approval !== "boolean") return false;
+    const state = receipt.state as string;
+    if (e.action === "ALLOW") {
+      if (!["AUTHORIZED", "COMMITTED", "FINALIZED"].includes(state)) return false;
+    } else if (e.action === "DENY") {
+      if (state !== "REJECTED") return false;
+    } else if (state !== "MANUAL_REVIEW") {
+      return false;
+    }
+  } else if (receipt.state === "AUTHORIZED") {
     return false;
   }
   if (!receipt.verification || typeof receipt.verification !== "object") return false;

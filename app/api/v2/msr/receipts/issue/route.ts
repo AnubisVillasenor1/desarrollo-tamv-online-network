@@ -6,7 +6,20 @@ import { db } from "@/lib/db";
 import { msrIdempotencyKeys, msrOutbox, msrReceipts } from "@/lib/db/schema/msr-v2";
 import { isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 import { canonicalJson, domainDigest, sha256Hex } from "@/lib/msr/v2/canonical.ts";
-import { scanReceiptPrivacy, sealReceipt, type ReceiptDraft, type MsrReceipt } from "@/lib/msr/v2/receipts.ts";
+import {
+  sealReceipt,
+  scanReceiptPrivacy,
+  type MsrReceipt,
+  type ReceiptDraft,
+  type ReceiptState,
+} from "@/lib/msr/v2/receipts.ts";
+import {
+  loadTrustedPolicyRegistry,
+  receiptStateForPolicyAction,
+  resolvePolicyEvaluation,
+  type PolicyReference,
+} from "@/lib/msr/v2/policy-registry.ts";
+import type { PolicyEvaluation } from "@/lib/msr/v2/policy.ts";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 import { and, eq } from "drizzle-orm";
 
@@ -62,10 +75,13 @@ function signingConfig() {
 }
 
 /**
- * Issues a signed receipt for an authenticated submission. This endpoint does
- * not evaluate the referenced policy or claim that the operation was allowed:
- * issued receipts deliberately remain MANUAL_REVIEW until a trusted policy
- * evaluator and checkpoint/ledger integration are connected.
+ * Issues a signed receipt for an authenticated submission. When a trusted
+ * server-side policy registry (`MSR_V2_POLICY_REGISTRY_FILE`) is configured,
+ * the referenced policy is resolved by id/version/digest and evaluated
+ * fail-closed before the receipt state is chosen. Without a registry the
+ * receipt remains MANUAL_REVIEW and reports `policy_evaluated: false`.
+ * Receipt issuance never claims Merkle checkpoint inclusion or business
+ * execution.
  */
 export async function POST(request: Request): Promise<Response> {
   if (!isSameOriginRequest(request)) return problem(403, "ORIGIN_NOT_ALLOWED", "Origen no autorizado.");
@@ -148,9 +164,48 @@ export async function POST(request: Request): Promise<Response> {
     return problem(503, "MSR_SIGNING_NOT_CONFIGURED", "La emisión está deshabilitada hasta configurar una clave Ed25519 y MSR_V2_CHAIN_ID en el servidor.");
   }
 
+  const registryLoad = loadTrustedPolicyRegistry(process.env);
+  if (registryLoad.configured && !registryLoad.ok) {
+    return problem(
+      503,
+      "MSR_POLICY_REGISTRY_INVALID",
+      "El registro confiable de políticas del servidor no está disponible o es inválido; la emisión se deniega (fail-closed).",
+    );
+  }
+
   const now = new Date();
-  const receiptId = `MSR-RECEIPT-V2-${randomUUID()}`;
   const payloadDigest = domainDigest("REQUEST_PAYLOAD", "MSR-RECEIPT-V2", parsed.data.payload);
+  let policyEvaluation: PolicyEvaluation | null = null;
+  let receiptState: ReceiptState = "MANUAL_REVIEW";
+  if (registryLoad.configured && registryLoad.ok) {
+    const reference: PolicyReference = {
+      policy_id: parsed.data.policyId,
+      policy_version: parsed.data.policyVersion,
+      policy_digest: parsed.data.policyDigest,
+    };
+    const resolution = resolvePolicyEvaluation(
+      registryLoad.registry,
+      reference,
+      {
+        tenant_id: "default",
+        principal_id: session.user.id,
+        operation_type: parsed.data.operation,
+        request_digest: payloadDigest,
+      },
+      now,
+    );
+    if (!resolution.ok) {
+      return problem(
+        422,
+        resolution.code,
+        `${resolution.detail} La emisión se deniega (fail-closed).`,
+      );
+    }
+    policyEvaluation = resolution.evaluation;
+    receiptState = receiptStateForPolicyAction(policyEvaluation.action);
+  }
+
+  const receiptId = `MSR-RECEIPT-V2-${randomUUID()}`;
   const draft: ReceiptDraft = {
     receipt_version: "MSR-RECEIPT-V2",
     receipt_id: receiptId,
@@ -166,7 +221,21 @@ export async function POST(request: Request): Promise<Response> {
       policy_version: parsed.data.policyVersion,
       policy_digest: parsed.data.policyDigest,
     },
-    state: "MANUAL_REVIEW",
+    ...(policyEvaluation
+      ? {
+          policy_evaluation: {
+            action: policyEvaluation.action,
+            decision_class: policyEvaluation.decision_class,
+            policy_digest: policyEvaluation.policy_digest,
+            operation_digest: policyEvaluation.operation_digest,
+            evaluated_at: policyEvaluation.evaluated_at,
+            matched_rules: policyEvaluation.matched_rules.slice(0, 64),
+            failures: policyEvaluation.failures.slice(0, 32),
+            requires_human_approval: policyEvaluation.requires_human_approval,
+          },
+        }
+      : {}),
+    state: receiptState,
     finality_level: "LOCAL_DURABLE",
     chain_id: signer.chainId,
     issued_at: now.toISOString(),
@@ -191,10 +260,14 @@ export async function POST(request: Request): Promise<Response> {
   const responsePayload = {
     success: true,
     receipt,
-    trust_model: "server_signed_submission",
-    policy_evaluated: false,
+    trust_model: policyEvaluation ? "server_signed_policy_evaluated_submission" : "server_signed_submission",
+    policy_evaluated: policyEvaluation !== null,
+    policy_decision: policyEvaluation?.action ?? null,
+    authorized: policyEvaluation?.action === "ALLOW",
     checkpoint_included: false,
-    note: "El recibo prueba la integridad de la solicitud recibida y la firma del servidor; no acredita autorización de la política ni inclusión en un checkpoint Merkle.",
+    note: policyEvaluation
+      ? "El recibo prueba la integridad de la solicitud recibida, la firma del servidor y el resultado del evaluador confiable de políticas; no acredita inclusión en un checkpoint Merkle ni ejecución de la operación de negocio."
+      : "El recibo prueba la integridad de la solicitud recibida y la firma del servidor; no acredita autorización de la política ni inclusión en un checkpoint Merkle.",
   };
 
   try {
@@ -236,7 +309,7 @@ export async function POST(request: Request): Promise<Response> {
         canonicalPayloadHash: payloadDigest.slice("sha256:".length),
         checkpointRoot: null,
         merkleLeafIndex: null,
-        evidenceState: "MANUAL_REVIEW",
+        evidenceState: receipt.state,
         signatureAlgorithm: "Ed25519",
         signatureValue: signature.signature,
         publicKeyFingerprint: signer.publicKeyFingerprint,

@@ -20,6 +20,9 @@ const monitoringApi = read("app/api/v1/citemesh/monitoring/route.ts");
 const policy = read("services/isabella/src/fabric/citemesh-media-mesh.ts");
 const nextConfig = read("next.config.mjs");
 const portal = read("components/citemesh/citemesh-room.tsx");
+const sfuEnvExample = read("services/citemesh-sfu/.env.example");
+const sfuCompose = read("docker-compose.citemesh.yml");
+const architecture = read("docs/architecture/citemesh-native-media-mesh-v1.md");
 
 test("CITEMESH origin policy rejects unsafe origins and unpaired websocket endpoints", () => {
   assert.deepEqual(resolveCitemeshSfuOrigins(undefined), { ok: false, reason: "not_configured" });
@@ -134,4 +137,15 @@ test("the Next security policy grants camera/microphone and iframe sources only 
   assert.match(nextConfig, /citemeshFrameSources/);
   assert.match(nextConfig, /camera=\(/);
   assert.match(nextConfig, /microphone=\(/);
+});
+
+test("multi-region mesh configuration documents and forwards the shared secret and the architecture reference exists", () => {
+  assert.match(sfu, /CITEMESH_MESH_SHARED_SECRET/);
+  assert.match(sfuEnvExample, /CITEMESH_MESH_SHARED_SECRET=/);
+  assert.match(sfuCompose, /CITEMESH_MESH_SHARED_SECRET:/);
+  assert.match(architecture, /CITEMESH_MESH_SHARED_SECRET/);
+  assert.match(architecture, /CITEMESH:INTERNAL:V1/);
+  assert.match(architecture, /CITEMESH_SFU_ORIGINS/);
+  assert.match(architecture, /0048_citemesh_native_media_mesh\.sql/);
+  assert.match(architecture, /NOT VERIFIED/);
 });
