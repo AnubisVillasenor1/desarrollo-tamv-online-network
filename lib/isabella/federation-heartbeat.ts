@@ -37,7 +37,7 @@ export function verifySignedFederationHeartbeat(
     typeof row.federation !== "string" || !FEDERATIONS.has(row.federation as HeptaCode) ||
     typeof row.nodeId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/.test(row.nodeId) ||
     !Number.isSafeInteger(row.sequence) || (row.sequence as number) < 1 ||
-    typeof row.issuedAt !== "string" || !Number.isFinite(Date.parse(row.issuedAt)) ||
+    typeof row.issuedAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(row.issuedAt) || !Number.isFinite(Date.parse(row.issuedAt)) || new Date(row.issuedAt).toISOString() !== row.issuedAt ||
     typeof row.nonce !== "string" || !/^[A-Za-z0-9_-]{16,128}$/.test(row.nonce) ||
     typeof row.signatureBase64 !== "string"
   ) return { ok: false, code: "INVALID_HEARTBEAT" };
