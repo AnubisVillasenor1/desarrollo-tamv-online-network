@@ -42,7 +42,8 @@ export async function POST(request:Request,context:{params:Promise<{id:string}>}
       quorumValid=true;
     }
     if(target==="PRODUCTION"){
-      const native=await client.query("SELECT model_hash,status FROM public.isabella_ml_models WHERE model_id=$1 FOR SHARE",[id]);
+      if(typeof model.native_model_id!=="string"||!model.native_model_id){await client.query("ROLLBACK");return mlJson(403,{error:"PRODUCTION_REQUIRES_LINKED_NATIVE_ARTIFACT"});}
+      const native=await client.query("SELECT model_hash,status FROM public.isabella_ml_models WHERE model_id=$1 FOR SHARE",[model.native_model_id]);
       if(native.rowCount!==1||native.rows[0].status!=="APPROVED"||String(native.rows[0].model_hash).trim()!==weightsSha256){
         await client.query("ROLLBACK");return mlJson(403,{error:"PRODUCTION_REQUIRES_APPROVED_HASH_MATCHING_NATIVE_MODEL"});
       }
@@ -52,9 +53,9 @@ export async function POST(request:Request,context:{params:Promise<{id:string}>}
     await client.query("UPDATE public.isabella_models SET status=$2,is_active=($2='PRODUCTION'),updated_at=now() WHERE id=$1",[id,target]);
     let rolledBackTo:string|null=null;
     if(target==="ROLLED_BACK"){
-      const old=await client.query("SELECT m.id,m.weights_sha256 FROM public.isabella_models m WHERE m.model_name=$1 AND m.id<>$2 AND m.status='DEPRECATED' AND EXISTS (SELECT 1 FROM public.isabella_aibom_manifests a WHERE a.model_id=m.id AND a.verified_at IS NOT NULL) ORDER BY m.created_at DESC,m.id DESC LIMIT 1 FOR UPDATE",[model.model_name,id]);
+      const old=await client.query("SELECT m.id,m.native_model_id,m.weights_sha256 FROM public.isabella_models m WHERE m.model_name=$1 AND m.id<>$2 AND m.status='DEPRECATED' AND EXISTS (SELECT 1 FROM public.isabella_aibom_manifests a WHERE a.model_id=m.id AND a.verified_at IS NOT NULL) ORDER BY m.created_at DESC,m.id DESC LIMIT 1 FOR UPDATE",[model.model_name,id]);
       if(old.rowCount===1){
-        const oldNative=await client.query("SELECT model_hash,status FROM public.isabella_ml_models WHERE model_id=$1 FOR SHARE",[old.rows[0].id]);
+        const oldNative=old.rows[0].native_model_id ? await client.query("SELECT model_hash,status FROM public.isabella_ml_models WHERE model_id=$1 FOR SHARE",[old.rows[0].native_model_id]) : {rowCount:0,rows:[]};
         if(oldNative.rowCount===1&&oldNative.rows[0].status==="APPROVED"&&String(oldNative.rows[0].model_hash).trim()===String(old.rows[0].weights_sha256).trim()){
           rolledBackTo=old.rows[0].id;await client.query("UPDATE public.isabella_models SET status='PRODUCTION',is_active=true,updated_at=now() WHERE id=$1",[rolledBackTo]);
         }
