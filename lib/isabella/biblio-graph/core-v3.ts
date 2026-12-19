@@ -235,6 +235,12 @@ export class BiblioGraphCoreV3 {
     }
     if (!input.provenanceId.trim()) throw new BiblioGraphError("EDGE_PROVENANCE_REQUIRED", "Toda arista requiere un identificador de procedencia.");
     if (input.evidenceIds.length > 100 || input.evidenceIds.some((id) => !id.trim())) throw new BiblioGraphError("EDGE_EVIDENCE_INVALID", "La lista de evidencias no cumple el esquema.");
+    for (const evidenceId of input.evidenceIds) {
+      const evidence = this.#nodes.get(evidenceId);
+      if (!evidence || !["EVIDENCE", "EVIDENCE_SPAN", "ASSESSMENT"].includes(evidence.kind)) {
+        throw new BiblioGraphError("EDGE_EVIDENCE_REFERENCE_INVALID", `La referencia de evidencia ${evidenceId} no apunta a una entidad de evidencia registrada.`);
+      }
+    }
     if (!validIso(input.validFromIso) || !validIso(input.validUntilIso)) throw new BiblioGraphError("EDGE_TEMPORAL_INVALID", "Los límites temporales deben ser fechas ISO válidas.");
     if (input.validFromIso && input.validUntilIso && Date.parse(input.validFromIso) > Date.parse(input.validUntilIso)) {
       throw new BiblioGraphError("EDGE_TEMPORAL_RANGE_INVALID", "validFromIso no puede ser posterior a validUntilIso.");
@@ -282,6 +288,26 @@ export class BiblioGraphCoreV3 {
     if (current.temporal.revision !== expectedRevision) throw new BiblioGraphError("REVISION_CONFLICT", "La revisión esperada no coincide con la revisión vigente.");
     if (!STATE_SET.has(nextState)) throw new BiblioGraphError("ENTITY_STATE_INVALID", "Estado desconocido.");
     if (nextState === "VERIFIED" && evidenceIds.length === 0) throw new BiblioGraphError("VERIFICATION_EVIDENCE_REQUIRED", "VERIFIED exige referencias de evidencia.");
+    if (nextState === "EVIDENCE_ANCHORED" && evidenceIds.length === 0) throw new BiblioGraphError("EVIDENCE_ANCHOR_REQUIRED", "EVIDENCE_ANCHORED exige referencias de evidencia.");
+    for (const evidenceId of evidenceIds) {
+      const evidence = this.#nodes.get(evidenceId);
+      if (!evidence || !["EVIDENCE", "EVIDENCE_SPAN", "ASSESSMENT"].includes(evidence.kind)) {
+        throw new BiblioGraphError("STATE_EVIDENCE_REFERENCE_INVALID", `La referencia ${evidenceId} no apunta a una entidad de evidencia registrada.`);
+      }
+    }
+    const transitions: Record<EntityState, EntityState[]> = {
+      DISCOVERED: ["IDENTIFIED", "REJECTED"],
+      IDENTIFIED: ["DOCUMENTED", "REJECTED"],
+      DOCUMENTED: ["EVIDENCE_ANCHORED", "CONTRADICTED", "RETRACTED", "REJECTED"],
+      EVIDENCE_ANCHORED: ["VERIFIED", "CONTRADICTED", "RETRACTED", "REJECTED"],
+      VERIFIED: ["CONTRADICTED", "RETRACTED"],
+      CONTRADICTED: ["EVIDENCE_ANCHORED", "RETRACTED", "REJECTED"],
+      RETRACTED: ["REJECTED"],
+      REJECTED: [],
+    };
+    if (!transitions[current.state].includes(nextState)) {
+      throw new BiblioGraphError("STATE_TRANSITION_INVALID", `La transición ${current.state} → ${nextState} no está permitida.`);
+    }
     if (nextState === "VERIFIED" && current.kind !== "CLAIM" && current.kind !== "EVIDENCE" && current.kind !== "DOCUMENT") {
       throw new BiblioGraphError("VERIFICATION_KIND_RESTRICTED", "Esta política no permite marcar este tipo de entidad como VERIFIED.");
     }
