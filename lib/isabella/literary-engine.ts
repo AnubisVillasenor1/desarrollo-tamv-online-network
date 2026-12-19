@@ -317,6 +317,41 @@ async function searchArxiv(query: string, limit: number, timeoutMs: number): Pro
   }) };
 }
 
+/** Resuelve un DOI mediante Crossref y verifica que el DOI devuelto coincida con el solicitado. */
+export async function resolveDoi(doiInput: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<LiteraryRecord> {
+  if (typeof doiInput !== "string" || doiInput.length > 512) {
+    throw new LiteraryEngineError("DOI_INVALID", "El DOI es inválido.");
+  }
+  const doi = doiInput.trim().replace(/^https?:\\/\\/(dx\\.)?doi\\.org\\//i, "");
+  if (!/^10\\.\\d{4,9}\\/\\S+$/i.test(doi) || /[\\s<>]/.test(doi)) {
+    throw new LiteraryEngineError("DOI_INVALID", "El identificador no cumple el formato DOI esperado.");
+  }
+  const timeout = Math.max(500, Math.min(20_000, Math.floor(timeoutMs)));
+  const url = new URL(`https://api.crossref.org/works/${encodeURIComponent(doi)}`);
+  const endpoint = url.origin + "/works/{doi}";
+  const json = parseJson(await requestText(url, {}, timeout));
+  const item = json.message;
+  const returnedDoi = typeof item?.DOI === "string" ? item.DOI : "";
+  if (!returnedDoi || returnedDoi.toLowerCase() !== doi.toLowerCase()) {
+    throw new LiteraryEngineError("DOI_MISMATCH", "Crossref no devolvió una coincidencia exacta para el DOI solicitado.");
+  }
+  const dateParts = item.published?.["date-parts"]?.[0] ?? item.created?.["date-parts"]?.[0];
+  const publishedAt = Array.isArray(dateParts) && dateParts.length
+    ? new Date(Date.UTC(dateParts[0], (dateParts[1] ?? 1) - 1, dateParts[2] ?? 1)).toISOString()
+    : undefined;
+  const retrievedAt = new Date().toISOString();
+  return record("crossref", endpoint, item, {
+    providerRecordId: returnedDoi,
+    title: cleanText(Array.isArray(item.title) ? item.title[0] : "", 2_000) ?? "Untitled record",
+    abstract: cleanText(item.abstract),
+    authors: Array.isArray(item.author) ? item.author.map((a: any) => [a.given, a.family].filter(Boolean).join(" ")).filter(Boolean) : [],
+    publishedAt,
+    doi: returnedDoi,
+    url: typeof item.URL === "string" ? item.URL : undefined,
+    resourceType: typeof item.type === "string" ? item.type : undefined,
+  }, retrievedAt);
+}
+
 async function searchGitHub(query: string, limit: number, timeoutMs: number): Promise<{ records: LiteraryRecord[]; endpoint: string }> {
   const url = new URL("https://api.github.com/search/repositories");
   url.searchParams.set("q", query);
