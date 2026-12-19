@@ -47,3 +47,10 @@ test("does not treat preview readiness as execution authorization", () => {
   const preview = buildConsentPreview(valid);
   assert.match(preview.disclaimer, /no sustituye la política de autorización|no es una concesión de autoridad/i);
 });
+
+
+test("blocks vague retention and non-revocable disclosure", () => {
+  const preview = buildConsentPreview({ ...valid, retention: "unknown", revocation: "cannot revoke" });
+  assert.equal(preview.ready, false);
+  assert.deepEqual(preview.blockers, ["retention_not_specific", "revocation_not_sufficiently_defined"]);
+});
