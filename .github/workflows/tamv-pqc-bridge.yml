@@ -20,7 +20,7 @@ jobs:
           openssl version | grep -E 'OpenSSL 3\.[5-9]'
           openssl list -kem-algorithms | grep -qi 'ML-KEM-768'
           openssl list -signature-algorithms | grep -qi 'ML-DSA-65'
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
       - name: Install pinned test dependencies
         working-directory: security/pqc-bridge
         run: |
