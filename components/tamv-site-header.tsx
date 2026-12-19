@@ -10,6 +10,7 @@ import { authClient } from "@/lib/auth-client"
 import { localizedPath, type Locale } from "@/lib/i18n"
 import { discoveryNavigation, isNavigationPathActive, navigationLabel, primaryNavigation } from "@/lib/navigation"
 import { TamvAssistant } from "@/components/tamv-assistant"
+import { TamvRouteCompass } from "@/components/tamv-route-compass"
 import { notifyTamvInteraction, TamvSoundControl } from "@/components/shared/tamv-sound-control"
 
 export function TamvSiteHeader({ locale = "es" }: { locale?: Locale }) {
@@ -74,6 +75,7 @@ export function TamvSiteHeader({ locale = "es" }: { locale?: Locale }) {
         </nav>
         <button className="menu-toggle" type="button" aria-label={menuOpen ? (english ? "Close navigation" : "Cerrar navegación") : (english ? "Open navigation" : "Abrir navegación")} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((isOpen) => !isOpen)}>{menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button>
       </div>
+      <TamvRouteCompass locale={locale} />
     </header>
     <TamvAssistant locale={locale} />
   </>

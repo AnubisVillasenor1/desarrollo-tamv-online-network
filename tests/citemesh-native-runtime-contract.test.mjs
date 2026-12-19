@@ -20,6 +20,9 @@ const monitoringApi = read("app/api/v1/citemesh/monitoring/route.ts");
 const policy = read("services/isabella/src/fabric/citemesh-media-mesh.ts");
 const nextConfig = read("next.config.mjs");
 const portal = read("components/citemesh/citemesh-room.tsx");
+const sfuEnvExample = read("services/citemesh-sfu/.env.example");
+const sfuCompose = read("docker-compose.citemesh.yml");
+const architecture = read("docs/architecture/citemesh-native-media-mesh-v1.md");
 
 test("CITEMESH origin policy rejects unsafe origins and unpaired websocket endpoints", () => {
   assert.deepEqual(resolveCitemeshSfuOrigins(undefined), { ok: false, reason: "not_configured" });
@@ -60,10 +63,11 @@ test("migration persists rooms, membership, regional SFUs, QoE samples and anti-
   assert.match(migration, /sample_idempotency_key text[^,]*UNIQUE/);
   assert.match(migration, /last_seen_at timestamptz NOT NULL/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.citemesh_sfu_heartbeat_nonces \([\s\S]*?nonce text NOT NULL[\s\S]*?expires_at timestamptz NOT NULL[\s\S]*?PRIMARY KEY \(node_id, nonce\)/);
-  assert.match(migration, /REVOKE ALL ON public\.citemesh_rooms FROM PUBLIC, anon, authenticated, service_role/);
-  assert.equal((migration.match(/\bBEGIN;/g) ?? []).length, 1);
-  assert.equal((migration.match(/\bCOMMIT;/g) ?? []).length, 1);
-  assert.ok(migration.trimEnd().endsWith("COMMIT;"));
+  assert.match(migration, /REVOKE ALL ON TABLE[\s\S]*?FROM PUBLIC/);
+  assert.match(migration, /IF EXISTS \(SELECT 1 FROM pg_roles WHERE rolname = role_name\)/);
+  assert.match(migration, /REVOKE ALL ON TABLE public\.%I FROM %I/);
+  assert.equal((migration.match(/\bBEGIN;/g) ?? []).length, 0);
+  assert.equal((migration.match(/\bCOMMIT;/g) ?? []).length, 0);
 });
 
 test("regional runtime uses native mediasoup and configured pipe relays", () => {
@@ -134,4 +138,15 @@ test("the Next security policy grants camera/microphone and iframe sources only 
   assert.match(nextConfig, /citemeshFrameSources/);
   assert.match(nextConfig, /camera=\(/);
   assert.match(nextConfig, /microphone=\(/);
+});
+
+test("multi-region mesh configuration documents and forwards the shared secret and the architecture reference exists", () => {
+  assert.match(sfu, /CITEMESH_MESH_SHARED_SECRET/);
+  assert.match(sfuEnvExample, /CITEMESH_MESH_SHARED_SECRET=/);
+  assert.match(sfuCompose, /CITEMESH_MESH_SHARED_SECRET:/);
+  assert.match(architecture, /CITEMESH_MESH_SHARED_SECRET/);
+  assert.match(architecture, /CITEMESH:INTERNAL:V1/);
+  assert.match(architecture, /CITEMESH_SFU_ORIGINS/);
+  assert.match(architecture, /0048_citemesh_native_media_mesh\.sql/);
+  assert.match(architecture, /NOT VERIFIED/);
 });

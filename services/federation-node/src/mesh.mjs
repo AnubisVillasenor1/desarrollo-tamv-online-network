@@ -182,8 +182,11 @@ export async function createMeshNode({
       });
       seenEvents.set(event.eventId, event.eventDigest);
     }
-  } catch {
-    // New ledger.
+  } catch (error) {
+    // Only a genuinely absent ledger is a new ledger. Permission errors and
+    // malformed JSON must stop startup; silently resetting the chain would
+    // hide evidence loss and make subsequent chain state unreliable.
+    if (error?.code !== 'ENOENT') throw error;
   }
 
   const pruneCaches = () => {
