@@ -65,6 +65,7 @@ export function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): Runtime
     aibomTrusted: new Map([[keyIdOf(aibomPub), aibomPub]]),
     aibomSigner: aibomPrivRaw ? importPrivateKeyB64(aibomPrivRaw) : null,
     actorTrusted,
+    // gitleaks:allow — this is an environment-variable NAME, not a credential value.
     msrSigner: importPrivateKeyB64(need(env, "MSR_V2_SIGNING_PRIVATE_KEY_B64", "MSR_V2_SIGNING_PRIVATE_KEY")),
     nodeKeys,
     grants,
