@@ -74,6 +74,7 @@ Este inventario se contrasta con los archivos versionados del directorio `migrat
 | 0052 | `0052_msr_receipts_authorized_state.sql` |
 | 0053 | `0053_msr_retention_audit.sql` |
 | 0057 | `0057_notification_sound_preferences.sql` |
+| 0058 | `0058_isabella_runtime_state.sql` |
 
 **Precaución de compatibilidad:** antes de aplicar cualquier plan a una base compartida, inspecciona `public.tamv_schema_migrations`. Si un entorno externo registró manualmente el antiguo nombre `0014_msr_gasless_checkpoints.sql`, no elimines ni edites su registro para forzar una ejecución. Detén el despliegue y realiza una reconciliación de historial aprobada, respaldada y comprobada. No se ejecuta ni se recomienda ejecutar ninguna migración contra producción como parte de la sanitización documental.
 
