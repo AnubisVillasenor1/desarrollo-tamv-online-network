@@ -1,7 +1,7 @@
 """timeup.py - conector de telemetria TIME UP: eventos firmados Ed25519, outbox duradero (JSONL), reintentos con backoff exponencial,
 deduplicacion, limite de tasa y sinks intercambiables (archivo, HTTP, SMTP). Sin secretos en codigo (SMTP via variables de entorno).
 El payload NUNCA incluye contenido de usuario: solo ids, razon, hashes y metricas."""
-import json, os, time, hashlib, smtplib, ssl, urllib.request
+import json, os, time, hashlib, smtplib, ssl, urllib.request, urllib.parse
 from email.message import EmailMessage
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from cryptography.hazmat.primitives import serialization
@@ -33,8 +33,15 @@ class FileSink:
     def send(self,se):
         with open(self.path,"a") as f: f.write(canon(se)+"\n")
 class HttpSink:
-    def __init__(self,url,timeout=5): self.url,self.timeout=url,timeout
+    def __init__(self,url,timeout=5):
+        parsed=urllib.parse.urlparse(url)
+        if parsed.scheme not in ("https","http") or not parsed.netloc:
+            raise ValueError("TIMEUP_SINK_URL_SCHEME_INVALID")
+        self.url,self.timeout=url,timeout
     def send(self,se):
+        parsed=urllib.parse.urlparse(self.url)
+        if parsed.scheme not in ("https","http") or not parsed.netloc:
+            raise ValueError("TIMEUP_SINK_URL_SCHEME_INVALID")
         req=urllib.request.Request(self.url,canon(se).encode(),{"Content-Type":"application/json"},method="POST")
         with urllib.request.urlopen(req,timeout=self.timeout) as r:
             if r.status>=300: raise IOError(f"http_{r.status}")

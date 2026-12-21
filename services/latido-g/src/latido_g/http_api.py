@@ -189,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def make_server(host: str | None = None, port: int | None = None) -> ThreadingHTTPServer:
-    bind_host = host or os.environ.get("LATIDO_G_HOST", "0.0.0.0")
+    bind_host = host or os.environ.get("LATIDO_G_HOST", "127.0.0.1")
     bind_port = port if port is not None else int(os.environ.get("LATIDO_G_PORT", "8080"))
     server = ThreadingHTTPServer((bind_host, bind_port), Handler)
     server.daemon_threads = True

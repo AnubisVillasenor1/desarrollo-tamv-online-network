@@ -194,7 +194,7 @@ class EngineAPI:
     @classmethod
     def from_env(cls) -> "EngineAPI":
         env = dict(os.environ)
-        ledger_path = Path(env.get("LATIDO_G_LEDGER_PATH", "/tmp/latido-g/ledger.jsonl"))
+        ledger_path = Path(env.get("LATIDO_G_LEDGER_PATH", "./data/latido-g/ledger.jsonl"))
         raw_keys = env.get("LATIDO_G_API_KEYS_JSON")
         if not raw_keys:
             return cls(ledger_path=ledger_path)
@@ -319,8 +319,9 @@ class EngineAPI:
             )
             if state == "QUEUED":
                 self.timeup.flush()
-        except Exception:
-            pass
+        except Exception as err:
+            # Best-effort alert path: never break primary request flow, but keep a local trace.
+            print(f"latido-g alert emit failed: {err.__class__.__name__}", flush=True)
 
     def _authenticate(self, method: str, raw_path: str, headers, body: bytes) -> tuple[dict | None, tuple[int, dict] | None]:
         if not self.ready:
