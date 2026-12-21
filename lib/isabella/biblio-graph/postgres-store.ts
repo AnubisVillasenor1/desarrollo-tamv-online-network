@@ -21,20 +21,30 @@ function canonical(value: unknown): string {
 }
 
 export class BiblioGraphPersistenceError extends Error {
-  constructor(public readonly code: string, message: string) {
+  readonly code: string;
+
+  constructor(code: string, message: string) {
     super(message);
     this.name = "BiblioGraphPersistenceError";
+    this.code = code;
   }
 }
 
 /** Durable PostgreSQL adapter. Entity creation and audit receipt commit atomically. */
 export class PostgresBiblioGraphStore {
+  readonly #authorization: AuthorizationBoundary;
+  readonly #policyVersion: string;
+  readonly #database: Database;
+
   constructor(
-    private readonly authorization: AuthorizationBoundary,
-    private readonly policyVersion: string,
-    private readonly database: Database = defaultDb,
+    authorization: AuthorizationBoundary,
+    policyVersion: string,
+    database: Database = defaultDb,
   ) {
     if (!policyVersion.trim()) throw new BiblioGraphPersistenceError("POLICY_VERSION_REQUIRED", "policyVersion es obligatorio.");
+    this.#authorization = authorization;
+    this.#policyVersion = policyVersion;
+    this.#database = database;
   }
 
   async registerEntity(input: {
@@ -80,7 +90,7 @@ export class PostgresBiblioGraphStore {
     };
 
     try {
-      return await this.database.transaction(async (tx) => {
+      return await this.#database.transaction(async (tx) => {
         // Per-owner transaction lock serializes audit sequence allocation.
         await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${input.ownerId}, 0))`);
         await tx.insert(biblioGraphEntities).values({
@@ -142,20 +152,20 @@ export class PostgresBiblioGraphStore {
   async getEntity(ownerId: string, principalId: string, entityId: string): Promise<GraphEntityV3 | null> {
     if (!ownerId.trim() || !principalId.trim() || !entityId.trim()) throw new BiblioGraphPersistenceError("ENTITY_LOOKUP_INVALID", "ownerId, principalId y entityId son obligatorios.");
     await this.#authorize(principalId, entityId, "graph.read");
-    const [row] = await this.database.select({ payload: biblioGraphEntities.payload })
+    const [row] = await this.#database.select({ payload: biblioGraphEntities.payload })
       .from(biblioGraphEntities)
       .where(and(eq(biblioGraphEntities.id, entityId), eq(biblioGraphEntities.ownerId, ownerId)))
       .limit(1);
-    return row ? structuredClone(row.payload as GraphEntityV3) : null;
+    return row ? structuredClone(row.payload) as unknown as GraphEntityV3 : null;
   }
 
   async #authorize(principalId: string, resourceId: string, action: string): Promise<AuthorizationDecision> {
-    const decision = await this.authorization.authorize({ principalId, resourceId, action, expectedPolicyVersion: this.policyVersion });
+    const decision = await this.#authorization.authorize({ principalId, resourceId, action, expectedPolicyVersion: this.#policyVersion });
     if (!decision || decision.principalId !== principalId || decision.resourceId !== resourceId || decision.action !== action) {
       throw new BiblioGraphPersistenceError("AUTHORIZATION_DECISION_MISMATCH", "La frontera de autorización devolvió una decisión para otra operación.");
     }
     if (!decision.permitted) throw new BiblioGraphPersistenceError("AUTHORIZATION_DENIED", "La política rechazó la operación.");
-    if (decision.policyVersion !== this.policyVersion) throw new BiblioGraphPersistenceError("POLICY_VERSION_MISMATCH", "La decisión usa una versión de política diferente.");
+    if (decision.policyVersion !== this.#policyVersion) throw new BiblioGraphPersistenceError("POLICY_VERSION_MISMATCH", "La decisión usa una versión de política diferente.");
     if (!decision.decisionId || !Number.isFinite(Date.parse(decision.evaluatedAtIso))) {
       throw new BiblioGraphPersistenceError("AUTHORIZATION_DECISION_INVALID", "La decisión no cumple el contrato.");
     }

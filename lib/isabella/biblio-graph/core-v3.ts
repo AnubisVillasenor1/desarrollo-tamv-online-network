@@ -116,12 +116,12 @@ export interface GraphAuditEvent {
 }
 
 export class BiblioGraphError extends Error {
-  constructor(
-    public readonly code: string,
-    message: string,
-  ) {
+  readonly code: string;
+
+  constructor(code: string, message: string) {
     super(message);
     this.name = "BiblioGraphError";
+    this.code = code;
   }
 }
 
@@ -200,12 +200,13 @@ export class BiblioGraphCoreV3 {
   readonly #nodes = new Map<string, GraphEntityV3>();
   readonly #edges = new Map<string, KnowledgeEdgeV3>();
   readonly #audit: GraphAuditEvent[] = [];
+  readonly #authorization: AuthorizationBoundary;
+  readonly #policyVersion: string;
 
-  constructor(
-    private readonly authorization: AuthorizationBoundary,
-    private readonly policyVersion: string,
-  ) {
+  constructor(authorization: AuthorizationBoundary, policyVersion: string) {
     if (!policyVersion.trim()) throw new BiblioGraphError("POLICY_VERSION_REQUIRED", "policyVersion es obligatorio.");
+    this.#authorization = authorization;
+    this.#policyVersion = policyVersion;
   }
 
   get nodeCount(): number { return this.#nodes.size; }
@@ -342,14 +343,14 @@ export class BiblioGraphCoreV3 {
 
   async #authorize(principalId: string, resourceId: string, action: string): Promise<AuthorizationDecision> {
     if (!principalId.trim()) throw new BiblioGraphError("PRINCIPAL_REQUIRED", "principalId es obligatorio.");
-    const decision = await this.authorization.authorize({ principalId, resourceId, action, expectedPolicyVersion: this.policyVersion });
+    const decision = await this.#authorization.authorize({ principalId, resourceId, action, expectedPolicyVersion: this.#policyVersion });
     if (!decision || decision.principalId !== principalId || decision.resourceId !== resourceId || decision.action !== action) {
       throw new BiblioGraphError("AUTHORIZATION_DECISION_MISMATCH", "La frontera de autorización devolvió una decisión para otro principal, recurso o acción.");
     }
     if (!decision.decisionId || !decision.policyVersion || !validIso(decision.evaluatedAtIso)) {
       throw new BiblioGraphError("AUTHORIZATION_DECISION_INVALID", "La decisión de autorización no cumple el contrato.");
     }
-    if (decision.policyVersion !== this.policyVersion) throw new BiblioGraphError("POLICY_VERSION_MISMATCH", "La decisión usa una versión de política diferente.");
+    if (decision.policyVersion !== this.#policyVersion) throw new BiblioGraphError("POLICY_VERSION_MISMATCH", "La decisión usa una versión de política diferente.");
     if (decision.expiresAtIso && (!validIso(decision.expiresAtIso) || Date.parse(decision.expiresAtIso) <= Date.now())) {
       throw new BiblioGraphError("AUTHORIZATION_EXPIRED", "La decisión de autorización expiró.");
     }

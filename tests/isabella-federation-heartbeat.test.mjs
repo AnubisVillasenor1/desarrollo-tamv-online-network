@@ -54,7 +54,7 @@ test("rejects malformed federation, sequence and nonce before crypto verificatio
 });
 
 test("migration and route keep replay protection and trust configuration explicit", () => {
-  const migration = readFileSync(new URL("../migrations/0058_isabella_runtime_state.sql", import.meta.url), "utf8");
+  const migration = readFileSync(new URL("../migrations/0060_isabella_runtime_state.sql", import.meta.url), "utf8");
   const route = readFileSync(new URL("../app/api/v2/msr/isabella/heartbeat/route.ts", import.meta.url), "utf8");
   const store = readFileSync(new URL("../lib/isabella/federation-heartbeat-store.ts", import.meta.url), "utf8");
   assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.isabella_replay_nonces/);

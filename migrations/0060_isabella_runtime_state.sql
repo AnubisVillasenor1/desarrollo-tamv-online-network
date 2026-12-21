@@ -1,12 +1,15 @@
--- 0058_isabella_runtime_state.sql
+-- 0060_isabella_runtime_state.sql
 -- Isabella ML runtime state: replay nonces for assertions/heartbeats and the
 -- heptafederated heartbeat/liveness state machine.
 -- Proyecto impulsado con tecnología latinoamericana TAMV ONLINE NETWORK · Orgullosamente Realmontenses.
 --
 -- Adapted from the supplied `drizzle/migrations/0056_isabella_runtime_state.sql`
--- draft to the repository's canonical `migrations/` directory and the next unused
--- sequence (0058, after 0057). The migrator wraps each migration in its own
--- transaction, so this file intentionally has no top-level BEGIN/COMMIT pair.
+-- draft to the repository's canonical `migrations/` directory. Sequence 0060 was
+-- assigned in December 2026 because the original 0058 clashed with
+-- `0058_biblio_graph_v3.sql`; the fail-closed migration plan rejected the
+-- collision before any environment applied this file. The migrator wraps each
+-- migration in its own transaction, so this file intentionally has no top-level
+-- BEGIN/COMMIT pair.
 --
 -- Additive and idempotent. It does not register nodes, verify heartbeats or
 -- declare any federation operational by itself.
