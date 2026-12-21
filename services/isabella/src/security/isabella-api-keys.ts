@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { envFlag } from '../lib/env-flags';
@@ -244,9 +244,8 @@ export class IsabellaApiKeyStore {
   }
 
   private digest(secret: string): Buffer {
-    return this.pepper
-      ? createHmac('sha256', this.pepper).update(secret, 'utf8').digest()
-      : createHash('sha256').update(secret, 'utf8').digest();
+    const salt = this.pepper || 'isabella-api-key-digest';
+    return scryptSync(secret, salt, 32, { N: 16384, r: 8, p: 1 });
   }
 
   private persist(): void {
