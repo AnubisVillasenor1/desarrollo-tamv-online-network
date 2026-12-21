@@ -16,7 +16,7 @@ test("institutionalization road map distinguishes future funding, legal entity a
   assert.match(page, /El identificador y los datos de ROR son gratuitos/i);
   assert.match(page, /no es una acreditación/i);
   assert.match(page, /no una constitución legal/i);
-  assert.match(page, /ror\.org\/registry/);
+  assert.ok(page.includes("ror.org/registry"));
   assert.match(terms, /no una promesa contractual ni un porcentaje comprometido/i);
   assert.match(terms, /ROR no cobra/i);
   assert.match(terms, /tampoco constituye jurídicamente una empresa/i);

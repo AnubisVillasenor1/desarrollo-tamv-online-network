@@ -13,8 +13,8 @@ test("homepage renders one Living Atlas tree and preserves bilingual institution
   assert.match(home, /localizedPath\("\/proyectos", locale\)/);
   assert.match(home, /localizedPath\("\/investigacion", locale\)/);
   assert.match(home, /localizedPath\("\/guia", locale\)/);
-  assert.match(home, /https:\/\/orcid\.org\/0009-0008-5050-1539/);
-  assert.match(home, /https:\/\/isni\.org\/isni\/0000000531699229/);
+  assert.ok(home.includes("https://orcid.org/0009-0008-5050-1539"));
+  assert.ok(home.includes("https://isni.org/isni/0000000531699229"));
   assert.match(home, /mailto:anubiscastillo@visitarealdelmonte\.online/);
 });
 

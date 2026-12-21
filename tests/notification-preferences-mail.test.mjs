@@ -96,7 +96,7 @@ test("notification mail sends escaped 3S template with idempotency key", async (
   assert.deepEqual(payload.to, ["user@example.com"]);
   assert.match(payload.html, /#0B0D11/);
   assert.match(payload.html, /#38B7A6/);
-  assert.doesNotMatch(payload.html, /<script>/);
+  assert.doesNotMatch(payload.html, /<script\b/i);
   assert.match(payload.html, /&lt;script&gt;/);
   assert.match(payload.text, /https:\/\/tamv\.online\/foro\/abc/);
 });

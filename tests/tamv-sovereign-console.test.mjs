@@ -29,10 +29,10 @@ test("console defines seven distinct selectable federation nodes", () => {
 });
 
 test("public records are linked without asserting peer review or institutional accreditation", () => {
-  assert.match(component, /https:\/\/orcid\.org\/0009-0008-5050-1539/);
-  assert.match(component, /10\.5281\/zenodo\.19436662/);
-  assert.match(component, /10\.5281\/zenodo\.20606361/);
-  assert.match(component, /10\.17605\/OSF\.IO\/T3WMY/);
+  assert.ok(component.includes("https://orcid.org/0009-0008-5050-1539"));
+  assert.ok(component.includes("10.5281/zenodo.19436662"));
+  assert.ok(component.includes("10.5281/zenodo.20606361"));
+  assert.ok(component.includes("10.17605/OSF.IO/T3WMY"));
   assert.match(component, /does not invent a title, author list, peer-review status, acceptance, or license/i);
 });
 

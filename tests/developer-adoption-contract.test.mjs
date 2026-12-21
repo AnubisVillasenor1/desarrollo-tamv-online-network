@@ -47,7 +47,7 @@ test("repository reuse, attribution, and contributor templates remain explicit",
   assert.match(read("LICENSE-DOCS"), /Creative Commons Attribution 4\.0/i);
   assert.match(license, /\*\*Estado actual:\*\* el repositorio incluye `LICENSE` \(Apache-2\.0\) y `LICENSE-DOCS` \(CC BY 4\.0\)/i);
   assert.match(citation, /cff-version: 1\.2\.0/);
-  assert.match(citation, /orcid\.org\/0009-0008-5050-1539/);
+  assert.ok(citation.includes("orcid.org/0009-0008-5050-1539"));
   assert.match(conduct, /Research integrity|Integridad de investigación/);
   assert.match(prTemplate, /Evidence and validation/);
   assert.match(bugTemplate, /Steps to reproduce/);

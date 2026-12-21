@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { dirname, resolve, join } from "node:path";
+import { dirname, resolve, join, sep } from "node:path";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REGISTRY_PATH = resolve(ROOT, "docs/knowledge-base/source-registry.json");
@@ -50,11 +50,11 @@ function safeId(value) {
 function extractHtmlMetadata(buffer) {
   const html = buffer.toString("utf8");
   const decode = (value = "") => value
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&amp;/gi, "&")
     .replace(/\s+/g, " ")
     .trim();
   const title = decode(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
@@ -253,7 +253,7 @@ async function main() {
       await new Promise((resolveDelay) => setTimeout(resolveDelay, delayMs));
       const { response, body, finalUrl } = await fetchBounded(url.toString(), allowedHosts);
       const contentType = response.headers.get("content-type") ?? "unknown";
-      const isText = /^text\/(html|plain|xml)|application\/(xhtml\+xml|xml|json)/i.test(contentType);
+      const isText = /^(?:text\/(?:html|plain|xml)|application\/(?:xhtml\+xml|xml|json))(?:[;\s]|$)/i.test(contentType);
       if (!isText) {
         summary.blocked += 1;
         summary.results.push({ sourceId: source.id, state: "metadata-only-non-text-response", httpStatus: response.status, contentType, retrievedAt });
@@ -295,13 +295,21 @@ async function main() {
       const day = retrievedAt.slice(0, 10);
       const captureStamp = retrievedAt.replace(/[:.]/g, "-");
       const outputDir = join(OUTPUT_ROOT, source.id, day, captureStamp);
+      const outputRootPrefix = OUTPUT_ROOT.endsWith(sep) ? OUTPUT_ROOT : OUTPUT_ROOT + sep;
+      if (outputDir !== OUTPUT_ROOT && !outputDir.startsWith(outputRootPrefix)) {
+        throw new Error("OUTPUT_PATH_OUTSIDE_ALLOWED_ROOT");
+      }
       await mkdir(outputDir, { recursive: true });
       await writeFile(join(outputDir, "metadata.json"), JSON.stringify(metadata, null, 2) + "\n", { flag: "wx" });
       if (mayRetain) {
         const extension = /application\/json/i.test(contentType) ? "json"
           : /xml/i.test(contentType) ? "xml"
           : /text\/plain/i.test(contentType) ? "txt" : "html";
-        await writeFile(join(outputDir, `content.${extension}`), body, { flag: "wx" });
+        const contentPath = join(outputDir, `content.${extension}`);
+        if (!contentPath.startsWith(outputRootPrefix)) {
+          throw new Error("OUTPUT_PATH_OUTSIDE_ALLOWED_ROOT");
+        }
+        await writeFile(contentPath, body, { flag: "wx" });
         summary.contentSnapshots += 1;
       }
       summary.metadataCaptured += 1;

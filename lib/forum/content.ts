@@ -126,7 +126,10 @@ export const CITATION_FORMATS = ["text", "bibtex", "csl"] as const;
 export type CitationFormat = (typeof CITATION_FORMATS)[number];
 
 function bibtexEscape(value: string): string {
-  return value.replace(/[\r\n]+/g, " ").replace(/\\/g, "\\textbackslash{}").replace(/([{}%&$#_])/g, "\\$1");
+  return value.replace(/[\r\n]+/g, " ").replace(/[\\{}%&$#_]/g, (match) => {
+    if (match === "\\") return "\\textbackslash{}";
+    return `\\${match}`;
+  });
 }
 
 /** Cita de la versión vigente. Nunca inventa un DOI: solo incluye el que declaró el autor. */

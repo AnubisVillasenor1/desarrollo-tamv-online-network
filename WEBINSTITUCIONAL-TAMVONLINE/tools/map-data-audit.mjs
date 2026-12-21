@@ -178,7 +178,7 @@ const G = loadGraph(WEB);
     const hasSource = Array.isArray(e.src) && e.src.length > 0;
     if (!hasSource && e.kind !== 'vacio' && e.act !== 'vacio') fail('E4', `'${e.id}' sin fuente y sin declararse vacío`);
     if (e.seals.review === 'si' && e.st < 3) fail('E4', `'${e.id}' reclama revisión externa identificable sin estar en E3`);
-    if (e.seals.persist === 'si' && !e.src.some((s) => /doi\.org|orcid\.org|figshare\.com|zenodo\.org/.test(s.href || ''))) {
+    if (e.seals.persist === 'si' && !e.src.some((s) => /(?:^|[^a-z0-9.-])(?:doi\.org|orcid\.org|figshare\.com|zenodo\.org)(?=$|[^a-z0-9.-])/i.test(s.href || ''))) {
       warn('E4', `'${e.id}' marca identificador persistente pero ninguna fuente apunta a un agente de identificación`);
     }
   });

@@ -135,7 +135,7 @@ for (const rel of pages) {
 
   /* S6 dominio */
   const blob = JSON.stringify(node);
-  if (/tamvonline\.org/i.test(blob)) fail('S6', `${rel}: el bloque afirma tamvonline.org, dominio cuyo DNS responde NXDOMAIN y el sitio no controla`);
+  if (/(?:^|[^a-z0-9.-])tamvonline\.org(?=$|[^a-z0-9.-])/i.test(blob)) fail('S6', `${rel}: el bloque afirma tamvonline.org, dominio cuyo DNS responde NXDOMAIN y el sitio no controla`);
   if (blob.includes(BASE) === false) fail('S6', `${rel}: ningun campo del bloque usa la URL del sitio servido (${BASE})`);
 }
 
