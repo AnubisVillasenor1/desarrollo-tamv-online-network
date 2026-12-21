@@ -9,7 +9,7 @@
  *   node scripts/inventory-external-corpus.mjs --hash --max-hash-bytes 1048576
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, openSync, readSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -60,21 +60,41 @@ function walk(directory, root, records, options) {
       continue;
     }
     if (!entry.isFile()) continue;
-    const stat = statSync(path);
     const category = classifyFile(entry.name);
-    const record = {
-      path: toPosix(relative(root, path)),
-      name: entry.name,
-      extension: extname(entry.name).toLowerCase() || "(none)",
-      category,
-      sizeBytes: stat.size,
-      modifiedAt: stat.mtime.toISOString(),
-      directory: toPosix(dirname(relative(root, path))) || ".",
-    };
-    if (options.hash && category !== "sensitive" && stat.size <= options.maxHashBytes) {
-      record.sha256 = createHash("sha256").update(readFileSync(path)).digest("hex");
+    let fd;
+    try {
+      fd = openSync(path, "r");
+      const st = fstatSync(fd);
+      if (!st.isFile()) continue;
+      const record = {
+        path: toPosix(relative(root, path)),
+        name: entry.name,
+        extension: extname(entry.name).toLowerCase() || "(none)",
+        category,
+        sizeBytes: st.size,
+        modifiedAt: st.mtime.toISOString(),
+        directory: toPosix(dirname(relative(root, path))) || ".",
+      };
+      if (options.hash && category !== "sensitive" && st.size >= 0 && st.size <= options.maxHashBytes) {
+        const buffer = Buffer.allocUnsafe(st.size);
+        let offset = 0;
+        while (offset < st.size) {
+          const bytesRead = readSync(fd, buffer, offset, st.size - offset, offset);
+          if (bytesRead <= 0) break;
+          offset += bytesRead;
+        }
+        if (offset === st.size) {
+          record.sha256 = createHash("sha256").update(buffer).digest("hex");
+        }
+      }
+      records.push(record);
+    } catch {
+      // Skip unreadable file; inventory is metadata-only and must not fail the whole scan.
+    } finally {
+      if (fd !== undefined) {
+        try { closeSync(fd); } catch { /* ignore */ }
+      }
     }
-    records.push(record);
   }
 }
 

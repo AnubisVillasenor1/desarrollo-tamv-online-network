@@ -6,7 +6,7 @@
  * local y determinista. El modelo externo es opcional, se configura aparte y
  * pasa por LUMEN, redacción de secretos y auditoría antes de salir.
  */
-import { readFileSync, statSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { join } from "node:path";
 
 import { authorizeEvolutionApi } from "../governance/evolution-api-auth.ts";
@@ -97,34 +97,51 @@ export function invalidateCorpusCache(): void {
   corpusCache.clear();
 }
 
+function readFileBounded(path: string, maxBytes: number): { raw: string; mtimeMs: number; size: number } | null {
+  let fd: number | undefined;
+  try {
+    fd = openSync(path, "r");
+    const st = fstatSync(fd);
+    if (!st.isFile() || st.size <= 0 || st.size > maxBytes) return null;
+    const buffer = Buffer.allocUnsafe(st.size);
+    let offset = 0;
+    while (offset < st.size) {
+      const read = readSync(fd, buffer, offset, st.size - offset, offset);
+      if (read <= 0) break;
+      offset += read;
+    }
+    if (offset !== st.size) return null;
+    return { raw: buffer.toString("utf8"), mtimeMs: st.mtimeMs, size: st.size };
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) {
+      try { closeSync(fd); } catch { /* ignore close error */ }
+    }
+  }
+}
+
 export function loadCorpus(root = process.cwd(), nowMs = Date.now()): Corpus | null {
   const path = join(root, "data", "isabella", "corpus.json");
   const cached = corpusCache.get(path);
   if (cached && nowMs - cached.checkedAtMs < CORPUS_CACHE_TTL_MS) return cached.corpus;
-  let stat: { mtimeMs: number; size: number };
-  try {
-    stat = statSync(path);
-  } catch {
+  const file = readFileBounded(path, 2_000_000);
+  if (!file) {
     corpusCache.delete(path);
     return null;
   }
-  if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+  if (cached && cached.mtimeMs === file.mtimeMs && cached.size === file.size) {
     cached.checkedAtMs = nowMs;
     return cached.corpus;
   }
   try {
-    const raw = readFileSync(path, "utf8");
-    if (Buffer.byteLength(raw, "utf8") > 2_000_000) {
-      corpusCache.delete(path);
-      return null;
-    }
-    const parsed = JSON.parse(raw) as unknown;
+    const parsed = JSON.parse(file.raw) as unknown;
     if (!isRecord(parsed) || !Array.isArray(parsed.documents) || typeof parsed.schemaVersion !== "number") {
       corpusCache.delete(path);
       return null;
     }
     const corpus = parsed as unknown as Corpus;
-    corpusCache.set(path, { corpus, mtimeMs: stat.mtimeMs, size: stat.size, checkedAtMs: nowMs });
+    corpusCache.set(path, { corpus, mtimeMs: file.mtimeMs, size: file.size, checkedAtMs: nowMs });
     return corpus;
   } catch {
     corpusCache.delete(path);
