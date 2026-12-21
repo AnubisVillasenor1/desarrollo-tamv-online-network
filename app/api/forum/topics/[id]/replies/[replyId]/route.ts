@@ -5,10 +5,13 @@ import { FORUM_LIMITS } from "@/lib/forum/policy";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, readOptionalJsonBody, RequestBodyError } from "@/lib/http";
 import { UUID_PATTERN } from "@/lib/validation/uuid";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function DELETE(request: Request, context: { params: Promise<{ id: string; replyId: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-topics-id-replies-replyId-delete", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para eliminar una respuesta.", 401);
@@ -31,6 +34,8 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string; replyId: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-topics-id-replies-replyId-patch", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para editar.", 401);

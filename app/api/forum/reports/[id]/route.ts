@@ -2,10 +2,13 @@ import { getRequestSession, requireModeratorRequest } from "@/lib/auth-helpers";
 import { resolveForumReport } from "@/lib/forum/reports";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-reports-id-patch", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para moderar.", 401);

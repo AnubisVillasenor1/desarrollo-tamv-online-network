@@ -4,6 +4,7 @@ import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest } from "@/lib/http";
 import { canonicalPublicationHash, generateRelayContent, sha256, SOCIAL_NETWORKS, type PublicationType, type SocialNetwork } from "@/lib/social-relay";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -12,6 +13,8 @@ function isType(value: unknown): value is PublicationType {
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "social-relay-publications-id-patch", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para modificar la publicación.", 401);

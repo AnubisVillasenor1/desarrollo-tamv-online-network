@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 
 import { getLiveAtlasSnapshot } from "@/lib/atlas/atlas-snapshot"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const revalidate = 300
 
@@ -15,6 +16,8 @@ const NO_STORE = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosni
  * con forma de credencial) no se publica.
  */
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "public-atlas-live-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const { atlas, errors } = getLiveAtlasSnapshot()
   if (errors.length > 0) {
     return Response.json({ ok: false, error: "LIVE_ATLAS_INVALID" }, { status: 503, headers: NO_STORE })

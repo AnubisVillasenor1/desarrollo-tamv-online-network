@@ -8,6 +8,7 @@ import {
   type DocumentArchive,
 } from "@/lib/archive/document-archive"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const revalidate = 300
 
@@ -20,6 +21,8 @@ const archiveErrors = validateDocumentArchive(archive)
  * repositorio de origen; no copia documentos ni certifica su contenido.
  */
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "public-document-archive-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   // Fail closed: un índice que se contradice no se publica.
   if (archiveErrors.length > 0) {
     return Response.json(

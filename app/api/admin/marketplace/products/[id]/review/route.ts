@@ -6,6 +6,7 @@ import { db } from "@/lib/db"
 import { creatorMarketplaceProducts } from "@/lib/db/schema"
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -13,6 +14,8 @@ export const revalidate = 0
 const reviewSchema = z.object({ status: z.enum(["approved", "rejected"]) }).strict()
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "admin-marketplace-products-id-review-patch", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen de solicitud no válido.", 403)
   try {
     const session = await auth.api.getSession({ headers: request.headers })

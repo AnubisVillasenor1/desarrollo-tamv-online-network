@@ -6,10 +6,14 @@ import { FORUM_LIMITS } from "@/lib/forum/policy"
 import { listTopicAttachments } from "@/lib/forum/attachments"
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, readOptionalJsonBody, RequestBodyError } from "@/lib/http"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-topics-id-delete", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const session = await getRequestSession(request.headers)
   if (!session?.user) return apiError("Inicia sesión para eliminar una conversación.", 401)
@@ -31,6 +35,8 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 }
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "forum-topics-id-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const { id } = await context.params
   if (!isValidForumId(id)) return apiError("Conversación no encontrada.", 404)
 
@@ -54,6 +60,8 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-topics-id-patch", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const session = await getRequestSession(request.headers)
   if (!session?.user) return apiError("Inicia sesión para editar.", 401)

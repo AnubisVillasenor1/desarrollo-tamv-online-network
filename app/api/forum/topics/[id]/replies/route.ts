@@ -8,6 +8,8 @@ import { getMemberStanding, writeDenial } from "@/lib/forum/standing";
 import { insertPendingAttachments, listReplyAttachments, parsePendingAttachments } from "@/lib/forum/attachments";
 import { UUID_PATTERN } from "@/lib/validation/uuid";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 function parseOffset(value: string | null): number {
@@ -21,6 +23,8 @@ function parseLimit(value: string | null): number {
 }
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "forum-topics-id-replies-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const { id } = await context.params;
   if (!UUID_PATTERN.test(id)) return apiError("Conversación no encontrada.", 404);
   const url = new URL(request.url);
@@ -64,6 +68,8 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 }
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-topics-id-replies-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para responder en el foro.", 401);

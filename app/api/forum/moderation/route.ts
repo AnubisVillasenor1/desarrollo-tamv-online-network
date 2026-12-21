@@ -6,6 +6,8 @@ import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError 
 import { UUID_PATTERN } from "@/lib/validation/uuid";
 import { sanitizeForumText } from "@/lib/forum/policy";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const VISIBILITY = ["visible", "hidden", "removed"] as const;
@@ -13,6 +15,8 @@ const LOCK_STATES = ["open", "locked"] as const;
 type EntityType = "topic" | "reply";
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "forum-moderation-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const moderator = await requireModeratorRequest(request.headers);
   if (!moderator) return apiError("Se requieren permisos editoriales para consultar la cola de moderación.", 403);
   const topicId = new URL(request.url).searchParams.get("topicId");
@@ -63,6 +67,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-moderation-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const moderator = await requireModeratorRequest(request.headers);
   if (!moderator) return apiError("Se requieren permisos editoriales para moderar el foro.", 403);

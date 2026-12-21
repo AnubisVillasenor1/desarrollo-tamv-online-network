@@ -9,6 +9,8 @@ import {
   type NotificationPreferences,
 } from "@/lib/notifications/preferences";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -29,6 +31,8 @@ function payload(preferences: NotificationPreferences) {
 
 /** Preferencias propias; sin fila rigen los defaults (in-app sí, correo no). */
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "forum-notifications-preferences-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para consultar tus preferencias de notificación.", 401);
   try {
@@ -41,6 +45,8 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-notifications-preferences-patch", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para actualizar tus preferencias de notificación.", 401);
