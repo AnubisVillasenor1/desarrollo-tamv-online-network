@@ -134,8 +134,10 @@ async function main() {
       });
     }
   }
-  const output = path.join(ROOT, "data/isabella/research-corpus.jsonl");
+  const output = path.join(ROOT, "data", "isabella", "research-corpus.jsonl");
   const outputTemp = output + ".tmp";
+  const allowedRoot = path.join(ROOT, "data", "isabella") + path.sep;
+  if (!output.startsWith(allowedRoot)) throw new Error("OUTPUT_PATH_OUTSIDE_ALLOWED_ROOT");
   await mkdir(path.dirname(output), { recursive: true });
   await writeFile(outputTemp, researchChunks.map((row) => JSON.stringify(row)).join("\n") + "\n", "utf8");
   await rename(outputTemp, output);

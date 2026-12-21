@@ -41,6 +41,7 @@ function loadChunks(root: string, now = Date.now()): { status: "available"; chun
   }
   try {
     const raw = readFileSync(file, "utf8");
+    if (Buffer.byteLength(raw, "utf8") > MAX_FILE_BYTES) throw new Error("corpus_too_large");
     const lines = raw.split(/\r?\n/u).filter((line) => line.trim());
     if (lines.length > MAX_CHUNKS) throw new Error("chunk_limit");
     const chunks = lines.map((line, index) => {

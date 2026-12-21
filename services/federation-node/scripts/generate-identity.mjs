@@ -12,10 +12,6 @@ if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/.test(nodeId)) {
 
 mkdirSync(outputDirectory, { recursive: true, mode: 0o700 });
 const privatePath = join(outputDirectory, nodeId + ".ed25519.pem");
-if (existsSync(privatePath)) {
-  process.stderr.write("El archivo de clave privada ya existe; no se sobrescribirá.\n");
-  process.exit(3);
-}
 
 const { publicKey, privateKey } = generateKeyPairSync("ed25519");
 const privatePem = privateKey.export({ format: "pem", type: "pkcs8" });
@@ -23,7 +19,15 @@ const publicDer = publicKey.export({ format: "der", type: "spki" });
 const rawPublicKey = publicDer.subarray(publicDer.length - 32);
 if (rawPublicKey.length !== 32) throw new Error("PUBLIC_KEY_EXPORT_INVALID");
 
-writeFileSync(privatePath, privatePem, { mode: 0o600, flag: "wx" });
+try {
+  writeFileSync(privatePath, privatePem, { mode: 0o600, flag: "wx" });
+} catch (error) {
+  if (error && typeof error === "object" && "code" in error && error.code === "EEXIST") {
+    process.stderr.write("El archivo de clave privada ya existe; no se sobrescribirá.\n");
+    process.exit(3);
+  }
+  throw error;
+}
 const publicKeyBase64url = rawPublicKey.toString("base64url");
 const keyThumbprint = createHash("sha256").update(rawPublicKey).digest("hex");
 

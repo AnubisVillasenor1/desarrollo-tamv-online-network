@@ -113,7 +113,12 @@ export function loadCorpus(root = process.cwd(), nowMs = Date.now()): Corpus | n
     return cached.corpus;
   }
   try {
-    const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
+    const raw = readFileSync(path, "utf8");
+    if (Buffer.byteLength(raw, "utf8") > 2_000_000) {
+      corpusCache.delete(path);
+      return null;
+    }
+    const parsed = JSON.parse(raw) as unknown;
     if (!isRecord(parsed) || !Array.isArray(parsed.documents) || typeof parsed.schemaVersion !== "number") {
       corpusCache.delete(path);
       return null;
