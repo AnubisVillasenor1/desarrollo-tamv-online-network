@@ -154,10 +154,17 @@ function cmdKeygen() {
   if (id === AGENT_ID) { console.error('el identificador del agente no puede ser firmante'); return 2; }
   const dir = path.join(ROOT, 'secrets');
   const file = path.join(dir, 'vetra-' + id + '.pem');
-  if (fs.existsSync(file)) { console.error('ya existe una clave: ' + path.relative(ROOT, file) + ' (no se sobreescribe)'); return 1; }
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(file, privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 });
+  try {
+    fs.writeFileSync(file, privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' });
+  } catch (err) {
+    if (err && typeof err === 'object' && 'code' in err && err.code === 'EEXIST') {
+      console.error('ya existe una clave: ' + path.relative(ROOT, file) + ' (no se sobreescribe)');
+      return 1;
+    }
+    throw err;
+  }
   const pub = publicKey.export({ type: 'spki', format: 'pem' });
   const pubFile = path.join(dir, 'vetra-' + id + '.pub.pem');
   fs.writeFileSync(pubFile, pub);
