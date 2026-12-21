@@ -30,8 +30,9 @@ const search = await readFile(new URL("../components/research-federated-search.t
 
 test("central navigation separates audiences without changing server authorization", () => {
   assert.deepEqual(primaryNavigation.map((link) => link.href), ["/estudio", "/comunidad", "/proyectos", "/marketplace", "/guia", "/foro", "/origenes", "/atlas"]);
-  assert.equal(discoveryNavigation.length, 11);
-  assert.equal(discoveryNavigation.at(-1)?.href, "/soberania-digital");
+  assert.equal(discoveryNavigation.length, 12);
+  assert.equal(discoveryNavigation.at(-2)?.href, "/soberania-digital");
+  assert.equal(discoveryNavigation.at(-1)?.href, "/archivo");
   assert.equal(userNavigation.length, 4);
   assert.equal(organizationNavigation.length, 4);
   assert.equal(userNavigation.flatMap((group) => group.links).some((link) => link.href === "/portal"), true);

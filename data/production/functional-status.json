@@ -308,6 +308,24 @@
       "name": "Estado federativo persistido y consulta autenticada F1–F7",
       "level": "partial",
       "evidence": "app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql"
+    },
+    {
+      "area": "Conocimiento",
+      "name": "Archivo documental consultable (índice, búsqueda, duplicados y candidatos canónicos)",
+      "level": "tested",
+      "evidence": "app/archivo/page.tsx; app/api/public/document-archive; tests/document-archive.test.mjs"
+    },
+    {
+      "area": "Conocimiento",
+      "name": "Atlas vivo: clasificación de repositorios, relaciones y deuda canónica",
+      "level": "tested",
+      "evidence": "lib/atlas/*; app/api/public/atlas-live; app/atlas; tests/live-atlas.test.mjs"
+    },
+    {
+      "area": "Infraestructura",
+      "name": "Instantánea del orquestador (configuración IA, evidencia federada, economía)",
+      "level": "tested",
+      "evidence": "lib/operations/orchestrator-snapshot.ts; app/api/v1/observability/orchestrator; tests/orchestrator-snapshot.test.mjs"
     }
   ]
 }

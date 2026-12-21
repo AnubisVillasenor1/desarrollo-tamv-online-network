@@ -39,6 +39,9 @@ La denominación oficial del ecosistema es **METAVERSO TAMV**. UTAMV funciona ex
 | Grafo de conocimiento 3D | Constelación de conocimiento y de capítulos de enciclopedia, y lienzo 3D del Observatorio HCU con controles accesibles | `components/knowledge/knowledge-graph-3d.tsx`, `components/knowledge/knowledge-constellation.tsx`, `components/encyclopedia/chapter-constellation.tsx`, `components/hcu/hcu-3d-canvas.tsx` | `tests/knowledge-graph-3d.test.mjs` y `tests/hcu-3d-stability.test.mjs` en verde; es visualización, no evidencia causal |
 | Sonidos de notificación | Motor de sonido del foro con preferencias persistidas y catálogo de tonos seleccionables | `lib/notifications/sound-engine.ts`, `lib/notifications/sounds.ts`, `components/forum/notification-sound-settings.tsx`, `public/sounds/` | `tests/notification-sounds-contract.test.mjs` en verde; preferencias ligadas a la migración `0057` |
 | Matriz de cobertura y evidencia | Registro canónico de cobertura de capacidades y documento maestro de auditoría | `config/coverage/tamv-capability-coverage.v1.json`, `docs/audits/TAMV-CAPABILITY-COVERAGE-MASTER-2026-12-18.md` | Validable con `pnpm coverage:check`; línea base de auditoría, no certificación |
+| Archivo documental consultable | Índice de 256 documentos del repositorio público de documentación: metadatos, categorías, duplicados detectados y candidatos canónicos; búsqueda con filtros en `/archivo` y API con ETag | `data/archive/documentacion-total-tamv-online.v1.json`, `lib/archive/document-archive.ts`, `app/archivo`, `app/api/public/document-archive` | 8 pruebas en `tests/document-archive.test.mjs` en verde |
+| Absorción operativa del atlas de referencia | Tubería `classify → relate → canon → redact` aplicada a los registros reales del repo; API pública y panel interactivo en `/atlas` | `lib/atlas/*`, `app/api/public/atlas-live`, `components/knowledge/live-atlas-panel.tsx`, `app/atlas` | 7 pruebas en `tests/live-atlas.test.mjs` en verde |
+| Instantánea del orquestador | Contratos `AIStatus`, `EconomyBalance`, `BlockchainHeight` y `OrchestratorSnapshot` endurecidos; la altura se deriva de la evidencia federada persistida y los campos ausentes se reportan desconocidos | `lib/operations/orchestrator-snapshot.ts`, `app/api/v1/observability/orchestrator` | 5 pruebas en `tests/orchestrator-snapshot.test.mjs` en verde |
 
 **Verificación local de esta corrida:** `pnpm typecheck` sin errores; `pnpm media:check` con `ok: true`; `pnpm derived:check` con presentación de 5 páginas y corpus de 1.855 documentos actualizados; `pnpm env:check` con 185 variables documentadas y 0 sin documentar; 12/12 pruebas de medios y narración en verde. Son cifras de esta corrida local y de este checkout.
 
@@ -69,6 +72,25 @@ La denominación oficial del ecosistema es **METAVERSO TAMV**. UTAMV funciona ex
 **Extensión de API de Isabella en este corte (deuda cerrada):** las primitivas de anclaje de evidencia, evaluación literal y verificación de ledger vivían sólo como librería. ISA-API (`/api/v1/isabella/*`, token interno) expone ahora `POST literary/anchor`, `POST literary/verify-anchor`, `POST literary/assess-claim` y `POST literary/ledger/verify`, declarados en `GET manifest` con `skill.literary` y límites explícitos (cuerpo ≤ 64 KiB, cita ≤ 20 000 caracteres, ≤ 500 eventos de ledger, `verifiedScientificTruth` siempre `false`). La suite nueva `tests/isabella-literary-api.test.mjs` cubre autenticación, anclaje, manipulación documental, evaluación conservadora, ledger alterado, entradas inválidas y cuerpo sobredimensionado. Detalle en [Literary Engine V2](docs/architecture/ISABELLA-LITERARY-ENGINE-V2.md).
 
 **Verificación local de este corte:** `pnpm typecheck` sin errores; `pnpm derived:check` en verde (presentación y corpus de 1.863 documentos regenerados); `pnpm test` con 1777 pruebas, 1776 en verde y 1 omitida (smoke de red opt-in del motor literario); `pnpm build` completado; compuertas `env:check`, `media:check`, `coverage:check`, `evolution:check`, `isabella:ml:static-audit`, `release:gates`, `governance:audit-check`, `security:secrets`, `readiness:scorecard:check`, `deploy:verify:check` y `research:catalog:check` sin fallos. Ninguna de estas cifras acredita despliegue ni migración aplicada.
+
+### Absorción operativa de los repositorios de referencia (20 de diciembre de 2026)
+
+Se analizaron tres repositorios de `OsoPanda1` y su capacidad real se incorporó como código operativo dentro de este proyecto, no como documentación. El detalle vive en `lib/atlas/`, `lib/archive/` y `lib/operations/`.
+
+| Repositorio | Capacidad absorbida | Implementación operativa en este repo | Pruebas |
+|---|---|---|---|
+| `tamv-core-atlas` | Tubería de ingesta: clasificar por reglas con confianza, relacionar por etiquetas con umbral y redactar credenciales antes de publicar | `lib/atlas/taxonomy.ts`, `lib/atlas/classify.ts`, `lib/atlas/relate.ts`, `lib/atlas/redact.ts`; composición determinista en `lib/atlas/live-atlas.ts` | `tests/live-atlas.test.mjs` |
+| `heptafederate-heart-3f66f855` | Consistencia canónica (contradicciones por `contentId` y cúmulos) y contratos del orquestador | `lib/atlas/canon.ts`; `lib/operations/orchestrator-snapshot.ts`; `app/api/v1/observability/orchestrator` | `tests/live-atlas.test.mjs`, `tests/orchestrator-snapshot.test.mjs` |
+| `DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI` | Índice consultable de su acervo documental (en su mayoría `.docx`) y contratos OpenAPI de referencia | Archivo documental indexado en `data/archive/documentacion-total-tamv-online.v1.json`; `app/archivo`; `app/api/public/document-archive` | `tests/document-archive.test.mjs` |
+
+Cableado nuevo y verificable:
+
+- `GET /api/public/atlas-live`: atlas vivo con clasificación de los 38 repositorios del catálogo público (8 contractuales + 30 descubiertos), 17 relaciones ponderadas, 20 deudas canónicas detectadas y 0 coincidencias de credenciales; ETag, `304` condicional y `Access-Control-Allow-Origin: *`. Falla cerrada (`503 LIVE_ATLAS_INVALID`) si no pasa `validateLiveAtlas`.
+- Panel `/atlas#atlas-vivo`: renderizado en servidor y explorado en cliente con filtros por categoría y texto accesibles (`aria-pressed`, `aria-live`).
+- `GET /api/v1/observability/orchestrator`: instantánea operativa con configuración de IA (`loadModelConfig`), liveness federada persistida (`readFederationRuntimeStatus`) y altura de evidencia; sin base de datos publica `null`/`unknown`, nunca cifras inventadas.
+- `GET /api/public/document-archive` y `/archivo`: archivo documental con búsqueda normalizada, filtros y enlaces al origen.
+
+Límites: el atlas clasifica por reglas sobre metadatos; no audita el código de los repositorios ni certifica licencias. La consistencia canónica señala deuda documental y no elige la versión correcta. La instantánea del orquestador no mide disponibilidad del proveedor de IA ni saldo económico (el saldo queda `unmeasured` mientras no exista una fuente persistida).
 
 ## Identidad visual, imágenes de marca y narración
 
@@ -366,15 +388,15 @@ El migrador despoja control transaccional de nivel superior para preservar atomi
 El bloque siguiente es generado desde `data/production/functional-status.json`, revisado el 2026-12-18. Se conserva como inventario fechado; no se subió su porcentaje por merges posteriores sin una nueva revisión función por función. La revisión del 18 de diciembre añadió 12 funciones del runtime ML de Isabella (2 con pruebas automatizadas y 10 que requieren configurar base, secretos o nodos federados).
 
 <!-- functional-status:start -->
-Revisado el 2026-12-18. **50 funciones**: 38 construidas (**76 %**), de ellas 8 comprobadas en un servidor local (**16 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-18. **53 funciones**: 41 construidas (**77 %**), de ellas 8 comprobadas en un servidor local (**15 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
-| Comprobada en un servidor local | 8 | 16 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 13 | 26 % |
-| Implementada, requiere configurar un servicio externo | 17 | 34 % |
-| Parcial | 5 | 10 % |
-| No implementada | 7 | 14 % |
+| Comprobada en un servidor local | 8 | 15 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 16 | 30 % |
+| Implementada, requiere configurar un servicio externo | 17 | 32 % |
+| Parcial | 5 | 9 % |
+| No implementada | 7 | 13 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -428,6 +450,9 @@ Revisado el 2026-12-18. **50 funciones**: 38 construidas (**76 %**), de ellas 8 
 | Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Parcial | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates` |
 | Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Parcial | `migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks` |
 | Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
+| Conocimiento | Archivo documental consultable (índice, búsqueda, duplicados y candidatos canónicos) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `app/archivo/page.tsx; app/api/public/document-archive; tests/document-archive.test.mjs` |
+| Conocimiento | Atlas vivo: clasificación de repositorios, relaciones y deuda canónica | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/atlas/*; app/api/public/atlas-live; app/atlas; tests/live-atlas.test.mjs` |
+| Infraestructura | Instantánea del orquestador (configuración IA, evidencia federada, economía) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/operations/orchestrator-snapshot.ts; app/api/v1/observability/orchestrator; tests/orchestrator-snapshot.test.mjs` |
 <!-- functional-status:end -->
 
 Nota de vigencia: ese inventario es anterior a notificaciones por correo, runtime federado fusionado, malla nativa, CITEMESH, sonidos de notificación, narración bilingüe, imágenes de marca, consentimiento legible, grafo 3D y puente Undermind. Strictly-wins impide subirlo sin reauditar cada función; también impide usarlo como estado actual completo. La fila histórica de correo/push, por ejemplo, ya no describe todo el código de notificaciones, pero push productivo sigue sin verificarse.
@@ -440,9 +465,11 @@ No hay un único porcentaje honesto de “TAMV terminado”. Hay rúbricas disti
 
 | Rúbrica | Numerador / denominador | Porcentaje real | Fecha y alcance |
 |---|---:|---:|---|
-| Funciones construidas del inventario funcional | 38 / 50 | **76,0 %** | Revisado 2026-12-18; construidas = local + probadas + externas configurables |
-| Funciones recorridas en servidor local | 8 / 50 | **16,0 %** | Revisado 2026-12-18; no producción |
-| Funciones parciales o no implementadas | 12 / 50 | **24,0 %** | 5 parciales + 7 no implementadas en ese inventario |
+| Funciones construidas del inventario funcional | 41 / 53 | **77,4 %** | Revisado 2026-12-20; construidas = local + probadas + externas configurables (53 = 50 + archivo documental, atlas vivo y orquestador) |
+| Funciones recorridas en servidor local | 8 / 53 | **15,1 %** | Revisado 2026-12-20; no producción |
+| Funciones parciales o no implementadas | 12 / 53 | **22,6 %** | 5 parciales + 7 no implementadas en ese inventario |
+| Archivo documental: pruebas automatizadas | 8 / 8 | **100 % de esa suite** | `tests/document-archive.test.mjs`; corrida local, no producción |
+| Atlas vivo, consistencia canónica y orquestador: pruebas automatizadas | 12 / 12 | **100 % de esa suite** | `tests/live-atlas.test.mjs` (7) y `tests/orchestrator-snapshot.test.mjs` (5); corrida local, no producción |
 | Capacidades Isabella implementadas | 3 / 20 | **15 %** | Registro revisado 2026-12-10; 12 parciales, 5 no implementadas |
 | MLOps Isabella: archivos del runtime auditados sin violaciones AST | 22 / 22 | **100 % de esa suite** | `pnpm isabella:ml:static-audit`; heurística local, no certificación |
 | MLOps Isabella: pruebas automatizadas del runtime ML | 64 / 64 | **100 % de esa suite** | 12 suites ML y de gobernanza relacionadas (`isabella-*ml*`, `isabella-aibom`, `isabella-hepta-vote`, `isabella-svp-gate`, `isabella-static-audit`); corrida local, no producción |
