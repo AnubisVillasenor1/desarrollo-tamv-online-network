@@ -79,6 +79,7 @@ Isabella está implementada como conjunto de módulos y rutas en este repositori
 - **Runtime y conocimiento:** `api.ts`, `research-corpus.ts`, `literary-engine.ts`, `biblio-graph/`, `orion.ts`, `lumen.ts`, `mnemos.ts`, `latido.ts`.
 - **MLOps:** `mlops-store.ts`, `mlops-policy.ts`, `mlops-crypto.ts`, `mlops-metrics.ts`, `mlops-worker.ts`, `aibom-generator.ts`, `drift-detector.ts`.
 - **HyperCore Turbo (preflight determinista):** `lib/hypercore/` + `lib/isabella/hypercore-bridge.ts` + rutas `app/api/v1/isabella/hypercore/*` (analyze/health/metrics). Aporta caché/verificación mecánica y ledger encadenado antes de rutas más costosas; no evalúa verdad factual ni sustituye gobernanza.
+- **Ingesta de perfil/ecosistema (OsoPanda1):** `data/ecosystem/osopanda1-profile.json`, `docs/ecosystem/osopanda1-profile-ingest.md`, plantilla `docs/decisions/BPI-TEMPLATE.md` y sección visible en `/ecosistema`. Fuente: perfil público GitHub; etiquetas declaradas ≠ certificación/producción.
 - **API:** `app/api/isabella/` y `app/api/v1/isabella/` (chat, predict, train, evaluate, drift, registry, jobs, heartbeat, literary, hypercore, etc.).
 - **Persistencia:** migraciones Isabella/MLOps/runtime en `migrations/` (incluye `0055`, `0060` y relacionadas). Las colisiones/gaps históricos se manejan por contrato; no se fabrican migraciones faltantes.
 

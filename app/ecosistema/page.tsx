@@ -3,6 +3,7 @@ import { TamvAppShell } from "@/components/tamv-app-shell"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { PageIntro } from "@/components/shared/page-intro"
 import { EcosystemMetadataBoard } from "@/components/ecosystem-metadata-board"
+import { EcosystemProfileIngest } from "@/components/ecosystem-profile-ingest"
 import { TamvMindMap } from "@/components/tamv-mind-map"
 import { HomeVisualBand } from "@/components/visuals/home-visual-band"
 import { resolveLocale } from "@/lib/i18n"
@@ -44,6 +45,11 @@ export default async function EcosystemPage({ searchParams }: { searchParams: Se
       <section className="section ecosystem-status-section">
         <div className="container">
           <EcosystemMetadataBoard locale={locale} />
+        </div>
+      </section>
+      <section className="section">
+        <div className="container">
+          <EcosystemProfileIngest locale={locale} />
         </div>
       </section>
       <HomeVisualBand locale={locale} />
