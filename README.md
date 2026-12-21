@@ -135,16 +135,23 @@ Reglas operativas:
 
 ## Seguridad y calidad (evidencia, no promesa)
 
-- Validación de entrada en rutas (Zod/schemas donde aplica).
-- Controles de autorización/rate-limit en endpoints sensibles (según ruta).
-- Workflows de CI/security en `.github/workflows/` (CodeQL, secret scanning, SBOM, migraciones, etc.).
-- Hardening reciente en código propio/scripts: sanitización, lecturas fd-safe (TOCTOU), escrituras atómicas, contención de rutas, bloqueo de esquemas URL inseguros y mitigación de ReDoS.
-- Auditoría estática Isabella SVP: `docs/audits/isabella-svp-static-audit.md` (ejecución: `pnpm isabella:static-audit`).
+- Validación de entrada en rutas (Zod/schemas donde aplica) + validación de cuerpo/origen/tamaño/UTF-8 (`lib/http.ts`).
+- Rate-limit en rutas propias (193/202; 9 exclusiones intencionales documentadas: health, cron, webhooks firmados, OAuth callbacks).
+- Comparaciones timing-safe para secretos/tokens/firmas en rutas sensibles (webhooks, cron, billing, CITEMESH, hypercore, ML).
+- Hardening aplicado en código propio: sanitización, lecturas fd-safe (TOCTOU), escrituras atómicas, contención de rutas, bloqueo de esquemas URL inseguros, mitigación de ReDoS.
+- Headers de seguridad en `next.config.mjs` (nosniff, HSTS includeSubDomains, COOP same-origin-allow-popups, CORP same-site, XFO SAMEORIGIN, CSP report-only, Permissions-Policy, etc.).
+- Sobre híbrido de integridad/confidencialidad (building block): SHA-256 + Ed25519 + AES-256-GCM/HKDF-SHA256 (`lib/security/`, tests). No despliega llaves; no equivale a cifrado total del sistema.
+- Guardia de cuarentena de cambios: `scripts/quarantine-check.mjs`, `data/security/quarantine-policy.json`, workflow `.github/workflows/quarantine-guard.yml` (autor/ruta/patrón; fail-closed review/quarantine).
+- Baseline de seguridad: `SECURITY.md`, `docs/security/SEGURIDAD-OPERATIVA.md`, `docs/security/SECURITY-BASELINE-CHECKLIST.md`, `public/.well-known/security.txt`.
+- CodeRabbit (plan gratuito): `.coderabbit.yaml` + `docs/governance/coderabbit-free.md` (config lista; requiere instalar GitHub App).
+- Gobernanza de agentes: `docs/governance/tamv-genesis-protocol-v3.md`, `docs/governance/INVARIANTS.md`, `.github/agents/tamv-genesis.agent.md`, `.github/copilot-instructions.md`, `AGENTS.md`.
+- Auditoría estática Isabella SVP: `docs/audits/isabella-svp-static-audit.md` (`pnpm isabella:static-audit`).
 
 Límites:
-- Los hallazgos CodeQL pueden permanecer abiertos hasta reescaneo.
-- `services/isabella/` contiene código vendoreado con reglas de drift; no se modifica sin decisión explícita.
-- No se declara “seguridad completa”, “cero deuda” ni “cumplimiento certificado”.
+- Los hallazgos CodeQL pueden permanecer abiertos hasta reescaneo; CodeQL cancelado no equivale a fix.
+- `services/isabella/` es código vendoreado con reglas de drift; no se modifica sin decisión explícita (incluye alerta Dependabot `rsa` en `ige-omega/Cargo.lock` pendiente upstream/sync).
+- No se declara "seguridad completa", "cero deuda", "doble cifrado total del sistema" ni "cumplimiento certificado".
+- Controles de GitHub/infra (MFA, secret scanning/push protection, private vuln reporting, rulesets, backups restaurados, TLS/prod verificado) requieren activación/verificación fuera del repo.
 
 ## Documentación canónica
 
