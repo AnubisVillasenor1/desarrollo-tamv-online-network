@@ -760,7 +760,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "eb030a82296ccecc20fbda0b607c52e8a621b0e80bdd80a5a0edd2f7b3db0a9c",
+      "sha256": "17e3bd9e9553ab32aff73493c35941c2d92bed535f93b619bcef56fdf7762508",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -18593,12 +18593,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 266 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 267 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "872a5436e9cf5e5fdeae034e4c252c4af339d73cf5154dbf3289c8fa5b128016",
+      "sha256": "456ffd4023734e4798c91ec44f8f499dbe5a2e5df2312e7199d88c5332fe0047",
       "verified": true
     },
     {

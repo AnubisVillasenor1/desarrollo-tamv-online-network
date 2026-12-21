@@ -47,7 +47,14 @@ export default async function LatamvPage({ searchParams }: { searchParams: Searc
                   ? "LATAMV is the name of TAMV’s governance framework and system. Its public specification describes a deterministic local evaluator for constitutional rules; it does not define an official letter-by-letter expansion of the name."
                   : "LATAMV es el nombre del marco y sistema de gobernanza de TAMV. Su especificación pública describe un evaluador local determinista de reglas constitucionales; no establece una expansión oficial letra por letra del nombre."}
               </p>
-              <SectionAudioGuide title={english ? "LATAMV 2.0. Rules that can be examined" : "LATAMV 2.0. Reglas que pueden examinarse"} description={english ? "LATAMV is the name of TAMV’s governance framework and system. Its public specification describes a deterministic local evaluator for constitutional rules." : "LATAMV es el nombre del marco y sistema de gobernanza de TAMV. Su especificación pública describe un evaluador local determinista de reglas constitucionales."} locale={locale} registeredGuide />
+              <SectionAudioGuide
+                title={english ? "LATAMV 2.0. Rules that can be examined" : "LATAMV 2.0. Reglas que pueden examinarse"}
+                description={english
+                  ? "LATAMV is the name of TAMV’s governance framework and system. Its public specification describes a deterministic local evaluator for constitutional rules."
+                  : "LATAMV es el nombre del marco y sistema de gobernanza de TAMV. Su especificación pública describe un evaluador local determinista de reglas constitucionales."}
+                locale={locale}
+                registeredGuide
+              />
               <div className={styles.actions}>
                 <Link className={styles.primaryAction} href="/gobernanza">
                   {english ? "Read governance policies" : "Consultar políticas de gobernanza"}<ArrowRight aria-hidden="true" />
