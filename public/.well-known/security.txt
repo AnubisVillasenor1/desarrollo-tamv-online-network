@@ -1,4 +1,5 @@
 Contact: https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/security/advisories/new
 Policy: https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/blob/main/SECURITY.md
 Preferred-Languages: es, en
+Canonical: https://desarrollo-tamv-online-network.vercel.app/.well-known/security.txt
 Expires: 2027-06-21T00:00:00.000Z
