@@ -21,7 +21,7 @@
 
 ## Corte de análisis y veredicto
 
-**Corte:** 20 de diciembre de 2026 (America/Mexico_City). **Base analizada:** `main` en `07ce0e63`, que incorpora el incremento de ML soberano de Isabella, la narrativa bilingüe por sección e imagen, el puente de corpus Undermind, el consentimiento legible con compuerta de protección de menores, el grafo de conocimiento 3D, los sonidos de notificación y el kit de imágenes de marca en `public/brand/`. Este README describe el árbol de ese corte y separa código, pruebas, integración y despliegue; no convierte una ruta, una migración, una imagen o un documento en evidencia de producción.
+**Corte:** 20 de diciembre de 2026 (America/Mexico_City). **Base analizada:** `main` en `d354addf`, que incorpora, además del corte anterior (`07ce0e63`), el runtime durable de heartbeat federado firmado (#67), el Literary Intelligence Engine + BiblioGraph V3 (#68) y el kit de medios de marca con narración bilingüe (#69). Este corte corrige los tres checks rojos que dejó `d354addf` en GitHub Actions —colisión de secuencia de migraciones, presentación derivada desactualizada y defectos de sintaxis/tipos en módulos de Isabella fusionados con CI en rojo— y amplía la API interna de Isabella. Este README describe el árbol de ese corte y separa código, pruebas, integración y despliegue; no convierte una ruta, una migración, una imagen o un documento en evidencia de producción.
 
 **Veredicto estricto:** TAMV tiene una base de código amplia, cableada y probada en múltiples frentes, pero **no está verificado como producción actual**. La preparación comprobable desde el repositorio es **65/100 (65 %)** según la rúbrica versionada; el despliegue verificado del SHA actual es **0/8 compuertas (0 %)** porque no consta proyecto Vercel accesible para este commit, CI integral verde del candidato, migraciones aplicadas a la base objetivo, secretos de producción validados, smoke en staging, smoke en producción del SHA actual, restauración de respaldo probada ni alertas/rollback ejercitados. Las cifras no se mezclan: cada porcentaje de este README declara numerador, denominador, fecha y alcance. Los incrementos de ML, medios, narración y gobernanza se verificaron con pruebas automatizadas y auditoría estática local; **no** se declara migración aplicada, secreto configurado, nodo federado vivo ni despliegue productivo.
 
@@ -39,8 +39,58 @@ La denominación oficial del ecosistema es **METAVERSO TAMV**. UTAMV funciona ex
 | Grafo de conocimiento 3D | Constelación de conocimiento y de capítulos de enciclopedia, y lienzo 3D del Observatorio HCU con controles accesibles | `components/knowledge/knowledge-graph-3d.tsx`, `components/knowledge/knowledge-constellation.tsx`, `components/encyclopedia/chapter-constellation.tsx`, `components/hcu/hcu-3d-canvas.tsx` | `tests/knowledge-graph-3d.test.mjs` y `tests/hcu-3d-stability.test.mjs` en verde; es visualización, no evidencia causal |
 | Sonidos de notificación | Motor de sonido del foro con preferencias persistidas y catálogo de tonos seleccionables | `lib/notifications/sound-engine.ts`, `lib/notifications/sounds.ts`, `components/forum/notification-sound-settings.tsx`, `public/sounds/` | `tests/notification-sounds-contract.test.mjs` en verde; preferencias ligadas a la migración `0057` |
 | Matriz de cobertura y evidencia | Registro canónico de cobertura de capacidades y documento maestro de auditoría | `config/coverage/tamv-capability-coverage.v1.json`, `docs/audits/TAMV-CAPABILITY-COVERAGE-MASTER-2026-12-18.md` | Validable con `pnpm coverage:check`; línea base de auditoría, no certificación |
+| Archivo documental consultable | Índice de 256 documentos del repositorio público de documentación: metadatos, categorías, duplicados detectados y candidatos canónicos; búsqueda con filtros en `/archivo` y API con ETag | `data/archive/documentacion-total-tamv-online.v1.json`, `lib/archive/document-archive.ts`, `app/archivo`, `app/api/public/document-archive` | 8 pruebas en `tests/document-archive.test.mjs` en verde |
+| Absorción operativa del atlas de referencia | Tubería `classify → relate → canon → redact` aplicada a los registros reales del repo; API pública y panel interactivo en `/atlas` | `lib/atlas/*`, `app/api/public/atlas-live`, `components/knowledge/live-atlas-panel.tsx`, `app/atlas` | 7 pruebas en `tests/live-atlas.test.mjs` en verde |
+| Instantánea del orquestador | Contratos `AIStatus`, `EconomyBalance`, `BlockchainHeight` y `OrchestratorSnapshot` endurecidos; la altura se deriva de la evidencia federada persistida y los campos ausentes se reportan desconocidos | `lib/operations/orchestrator-snapshot.ts`, `app/api/v1/observability/orchestrator` | 5 pruebas en `tests/orchestrator-snapshot.test.mjs` en verde |
 
 **Verificación local de esta corrida:** `pnpm typecheck` sin errores; `pnpm media:check` con `ok: true`; `pnpm derived:check` con presentación de 5 páginas y corpus de 1.855 documentos actualizados; `pnpm env:check` con 185 variables documentadas y 0 sin documentar; 12/12 pruebas de medios y narración en verde. Son cifras de esta corrida local y de este checkout.
+
+### Estado de CI y reducción de deuda técnica (20 de diciembre de 2026)
+
+**CI en `main` (`d354addf`) al abrir este corte:** de los checks requeridos, 3 estaban en rojo y el resto en verde (CodeQL, SBOM, auditoría de dependencias, escaneo de secretos, GovCard unified, MSR-F C, TTS ledger, contrato de instalación de skill Auth0 e Isabella CI). Fallos y causa raíz:
+
+| Check fallido | Causa observada | Corrección en este corte |
+|---|---|---|
+| PostgreSQL migration bootstrap and replay safety | Dos archivos con prefijo `0058`: `0058_biblio_graph_v3.sql` y `0058_isabella_runtime_state.sql`; el plan falla cerrado ante una secuencia duplicada no listada | Se renumeró la migración más reciente a `0060_isabella_runtime_state.sql`, actualizando cabecera, inventario, comentario de esquema y prueba; no se amplió la allowlist de colisiones |
+| Test, typecheck and build | Mismo conflicto de secuencia; además `lib/isabella/literary-engine.ts` tenía expresiones regulares con doble escape, propiedades de parámetro no ejecutables con `--experimental-strip-types` y una propiedad duplicada; `lib/isabella/biblio-graph/` repetía el patrón de propiedades de parámetro y tenía un cast inválido | Se corrigieron las seis causas: regex DOI, constructores con campos explícitos en Literary Engine y BiblioGraph, digest sin propiedad duplicada y cast explícito en el adaptador PostgreSQL |
+| Typecheck and production build | Presentación derivada desactualizada (`pnpm presentation:check` fallaba) y los errores de tipos anteriores | Se regeneraron presentación y corpus con `pnpm derived:build`; `pnpm typecheck` queda sin errores |
+
+**Merges recientes con impacto positivo verificable en reducción de deuda técnica** (revisados en el historial de `main`):
+
+| PR | Cambio | Deuda que reduce |
+|---|---|---|
+| #69 | Kit de imágenes de marca, narración bilingüe y README actualizado | Retira placeholders de medios con inventario y contrato verificables; documenta límites |
+| #68 | Literary Intelligence Engine + BiblioGraph V3 core | Sustituye prototipos por motor con validadores, auditoría encadenada, esquema PostgreSQL y pruebas; este corte corrige sus defectos de integración y expone su superficie ISA-API |
+| #67 | Runtime durable de heartbeat federado firmado (Ed25519, anti-replay) | Cierra el heartbeat en memoria con nonces persistentes (migración `0060`) |
+| #65 | Instalación reproducible, corpus, contrato de entorno y brief ejecutivo | Restaura `pnpm install --frozen-lockfile`, corpus y derivados en CI |
+| #58 / #57 | Migración `0048` CITEMESH portable, runner atómico y allowlist SFU endurecida | Corrige SQL corrupto y reduce la superficie de ejecución del runtime CITEMESH |
+| #56 | Registro confiable de políticas MSR y retención auditable (`0052`/`0053`) | Cierra `MSR-001` y `MSR-004`: resolución por versión+digest y borrado auditable |
+| #55 | Continuidad de sesiones de agente (`0051`) | Unifica sesiones con lease y eventos durables |
+| #51 / #50 / #48 | Federación fail-closed ante ledger o nodos corruptos y liveness persistente | Retira tolerancia silenciosa a configuración inválida |
+| #36 | Auditoría completa, cableado y deuda técnica 2026-12-17 | Convierte hallazgos en correcciones de código y pruebas |
+
+**Extensión de API de Isabella en este corte (deuda cerrada):** las primitivas de anclaje de evidencia, evaluación literal y verificación de ledger vivían sólo como librería. ISA-API (`/api/v1/isabella/*`, token interno) expone ahora `POST literary/anchor`, `POST literary/verify-anchor`, `POST literary/assess-claim` y `POST literary/ledger/verify`, declarados en `GET manifest` con `skill.literary` y límites explícitos (cuerpo ≤ 64 KiB, cita ≤ 20 000 caracteres, ≤ 500 eventos de ledger, `verifiedScientificTruth` siempre `false`). La suite nueva `tests/isabella-literary-api.test.mjs` cubre autenticación, anclaje, manipulación documental, evaluación conservadora, ledger alterado, entradas inválidas y cuerpo sobredimensionado. Detalle en [Literary Engine V2](docs/architecture/ISABELLA-LITERARY-ENGINE-V2.md).
+
+**Verificación local de este corte:** `pnpm typecheck` sin errores; `pnpm derived:check` en verde (presentación y corpus de 1.863 documentos regenerados); `pnpm test` con 1777 pruebas, 1776 en verde y 1 omitida (smoke de red opt-in del motor literario); `pnpm build` completado; compuertas `env:check`, `media:check`, `coverage:check`, `evolution:check`, `isabella:ml:static-audit`, `release:gates`, `governance:audit-check`, `security:secrets`, `readiness:scorecard:check`, `deploy:verify:check` y `research:catalog:check` sin fallos. Ninguna de estas cifras acredita despliegue ni migración aplicada.
+
+### Absorción operativa de los repositorios de referencia (20 de diciembre de 2026)
+
+Se analizaron tres repositorios de `OsoPanda1` y su capacidad real se incorporó como código operativo dentro de este proyecto, no como documentación. El detalle vive en `lib/atlas/`, `lib/archive/` y `lib/operations/`.
+
+| Repositorio | Capacidad absorbida | Implementación operativa en este repo | Pruebas |
+|---|---|---|---|
+| `tamv-core-atlas` | Tubería de ingesta: clasificar por reglas con confianza, relacionar por etiquetas con umbral y redactar credenciales antes de publicar | `lib/atlas/taxonomy.ts`, `lib/atlas/classify.ts`, `lib/atlas/relate.ts`, `lib/atlas/redact.ts`; composición determinista en `lib/atlas/live-atlas.ts` | `tests/live-atlas.test.mjs` |
+| `heptafederate-heart-3f66f855` | Consistencia canónica (contradicciones por `contentId` y cúmulos) y contratos del orquestador | `lib/atlas/canon.ts`; `lib/operations/orchestrator-snapshot.ts`; `app/api/v1/observability/orchestrator` | `tests/live-atlas.test.mjs`, `tests/orchestrator-snapshot.test.mjs` |
+| `DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI` | Índice consultable de su acervo documental (en su mayoría `.docx`) y contratos OpenAPI de referencia | Archivo documental indexado en `data/archive/documentacion-total-tamv-online.v1.json`; `app/archivo`; `app/api/public/document-archive` | `tests/document-archive.test.mjs` |
+
+Cableado nuevo y verificable:
+
+- `GET /api/public/atlas-live`: atlas vivo con clasificación de los 38 repositorios del catálogo público (8 contractuales + 30 descubiertos), 17 relaciones ponderadas, 20 deudas canónicas detectadas y 0 coincidencias de credenciales; ETag, `304` condicional y `Access-Control-Allow-Origin: *`. Falla cerrada (`503 LIVE_ATLAS_INVALID`) si no pasa `validateLiveAtlas`.
+- Panel `/atlas#atlas-vivo`: renderizado en servidor y explorado en cliente con filtros por categoría y texto accesibles (`aria-pressed`, `aria-live`).
+- `GET /api/v1/observability/orchestrator`: instantánea operativa con configuración de IA (`loadModelConfig`), liveness federada persistida (`readFederationRuntimeStatus`) y altura de evidencia; sin base de datos publica `null`/`unknown`, nunca cifras inventadas.
+- `GET /api/public/document-archive` y `/archivo`: archivo documental con búsqueda normalizada, filtros y enlaces al origen.
+
+Límites: el atlas clasifica por reglas sobre metadatos; no audita el código de los repositorios ni certifica licencias. La consistencia canónica señala deuda documental y no elige la versión correcta. La instantánea del orquestador no mide disponibilidad del proveedor de IA ni saldo económico (el saldo queda `unmeasured` mientras no exista una fuente persistida).
 
 ## Identidad visual, imágenes de marca y narración
 
@@ -109,15 +159,15 @@ Conteos estáticos del árbol al corte del 20 de diciembre de 2026, excluyendo `
 
 | Superficie | Conteo observado | Lectura correcta |
 |---|---:|---|
-| Archivos versionados en el árbol analizado | 4.246 | Tamaño del monorepo; incluye un servicio Isabella vendorizado muy grande |
+| Archivos versionados en el árbol analizado | 4.272 | Tamaño del monorepo; incluye un servicio Isabella vendorizado muy grande |
 | Páginas Next.js (`app/**/page.tsx`) | 90 | Superficies de interfaz declaradas en rutas |
-| Route Handlers (`app/api/**/route.ts`) | 193 | Endpoints implementados como archivos; no todos tienen prueba de ejecución |
+| Route Handlers (`app/api/**/route.ts`) | 196 | Endpoints implementados como archivos; no todos tienen prueba de ejecución |
 | Componentes React en `components/` | 159 archivos `.tsx` | Biblioteca de interfaz; conexión y uso varían por componente |
-| Módulos TypeScript en `lib/` | 312 archivos `.ts`/`.tsx` | Dominio, seguridad, datos, gobernanza y servicios internos |
-| Migraciones SQL | 61 archivos, numeración 0000–0057 | Esquema versionado; no prueba aplicación en producción |
-| Archivos de test raíz | 267 `tests/*.test.mjs` | Inventario de suites; el número de casos depende de la corrida |
-| Documentos Markdown en `docs/` | 311 | Especificaciones, auditorías, contratos y runbooks |
-| Claves en `.env.example` | 185 nombres únicos | Contrato de configuración; no prueba valores productivos |
+| Módulos TypeScript en `lib/` | 320 archivos `.ts`/`.tsx` | Dominio, seguridad, datos, gobernanza y servicios internos |
+| Migraciones SQL | 64 archivos, numeración 0000–0060 | Esquema versionado; no prueba aplicación en producción |
+| Archivos de test raíz | 272 `tests/*.test.mjs` | Inventario de suites; el número de casos depende de la corrida |
+| Documentos Markdown en `docs/` | 314 | Especificaciones, auditorías, contratos y runbooks |
+| Claves en `.env.example` | 186 nombres únicos | Contrato de configuración; no prueba valores productivos |
 | Workflows GitHub | 16 | CI, CodeQL, secretos, licencias, Isabella, PQC, Vercel y otros |
 | Servicios en `services/` | 4 | `citemesh-sfu`, `federation-node`, `isabella`, `latido-g` |
 | Imágenes de marca publicadas | 4 WebP en `public/brand/` | `IMG-22` a `IMG-25`, con alt bilingüe y descripción por voz |
@@ -137,7 +187,7 @@ Next.js App Router (app/) + React + TypeScript
         +-- Better Auth: sesión, roles y vinculación de cuentas
         +-- lib/: dominio, seguridad, gobernanza, Isabella, MSR/BookPI, HCU,
         |          notificaciones, conocimiento, corpus de investigación
-        +-- Route Handlers (app/api/): 193 endpoints
+        +-- Route Handlers (app/api/): 196 endpoints
         |
         v
 PostgreSQL + Drizzle + migraciones versionadas
@@ -201,6 +251,7 @@ Isabella tiene varias superficies con niveles distintos:
 - **ILWP (marca de agua criptográfica):** marca de agua invisible de ancho cero + recibo Ed25519 + verificación en `POST /api/v2/msr/verify-document` y CLI `pnpm isabella:watermark`.
 - **SVP y auditoría estática:** `lib/isabella/svp-gate.ts`, `lib/isabella/svp-execution-gate.ts` y `lib/isabella/static-audit.ts` implementan compuerta y auditoría AST sin ejecutar código candidato. CLI `pnpm isabella:static-audit`; endpoint `POST /api/isabella/svp/audit` con mismo origen, rate limit y límite de cuerpo.
 - **Corpus de investigación Undermind:** recuperación léxica acotada sobre `data/isabella/research-corpus.jsonl` con procedencia, hashes y etiquetas de verificación; detalle en [Investigación: puente Undermind](#investigación-puente-undermind).
+- **Literary Engine y BiblioGraph V3:** `lib/isabella/literary-engine.ts` implementa búsqueda federada acotada (Zenodo, Figshare, Crossref, arXiv, GitHub), resolución DOI con identidad exacta, anclaje de evidencia, evaluación literal conservadora y ledger encadenado; `lib/isabella/biblio-graph/` aporta el grafo de conocimiento V3 con auditoría encadenada, control de revisión optimista y adaptador PostgreSQL. La superficie ISA-API expone `literary/anchor`, `literary/verify-anchor`, `literary/assess-claim` y `literary/ledger/verify`; no certifica verdad científica. Detalle en [Literary Engine V2](docs/architecture/ISABELLA-LITERARY-ENGINE-V2.md) y [BiblioGraph V3](docs/architecture/ISABELLA-BIBLIO-GRAPH-V3-IMPLEMENTATION.md).
 - **Generativo externo:** chat y guía pueden usar modelo externo si se configura proveedor/modelo; sin esa configuración deben fallar cerrado o declarar fallback.
 - **F5 federado:** chat asíncrono con sesión, consentimiento y decisión M.U.O. antes de encolar inferencia; el nodo F5 llama a Vercel AI Gateway solo con token/modelo configurados y flag de ejecución federada activo.
 - **Servicio `services/isabella/`:** runtime amplio y propietario, con ciclo propio. Su presencia y tamaño no prueban despliegue ni equivalencia con el Isabella local de `lib/isabella/`.
@@ -326,9 +377,9 @@ Los 16 adjuntos quedaron implementados o reconciliados sin duplicar lo que ya ex
 
 ## Datos, corpus y migraciones
 
-El corpus Isabella/ORION se genera desde documentos versionados y derivados reproducibles; al corte contiene **1.855 documentos** en `data/isabella/corpus.json`. La regeneración de presentación y corpus debe hacerse en orden canónico con `pnpm derived:build` y verificarse con `pnpm derived:check`; si una rama cambia documentos fuente, los derivados pueden derivar y CI debe marcarlo. El corpus incluye las 4 imágenes de marca, las guías de audio y los documentos de Undermind como fuentes versionadas; el conteo no certifica verdad, derechos ni cobertura completa. El corpus de investigación de Undermind (`data/isabella/research-corpus.jsonl`) es un producto separado, con procedencia y `training.eligible: false`.
+El corpus Isabella/ORION se genera desde documentos versionados y derivados reproducibles; al corte contiene **1.863 documentos** en `data/isabella/corpus.json`. La regeneración de presentación y corpus debe hacerse en orden canónico con `pnpm derived:build` y verificarse con `pnpm derived:check`; si una rama cambia documentos fuente, los derivados pueden derivar y CI debe marcarlo. El corpus incluye las 4 imágenes de marca, las guías de audio y los documentos de Undermind como fuentes versionadas; el conteo no certifica verdad, derechos ni cobertura completa. El corpus de investigación de Undermind (`data/isabella/research-corpus.jsonl`) es un producto separado, con procedencia y `training.eligible: false`.
 
-Migraciones: **61 archivos** de `0000` a `0057`. Hitos recientes: `0045` M.U.O., `0046` leases de outbox MSR, `0047` runtime heptafederado, dos `0048` (CITEMESH y notificaciones), `0049` capacidades de nodo federado, `0050` marketplace, `0051` sesiones de agente, `0052` estado autorizado de recibos MSR, `0053` auditoría de retención MSR, `0055` gobernanza MLOps de Isabella, `0056` vínculo de artefacto nativo y `0057` preferencias de sonido de notificaciones. Existen colisiones históricas de prefijo en `0016`, `0017`, `0031` y `0048`; están registradas como excepciones o deben reconciliarse en el contrato antes de promover (ver [excepciones de secuencia de migraciones](docs/audits/migration-sequence-exceptions.md)). No renombres migraciones aplicadas para hacer pasar un chequeo: el historial y los checksums mandan.
+Migraciones: **64 archivos** de `0000` a `0060`. Hitos recientes: `0045` M.U.O., `0046` leases de outbox MSR, `0047` runtime heptafederado, dos `0048` (CITEMESH y notificaciones), `0049` capacidades de nodo federado, `0050` marketplace, `0051` sesiones de agente, `0052` estado autorizado de recibos MSR, `0053` auditoría de retención MSR, `0055` gobernanza MLOps de Isabella, `0056` vínculo de artefacto nativo, `0057` preferencias de sonido de notificaciones, `0058` BiblioGraph V3, `0059` gobernanza BiblioGraph y `0060` estado de runtime de Isabella (heartbeat y nonces anti-replay). La colisión detectada en `0058` se corrigió renumerando a `0060` la migración más reciente, que nunca llegó a aplicarse porque el plan falla cerrado; ver [contrato de migraciones](docs/database/migrations.md). Existen colisiones históricas de prefijo en `0016`, `0017`, `0031` y `0048`; están registradas como excepciones o deben reconciliarse en el contrato antes de promover (ver [excepciones de secuencia de migraciones](docs/audits/migration-sequence-exceptions.md)). No renombres migraciones aplicadas para hacer pasar un chequeo: el historial y los checksums mandan.
 
 El migrador despoja control transaccional de nivel superior para preservar atomicidad migración+tracker sin reescribir historial. Aun así, aplicar a producción exige destino exacto, respaldo, preflight, plan revisado, ventana y rollback/forward-repair. **Migraciones aplicadas a la base productiva actual: no verificado.**
 
@@ -337,15 +388,15 @@ El migrador despoja control transaccional de nivel superior para preservar atomi
 El bloque siguiente es generado desde `data/production/functional-status.json`, revisado el 2026-12-18. Se conserva como inventario fechado; no se subió su porcentaje por merges posteriores sin una nueva revisión función por función. La revisión del 18 de diciembre añadió 12 funciones del runtime ML de Isabella (2 con pruebas automatizadas y 10 que requieren configurar base, secretos o nodos federados).
 
 <!-- functional-status:start -->
-Revisado el 2026-12-18. **50 funciones**: 38 construidas (**76 %**), de ellas 8 comprobadas en un servidor local (**16 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Revisado el 2026-12-18. **53 funciones**: 41 construidas (**77 %**), de ellas 8 comprobadas en un servidor local (**15 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
 
 | Estado | Funciones | % |
 |---|---:|---:|
-| Comprobada en un servidor local | 8 | 16 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 13 | 26 % |
-| Implementada, requiere configurar un servicio externo | 17 | 34 % |
-| Parcial | 5 | 10 % |
-| No implementada | 7 | 14 % |
+| Comprobada en un servidor local | 8 | 15 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 16 | 30 % |
+| Implementada, requiere configurar un servicio externo | 17 | 32 % |
+| Parcial | 5 | 9 % |
+| No implementada | 7 | 13 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -399,6 +450,9 @@ Revisado el 2026-12-18. **50 funciones**: 38 construidas (**76 %**), de ellas 8 
 | Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Parcial | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates` |
 | Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Parcial | `migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks` |
 | Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
+| Conocimiento | Archivo documental consultable (índice, búsqueda, duplicados y candidatos canónicos) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `app/archivo/page.tsx; app/api/public/document-archive; tests/document-archive.test.mjs` |
+| Conocimiento | Atlas vivo: clasificación de repositorios, relaciones y deuda canónica | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/atlas/*; app/api/public/atlas-live; app/atlas; tests/live-atlas.test.mjs` |
+| Infraestructura | Instantánea del orquestador (configuración IA, evidencia federada, economía) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/operations/orchestrator-snapshot.ts; app/api/v1/observability/orchestrator; tests/orchestrator-snapshot.test.mjs` |
 <!-- functional-status:end -->
 
 Nota de vigencia: ese inventario es anterior a notificaciones por correo, runtime federado fusionado, malla nativa, CITEMESH, sonidos de notificación, narración bilingüe, imágenes de marca, consentimiento legible, grafo 3D y puente Undermind. Strictly-wins impide subirlo sin reauditar cada función; también impide usarlo como estado actual completo. La fila histórica de correo/push, por ejemplo, ya no describe todo el código de notificaciones, pero push productivo sigue sin verificarse.
@@ -411,9 +465,11 @@ No hay un único porcentaje honesto de “TAMV terminado”. Hay rúbricas disti
 
 | Rúbrica | Numerador / denominador | Porcentaje real | Fecha y alcance |
 |---|---:|---:|---|
-| Funciones construidas del inventario funcional | 38 / 50 | **76,0 %** | Revisado 2026-12-18; construidas = local + probadas + externas configurables |
-| Funciones recorridas en servidor local | 8 / 50 | **16,0 %** | Revisado 2026-12-18; no producción |
-| Funciones parciales o no implementadas | 12 / 50 | **24,0 %** | 5 parciales + 7 no implementadas en ese inventario |
+| Funciones construidas del inventario funcional | 41 / 53 | **77,4 %** | Revisado 2026-12-20; construidas = local + probadas + externas configurables (53 = 50 + archivo documental, atlas vivo y orquestador) |
+| Funciones recorridas en servidor local | 8 / 53 | **15,1 %** | Revisado 2026-12-20; no producción |
+| Funciones parciales o no implementadas | 12 / 53 | **22,6 %** | 5 parciales + 7 no implementadas en ese inventario |
+| Archivo documental: pruebas automatizadas | 8 / 8 | **100 % de esa suite** | `tests/document-archive.test.mjs`; corrida local, no producción |
+| Atlas vivo, consistencia canónica y orquestador: pruebas automatizadas | 12 / 12 | **100 % de esa suite** | `tests/live-atlas.test.mjs` (7) y `tests/orchestrator-snapshot.test.mjs` (5); corrida local, no producción |
 | Capacidades Isabella implementadas | 3 / 20 | **15 %** | Registro revisado 2026-12-10; 12 parciales, 5 no implementadas |
 | MLOps Isabella: archivos del runtime auditados sin violaciones AST | 22 / 22 | **100 % de esa suite** | `pnpm isabella:ml:static-audit`; heurística local, no certificación |
 | MLOps Isabella: pruebas automatizadas del runtime ML | 64 / 64 | **100 % de esa suite** | 12 suites ML y de gobernanza relacionadas (`isabella-*ml*`, `isabella-aibom`, `isabella-hepta-vote`, `isabella-svp-gate`, `isabella-static-audit`); corrida local, no producción |
@@ -552,7 +608,7 @@ No ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato d
 
 ### Variables de entorno
 
-`.env.example` documenta **185 nombres únicos** y `pnpm env:check` verifica que no haya variables sin documentar, duplicadas ni documentadas sin uso. No se publican valores. Grupos principales:
+`.env.example` documenta **186 nombres únicos** y `pnpm env:check` verifica que no haya variables sin documentar, duplicadas ni documentadas sin uso. No se publican valores. Grupos principales:
 
 | Grupo | Nombres representativos | Uso |
 |---|---|---|
@@ -614,11 +670,11 @@ Los secretos productivos viven en el gestor de la plataforma. Las claves privada
 | `app/` | Páginas y Route Handlers Next.js |
 | `components/` | Interfaz, medios por sección, narración, visualización, grafo 3D, foro, HCU, Isabella, CITEMESH y marketplace |
 | `lib/` | Dominio, seguridad, datos, gobernanza, Isabella, MSR, federación, notificaciones, sonidos y guías de audio |
-| `migrations/` | 61 migraciones SQL versionadas |
+| `migrations/` | 64 migraciones SQL versionadas |
 | `data/` | Corpus, registros, producción, operaciones y conocimiento |
-| `docs/` | 311 documentos Markdown de arquitectura, operación, investigación y auditoría |
+| `docs/` | 314 documentos Markdown de arquitectura, operación, investigación y auditoría |
 | `scripts/` | Migraciones, derivados, evidencia, seguridad, smoke, Undermind e inventario |
-| `tests/` | 267 archivos de test raíz |
+| `tests/` | 272 archivos de test raíz |
 | `services/federation-node/` | Agente F1–F7 |
 | `services/citemesh-sfu/` | SFU mediasoup |
 | `services/isabella/` | Runtime Isabella propietario |

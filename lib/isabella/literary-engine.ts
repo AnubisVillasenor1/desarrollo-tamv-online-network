@@ -53,9 +53,12 @@ export interface FederatedSearchResult {
 }
 
 export class LiteraryEngineError extends Error {
-  constructor(readonly code: string, message: string) {
+  readonly code: string;
+
+  constructor(code: string, message: string) {
     super(message);
     this.name = "LiteraryEngineError";
+    this.code = code;
   }
 }
 
@@ -110,7 +113,7 @@ function record(
   retrievedAt: string,
 ): LiteraryRecord {
   const providerRecordId = normalized.providerRecordId.trim().slice(0, 512);
-  const digestInput = { provider, endpoint, providerRecordId, ...normalized };
+  const digestInput = { ...normalized, provider, endpoint, providerRecordId };
   return {
     recordId: `${provider}:${sha256(providerRecordId).slice(0, 24)}`,
     provider,
@@ -316,8 +319,8 @@ export async function resolveDoi(doiInput: string, timeoutMs = DEFAULT_TIMEOUT_M
   if (typeof doiInput !== "string" || doiInput.length > 512) {
     throw new LiteraryEngineError("DOI_INVALID", "El DOI es inválido.");
   }
-  const doi = doiInput.trim().replace(/^https?:\\/\\/(dx\\.)?doi\\.org\\//i, "");
-  if (!/^10\\.\\d{4,9}\\/\\S+$/i.test(doi) || /[\\s<>]/.test(doi)) {
+  const doi = doiInput.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, "");
+  if (!/^10\.\d{4,9}\/\S+$/i.test(doi) || /[\s<>]/.test(doi)) {
     throw new LiteraryEngineError("DOI_INVALID", "El identificador no cumple el formato DOI esperado.");
   }
   const timeout = Math.max(500, Math.min(20_000, Math.floor(timeoutMs)));

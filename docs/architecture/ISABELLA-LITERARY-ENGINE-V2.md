@@ -2,7 +2,7 @@
 
 **Estado:** implementación inicial en revisión; no declarada lista para producción.  
 **Runtime:** Node.js / TypeScript del repositorio TAMV.  
-**API:** `POST /api/v2/research/literature` y `POST /api/v2/research/literature/identifier`.
+**API:** `POST /api/v2/research/literature` y `POST /api/v2/research/literature/identifier`; superficie interna ISA-API en `/api/v1/isabella/literary/*`.
 
 ## Alcance entregado
 
@@ -40,6 +40,19 @@ Content-Type: application/json
 La respuesta contiene `status`, `records`, `providerResults`, `providersPlanned` y `providersCompleted`.
 
 Resolución DOI: `POST /api/v2/research/literature/identifier` con `{"doi":"10.xxxx/identifier","consent_granted":true}`. El endpoint comprueba identidad DOI exacta; no adquiere el documento ni verifica afirmaciones científicas. Cada resultado de proveedor fallido incluye un código de error estable, sin exponer el contenido de excepciones, secretos ni URLs arbitrarias.
+
+## Superficie interna ISA-API: evidencia y ledger
+
+Las primitivas de anclaje, evaluación literal y verificación de ledger existían sólo como módulo (`lib/isabella/literary-engine.ts`). Desde diciembre de 2026 se exponen en la capa interna `ISA-API` (`/api/v1/isabella/*`), protegida por `TAMV_INTERNAL_API_TOKEN`, con el mismo formato de respuesta y límites explícitos:
+
+| Ruta | Qué hace | Límite principal |
+|---|---|---|
+| `POST literary/anchor` | Crea un anclaje con hash SHA-512 del documento, offsets y hash SHA-256 de la cita exacta | Cuerpo ≤ 64 KiB; cita ≤ 20 000 caracteres; `QUOTE_NOT_FOUND` si la cita no existe |
+| `POST literary/verify-anchor` | Verifica documento + anclaje; responde `200` con `verified: true` o `422` con `verified: false` | No certifica autenticidad ni verdad científica |
+| `POST literary/assess-claim` | Evaluación literal determinista (`supports` o `undetermined`) | `verifiedScientificTruth` siempre es `false` |
+| `POST literary/ledger/verify` | Verifica secuencia, enlaces previos y hashes de una cadena de eventos | Máximo 500 eventos por solicitud; la cadena se valida en memoria |
+
+Los endpoints viven dentro del catch-all existente `app/api/v1/isabella/[...path]/route.ts` (no se añaden archivos de ruta nuevos) y se anuncian en `GET manifest` de ISA-API junto con `skill.literary` y sus límites. La suite `tests/isabella-literary-api.test.mjs` cubre autenticación, anclaje, manipulación documental, evaluación conservadora, ledger alterado, entradas inválidas, cuerpo sobredimensionado y contrato del manifiesto.
 
 ## Límites deliberados
 
