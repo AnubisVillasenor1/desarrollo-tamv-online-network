@@ -15,7 +15,7 @@ function getStore() {
 }
 
 function authorize(request: Request): boolean {
-  const expected = process.env.TAMV_EVIDENCE_GRAPH_SECRET?.trim(); // reuse governance secret
+  const expected = (process.env.TAMV_EVIDENCE_GRAPH_SECRET?.trim() || process.env.TAMV_GOVERNANCE_SECRET?.trim()); // reuse governance secret
   if (!expected || expected.length < 32) return false;
   const authorization = request.headers.get("authorization") ?? "";
   const match = /^Bearer ([^\s]+)$/.exec(authorization);
