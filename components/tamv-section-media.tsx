@@ -247,6 +247,15 @@ const publishedAssets: Record<string, PublishedAsset> = {
     sourceLabelEs: "Arte de marca TAMV · aportado por el equipo del proyecto",
     sourceLabelEn: "TAMV brand artwork · supplied by the project team",
   },
+  "IMG-26": {
+    kind: "image",
+    src: "/images/tamv-hypercore-visual.png",
+    altEs: "Visual aportado por el proyecto TAMV para la sección Isabella/HyperCore. Recurso gráfico integrado al repositorio; su descripción detallada debe revisarse contra el contexto de uso.",
+    altEn: "Project-supplied TAMV visual for the Isabella/HyperCore section. Graphic asset integrated into the repository; detailed description should be reviewed against its usage context.",
+    sourceUrl: "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/blob/main/public/images/tamv-hypercore-visual.png",
+    sourceLabelEs: "Recurso visual TAMV · aportado por el proyecto",
+    sourceLabelEn: "TAMV visual asset · supplied by the project",
+  },
   "VID-10": {
     kind: "video",
     embedUrl: "https://www.youtube-nocookie.com/embed/n31wbn6skew?rel=0",
@@ -304,6 +313,7 @@ const slots: MediaSlot[] = [
   { id: "AUD-01", kind: "audio", area: "who-we-are", titleEs: "Ecos de Real del Monte · podcast comunitario", titleEn: "Echoes of Real del Monte · community podcast", purposeEs: "Reproductor de audio accesible para episodios publicados con autorización, créditos y transcripción; permanece pendiente hasta disponer de un archivo o feed oficial verificable.", purposeEn: "Accessible audio player for authorized episodes with credits and transcript; remains pending until a verifiable official file or feed is available.", ratio: "16 / 9" },
 
   { id: "IMG-21", kind: "image", area: "isabella", titleEs: "Supervisión humana para Isabella", titleEn: "Human oversight for Isabella", purposeEs: "Diagrama conceptual de supervisión humana aplicable a Isabella; no es una captura del producto.", purposeEn: "Conceptual human-oversight diagram relevant to Isabella; it is not a product screenshot.", ratio: "4 / 3" },
+  { id: "IMG-26", kind: "image", area: "isabella", titleEs: "HyperCore Turbo en Isabella", titleEn: "HyperCore Turbo in Isabella", purposeEs: "Visual del preflight determinista HyperCore integrado a Isabella; recurso gráfico aportado por el proyecto, no captura de producción.", purposeEn: "Visual for the deterministic HyperCore preflight integrated with Isabella; project-supplied graphic asset, not a production screenshot.", ratio: "16 / 9" },
 
   { id: "IMG-22", kind: "image", area: "who-we-are", titleEs: "TAMV Online Network · Tecnología Avanzada Mexicana Versátil", titleEn: "TAMV Online Network · Versatile Advanced Mexican Technology", purposeEs: "Banner institucional de marca aportado por el equipo del proyecto; es una ilustración, no una captura de la aplicación.", purposeEn: "Institutional brand banner supplied by the project team; it is an illustration, not an application screenshot.", ratio: "16 / 9" },
   { id: "IMG-23", kind: "image", area: "origins", titleEs: "Tecnología con historia", titleEn: "Technology with history", purposeEs: "Cartel de marca aportado por el equipo del proyecto que une el territorio de Real del Monte con la evolución tecnológica; es una ilustración, no un registro documental.", purposeEn: "Brand poster supplied by the project team that joins the Real del Monte territory with technological evolution; it is an illustration, not a documentary record.", ratio: "16 / 9" },

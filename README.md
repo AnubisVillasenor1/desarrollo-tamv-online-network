@@ -14,7 +14,7 @@
 | :--- | :--- | :--- |
 | [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5050--1539-0B0D11?style=flat-square&logo=orcid&logoColor=38B7A6)](https://orcid.org/0009-0008-5050-1539) <br> [![ISNI](https://img.shields.io/badge/ISNI-0000000531699229-0B0D11?style=flat-square&logoColor=D6A54A)](https://isni.org/isni/0000000531699229) <br> [![Frontiers Loop](https://img.shields.io/badge/Frontiers_Loop_ID-3117809-0B0D11?style=flat-square&logoColor=38B7A6)](https://loop.frontiersin.org/people/3117809) <br> [![DataCite](https://img.shields.io/badge/DataCite-DOI_Metadata_Registry-161B22?style=flat-square&logoColor=D6A54A)](https://datacite.org) | [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.19411506-0B0D11?style=flat-square&logo=zenodo&logoColor=38B7A6)](https://doi.org/10.5281/zenodo.19411506) <br> [![Zenodo DOI](https://img.shields.io/badge/Zenodo_DOI-10.5281%2Fzenodo.23034325-161B22?style=flat-square&logo=zenodo&logoColor=D6A54A)](https://doi.org/10.5281/zenodo.23034325) <br> [![OpenAIRE link](https://img.shields.io/badge/DOI_referenciado-10.5281%2Fzenodo.19564367-161B22?style=flat-square&logoColor=38B7A6)](https://doi.org/10.5281/zenodo.19564367) <br> [![OSF](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2FT3WMY-0B0D11?style=flat-square&logo=osf&logoColor=D6A54A)](https://doi.org/10.17605/OSF.IO/T3WMY) <br> [![OSF](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2FP68BC-161B22?style=flat-square&logo=osf&logoColor=38B7A6)](https://doi.org/10.17605/OSF.IO/P68BC) <br> [![Figshare](https://img.shields.io/badge/Figshare-32098846-0B0D11?style=flat-square&logo=figshare&logoColor=38B7A6)](https://doi.org/10.6084/m9.figshare.32098846) <br> [![Figshare](https://img.shields.io/badge/Figshare-33029609-161B22?style=flat-square&logo=figshare&logoColor=D6A54A)](https://doi.org/10.6084/m9.figshare.33029609) <br> [![alphaXiv](https://img.shields.io/badge/alphaXiv-Research_Corpus-0B0D11?style=flat-square&logoColor=D6A54A)](https://alphaxiv.org) | [![Portal TAMV](https://img.shields.io/badge/Portal-TAMV_Online_Network-0B0D11?style=flat-square&logo=vercel&logoColor=38B7A6)](https://desarrollo-tamv-online-network.vercel.app) <br> [![AI Lounge](https://img.shields.io/badge/AI_Lounge-TAMV_Profile-161B22?style=flat-square&logoColor=D6A54A)](https://lounge.ai/@tamvonline) <br> [![AI Lounge Invite](https://img.shields.io/badge/AI_Lounge-Invite_TAMVONLINE-0B0D11?style=flat-square&logoColor=38B7A6)](https://lounge.ai/join/TAMVONLINE) <br> [![Red Hat](https://img.shields.io/badge/Red_Hat-Developer_Sandbox_Reference-0B0D11?style=flat-square&logo=redhat&logoColor=EE0000)](https://developers.redhat.com) <br> [![Skills.sh](https://img.shields.io/badge/TAMV_Creator_Intelligence-41_skills_declared-161B22?style=flat-square&logoColor=38B7A6)](https://skills.sh) <br> [![Licensing](https://img.shields.io/badge/Licensing-Apache_2.0_%7C_CC_BY_4.0_%7C_scoped_data-0B0D11?style=flat-square&logoColor=D6A54A)](./LICENSES.md) |
 
-> **Límite de estado y afiliación.** Los perfiles, DOI, enlaces de catálogo, insignias y referencias de plataformas facilitan la consulta; no constituyen por sí solos revisión por pares, certificación, acreditación, respaldo institucional, alianza comercial ni prueba de despliegue activo. Los DOI y registros que se enumeran son referencias declaradas por el proyecto y sus metadatos deben comprobarse en sus páginas de destino antes de atribuirles un alcance específico. La disponibilidad del portal se debe verificar por separado. La integración no implica respaldo oficial de Frontiers, OpenAIRE, CERN, Red Hat, AI Lounge, Vercel, Supabase ni alphaXiv.
+> **Límite de estado y afiliación.** Los perfiles, DOI, enlaces de catálogo, insignias y referencias de plataformas facilitan la consulta; no constituyen por sí solos revisión por pares, certificación, acreditación, respaldo institucional, alianza comercial ni prueba de despliegue activo. Los DOI y registros que se enumeran son referencias declaradas por el proyecto y sus metadatos deben comprobarse en sus páginas de destino antes de atribuirles un alcance específico; no se interpretan como certificación de OpenAIRE ni de ningún indexador. La disponibilidad del portal se debe verificar por separado. La integración no implica respaldo oficial de Frontiers, OpenAIRE, CERN, Red Hat, AI Lounge, Vercel, Supabase ni alphaXiv.
 
 ---
 
@@ -26,7 +26,22 @@
 
 Este README describe el estado del código en este repositorio. **Código presente ≠ integrado ≠ probado end-to-end ≠ desplegado en producción.** La disponibilidad pública, la aplicación de migraciones, la configuración de secretos y la operación real deben verificarse por separado.
 
-## Estado real del repositorio (verificable en este checkout)
+## Navegación rápida
+
+- [Inicio rápido](#inicio-rápido-local)
+- [Estado técnico y límites](#estado-técnico-y-límites)
+- [Documentación canónica](#documentación-canónica)
+- [Comunidad y foro](docs/community/foro-tamv.md)
+- [Contribución](CONTRIBUTING.md)
+- [Política de seguridad](SECURITY.md)
+- [Licencias y atribución](LICENSES.md)
+- [Servidor MCP de investigación alphaXiv](docs/operations/mcp-alphaxiv.md)
+
+## Qué contiene el repositorio
+
+Monorepo con web pública (Next.js), APIs v1/v2, módulos Isabella/MLOps, gobernanza MSR/BookPI, migraciones PostgreSQL, scripts operativos, pruebas y documentación técnica/compliance.
+
+## Estado técnico y límites
 
 | Señal | Valor observado |
 |---|---|
@@ -123,13 +138,14 @@ Reglas operativas:
 - Controles de autorización/rate-limit en endpoints sensibles (según ruta).
 - Workflows de CI/security en `.github/workflows/` (CodeQL, secret scanning, SBOM, migraciones, etc.).
 - Hardening reciente en código propio/scripts: sanitización, lecturas fd-safe (TOCTOU), escrituras atómicas, contención de rutas, bloqueo de esquemas URL inseguros y mitigación de ReDoS.
+- Auditoría estática Isabella SVP: `docs/audits/isabella-svp-static-audit.md` (ejecución: `pnpm isabella:static-audit`).
 
 Límites:
 - Los hallazgos CodeQL pueden permanecer abiertos hasta reescaneo.
 - `services/isabella/` contiene código vendoreado con reglas de drift; no se modifica sin decisión explícita.
 - No se declara “seguridad completa”, “cero deuda” ni “cumplimiento certificado”.
 
-## Documentación útil
+## Documentación canónica
 
 - Índice: `docs/README.md`
 - Arquitectura: `docs/architecture/`
@@ -139,11 +155,13 @@ Límites:
 - ADRs: `docs/adr/`
 - Seguridad: `SECURITY.md`
 
-## Contribución y licencia
+## Licencias, uso y contribución
 
-- Contribución: `CONTRIBUTING.md`
-- Código de conducta: `CODE_OF_CONDUCT.md`
-- Licencias: `LICENSE` (Apache-2.0, código original) y `LICENSE-DOCS` (CC BY 4.0, documentación propia). Ver `LICENSES.md` para alcance y terceros.
+- [Contribución](CONTRIBUTING.md)
+- [Código de conducta](CODE_OF_CONDUCT.md)
+- [Política de seguridad](SECURITY.md)
+- [Licencias y atribución](LICENSES.md) (licenciamiento híbrido): `LICENSE` (Apache-2.0, código original) y `LICENSE-DOCS` (CC BY 4.0, documentación propia).
+- ODbL-1.0 solo aplica a datasets identificados expresamente.
 
 ## Nota de integridad
 
