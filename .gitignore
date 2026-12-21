@@ -60,3 +60,6 @@ __pycache__/
 
 # Isabella HyperCore local ledger (runtime data)
 data/isabella-hypercore-ledger.jsonl
+
+# Local BookPI evidence graph (runtime artifact)
+data/security/evidence-graph.jsonl
