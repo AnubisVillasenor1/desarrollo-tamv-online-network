@@ -21,11 +21,54 @@
 
 ## Corte de análisis y veredicto
 
-**Corte:** 18 de diciembre de 2026 (America/Mexico_City). **Base analizada:** rama `feat/undermind-github-live-bridge-2026-12-18`, que incorpora `main` y el incremento de ML soberano de Isabella (módulos `lib/isabella/aibom-generator.ts`, `policy-evaluator.ts`, `drift-detector.ts`, `svp-execution-gate.ts`, `watermark.ts`, `heartbeat-integration.ts`, `mlops-worker.ts`; rutas `app/api/v2/msr/isabella` y `app/api/v2/msr/verify-document`; script `scripts/isabella-watermark.mjs`). Este README describe el árbol de ese corte y separa código, pruebas, integración y despliegue; no convierte una ruta, una migración o un documento en evidencia de producción.
+**Corte:** 20 de diciembre de 2026 (America/Mexico_City). **Base analizada:** `main` en `07ce0e63`, que incorpora el incremento de ML soberano de Isabella, la narrativa bilingüe por sección e imagen, el puente de corpus Undermind, el consentimiento legible con compuerta de protección de menores, el grafo de conocimiento 3D, los sonidos de notificación y el kit de imágenes de marca en `public/brand/`. Este README describe el árbol de ese corte y separa código, pruebas, integración y despliegue; no convierte una ruta, una migración, una imagen o un documento en evidencia de producción.
 
-**Veredicto estricto:** TAMV tiene una base de código amplia, cableada y probada en múltiples frentes, pero **no está verificado como producción actual**. La preparación comprobable desde el repositorio es **65/100 (65 %)** según la rúbrica versionada; el despliegue verificado del SHA actual es **0/8 compuertas (0 %)** porque no consta proyecto Vercel accesible para este commit, CI integral verde del candidato, migraciones aplicadas a la base objetivo, secretos de producción validados, smoke en staging, smoke en producción del SHA actual, restauración de respaldo probada ni alertas/rollback ejercitados. Las cifras no se mezclan: cada porcentaje de este README declara numerador, denominador, fecha y alcance. El incremento de ML de Isabella se verificó con pruebas automatizadas y auditoría estática local; **no** se declara migración aplicada, secreto configurado, nodo federado vivo ni despliegue productivo.
+**Veredicto estricto:** TAMV tiene una base de código amplia, cableada y probada en múltiples frentes, pero **no está verificado como producción actual**. La preparación comprobable desde el repositorio es **65/100 (65 %)** según la rúbrica versionada; el despliegue verificado del SHA actual es **0/8 compuertas (0 %)** porque no consta proyecto Vercel accesible para este commit, CI integral verde del candidato, migraciones aplicadas a la base objetivo, secretos de producción validados, smoke en staging, smoke en producción del SHA actual, restauración de respaldo probada ni alertas/rollback ejercitados. Las cifras no se mezclan: cada porcentaje de este README declara numerador, denominador, fecha y alcance. Los incrementos de ML, medios, narración y gobernanza se verificaron con pruebas automatizadas y auditoría estática local; **no** se declara migración aplicada, secreto configurado, nodo federado vivo ni despliegue productivo.
 
 La denominación oficial del ecosistema es **METAVERSO TAMV**. UTAMV funciona exclusivamente como academia y red de ciencia abierta: no opera como institución escolarizada con RVOE ni emite títulos o cédulas profesionales estatales. El modelo canónico es heptafederado, con siete federaciones F1–F7; coexisten perfiles históricos y operativos cuya equivalencia no está aprobada, por lo que este README identifica el perfil cuando importa.
+
+## Novedades de esta actualización (20 de diciembre de 2026)
+
+| Incremento | Qué incorpora | Dónde vive | Estado verificado |
+|---|---|---|---|
+| Kit de imágenes de marca | 4 artes oficiales en WebP optimizado, con texto alternativo bilingüe y descripción por voz: `IMG-22` banner institucional, `IMG-23` Tecnología con Historia, `IMG-24` TAMV Creator Intelligence, `IMG-25` Terrario digital | `public/brand/*.webp`, `components/tamv-section-media.tsx` | Publicadas y cubiertas por `tests/media-distribution-contract.test.mjs`; `pnpm media:check` en verde |
+| Distribución de medios por sección | Inventario de 25 slots de imagen, 12 de video y 1 de audio; 21 imágenes y 1 video publicados; el resto permanece pendiente con guarda de integridad | `components/tamv-section-media.tsx`, `components/tamv-section-media.module.css` | Contrato de medios en verde; los slots pendientes no se rellenan con material fabricado |
+| Narración bilingüe por sección e imagen | 46 rutas con guía de audio registrada en español e inglés; el componente lee por fragmentos, mantiene una sola narración activa y describe cada imagen a partir de su texto alternativo | `lib/section-audio-guides.ts`, `components/shared/section-audio-guide.tsx`, `components/shared/page-intro.tsx` | 6 pruebas en `tests/section-audio-guides.test.mjs` en verde |
+| Puente de corpus Undermind | Adaptador fail-closed de exportación HTTPS a corpus de investigación JSONL con procedencia, SHA-256 por fragmento y `training.eligible: false`; recuperación léxica acotada en el chat de Isabella | `scripts/sync-undermind-live.mjs`, `lib/isabella/research-corpus.ts`, `app/api/isabella/chat` | Implementado y probado con fixtures; la conexión viva no está configurada ni verificada |
+| Consentimiento legible y protección de menores | Página `/consentimiento-legible`, simulador de consentimiento, compuerta de protección de menores, enrutador de intención y ejecutor gobernado de herramientas de agente | `app/consentimiento-legible/page.tsx`, `app/api/governance/consent/preview/route.ts`, `lib/governance/*` | Cubierto por `tests/consent-simulator.test.mjs`, `tests/child-safety.test.mjs` y `tests/agent-governance-runtime.test.mjs` |
+| Grafo de conocimiento 3D | Constelación de conocimiento y de capítulos de enciclopedia, y lienzo 3D del Observatorio HCU con controles accesibles | `components/knowledge/knowledge-graph-3d.tsx`, `components/knowledge/knowledge-constellation.tsx`, `components/encyclopedia/chapter-constellation.tsx`, `components/hcu/hcu-3d-canvas.tsx` | `tests/knowledge-graph-3d.test.mjs` y `tests/hcu-3d-stability.test.mjs` en verde; es visualización, no evidencia causal |
+| Sonidos de notificación | Motor de sonido del foro con preferencias persistidas y catálogo de tonos seleccionables | `lib/notifications/sound-engine.ts`, `lib/notifications/sounds.ts`, `components/forum/notification-sound-settings.tsx`, `public/sounds/` | `tests/notification-sounds-contract.test.mjs` en verde; preferencias ligadas a la migración `0057` |
+| Matriz de cobertura y evidencia | Registro canónico de cobertura de capacidades y documento maestro de auditoría | `config/coverage/tamv-capability-coverage.v1.json`, `docs/audits/TAMV-CAPABILITY-COVERAGE-MASTER-2026-12-18.md` | Validable con `pnpm coverage:check`; línea base de auditoría, no certificación |
+
+**Verificación local de esta corrida:** `pnpm typecheck` sin errores; `pnpm media:check` con `ok: true`; `pnpm derived:check` con presentación de 5 páginas y corpus de 1.855 documentos actualizados; `pnpm env:check` con 185 variables documentadas y 0 sin documentar; 12/12 pruebas de medios y narración en verde. Son cifras de esta corrida local y de este checkout.
+
+## Identidad visual, imágenes de marca y narración
+
+Las cuatro imágenes de marca viven en `public/brand/` en WebP optimizado y se montan con el componente de medios por sección, que exige texto alternativo bilingüe, fuente y licencia declaradas:
+
+![Banner institucional de TAMV Online Network con globo terráqueo, brújula, libros y valores institucionales](./public/brand/tamv-online-network-banner.webp)
+
+| Slot | Archivo | Sección donde se publica | Lectura |
+|---|---|---|---|
+| `IMG-22` | `public/brand/tamv-online-network-banner.webp` | Quiénes somos | Banner institucional con los valores: verificación total, red colaborativa, innovación continua y soberanía digital |
+| `IMG-23` | `public/brand/tamv-tecnologia-con-historia.webp` | Orígenes | Cartel «Tecnología con Historia» con los módulos Isabella AI, LATAMV 2.0, Web3 y Blockchain, DeSci, RDM Digital y Federaciones F1–F7 |
+| `IMG-24` | `public/brand/tamv-creator-intelligence-skills.webp` | Auditoría Creator | Cartel de TAMV Creator Intelligence publicado en skills.sh: 41 habilidades especializadas, IA gobernada y escrutinio técnico |
+| `IMG-25` | `public/brand/tamv-digital-terrarium.webp` | Arquitectura | Terrario digital: representación visual del ecosistema, sin valor de medición |
+
+![Cartel Tecnología con Historia de TAMV Online Network con busto clásico, globo terráqueo y Real del Monte](./public/brand/tamv-tecnologia-con-historia.webp)
+
+- Cada imagen publicada es también un botón de narración: el componente `SectionAudioGuide` variante `image` describe la imagen a partir de su texto alternativo, por fragmentos, con voz del navegador y deteniendo cualquier narración anterior.
+- El inventario de medios se comprueba con `pnpm media:check` (25 slots de imagen, 12 de video, 1 de audio) y con `tests/media-distribution-contract.test.mjs`. Los slots sin material verificado permanecen pendientes de forma deliberada: no se fabrican retratos, capturas, audios ni videos como evidencia.
+- La presentación ejecutiva (`docs/presentation/tamv-executive-brief.html` y `.md`, 5 páginas) se regenera con `pnpm presentation:build` y se verifica con `pnpm presentation:check`; no presenta cifras no verificadas como hechos.
+
+### Narración por sección
+
+`lib/section-audio-guides.ts` registra **46 rutas** con guía de audio en español e inglés. `components/shared/section-audio-guide.tsx`:
+
+- busca la guía con `findSectionAudioGuide(pathname)`, tolerando barras finales, consultas y rutas dinámicas (`/proyectos/:id`, `/investigacion/:tema`, `/citemesh/rooms/:roomId`);
+- divide el texto en fragmentos (`splitNarration`) para leerlo con `speechSynthesis`;
+- mantiene una sola narración activa y ofrece «Detener audio»;
+- se monta automáticamente desde `PageIntro` con `registeredGuide`, por lo que toda página que use `PageIntro` hereda su guía.
 
 ## Navegación rápida
 
@@ -35,8 +78,11 @@ La denominación oficial del ecosistema es **METAVERSO TAMV**. UTAMV funciona ex
 | Encontrar documentación canónica | [Índice de documentación](docs/README.md) |
 | Instalar y validar localmente | [Inicio rápido](#inicio-rápido) |
 | Revisar porcentajes y bloqueos | [Avance real y rúbricas](#avance-real-y-rúbricas-de-producción-y-despliegue) |
+| Revisar imágenes de marca, medios y narración | [Identidad visual, imágenes de marca y narración](#identidad-visual-imágenes-de-marca-y-narración) |
 | Operar las siete federaciones | [Runtime heptafederado v2](docs/architecture/tamv-heptafederation-runtime-v2.md) · [Reconciliación federada](docs/architecture/federation-reconciliation.md) · [Registro canónico v2](docs/architecture/federation-canonical-registry-v2.md) |
 | Revisar Isabella, ML y gobernanza | [Gobernanza Isabella](docs/architecture/isabella-governance-core.md) · [ML nativo](docs/architecture/isabella-native-ml-runtime.md) · [MLOps soberano](docs/architecture/isabella-mlops-governance.md) · [SVP y auditoría estática](docs/architecture/isabella-svp-static-audit.md) |
+| Revisar el puente de investigación Undermind | [Puente Undermind y corpus de Isabella](docs/research/undermind/LIVE-SYNC-AND-ISABELLA-CORPUS.md) · [Registro de afirmaciones](docs/research/undermind/CLAIM-LEDGER-IMPLEMENTATION.md) |
+| Revisar cobertura y auditoría de capacidades | [Matriz maestra de cobertura](docs/audits/TAMV-CAPABILITY-COVERAGE-MASTER-2026-12-18.md) |
 | Revisar MSR y BookPI | [MSR v2](docs/architecture/msr-v2.md) · [API transaccional](docs/architecture/msr-v2-transactional-api.md) · [Estado MSR-F](docs/architecture/msr-f-v2-estado-2026-12-12.md) |
 | Revisar adjuntos implementados | [Implementación de adjuntos](docs/adjuntos-implementacion-2026-12-13.md) |
 | Consultar migraciones | [Contrato de migraciones](docs/database/migrations.md) |
@@ -46,7 +92,7 @@ La denominación oficial del ecosistema es **METAVERSO TAMV**. UTAMV funciona ex
 
 ## Qué es METAVERSO TAMV
 
-METAVERSO TAMV es una infraestructura digital soberana y de ciencia abierta nacida en Real del Monte (Mineral del Monte), Hidalgo, México. Este repositorio contiene la aplicación web institucional y comunitaria, APIs, identidad, investigación, enciclopedia, foro, Isabella, gobernanza LATAMV, evidencia MSR/BookPI, runtime heptafederado, CITEMESH, HCU, notificaciones, marketplace, datos, migraciones, servicios auxiliares, pruebas y documentación.
+METAVERSO TAMV es una infraestructura digital soberana y de ciencia abierta nacida en Real del Monte (Mineral del Monte), Hidalgo, México. Este repositorio contiene la aplicación web institucional y comunitaria, APIs, identidad, investigación, enciclopedia, foro, Isabella, gobernanza LATAMV, evidencia MSR/BookPI, runtime heptafederado, CITEMESH, HCU, notificaciones, marketplace, medios de marca, narración accesible, datos, migraciones, servicios auxiliares, pruebas y documentación.
 
 No es, por el solo hecho de existir este código:
 
@@ -59,23 +105,26 @@ No es, por el solo hecho de existir este código:
 
 ## Análisis total del árbol actual
 
-Conteos estáticos del árbol al corte del 18 de diciembre de 2026, excluyendo `.git`, `node_modules` y `.next`. Son inventario, no porcentaje de funcionamiento.
+Conteos estáticos del árbol al corte del 20 de diciembre de 2026, excluyendo `.git`, `node_modules` y `.next`. Son inventario, no porcentaje de funcionamiento.
 
 | Superficie | Conteo observado | Lectura correcta |
 |---|---:|---|
-| Archivos versionados en el árbol analizado | 4.233 | Tamaño del monorepo; incluye un servicio Isabella vendorizado muy grande |
+| Archivos versionados en el árbol analizado | 4.246 | Tamaño del monorepo; incluye un servicio Isabella vendorizado muy grande |
 | Páginas Next.js (`app/**/page.tsx`) | 90 | Superficies de interfaz declaradas en rutas |
 | Route Handlers (`app/api/**/route.ts`) | 193 | Endpoints implementados como archivos; no todos tienen prueba de ejecución |
 | Componentes React en `components/` | 159 archivos `.tsx` | Biblioteca de interfaz; conexión y uso varían por componente |
-| Módulos TypeScript en `lib/` | 311 archivos `.ts`/`.tsx` | Dominio, seguridad, datos, gobernanza y servicios internos |
+| Módulos TypeScript en `lib/` | 312 archivos `.ts`/`.tsx` | Dominio, seguridad, datos, gobernanza y servicios internos |
 | Migraciones SQL | 61 archivos, numeración 0000–0057 | Esquema versionado; no prueba aplicación en producción |
-| Archivos de test raíz | 266 `tests/*.test.mjs` + 4 en `scripts/tests/` | Inventario de suites; el número de casos depende de la corrida |
+| Archivos de test raíz | 267 `tests/*.test.mjs` | Inventario de suites; el número de casos depende de la corrida |
 | Documentos Markdown en `docs/` | 311 | Especificaciones, auditorías, contratos y runbooks |
-| Claves en `.env.example` | 183 nombres únicos | Contrato de configuración; no prueba valores productivos |
+| Claves en `.env.example` | 185 nombres únicos | Contrato de configuración; no prueba valores productivos |
 | Workflows GitHub | 16 | CI, CodeQL, secretos, licencias, Isabella, PQC, Vercel y otros |
 | Servicios en `services/` | 4 | `citemesh-sfu`, `federation-node`, `isabella`, `latido-g` |
+| Imágenes de marca publicadas | 4 WebP en `public/brand/` | `IMG-22` a `IMG-25`, con alt bilingüe y descripción por voz |
+| Guías de audio por sección | 46 rutas | Narración bilingüe registrada; no es un podcast ni un archivo de audio |
+| Grupos raíz de API | 23 | `account`, `admin`, `assistant`, `auth`, `billing`, `cron`, `encyclopedia`, `evolution-engine`, `forum`, `governance`, `health`, `integrations`, `isabella`, `lgs`, `marketplace`, `memberships`, `public`, `social-relay`, `tamv-pass`, `telemetry`, `v1`, `v2`, `webhooks` |
 
-La auditoría del 17 de diciembre sobre la base anterior encontró 0 TODO/FIXME reales en `app/`/`lib/`, 0 enlaces muertos en las superficies auditadas, 0 formularios sin destino y 0 mocks presentados como reales. La deuda principal no era de stubs: era cableado incompleto, duplicación entre subproyectos, taxonomías federadas divergentes, derivados que derivan entre ramas y compuertas externas sin cerrar. La misión posterior reparó sintaxis que rompía build/tests, conectó componentes restaurados, implementó notificaciones, mejoró HCU e Isabella ML, inventarió el puente quantum y fusionó federación, adjuntos, gobernanza UX, malla nativa y CITEMESH.
+La auditoría del 17 de diciembre sobre la base anterior encontró 0 TODO/FIXME reales en `app/`/`lib/`, 0 enlaces muertos en las superficies auditadas, 0 formularios sin destino y 0 mocks presentados como reales. La deuda principal no era de stubs: era cableado incompleto, duplicación entre subproyectos, taxonomías federadas divergentes, derivados que derivan entre ramas y compuertas externas sin cerrar. Las misiones posteriores repararon sintaxis que rompía build/tests, conectaron componentes restaurados, implementaron notificaciones y sonidos, mejoraron HCU, Isabella ML y el grafo 3D, añadieron narración bilingüe y publicaron las imágenes de marca del ecosistema.
 
 ## Arquitectura
 
@@ -86,8 +135,9 @@ Navegador / cliente API
 Next.js App Router (app/) + React + TypeScript
         |
         +-- Better Auth: sesión, roles y vinculación de cuentas
-        +-- lib/: dominio, seguridad, gobernanza, Isabella, MSR/BookPI, HCU
-        +-- Route Handlers (app/api/): 180 endpoints
+        +-- lib/: dominio, seguridad, gobernanza, Isabella, MSR/BookPI, HCU,
+        |          notificaciones, conocimiento, corpus de investigación
+        +-- Route Handlers (app/api/): 193 endpoints
         |
         v
 PostgreSQL + Drizzle + migraciones versionadas
@@ -99,9 +149,14 @@ PostgreSQL + Drizzle + migraciones versionadas
         +-- CITEMESH: salas, registro SFU, tokens y telemetría
         |      +-- services/citemesh-sfu (mediasoup/WebRTC)
         |
+        +-- Medios y accesibilidad: public/brand, tamv-section-media,
+        |      guía de audio por sección y descripción por voz de imágenes
+        |
+        +-- Investigación: puente Undermind fail-closed -> corpus JSONL -> chat
+        |
         +-- Servicios declarados: Isabella, latido-g, latam-aegis-x
         +-- Proveedores opcionales fail-closed: Resend, Stripe, ORCID,
-            GitHub, Figshare, Red Hat, AI Gateway y ejecutores externos
+            GitHub, Figshare, Red Hat, AI Gateway, Undermind y ejecutores externos
 ```
 
 ### Stack fijado en el repositorio
@@ -110,15 +165,16 @@ PostgreSQL + Drizzle + migraciones versionadas
 |---|---|
 | Runtime | Node.js 24.x |
 | Gestor | pnpm 12.16.1, lockfile versionado |
-| Web | Next.js 16.5.1 App Router, React 19.3.1, TypeScript 7.0.2 |
+| Web | Next.js 16.5.2 App Router, React 19.3.1, TypeScript 7.0.2 |
 | UI | Tailwind CSS 4.3.5, componentes propios y primitivas accesibles |
-| Datos | PostgreSQL, `pg` 8.23.1, Drizzle ORM 0.45.4 |
-| Identidad | Better Auth 1.7.30, sesiones y roles en servidor |
-| Validación | Zod 4.6.7 y contratos de ruta |
-| IA | AI SDK 7.1.5 para superficies generativas opcionales; Isabella local extractiva sin depender de un modelo externo |
+| Datos | PostgreSQL, `pg`, Drizzle ORM |
+| Identidad | Better Auth, sesiones y roles en servidor |
+| Validación | Zod y contratos de ruta |
+| IA | AI SDK para superficies generativas opcionales; Isabella local extractiva sin depender de un modelo externo |
 | Evidencia | SHA-256 canónico, Ed25519, Merkle, BookPI y MSR |
 | Federación | PostgreSQL, cola con leases, nonces anti-replay, agentes Node salientes |
-| Medios | mediasoup/WebRTC en CITEMESH, relays y adaptación por calidad medida |
+| Medios | WebP optimizado, componente de medios por sección, narración con `speechSynthesis` |
+| Medios en tiempo real | mediasoup/WebRTC en CITEMESH, relays y adaptación por calidad medida |
 | Despliegue declarado | Vercel Services en `vercel.json`: app, Isabella, latam-aegis-x y latido-g; crons de evolución y notificaciones |
 
 La declaración en `vercel.json` no prueba que esos servicios estén desplegados, enlazados o saludables para el SHA actual.
@@ -127,9 +183,9 @@ La declaración en `vercel.json` no prueba que esos servicios estén desplegados
 
 ### Aplicación, comunidad e investigación
 
-La app reúne portada institucional, ecosistema, ciencia abierta, UTAMV, gobernanza, LATAMV, investigación, investigadores, enciclopedia, foro, comunidad, miembros, proyectos, desarrolladores, marketplace, membresías, cuenta, ajustes, HCU, Isabella, CITEMESH, atlas, soberanía digital y superficies administrativas. Hay 89 páginas y 22 grupos raíz de API: cuenta, admin, asistente, auth, billing, cron, enciclopedia, evolución, foro, health, integraciones, Isabella, LGS, marketplace, membresías, público, social relay, TAMV Pass, telemetría, v1, v2 y webhooks.
+La app reúne portada institucional, ecosistema, ciencia abierta, UTAMV, gobernanza, LATAMV, investigación, investigadores, enciclopedia, foro, comunidad, miembros, proyectos, desarrolladores, marketplace, membresías, cuenta, ajustes, HCU, Isabella, CITEMESH, atlas, soberanía digital, orígenes, quiénes somos, consentimiento legible y superficies administrativas. Hay 90 páginas y 23 grupos raíz de API.
 
-El foro incluye publicación, respuestas, reacciones, encuestas, eventos, moderación, reportes, adjuntos, niveles de confianza y exportación de datos propios. Investigación incluye propuestas, revisión editorial, apelaciones, perfiles, catálogo, enciclopedia y vinculación ORCID. La emisión de DOI no está implementada como capacidad propia; los DOI de las insignias son referencias externas declaradas.
+El foro incluye publicación, respuestas, reacciones, encuestas, eventos, moderación, reportes, adjuntos, niveles de confianza, exportación de datos propios y notificaciones con preferencias de sonido. Investigación incluye propuestas, revisión editorial, apelaciones, perfiles, catálogo, enciclopedia y vinculación ORCID. La emisión de DOI no está implementada como capacidad propia; los DOI de las insignias son referencias externas declaradas.
 
 ### Identidad y cuentas
 
@@ -144,6 +200,7 @@ Isabella tiene varias superficies con niveles distintos:
 - **MLOps soberano (F1–F7):** registro gobernado con AIBOM SPDX 3.0 firmado Ed25519, promoción con quórum heptafederado, drift KS/PSI/MMD con cuarentena automática, cola durable con leases y fencing, inferencia gobernada por la ecuación ALLOW y recibos criptográficos encadenados. Detalle en [MLOps soberano de Isabella](#mlops-soberano-de-isabella--implementación-real).
 - **ILWP (marca de agua criptográfica):** marca de agua invisible de ancho cero + recibo Ed25519 + verificación en `POST /api/v2/msr/verify-document` y CLI `pnpm isabella:watermark`.
 - **SVP y auditoría estática:** `lib/isabella/svp-gate.ts`, `lib/isabella/svp-execution-gate.ts` y `lib/isabella/static-audit.ts` implementan compuerta y auditoría AST sin ejecutar código candidato. CLI `pnpm isabella:static-audit`; endpoint `POST /api/isabella/svp/audit` con mismo origen, rate limit y límite de cuerpo.
+- **Corpus de investigación Undermind:** recuperación léxica acotada sobre `data/isabella/research-corpus.jsonl` con procedencia, hashes y etiquetas de verificación; detalle en [Investigación: puente Undermind](#investigación-puente-undermind).
 - **Generativo externo:** chat y guía pueden usar modelo externo si se configura proveedor/modelo; sin esa configuración deben fallar cerrado o declarar fallback.
 - **F5 federado:** chat asíncrono con sesión, consentimiento y decisión M.U.O. antes de encolar inferencia; el nodo F5 llama a Vercel AI Gateway solo con token/modelo configurados y flag de ejecución federada activo.
 - **Servicio `services/isabella/`:** runtime amplio y propietario, con ciclo propio. Su presencia y tamaño no prueban despliegue ni equivalencia con el Isabella local de `lib/isabella/`.
@@ -172,9 +229,31 @@ El motor de ML de Isabella se implementó como runtime real, no como simulación
 | ILWP | `lib/isabella/watermark.ts` + `scripts/isabella-watermark.mjs` + `POST /api/v2/msr/verify-document` | Marca de agua invisible de ancho cero (U+200B/U+200C/U+200D) + recibo SHA-256/Ed25519; veredictos `AUTHENTIC`, `TAMPERED`, `NOT_GENERATED_BY_ISABELLA`, `SIGNATURE_INVALID` | La capa embebida se pierde si se eliminan los caracteres de ancho cero; por eso existe el recibo externo MSR |
 | Auditoría estática | `scripts/isabella-ml-static-audit.mjs` | Audita 22 archivos del runtime ML con reglas AST y genera atestación SHA-256; `pnpm build` la re-ejecuta | Heurística declarada; no es certificación de seguridad general |
 
-**Verificación local de este incremento:** `pnpm typecheck` sin errores; 64/64 pruebas de las suites ML en verde (incluidas 10 nuevas en `tests/isabella-mlops-runtime.test.mjs`); auditoría estática ML con 22 archivos y 0 violaciones; `pnpm isabella:ml-eval` y `pnpm isabella:static-audit` disponibles. Estas cifras son de esta corrida local y no equivalen a despliegue ni a migración aplicada.
+**Verificación local de este incremento:** `pnpm typecheck` sin errores; 64/64 pruebas de las suites ML en verde (incluidas 10 nuevas en `tests/isabella-mlops-runtime.test.mjs`); auditoría estática ML con 22 archivos y 0 violaciones; `pnpm isabella:ml-eval` y `pnpm isabella:static-audit` disponibles. Estas cifras son de esa corrida local y no equivalen a despliegue ni a migración aplicada.
 
-**Secretos nuevos (solo servidor):** `ISABELLA_ML_ACTOR_PUBLIC_KEY_HEX` (clave pública Ed25519 del actor para `POST /api/v2/msr/isabella`), `ISABELLA_WATERMARK_PUBLIC_KEY_HEX` y `ISABELLA_WATERMARK_SIGNING_PRIVATE_KEY_PEM` (ILWP). Sin ellos, las rutas correspondientes responden 503 fail-closed.
+**Secretos nuevos (solo servidor):** `ISABELLA_ML_ACTOR_PUBLIC_KEY_HEX` (clave pública Ed25519 del actor para `POST /api/v2/msr/isabella`), `ISABELLA_WATERMARK_PUBLIC_KEY_HEX` e `ISABELLA_WATERMARK_SIGNING_PRIVATE_KEY_PEM` (ILWP). Sin ellos, las rutas correspondientes responden 503 fail-closed.
+
+### Investigación: puente Undermind
+
+`scripts/sync-undermind-live.mjs` implementa un adaptador fail-closed entre una exportación HTTPS de Undermind y el corpus de investigación de Isabella:
+
+`endpoint de exportación` → `sync-undermind-live.mjs` → `data/research/undermind/inbox/latest.json` → importador canónico → `data/isabella/research-corpus.jsonl` → `lib/isabella/research-corpus.ts` → `POST /api/v1/isabella/model/chat` → `app/api/isabella/chat`.
+
+- El bundle debe ser JSON UTF-8 con `schemaVersion: "tamv.undermind.bundle.v1"` y `records[]` no vacío; se rechazan URLs no HTTPS, credenciales embebidas, redirecciones, respuestas no JSON, cargas sobresalientes, versiones no soportadas, tipos de registro desconocidos y exportaciones vacías.
+- Cada fragmento lleva metadatos de origen, SHA-256 del contenido, digest del bundle, identidad de fragmento y etiqueta de evidencia; se marca `training.eligible: false` en todos los casos, porque permiso de consulta no es permiso de entrenamiento.
+- Si el corpus falta o está malformado, la recuperación informa `unavailable` y el chat existente sigue funcionando sin contexto de investigación.
+- **Límite:** la conexión viva no está configurada ni verificada. Requiere `UNDERMIND_SYNC_URL` y `UNDERMIND_SYNC_TOKEN` en secretos de GitHub Actions; el flujo programado sube el corpus como artefacto y no lo instala todavía en un runtime de producción. Detalle en [Puente Undermind y corpus de Isabella](docs/research/undermind/LIVE-SYNC-AND-ISABELLA-CORPUS.md).
+
+### Gobernanza: consentimiento legible, intención y protección de menores
+
+- `/consentimiento-legible` y `POST /api/governance/consent/preview` muestran una vista previa legible del consentimiento con el simulador de `lib/governance/consent-simulator.ts`; es una simulación de política, no un registro legal de consentimiento.
+- `lib/governance/child-safety.ts` aplica una compuerta de protección de menores con denegación por defecto ante señales de riesgo.
+- `lib/governance/agent-runtime/intent-router.ts` y `governed-tool-runner.ts` clasifican intención y ejecutan herramientas de agente solo dentro de la política permitida.
+- Cobertura: `tests/consent-simulator.test.mjs`, `tests/child-safety.test.mjs` y `tests/agent-governance-runtime.test.mjs`. Ninguna de estas piezas sustituye la revisión humana ni la aprobación institucional.
+
+### Conocimiento: grafo 3D y constelaciones
+
+`components/knowledge/knowledge-graph-3d.tsx` y `components/knowledge/knowledge-constellation.tsx` dibujan el grafo de conocimiento público; `components/encyclopedia/chapter-constellation.tsx` hace lo propio con los capítulos de la enciclopedia; `components/hcu/hcu-3d-canvas.tsx` aporta la vista 3D del Observatorio HCU. Las vistas tienen controles accesibles y se declaran como visualización: no son evidencia causal ni predicción validada. Cobertura en `tests/knowledge-graph-3d.test.mjs` y `tests/hcu-3d-stability.test.mjs`.
 
 ### Las siete federaciones
 
@@ -212,9 +291,9 @@ El Observatorio HCU ofrece exploración visual y territorial, grafo de conocimie
 
 El puente quantum es preparación defensiva: inventario criptográfico anclado a archivos, primitivas expuestas a Shor/Grover clasificadas, heurísticas declaradas, calculadora de riesgo on-spend y ruta PQC especificada. ML-KEM/ML-DSA no están implementados como criptografía poscuántica operativa; el runtime debe rechazar o declarar no soportado lo que no implementa. No se predicen fechas CRQC ni se afirma capacidad cuántica.
 
-### Notificaciones, correo y cron
+### Notificaciones, correo, sonidos y cron
 
-Las notificaciones in-app del foro existen desde la migración 0026. La misión añadió preferencias persistidas y outbox de correo en `0048_notification_preferences_email_outbox.sql`, UI de preferencias, marcado por ítem, despachador cron protegido por `CRON_SECRET` y envío Resend fail-closed: sin clave/dominio verificado responde error declarado, nunca éxito fingido. `vercel.json` declara crons diarios de evolución y notificaciones; su ejecución productiva no está verificada para el SHA actual.
+Las notificaciones in-app del foro existen desde la migración 0026. La misión añadió preferencias persistidas y outbox de correo en `0048_notification_preferences_email_outbox.sql`, UI de preferencias, marcado por ítem, despachador cron protegido por `CRON_SECRET` y envío Resend fail-closed: sin clave/dominio verificado responde error declarado, nunca éxito fingido. La preferencia de sonido de notificaciones se persiste con la migración `0057`, se elige en `components/forum/notification-sound-settings.tsx` y se reproduce con `lib/notifications/sound-engine.ts` sobre archivos de `public/sounds/`. `vercel.json` declara crons diarios de evolución y notificaciones; su ejecución productiva no está verificada para el SHA actual.
 
 ### Marketplace, membresías y economía
 
@@ -225,6 +304,10 @@ Membresías y Stripe están cableados con puertas de aprobación legal, fiscal, 
 ### Adjuntos del 13 de diciembre
 
 Los 16 adjuntos quedaron implementados o reconciliados sin duplicar lo que ya existía: registro de fuentes con procedencia, journal MSR nativo corregido, CROWN/scratchpad/operations gates, ProgramGen, riesgo on-spend, puerta formal/Lean como verificador de recibos, auditoría HCU A1–A7, API `POST /api/v1/attachments/evaluate`, registro `GET` y página `/investigacion/adjuntos`. Papers de terceros y CV no se redistribuyen; inferencia MapAnything, Lean ejecutado, Zephyr en placa y PQC siguen especificados o experimentales según el documento de adjuntos.
+
+### Cobertura y auditoría de capacidades
+
+`config/coverage/tamv-capability-coverage.v1.json` es el registro canónico de cobertura y evidencia por capacidad; `docs/audits/TAMV-CAPABILITY-COVERAGE-MASTER-2026-12-18.md` es su lectura maestra. Ambos se validan con `pnpm coverage:check`. Es una línea base de auditoría: no es certificación de producción ni sustituye las rúbricas de este README.
 
 ### Servicios auxiliares y subproyectos
 
@@ -243,9 +326,9 @@ Los 16 adjuntos quedaron implementados o reconciliados sin duplicar lo que ya ex
 
 ## Datos, corpus y migraciones
 
-El corpus Isabella/ORION se genera desde documentos versionados y derivados reproducibles. La regeneración de presentación y corpus debe hacerse en orden canónico con `pnpm derived:build` y verificarse con `pnpm derived:check`; si una rama cambia documentos fuente, los derivados pueden derivar y CI debe marcarlo. El conteo histórico de 1.828/1.829 documentos depende del corte y de la regeneración; no certifica verdad, derechos ni cobertura completa.
+El corpus Isabella/ORION se genera desde documentos versionados y derivados reproducibles; al corte contiene **1.855 documentos** en `data/isabella/corpus.json`. La regeneración de presentación y corpus debe hacerse en orden canónico con `pnpm derived:build` y verificarse con `pnpm derived:check`; si una rama cambia documentos fuente, los derivados pueden derivar y CI debe marcarlo. El corpus incluye las 4 imágenes de marca, las guías de audio y los documentos de Undermind como fuentes versionadas; el conteo no certifica verdad, derechos ni cobertura completa. El corpus de investigación de Undermind (`data/isabella/research-corpus.jsonl`) es un producto separado, con procedencia y `training.eligible: false`.
 
-Migraciones: **61 archivos** de `0000` a `0057`. Hitos recientes: `0045` M.U.O., `0046` leases de outbox MSR, `0047` runtime heptafederado, dos `0048` (CITEMESH y notificaciones), `0049` capacidades de nodo federado, `0050` marketplace, `0051` sesiones de agente, `0052` estado autorizado de recibos MSR, `0053` auditoría de retención MSR, `0055` gobernanza MLOps de Isabella, `0056` vínculo de artefacto nativo y `0057` preferencias de sonido de notificaciones. Existen colisiones históricas de prefijo en `0016`, `0017`, `0031` y `0048`; están registradas como excepciones o deben reconciliarse en el contrato antes de promover. No renombres migraciones aplicadas para hacer pasar un chequeo: el historial y los checksums mandan.
+Migraciones: **61 archivos** de `0000` a `0057`. Hitos recientes: `0045` M.U.O., `0046` leases de outbox MSR, `0047` runtime heptafederado, dos `0048` (CITEMESH y notificaciones), `0049` capacidades de nodo federado, `0050` marketplace, `0051` sesiones de agente, `0052` estado autorizado de recibos MSR, `0053` auditoría de retención MSR, `0055` gobernanza MLOps de Isabella, `0056` vínculo de artefacto nativo y `0057` preferencias de sonido de notificaciones. Existen colisiones históricas de prefijo en `0016`, `0017`, `0031` y `0048`; están registradas como excepciones o deben reconciliarse en el contrato antes de promover (ver [excepciones de secuencia de migraciones](docs/audits/migration-sequence-exceptions.md)). No renombres migraciones aplicadas para hacer pasar un chequeo: el historial y los checksums mandan.
 
 El migrador despoja control transaccional de nivel superior para preservar atomicidad migración+tracker sin reescribir historial. Aun así, aplicar a producción exige destino exacto, respaldo, preflight, plan revisado, ventana y rollback/forward-repair. **Migraciones aplicadas a la base productiva actual: no verificado.**
 
@@ -318,7 +401,7 @@ Revisado el 2026-12-18. **50 funciones**: 38 construidas (**76 %**), de ellas 8 
 | Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
 <!-- functional-status:end -->
 
-Nota de vigencia: ese inventario es anterior a notificaciones por correo, runtime federado fusionado, malla nativa y CITEMESH. Strictly-wins impide subirlo sin reauditar cada función; también impide usarlo como estado actual completo. La fila histórica de correo/push, por ejemplo, ya no describe todo el código de notificaciones, pero push productivo sigue sin verificarse.
+Nota de vigencia: ese inventario es anterior a notificaciones por correo, runtime federado fusionado, malla nativa, CITEMESH, sonidos de notificación, narración bilingüe, imágenes de marca, consentimiento legible, grafo 3D y puente Undermind. Strictly-wins impide subirlo sin reauditar cada función; también impide usarlo como estado actual completo. La fila histórica de correo/push, por ejemplo, ya no describe todo el código de notificaciones, pero push productivo sigue sin verificarse.
 
 ## Avance real y rúbricas de producción y despliegue
 
@@ -334,6 +417,10 @@ No hay un único porcentaje honesto de “TAMV terminado”. Hay rúbricas disti
 | Capacidades Isabella implementadas | 3 / 20 | **15 %** | Registro revisado 2026-12-10; 12 parciales, 5 no implementadas |
 | MLOps Isabella: archivos del runtime auditados sin violaciones AST | 22 / 22 | **100 % de esa suite** | `pnpm isabella:ml:static-audit`; heurística local, no certificación |
 | MLOps Isabella: pruebas automatizadas del runtime ML | 64 / 64 | **100 % de esa suite** | 12 suites ML y de gobernanza relacionadas (`isabella-*ml*`, `isabella-aibom`, `isabella-hepta-vote`, `isabella-svp-gate`, `isabella-static-audit`); corrida local, no producción |
+| Medios y narración: pruebas automatizadas | 12 / 12 | **100 % de esa suite** | `tests/section-audio-guides.test.mjs` y `tests/media-distribution-contract.test.mjs`; `pnpm media:check` con `ok: true`; corrida local |
+| Imágenes de marca publicadas | 4 / 4 | **100 % de esa suite** | `public/brand/*.webp` con alt bilingüe y descripción por voz; no pruebas de producción |
+| Guías de audio registradas | 46 rutas | **inventario, no porcentaje** | `lib/section-audio-guides.ts`; cada ruta con página real que la monta |
+| Puente Undermind: conexión viva | 0 / 1 | **0 %** | Adaptador implementado; endpoint y credencial no configurados ni verificados |
 | Preparación verificable desde el repo | 65 / 100 | **65 %** | Scorecard versionado; suelo defendible |
 | Preparación declarada sin ejecución comprobable | 15 / 100 | **15 %** | No suma como verificado |
 | Preparación desconocida por sistema vivo | 20 / 100 | **20 %** | Requiere CI, BD, staging/producción o secretos |
@@ -359,12 +446,13 @@ Para declarar desplegado el commit candidato deben cumplirse las ocho compuertas
 7. Restauración de respaldo probada en entorno desechable.
 8. Alertas, incidentes y rollback/forward-repair ejercitados o aprobados con operador.
 
-Al corte ninguna consta completa para `633a340`. Hubo smoke HTTP histórico 11/11 el 2026-12-04 para `b062e18`; es evidencia histórica, no del SHA actual. Por eso el despliegue actual verificado es 0 %, aunque exista código de despliegue, `vercel.json`, preview histórico o portal enlazado.
+Al corte ninguna consta completa para `07ce0e63`. Hubo smoke HTTP histórico 11/11 el 2026-12-04 para `b062e18`; es evidencia histórica, no del SHA actual. Por eso el despliegue actual verificado es 0 %, aunque exista código de despliegue, `vercel.json`, preview histórico o portal enlazado.
 
 ### Qué subiría cada cifra
 
 - El inventario funcional sube solo reauditorando función por función y actualizando `data/production/functional-status.json` con evidencia. La revisión del 18 de diciembre añadió 12 funciones ML: 2 quedaron en «pruebas automatizadas» y 10 en «requiere configurar servicio externo»; ninguna se declaró comprobada en servidor local ni en producción.
 - La rúbrica de MLOps Isabella sube solo con una corrida nueva de `pnpm isabella:ml:static-audit` y de las suites `tests/isabella-*ml*.test.mjs` sobre el commit candidato; no se hereda de esta corrida local.
+- La rúbrica de medios y narración sube con una corrida nueva de `pnpm media:check` y de las dos suites de medios sobre el commit candidato; publicar una imagen no la convierte en evidencia de producción.
 - El scorecard sube cuando controles declarados/desconocidos pasan a verificados con ejecución remota o sistema vivo.
 - CI sube a 100 % de la rúbrica solo con todos los checks aplicables en success sobre el candidato; skipped no cuenta como success.
 - Federación viva sube por heartbeat reciente por dominio: 1/7, 2/7, etc.; `operational=true` exige 7/7.
@@ -374,7 +462,7 @@ Al corte ninguna consta completa para `633a340`. Hubo smoke HTTP histórico 11/1
 
 ### Cableado y fail-closed
 
-Están cableados en código, con niveles distintos de prueba: web institucional, foro/comunidad, investigación/enciclopedia, Isabella local, SVP, MSR/BookPI, HCU, notificaciones con outbox, adjuntos, marketplace sin checkout, control plane federado, malla firmada, CITEMESH y servicios auxiliares. Fail-closed significa que, sin base de datos, secreto, proveedor, flag, clave o heartbeat, la superficie debe declarar indisponibilidad o rechazar; no debe fingir éxito, datos, pago, inferencia, nodo vivo ni despliegue.
+Están cableados en código, con niveles distintos de prueba: web institucional, foro/comunidad, investigación/enciclopedia, Isabella local, SVP, MSR/BookPI, HCU, notificaciones con outbox y sonidos, adjuntos, marketplace sin checkout, control plane federado, malla firmada, CITEMESH, medios de marca con narración bilingüe, consentimiento legible y protección de menores, grafo 3D y servicios auxiliares. Fail-closed significa que, sin base de datos, secreto, proveedor, flag, clave o heartbeat, la superficie debe declarar indisponibilidad o rechazar; no debe fingir éxito, datos, pago, inferencia, nodo vivo ni despliegue. El motor de voz usa la API del navegador: si el navegador no la ofrece, la guía permanece como texto visible y no se simula audio.
 
 Deuda y límites vigentes:
 
@@ -382,9 +470,10 @@ Deuda y límites vigentes:
 - `services/isabella` es enorme y parte queda fuera del typecheck raíz/CI principal; su licencia propietaria exige trato separado.
 - Cuatro implementaciones MSR/BookPI y múltiples canonicalizadores requieren convergencia.
 - Taxonomía federada única sin decidir; CROWN sin fórmula final aprobada; catálogo de membresías y precios requieren decisión y revisión legal/fiscal antes de checkout live.
-- Media: slots pendientes y guardas de integridad deliberadas; no se fabrican retratos, capturas, audios o videos como evidencia.
-- Permiso `workflows` de la app GitHub: jobs locales de latido-g/MSR no pudieron subirse por 403 en la misión; patch o permiso siguen siendo compuerta.
-- PR #38 abierto al corte; no forma parte de `main` analizado.
+- Media: las 4 imágenes de marca están publicadas, pero quedan slots de imagen, video y audio pendientes con guardas de integridad deliberadas; no se fabrican retratos, capturas, audios o videos como evidencia.
+- Undermind: adaptador y validadores implementados; endpoint, credencial, instalación en runtime de producción y smoke en vivo siguen pendientes.
+- Voz: la narración bilingüe no es un servicio de audio pregrabado; depende de las voces que ofrezca cada navegador y sistema operativo.
+- Permiso `workflows` de la app GitHub y PR abiertos siguen siendo compuerta.
 - Los PR #35 y #37 se fusionaron con checks en failure registrados; por tanto `main` actual no se declara CI integral verde hasta una corrida completa verde del candidato.
 
 ### Cadena de evidencia
@@ -427,6 +516,8 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm derived:check
+pnpm media:check
+pnpm coverage:check
 pnpm readiness:scorecard:check
 pnpm msr:v2:vectors:check
 pnpm isabella:ml-eval
@@ -434,7 +525,7 @@ pnpm isabella:ml:static-audit
 pnpm isabella:static-audit
 ```
 
-Comandos adicionales según frente: `pnpm smoke:pages`, `pnpm smoke:forum`, `pnpm routes:inventory`, `pnpm progress:report`, `pnpm release:gates`, `pnpm security:secrets`, `pnpm audit:gaps`, `pnpm media:check`, `pnpm hepta:mesh:test`, `pnpm deploy:verify:check`. Ejecutarlos es evidencia de esa corrida y ese checkout; este README no afirma que acaban de pasar sobre un SHA distinto.
+Comandos adicionales según frente: `pnpm smoke:pages`, `pnpm smoke:forum`, `pnpm routes:inventory`, `pnpm progress:report`, `pnpm release:gates`, `pnpm security:secrets`, `pnpm audit:gaps`, `pnpm hepta:mesh:test`, `pnpm deploy:verify:check`, `pnpm research:corpus:validate`, `pnpm research:claim-ledger:validate`, `pnpm undermind:hash`. Ejecutarlos es evidencia de esa corrida y ese checkout; este README no afirma que acaban de pasar sobre un SHA distinto.
 
 ### Base de datos y migraciones
 
@@ -461,7 +552,7 @@ No ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato d
 
 ### Variables de entorno
 
-`.env.example` documenta **183 nombres únicos**. No se publican valores. Grupos principales:
+`.env.example` documenta **185 nombres únicos** y `pnpm env:check` verifica que no haya variables sin documentar, duplicadas ni documentadas sin uso. No se publican valores. Grupos principales:
 
 | Grupo | Nombres representativos | Uso |
 |---|---|---|
@@ -474,6 +565,7 @@ No ejecutes `database/base-schema.sql` junto con migraciones. Revisa [contrato d
 | Isabella ML/MLOps | `ISABELLA_ML_TRAIN_TOKEN`, `ISABELLA_ML_REVIEW_TOKEN`, `ISABELLA_ML_INFERENCE_TOKEN`, `ISABELLA_ML_WORKER_TOKEN`, `ISABELLA_ML_REVIEWER_ID`, `ISABELLA_ML_SIGNING_PRIVATE_KEY_PEM`, `ISABELLA_ML_AIBOM_SIGNER_PUBLIC_KEY_HEX`, `ISABELLA_ML_AIBOM_SIGNING_PRIVATE_KEY_PEM`, `ISABELLA_ML_STATIC_AUDIT_VERIFIED`, `ISABELLA_ML_STATIC_AUDIT_SHA256`, `ISABELLA_ML_ACTOR_PUBLIC_KEY_HEX`, `ISABELLA_WATERMARK_PUBLIC_KEY_HEX`, `ISABELLA_WATERMARK_SIGNING_PRIVATE_KEY_PEM` | Tokens, firmas, AIBOM, atestación y actor MSR v2 |
 | Federación | `TAMV_FEDERATION_CONTROL_PLANE_URL`, `TAMV_F1_NODE_PRIVATE_KEY_FILE` … `TAMV_F7_NODE_PRIVATE_KEY_FILE`, `TAMV_KNOWLEDGE_EXECUTOR_URL` | Nodos F1–F7 y F4 |
 | CITEMESH | `CITEMESH_JOIN_TOKEN_SECRET`, `CITEMESH_CONTROL_PLANE_SECRET`, `CITEMESH_SFU_ORIGINS` | Salas, SFU y orígenes |
+| Investigación | `UNDERMIND_SYNC_URL`, `UNDERMIND_SYNC_TOKEN` | Exportación HTTPS de Undermind; solo secretos de GitHub Actions, nunca en el repo |
 | Pagos | `TAMV_BILLING_MODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, banderas legales/fiscales | Checkout solo con aprobación |
 | Operación | `CRON_SECRET`, `TAMV_INTERNAL_API_TOKEN`, `TAMV_ADMIN_BOOTSTRAP_TOKEN`, `GITHUB_WEBHOOK_SECRET` | Cron, APIs internas y webhooks |
 | Integraciones | `FIGSHARE_API_TOKEN`, `REDHAT_CLIENT_ID`, `REDHAT_CLIENT_SECRET`, `LATIDO_G_TOKEN` | Puentes opcionales |
@@ -492,6 +584,12 @@ Los secretos productivos viven en el gestor de la plataforma. Las claves privada
 | `pnpm db:preflight` / `pnpm db:migrate:plan` | Preflight y plan de migraciones |
 | `pnpm db:migrate:apply` | Aplicación autorizada de migraciones |
 | `pnpm derived:build` / `pnpm derived:check` | Regenera/verifica presentación y corpus en orden |
+| `pnpm presentation:build` / `pnpm presentation:check` | Genera/verifica la presentación ejecutiva de 5 páginas |
+| `pnpm media:check` | Valida el inventario de medios: 25 imágenes, 12 videos, 1 audio |
+| `pnpm coverage:check` | Valida la matriz canónica de cobertura de capacidades |
+| `pnpm undermind:sync` | Sincroniza el bundle HTTPS de Undermind (fail-closed, requiere secretos) |
+| `pnpm undermind:import` / `pnpm undermind:hash` | Importa conocimiento e indexa hashes de fuentes de Undermind |
+| `pnpm research:corpus:validate` / `pnpm research:claim-ledger:validate` | Valida corpus de investigación y registro de afirmaciones |
 | `pnpm readiness:scorecard:json` | Marcador de preparación en JSON |
 | `pnpm release:gates` | Estado de puertas de release |
 | `pnpm isabella:ml-eval` | Arnés de evaluación ML Isabella |
@@ -514,19 +612,19 @@ Los secretos productivos viven en el gestor de la plataforma. Las claves privada
 | Ruta | Responsabilidad |
 |---|---|
 | `app/` | Páginas y Route Handlers Next.js |
-| `components/` | Interfaz, visualización, foro, HCU, Isabella, CITEMESH y marketplace |
-| `lib/` | Dominio, seguridad, datos, gobernanza, Isabella, MSR, federación y notificaciones |
+| `components/` | Interfaz, medios por sección, narración, visualización, grafo 3D, foro, HCU, Isabella, CITEMESH y marketplace |
+| `lib/` | Dominio, seguridad, datos, gobernanza, Isabella, MSR, federación, notificaciones, sonidos y guías de audio |
 | `migrations/` | 61 migraciones SQL versionadas |
 | `data/` | Corpus, registros, producción, operaciones y conocimiento |
 | `docs/` | 311 documentos Markdown de arquitectura, operación, investigación y auditoría |
-| `scripts/` | Migraciones, derivados, evidencia, seguridad, smoke e inventario |
-| `tests/` | 266 archivos de test raíz |
+| `scripts/` | Migraciones, derivados, evidencia, seguridad, smoke, Undermind e inventario |
+| `tests/` | 267 archivos de test raíz |
 | `services/federation-node/` | Agente F1–F7 |
 | `services/citemesh-sfu/` | SFU mediasoup |
 | `services/isabella/` | Runtime Isabella propietario |
 | `services/latido-g/` | Servicio latido |
 | `tamv-msr/`, `native/`, `edge/` | Piloto MSR, journal C y borde |
-| `public/` | Marca, imágenes, OpenAPI y activos públicos |
+| `public/` | Marca (`public/brand/`), imágenes, sonidos, OpenAPI y activos públicos |
 | `WEBINSTITUCIONAL-TAMVONLINE/` | Sitio institucional estático separado |
 
 ## Documentación canónica
@@ -540,6 +638,11 @@ Los secretos productivos viven en el gestor de la plataforma. Las claves privada
 - [ML nativo Isabella](docs/architecture/isabella-native-ml-runtime.md)
 - [MLOps soberano de Isabella](docs/architecture/isabella-mlops-governance.md)
 - [SVP y auditoría estática](docs/architecture/isabella-svp-static-audit.md)
+- [Puente Undermind y corpus de Isabella](docs/research/undermind/LIVE-SYNC-AND-ISABELLA-CORPUS.md)
+- [Registro de afirmaciones Undermind](docs/research/undermind/CLAIM-LEDGER-IMPLEMENTATION.md)
+- [Matriz maestra de cobertura](docs/audits/TAMV-CAPABILITY-COVERAGE-MASTER-2026-12-18.md)
+- [Excepciones de secuencia de migraciones](docs/audits/migration-sequence-exceptions.md)
+- [Presentación ejecutiva](docs/presentation/tamv-executive-brief.html)
 - [MSR v2](docs/architecture/msr-v2.md)
 - [API transaccional MSR](docs/architecture/msr-v2-transactional-api.md)
 - [Adjuntos implementados](docs/adjuntos-implementacion-2026-12-13.md)
@@ -553,20 +656,20 @@ Los secretos productivos viven en el gestor de la plataforma. Las claves privada
 
 ## Bloqueos exactos para producción y despliegue
 
-1. **Vercel/proyecto:** el conector disponible ve un equipo con 0 proyectos; no se puede verificar despliegue ni SHA servido desde aquí. Edwin debe confirmar cuenta/equipo/proyecto o conectar el correcto.
+1. **Vercel/proyecto:** el conector disponible no permite verificar despliegue ni SHA servido desde aquí. Edwin debe confirmar cuenta/equipo/proyecto o conectar el correcto.
 2. **CI del candidato:** `main` actual incorpora merges con checks en failure; hace falta corrida integral verde sobre el SHA candidato exacto.
-3. **Base productiva:** destino, respaldo, preflight, aplicación de migraciones hasta 0050 y restauración probada no constan.
-4. **Secretos:** Resend/dominio, `CRON_SECRET`, AI Gateway/modelo, M.U.O., claves Ed25519 productivas, CITEMESH, Stripe y OAuth deben configurarse y probarse sin exponer valores.
+3. **Base productiva:** destino, respaldo, preflight, aplicación de migraciones hasta 0057 y restauración probada no constan.
+4. **Secretos:** Resend/dominio, `CRON_SECRET`, AI Gateway/modelo, M.U.O., claves Ed25519 productivas, CITEMESH, Stripe, OAuth y Undermind deben configurarse y probarse sin exponer valores.
 5. **Federación viva:** registrar 7 claves públicas, desplegar agentes, observar heartbeats 7/7, activar F5 solo con flag/modelo/token y resolver ejecutor F4.
 6. **CITEMESH vivo:** DNS/TLS/WSS, UDP, orígenes SFU, secretos y llamada real entre regiones.
 7. **Operación:** staging smoke, producción smoke del SHA, alertas, incidentes, rollback/forward-repair y operador responsable.
-8. **Decisiones:** taxonomía federada única, CROWN, catálogo/precios y aprobaciones legales/fiscales de cobro, slots de media y frecuencia/alcance de cron.
+8. **Decisiones:** taxonomía federada única, CROWN, catálogo/precios y aprobaciones legales/fiscales de cobro, slots de media pendientes y frecuencia/alcance de cron.
 9. **Permiso workflows:** conceder permiso a la app GitHub o aplicar el patch de CI guardado fuera del repo.
-10. **PR #38:** revisar/fusionar o cerrar; mientras siga abierto no forma parte de `main`.
+10. **PR abiertos:** revisar/fusionar o cerrar; mientras sigan abiertos no forman parte de `main`.
 
 ## Licencias, uso y contribución
 
-Este es un **licenciamiento híbrido por alcance**. El software original se ofrece bajo Apache-2.0 según [LICENSE](LICENSE); la documentación propia usa CC BY 4.0 según [LICENSE-DOCS](LICENSE-DOCS); ODbL-1.0 solo aplica a datasets identificados expresamente y liberados con manifiesto; `services/isabella/` es propietario, todos los derechos reservados, y no se ofrece como open-source. Los activos de terceros conservan sus avisos y condiciones. Revisa [LICENSES.md](LICENSES.md) y [LICENSES/README.md](LICENSES/README.md) antes de reutilizar o redistribuir.
+Este es un **licenciamiento híbrido por alcance**. El software original se ofrece bajo Apache-2.0 según [LICENSE](LICENSE); la documentación propia usa CC BY 4.0 según [LICENSE-DOCS](LICENSE-DOCS); ODbL-1.0 solo aplica a datasets identificados expresamente y liberados con manifiesto; `services/isabella/` es propietario, todos los derechos reservados, y no se ofrece como open-source. Los activos de terceros conservan sus avisos y condiciones. Revisa [LICENSES.md](LICENSES.md) y [LICENSES/README.md](LICENSES/README.md) antes de reutilizar o redistribuir. Las imágenes de marca en `public/brand/` son arte del proyecto y se rigen por la misma política de licenciamiento híbrido; su texto alternativo y su descripción por voz forman parte de la documentación.
 
 Los perfiles, DOI y referencias de indexación no se interpretan como certificación de OpenAIRE ni como aval institucional. La referencia al Servidor MCP de investigación alphaXiv describe una superficie técnica documentada; no acredita credenciales, conexión activa ni despliegue.
 

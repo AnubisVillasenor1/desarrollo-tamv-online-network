@@ -223,6 +223,12 @@
   font-size: .68rem;
   line-height: 1.5;
 }
+.mediaAudio {
+  padding: 0 1rem .75rem;
+}
+.mediaAudio :global(.section-audio-guide) {
+  margin-block: 0;
+}
 .mediaCredit a, .publicationNote a {
   color: #17324a;
   font-weight: 700;
