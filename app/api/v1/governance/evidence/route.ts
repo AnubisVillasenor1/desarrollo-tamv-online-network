@@ -8,7 +8,18 @@ import { JsonlEvidenceGraphStore, type EvidenceNodeInput, EVIDENCE_NODE_KINDS, E
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function getStore() {
+type Store = {
+  verify: () => Promise<any> | any;
+  readAll: () => Promise<any[]> | any[];
+  append: (input: EvidenceNodeInput, at?: string) => Promise<any> | any;
+};
+
+async function getStore(): Promise<Store> {
+  const mode = (process.env.TAMV_EVIDENCE_GRAPH_STORE?.trim() || "file").toLowerCase();
+  if (mode === "db") {
+    const mod = await import("@/lib/evidence/graph-db");
+    return new mod.PgEvidenceGraphStore();
+  }
   const file = process.env.TAMV_EVIDENCE_GRAPH_FILE?.trim() || "./data/security/evidence-graph.jsonl";
   return new JsonlEvidenceGraphStore(path.resolve(file));
 }
@@ -30,14 +41,18 @@ export async function GET(request: Request) {
   if (rateLimitResponse) return rateLimitResponse;
   if (!authorize(request)) return apiError("Unauthorized", 401);
 
-  const store = getStore();
-  const verification = store.verify();
-  if (!verification.ok) {
-    return NextResponse.json({ ok: false, verification }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  try {
+    const store = await getStore();
+    const verification = await store.verify();
+    if (!verification.ok) {
+      return NextResponse.json({ ok: false, verification }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    }
+    const records = await store.readAll();
+    const tail = records.slice(-20).map((r: any) => ({ id: r.id, kind: r.kind, ref: r.ref, title: r.title, status: r.status, at: r.at, hash: r.hash, sealed: Boolean(r.integrity?.signature) }));
+    return NextResponse.json({ ok: true, verification, count: records.length, tail }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return apiError("Evidence graph unavailable", 503);
   }
-  const records = store.readAll();
-  const tail = records.slice(-20).map((r) => ({ id: r.id, kind: r.kind, ref: r.ref, title: r.title, status: r.status, at: r.at, hash: r.hash, sealed: Boolean(r.integrity?.signature) }));
-  return NextResponse.json({ ok: true, verification, count: records.length, tail }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
@@ -66,10 +81,10 @@ export async function POST(request: Request) {
   if (!EVIDENCE_STATUSES.includes(record.status)) return apiError("Invalid status", 400);
 
   try {
-    const store = getStore();
-    const existing = store.verify();
+    const store = await getStore();
+    const existing = await store.verify();
     if (!existing.ok) return NextResponse.json({ ok: false, error: "EVIDENCE_CHAIN_INVALID", verification: existing }, { status: 409, headers: { "Cache-Control": "no-store" } });
-    const appended = store.append(record);
+    const appended = await store.append(record);
     return NextResponse.json({ ok: true, record: { id: appended.id, hash: appended.hash, prevHash: appended.prevHash, at: appended.at, sealed: Boolean(appended.integrity?.signature) } }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     return apiError(err instanceof Error ? err.message : "Could not append evidence", 400);

@@ -1,0 +1,76 @@
+import { pool } from "../db/index.ts";
+import { buildNode, verifyChain, sealNode, type EvidenceNodeInput, type EvidenceNodeRecord } from "./graph.ts";
+import { getIntegrityKeyId, getIntegrityPrivateKeyPem } from "../security/integrity-env.ts";
+
+function rowToRecord(row: any): EvidenceNodeRecord {
+  return {
+    id: row.id,
+    kind: row.kind,
+    ref: row.ref,
+    title: row.title,
+    status: row.status,
+    actor: row.actor ?? undefined,
+    metadata: row.metadata ?? undefined,
+    at: new Date(row.at).toISOString(),
+    prevHash: row.prev_hash,
+    hash: row.hash,
+    integrity: row.integrity_alg ? {
+      alg: row.integrity_alg,
+      digest: row.integrity_digest,
+      signature: row.integrity_signature ?? null,
+      keyId: row.integrity_key_id ?? null,
+      signedAt: row.integrity_signed_at ? new Date(row.integrity_signed_at).toISOString() : new Date(row.at).toISOString(),
+    } : undefined,
+  } as EvidenceNodeRecord;
+}
+
+export class PgEvidenceGraphStore {
+  async readAll(limit = 500): Promise<EvidenceNodeRecord[]> {
+    const res = await pool.query(
+      `SELECT id, kind, ref, title, status, actor, metadata, at, prev_hash, hash,
+              integrity_alg, integrity_digest, integrity_signature, integrity_key_id, integrity_signed_at
+         FROM public.bookpi_evidence_nodes
+         ORDER BY at ASC, id ASC
+         LIMIT $1`,
+      [limit],
+    );
+    return res.rows.map(rowToRecord);
+  }
+
+  async append(input: EvidenceNodeInput, at = new Date().toISOString()): Promise<EvidenceNodeRecord> {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const prev = await client.query(
+        `SELECT hash FROM public.bookpi_evidence_nodes ORDER BY at DESC, id DESC LIMIT 1 FOR UPDATE`,
+      );
+      const prevHash = prev.rows[0]?.hash ?? "GENESIS";
+      const base = buildNode(input, prevHash, at);
+      const priv = getIntegrityPrivateKeyPem();
+      const record = priv ? sealNode(base, { privateKeyPem: priv, keyId: getIntegrityKeyId(), signedAt: at }) : base;
+      await client.query(
+        `INSERT INTO public.bookpi_evidence_nodes
+          (id, kind, ref, title, status, actor, metadata, at, prev_hash, hash, integrity_alg, integrity_digest, integrity_signature, integrity_key_id, integrity_signed_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+        [
+          record.id, record.kind, record.ref, record.title, record.status, record.actor ?? null,
+          record.metadata ?? null, record.at, record.prevHash, record.hash,
+          record.integrity?.alg ?? null, record.integrity?.digest ?? null, record.integrity?.signature ?? null,
+          record.integrity?.keyId ?? null, record.integrity?.signedAt ?? null,
+        ],
+      );
+      await client.query("COMMIT");
+      return record;
+    } catch (err) {
+      try { await client.query("ROLLBACK"); } catch { /* ignore */ }
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  async verify(limit = 5000): Promise<{ ok: true; count: number; head: string } | { ok: false; error: string }> {
+    const records = await this.readAll(limit);
+    return verifyChain(records);
+  }
+}
