@@ -63,7 +63,8 @@ Isabella está implementada como conjunto de módulos y rutas en este repositori
 - **Control y gobernanza:** `policy-evaluator.ts`, `agent-capability-policy.ts`, `governance.ts`, `svp-gate.ts`, `svp-execution-gate.ts`, `static-audit.ts`.
 - **Runtime y conocimiento:** `api.ts`, `research-corpus.ts`, `literary-engine.ts`, `biblio-graph/`, `orion.ts`, `lumen.ts`, `mnemos.ts`, `latido.ts`.
 - **MLOps:** `mlops-store.ts`, `mlops-policy.ts`, `mlops-crypto.ts`, `mlops-metrics.ts`, `mlops-worker.ts`, `aibom-generator.ts`, `drift-detector.ts`.
-- **API:** `app/api/isabella/` y `app/api/v1/isabella/` (chat, predict, train, evaluate, drift, registry, jobs, heartbeat, literary, etc.).
+- **HyperCore Turbo (preflight determinista):** `lib/hypercore/` + `lib/isabella/hypercore-bridge.ts` + rutas `app/api/v1/isabella/hypercore/*` (analyze/health/metrics). Aporta caché/verificación mecánica y ledger encadenado antes de rutas más costosas; no evalúa verdad factual ni sustituye gobernanza.
+- **API:** `app/api/isabella/` y `app/api/v1/isabella/` (chat, predict, train, evaluate, drift, registry, jobs, heartbeat, literary, hypercore, etc.).
 - **Persistencia:** migraciones Isabella/MLOps/runtime en `migrations/` (incluye `0055`, `0060` y relacionadas). Las colisiones/gaps históricos se manejan por contrato; no se fabrican migraciones faltantes.
 
 Límite: la presencia de código/rutas no equivale a modelo entrenado en producción, aprobación criptográfica externa ni operación productiva verificada.

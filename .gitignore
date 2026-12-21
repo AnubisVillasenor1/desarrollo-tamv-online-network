@@ -57,3 +57,6 @@ __pycache__/
 # Generated from an authenticated Undermind export; never commit private source bundles or generated retrieval artifacts.
 /data/isabella/research-corpus.jsonl
 /data/research/undermind/sync-report.json
+
+# Isabella HyperCore local ledger (runtime data)
+data/isabella-hypercore-ledger.jsonl

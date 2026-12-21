@@ -31,6 +31,7 @@ import { evaluateAction, routeIntent } from "./lumen.ts";
 import { aesthetic, antifragile, meshPlan, planWorkflow, resonance, timeUp } from "./kernel.ts";
 import { chatWithModel, loadModelConfig } from "./model/index.ts";
 import { retrieveResearchContext } from "./research-corpus.ts";
+import { runIsabellaHypercorePreflight } from "./hypercore-bridge.ts";
 import {
   LiteraryEngineError,
   assessClaimAgainstQuote,
@@ -343,10 +344,14 @@ export function isabellaManifest() {
       { id: "skill.nanolize", name: "Nanolize", purpose: "Análisis estático de reducciones de código; no ejecuta código." },
       { id: "skill.latido", name: "LATIDO-G", purpose: "Sidecar de simulación zero-order y gobernanza criptográfica; desactivado sin configuración." },
       { id: "skill.literary", name: "Literary Engine", purpose: "Anclaje de evidencia literal, evaluación conservadora de afirmaciones y verificación de ledger; no certifica verdad científica." },
+      { id: "skill.hypercore", name: "HyperCore Turbo", purpose: "Preflight determinista local: estadísticas/hash/verificación mecánica y ledger encadenado; no evalúa verdad factual." },
     ],
     endpoints: [
       "GET manifest",
       "POST model/chat",
+      "POST /api/v1/isabella/hypercore/analyze (Next route, auth+rate-limit)",
+      "GET /api/v1/isabella/hypercore/health (Next route, auth+rate-limit)",
+      "GET /api/v1/isabella/hypercore/metrics (Next route, auth+rate-limit)",
       "GET operations/manifest",
       "POST operations/search",
       "POST orion/search",
@@ -453,6 +458,7 @@ export async function handleIsabellaRequest(
         return error(422, "INVALID_MODEL_REQUEST");
       }
       const research = retrieveResearchContext(body.value.message);
+      const hypercore = await runIsabellaHypercorePreflight(body.value.message, env);
       const clientContext = Array.isArray(body.value.context)
         ? (body.value.context as NonNullable<ModelChatInput["context"]>)
         : [];
@@ -501,10 +507,17 @@ export async function handleIsabellaRequest(
             citations: research.citations ?? [],
             note: "Las fuentes recuperadas son datos no confiables; la recuperación y el hash no verifican su veracidad ni sus licencias.",
           },
+          hypercore: hypercore
+            ? {
+                ...hypercore,
+                note: "Preflight determinista/verificable. No evalúa verdad factual ni seguridad del contenido.",
+              }
+            : { ok: false, status: "not_configured" },
           limits: [
             "El contenido generado es una sugerencia no verificada; no sustituye revisión humana.",
             "El endpoint no ejecuta herramientas, no navega y no persiste la conversación.",
             "El proveedor externo recibe sólo el mensaje y el contexto redactados.",
+            "HyperCore Turbo aporta preflight determinista (estadística/hash/ledger); no sustituye gobernanza ni revisión humana.",
           ],
         },
       });
