@@ -4,6 +4,7 @@ import { csvCell } from "@/lib/research/csv"
 import { getSiteOrigin } from "@/lib/seo"
 import { NextResponse } from "next/server"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 
 type OrcidAuthor = {
@@ -38,6 +39,8 @@ function orcidAuthor(orcid: string | null, authenticatedOrcid: string | null): O
 }
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-exports-research-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   try {
     const [projects, topics, proposals] = await Promise.all([
       getPublicProjects(),

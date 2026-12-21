@@ -6,10 +6,13 @@ import { makeProposalEventHash } from "@/lib/research/provenance"
 import { and, desc, eq } from "drizzle-orm"
 import { z } from "zod"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic"
 const consentSchema = z.object({ shareConsent: z.boolean() })
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-research-proposals-id-consent-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user) return apiError("Inicia sesión para actualizar el consentimiento.", 401)

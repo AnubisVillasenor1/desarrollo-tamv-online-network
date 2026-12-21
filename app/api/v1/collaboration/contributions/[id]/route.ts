@@ -14,9 +14,12 @@ import {
 } from "@/lib/collaboration/contributions"
 import { apiError, apiJson } from "@/lib/http"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-collaboration-contributions-id-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const principal = await requireCollaboratorRequest(request.headers)
   if (!principal) return apiError("Se requiere una sesión autenticada.", 401)
   const { id } = await context.params

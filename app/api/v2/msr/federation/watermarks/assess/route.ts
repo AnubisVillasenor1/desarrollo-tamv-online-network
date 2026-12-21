@@ -9,6 +9,7 @@ import {
   readFederationWriteBody,
 } from "@/lib/msr/v2/federation-http";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -23,6 +24,8 @@ const requestSchema = z.object({
  * Client-provided heights, epochs and attestations are never trusted.
  */
 export async function POST(request: Request): Promise<Response> {
+  const limited = await enforcePublicRateLimit(request, { scope: "v2-msr-federation-watermarks-assess-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   const input = await readFederationWriteBody(request, "msr-f-watermark-assess");
   if (input instanceof Response) return input;
 

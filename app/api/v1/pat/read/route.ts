@@ -8,6 +8,7 @@ import { applyMap } from "@/lib/pat/map";
 import { topK } from "@/lib/pat/retrieve";
 import { resolvePatJurisdiction } from "@/lib/compliance/pat-jurisdiction";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -16,6 +17,8 @@ function safeQuestion(value: unknown): string | null { if (typeof value !== "str
 function safeTopK(value: unknown): number { if (value === undefined) return 5; return typeof value === "number" && Number.isSafeInteger(value) && value >= 1 && value <= 10 ? value : 0; }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-pat-read-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   const auth = await authorizePatRequest(request, ["pat", "read"], ["member", "reviewer", "editor", "admin"]);
   if (!auth.ok) return auth.response;
   const body = await readPatJson(request, 262144); if (!body.ok) return body.response;

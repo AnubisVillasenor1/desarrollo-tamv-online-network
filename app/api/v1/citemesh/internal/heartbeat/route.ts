@@ -4,6 +4,7 @@ import { z } from "zod";
 import { pool } from "@/lib/db";
 import { resolveCitemeshSfuOrigins, validateCitemeshSfuEndpoint } from "@/lib/citemesh/sfu-origins";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -99,6 +100,8 @@ async function readLimitedText(request: Request): Promise<string> {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-citemesh-internal-heartbeat-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   const secret = process.env.CITEMESH_CONTROL_PLANE_SECRET;
   if (typeof secret !== "string" || secret.length < 32) {
     return problem(503, "CITEMESH_MONITORING_NOT_CONFIGURED", "El secreto de monitorización no está configurado.");

@@ -4,11 +4,14 @@ import { auth } from "@/lib/auth";
 import { isSameOriginRequest } from "@/lib/http";
 import { readFederationRuntimeStatus } from "@/lib/msr/v2/federation-runtime";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function GET(request: Request): Promise<Response> {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v2-msr-federation-status-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) {
     return NextResponse.json({ success: false, code: "ORIGIN_NOT_ALLOWED" }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }

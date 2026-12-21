@@ -11,10 +11,13 @@ import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError 
 import { communityApplicationReviewSchema } from "@/lib/validation"
 import { UUID_PATTERN } from "@/lib/validation/uuid"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-community-membership-id-review-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const moderator = await requireModeratorRequest(request.headers)
   if (!moderator) return apiError("No tienes permiso para revisar solicitudes comunitarias.", 403)

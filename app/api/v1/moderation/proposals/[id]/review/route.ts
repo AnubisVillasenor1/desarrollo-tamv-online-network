@@ -8,6 +8,7 @@ import { canReviewAppeal } from "@/lib/research/appeals"
 import { moderationSchema } from "@/lib/validation"
 import { and, desc, eq, inArray } from "drizzle-orm"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic"
 
 const targetStatus: Record<string, string | null> = {
@@ -21,6 +22,8 @@ const targetStatus: Record<string, string | null> = {
 }
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-moderation-proposals-id-review-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const moderator = await requireModeratorRequest(request.headers)
   if (!moderator) return apiError("No tienes permiso para revisar propuestas.", 403)

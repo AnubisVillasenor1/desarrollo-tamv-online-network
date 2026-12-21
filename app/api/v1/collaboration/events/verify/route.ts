@@ -2,9 +2,12 @@ import { canAdministerProject, hasActiveCollaboratorIdentity, requireCollaborato
 import { verifyCollaborationStream } from "@/lib/collaboration/store"
 import { apiError, apiJson } from "@/lib/http"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-collaboration-events-verify-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const principal = await requireCollaboratorRequest(request.headers)
   if (!principal) return apiError("Se requiere una sesión autenticada.", 401)
   if (!await hasActiveCollaboratorIdentity(principal.user.id)) {

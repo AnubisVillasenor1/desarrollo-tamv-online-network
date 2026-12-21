@@ -5,9 +5,13 @@ import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError 
 import { evidenceSchema } from "@/lib/validation"
 import { and, desc, eq } from "drizzle-orm"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-research-proposals-id-evidence-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user) return apiError("Inicia sesión para consultar las referencias.", 401)
   const { id: proposalId } = await context.params
@@ -39,6 +43,8 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 }
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-research-proposals-id-evidence-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user) return apiError("Inicia sesión para adjuntar una referencia.", 401)

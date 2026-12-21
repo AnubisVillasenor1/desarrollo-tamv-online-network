@@ -7,6 +7,7 @@ import {
   validateOrchestratorSnapshot,
 } from "@/lib/operations/orchestrator-snapshot"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -17,7 +18,9 @@ export const revalidate = 0
  * responde, la instantánea se publica con los campos en null/desconocido en
  * lugar de inventar valores.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-observability-orchestrator-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   let federationStatus: Array<Record<string, unknown>> | null = null
   try {
     federationStatus = await readFederationRuntimeStatus()

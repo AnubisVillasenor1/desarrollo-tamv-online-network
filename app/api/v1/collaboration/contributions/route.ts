@@ -10,9 +10,13 @@ import { appendCollaborationEvent } from "@/lib/collaboration/store"
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
 import { contributionCreateSchema } from "@/lib/validation"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-collaboration-contributions-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const principal = await requireCollaboratorRequest(request.headers)
   if (!principal) return apiError("Se requiere una sesión autenticada.", 401)
   if (!await hasActiveCollaboratorIdentity(principal.user.id)) return apiError("La identidad no está activa o no tiene el CLA vigente.", 403)
@@ -50,6 +54,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-collaboration-contributions-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const principal = await requireCollaboratorRequest(request.headers)
   if (!principal) return apiError("Se requiere una sesión autenticada.", 401)

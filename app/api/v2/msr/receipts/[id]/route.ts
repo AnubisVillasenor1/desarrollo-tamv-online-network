@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { msrReceipts } from "@/lib/db/schema/msr-v2";
 import { and, eq } from "drizzle-orm";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -21,6 +22,8 @@ function problem(status: number, code: string, detail: string) {
 }
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v2-msr-receipts-id-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   let session: Awaited<ReturnType<typeof auth.api.getSession>>;
   try {
     session = await auth.api.getSession({ headers: request.headers });

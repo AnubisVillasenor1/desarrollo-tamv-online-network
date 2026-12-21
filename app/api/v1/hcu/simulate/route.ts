@@ -10,6 +10,7 @@ import { getUserHcuGraph } from "@/lib/research/queries"
 import { simulationSchema } from "@/lib/validation"
 import { and, count, eq, gt, gte, lte } from "drizzle-orm"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic"
 
 const HCU_DAILY_LIMIT = 20
@@ -17,6 +18,8 @@ const HCU_USAGE_WINDOW_MS = 24 * 60 * 60 * 1000
 const HCU_RESERVATION_TTL_MS = 5 * 60 * 1000
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-hcu-simulate-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user) return apiError("Inicia sesión para ejecutar y guardar una simulación.", 401)

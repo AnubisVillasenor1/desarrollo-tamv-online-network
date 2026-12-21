@@ -1,10 +1,13 @@
 import { getTamvPassJwks, getTamvPassMetadata, isTamvPassEnabled } from "@/lib/tamv-pass/tokens";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function GET() {
+export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "tamv-pass-metadata-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isTamvPassEnabled()) {
     return Response.json(
       { error: "tamv_pass_disabled" },

@@ -13,6 +13,7 @@ import {
   SOURCE_REGISTRY, registryHash, validateSourceRegistry,
 } from "../../../../../lib/research/source-registry.ts";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -65,6 +66,8 @@ export function GET(request: Request): Response {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-attachments-evaluate-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   const denied = authorize(request);
   if (denied) return denied;
   const declared = Number(request.headers.get("content-length") ?? "0");

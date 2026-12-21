@@ -1,6 +1,7 @@
 import { pool } from "@/lib/db";
 import { isStrongSecret } from "@/lib/evolution-engine/auth";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,9 @@ export const dynamic = "force-dynamic";
  * indica si cada pieza está presente y operativa. El error del driver nunca se
  * devuelve en la respuesta; queda como estado acotado "error".
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "evolution-engine-health-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const checks: Record<string, string> = {};
   try {
     await pool.query("select 1 from evo_flags limit 1");

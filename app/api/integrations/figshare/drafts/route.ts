@@ -3,6 +3,7 @@ import { apiError, apiJson, readJsonBody, RequestBodyError } from "@/lib/http";
 import { authorizeFigshareAdmin } from "@/lib/integrations/figshare-auth";
 import { createFigshareClient, FigshareApiError } from "@/lib/integrations/figshare-private";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -15,6 +16,8 @@ const draftSchema = z.object({
 }).strict();
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "integrations-figshare-drafts-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   const denied = await authorizeFigshareAdmin(request, true);
   if (denied) return denied;
   let body: unknown;

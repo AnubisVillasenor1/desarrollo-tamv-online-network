@@ -3,6 +3,7 @@ import { probeDatabasePublicCounts, probeDatabaseReadiness } from "@/lib/db/read
 import { createSingleFlightTtlCache } from "@/lib/health"
 import { apiJson } from "@/lib/http"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -60,7 +61,9 @@ const toMb = (bytes: number) => Math.round((bytes / (1024 * 1024)) * 10) / 10
  * failed probes and null counts. Memory, uptime, and measuredAt remain specific
  * to each request. No host, connection string, driver text, or secret is returned.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-observability-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const {
     database,
     publishedProposals,

@@ -2,6 +2,7 @@ import { z } from "zod"
 import { declarationSchema } from "../../../../../lib/standard/schema.ts"
 import { STANDARD_ID, STANDARD_VERSION } from "../../../../../lib/standard/taxonomy.ts"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -13,7 +14,9 @@ export const revalidate = 0
  * cross-field dates), so the document is a starting point for editors, not a
  * replacement for the evaluator. `$comment` records the gap explicitly.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-standard-schema-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   try {
     const jsonSchema = z.toJSONSchema(declarationSchema, {
       target: "draft-2020-12",

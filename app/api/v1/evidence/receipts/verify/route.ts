@@ -4,6 +4,7 @@ import {
   verifyReceipt,
 } from "../../../../../../lib/evidence/receipt.ts"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
@@ -74,6 +75,8 @@ async function readLimitedBody(request: Request): Promise<ReadBodyResult> {
  * only; file binding, registered origin, and human review remain separate.
  */
 export async function POST(request: Request): Promise<Response> {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-evidence-receipts-verify-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   const contentType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase()
   const headers = {
     "Cache-Control": "no-store",
