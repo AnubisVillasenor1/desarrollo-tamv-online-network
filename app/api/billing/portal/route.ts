@@ -15,7 +15,10 @@ const portalInputSchema = z.object({
 
 type StripePortalSession = { url: string }
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "billing-portal-post", limit: 20, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user) return apiError("Inicia sesión para gestionar tu membresía.", 401)

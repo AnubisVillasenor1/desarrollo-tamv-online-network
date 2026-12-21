@@ -9,7 +9,10 @@ import { desc, eq } from "drizzle-orm"
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "billing-me-get", limit: 60, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user) return apiError("Inicia sesión para consultar tus membresías.", 401)
 
