@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# TAMV - CodeRabbit configuration (free/open-source friendly baseline).
+# This file configures reviews; it does NOT install the GitHub App.
+# Install/enable CodeRabbit GitHub App on the repository to activate.
+
+language: es-MX
+tone_instructions: "Sé técnico, directo y honesto. No afirmes producción/certificación sin evidencia. Prioriza seguridad, regresiones y causa raíz."
+
+early_access: false
+enable_free_tier: true
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  review_status: true
+  commit_status: true
+  changed_files_summary: true
+  sequence_diagrams: false
+  estimate_code_review_effort: true
+  assess_linked_issues: true
+  related_issues: true
+  related_prs: true
+  suggested_labels: false
+  suggested_reviewers: false
+  poem: false
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/.next/**"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!**/*.lock"
+    - "!**/pnpm-lock.yaml"
+  path_instructions:
+    - path: "services/isabella/**"
+      instructions: "Código vendoreado/drift-gated. No proponer cambios casuales; señalar riesgo de deriva y preferir fix upstream/sync."
+    - path: "migrations/**"
+      instructions: "Migraciones append-only. No renombrar existentes; verificar prefijo único, sin BEGIN/COMMIT, y compatibilidad/rollback documentado."
+    - path: "app/api/**"
+      instructions: "Revisar auth, rate-limit, validación de entrada/tamaño/UTF-8, same-origin cuando aplique, manejo de errores sin fuga de secretos y respuestas no-store en datos sensibles."
+    - path: "lib/security/**"
+      instructions: "Cambios de seguridad: exigir evidencia, fail-closed, timing-safe en secretos, sin secretos en logs/código, y pruebas."
+    - path: ".github/workflows/**"
+      instructions: "Revisar permisos mínimos, pinning de actions, no exponer secretos en PRs de forks, y que checks no se deshabiliten para 'pasar'."
+    - path: "lib/billing/**"
+      instructions: "No afirmar cobro en vivo. Verificar idempotencia, firmas de webhook, manejo seguro de secretos y ausencia de PAN/CVV."
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+  tools:
+    gitleaks:
+      enabled: true
+    yamllint:
+      enabled: true
+    markdownlint:
+      enabled: true
+    actionlint:
+      enabled: true
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  opt_out: false
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+      - ".github/copilot-instructions.md"
+      - "docs/governance/INVARIANTS.md"
+      - "docs/governance/tamv-genesis-protocol-v3.md"
+      - "SECURITY.md"
