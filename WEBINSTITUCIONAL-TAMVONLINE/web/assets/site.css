@@ -211,7 +211,7 @@ nav.primary a[aria-current="page"] {
   }
   nav.primary ul { display: none; flex-direction: column; gap: 2px; padding-top: 10px; }
   nav.primary ul.open { display: flex; }
-  nav.primary a { padding: 12px 12px; border-bottom: 1px solid rgba(126, 147, 171, 0.18); }
+  nav.primary a { padding: 12px; border-bottom: 1px solid rgba(126, 147, 171, 0.18); }
   .lang-switch { margin-left: 0; }
 }
 

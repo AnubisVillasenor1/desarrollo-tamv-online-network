@@ -46,7 +46,7 @@ def test_timeup_dedup_durable_and_ratelimit(tmp_path):
     assert c.emit("r1","DRIFT",now_ms=5)[1]=="DEDUP"
     c2=TimeUpConnector(key,[],str(tmp_path/"o.jsonl")); assert c2.pending()==1
 def test_timeup_rejects_unknown_reason_and_tamper(tmp_path):
-    key,c=_conn(tmp_path,[]); 
+    key,c=_conn(tmp_path,[]) 
     with pytest.raises(ValueError): make_event("r","NO_EXISTE")
     se=sign_event(make_event("r","DRIFT"),key); se["event"]["reason"]="SATURATION"; assert not verify_signed(se,{pub_hex(key)})
 def test_federated_quorum():

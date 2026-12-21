@@ -11,7 +11,7 @@ test("production lockfile keeps cross-spawn above the patched release", () => {
 
   assert.match(workspace, /"cross-spawn@<7\.1\.0": 7\.1\.2/);
 
-  const versions = [...lock.matchAll(/^  cross-spawn@([^:]+):$/gm)].map((match) => match[1]);
+  const versions = [...lock.matchAll(/^ {2}cross-spawn@([^:]+):$/gm)].map((match) => match[1]);
   assert.ok(versions.length > 0, "cross-spawn must remain declared in the lockfile");
 
   for (const version of new Set(versions)) {
@@ -34,7 +34,7 @@ test("React package versions and pnpm lockfile importers stay aligned", () => {
 
   assert.match(lock, /react:\n\s+specifier: 19\.3\.1\n\s+version: 19\.3\.1/);
   assert.match(lock, /react-dom:\n\s+specifier: 19\.3\.1\n\s+version: 19\.3\.1\(react@19\.3\.1\)/);
-  assert.match(lock, /^  react@19\.3\.1:$/m);
-  assert.match(lock, /^  react-dom@19\.3\.1:$/m);
+  assert.match(lock, /^ {2}react@19\.3\.1:$/m);
+  assert.match(lock, /^ {2}react-dom@19\.3\.1:$/m);
   assert.doesNotMatch(lock, /react@19\.2\.4/);
 });

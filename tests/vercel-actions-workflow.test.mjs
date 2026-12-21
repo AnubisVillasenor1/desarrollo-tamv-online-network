@@ -8,9 +8,9 @@ const workflow = read(".github/workflows/vercel-actions.yml")
 const ci = read(".github/workflows/ci.yml")
 
 test("Vercel automation is manual-only and production requires explicit confirmation", () => {
-  assert.match(workflow, /^on:\n  workflow_dispatch:/m)
-  assert.doesNotMatch(workflow, /^  push:/m)
-  assert.doesNotMatch(workflow, /^  pull_request:/m)
+  assert.match(workflow, /^on:\n {2}workflow_dispatch:/m)
+  assert.doesNotMatch(workflow, /^ {2}push:/m)
+  assert.doesNotMatch(workflow, /^ {2}pull_request:/m)
   assert.match(workflow, /confirm_production:/)
   assert.match(workflow, /CONFIRM_PRODUCTION" = "DEPLOY"/)
   assert.match(workflow, /environment:.*production/)
@@ -52,7 +52,7 @@ test("each mutating job depends on preflight", () => {
   for (const job of ["deploy", "sync-public-env", "embeddings", "ai-release-notes"]) {
     const block = workflow.split(new RegExp(`^  ${job}:`, "m"))[1]
     assert.ok(block, `missing job ${job}`)
-    assert.match(block.split(/^  [a-z-]+:/m)[0], /needs: preflight/u)
+    assert.match(block.split(/^ {2}[a-z-]+:/m)[0], /needs: preflight/u)
   }
 })
 
