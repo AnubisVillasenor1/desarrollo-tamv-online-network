@@ -1,31 +1,61 @@
-# Security Policy
+# Seguridad de TAMV Online Network
 
-TAMV Online Network accepts responsible reports of vulnerabilities affecting this repository and its deployed services.
+**Estado:** política de divulgación responsable para los componentes publicados en este repositorio. Esta política **no** constituye certificación, auditoría externa aprobada ni garantía de que los controles estén verificados en producción.
 
-## Reporting
+## Alcance
 
-Please use GitHub's **Report a vulnerability** workflow in the repository's Security tab when private vulnerability reporting is enabled. If that option is unavailable, contact the repository maintainers through a verified, current channel listed in the repository profile and request a private reporting channel. Do not publish exploit details, credentials, personal data, or proof-of-concept payloads in public issues.
+Se reciben informes sobre vulnerabilidades reproducibles en:
+- código, rutas API, configuración, migraciones, scripts y automatizaciones de este repositorio;
+- servicios operados explícitamente por los mantenedores de TAMV para este proyecto.
 
-Include:
-- affected component, route, commit or release;
-- impact and realistic attack prerequisites;
-- minimal reproduction steps that do not access other people's data;
-- logs or screenshots with secrets and personal information removed;
-- any suggested mitigation.
+Fuera de alcance (reportar al proveedor correspondiente): plataformas de terceros, infraestructura no operada por TAMV, repositorios/servicios no listados, y despliegues modificados por terceros.
 
-Do not test against systems or accounts you do not own or have explicit permission to assess.
+La rama `main` es la referencia de evaluación. Esto **no** promete soporte para todas las versiones/despliegues anteriores.
 
-## Response objectives
+## Canal privado
 
-These are target service levels, not a guarantee:
-- acknowledge a report within 5 business days;
-- triage severity and scope within 10 business days;
-- coordinate remediation, validation, and disclosure with the reporter.
+**No publiques detalles técnicos, credenciales, tokens, datos personales ni PoC en Issues, Discussions o Pull Requests públicos.**
 
-Critical issues that expose credentials, permit unauthorized access to sensitive data, or enable remote code execution should be escalated as soon as practicable.
+Canal preferido (privado):
+- https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/security/advisories/new
 
-## Scope and limitations
+Si “Report a vulnerability” no está disponible, solicita por un canal verificado del mantenedor un medio privado **sin revelar detalles técnicos en público**. No se publica correo de seguridad porque no se ha verificado que exista y sea atendido.
 
-The policy covers this repository and services explicitly operated by its maintainers. Third-party providers, companion repositories, and deployments have their own security boundaries and reporting processes. A passing CI workflow does not constitute a penetration test, security certification, or proof that production configuration is safe.
+## Qué incluir
 
-Never include real secrets in issues, pull requests, commits, CI logs, or sample environment files.
+- Componente/ruta/archivo, versión o commit afectado.
+- Impacto y prerrequisitos realistas.
+- Pasos mínimos de reproducción sobre recursos propios/autorizados.
+- Evidencia minimizada (sin secretos ni datos de terceros).
+- Mitigación sugerida (opcional).
+
+## Conducta permitida (good faith)
+
+Se agradece investigación de buena fe limitada a sistemas propios o expresamente autorizados. No están autorizados: acceso a cuentas/datos ajenos, exfiltración, persistencia, DoS, ingeniería social, spam, alteración de datos, ni pruebas contra terceros/proveedores sin permiso. Si encuentras datos ajenos, detén la prueba y reporta por vía privada.
+
+TAMV pretende colaborar de buena fe y coordinar divulgación tras mitigación razonable. Esta política no sustituye ley aplicable y **no promete inmunidad legal**.
+
+## Objetivos de respuesta (no garantía)
+
+- Acuse de recibo: objetivo 5 días hábiles.
+- Triage/severidad/alcance: objetivo 10 días hábiles.
+- Remediación/validación/divulgación coordinada: según severidad e impacto.
+
+Incidentes críticos (credenciales expuestas, acceso no autorizado a datos sensibles, RCE) se escalan lo antes posible.
+
+## Principios técnicos (implementación progresiva)
+
+- HTTPS/TLS en producción; cabeceras de seguridad; validación de entrada y límites de tamaño.
+- Secretos fuera del código; rotación/revocación ante fuga.
+- Mínimo privilegio, MFA en cuentas de control, revisión de accesos.
+- Dependabot/CodeQL/guardias de cuarentena de cambios (cuando estén configurados y activos).
+- Cifrado y retención según capacidad real verificada del proveedor (no afirmar sin evidencia).
+- Pagos (si se habilitan): usar proveedor externo tokenizado/hosted; nunca almacenar PAN/CVV en TAMV.
+
+## Transparencia
+
+No publicar como hecho: certificaciones, ubicación de datos, residencia de servidores, periodos de backup, personal autorizado o procesador de pagos, salvo verificación real.
+
+## Contacto y revisión
+
+Mantenedores del repositorio (OsoPanda1 / AnubisVillasenor1). Revisar esta política ante cambios relevantes de infraestructura, datos o integraciones.
