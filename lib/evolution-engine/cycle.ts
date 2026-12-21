@@ -117,18 +117,38 @@ export async function runCycle(opts: CycleOptions): Promise<Record<string, unkno
   await store.saveDecisions(opts.cycleId, decisions, flags.dry_run);
 
   const pendingWrites = decisions.filter((d) => d.action !== "skip");
-  if (!flags.dry_run && pendingWrites.length > 0) {
-    // Fase 4 no implementada: no se abren PRs desde este motor todavía.
-    await store.audit(opts.actor, "absorb_not_implemented", {
+  const absorbPlan = pendingWrites.map((d) => ({
+    slot: d.slot,
+    action: d.action,
+    candidateRepo: d.candidate_repo,
+    reason: d.reason,
+    scoreBefore: d.score_before,
+    scoreAfter: d.score_after,
+    requiresHumanReview: true,
+    autoOpenPr: false,
+  }));
+  if (pendingWrites.length > 0) {
+    await store.audit(opts.actor, "absorb_plan_generated", {
       cycleId: opts.cycleId,
+      dryRun: flags.dry_run,
       slots: pendingWrites.map((d) => d.slot),
+      plan: absorbPlan,
     });
+    if (!flags.dry_run) {
+      // Fase 4: no se abren PRs automáticamente. Se genera plan auditable para revisión humana.
+      await store.audit(opts.actor, "absorb_not_implemented", {
+        cycleId: opts.cycleId,
+        slots: pendingWrites.map((d) => d.slot),
+        reason: "auto_pr_disabled_requires_human_review",
+      });
+    }
   }
 
   await store.audit(opts.actor, "selection_done", {
     cycleId: opts.cycleId,
     dryRun: flags.dry_run,
     decisions: decisions.length,
+    absorbPlanCount: absorbPlan.length,
   });
 
   return {
@@ -136,6 +156,7 @@ export async function runCycle(opts: CycleOptions): Promise<Record<string, unkno
     dryRun: flags.dry_run,
     jobs: results,
     decisions,
+    absorbPlan,
   };
 }
 
