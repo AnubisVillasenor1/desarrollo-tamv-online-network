@@ -9,7 +9,18 @@ import { CREATOR_DECISIONS, CREATOR_PHASES, type CreatorGovernanceRecord } from 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function getStore() {
+type Store = {
+  verify: () => Promise<any> | any;
+  readAll: () => Promise<any[]> | any[];
+  append: (input: CreatorGovernanceRecord) => Promise<any> | any;
+};
+
+async function getStore(): Promise<Store> {
+  const mode = (process.env.TAMV_CREATOR_GOVERNANCE_STORE?.trim() || "file").toLowerCase();
+  if (mode === "db") {
+    const mod = await import("@/lib/governance/creator/store-db");
+    return new mod.PgCreatorGovernanceStore();
+  }
   const file = process.env.TAMV_CREATOR_GOVERNANCE_FILE?.trim() || "./data/security/creator-governance.jsonl";
   return new JsonlCreatorGovernanceStore(path.resolve(file));
 }
@@ -30,9 +41,9 @@ export async function GET(request: Request) {
   const rl = await enforcePublicRateLimit(request, { scope: "governance-creator-get", limit: 60, windowMs: 60_000 });
   if (rl) return rl;
   if (!authorize(request)) return apiError("Unauthorized", 401);
-  const store = getStore();
-  const verification = store.verify();
-  const records = store.readAll();
+  const store = await getStore();
+  const verification = await store.verify();
+  const records = await store.readAll();
   const tail = records.slice(-20).reverse().map((r) => ({ id: r.id, phase: r.phase, actor: r.actor, decision: r.decision, reason: r.reason, at: r.at, hash: r.hash }));
   return NextResponse.json({ ok: verification.ok, verification, count: records.length, tail }, { status: verification.ok ? 200 : 409, headers: { "Cache-Control": "no-store" } });
 }
@@ -60,10 +71,10 @@ export async function POST(request: Request) {
     at: typeof i.at === "string" ? i.at : new Date().toISOString(),
   };
   try {
-    const store = getStore();
-    const v = store.verify();
+    const store = await getStore();
+    const v = await store.verify();
     if (!v.ok) return NextResponse.json({ ok: false, error: "CHAIN_INVALID", verification: v }, { status: 409, headers: { "Cache-Control": "no-store" } });
-    const appended = store.append(rec);
+    const appended = await store.append(rec);
     return NextResponse.json({ ok: true, record: { id: appended.id, hash: appended.hash, prevHash: appended.prevHash, at: appended.at } }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     return apiError(err instanceof Error ? err.message : "Could not append", 400);

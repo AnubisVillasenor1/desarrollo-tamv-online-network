@@ -41,8 +41,10 @@ export class PgEvidenceGraphStore {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      // Serialize appends to preserve hash-chain integrity.
+      await client.query("SELECT pg_advisory_xact_lock(hashtext('bookpi_evidence_nodes_chain'))");
       const prev = await client.query(
-        `SELECT hash FROM public.bookpi_evidence_nodes ORDER BY at DESC, id DESC LIMIT 1 FOR UPDATE`,
+        `SELECT hash FROM public.bookpi_evidence_nodes ORDER BY at DESC, id DESC LIMIT 1`,
       );
       const prevHash = prev.rows[0]?.hash ?? "GENESIS";
       const base = buildNode(input, prevHash, at);
