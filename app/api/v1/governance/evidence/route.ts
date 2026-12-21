@@ -69,16 +69,22 @@ export async function POST(request: Request) {
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return apiError("Invalid body", 400);
   const input = body as Record<string, unknown>;
+  const kind = input.kind;
+  const status = input.status;
+  const ref = typeof input.ref === "string" ? input.ref.trim() : "";
+  const title = typeof input.title === "string" ? input.title.trim() : "";
+  if (typeof kind !== "string" || !EVIDENCE_NODE_KINDS.includes(kind as EvidenceNodeInput["kind"])) return apiError("Invalid kind", 400);
+  if (typeof status !== "string" || !EVIDENCE_STATUSES.includes(status as EvidenceNodeInput["status"])) return apiError("Invalid status", 400);
+  if (ref.length < 3 || ref.length > 500) return apiError("Invalid ref", 400);
+  if (title.length < 3 || title.length > 300) return apiError("Invalid title", 400);
   const record: EvidenceNodeInput = {
-    kind: input.kind as EvidenceNodeInput["kind"],
-    ref: String(input.ref ?? ""),
-    title: String(input.title ?? ""),
-    status: input.status as EvidenceNodeInput["status"],
-    actor: typeof input.actor === "string" ? input.actor : undefined,
+    kind: kind as EvidenceNodeInput["kind"],
+    ref,
+    title,
+    status: status as EvidenceNodeInput["status"],
+    actor: typeof input.actor === "string" ? input.actor.trim().slice(0, 200) : undefined,
     metadata: (input.metadata && typeof input.metadata === "object" && !Array.isArray(input.metadata)) ? input.metadata as Record<string, unknown> : undefined,
   };
-  if (!EVIDENCE_NODE_KINDS.includes(record.kind)) return apiError("Invalid kind", 400);
-  if (!EVIDENCE_STATUSES.includes(record.status)) return apiError("Invalid status", 400);
 
   try {
     const store = await getStore();
