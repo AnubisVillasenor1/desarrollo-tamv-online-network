@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
+import { NotificationSoundSettings } from "@/components/forum/notification-sound-settings";
+import type { NotificationPreferences } from "@/lib/notifications/preferences";
+import {
+  playNotificationSound,
+  preloadNotificationSounds,
+  unlockNotificationAudio,
+} from "@/lib/notifications/sound-engine";
+import { soundCategoryForNotificationType } from "@/lib/notifications/sounds";
 
 type Notification = {
   id: string;
@@ -15,15 +23,9 @@ type Notification = {
   readAt: string | null;
 };
 type ResponsePayload = { notifications?: Notification[]; unreadCount?: number; error?: string };
-type Preferences = {
-  inAppEnabled: boolean;
-  emailEnabled: boolean;
-  emailReply: boolean;
-  emailAccepted: boolean;
-  emailModeration: boolean;
-  emailReportResolved: boolean;
-};
-type PreferencesPayload = { preferences?: Preferences; emailDeliveryConfigured?: boolean; error?: string };
+type PreferencesPayload = { preferences?: NotificationPreferences; emailDeliveryConfigured?: boolean; error?: string };
+
+const POLL_INTERVAL_MS = 30_000;
 
 function dateLabel(value: string) {
   const date = new Date(value);
@@ -37,27 +39,45 @@ export function ForumNotifications() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [preferences, setPreferences] = useState<Preferences | null>(null);
+  const [preferences, setPreferences] = useState<NotificationPreferences | null>(null);
   const [emailConfigured, setEmailConfigured] = useState<boolean | null>(null);
   const [savingPreference, setSavingPreference] = useState(false);
+  const seenIdsRef = useRef<Set<string> | null>(null);
+  const preferencesRef = useRef<NotificationPreferences | null>(null);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
+  useEffect(() => { preferencesRef.current = preferences; }, [preferences]);
+
+  const announceNewNotifications = useCallback((notifications: Notification[]) => {
+    const seen = seenIdsRef.current;
+    if (seen === null) {
+      seenIdsRef.current = new Set(notifications.map((item) => item.id));
+      return;
+    }
+    const fresh = notifications.filter((item) => !seen.has(item.id) && !item.readAt);
+    for (const item of notifications) seen.add(item.id);
+    if (fresh.length === 0) return;
+    // La lista llega ordenada de más reciente a más antigua: suena solo la más nueva.
+    const category = soundCategoryForNotificationType(fresh[0].type);
+    playNotificationSound(category, { preferences: preferencesRef.current });
+  }, []);
+
+  const refresh = useCallback(async (options: { silent?: boolean } = {}) => {
+    if (!options.silent) setLoading(true);
     try {
       const response = await fetch("/api/forum/notifications", { cache: "no-store", credentials: "same-origin" });
       const payload = await response.json() as ResponsePayload;
       if (!response.ok) throw new Error(payload.error ?? "No se pudieron cargar las notificaciones.");
-      setItems(payload.notifications ?? []);
+      const notifications = payload.notifications ?? [];
+      announceNewNotifications(notifications);
+      setItems(notifications);
       setUnread(payload.unreadCount ?? 0);
       setError("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Error al cargar notificaciones.");
     } finally {
-      setLoading(false);
+      if (!options.silent) setLoading(false);
     }
-  }, []);
-
-  useEffect(() => { void refresh(); }, [refresh]);
+  }, [announceNewNotifications]);
 
   const loadPreferences = useCallback(async () => {
     try {
@@ -71,7 +91,30 @@ export function ForumNotifications() {
     }
   }, []);
 
-  async function updatePreference(key: keyof Preferences, value: boolean) {
+  useEffect(() => {
+    preloadNotificationSounds();
+    const unlock = () => unlockNotificationAudio();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+    void loadPreferences();
+    const poll = () => { if (document.visibilityState === "visible") void refresh({ silent: true }); };
+    const interval = window.setInterval(poll, POLL_INTERVAL_MS);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", poll);
+    };
+  }, [refresh, loadPreferences]);
+
+  async function updatePreference(key: keyof NotificationPreferences, value: boolean) {
     if (!preferences || savingPreference) return;
     const previous = preferences;
     setPreferences({ ...preferences, [key]: value });
@@ -131,7 +174,7 @@ export function ForumNotifications() {
 
   return (
     <div className="relative">
-      <button type="button" onClick={() => { setOpen((value) => !value); if (!open) { void refresh(); void loadPreferences(); } }}
+      <button type="button" onClick={() => { unlockNotificationAudio(); setOpen((value) => !value); if (!open) { void refresh({ silent: true }); void loadPreferences(); } }}
         aria-expanded={open} aria-controls="forum-notification-panel"
         className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#c8c5bc] px-4 py-2 text-sm font-semibold text-[#17324a]">
         <Bell size={16} aria-hidden="true" /> Notificaciones
@@ -190,6 +233,11 @@ export function ForumNotifications() {
             {emailConfigured === false && " El envío por correo aún no está configurado en el servidor: tu preferencia queda guardada y los avisos se enviarán cuando se active."}
           </p>
         </fieldset>}
+        {preferences && <NotificationSoundSettings
+          preferences={preferences}
+          disabled={savingPreference}
+          onToggle={(key, value) => void updatePreference(key, value)}
+        />}
       </section>}
     </div>
   );

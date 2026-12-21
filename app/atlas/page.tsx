@@ -11,7 +11,10 @@ import { MindMap } from "@/components/visuals/mind-map"
 import { TelemetryDeck } from "@/components/visuals/telemetry"
 import { WebVitalsDeck } from "@/components/visuals/web-vitals-deck"
 import { MermaidDiagram } from "@/components/visuals/mermaid-diagram"
+import { KnowledgeConstellation } from "@/components/knowledge/knowledge-constellation"
+import { LiveAtlasPanel } from "@/components/knowledge/live-atlas-panel"
 import { SectionAudioGuide } from "@/components/shared/section-audio-guide"
+import { getLiveAtlasSnapshot } from "@/lib/atlas/atlas-snapshot"
 import { graphs, mindMaps, plates, videos } from "@/lib/visuals/catalog"
 import { resolveLocale } from "@/lib/i18n"
 
@@ -36,6 +39,7 @@ export default async function AtlasPage({ searchParams }: { searchParams: Search
   const locale = resolveLocale((await searchParams).lang)
   const es = locale === "es"
   const declaredGraphs = graphs.filter((graph) => !graph.kind.startsWith("telemetry-"))
+  const liveAtlas = getLiveAtlasSnapshot()
 
   return (
     <TamvAppShell locale={locale}>
@@ -126,6 +130,49 @@ export default async function AtlasPage({ searchParams }: { searchParams: Search
               ? "Los grafos 09 y 10 viven en el panel de observabilidad de arriba: son mediciones de esta instancia, no ilustraciones."
               : "Graphs 09 and 10 live in the observability deck above: they are measurements from this instance, not illustrations."}
           </p>
+        </div>
+      </section>
+
+      <section className="section atlas-section" id="atlas-vivo">
+        <div className="container">
+          <header className="atlas-head">
+            <p className="eyebrow">{es ? "ATLAS VIVO" : "LIVE ATLAS"}</p>
+            <h2>{es ? "Clasificación y relaciones calculadas, no dibujadas" : "Classification and relations computed, not drawn"}</h2>
+            <p>
+              {es
+                ? "Cada repositorio del catálogo público se clasifica con reglas deterministas, se relaciona con otros por etiquetas compartidas y se contrasta con la deuda canónica del archivo documental. No audita código ni certifica licencias."
+                : "Every repository in the public catalogue is classified with deterministic rules, related to others by shared tags, and contrasted with the canonical debt of the documentary archive. It does not audit code or certify licences."}
+            </p>
+          </header>
+          {liveAtlas.errors.length === 0 ? (
+            <LiveAtlasPanel atlas={liveAtlas.atlas} locale={locale} />
+          ) : (
+            <p className="atlas-footnote">
+              {es
+                ? "El atlas vivo no superó su propia validación de coherencia y no se publica."
+                : "The live atlas did not pass its own coherence check and is not published."}
+            </p>
+          )}
+          <p className="atlas-footnote">
+            {es
+              ? "Datos abiertos: /api/public/atlas-live (clasificación, relaciones y deuda canónica en JSON, con ETag)."
+              : "Open data: /api/public/atlas-live (classification, relations and canonical debt as JSON, with ETag)."}
+          </p>
+        </div>
+      </section>
+
+      <section className="section atlas-section" id="constelacion">
+        <div className="container">
+          <header className="atlas-head">
+            <p className="eyebrow">{es ? "CONSTELACIÓN 3D" : "3D CONSTELLATION"}</p>
+            <h2>{es ? "El grafo público de conocimiento en tres dimensiones" : "The public knowledge graph in three dimensions"}</h2>
+            <p>
+              {es
+                ? "Una lectura espacial del grafo JSON-LD público: cada nodo es un registro versionado y cada línea una relación explícita. Los cúmulos agrupan registros por tipo; la geometría es una ayuda de lectura, no una medición."
+                : "A spatial reading of the public JSON-LD graph: every node is a versioned record and every line an explicit relation. Clusters group records by type; geometry is a reading aid, not a measurement."}
+            </p>
+          </header>
+          <KnowledgeConstellation locale={locale} />
         </div>
       </section>
 

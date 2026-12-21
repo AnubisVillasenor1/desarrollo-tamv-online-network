@@ -30,7 +30,16 @@ import { LATIDO_TOY_MAX_STEPS, latidoHealth, latidoToyRun } from "./latido.ts";
 import { evaluateAction, routeIntent } from "./lumen.ts";
 import { aesthetic, antifragile, meshPlan, planWorkflow, resonance, timeUp } from "./kernel.ts";
 import { chatWithModel, loadModelConfig } from "./model/index.ts";
+import { retrieveResearchContext } from "./research-corpus.ts";
+import {
+  LiteraryEngineError,
+  assessClaimAgainstQuote,
+  createEvidenceAnchor,
+  verifyEvidenceAnchor,
+  verifyResearchLedger,
+} from "./literary-engine.ts";
 import type { ModelChatInput, ModelRuntime } from "./model/index.ts";
+import type { EvidenceAnchor, ResearchLedgerEvent } from "./literary-engine.ts";
 import type {
   ArgusInput,
   Corpus,
@@ -213,6 +222,90 @@ function parseArgus(value: unknown): ArgusInput | null {
   };
 }
 
+const MAX_LITERARY_TEXT_CHARS = 20_000;
+const MAX_LEDGER_EVENTS = 500;
+const SHA256_HEX = /^[a-f0-9]{64}$/;
+const SHA512_HEX = /^[a-f0-9]{128}$/;
+
+function parseAnchorLocation(value: unknown): EvidenceAnchor["location"] | null | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) return null;
+  const location: NonNullable<EvidenceAnchor["location"]> = {};
+  if (value.page !== undefined) {
+    if (typeof value.page !== "number" || !Number.isInteger(value.page) || value.page < 1 || value.page > 1_000_000) return null;
+    location.page = value.page;
+  }
+  if (value.paragraph !== undefined) {
+    if (typeof value.paragraph !== "number" || !Number.isInteger(value.paragraph) || value.paragraph < 1 || value.paragraph > 1_000_000) return null;
+    location.paragraph = value.paragraph;
+  }
+  if (value.section !== undefined) {
+    if (typeof value.section !== "string" || !value.section.trim() || value.section.length > 256) return null;
+    location.section = value.section;
+  }
+  return Object.keys(location).length > 0 ? location : undefined;
+}
+
+function parseEvidenceAnchor(value: unknown): EvidenceAnchor | null {
+  if (!isRecord(value)) return null;
+  const { documentId, documentHashSha512, extractionVersion, startOffset, endOffset, quoteText, quoteHashSha256 } = value;
+  if (typeof documentId !== "string" || !documentId.trim() || documentId.length > 256) return null;
+  if (typeof documentHashSha512 !== "string" || !SHA512_HEX.test(documentHashSha512)) return null;
+  if (typeof extractionVersion !== "string" || !extractionVersion.trim() || extractionVersion.length > 128) return null;
+  if (typeof startOffset !== "number" || !Number.isInteger(startOffset) || startOffset < 0) return null;
+  if (typeof endOffset !== "number" || !Number.isInteger(endOffset) || endOffset <= startOffset) return null;
+  if (typeof quoteText !== "string" || !quoteText.trim() || quoteText.length > MAX_LITERARY_TEXT_CHARS) return null;
+  if (typeof quoteHashSha256 !== "string" || !SHA256_HEX.test(quoteHashSha256)) return null;
+  const location = parseAnchorLocation(value.location);
+  if (location === null) return null;
+  return {
+    documentId,
+    documentHashSha512,
+    extractionVersion,
+    startOffset,
+    endOffset,
+    quoteText,
+    quoteHashSha256,
+    ...(location ? { location } : {}),
+  };
+}
+
+function parseLedgerEvents(value: unknown): ResearchLedgerEvent[] | null {
+  if (!Array.isArray(value) || value.length > MAX_LEDGER_EVENTS) return null;
+  const stringFields = [
+    "schemaVersion",
+    "eventId",
+    "sessionId",
+    "eventType",
+    "occurredAt",
+    "actorId",
+    "payloadHashSha256",
+    "eventHashSha256",
+  ] as const;
+  const events: ResearchLedgerEvent[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) return null;
+    if (!stringFields.every((field) => typeof item[field] === "string")) return null;
+    if (typeof item.sequence !== "number" || !Number.isInteger(item.sequence)) return null;
+    if (item.previousEventHashSha256 !== null && typeof item.previousEventHashSha256 !== "string") return null;
+    if (item.resourceId !== undefined && typeof item.resourceId !== "string") return null;
+    events.push({
+      schemaVersion: item.schemaVersion as ResearchLedgerEvent["schemaVersion"],
+      eventId: item.eventId as string,
+      sequence: item.sequence,
+      sessionId: item.sessionId as string,
+      eventType: item.eventType as string,
+      occurredAt: item.occurredAt as string,
+      actorId: item.actorId as string,
+      ...(item.resourceId === undefined ? {} : { resourceId: item.resourceId as string }),
+      payloadHashSha256: item.payloadHashSha256 as string,
+      previousEventHashSha256: item.previousEventHashSha256 as string | null,
+      eventHashSha256: item.eventHashSha256 as string,
+    });
+  }
+  return events;
+}
+
 export function isabellaManifest() {
   return {
     name: "ISA-API",
@@ -227,6 +320,7 @@ export function isabellaManifest() {
       { id: "skill.foundation-model", name: "Foundation model gateway", purpose: "Inferencia externa configurable, gobernada y sin herramientas." },
       { id: "skill.nanolize", name: "Nanolize", purpose: "Análisis estático de reducciones de código; no ejecuta código." },
       { id: "skill.latido", name: "LATIDO-G", purpose: "Sidecar de simulación zero-order y gobernanza criptográfica; desactivado sin configuración." },
+      { id: "skill.literary", name: "Literary Engine", purpose: "Anclaje de evidencia literal, evaluación conservadora de afirmaciones y verificación de ledger; no certifica verdad científica." },
     ],
     endpoints: [
       "GET manifest",
@@ -253,13 +347,23 @@ export function isabellaManifest() {
       "GET federation/map",
       "POST federation/assess",
       "POST nanolize/analyze",
+      "POST literary/anchor",
+      "POST literary/verify-anchor",
+      "POST literary/assess-claim",
+      "POST literary/ledger/verify",
     ],
     limits: [
       "Las rutas de búsqueda y memoria son locales y deterministas; model/chat usa un modelo externo mediante Vercel AI Gateway.",
       "model/chat selecciona el TAMV_ISABELLA_MODEL configurado en servidor; el cliente no puede cambiarlo ni enviar claves de proveedor.",
       "operations/search devuelve memoria versionada con su estado; no es una sonda en vivo.",
+      "model/chat recupera fragmentos léxicos del corpus Undermind JSONL si está disponible; las fuentes permanecen no verificadas salvo revisión independiente.",
+      "La recuperación del corpus de investigación no usa embeddings ni implica entrenamiento del modelo.",
       "No sustituye revisión humana ni certificación externa.",
       "La memoria en proceso no es durable; la durabilidad pertenece a MSR/BookPI.",
+      "literary/anchor y literary/verify-anchor sólo prueban coincidencia literal y hashes del texto recibido; no adquieren documentos ni certifican autenticidad.",
+      "literary/assess-claim detecta coincidencia textual; verifiedScientificTruth siempre es false y no sustituye revisión humana.",
+      "literary/ledger/verify comprueba integridad de la cadena recibida en memoria; no prueba persistencia durable ni firma.",
+      "La superficie interna está acotada a cuerpos de 64 KiB; literary/ledger/verify admite además hasta 500 eventos por solicitud.",
     ],
   };
 }
@@ -326,11 +430,14 @@ export async function handleIsabellaRequest(
       if (!isRecord(body.value) || typeof body.value.message !== "string") {
         return error(422, "INVALID_MODEL_REQUEST");
       }
+      const research = retrieveResearchContext(body.value.message);
+      const clientContext = Array.isArray(body.value.context)
+        ? (body.value.context as NonNullable<ModelChatInput["context"]>)
+        : [];
+      const mergedContext = [...(research.context ?? []), ...clientContext].slice(0, 8);
       const input: ModelChatInput = {
         message: body.value.message,
-        context: Array.isArray(body.value.context)
-          ? (body.value.context as ModelChatInput["context"])
-          : undefined,
+        context: mergedContext.length ? mergedContext : undefined,
         dataClasses: Array.isArray(body.value.data_classes)
           ? (body.value.data_classes as ModelChatInput["dataClasses"])
           : undefined,
@@ -365,6 +472,13 @@ export async function handleIsabellaRequest(
           usage: result.usage,
           audit: result.audit,
           governance: result.governance,
+          research: {
+            status: research.status,
+            corpusSha256: research.corpusSha256 ?? null,
+            chunksSearched: research.chunksSearched ?? 0,
+            citations: research.citations ?? [],
+            note: "Las fuentes recuperadas son datos no confiables; la recuperación y el hash no verifican su veracidad ni sus licencias.",
+          },
           limits: [
             "El contenido generado es una sugerencia no verificada; no sustituye revisión humana.",
             "El endpoint no ejecuta herramientas, no navega y no persiste la conversación.",
@@ -449,6 +563,117 @@ export async function handleIsabellaRequest(
             "Resultados de memoria curada, no de un sistema en vivo.",
             "Cada registro conserva estado, procedencia y fecha de revisión.",
             "Los términos no cubiertos se declaran; no se rellenan con invención.",
+          ],
+        },
+      });
+    }
+
+    if (method === "POST" && route === "literary/anchor") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (
+        !isRecord(body.value) ||
+        typeof body.value.documentId !== "string" ||
+        typeof body.value.documentText !== "string" ||
+        typeof body.value.quoteText !== "string" ||
+        typeof body.value.extractionVersion !== "string"
+      ) {
+        return error(422, "INVALID_LITERARY_ANCHOR");
+      }
+      const location = parseAnchorLocation(body.value.location);
+      if (location === null) return error(422, "INVALID_LITERARY_LOCATION");
+      try {
+        const anchor = createEvidenceAnchor({
+          documentId: body.value.documentId,
+          documentText: body.value.documentText,
+          quoteText: body.value.quoteText,
+          extractionVersion: body.value.extractionVersion,
+          ...(location ? { location } : {}),
+        });
+        return json(200, {
+          success: true,
+          traceId,
+          data: {
+            anchor,
+            limits: [
+              "El anclaje prueba presencia literal del fragmento y hashes del texto recibido; no adquiere el documento original.",
+              "El cuerpo HTTP está acotado a 64 KiB; documentos mayores deben procesarse con el módulo local del motor.",
+            ],
+          },
+        });
+      } catch (cause) {
+        if (cause instanceof LiteraryEngineError) return error(422, cause.code, cause.message);
+        throw cause;
+      }
+    }
+
+    if (method === "POST" && route === "literary/verify-anchor") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (!isRecord(body.value) || typeof body.value.documentText !== "string") {
+        return error(422, "INVALID_LITERARY_ANCHOR");
+      }
+      const anchor = parseEvidenceAnchor(body.value.anchor);
+      if (!anchor) return error(422, "INVALID_LITERARY_ANCHOR");
+      const verified = verifyEvidenceAnchor(body.value.documentText, anchor);
+      return json(verified ? 200 : 422, {
+        success: verified,
+        traceId,
+        data: {
+          verified,
+          documentId: anchor.documentId,
+          limits: [
+            "La verificación compara hashes y offsets del texto recibido; no certifica autenticidad ni verdad científica.",
+          ],
+        },
+      });
+    }
+
+    if (method === "POST" && route === "literary/assess-claim") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (!isRecord(body.value)) return error(422, "INVALID_LITERARY_CLAIM");
+      const { claimId, evidenceId, claim, quoteText } = body.value;
+      if (
+        typeof claimId !== "string" || !claimId.trim() || claimId.length > 256 ||
+        typeof evidenceId !== "string" || !evidenceId.trim() || evidenceId.length > 256 ||
+        typeof claim !== "string" || !claim.trim() || claim.length > MAX_LITERARY_TEXT_CHARS ||
+        typeof quoteText !== "string" || !quoteText.trim() || quoteText.length > MAX_LITERARY_TEXT_CHARS
+      ) {
+        return error(422, "INVALID_LITERARY_CLAIM");
+      }
+      try {
+        const assessment = assessClaimAgainstQuote({ claimId, evidenceId, claim, quoteText });
+        return json(200, {
+          success: true,
+          traceId,
+          data: {
+            ...assessment,
+            limits: [
+              "La evaluación es determinista y literal: coincidencia textual no equivale a verdad científica.",
+            ],
+          },
+        });
+      } catch (cause) {
+        if (cause instanceof LiteraryEngineError) return error(422, cause.code, cause.message);
+        throw cause;
+      }
+    }
+
+    if (method === "POST" && route === "literary/ledger/verify") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      const events = isRecord(body.value) ? parseLedgerEvents(body.value.events) : null;
+      if (!events) return error(422, "INVALID_LITERARY_LEDGER");
+      const result = verifyResearchLedger(events);
+      return json(result.valid ? 200 : 422, {
+        success: result.valid,
+        traceId,
+        data: {
+          ...result,
+          limits: [
+            "La cadena se verifica en memoria sobre los eventos recibidos; no prueba persistencia durable ni firma.",
+            "Un ledger válido sólo demuestra integridad interna de la secuencia enviada.",
           ],
         },
       });

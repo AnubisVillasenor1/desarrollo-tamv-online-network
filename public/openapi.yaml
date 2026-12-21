@@ -1138,6 +1138,90 @@ paths:
           description: Not modified; the submitted ETag matches the current graph.
         "503":
           description: The public evidence registers could not be validated.
+  /api/public/atlas-live:
+    get:
+      operationId: getPublicLiveAtlas
+      summary: Deterministic live atlas of public repositories, relations and canonical documentary debt
+      description: >-
+        Classifies the public repository catalogue with rule-based categories,
+        relates repositories by shared tags and reports canonical debt detected
+        in the documentary archive. Derived from versioned metadata only; it does
+        not audit repository code or certify licences.
+      responses:
+        "200":
+          description: Live atlas snapshot with classification, relations and canonical debt.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "304":
+          description: Not modified; the submitted ETag matches the current atlas.
+        "503":
+          description: The atlas did not pass its own coherence validation or contains credential-shaped strings.
+  /api/public/document-archive:
+    get:
+      operationId: getPublicDocumentArchive
+      summary: Searchable metadata index of the TAMV documentary archive
+      description: >-
+        Returns file metadata, categories, detected duplicate groups and
+        canonical candidates from the public documentation repository. Documents
+        are not copied and nothing implies ratification or deployment.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 120
+        - name: categoria
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: canonicos
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ["1"]
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        "200":
+          description: Filtered metadata index.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "304":
+          description: Not modified; the submitted ETag matches the current index.
+        "503":
+          description: The archive index did not pass its coherence validation.
+  /api/v1/observability/orchestrator:
+    get:
+      operationId: getOrchestratorSnapshot
+      summary: Operational orchestrator snapshot (AI configuration, federated evidence height, economy)
+      description: >-
+        Reports AI configuration state, the persisted federated evidence
+        sequence and federation liveness. Missing sources are published as null
+        or unknown instead of fabricated values.
+      responses:
+        "200":
+          description: Orchestrator snapshot.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "503":
+          description: The snapshot did not pass its internal validation.
   /api/v1/community/status:
     get:
       operationId: getCommunityStatus

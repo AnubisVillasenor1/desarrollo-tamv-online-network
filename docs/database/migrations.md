@@ -73,7 +73,14 @@ Este inventario se contrasta con los archivos versionados del directorio `migrat
 | 0051 | `0051_agent_sessions.sql` |
 | 0052 | `0052_msr_receipts_authorized_state.sql` |
 | 0053 | `0053_msr_retention_audit.sql` |
-| 0054 | `0054_isabella_mlops_governance.sql` |
+| 0055 | `0055_isabella_mlops_governance.sql` |
+| 0056 | `0056_isabella_ml_native_artifact_link.sql` |
+| 0057 | `0057_notification_sound_preferences.sql` |
+| 0058 | `0058_biblio_graph_v3.sql` |
+| 0059 | `0059_biblio_graph_governance.sql` |
+| 0060 | `0060_isabella_runtime_state.sql` |
+
+**Nota de reparación de secuencia 0060 (2026-12-20):** `0060_isabella_runtime_state.sql` se incorporó originalmente como `0058_isabella_runtime_state.sql` y colisionó con `0058_biblio_graph_v3.sql`, que ya existía en `main`. El plan de migraciones falla cerrado ante secuencias duplicadas no listadas en `DOCUMENTED_LEGACY_COLLISIONS`, por lo que la colisión se rechazó antes de aplicar nada; se renumeró el archivo más reciente al siguiente prefijo libre (0060) en lugar de ampliar la allowlist. Si un entorno externo hubiera registrado manualmente `0058_isabella_runtime_state.sql` con un SHA-256 distinto, detén el despliegue y reconcilia el historial con respaldo aprobado antes de aplicar el plan.
 
 **Precaución de compatibilidad:** antes de aplicar cualquier plan a una base compartida, inspecciona `public.tamv_schema_migrations`. Si un entorno externo registró manualmente el antiguo nombre `0014_msr_gasless_checkpoints.sql`, no elimines ni edites su registro para forzar una ejecución. Detén el despliegue y realiza una reconciliación de historial aprobada, respaldada y comprobada. No se ejecuta ni se recomienda ejecutar ninguna migración contra producción como parte de la sanitización documental.
 
@@ -205,26 +212,7 @@ Para una base existente, no utilices el modo bootstrap. Ejecuta `pnpm db:migrate
 
 **No se afirma que una migración haya sido aplicada a producción.** Antes de modificar una base compartida, exige un respaldo restaurable, un plan revisado y autorización del operador. Nunca marques migraciones como aplicadas sin verificar que su efecto real existe en el esquema.
 
-## Isabella MLOps governance - migration 0054
-
-Migration `0054_isabella_mlops_governance.sql` is the additive governance plane for Isabella native ML, adapted from the supplied `0055` draft to the repository's canonical `migrations/` directory and next unused sequence (`0054`, after `0053`). It creates `isabella_models`, `isabella_aibom_manifests`, `isabella_drift_events`, `isabella_ml_jobs` and `isabella_cryptographic_receipts`, with check constraints, partial unique indexes, tenant-independent model lifecycle fields and an append-only trigger on the receipts table.
-
-The migrator already wraps each file in its own transaction, so `0054` intentionally contains no top-level `BEGIN`/`COMMIT` pair. The supplied `drizzle/migrations/0055_isabella_mlops_governance.sql` path was not used because the repository contract only reads `migrations/` and requires unique sequence prefixes. The existing `isabella_ml_models` and `isabella_ml_training_consents` tables (0014/0031) are preserved separately; `0054` neither renames nor mutates them.
-
-The migration has been validated by static contract tests only. It has **not** been applied to a shared or production database. As above, use the reviewed plan/digest flow and a restorable backup before applying it.
-
-## Isabella MLOps runtime state - migration 0055
-
-Migration `0055_isabella_runtime_state.sql` is the additive companion to `0054_isabella_mlops_governance.sql`, adapted from the supplied `drizzle/migrations/0056_isabella_runtime_state.sql` draft to the canonical `migrations/` directory and the next unused sequence prefix (`0055`, after `0054`). It creates:
-
-- `isabella_replay_nonces` with primary key `(scope, nonce)` for single-use actor assertions and signed federation heartbeats; cleanup may delete rows older than one day.
-- `isabella_federation_state` with primary key `federation` restricted to `F1..F7`, storing `last_verified_at`, `last_seq`, `operational` and `updated_at` for the heartbeat liveness state machine.
-
-Indexes, check constraints (`scope`/`nonce` non-empty, federation id pattern, non-negative sequence) and comments are included. The file has no top-level `BEGIN`/`COMMIT` pair because the canonical migrator wraps each migration in its own transaction; it is idempotent and additive. A row in `isabella_federation_state` is only the last verified signed heartbeat recorded by the server, not proof of a live node or of an operational federation.
-
-Like `0054`, this migration is covered by static contract tests only and has **not** been applied to a shared or production database. Application requires the reviewed plan/digest flow and a restorable backup. The Drizzle mirror lives in `lib/db/schema/isabella-runtime.ts` and is registered in `lib/db/index.ts`.
-
-## Isabella ML training consent authority - migration 0031
+## Isabella ML training consent authority — migration 0031
 
 Migration `0031_isabella_ml_training_consents.sql` adds a server-side grant registry bound to the consent reference, territory, dataset ID, purpose and canonical SHA-256 of the exact training payload. A grant also records the SHA-256 of the retained consent evidence, verifier identity, grant time, optional expiry and revocation state.
 

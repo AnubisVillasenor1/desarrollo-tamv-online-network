@@ -1,0 +1,229 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.figure {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.figureItem {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  padding: 1rem 1.1rem;
+}
+
+.figureLabel {
+  color: var(--muted-ink);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.figureValue {
+  margin: 0.35rem 0 0;
+  color: var(--ink);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 24rem;
+}
+
+.fieldLabel {
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.input {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  padding: 0.55rem 0.75rem;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip,
+.chipActive {
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.85rem;
+}
+
+.chipActive {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.chip:focus-visible,
+.chipActive:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.count {
+  color: var(--muted-ink);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.85rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.node {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.nodeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.nodeLink {
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.nodeLink:hover,
+.nodeLink:focus-visible {
+  text-decoration: underline;
+}
+
+.badge {
+  border: 1px solid var(--copper);
+  border-radius: var(--radius-sm);
+  color: var(--copper-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  flex-shrink: 0;
+}
+
+.nodeMeta {
+  color: var(--muted-ink);
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.tag {
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 0.75rem;
+  padding: 0.1rem 0.4rem;
+}
+
+.canon {
+  border-top: 1px solid var(--rule);
+  padding-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.canonTitle {
+  color: var(--ink);
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.canonNote {
+  color: var(--muted-ink);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.canonList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.canonItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.75rem;
+}
+
+.canonId {
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.canonFiles {
+  color: var(--muted-ink);
+  font-size: 0.8rem;
+  word-break: break-word;
+}
+
+.empty {
+  color: var(--muted-ink);
+  font-size: 0.9rem;
+  margin: 0;
+}

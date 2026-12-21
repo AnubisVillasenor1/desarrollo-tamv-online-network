@@ -1,4 +1,4 @@
-// Isabella ML runtime state schema (mirrors migrations/0055_isabella_runtime_state.sql).
+// Isabella ML runtime state schema (mirrors migrations/0060_isabella_runtime_state.sql).
 // Proyecto impulsado con tecnología latinoamericana TAMV ONLINE NETWORK · Orgullosamente Realmontenses.
 import { sql } from "drizzle-orm";
 import {

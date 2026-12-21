@@ -1,32 +1,50 @@
-// Proyecto impulsado con tecnología latinoamericana TAMV ONLINE NETWORK · Orgullosamente Realmontenses
-import { NextRequest, NextResponse } from "next/server";
-import { getMeshStatus, ingestHeartbeat, type SignedHeartbeat } from "@/lib/isabella/heartbeat";
-import { getRuntimeConfig } from "@/lib/isabella/runtime";
-import { HeartbeatSchema } from "@/lib/isabella/schemas";
-import { store } from "@/lib/isabella/store";
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { mlJson, readMLJson } from "@/lib/isabella/ml-http";
+import { ingestSignedFederationHeartbeat } from "@/lib/isabella/federation-heartbeat-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function POST(req: NextRequest): Promise<NextResponse> {
-  const cfg = getRuntimeConfig();
-  if (!cfg) return NextResponse.json({ error: "ISABELLA_NOT_CONFIGURED" }, { status: 503 });
-  let hb: SignedHeartbeat;
-  try { hb = HeartbeatSchema.parse(await req.json()); }
-  catch { return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 }); }
+function trustedKeysFromEnvironment(): Readonly<Record<string, string>> | null {
+  const raw = process.env.ISABELLA_HEPTA_TRUSTED_PUBLIC_KEYS_JSON;
+  if (!raw) return null;
   try {
-    const r = await ingestHeartbeat(store, hb, cfg.nodeKeys, new Date());
-    return NextResponse.json(r, { status: r.accepted ? 200 : 401 });
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (entries.length === 0 || entries.length > 7) return null;
+    const keys: Record<string, string> = {};
+    const configuredFederations = new Set<string>();
+    for (const [identity, key] of entries) {
+      if (!/^[F][1-7]:[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/.test(identity)) return null;
+      const federation = identity.slice(0, 2);
+      // The durable sequence table is one row per federation; enforce one active node per F1-F7.
+      if (configuredFederations.has(federation)) return null;
+      if (typeof key !== "string" || !/^[a-f0-9]{64}$/.test(key)) return null;
+      configuredFederations.add(federation);
+      keys[identity] = key;
+    }
+    return keys;
   } catch {
-    return NextResponse.json({ error: "EXECUTION_FAILED" }, { status: 500 });
+    return null;
   }
 }
 
-export async function GET(): Promise<NextResponse> {
-  try {
-    const m = await getMeshStatus(store, new Date());
-    return NextResponse.json({ operational: m.operational, stale: m.stale, verified: 7 - m.stale.length, required: 7 });
-  } catch {
-    return NextResponse.json({ operational: false, error: "EXECUTION_FAILED" }, { status: 500 });
-  }
+export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, {
+    scope: "isabella-federation-heartbeat",
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (limited) return limited;
+
+  const body = await readMLJson(request, 16_384);
+  if (!body.ok) return mlJson(body.status, { success: false, error: body.code });
+
+  const trustedKeys = trustedKeysFromEnvironment();
+  if (!trustedKeys) return mlJson(503, { success: false, error: "HEARTBEAT_TRUST_STORE_NOT_CONFIGURED" });
+
+  const result = await ingestSignedFederationHeartbeat(body.value, trustedKeys);
+  if (!result.ok) return mlJson(result.status, { success: false, error: result.code });
+  return mlJson(200, { success: true, data: result });
 }

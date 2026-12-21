@@ -1,5 +1,6 @@
 import { Film, Headphones, Image as ImageIcon } from "lucide-react"
 import type { Locale } from "@/lib/i18n"
+import { SectionAudioGuide } from "@/components/shared/section-audio-guide"
 import styles from "./tamv-section-media.module.css"
 
 export type TamvMediaArea =
@@ -210,6 +211,42 @@ const publishedAssets: Record<string, PublishedAsset> = {
     licenseLabelEs: "Dominio público declarado por la autora",
     licenseLabelEn: "Public domain as declared by the author",
   },
+  "IMG-22": {
+    kind: "image",
+    src: "/brand/tamv-online-network-banner.webp",
+    altEs: "Banner institucional sobre seda blanca. Arriba, el logotipo TAMV con el rótulo Online Network y la leyenda Tecnología Avanzada Mexicana Versátil, flanqueado por las palabras Conocimiento, Innovación y Gobernanza a la izquierda, y Ciencia, Tecnología y Cultura a la derecha. Al centro, un globo azul con puntos luminosos sobre Latinoamérica, con una catedral y un volcán nevado, una brújula y un libro abierto a un lado, y una pirámide mesoamericana con trazos de circuito y libros rotulados Investigación, Desarrollo, Colaboración y Progreso al otro. Abajo, la frase Orgullosamente Latinoamericanos y cinco valores: TAMV Online Network, Verificación total, Red colaborativa, Innovación continua y Soberanía digital.",
+    altEn: "Institutional banner on white silk. At the top, the TAMV logo with the Online Network label and the tagline Tecnología Avanzada Mexicana Versátil, flanked by the words Knowledge, Innovation and Governance on the left and Science, Technology and Culture on the right. In the centre, a blue globe with glowing points over Latin America, with a cathedral and a snow-capped volcano, a compass and an open book on one side, and a Mesoamerican pyramid with circuit traces and books labelled Research, Development, Collaboration and Progress on the other. Below, the phrase Proudly Latin American and five values: TAMV Online Network, Total verification, Collaborative network, Continuous innovation and Digital sovereignty.",
+    sourceUrl: "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/blob/main/public/brand/tamv-online-network-banner.webp",
+    sourceLabelEs: "Arte de marca TAMV · aportado por el equipo del proyecto",
+    sourceLabelEn: "TAMV brand artwork · supplied by the project team",
+  },
+  "IMG-23": {
+    kind: "image",
+    src: "/brand/tamv-tecnologia-con-historia.webp",
+    altEs: "Cartel con el lema Tecnología con Historia y la frase Pasado que inspira, tecnología que transforma. A la izquierda, un busto clásico con corona de laurel dorada y trazos luminosos de circuito; arriba, el logotipo TAMV; a la derecha, un globo con Latinoamérica iluminada. Al fondo, un pueblo de montaña con iglesias, rotulado Real del Monte, Hidalgo, México, y una fila de figuras luminosas que evolucionan desde un primate hasta una persona frente a una computadora. A la derecha, seis módulos: Isabella AI, LATAMV 2.0, Web3 y Blockchain, DeSci, RDM Digital y Federaciones F1 a F7. Al pie: Investigación, Desarrollo, Educación, Comunidad, Innovación y Sostenibilidad.",
+    altEn: "Poster with the motto Tecnología con Historia (Technology with History) and the phrase Pasado que inspira, tecnología que transforma (A past that inspires, technology that transforms). On the left, a classical bust with a golden laurel wreath and glowing circuit traces; at the top, the TAMV logo; on the right, a globe with Latin America lit up. In the background, a mountain town with churches labelled Real del Monte, Hidalgo, México, and a row of glowing figures evolving from a primate to a person at a computer. On the right, six modules: Isabella AI, LATAMV 2.0, Web3 and Blockchain, DeSci, RDM Digital and Federations F1 to F7. At the bottom: Research, Development, Education, Community, Innovation and Sustainability.",
+    sourceUrl: "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/blob/main/public/brand/tamv-tecnologia-con-historia.webp",
+    sourceLabelEs: "Arte de marca TAMV · aportado por el equipo del proyecto",
+    sourceLabelEn: "TAMV brand artwork · supplied by the project team",
+  },
+  "IMG-24": {
+    kind: "image",
+    src: "/brand/tamv-creator-intelligence-skills.webp",
+    altEs: "Cartel cuadrado en azul oscuro, plata y dorado. En el centro, un escudo hexagonal con una cabeza de chacal de estilo egipcio dorada a un lado y trazos de circuito azul al otro; debajo, el logotipo TAMV Online Network. El texto principal dice TAMV Creator Intelligence, publicado en skills.sh, con 41 habilidades especializadas, inteligencia artificial gobernada y escrutinio técnico y académico. Al pie, Real del Monte, Hidalgo, México, y la fecha 15 de noviembre de 2026. Las cifras y la fecha son las que declara el cartel.",
+    altEn: "Square poster in dark blue, silver and gold. In the centre, a hexagonal shield with a golden Egyptian-style jackal head on one side and blue circuit traces on the other; below it, the TAMV Online Network logo. The main text reads TAMV Creator Intelligence, published on skills.sh, with 41 specialized skills, governed artificial intelligence and technical and academic scrutiny. At the bottom, Real del Monte, Hidalgo, México, and the date 15 November 2026. The figures and the date are those declared by the poster.",
+    sourceUrl: "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/blob/main/public/brand/tamv-creator-intelligence-skills.webp",
+    sourceLabelEs: "Arte de marca TAMV · aportado por el equipo del proyecto",
+    sourceLabelEn: "TAMV brand artwork · supplied by the project team",
+  },
+  "IMG-25": {
+    kind: "image",
+    src: "/brand/tamv-digital-terrarium.webp",
+    altEs: "Domo de cristal sobre una base de metal y mármol con luces azules y una placa con el nombre TAMV. Dentro hay un pequeño ecosistema sobre suelo oscuro: árboles bonsái, plantas de hojas blancas y translúcidas, cristales y macetas blancas. Entre las plantas flotan iconos dorados y luminosos de wifi, candado y red, unidos por líneas de luz, y en la parte superior del domo se ve un panel holográfico. Es una ilustración conceptual.",
+    altEn: "Glass dome on a metal and marble base with blue lights and a plaque reading TAMV. Inside is a small ecosystem on dark soil: bonsai trees, plants with white and translucent leaves, crystals and white pots. Glowing golden wifi, padlock and network icons float among the plants, joined by lines of light, and a holographic panel is visible at the top of the dome. It is a conceptual illustration.",
+    sourceUrl: "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/blob/main/public/brand/tamv-digital-terrarium.webp",
+    sourceLabelEs: "Arte de marca TAMV · aportado por el equipo del proyecto",
+    sourceLabelEn: "TAMV brand artwork · supplied by the project team",
+  },
   "VID-10": {
     kind: "video",
     embedUrl: "https://www.youtube-nocookie.com/embed/n31wbn6skew?rel=0",
@@ -268,6 +305,10 @@ const slots: MediaSlot[] = [
 
   { id: "IMG-21", kind: "image", area: "isabella", titleEs: "Supervisión humana para Isabella", titleEn: "Human oversight for Isabella", purposeEs: "Diagrama conceptual de supervisión humana aplicable a Isabella; no es una captura del producto.", purposeEn: "Conceptual human-oversight diagram relevant to Isabella; it is not a product screenshot.", ratio: "4 / 3" },
 
+  { id: "IMG-22", kind: "image", area: "who-we-are", titleEs: "TAMV Online Network · Tecnología Avanzada Mexicana Versátil", titleEn: "TAMV Online Network · Versatile Advanced Mexican Technology", purposeEs: "Banner institucional de marca aportado por el equipo del proyecto; es una ilustración, no una captura de la aplicación.", purposeEn: "Institutional brand banner supplied by the project team; it is an illustration, not an application screenshot.", ratio: "16 / 9" },
+  { id: "IMG-23", kind: "image", area: "origins", titleEs: "Tecnología con historia", titleEn: "Technology with history", purposeEs: "Cartel de marca aportado por el equipo del proyecto que une el territorio de Real del Monte con la evolución tecnológica; es una ilustración, no un registro documental.", purposeEn: "Brand poster supplied by the project team that joins the Real del Monte territory with technological evolution; it is an illustration, not a documentary record.", ratio: "16 / 9" },
+  { id: "IMG-24", kind: "image", area: "audit", titleEs: "TAMV Creator Intelligence en skills.sh", titleEn: "TAMV Creator Intelligence on skills.sh", purposeEs: "Cartel promocional aportado por el equipo del proyecto. Las cifras y la fecha que muestra son las que declara el cartel; esta página no las verifica.", purposeEn: "Promotional poster supplied by the project team. The figures and date it shows are the ones the poster declares; this page does not verify them.", ratio: "1 / 1" },
+  { id: "IMG-25", kind: "image", area: "architecture", titleEs: "Ecosistema digital protegido", titleEn: "Protected digital ecosystem", purposeEs: "Ilustración conceptual de marca aportada por el equipo del proyecto; representa un ecosistema conectado y contenido, no una arquitectura desplegada.", purposeEn: "Conceptual brand illustration supplied by the project team; it represents a connected, contained ecosystem, not a deployed architecture.", ratio: "1 / 1" },
   { id: "VID-01", kind: "video", area: "home", titleEs: "Presentación institucional", titleEn: "Institutional introduction", purposeEs: "Video principal de 60–120 s; subtítulos ES/EN y transcripción.", purposeEn: "60–120 s main video; ES/EN captions and transcript.", ratio: "16 / 9" },
   { id: "VID-02", kind: "video", area: "origins", titleEs: "La historia de los orígenes", titleEn: "The origins story", purposeEs: "Relato de autoría y motivación, con fechas y contexto comprobables.", purposeEn: "Authorship and motivation story with checkable dates and context.", ratio: "16 / 9" },
   { id: "VID-03", kind: "video", area: "atlas", titleEs: "Recorrido por Living Atlas", titleEn: "Living Atlas walkthrough", purposeEs: "Demostración grabada de funciones realmente disponibles.", purposeEn: "Recorded demonstration of features that are actually available.", ratio: "16 / 9" },
@@ -353,6 +394,14 @@ export function TamvSectionMedia({ area, locale = "es" }: { area: TamvMediaArea;
                       </a>
                       {asset.licenseLabelEs && <span>{en ? asset.licenseLabelEn : asset.licenseLabelEs}</span>}
                     </figcaption>
+                    <div className={styles.mediaAudio}>
+                      <SectionAudioGuide
+                        variant="image"
+                        title={title}
+                        description={en ? asset.altEn ?? title : asset.altEs ?? title}
+                        locale={locale}
+                      />
+                    </div>
                   </figure>
                 ) : (
                   <div

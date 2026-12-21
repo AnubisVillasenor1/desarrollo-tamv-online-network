@@ -121,7 +121,7 @@ test("build evidence is cleared before Next.js and atomically published afterwar
   const script = await readFile(new URL("../scripts/write-build-evidence.mjs", import.meta.url), "utf8");
   const config = await readFile(new URL("../next.config.mjs", import.meta.url), "utf8");
 
-  assert.equal(pkg.scripts.build, "node scripts/write-build-evidence.mjs --clear && next build && node scripts/write-build-evidence.mjs");
+  assert.equal(pkg.scripts.build, "node scripts/write-build-evidence.mjs --clear && pnpm isabella:corpus && pnpm isabella:ml:static-audit && next build && node scripts/write-build-evidence.mjs");
   assert.match(script, /rm\(outputPath, \{ force: true \}\)/);
   assert.ok(script.indexOf("await writeFile(temporaryPath") < script.indexOf("await rename(temporaryPath, outputPath)"));
   assert.match(config, /source: '\/build-evidence\.json'[\s\S]*?key: 'Cache-Control', value: 'no-store'/);
