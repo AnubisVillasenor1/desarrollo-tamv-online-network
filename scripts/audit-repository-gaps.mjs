@@ -133,7 +133,7 @@ const assetPattern = /["'`](\/[^"'`\s]+\.(?:svg|png|jpg|jpeg|webp|gif|ico|json|b
 
   const openapi = read("public/openapi.yaml");
   const toOpenApiPath = (route) => route.replace(/\[([^\]]+)\]/gu, "{$1}");
-  const documented = new Set([...openapi.matchAll(/^  (\/[^:]+):$/gmu)].map((match) => toOpenApiPath(match[1])));
+  const documented = new Set([...openapi.matchAll(/^ {2}(\/[^:]+):$/gmu)].map((match) => toOpenApiPath(match[1])));
   const contractTest = read("tests/public-api-openapi.test.mjs");
   const publicBlock = contractTest.match(/const publicGets = new Set\(\[([\s\S]*?)\]\);/u)?.[1] ?? "";
   const privateBlock = contractTest.match(/const privateGets = new Set\(\[([\s\S]*?)\]\);/u)?.[1] ?? "";

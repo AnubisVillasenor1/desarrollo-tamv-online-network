@@ -169,8 +169,8 @@ test("el registro se publica en API, página, OpenAPI, sitemap y documentación"
   assert.match(page, /declaredState/);
 
   const openapi = read("public/openapi.yaml");
-  assert.match(openapi, /^  \/api\/v1\/community\/modules:$/m);
-  assert.match(openapi, /^    CommunityModules:$/m);
+  assert.match(openapi, /^ {2}\/api\/v1\/community\/modules:$/m);
+  assert.match(openapi, /^ {4}CommunityModules:$/m);
   assert.match(openapi, /not a royalty on Apache-2\.0/);
   assert.match(openapi, /declared state and a verified state that can only/);
 

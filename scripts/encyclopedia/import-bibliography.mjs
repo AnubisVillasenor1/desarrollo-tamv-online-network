@@ -38,7 +38,7 @@ function parseRis(text) {
   let current = null;
   let lastTag = null;
   for (const raw of text.split(/\r?\n/)) {
-    const m = raw.match(/^([A-Z][A-Z0-9])  - ?(.*)$/);
+    const m = raw.match(/^([A-Z][A-Z0-9]) {2}- ?(.*)$/);
     if (m) {
       const [, tag, value] = m;
       if (tag === "TY") {

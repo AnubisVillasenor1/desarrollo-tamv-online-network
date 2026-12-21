@@ -18,7 +18,7 @@ function getRoutes(directory = resolve(process.cwd(), "app"), found = []) {
 }
 
 function documentedPaths(spec) {
-  return [...spec.matchAll(/^  (\/[^:]+):$/gm)].map((match) => match[1]);
+  return [...spec.matchAll(/^ {2}(\/[^:]+):$/gm)].map((match) => match[1]);
 }
 
 // Next.js uses [id] for dynamic segments; OpenAPI uses {id}.

@@ -50,7 +50,7 @@ const publicOpenApi = readFileSync("public/openapi.yaml", "utf8");
 
 test("both OpenAPI files document institutional and anonymous research bridges", () => {
   for (const document of [canonicalOpenApi, publicOpenApi]) {
-    assert.match(document, /^  \/api\/v1\/research\/federated:\n/m);
+    assert.match(document, /^ {2}\/api\/v1\/research\/federated:\n/m);
     assert.match(document, /FederatedResearchRequest/);
     assert.match(document, /FederatedResearchResponse/);
     assert.match(document, /provider_not_configured/);

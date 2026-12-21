@@ -46,8 +46,8 @@ test("tutorial is reachable from the primary navigation, home, shared footer and
 });
 
 test("the readability pass uses a larger base font and light button surfaces with dark text", () => {
-  assert.match(css, /body \{\n  color: #142a3b;\n  font-size: 16px;/);
-  assert.match(css, /\.button-copper, \.button-copper:visited \{\n  border-color: #b98b6c;\n  background: #f3e5da;\n  color: #142a3b;/);
-  assert.match(css, /\.button-outline-light, \.button-outline-dark \{\n  border: 1px solid #9eafb6;\n  background: #fffefa;\n  color: #142a3b;/);
-  assert.match(css, /\.tamv-support-link--inline \{\n  border-color: #b8c4c8;\n  background: #fffefa;\n  color: #142a3b;/);
+  assert.match(css, /body \{\n {2}color: #142a3b;\n {2}font-size: 16px;/);
+  assert.match(css, /\.button-copper, \.button-copper:visited \{\n {2}border-color: #b98b6c;\n {2}background: #f3e5da;\n {2}color: #142a3b;/);
+  assert.match(css, /\.button-outline-light, \.button-outline-dark \{\n {2}border: 1px solid #9eafb6;\n {2}background: #fffefa;\n {2}color: #142a3b;/);
+  assert.match(css, /\.tamv-support-link--inline \{\n {2}border-color: #b8c4c8;\n {2}background: #fffefa;\n {2}color: #142a3b;/);
 });
