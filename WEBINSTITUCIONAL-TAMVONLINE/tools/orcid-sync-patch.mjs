@@ -231,7 +231,11 @@ function applyRules(ctx, { write }) {
       applied++;
     }
     if (s !== original) {
-      if (write) fs.writeFileSync(abs, s, 'utf8');
+      if (write) {
+        const tmp = abs + '.tmp';
+        fs.writeFileSync(tmp, s, 'utf8');
+        fs.renameSync(tmp, abs);
+      }
       else console.log(`[dry] ${rel}: se escribirían cambios`);
     }
   }
