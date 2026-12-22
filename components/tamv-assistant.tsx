@@ -81,12 +81,16 @@ export function TamvAssistant({ locale = "es" }: { locale?: Locale }) {
         type="button"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        aria-label={english ? "Chat with Isabella, the TAMV virtual guide" : "Chatear con Isabella, la guía virtual de TAMV"}
+        aria-label={english ? "Open ISABELLA CERO, the TAMV virtual guide" : "Abrir ISABELLA CERO, la guía virtual de TAMV"}
         onClick={() => setIsOpen(true)}
       >
-        <Sparkles aria-hidden="true" />
-        <span>Isabella</span>
-        <span className="isabella-launcher-caption">{english ? "TAMV guide" : "Guía TAMV"}</span>
+        <span className="isabella-launcher-mark" aria-hidden="true">
+          <Sparkles />
+        </span>
+        <span className="isabella-launcher-copy">
+          <span className="isabella-launcher-name">ISABELLA <em>CERO</em></span>
+          <span className="isabella-launcher-caption">{english ? "TAMV intelligence" : "Inteligencia TAMV"}</span>
+        </span>
       </button>
 
       <dialog
@@ -100,7 +104,7 @@ export function TamvAssistant({ locale = "es" }: { locale?: Locale }) {
           <header className="isabella-header">
             <div className="isabella-avatar" aria-hidden="true"><Sparkles /></div>
             <div className="isabella-header-copy">
-              <p className="isabella-eyebrow">{english ? "TAMV VIRTUAL GUIDE" : "GUÍA VIRTUAL DE TAMV"}</p>
+              <p className="isabella-eyebrow">{english ? "ISABELLA CERO · TAMV GUIDE" : "ISABELLA CERO · GUÍA TAMV"}</p>
               <h2 id="isabella-title">Isabella</h2>
               <p id="isabella-description">{english ? "Ask about the site, projects, research, or how to get started." : "Pregunta por el sitio, los proyectos, la investigación o cómo empezar."}</p>
             </div>

@@ -153,15 +153,24 @@ export function HcuExperience({ graph, federationGraph, loggedIn, locale, simula
         </div>
       </div>
     </section>
-    <section className="section hcu-map-section" aria-labelledby="hcu-map-heading">
+    <section className="section hcu-map-section" id="campo-hcu" aria-labelledby="hcu-map-heading">
       <div className="container">
         <div className="section-heading-row"><div><p className="eyebrow">{english ? "UNIFIED HCU GRAPH · 3D FIELD" : "GRAFO HCU UNIFICADO · CAMPO 3D"}</p><h2 id="hcu-map-heading">{english ? "Two source profiles. One spatial view." : "Dos perfiles de origen. Una sola vista espacial."}</h2></div><p>{english ? "The public graph and the synthetic federation profile share one 3D field. Source namespaces, provisional status and evidence gaps remain explicit; no value is presented as independently measured." : "El grafo público y el perfil federativo sintético comparten un único campo 3D. Se mantienen explícitos la procedencia, el carácter provisional y los vacíos de evidencia; ningún valor se presenta como medición independiente."}</p></div>
         <HcuGraph graph={unifiedGraph} locale={locale} activity={activity} loggedIn={loggedIn} onUseAtom={(atomId) => atomId.startsWith("federation:") ? useAtomInScenario(atomId.slice("federation:".length), "federations-v1") : useAtomInScenario(atomId.slice("public:".length), "public-graph-v1")} />
-        <p className="hcu-integrity-link">{english ? "Current public graph digest:" : "Huella del grafo público actual:"} <a href="/api/v1/hcu/graph" target="_blank" rel="noopener noreferrer">{english ? "Open snapshot and SHA3-512 metadata" : "Consultar snapshot y metadatos SHA3-512"} <ArrowUpRight aria-hidden="true" /></a></p>
+        <p className="hcu-integrity-link">
+          {publicGraphAvailable
+            ? (english ? "Current public graph digest:" : "Huella del grafo público actual:")
+            : (english ? "Declared federation snapshot digest:" : "Huella del snapshot federativo declarado:")}{" "}
+          <a href={publicGraphAvailable ? "/api/v1/hcu/graph" : "/api/v1/hcu/graph?profile=federations-v1"} target="_blank" rel="noopener noreferrer">{english ? "Open snapshot and SHA3-512 metadata" : "Consultar snapshot y metadatos SHA3-512"} <ArrowUpRight aria-hidden="true" /></a>
+        </p>
       </div>
     </section>
-    <HcuFederationModel graph={federationGraph} locale={locale} selectedProfile={simulationProfile} onUseAtom={(atomId) => useAtomInScenario(atomId, "federations-v1")} />
-    <HcuFlowView graph={federationGraph} locale={locale} />
+    <div id="federaciones">
+      <HcuFederationModel graph={federationGraph} locale={locale} selectedProfile={simulationProfile} onUseAtom={(atomId) => useAtomInScenario(atomId, "federations-v1")} />
+    </div>
+    <div id="flujo">
+      <HcuFlowView graph={federationGraph} locale={locale} />
+    </div>
     <section className="section hcu-simulation-section" id="simulador" aria-labelledby="hcu-simulation-heading">
       <div className="container">
         <div className="section-heading-row"><div><p className="eyebrow">{english ? "REPRODUCIBLE EXPLORATION" : "EXPLORACIÓN REPRODUCIBLE"}</p><h2 id="hcu-simulation-heading">{english ? "Test assumptions, not outcomes." : "Explora supuestos, no resultados."}</h2></div><p>{english ? "Each run stores its model version, seed, input digest, output digest, and annual percentile range in your private portal." : "Cada ejecución conserva versión del modelo, semilla, resumen de entrada, resumen de salida y rango anual en tu portal privado."}</p></div>

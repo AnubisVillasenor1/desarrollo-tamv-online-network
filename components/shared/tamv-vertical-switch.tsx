@@ -46,15 +46,15 @@ export function TamvVerticalSwitch({ locale = "es", vertical }: { locale?: Local
   const english = locale === "en"
 
   return <nav className="tamv-vertical-switch" aria-label={english ? "Choose TAMV space" : "Elegir espacio TAMV"} lang={locale}>
-    <div className="container tamv-vertical-switch-inner">
+    <div className="tamv-vertical-switch-inner">
       <span className="tamv-vertical-switch-label">TAMV ONLINE NETWORK</span>
-      <Link className={`tamv-vertical-switch-link${activeVertical === "study" ? " is-active" : ""}`} aria-current={activeVertical === "study" ? "page" : undefined} href={localizedPath("/estudio", locale)}>
-        <strong>{english ? "Study & Research" : "Estudio e investigación"}</strong>
+      <Link className={`tamv-vertical-switch-link${activeVertical === "study" ? " is-active" : ""}`} aria-current={activeVertical === "study" ? "page" : undefined} href={localizedPath("/estudio", locale)} title={english ? "Study & Research — evidence, governance, sources" : "Estudio e investigación — evidencia, gobernanza, fuentes"}>
+        <strong>{english ? "Study" : "Estudio"}</strong>
         <small>{english ? "Evidence · governance · sources" : "Evidencia · gobernanza · fuentes"}</small>
       </Link>
-      <Link className={`tamv-vertical-switch-link${activeVertical === "community" ? " is-active" : ""}`} aria-current={activeVertical === "community" ? "page" : undefined} href={localizedPath("/comunidad", locale)}>
-        <strong>Community Devs</strong>
-        <small>{english ? "Projects · code · collaboration" : "Proyectos · código · colaboración"}</small>
+      <Link className={`tamv-vertical-switch-link${activeVertical === "community" ? " is-active" : ""}`} aria-current={activeVertical === "community" ? "page" : undefined} href={localizedPath("/comunidad", locale)} title={english ? "Community Devs — projects, code, collaboration" : "Community Devs — proyectos, código, colaboración"}>
+        <strong>{english ? "Community" : "Comunidad"}</strong>
+        <small>Community Devs</small>
       </Link>
     </div>
   </nav>
