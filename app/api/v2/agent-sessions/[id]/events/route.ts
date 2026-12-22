@@ -20,6 +20,7 @@ import {
 } from "@/lib/agent-session/server";
 import { and, asc, eq, gt } from "drizzle-orm";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -33,6 +34,8 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ): Promise<Response> {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v2-agent-sessions-id-events-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const actor = await requireAgentSessionActor(request);
   if ("response" in actor) return actor.response;
 

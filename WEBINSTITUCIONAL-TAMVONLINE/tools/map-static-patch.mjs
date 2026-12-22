@@ -27,7 +27,7 @@
  * Exporta buildBlock() para pruebas.
  */
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, renameSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -311,7 +311,9 @@ ${rows.join('\n')}
       const next = html.replace(new RegExp(`${START}[\\s\\S]*?${END}`), () => block);
       if (next === html) { out.push(`  = ${rel} ya coincide`); continue; }
       if (onlyCheck) { out.push(`  ~ ${rel} difiere (ejecuta sin --check)`); continue; }
-      writeFileSync(abs, next.replace(/\r\n/g, '\n'), 'utf8');
+      const tmp = abs + '.tmp';
+      writeFileSync(tmp, next.replace(/\r\n/g, '\n'), 'utf8');
+      renameSync(tmp, abs);
       out.push(`  + ${rel} actualizado`);
     }
     return out.join('\n');

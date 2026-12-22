@@ -18,7 +18,7 @@ function getRoutes(directory = resolve(process.cwd(), "app"), found = []) {
 }
 
 function documentedPaths(spec) {
-  return [...spec.matchAll(/^  (\/[^:]+):$/gm)].map((match) => match[1]);
+  return [...spec.matchAll(/^ {2}(\/[^:]+):$/gm)].map((match) => match[1]);
 }
 
 // Next.js uses [id] for dynamic segments; OpenAPI uses {id}.
@@ -110,6 +110,9 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/health/ready",
     "/api/public/knowledge-cells",
     "/api/public/knowledge-graph",
+    "/api/public/atlas-live",
+    "/api/public/document-archive",
+    "/api/v1/observability/orchestrator",
     "/api/tamv-pass/metadata",
     "/api/forum/topics",
     "/api/forum/topics/[id]",
@@ -127,6 +130,7 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/v1/ecosystem/metadata",
     "/api/v1/exports/research",
     "/api/v1/governance/provenance",
+    "/api/v1/hcu/activity",
     "/api/v1/hcu/graph",
     "/api/v1/hcu/seed",
     "/api/v1/hcu/spec",
@@ -156,6 +160,8 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/encyclopedia/private",
     "/api/encyclopedia/private/[slug]",
     "/api/encyclopedia/private/admin",
+    "/api/v1/governance/evidence",
+    "/api/v1/governance/creator",
     "/api/v1/governance/evolution",
     "/api/v1/governance/muo-tamv",
     "/api/evolution-engine/health",
@@ -163,6 +169,8 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/v1/governance/operations/[id]",
     "/api/v1/governance/operations/by-idempotency-key/[key]",
     "/api/v1/isabella/[...path]",
+    "/api/v1/isabella/hypercore/health",
+    "/api/v1/isabella/hypercore/metrics",
     "/api/v1/msr/[...path]",
     "/api/v1/tts-ledger/[...path]",
     "/api/billing/me",
@@ -186,6 +194,9 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/v2/msr/checkpoints",
     "/api/v2/msr/checkpoints/[id]/proof",
     "/api/v2/msr/receipts/[id]",
+    "/api/v2/msr/isabella",
+    "/api/v2/msr/isabella/aibom",
+    "/api/v2/msr/isabella/heartbeat",
     "/api/v2/agent-sessions",
     "/api/v2/agent-sessions/[id]",
     "/api/v2/agent-sessions/[id]/events",

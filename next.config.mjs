@@ -25,6 +25,7 @@ const citemeshPermissionsPolicy = "camera=(" + citemeshMediaOrigins + "), microp
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   images: {
     unoptimized: true,
   },
@@ -57,7 +58,10 @@ const nextConfig = {
           { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
           { key: 'Origin-Agent-Cluster', value: '?1' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
+          { key: 'X-Download-Options', value: 'noopen' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'same-site' },
           { key: 'Permissions-Policy', value: citemeshPermissionsPolicy },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Content-Security-Policy-Report-Only', value: "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'; img-src 'self' data: https:; frame-src " + citemeshFrameSources.join(" ") + "; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src " + citemeshConnectSources.join(" ") },

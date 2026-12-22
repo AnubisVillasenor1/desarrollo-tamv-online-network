@@ -43,7 +43,7 @@ const DECLARATIONS = [
   { kind: "rust-fn", regex: /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([\p{L}_$][\p{L}\p{N}_$]*)/u },
   { kind: "go-type", regex: /^\s*type\s+([\p{L}_$][\p{L}\p{N}_$]*)\s+(?:struct|interface)/u },
   { kind: "go-function", regex: /^\s*func\s+(?:\([^)]*\)\s*)?([\p{L}_$][\p{L}\p{N}_$]*)/u },
-  { kind: "java-method", regex: /^\s*(?:(?:public|protected|private|static|final|synchronized|abstract|native|override|virtual|async|\w+)\s+)+[\w<>?,.\[\]]+\s+([\p{L}_$][\p{L}\p{N}_$]*)\s*\(/u },
+  { kind: "java-method", regex: /^\s*(?:(?:public|protected|private|static|final|synchronized|abstract|native|override|virtual|async|[\w$]+)\s+){1,10}[\w$<>?,.\[\]]+\s+([\p{L}_$][\p{L}\p{N}_$]*)\s*\(/u },
 ];
 
 const TERM_GROUPS = [

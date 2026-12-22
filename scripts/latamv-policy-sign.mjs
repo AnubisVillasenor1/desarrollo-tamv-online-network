@@ -5,7 +5,7 @@
  * detached signature files and never requires private keys.
  */
 import { createPrivateKey, createPublicKey, timingSafeEqual } from "node:crypto";
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { open, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 import { signMsrValue, verifySignatureSet } from "../lib/msr/v2/crypto.ts";
@@ -197,11 +197,17 @@ async function main(argv) {
     const key = activeKey(manifest, args.key_id);
     const keyPath = args.private_key_file;
     if (!keyPath) throw new Error("PRIVATE_KEY_FILE_REQUIRED");
-    const fileInfo = await stat(keyPath);
-    if (process.platform !== "win32" && (fileInfo.mode & 0o077) !== 0) {
-      throw new Error("PRIVATE_KEY_FILE_PERMISSIONS_MUST_BE_0600");
+    const fh = await open(keyPath, "r");
+    let privateKeyPem;
+    try {
+      const fileInfo = await fh.stat();
+      if (process.platform !== "win32" && (fileInfo.mode & 0o077) !== 0) {
+        throw new Error("PRIVATE_KEY_FILE_PERMISSIONS_MUST_BE_0600");
+      }
+      privateKeyPem = await fh.readFile({ encoding: "utf8" });
+    } finally {
+      await fh.close();
     }
-    const privateKeyPem = await readFile(keyPath, "utf8");
     const signature = createDetachedSignature(policy, manifest, key.key_id, privateKeyPem);
     await writeJsonExclusive(args.out, signature);
     process.stdout.write(JSON.stringify({ signed: true, keyId: key.key_id, federation: key.federation }) + "\n");

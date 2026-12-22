@@ -2,9 +2,12 @@ import { hasActiveCollaboratorIdentity, requireCollaboratorRequest, evaluateProj
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
 import { projectAccessCheckSchema } from "@/lib/validation"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic"
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-collaboration-access-check-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const principal = await requireCollaboratorRequest(request.headers)
   if (!principal) return apiError("Se requiere una sesión autenticada.", 401)

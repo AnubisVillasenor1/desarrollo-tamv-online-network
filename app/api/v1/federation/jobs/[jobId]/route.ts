@@ -5,6 +5,7 @@ import { getAppRole } from "@/lib/auth-helpers";
 import { isSameOriginRequest } from "@/lib/http";
 import { FEDERATION_NO_STORE, federationProblem } from "@/lib/federation/http";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -14,6 +15,8 @@ type RouteContext = { params: Promise<{ jobId: string }> };
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 
 export async function GET(request: Request, context: RouteContext): Promise<Response> {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-federation-jobs-jobId-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) {
     return federationProblem(403, "ORIGIN_NOT_ALLOWED", "Origen no autorizado.");
   }

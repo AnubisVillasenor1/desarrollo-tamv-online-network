@@ -7,6 +7,7 @@ import {
   type WebVitalRating,
 } from "@/lib/observability/web-vitals"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -103,7 +104,9 @@ const getSummary = createSingleFlightTtlCache(async () => {
  * Anonymous 28-day p75 per Core Web Vital. Aggregated data is public and cacheable
  * at the edge; no user-level row is ever exposed.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "telemetry-vitals-summary-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const body = process.env.DATABASE_URL
     ? await getSummary()
     : {

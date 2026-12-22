@@ -1,10 +1,13 @@
 "use client"
 
 import { Search, ArrowUpRight } from "lucide-react"
-import { useMemo, useState, type CSSProperties } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { Locale } from "@/lib/i18n"
 import dynamic from "next/dynamic"
 import { HcuAnalyticsOverview } from "@/components/hcu/hcu-analytics-overview"
+import { HcuPulsePanel, type HcuProjectChoice, type HcuPulseMode } from "@/components/hcu/hcu-pulse-panel"
+import type { PulseLayerData } from "@/components/hcu/hcu-pulse-draw"
+import { anchorEvents, cursorToMs, HCU_WINDOWS, type HcuActivityEvent, type HcuAnchoredEvent, type HcuWindowId } from "@/lib/hcu/activity"
 import { getHcuGateStatus, getHcuSecurityLevel, HCU_SECURITY_LEVELS } from "@/lib/hcu/security-state"
 
 // El lienzo 3D (~66 KB de fuente) se carga en un chunk diferido con
@@ -20,6 +23,8 @@ export type HcuGraphData = { domains: HcuDomain[]; atoms: HcuAtom[]; edges: HcuE
 type Selection = { kind: "atom" | "domain" | "edge"; id: string }
 type EvidenceFilter = "all" | "hypothesis" | "other"
 type GraphView = "3d" | "records"
+export type HcuActivityInput = { events: HcuActivityEvent[]; projects: HcuProjectChoice[]; nowMs: number }
+const ANCHOR_STORAGE_KEY = "tamv.hcu.anchors.v1"
 
 const DOMAIN_COLORS = ["#a56848", "#4d756d", "#52718a", "#857254", "#777194"]
 
@@ -51,13 +56,22 @@ function Meter({ label, value }: { label: string; value: number }) {
   </div>
 }
 
-export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphData; locale?: Locale; onUseAtom: (id: string) => void }) {
+export function HcuGraph({ graph, locale = "es", onUseAtom, activity, loggedIn = false }: { graph: HcuGraphData; locale?: Locale; onUseAtom: (id: string) => void; activity?: HcuActivityInput; loggedIn?: boolean }) {
   const english = locale === "en"
   const [query, setQuery] = useState("")
   const [domainFilter, setDomainFilter] = useState("all")
   const [evidenceFilter, setEvidenceFilter] = useState<EvidenceFilter>("all")
   const [view, setView] = useState<GraphView>("3d")
   const [selection, setSelection] = useState<Selection | null>(() => graph.atoms[0] ? { kind: "atom", id: graph.atoms[0].id } : null)
+  const [pulseOn, setPulseOn] = useState(true)
+  const [pulseMode, setPulseMode] = useState<HcuPulseMode>("tamv")
+  const [windowId, setWindowId] = useState<HcuWindowId>("90d")
+  const [cursor, setCursor] = useState(1)
+  const [replaying, setReplaying] = useState(false)
+  const [projectId, setProjectId] = useState("")
+  const [anchorsByProject, setAnchorsByProject] = useState<Record<string, string[]>>({})
+  const cursorRef = useRef(1)
+  cursorRef.current = cursor
   const normalizedQuery = query.trim().toLocaleLowerCase(english ? "en" : "es")
   const domainById = useMemo(() => new Map(graph.domains.map((domain) => [domain.id, domain])), [graph.domains])
   const atomById = useMemo(() => new Map(graph.atoms.map((atom) => [atom.id, atom])), [graph.atoms])
@@ -103,6 +117,84 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
     if (!normalizedQuery) return true
     return domainMatchesQuery(domain) || graph.atoms.some((atom) => atom.domainId === domain.id && atomMatchesQuery(atom))
   }).length
+
+  const pulseEvents = activity?.events
+  const pulseNow = activity?.nowMs ?? 0
+  const anchored: HcuAnchoredEvent[] = useMemo(() => (pulseEvents ? anchorEvents(pulseEvents, graph) : []), [pulseEvents, graph])
+  const windowMs = (HCU_WINDOWS.find((item) => item.id === windowId) ?? HCU_WINDOWS[1]).days * 86_400_000
+  const cursorMs = cursorToMs(cursor, pulseNow, windowMs)
+  const manualAnchors = (anchorsByProject[projectId] ?? []).filter((id) => atomById.has(id) || domainById.has(id))
+  const pulseLayer: PulseLayerData | undefined = useMemo(() => activity ? {
+    enabled: pulseOn,
+    events: anchored,
+    cursorMs,
+    windowMs,
+    projectId,
+    manualAnchors,
+    mode: pulseMode,
+    projectLabel: projectId ? activity.projects.find((project) => project.id === projectId)?.title : undefined,
+  } : undefined, [activity, pulseOn, anchored, cursorMs, windowMs, projectId, manualAnchors.join("|"), pulseMode])
+  const anchorLabels = useMemo(() => {
+    const labels = new Map<string, string>()
+    graph.domains.forEach((domain) => labels.set(domain.id, localized(domain.nameEs, domain.nameEn, english)))
+    graph.atoms.forEach((atom) => labels.set(atom.id, localized(atom.nameEs, atom.nameEn, english)))
+    return labels
+  }, [graph, english])
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(ANCHOR_STORAGE_KEY)
+      if (!raw) return
+      const parsed: unknown = JSON.parse(raw)
+      if (parsed && typeof parsed === "object") {
+        const clean: Record<string, string[]> = {}
+        for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+          if (Array.isArray(value)) clean[key.slice(0, 120)] = value.filter((item): item is string => typeof item === "string").slice(0, 24)
+        }
+        setAnchorsByProject(clean)
+      }
+    } catch { /* El almacenamiento puede no estar disponible; las anclas viven sólo en la sesión. */ }
+  }, [])
+
+  useEffect(() => {
+    if (!replaying) return
+    let frame = 0
+    let last = performance.now()
+    const step = (time: number) => {
+      const next = cursorRef.current + (time - last) / 14_000
+      last = time
+      if (next >= 1) { setCursor(1); setReplaying(false); return }
+      setCursor(next)
+      frame = window.requestAnimationFrame(step)
+    }
+    frame = window.requestAnimationFrame(step)
+    return () => window.cancelAnimationFrame(frame)
+  }, [replaying])
+
+  function persistAnchors(next: Record<string, string[]>) {
+    setAnchorsByProject(next)
+    try { window.localStorage.setItem(ANCHOR_STORAGE_KEY, JSON.stringify(next)) } catch { /* sólo sesión */ }
+  }
+  function toggleReplay() {
+    if (replaying) { setReplaying(false); return }
+    if (cursorRef.current >= 0.999) setCursor(0)
+    setReplaying(true)
+  }
+  function anchorSelectedNode() {
+    if (!selection || selection.kind === "edge") return
+    const current = anchorsByProject[projectId] ?? []
+    if (current.includes(selection.id)) return
+    persistAnchors({ ...anchorsByProject, [projectId]: [...current, selection.id].slice(0, 24) })
+  }
+  function removeAnchor(id: string) {
+    persistAnchors({ ...anchorsByProject, [projectId]: (anchorsByProject[projectId] ?? []).filter((item) => item !== id) })
+  }
+  function focusPulseEvent(event: HcuAnchoredEvent) {
+    if (event.anchor === "none") return
+    setView("3d")
+    if (event.atomId) setSelection({ kind: "atom", id: event.atomId })
+    else if (event.domainId) setSelection({ kind: "domain", id: event.domainId })
+  }
 
   function resetFilters() {
     setQuery("")
@@ -163,7 +255,7 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
 
     <div className="hcu-explorer-grid">
       <div className="hcu-map-column">
-        {graph.domains.length === 0 && graph.atoms.length === 0 ? <p className="empty-state" role="status">{english ? "No HCU records are available in this deployment yet. Nothing is shown in place of missing data." : "Aún no hay registros HCU disponibles en este despliegue. No se muestra nada en lugar de los datos faltantes."}</p> : view === "3d" ? <><Hcu3DCanvas graph={graph} visibleAtomIds={visibleAtomIdList} visibleEdgeIds={visibleEdgeIdList} domainFilter={domainFilter === "all" ? "" : domainFilter} selection={selection} locale={locale} onSelect={setSelection} onNavigateRecord={selectAccessibleRecord} />{visibleAtoms.length === 0 && graph.atoms.length > 0 && <p className="empty-state" role="status">{english ? "No nodes match the active filters." : "Ningún nodo coincide con los filtros activos."} <button type="button" className="hcu-reset-button" onClick={resetFilters}>{english ? "Reset filters" : "Limpiar filtros"}</button></p>}</> : <div className="hcu-records-view">
+        {graph.domains.length === 0 && graph.atoms.length === 0 ? <p className="empty-state" role="status">{english ? "No HCU records are available in this deployment yet. Nothing is shown in place of missing data." : "Aún no hay registros HCU disponibles en este despliegue. No se muestra nada en lugar de los datos faltantes."}</p> : view === "3d" ? <><Hcu3DCanvas graph={graph} visibleAtomIds={visibleAtomIdList} visibleEdgeIds={visibleEdgeIdList} domainFilter={domainFilter === "all" ? "" : domainFilter} selection={selection} locale={locale} onSelect={setSelection} onNavigateRecord={selectAccessibleRecord} pulse={pulseLayer} />{visibleAtoms.length === 0 && graph.atoms.length > 0 && <p className="empty-state" role="status">{english ? "No nodes match the active filters." : "Ningún nodo coincide con los filtros activos."} <button type="button" className="hcu-reset-button" onClick={resetFilters}>{english ? "Reset filters" : "Limpiar filtros"}</button></p>}</> : <div className="hcu-records-view">
           {graph.domains.map((domain, index) => {
             const atoms = graph.atoms.filter((atom) => atom.domainId === domain.id && (domainFilter === "all" || domainFilter === domain.id) && atomMatchesQuery(atom))
             if (!domainMatchesQuery(domain) && atoms.length === 0 && normalizedQuery) return null
@@ -229,6 +321,32 @@ export function HcuGraph({ graph, locale = "es", onUseAtom }: { graph: HcuGraphD
         </> : <div className="hcu-inspector-empty"><span>HCU</span><p>{english ? "Select a domain, node, or relationship to inspect its definition and provenance." : "Selecciona un dominio, nodo o relación para explorar su definición y procedencia."}</p></div>}
       </aside>
     </div>
+
+    {activity && <HcuPulsePanel
+      locale={locale}
+      loggedIn={loggedIn}
+      anchored={anchored}
+      nowMs={pulseNow}
+      windowId={windowId}
+      onWindow={setWindowId}
+      cursor={cursor}
+      onCursor={(value) => { setReplaying(false); setCursor(value) }}
+      replaying={replaying}
+      onReplay={toggleReplay}
+      mode={pulseMode}
+      onMode={setPulseMode}
+      projects={activity.projects}
+      projectId={projectId}
+      onProject={setProjectId}
+      manualAnchors={manualAnchors}
+      anchorLabels={anchorLabels}
+      selectedNodeId={selection && selection.kind !== "edge" ? selection.id : ""}
+      onAnchorSelected={anchorSelectedNode}
+      onRemoveAnchor={removeAnchor}
+      onFocusEvent={focusPulseEvent}
+      enabled={pulseOn}
+      onEnabled={setPulseOn}
+    />}
 
     <section className="hcu-edges" aria-labelledby="hcu-edges-title">
       <div className="hcu-section-heading hcu-relationships-heading"><div><p className="eyebrow">{english ? "RELATIONSHIP REGISTER" : "REGISTRO DE RELACIONES"}</p><h2 id="hcu-edges-title">{english ? "Trace the connections." : "Sigue cada conexión."}</h2></div><p>{english ? "Every edge retains its source profile, declared status, sign, weight, delay and provenance details." : "Cada arista conserva su perfil de origen, estado declarado, signo, peso, rezago y procedencia."}</p></div>

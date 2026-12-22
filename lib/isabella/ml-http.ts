@@ -12,7 +12,11 @@ export function authorizeMLRequest(request: Request, envName: string): "ok" | "n
     ? process.env.ISABELLA_ML_TRAIN_TOKEN
     : envName === "ISABELLA_ML_REVIEW_TOKEN"
       ? process.env.ISABELLA_ML_REVIEW_TOKEN
-      : process.env.ISABELLA_ML_INFERENCE_TOKEN;
+      : envName === "ISABELLA_ML_WORKER_TOKEN"
+        ? process.env.ISABELLA_ML_WORKER_TOKEN
+        : envName === "ISABELLA_ML_INFERENCE_TOKEN"
+          ? process.env.ISABELLA_ML_INFERENCE_TOKEN
+          : undefined;
   if (!expected || expected.length < 32) return "not_configured";
   const authorization = request.headers.get("authorization") ?? "";
   const match = /^Bearer ([^\s]+)$/.exec(authorization);

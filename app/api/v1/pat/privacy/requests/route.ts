@@ -4,16 +4,22 @@ import { getAppRole, getRequestSession } from "@/lib/auth-helpers";
 import { createPatDataSubjectRequest, listPatDataSubjectRequests, updatePatDataSubjectRequest } from "@/lib/pat/store";
 import { isSameOriginRequest, readJsonBody } from "@/lib/http";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 const HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 function response(status: number, body: Record<string, unknown>) { return NextResponse.json(body, { status, headers: HEADERS }); }
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-pat-privacy-requests-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await getRequestSession(request.headers); if (!session?.user?.id) return response(401, { ok: false, error: "AUTH_REQUIRED" });
   return response(200, { ok: true, requests: await listPatDataSubjectRequests(session.user.id) });
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-pat-privacy-requests-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return response(403, { ok: false, error: "ORIGIN_DENIED" });
   const session = await getRequestSession(request.headers); if (!session?.user?.id) return response(401, { ok: false, error: "AUTH_REQUIRED" });
   let body: unknown; try { body = await readJsonBody(request, 8192); } catch { return response(400, { ok: false, error: "INVALID_JSON" }); }
@@ -30,6 +36,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-pat-privacy-requests-patch", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return response(403, { ok: false, error: "ORIGIN_DENIED" });
   const session = await getRequestSession(request.headers); if (!session?.user?.id) return response(401, { ok: false, error: "AUTH_REQUIRED" });
   if ((await getAppRole(session.user.id)) !== "admin") return response(403, { ok: false, error: "ADMIN_REQUIRED" });

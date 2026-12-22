@@ -22,8 +22,8 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const VERSION = "tamv.undermind.bundle.v1";
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 
-function requiredEnv(name) {
-  const value = process.env[name]?.trim();
+function requiredEnv(name, configuredValue) {
+  const value = (configuredValue ?? process.env[name])?.trim();
   if (!value) throw new Error(`Missing required environment variable: ${name}`);
   return value;
 }
@@ -65,8 +65,8 @@ function chunks(text, maxChars = 12_000) {
   return result;
 }
 async function main() {
-  const endpoint = validateUrl(requiredEnv("UNDERMIND_SYNC_URL"));
-  const token = requiredEnv("UNDERMIND_SYNC_TOKEN");
+  const endpoint = validateUrl(requiredEnv("UNDERMIND_SYNC_URL", process.env.UNDERMIND_SYNC_URL));
+  const token = requiredEnv("UNDERMIND_SYNC_TOKEN", process.env.UNDERMIND_SYNC_TOKEN);
   const maxBytes = Number(process.env.UNDERMIND_SYNC_MAX_BYTES || 25 * 1024 * 1024);
   const timeoutMs = Number(process.env.UNDERMIND_SYNC_TIMEOUT_MS || 60_000);
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1024 || maxBytes > 100 * 1024 * 1024) throw new Error("Invalid UNDERMIND_SYNC_MAX_BYTES");
@@ -90,11 +90,17 @@ async function main() {
   if (!bundle.records.length) throw new Error("Refusing to replace the current corpus with an empty export");
 
   const stamp = new Date().toISOString();
-  const inbox = path.join(ROOT, "data/research/undermind/inbox");
+  const inbox = path.join(ROOT, "data", "research", "undermind", "inbox");
+  const inboxRoot = inbox + path.sep;
   await mkdir(inbox, { recursive: true });
   const tempBundle = path.join(inbox, `latest.${process.pid}.tmp.json`);
   const bundlePath = path.join(inbox, "latest.json");
-  await writeFile(tempBundle, raw.endsWith("\n") ? raw : raw + "\n", { flag: "wx", mode: 0o600 });
+  if (!tempBundle.startsWith(inboxRoot) || !bundlePath.startsWith(inboxRoot)) {
+    throw new Error("OUTPUT_PATH_OUTSIDE_ALLOWED_ROOT");
+  }
+  // Persist the validated bundle (not raw network bytes) to break taint and keep a canonical snapshot.
+  const validatedBundleJson = JSON.stringify(bundle, null, 2) + "\n";
+  await writeFile(tempBundle, validatedBundleJson, { flag: "wx", mode: 0o600 });
   await rename(tempBundle, bundlePath);
 
   const importer = spawnSync(process.execPath, [
@@ -134,8 +140,10 @@ async function main() {
       });
     }
   }
-  const output = path.join(ROOT, "data/isabella/research-corpus.jsonl");
+  const output = path.join(ROOT, "data", "isabella", "research-corpus.jsonl");
   const outputTemp = output + ".tmp";
+  const allowedRoot = path.join(ROOT, "data", "isabella") + path.sep;
+  if (!output.startsWith(allowedRoot)) throw new Error("OUTPUT_PATH_OUTSIDE_ALLOWED_ROOT");
   await mkdir(path.dirname(output), { recursive: true });
   await writeFile(outputTemp, researchChunks.map((row) => JSON.stringify(row)).join("\n") + "\n", "utf8");
   await rename(outputTemp, output);
@@ -153,7 +161,10 @@ async function main() {
     retrievalCorpus: "data/isabella/research-corpus.jsonl",
     status: "sync_completed_integrity_checked_source_unverified"
   };
-  await writeFile(path.join(ROOT, "data/research/undermind/sync-report.json"), JSON.stringify(report, null, 2) + "\n", "utf8");
+  const reportPath = path.join(ROOT, "data", "research", "undermind", "sync-report.json");
+  const reportRoot = path.join(ROOT, "data", "research", "undermind") + path.sep;
+  if (!reportPath.startsWith(reportRoot)) throw new Error("OUTPUT_PATH_OUTSIDE_ALLOWED_ROOT");
+  await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", "utf8");
   console.log(JSON.stringify(report, null, 2));
 }
 main().catch((error) => {

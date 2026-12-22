@@ -4,6 +4,7 @@
  * Recupera únicamente documentos que existen en el corpus local. No inventa
  * artefactos: si no hay coincidencia, devuelve un vacío explícito.
  */
+import { retrievalEvidence } from "./corpus-provenance.ts";
 import { bestPassage, normalizeText, round, tokenize } from "./text.ts";
 import type {
   Corpus,
@@ -174,6 +175,7 @@ export function searchCorpus(corpus: Corpus, input: OrionInput): OrionOutput {
   return {
     query,
     artifacts,
+    provenance: retrievalEvidence(corpus, selected.map(item => item.document)),
     relations,
     gaps,
     searchedDocuments: pool.documents.length,

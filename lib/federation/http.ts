@@ -24,24 +24,10 @@ export function federationRuntimeError(error: unknown): Response {
 }
 
 export async function requireFederationAdmin(request: Request): Promise<{ userId: string } | Response> {
-  if (!isSameOriginRequest(request)) {
-    return federationProblem(403, "ORIGIN_NOT_ALLOWED", "Origen no autorizado.");
-  }
-  let session: Awaited<ReturnType<typeof auth.api.getSession>>;
-  try {
-    session = await auth.api.getSession({ headers: request.headers });
-  } catch {
-    return federationProblem(503, "SESSION_VERIFICATION_UNAVAILABLE", "No se pudo verificar la sesión.");
-  }
-  if (!session?.user) return federationProblem(401, "AUTH_REQUIRED", "Inicia sesión para administrar el plano federado.");
-  let role: string;
-  try {
-    role = await getAppRole(session.user.id);
-  } catch {
-    return federationProblem(503, "ROLE_LOOKUP_UNAVAILABLE", "No se pudo comprobar el rol de operador.");
-  }
-  if (role !== "admin") return federationProblem(403, "FEDERATION_ADMIN_REQUIRED", "Esta operación requiere rol admin.");
-  return { userId: session.user.id };
+  const session = await requireFederationSession(request);
+  if (session instanceof Response) return session;
+  if (session.role !== "admin") return federationProblem(403, "FEDERATION_ADMIN_REQUIRED", "Esta operación requiere rol admin.");
+  return { userId: session.userId };
 }
 
 export async function readFederationJson(request: Request, maxBytes = 32 * 1024): Promise<unknown | Response> {
@@ -55,7 +41,7 @@ export async function readFederationJson(request: Request, maxBytes = 32 * 1024)
     return federationProblem(
       status,
       error instanceof RequestBodyError ? error.code.toUpperCase() : "INVALID_JSON",
-      error instanceof Error ? error.message : "Se requiere JSON válido.",
+      error instanceof RequestBodyError ? error.message : "Se requiere JSON válido.",
     );
   }
 }

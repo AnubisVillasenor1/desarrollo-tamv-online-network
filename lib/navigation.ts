@@ -36,6 +36,7 @@ export const discoveryNavigation: NavigationLink[] = [
   { href: "/institucionalizacion", labelEs: "Institucionalización", labelEn: "Institutional pathway" },
   { href: "/gobernanza", labelEs: "Gobernanza", labelEn: "Governance" },
   { href: "/soberania-digital", labelEs: "Soberanía digital e IA", labelEn: "Digital sovereignty and AI" },
+  { href: "/archivo", labelEs: "Archivo documental", labelEn: "Documentary archive" },
 ]
 
 export const userNavigation: NavigationGroup[] = [

@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import { readFederationRuntimeStatus, FEDERATION_PROFILE_ID, FEDERATION_PROFILE_VERSION } from "@/lib/federation/heptafederation-runtime";
 import { FEDERATION_NO_STORE, federationProblem, requireFederationSession } from "@/lib/federation/http";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function GET(request: Request): Promise<Response> {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-federation-status-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const actor = await requireFederationSession(request);
   if (actor instanceof Response) return actor;
   try {

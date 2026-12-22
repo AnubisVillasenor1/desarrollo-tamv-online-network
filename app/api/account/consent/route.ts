@@ -6,6 +6,7 @@ import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError 
 import { ACCOUNT_POLICY_VERSION } from "@/lib/account-policy"
 import { z } from "zod"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
@@ -16,6 +17,8 @@ const consentSchema = z.object({
 }).strict()
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "account-consent-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
 
   let session: Awaited<ReturnType<typeof auth.api.getSession>>

@@ -30,7 +30,8 @@ This index organizes repository sources. Documentation describes contracts, deci
 
 ## Main entries
 
-- [TAMV Governed Agent Runtime — evolution design](architecture/tamv-agent-runtime-evolution.md): capability policy primitive, Hermes-derived capability patterns, DeepSeek-derived model evaluation lessons, and explicit integration gates.
+- [Wiki técnica (17 documentos)](wiki/Home.md): punto de entrada navegable para arquitectura, federaciones, APIs, gobernanza, Isabella/HCU/MSR, datos, operaciones y roadmap. Propuesta documental; no sustituye código/pruebas/evidencia.
+- [TAMV Governed Agent Runtime - evolution design](architecture/tamv-agent-runtime-evolution.md): capability policy primitive, Hermes-derived capability patterns, DeepSeek-derived model evaluation lessons, and explicit integration gates.
 - [TAMV Agent Session Continuity](architecture/tamv-agent-session-continuity.md): host-authoritative agent sessions inspired by AHP (not AHP-compatible): channels, ordered actions, reducers, idempotent replay, reconnect cursor and immutable intent, with explicit limits.
 - [Repository README and quick start](../README.md).
 - [Technical reference](overview/technical-reference.md).

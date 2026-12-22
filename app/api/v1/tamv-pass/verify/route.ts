@@ -2,6 +2,7 @@ import { isTamvPassEnabled } from "@/lib/tamv-pass/tokens"
 import { verifyTamvPassAccessToken } from "@/lib/tamv-pass/verifier"
 import { apiError, apiJson } from "@/lib/http"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -16,6 +17,8 @@ const BEARER = /^Bearer ([A-Za-z0-9._~-]{1,8192})$/
  * external identity certification or production authorization.
  */
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-tamv-pass-verify-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isTamvPassEnabled()) return apiError("TAMV Pass no está habilitado.", 503)
 
   const issuer = process.env.TAMV_PASS_ISSUER?.trim() ?? ""

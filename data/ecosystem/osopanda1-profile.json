@@ -1,0 +1,187 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "tamv_ecosystem_profile_ingest",
+  "source": {
+    "profile": "https://github.com/OsoPanda1",
+    "profileReadmeRepo": "https://github.com/OsoPanda1/OsoPanda1",
+    "ingestedAt": "2026-12-21",
+    "method": "public GitHub profile + repos API snapshot + selected READMEs (manual curation, no secrets)",
+    "limit": "Metadata/README declarativo. No prueba despliegue, certificación, producción ni titularidad más allá de lo publicado por el perfil.",
+    "reposCatalog": "data/ecosystem/osopanda1-repos.json",
+    "reposCatalogCount": 148
+  },
+  "identity": {
+    "displayName": "Edwin Oswaldo Castillo Trejo",
+    "ecosystemName": "Anubis Villaseñor",
+    "project": "TAMV ONLINE ENTERPRISE / TAMV ONLINE NETWORK",
+    "origin": "Mineral del Monte (Real del Monte), Hidalgo, México",
+    "territorialIdentity": "Orgullosamente realmontense",
+    "roleDeclared": "Fundador y arquitecto principal (declarado en perfil público)",
+    "identifiers": {
+      "orcid": "0009-0008-5050-1539",
+      "isni": "0000000531699229"
+    },
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/OsoPanda1"
+      },
+      {
+        "label": "TAMV (sitio declarado)",
+        "url": "https://tamvonline-oficial.odoo.com"
+      },
+      {
+        "label": "ORCID",
+        "url": "https://orcid.org/0009-0008-5050-1539"
+      },
+      {
+        "label": "ResearchGate",
+        "url": "https://www.researchgate.net/profile/Edwin-Oswaldo-Castillo-Trejo"
+      },
+      {
+        "label": "AI Lounge",
+        "url": "https://lounge.ai/@tamvonline"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/edwin-oswaldo-castillo-aka-anubis-villase%C3%B1or-69a847376/"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/tamv.online"
+      },
+      {
+        "label": "Groups.io",
+        "url": "https://TAMVONLINE-ECOSISTEM-LATAM.groups.io"
+      }
+    ]
+  },
+  "axioms": [
+    {
+      "id": "sovereignty",
+      "name": "Soberanía de datos",
+      "statement": "Si los datos no conservan soberanía en su lugar de origen, la memoria colectiva se degrada en extractivismo digital."
+    },
+    {
+      "id": "territorial_intelligence",
+      "name": "Inteligencia territorial",
+      "statement": "Si la inteligencia artificial no sirve a las dinámicas vivas del territorio, se convierte en ruido sintético automatizado."
+    },
+    {
+      "id": "operational_resilience",
+      "name": "Resiliencia operativa",
+      "statement": "Si un sistema no puede sobrevivir, degradarse con elegancia y recuperarse de sus fallas, no ha alcanzado madurez arquitectónica."
+    },
+    {
+      "id": "causal_traceability",
+      "name": "Trazabilidad causal",
+      "statement": "Si una decisión técnica o algorítmica no puede reconstruirse punto por punto, la infraestructura carece de memoria."
+    },
+    {
+      "id": "cognitive_autonomy",
+      "name": "Autonomía cognitiva",
+      "statement": "Si una comunidad no puede auditar, comprender ni cuestionar el código que influye en su entorno, la tecnología reproduce subordinación."
+    }
+  ],
+  "modules": [
+    {
+      "id": "md-x4",
+      "name": "MD-X4",
+      "layer": "Kernel / Federación",
+      "statusDeclared": "Active (perfil)",
+      "statusInThisRepo": "documented_partial",
+      "role": "Coordinación de nodos federados, contratos API, políticas, orquestación y control de fallos."
+    },
+    {
+      "id": "rdm-tos",
+      "name": "RDM-TOS",
+      "layer": "Sistema operativo territorial",
+      "statusDeclared": "Active (perfil)",
+      "statusInThisRepo": "documented_partial",
+      "role": "Gestión de datos contextuales, expedientes, eventos, alertas y memoria operacional local."
+    },
+    {
+      "id": "isabella-ai",
+      "name": "Isabella AI",
+      "layer": "Cognición / Agentes",
+      "statusDeclared": "Genesis (perfil)",
+      "statusInThisRepo": "implemented_partial",
+      "role": "IA gobernada, recuperación contextual, resolución de incertidumbre, procedencia y skills."
+    },
+    {
+      "id": "msr-bookpi",
+      "name": "MSR / BookPI",
+      "layer": "Memoria / Auditoría",
+      "statusDeclared": "Active (perfil)",
+      "statusInThisRepo": "implemented_partial",
+      "role": "Grafo de trazabilidad que relaciona decisiones, código, evidencia, pruebas y despliegues."
+    },
+    {
+      "id": "tamv-network",
+      "name": "TAMV Network",
+      "layer": "Interfaz / Red",
+      "statusDeclared": "Active (perfil)",
+      "statusInThisRepo": "implemented_partial",
+      "role": "Interacción pública, servicios federados, experiencias web/multimedia y colaboración."
+    }
+  ],
+  "keyRepos": [
+    {
+      "repo": "OsoPanda1/desarrollo-tamv-online-network",
+      "role": "Monorepo web/gobernanza TAMV (este proyecto).",
+      "priority": "canonical",
+      "ingest": "active"
+    },
+    {
+      "repo": "OsoPanda1/ISABELLA-VERSION-TERMINUS-V6",
+      "role": "Runtime/governanza Isabella (referencia externa).",
+      "priority": "high",
+      "ingest": "reference"
+    },
+    {
+      "repo": "AnubisVillasenor1/tamv-creator-intelligence",
+      "role": "Creator Intelligence / gobernanza creativa (upstream).",
+      "priority": "high",
+      "ingest": "reference"
+    },
+    {
+      "repo": "OsoPanda1/utamv-campus",
+      "role": "UTAMV campus (Vite). Catálogo integrado a TAMV.",
+      "priority": "high",
+      "ingest": "integrated_catalog"
+    },
+    {
+      "repo": "OsoPanda1/utamv-elite-masterclass",
+      "role": "UTAMV elite masterclass (Vite). Fuente de catálogo.",
+      "priority": "medium",
+      "ingest": "integrated_catalog"
+    },
+    {
+      "repo": "OsoPanda1/utamv-academic-core",
+      "role": "UTAMV academic core (Vite). Fuente de catálogo.",
+      "priority": "medium",
+      "ingest": "integrated_catalog"
+    },
+    {
+      "repo": "OsoPanda1/VELIA-RUNWAY",
+      "role": "Experimento/runway TS (revisar utilidad TAMV).",
+      "priority": "medium",
+      "ingest": "pending_review"
+    },
+    {
+      "repo": "OsoPanda1/OsoPanda1",
+      "role": "Perfil/README maestro de identidad y arquitectura.",
+      "priority": "high",
+      "ingest": "ingested_manifest"
+    }
+  ],
+  "gapsDetected": [
+    "MD-X4 no tiene módulo ejecutable propio en este repo; existe como capa documentada/contratos parciales.",
+    "RDM-TOS no tiene runtime territorial dedicado en este repo; aparece como intención arquitectónica.",
+    "MSR/BookPI tiene piezas (ledger/evidence) pero no grafo causal completo decisión↔código↔evidencia↔despliegue automatizado.",
+    "Isabella HyperCore preflight integrado (nuevo) pero falta evidencia de carga/producción y conexión a más rutas críticas.",
+    "UTAMV fusionado solo a nivel catálogo de referencia; no hay inscripción/pagos/campus operativo real en TAMV.",
+    "Creator Intelligence (upstream) no está integrado como módulo en este repo; solo referencia.",
+    "Muchas rutas API aún sin cobertura de tests end-to-end/contract profunda (cobertura rate-limit mejorada)."
+  ]
+}

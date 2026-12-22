@@ -2,10 +2,13 @@ import { apiError, apiJson } from "@/lib/http";
 import { authorizeFigshareAdmin } from "@/lib/integrations/figshare-auth";
 import { createFigshareClient, FigshareApiError } from "@/lib/integrations/figshare-private";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "integrations-figshare-articles-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const denied = await authorizeFigshareAdmin(request);
   if (denied) return denied;
   const url = new URL(request.url);

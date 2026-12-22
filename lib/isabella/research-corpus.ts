@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { join } from "node:path";
 
 const CACHE_TTL_MS = 30_000;
@@ -31,16 +31,26 @@ function isRecord(value: unknown): value is Record<string, unknown> { return val
 
 function loadChunks(root: string, now = Date.now()): { status: "available"; chunks: ResearchChunk[]; corpusSha256: string } | { status: "unavailable"; reason: string; chunks: [] } {
   const file = join(root, "data", "isabella", "research-corpus.jsonl");
-  let stat: ReturnType<typeof statSync>;
-  try { stat = statSync(file); } catch { cache = null; return { status: "unavailable", reason: "corpus_missing", chunks: [] }; }
-  if (!stat.isFile() || stat.size <= 0 || stat.size > MAX_FILE_BYTES) {
-    cache = null; return { status: "unavailable", reason: "corpus_size_invalid", chunks: [] };
-  }
-  if (cache && cache.file === file && cache.mtimeMs === stat.mtimeMs && cache.size === stat.size && now - cache.checkedAt < CACHE_TTL_MS) {
-    return { status: "available", chunks: cache.chunks, corpusSha256: cache.corpusSha256 };
-  }
+  let fd: number | undefined;
   try {
-    const raw = readFileSync(file, "utf8");
+    fd = openSync(file, "r");
+    const st = fstatSync(fd);
+    if (!st.isFile() || st.size <= 0 || st.size > MAX_FILE_BYTES) {
+      cache = null;
+      return { status: "unavailable", reason: "corpus_size_invalid", chunks: [] };
+    }
+    if (cache && cache.file === file && cache.mtimeMs === st.mtimeMs && cache.size === st.size && now - cache.checkedAt < CACHE_TTL_MS) {
+      return { status: "available", chunks: cache.chunks, corpusSha256: cache.corpusSha256 };
+    }
+    const buffer = Buffer.allocUnsafe(st.size);
+    let offset = 0;
+    while (offset < st.size) {
+      const bytesRead = readSync(fd, buffer, offset, st.size - offset, offset);
+      if (bytesRead <= 0) break;
+      offset += bytesRead;
+    }
+    if (offset !== st.size) throw new Error("corpus_read_incomplete");
+    const raw = buffer.toString("utf8");
     const lines = raw.split(/\r?\n/u).filter((line) => line.trim());
     if (lines.length > MAX_CHUNKS) throw new Error("chunk_limit");
     const chunks = lines.map((line, index) => {
@@ -55,11 +65,17 @@ function loadChunks(root: string, now = Date.now()): { status: "available"; chun
       return row as unknown as ResearchChunk;
     });
     if (chunks.length === 0) throw new Error("empty_corpus");
-    cache = { file, mtimeMs: stat.mtimeMs, size: stat.size, checkedAt: now, chunks, corpusSha256: sha256(raw) };
+    cache = { file, mtimeMs: st.mtimeMs, size: st.size, checkedAt: now, chunks, corpusSha256: sha256(raw) };
     return { status: "available", chunks, corpusSha256: cache.corpusSha256 };
-  } catch {
+  } catch (error) {
     cache = null;
+    const code = (error as NodeJS.ErrnoException | undefined)?.code;
+    if (code === "ENOENT") return { status: "unavailable", reason: "corpus_missing", chunks: [] };
     return { status: "unavailable", reason: "corpus_invalid", chunks: [] };
+  } finally {
+    if (fd !== undefined) {
+      try { closeSync(fd); } catch { /* ignore close error */ }
+    }
   }
 }
 

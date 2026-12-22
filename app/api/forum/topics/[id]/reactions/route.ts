@@ -7,6 +7,7 @@ import { parseReactionInput, toggleForumReaction } from "@/lib/forum/reactions";
 import { getMemberStanding, writeDenial } from "@/lib/forum/standing";
 import { UUID_PATTERN } from "@/lib/validation/uuid";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -15,6 +16,8 @@ export const runtime = "nodejs";
  * visible replies when `replyId` is given. Returns the new state and count only.
  */
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-topics-id-reactions-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para reaccionar en el foro.", 401);

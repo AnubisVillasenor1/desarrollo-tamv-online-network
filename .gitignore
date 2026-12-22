@@ -33,6 +33,9 @@ yarn-error.log*
 # local AI/editor tooling may contain workstation paths, prompts, and execution instructions
 **/.qoder/
 
+# local Isabella ML bootstrap output (generated keys and env; never commit)
+.isabella-local/
+
 # vercel
 .vercel
 
@@ -54,3 +57,10 @@ __pycache__/
 # Generated from an authenticated Undermind export; never commit private source bundles or generated retrieval artifacts.
 /data/isabella/research-corpus.jsonl
 /data/research/undermind/sync-report.json
+
+# Isabella HyperCore local ledger (runtime data)
+data/isabella-hypercore-ledger.jsonl
+
+# Local BookPI evidence graph (runtime artifact)
+data/security/evidence-graph.jsonl
+data/security/creator-governance.jsonl

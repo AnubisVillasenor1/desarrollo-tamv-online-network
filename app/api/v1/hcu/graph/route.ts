@@ -5,9 +5,12 @@ import { canonicalJson, sha3_512 } from "@/lib/research/provenance"
 import { MAX_PUBLIC_HCU_ATOMS, MAX_PUBLIC_HCU_EDGES } from "@/lib/hcu/budget"
 import { apiJson } from "@/lib/http"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-hcu-graph-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   try {
     const requestedProfile = new URL(request.url).searchParams.get("profile")
     if (requestedProfile !== null && requestedProfile !== "federations-v1" && requestedProfile !== "public-graph-v1") {

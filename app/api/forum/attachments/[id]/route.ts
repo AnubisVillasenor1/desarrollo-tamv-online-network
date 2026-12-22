@@ -2,6 +2,7 @@ import { getPublicAttachment } from "@/lib/forum/attachments";
 import { apiError } from "@/lib/http";
 import { UUID_PATTERN } from "@/lib/validation/uuid";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -11,7 +12,9 @@ function attachmentDisposition(filename: string): string {
   return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
 }
 
-export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "forum-attachments-id-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const { id } = await context.params;
   if (!UUID_PATTERN.test(id)) return apiError("Archivo no encontrado.", 404);
 

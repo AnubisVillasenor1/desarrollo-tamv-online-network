@@ -128,6 +128,54 @@ paths:
                 $ref: "#/components/schemas/HcuGraph"
         "503":
           $ref: "#/components/responses/CatalogUnavailable"
+  /api/v1/hcu/activity:
+    get:
+      operationId: getPublicHcuActivity
+      tags: [HCU]
+      summary: Retrieve public activity events for the HCU pulse layer
+      description: >-
+        Returns bounded, sanitized public events (consented publications,
+        public research projects, system atoms and visible forum topics) used
+        to anchor the HCU Pulse layer. Keyword anchoring is a heuristic and
+        event recency is not a measure of impact. The scope=mine variant
+        returns private user activity, requires a session, and is not part of
+        this public contract. Failures return 503 instead of fabricated events.
+      parameters:
+        - name: scope
+          in: query
+          required: false
+          description: Only the default public scope is part of this contract.
+          schema:
+            type: string
+            enum: [public]
+      responses:
+        "200":
+          description: Public activity events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, scope, events, projects, caveat]
+                properties:
+                  version:
+                    type: string
+                  scope:
+                    type: string
+                    enum: [public]
+                  events:
+                    type: array
+                    items:
+                      type: object
+                  projects:
+                    type: array
+                    items:
+                      type: object
+                  caveat:
+                    type: string
+        "400":
+          description: Unsupported scope value.
+        "503":
+          $ref: "#/components/responses/CatalogUnavailable"
   /api/v1/exports/research:
     get:
       operationId: exportPublicResearchCatalog
@@ -1138,6 +1186,90 @@ paths:
           description: Not modified; the submitted ETag matches the current graph.
         "503":
           description: The public evidence registers could not be validated.
+  /api/public/atlas-live:
+    get:
+      operationId: getPublicLiveAtlas
+      summary: Deterministic live atlas of public repositories, relations and canonical documentary debt
+      description: >-
+        Classifies the public repository catalogue with rule-based categories,
+        relates repositories by shared tags and reports canonical debt detected
+        in the documentary archive. Derived from versioned metadata only; it does
+        not audit repository code or certify licences.
+      responses:
+        "200":
+          description: Live atlas snapshot with classification, relations and canonical debt.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "304":
+          description: Not modified; the submitted ETag matches the current atlas.
+        "503":
+          description: The atlas did not pass its own coherence validation or contains credential-shaped strings.
+  /api/public/document-archive:
+    get:
+      operationId: getPublicDocumentArchive
+      summary: Searchable metadata index of the TAMV documentary archive
+      description: >-
+        Returns file metadata, categories, detected duplicate groups and
+        canonical candidates from the public documentation repository. Documents
+        are not copied and nothing implies ratification or deployment.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 120
+        - name: categoria
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: canonicos
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ["1"]
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        "200":
+          description: Filtered metadata index.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "304":
+          description: Not modified; the submitted ETag matches the current index.
+        "503":
+          description: The archive index did not pass its coherence validation.
+  /api/v1/observability/orchestrator:
+    get:
+      operationId: getOrchestratorSnapshot
+      summary: Operational orchestrator snapshot (AI configuration, federated evidence height, economy)
+      description: >-
+        Reports AI configuration state, the persisted federated evidence
+        sequence and federation liveness. Missing sources are published as null
+        or unknown instead of fabricated values.
+      responses:
+        "200":
+          description: Orchestrator snapshot.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "503":
+          description: The snapshot did not pass its internal validation.
   /api/v1/community/status:
     get:
       operationId: getCommunityStatus

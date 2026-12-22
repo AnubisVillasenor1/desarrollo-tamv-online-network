@@ -7,6 +7,8 @@ import { contentSha256, normalizeTag, parseTopicMetadata } from "@/lib/forum/con
 import { getMemberStanding, writeDenial } from "@/lib/forum/standing";
 import { insertPendingAttachments, listTopicAttachmentsByTopic, parsePendingAttachments } from "@/lib/forum/attachments";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const categories = FORUM_CATEGORY_IDS;
@@ -17,6 +19,8 @@ function parseOffset(value: string | null): number {
 }
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "forum-topics-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   try {
     const url = new URL(request.url);
     const offset = parseOffset(url.searchParams.get("offset"));
@@ -95,6 +99,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-topics-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para abrir una conversación.", 401);

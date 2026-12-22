@@ -238,7 +238,7 @@ for (const [f, list] of byFile) {
     applied++;
   }
   const wrote = s !== before;
-  if (wrote) { fs.writeFileSync(p, s); touched++; }
+  if (wrote) { const tmp = p + '.tmp'; fs.writeFileSync(tmp, s); fs.renameSync(tmp, p); touched++; }
   console.log(f + ': ' + (wrote ? 'escrito' : 'sin cambios'));
 }
 
@@ -252,12 +252,18 @@ const leftovers = [];
 (function walk(dir) {
   for (const name of fs.readdirSync(dir)) {
     const p = path.join(dir, name);
-    const st = fs.statSync(p);
+    let st;
+    try { st = fs.lstatSync(p); } catch { continue; }
     if (st.isDirectory()) { walk(p); continue; }
+    if (!st.isFile() || st.isSymbolicLink()) continue;
     if (!/\.(html|json)$/.test(name)) continue;
     const rel = path.relative(ROOT, p).replace(/\\/g, '/');
     if (rel.startsWith('web/assets/')) continue;
-    const t = fs.readFileSync(p, 'utf8');
+    let t;
+    try {
+      const fd = fs.openSync(p, 'r');
+      try { t = fs.readFileSync(fd, 'utf8'); } finally { fs.closeSync(fd); }
+    } catch { continue; }
     for (const re of FORBIDDEN) {
       const m = t.match(re);
       if (m) leftovers.push(rel + ' :: ' + re + ' :: ' + t.slice(Math.max(0, m.index - 50), m.index + 60).replace(/\s+/g, ' '));

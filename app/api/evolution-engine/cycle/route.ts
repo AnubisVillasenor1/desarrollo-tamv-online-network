@@ -5,12 +5,15 @@ import { createGitHubReader } from "@/lib/evolution-engine/github";
 import { createPgEngineStore } from "@/lib/evolution-engine/store";
 import { verifyBearer } from "@/lib/evolution-engine/auth";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 /** Ciclo manual protegido por EVOLUTION_ADMIN_KEY. Respeta dry_run y engine_enabled. */
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "evolution-engine-cycle-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!verifyBearer(request.headers.get("authorization"), process.env.EVOLUTION_ADMIN_KEY)) {
     return Response.json({ error: "unauthorized" }, { status: 401, headers: { "cache-control": "no-store" } });
   }

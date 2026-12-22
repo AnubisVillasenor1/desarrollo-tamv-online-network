@@ -66,13 +66,12 @@ test("video and poster assets exist and are real MP4 and PNG files", () => {
   assert.equal(videos.length, 8)
   for (const video of videos) {
     const file = asset(video.src)
-    assert.ok(existsSync(file), `missing video ${video.src}`)
-    assert.ok(statSync(file).size > 1_000, `video ${video.src} is suspiciously small`)
-    const header = readFileSync(file).subarray(0, 12)
+    const videoBuf = readFileSync(file)
+    assert.ok(videoBuf.byteLength > 1_000, `video ${video.src} is suspiciously small`)
+    const header = videoBuf.subarray(0, 12)
     assert.equal(header.subarray(4, 8).toString("ascii"), "ftyp", `${video.src} is not an MP4 container`)
 
     const poster = asset(video.poster)
-    assert.ok(existsSync(poster), `missing poster ${video.poster}`)
     const png = readFileSync(poster).subarray(0, 8)
     assert.deepEqual([...png], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
   }

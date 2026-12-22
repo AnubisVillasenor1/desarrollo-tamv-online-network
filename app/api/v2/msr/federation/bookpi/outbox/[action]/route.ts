@@ -11,6 +11,7 @@ import {
 import { dispatchBookPiOutboxBatch } from "@/lib/msr/v2/bookpi-sink";
 import { pool } from "@/lib/db";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -55,6 +56,8 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ action: string }> },
 ): Promise<Response> {
+  const limited = await enforcePublicRateLimit(request, { scope: "v2-msr-federation-bookpi-outbox-action-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   const configuredToken = process.env.TAMV_BOOKPI_OUTBOX_TOKEN;
   const auth = authorizeEvolutionApi(request.headers.get("authorization"), configuredToken);
   if (!auth.ok) {

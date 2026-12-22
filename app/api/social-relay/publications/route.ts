@@ -4,6 +4,8 @@ import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest } from "@/lib/http";
 import { canonicalPublicationHash, generateRelayContent, sha256, SOCIAL_NETWORKS, type PublicationType } from "@/lib/social-relay";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -45,6 +47,8 @@ function getNetworkStates() {
 }
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "social-relay-publications-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para consultar Social Relay.", 401);
   const result = await pool.query(
@@ -69,6 +73,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "social-relay-publications-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para crear una publicación.", 401);

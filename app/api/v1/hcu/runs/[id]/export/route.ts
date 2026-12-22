@@ -3,9 +3,12 @@ import { apiError } from "@/lib/http"
 import { getUserHcuRun } from "@/lib/research/queries"
 import { NextResponse } from "next/server"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-hcu-runs-id-export-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user) return apiError("Inicia sesión para exportar esta ejecución.", 401)
   const { id } = await context.params

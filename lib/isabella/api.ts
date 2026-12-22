@@ -6,7 +6,10 @@
  * local y determinista. El modelo externo es opcional, se configura aparte y
  * pasa por LUMEN, redacción de secretos y auditoría antes de salir.
  */
-import { readFileSync, statSync } from "node:fs";
+import { z } from "zod";
+import { parseCorpus } from "./corpus-provenance.ts";
+import { MAX_CORPUS_BYTES } from "./corpus-limit.ts";
+import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { join } from "node:path";
 
 import { authorizeEvolutionApi } from "../governance/evolution-api-auth.ts";
@@ -28,10 +31,20 @@ import { synthesize } from "./sophia.ts";
 import { simulate, validateArgusInput } from "./argus.ts";
 import { LATIDO_TOY_MAX_STEPS, latidoHealth, latidoToyRun } from "./latido.ts";
 import { evaluateAction, routeIntent } from "./lumen.ts";
-import { aesthetic, antifragile, meshPlan, planWorkflow, resonance, timeUp } from "./kernel.ts";
+import { planWorkflow } from "./kernel.ts";
+import { kernelInputs, workflowInput } from "./kernel-input.ts";
 import { chatWithModel, loadModelConfig } from "./model/index.ts";
 import { retrieveResearchContext } from "./research-corpus.ts";
+import { runIsabellaHypercorePreflight } from "./hypercore-bridge.ts";
+import {
+  LiteraryEngineError,
+  assessClaimAgainstQuote,
+  createEvidenceAnchor,
+  verifyEvidenceAnchor,
+  verifyResearchLedger,
+} from "./literary-engine.ts";
 import type { ModelChatInput, ModelRuntime } from "./model/index.ts";
+import type { EvidenceAnchor, ResearchLedgerEvent } from "./literary-engine.ts";
 import type {
   ArgusInput,
   Corpus,
@@ -75,6 +88,15 @@ export interface IsabellaApiOptions {
  */
 export const CORPUS_CACHE_TTL_MS = 30_000;
 
+const filters = z.array(z.string().trim().min(1).max(512)).min(1).max(32)
+  .refine(items => new Set(items).size === items.length);
+const orionSearch = z.object({
+  query: z.string().trim().min(2).max(2048),
+  scopes: filters.optional(),
+  tags: filters.optional(),
+  limit: z.number().int().min(1).max(20).optional(),
+}).strict();
+
 interface CorpusCacheEntry {
   corpus: Corpus;
   mtimeMs: number;
@@ -89,29 +111,50 @@ export function invalidateCorpusCache(): void {
   corpusCache.clear();
 }
 
+function readFileBounded(path: string, maxBytes: number): { raw: string; mtimeMs: number; size: number } | null {
+  let fd: number | undefined;
+  try {
+    fd = openSync(path, "r");
+    const st = fstatSync(fd);
+    if (!st.isFile() || st.size <= 0 || st.size > maxBytes) return null;
+    const buffer = Buffer.allocUnsafe(st.size);
+    let offset = 0;
+    while (offset < st.size) {
+      const read = readSync(fd, buffer, offset, st.size - offset, offset);
+      if (read <= 0) break;
+      offset += read;
+    }
+    if (offset !== st.size) return null;
+    return { raw: new TextDecoder("utf-8", { fatal: true }).decode(buffer), mtimeMs: st.mtimeMs, size: st.size };
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) {
+      try { closeSync(fd); } catch { /* ignore close error */ }
+    }
+  }
+}
+
 export function loadCorpus(root = process.cwd(), nowMs = Date.now()): Corpus | null {
   const path = join(root, "data", "isabella", "corpus.json");
   const cached = corpusCache.get(path);
   if (cached && nowMs - cached.checkedAtMs < CORPUS_CACHE_TTL_MS) return cached.corpus;
-  let stat: { mtimeMs: number; size: number };
-  try {
-    stat = statSync(path);
-  } catch {
+  const file = readFileBounded(path, MAX_CORPUS_BYTES);
+  if (!file) {
     corpusCache.delete(path);
     return null;
   }
-  if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+  if (cached && cached.mtimeMs === file.mtimeMs && cached.size === file.size) {
     cached.checkedAtMs = nowMs;
     return cached.corpus;
   }
   try {
-    const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
-    if (!isRecord(parsed) || !Array.isArray(parsed.documents) || typeof parsed.schemaVersion !== "number") {
+    const corpus = parseCorpus(JSON.parse(file.raw));
+    if (!corpus) {
       corpusCache.delete(path);
       return null;
     }
-    const corpus = parsed as unknown as Corpus;
-    corpusCache.set(path, { corpus, mtimeMs: stat.mtimeMs, size: stat.size, checkedAtMs: nowMs });
+    corpusCache.set(path, { corpus, mtimeMs: file.mtimeMs, size: file.size, checkedAtMs: nowMs });
     return corpus;
   } catch {
     corpusCache.delete(path);
@@ -214,6 +257,90 @@ function parseArgus(value: unknown): ArgusInput | null {
   };
 }
 
+const MAX_LITERARY_TEXT_CHARS = 20_000;
+const MAX_LEDGER_EVENTS = 500;
+const SHA256_HEX = /^[a-f0-9]{64}$/;
+const SHA512_HEX = /^[a-f0-9]{128}$/;
+
+function parseAnchorLocation(value: unknown): EvidenceAnchor["location"] | null | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) return null;
+  const location: NonNullable<EvidenceAnchor["location"]> = {};
+  if (value.page !== undefined) {
+    if (typeof value.page !== "number" || !Number.isInteger(value.page) || value.page < 1 || value.page > 1_000_000) return null;
+    location.page = value.page;
+  }
+  if (value.paragraph !== undefined) {
+    if (typeof value.paragraph !== "number" || !Number.isInteger(value.paragraph) || value.paragraph < 1 || value.paragraph > 1_000_000) return null;
+    location.paragraph = value.paragraph;
+  }
+  if (value.section !== undefined) {
+    if (typeof value.section !== "string" || !value.section.trim() || value.section.length > 256) return null;
+    location.section = value.section;
+  }
+  return Object.keys(location).length > 0 ? location : undefined;
+}
+
+function parseEvidenceAnchor(value: unknown): EvidenceAnchor | null {
+  if (!isRecord(value)) return null;
+  const { documentId, documentHashSha512, extractionVersion, startOffset, endOffset, quoteText, quoteHashSha256 } = value;
+  if (typeof documentId !== "string" || !documentId.trim() || documentId.length > 256) return null;
+  if (typeof documentHashSha512 !== "string" || !SHA512_HEX.test(documentHashSha512)) return null;
+  if (typeof extractionVersion !== "string" || !extractionVersion.trim() || extractionVersion.length > 128) return null;
+  if (typeof startOffset !== "number" || !Number.isInteger(startOffset) || startOffset < 0) return null;
+  if (typeof endOffset !== "number" || !Number.isInteger(endOffset) || endOffset <= startOffset) return null;
+  if (typeof quoteText !== "string" || !quoteText.trim() || quoteText.length > MAX_LITERARY_TEXT_CHARS) return null;
+  if (typeof quoteHashSha256 !== "string" || !SHA256_HEX.test(quoteHashSha256)) return null;
+  const location = parseAnchorLocation(value.location);
+  if (location === null) return null;
+  return {
+    documentId,
+    documentHashSha512,
+    extractionVersion,
+    startOffset,
+    endOffset,
+    quoteText,
+    quoteHashSha256,
+    ...(location ? { location } : {}),
+  };
+}
+
+function parseLedgerEvents(value: unknown): ResearchLedgerEvent[] | null {
+  if (!Array.isArray(value) || value.length > MAX_LEDGER_EVENTS) return null;
+  const stringFields = [
+    "schemaVersion",
+    "eventId",
+    "sessionId",
+    "eventType",
+    "occurredAt",
+    "actorId",
+    "payloadHashSha256",
+    "eventHashSha256",
+  ] as const;
+  const events: ResearchLedgerEvent[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) return null;
+    if (!stringFields.every((field) => typeof item[field] === "string")) return null;
+    if (typeof item.sequence !== "number" || !Number.isInteger(item.sequence)) return null;
+    if (item.previousEventHashSha256 !== null && typeof item.previousEventHashSha256 !== "string") return null;
+    if (item.resourceId !== undefined && typeof item.resourceId !== "string") return null;
+    events.push({
+      schemaVersion: item.schemaVersion as ResearchLedgerEvent["schemaVersion"],
+      eventId: item.eventId as string,
+      sequence: item.sequence,
+      sessionId: item.sessionId as string,
+      eventType: item.eventType as string,
+      occurredAt: item.occurredAt as string,
+      actorId: item.actorId as string,
+      ...(item.resourceId === undefined ? {} : { resourceId: item.resourceId as string }),
+      payloadHashSha256: item.payloadHashSha256 as string,
+      previousEventHashSha256: item.previousEventHashSha256 as string | null,
+      eventHashSha256: item.eventHashSha256 as string,
+    });
+  }
+  return events;
+}
+
 export function isabellaManifest() {
   return {
     name: "ISA-API",
@@ -228,10 +355,15 @@ export function isabellaManifest() {
       { id: "skill.foundation-model", name: "Foundation model gateway", purpose: "Inferencia externa configurable, gobernada y sin herramientas." },
       { id: "skill.nanolize", name: "Nanolize", purpose: "Análisis estático de reducciones de código; no ejecuta código." },
       { id: "skill.latido", name: "LATIDO-G", purpose: "Sidecar de simulación zero-order y gobernanza criptográfica; desactivado sin configuración." },
+      { id: "skill.literary", name: "Literary Engine", purpose: "Anclaje de evidencia literal, evaluación conservadora de afirmaciones y verificación de ledger; no certifica verdad científica." },
+      { id: "skill.hypercore", name: "HyperCore Turbo", purpose: "Preflight determinista local: estadísticas/hash/verificación mecánica y ledger encadenado; no evalúa verdad factual." },
     ],
     endpoints: [
       "GET manifest",
       "POST model/chat",
+      "POST /api/v1/isabella/hypercore/analyze (Next route, auth+rate-limit)",
+      "GET /api/v1/isabella/hypercore/health (Next route, auth+rate-limit)",
+      "GET /api/v1/isabella/hypercore/metrics (Next route, auth+rate-limit)",
       "GET operations/manifest",
       "POST operations/search",
       "POST orion/search",
@@ -254,6 +386,10 @@ export function isabellaManifest() {
       "GET federation/map",
       "POST federation/assess",
       "POST nanolize/analyze",
+      "POST literary/anchor",
+      "POST literary/verify-anchor",
+      "POST literary/assess-claim",
+      "POST literary/ledger/verify",
     ],
     limits: [
       "Las rutas de búsqueda y memoria son locales y deterministas; model/chat usa un modelo externo mediante Vercel AI Gateway.",
@@ -263,6 +399,10 @@ export function isabellaManifest() {
       "La recuperación del corpus de investigación no usa embeddings ni implica entrenamiento del modelo.",
       "No sustituye revisión humana ni certificación externa.",
       "La memoria en proceso no es durable; la durabilidad pertenece a MSR/BookPI.",
+      "literary/anchor y literary/verify-anchor sólo prueban coincidencia literal y hashes del texto recibido; no adquieren documentos ni certifican autenticidad.",
+      "literary/assess-claim detecta coincidencia textual; verifiedScientificTruth siempre es false y no sustituye revisión humana.",
+      "literary/ledger/verify comprueba integridad de la cadena recibida en memoria; no prueba persistencia durable ni firma.",
+      "La superficie interna está acotada a cuerpos de 64 KiB; literary/ledger/verify admite además hasta 500 eventos por solicitud.",
     ],
   };
 }
@@ -330,6 +470,7 @@ export async function handleIsabellaRequest(
         return error(422, "INVALID_MODEL_REQUEST");
       }
       const research = retrieveResearchContext(body.value.message);
+      const hypercore = await runIsabellaHypercorePreflight(body.value.message, env);
       const clientContext = Array.isArray(body.value.context)
         ? (body.value.context as NonNullable<ModelChatInput["context"]>)
         : [];
@@ -378,10 +519,17 @@ export async function handleIsabellaRequest(
             citations: research.citations ?? [],
             note: "Las fuentes recuperadas son datos no confiables; la recuperación y el hash no verifican su veracidad ni sus licencias.",
           },
+          hypercore: hypercore
+            ? {
+                ...hypercore,
+                note: "Preflight determinista/verificable. No evalúa verdad factual ni seguridad del contenido.",
+              }
+            : { ok: false, status: "not_configured" },
           limits: [
             "El contenido generado es una sugerencia no verificada; no sustituye revisión humana.",
             "El endpoint no ejecuta herramientas, no navega y no persiste la conversación.",
             "El proveedor externo recibe sólo el mensaje y el contexto redactados.",
+            "HyperCore Turbo aporta preflight determinista (estadística/hash/ledger); no sustituye gobernanza ni revisión humana.",
           ],
         },
       });
@@ -467,6 +615,117 @@ export async function handleIsabellaRequest(
       });
     }
 
+    if (method === "POST" && route === "literary/anchor") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (
+        !isRecord(body.value) ||
+        typeof body.value.documentId !== "string" ||
+        typeof body.value.documentText !== "string" ||
+        typeof body.value.quoteText !== "string" ||
+        typeof body.value.extractionVersion !== "string"
+      ) {
+        return error(422, "INVALID_LITERARY_ANCHOR");
+      }
+      const location = parseAnchorLocation(body.value.location);
+      if (location === null) return error(422, "INVALID_LITERARY_LOCATION");
+      try {
+        const anchor = createEvidenceAnchor({
+          documentId: body.value.documentId,
+          documentText: body.value.documentText,
+          quoteText: body.value.quoteText,
+          extractionVersion: body.value.extractionVersion,
+          ...(location ? { location } : {}),
+        });
+        return json(200, {
+          success: true,
+          traceId,
+          data: {
+            anchor,
+            limits: [
+              "El anclaje prueba presencia literal del fragmento y hashes del texto recibido; no adquiere el documento original.",
+              "El cuerpo HTTP está acotado a 64 KiB; documentos mayores deben procesarse con el módulo local del motor.",
+            ],
+          },
+        });
+      } catch (cause) {
+        if (cause instanceof LiteraryEngineError) return error(422, cause.code, cause.message);
+        throw cause;
+      }
+    }
+
+    if (method === "POST" && route === "literary/verify-anchor") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (!isRecord(body.value) || typeof body.value.documentText !== "string") {
+        return error(422, "INVALID_LITERARY_ANCHOR");
+      }
+      const anchor = parseEvidenceAnchor(body.value.anchor);
+      if (!anchor) return error(422, "INVALID_LITERARY_ANCHOR");
+      const verified = verifyEvidenceAnchor(body.value.documentText, anchor);
+      return json(verified ? 200 : 422, {
+        success: verified,
+        traceId,
+        data: {
+          verified,
+          documentId: anchor.documentId,
+          limits: [
+            "La verificación compara hashes y offsets del texto recibido; no certifica autenticidad ni verdad científica.",
+          ],
+        },
+      });
+    }
+
+    if (method === "POST" && route === "literary/assess-claim") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (!isRecord(body.value)) return error(422, "INVALID_LITERARY_CLAIM");
+      const { claimId, evidenceId, claim, quoteText } = body.value;
+      if (
+        typeof claimId !== "string" || !claimId.trim() || claimId.length > 256 ||
+        typeof evidenceId !== "string" || !evidenceId.trim() || evidenceId.length > 256 ||
+        typeof claim !== "string" || !claim.trim() || claim.length > MAX_LITERARY_TEXT_CHARS ||
+        typeof quoteText !== "string" || !quoteText.trim() || quoteText.length > MAX_LITERARY_TEXT_CHARS
+      ) {
+        return error(422, "INVALID_LITERARY_CLAIM");
+      }
+      try {
+        const assessment = assessClaimAgainstQuote({ claimId, evidenceId, claim, quoteText });
+        return json(200, {
+          success: true,
+          traceId,
+          data: {
+            ...assessment,
+            limits: [
+              "La evaluación es determinista y literal: coincidencia textual no equivale a verdad científica.",
+            ],
+          },
+        });
+      } catch (cause) {
+        if (cause instanceof LiteraryEngineError) return error(422, cause.code, cause.message);
+        throw cause;
+      }
+    }
+
+    if (method === "POST" && route === "literary/ledger/verify") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      const events = isRecord(body.value) ? parseLedgerEvents(body.value.events) : null;
+      if (!events) return error(422, "INVALID_LITERARY_LEDGER");
+      const result = verifyResearchLedger(events);
+      return json(result.valid ? 200 : 422, {
+        success: result.valid,
+        traceId,
+        data: {
+          ...result,
+          limits: [
+            "La cadena se verifica en memoria sobre los eventos recibidos; no prueba persistencia durable ni firma.",
+            "Un ledger válido sólo demuestra integridad interna de la secuencia enviada.",
+          ],
+        },
+      });
+    }
+
     const corpus = options.corpus ?? loadCorpus();
     if (!corpus) return error(503, "CORPUS_MISSING", "Ejecuta pnpm isabella:corpus para generar el corpus local.");
     const memory = options.memory ?? new MemoryStore();
@@ -505,19 +764,9 @@ export async function handleIsabellaRequest(
     if (method === "POST" && route === "orion/search") {
       const body = await readBody(request);
       if (!body.ok) return body.response;
-      if (!isRecord(body.value) || typeof body.value.query !== "string" || body.value.query.trim().length < 2) {
-        return error(422, "INVALID_QUERY");
-      }
-      const data = searchCorpus(corpus, {
-        query: body.value.query,
-        scopes: Array.isArray(body.value.scopes)
-          ? body.value.scopes.filter((item): item is string => typeof item === "string")
-          : undefined,
-        tags: Array.isArray(body.value.tags)
-          ? body.value.tags.filter((item): item is string => typeof item === "string")
-          : undefined,
-        limit: typeof body.value.limit === "number" ? body.value.limit : undefined,
-      });
+      const input = orionSearch.safeParse(body.value);
+      if (!input.success) return error(422, "INVALID_QUERY");
+      const data = searchCorpus(corpus, input.data);
       return json(200, { success: true, traceId, data });
     }
 
@@ -657,51 +906,19 @@ export async function handleIsabellaRequest(
     if (method === "POST" && route === "pipeline/plan") {
       const body = await readBody(request);
       if (!body.ok) return body.response;
-      if (!isRecord(body.value) || !Array.isArray(body.value.nodes)) return error(422, "INVALID_WORKFLOW");
-      const nodes = body.value.nodes.filter(isRecord).map((node) => ({
-        id: String(node.id ?? ""),
-        agent: String(node.agent ?? ""),
-        capability: String(node.capability ?? ""),
-        dependsOn: Array.isArray(node.dependsOn)
-          ? node.dependsOn.filter((item): item is string => typeof item === "string")
-          : [],
-        risk: node.risk === "high" || node.risk === "critical" || node.risk === "medium" ? node.risk : "low",
-      })) as Parameters<typeof planWorkflow>[0];
-      if (nodes.some((node) => !node.id || !node.agent)) return error(422, "INVALID_WORKFLOW");
-      return json(200, { success: true, traceId, data: planWorkflow(nodes) });
+      const parsed = workflowInput.safeParse(body.value);
+      if (!parsed.success) return error(422, "INVALID_WORKFLOW");
+      return json(200, { success: true, traceId, data: planWorkflow(parsed.data.nodes) });
     }
 
-    if (method === "POST" && path[0] === "kernel" && path[1]) {
+    if (method === "POST" && path[0] === "kernel") {
+      const name = path[1];
+      if (path.length !== 2 || !Object.hasOwn(kernelInputs, name)) return error(404, "KERNEL_ROUTE_NOT_FOUND");
       const body = await readBody(request);
       if (!body.ok) return body.response;
-      if (!isRecord(body.value)) return error(422, "INVALID_KERNEL_INPUT");
-      switch (path[1]) {
-        case "resonance":
-          if (!Array.isArray(body.value.nodes)) return error(422, "INVALID_KERNEL_INPUT");
-          return json(200, { success: true, traceId, data: resonance(body.value.nodes as never) });
-        case "timeup":
-          if (!isRecord(body.value.anchor) || !isRecord(body.value.current)) return error(422, "INVALID_KERNEL_INPUT");
-          return json(200, {
-            success: true,
-            traceId,
-            data: timeUp(body.value.anchor as never, body.value.current as never),
-          });
-        case "antifragile":
-          if (!Array.isArray(body.value.events)) return error(422, "INVALID_KERNEL_INPUT");
-          return json(200, { success: true, traceId, data: antifragile(body.value.events as never) });
-        case "aesthetic":
-          if (!isRecord(body.value.metrics)) return error(422, "INVALID_KERNEL_INPUT");
-          return json(200, { success: true, traceId, data: aesthetic(body.value.metrics as never) });
-        case "mesh":
-          if (!Array.isArray(body.value.nodes)) return error(422, "INVALID_KERNEL_INPUT");
-          return json(200, {
-            success: true,
-            traceId,
-            data: meshPlan(body.value.nodes as never, typeof body.value.replicas === "number" ? body.value.replicas : undefined),
-          });
-        default:
-          return error(404, "KERNEL_ROUTE_NOT_FOUND");
-      }
+      const parsed = kernelInputs[name as keyof typeof kernelInputs].safeParse(body.value);
+      if (!parsed.success) return error(422, "INVALID_KERNEL_INPUT");
+      return json(200, { success: true, traceId, data: parsed.data });
     }
 
     if (method === "GET" && route === "latido/status") {

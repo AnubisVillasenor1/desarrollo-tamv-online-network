@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { Locale } from "@/lib/i18n"
+import { drawPulseLayer, type PulseLayerData, type PulseNode } from "@/components/hcu/hcu-pulse-draw"
 import { getHcuSecurityLevel, HCU_SECURITY_LEVELS } from "@/lib/hcu/security-state"
 import { clampHcuZoom, cycleVisibleAtomId, motionAfterPreferenceChange, pinchZoomTarget } from "@/lib/hcu/map-navigation"
 import { pointOnRoute, ringPoint, routeForDomain, satellitePosition, SHELL_RINGS, SHELL_SATELLITES, type ShellRingId, type ShellSatellite } from "@/lib/hcu/user-shell"
@@ -151,7 +152,13 @@ function buildWorldLayout(graph: Graph) {
     atoms.push(node)
     byId.set(atom.id, node)
   })
-  return { domains, atoms, byId }
+  return {
+    domains,
+    atoms,
+    byId,
+    domainById: new Map(graph.domains.map((domain) => [domain.id, domain])),
+    atomById: new Map(graph.atoms.map((atom) => [atom.id, atom])),
+  }
 }
 function localized(es: string, en: string, locale: Locale) {
   return locale === "en" ? en : es
@@ -178,6 +185,7 @@ export function Hcu3DCanvas({
   locale = "es",
   onSelect,
   onNavigateRecord,
+  pulse,
 }: {
   graph: Graph
   visibleAtomIds: string[]
@@ -187,6 +195,8 @@ export function Hcu3DCanvas({
   locale?: Locale
   onSelect: (selection: Hcu3DSelection) => void
   onNavigateRecord: (selection: Exclude<Hcu3DSelection, null>) => void
+  /** Capa opcional de eventos (Pulso). Sin ella el campo se comporta como antes. */
+  pulse?: PulseLayerData
 }) {
   const english = locale === "en"
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -194,16 +204,16 @@ export function Hcu3DCanvas({
   const stageRef = useRef<HTMLDivElement>(null)
   const layout = useMemo(() => buildWorldLayout(graph), [graph])
   const layoutRef = useRef(layout)
-  const propsRef = useRef({ graph, visibleAtomIds, visibleEdgeIds, domainFilter, selection, locale, onSelect })
+  const propsRef = useRef({ graph, visibleAtomIds, visibleEdgeIds, domainFilter, selection, locale, onSelect, pulse })
   layoutRef.current = layout
-  propsRef.current = { graph, visibleAtomIds, visibleEdgeIds, domainFilter, selection, locale, onSelect }
+  propsRef.current = { graph, visibleAtomIds, visibleEdgeIds, domainFilter, selection, locale, onSelect, pulse }
 
   const [playing, setPlaying] = useState(false)
   const [immersive, setImmersive] = useState(false)
   const [showLabels, setShowLabels] = useState(false)
   const [speechAvailable, setSpeechAvailable] = useState(false)
   const [speaking, setSpeaking] = useState(false)
-  const [layers, setLayers] = useState({ orbits: true, flows: true, density: true, risk: false, evidence: true, shell: true, routes: true })
+  const [layers, setLayers] = useState({ orbits: true, flows: true, density: true, risk: false, evidence: true, shell: true, routes: true, pulse: true })
   const playingRef = useRef(false)
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null)
   const layersRef = useRef(layers)
@@ -260,7 +270,7 @@ export function Hcu3DCanvas({
 
   useEffect(() => {
     requestRenderRef.current?.()
-  }, [graph, visibleAtomIds, visibleEdgeIds, domainFilter, locale])
+  }, [graph, visibleAtomIds, visibleEdgeIds, domainFilter, locale, pulse])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -595,8 +605,8 @@ export function Hcu3DCanvas({
       const visibleAtoms = new Set(current.visibleAtomIds)
       const visibleEdges = new Set(current.visibleEdgeIds)
       const focusDomain = focusDomainRef.current
-      const domainById = new Map(currentGraph.domains.map((domain) => [domain.id, domain]))
-      const atomById = new Map(currentGraph.atoms.map((atom) => [atom.id, atom]))
+      const domainById = currentLayout.domainById
+      const atomById = currentLayout.atomById
 
       currentLayout.atoms.forEach((node) => {
         const domainNode = currentLayout.byId.get(node.domainId)
@@ -882,6 +892,13 @@ export function Hcu3DCanvas({
         ctx.restore()
       })
 
+      const pulseLayer = current.pulse
+      if (pulseLayer && currentLayers.pulse) {
+        const pulseNodes = new Map<string, PulseNode>()
+        screenNodes.forEach((node) => pulseNodes.set(node.id, { sx: node.sx, sy: node.sy, screenRadius: node.screenRadius, color: node.color, perspective: node.perspective }))
+        drawPulseLayer(ctx, pulseNodes, pulseLayer, { tick, playing: playingRef.current, width, height })
+      }
+
       // Bloom: re-composite the frame blurred and additively so lit nodes and
       // energy streams bleed light. Only while playing, and only where ctx.filter
       // exists (Safari before 18 lacks it and simply skips the pass).
@@ -1014,19 +1031,31 @@ export function Hcu3DCanvas({
       const nextShell: ShellSatellite | "user" | null = satHit ? satHit.satellite : userHit ? "user" : null
       if (hoverShellRef.current !== nextShell) {
         hoverShellRef.current = nextShell
-        canvas.style.cursor = nextShell ? "help" : "grab"
         requestRender()
       }
       const selection = nextShell ? null : pick(point)
       const hoverId = selection?.id ?? null
       if (hoverIdRef.current !== hoverId) {
         hoverIdRef.current = hoverId
-        canvas.style.cursor = hoverId ? "pointer" : "grab"
+        requestRender()
+      }
+      // El cursor se decide una sola vez: antes, el segundo bloque pisaba el
+      // cursor "help" de los satélites con "grab" en el mismo movimiento.
+      const nextCursor = nextShell ? "help" : hoverId ? "pointer" : "grab"
+      if (canvas.style.cursor !== nextCursor) canvas.style.cursor = nextCursor
+    }
+    const onPointerLeave = () => {
+      if (drag || pinch) return
+      if (hoverIdRef.current !== null || hoverShellRef.current !== null) {
+        hoverIdRef.current = null
+        hoverShellRef.current = null
+        canvas.style.cursor = "grab"
         requestRender()
       }
     }
     const onPointerUp = (event: PointerEvent) => {
       activePointers.delete(event.pointerId)
+      if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId)
       if (pinch) {
         if (activePointers.size < 2) pinch = null
         drag = null
@@ -1066,9 +1095,13 @@ export function Hcu3DCanvas({
       pageVisible = document.visibilityState !== "hidden"
       if (pageVisible) requestRender()
     }
+    const onWindowResize = () => {
+      resize()
+      requestRender()
+    }
     const resizeObserver = "ResizeObserver" in window ? new ResizeObserver(() => { resize(); requestRender() }) : null
     resizeObserver?.observe(stage)
-    window.addEventListener("resize", resize)
+    window.addEventListener("resize", onWindowResize)
     document.addEventListener("visibilitychange", onVisibilityChange)
     if ("IntersectionObserver" in window) {
       intersectionObserver = new IntersectionObserver((entries) => {
@@ -1082,6 +1115,7 @@ export function Hcu3DCanvas({
     canvas.addEventListener("pointermove", onPointerMove)
     canvas.addEventListener("pointerup", onPointerUp)
     canvas.addEventListener("pointercancel", onPointerUp)
+    canvas.addEventListener("pointerleave", onPointerLeave)
     canvas.addEventListener("wheel", onWheel, { passive: false })
     canvas.addEventListener("keydown", onKeyDown)
 
@@ -1094,12 +1128,13 @@ export function Hcu3DCanvas({
       if (frameId !== null) window.cancelAnimationFrame(frameId)
       resizeObserver?.disconnect()
       intersectionObserver?.disconnect()
-      window.removeEventListener("resize", resize)
+      window.removeEventListener("resize", onWindowResize)
       document.removeEventListener("visibilitychange", onVisibilityChange)
       canvas.removeEventListener("pointerdown", onPointerDown)
       canvas.removeEventListener("pointermove", onPointerMove)
       canvas.removeEventListener("pointerup", onPointerUp)
       canvas.removeEventListener("pointercancel", onPointerUp)
+      canvas.removeEventListener("pointerleave", onPointerLeave)
       canvas.removeEventListener("wheel", onWheel)
       canvas.removeEventListener("keydown", onKeyDown)
       requestRenderRef.current = null
@@ -1258,6 +1293,7 @@ export function Hcu3DCanvas({
         <button type="button" className={layers.risk ? "is-active" : ""} aria-pressed={layers.risk} onClick={() => toggleLayer("risk")}>{english ? "Risk halo" : "Halo de riesgo"}</button>
         <button type="button" className={layers.evidence ? "is-active" : ""} aria-pressed={layers.evidence} onClick={() => toggleLayer("evidence")}>{english ? "Evidence state" : "Estado de evidencia"}</button>
         <button type="button" className={layers.shell ? "is-active" : ""} aria-pressed={layers.shell} onClick={() => toggleLayer("shell")}>{english ? "Governance + Isabella rings" : "Anillos Gobernanza + Isabella"}</button>
+        {pulse && <button type="button" className={layers.pulse ? "is-active" : ""} aria-pressed={layers.pulse} onClick={() => toggleLayer("pulse")}>{english ? "TAMV pulse" : "Pulso TAMV"}</button>}
         <button type="button" className={layers.routes ? "is-active" : ""} aria-pressed={layers.routes} onClick={() => toggleLayer("routes")}>{english ? "Data routes to user" : "Rutas de datos al usuario"}</button>
       </div>
       <div className="hcu-3d-camera-controls" role="group" aria-label={english ? "Camera controls" : "Controles de cámara"}>

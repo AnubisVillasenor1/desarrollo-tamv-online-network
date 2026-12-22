@@ -142,7 +142,7 @@ test("la superficie implementada no presenta ComponentStatus como API vigente", 
   }
 
   const openapi = read("public/openapi.yaml");
-  assert.match(openapi, /^  \/api\/v1\/community\/status:$/m);
+  assert.match(openapi, /^ {2}\/api\/v1\/community\/status:$/m);
   assert.doesNotMatch(openapi, /kind: ComponentStatusList/);
   assert.match(openapi, /deprecated `ComponentStatus` API/);
 

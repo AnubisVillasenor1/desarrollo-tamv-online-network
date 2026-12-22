@@ -6,9 +6,12 @@ import { appendCollaborationEvent } from "@/lib/collaboration/store"
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
 import { grantRevocationSchema } from "@/lib/validation"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic"
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-collaboration-grants-id-revoke-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const principal = await requireCollaboratorRequest(request.headers)
   if (!principal) return apiError("Se requiere una sesión autenticada.", 401)

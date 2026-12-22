@@ -12,6 +12,8 @@ import {
   type StripeConnectedAccount,
 } from "@/lib/marketplace/stripe-connect"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -40,6 +42,8 @@ async function createAccountLink(accountId: string) {
 }
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "marketplace-connect-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await getSession(request)
   if (!session?.user) return apiError("Inicia sesión para consultar tu cuenta de vendedor.", 401)
 
@@ -75,6 +79,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "marketplace-connect-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen de solicitud no válido.", 403)
   const session = await getSession(request)
   if (!session?.user) return apiError("Inicia sesión para iniciar el alta de vendedor.", 401)

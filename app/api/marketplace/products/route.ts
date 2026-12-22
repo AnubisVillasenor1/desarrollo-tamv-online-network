@@ -6,6 +6,8 @@ import { db } from "@/lib/db"
 import { creatorMarketplaceProducts, creatorStripeAccounts } from "@/lib/db/schema"
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -18,6 +20,8 @@ const productSchema = z.object({
 }).strict()
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "marketplace-products-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   try {
     const session = await auth.api.getSession({ headers: request.headers })
     if (!session?.user) return apiError("Inicia sesión para consultar tus publicaciones.", 401)
@@ -41,6 +45,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "marketplace-products-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen de solicitud no válido.", 403)
   try {
     const session = await auth.api.getSession({ headers: request.headers })

@@ -67,15 +67,15 @@ function main() {
   let rejected = 0;
   let unreadable = 0;
   for (const file of files) {
-    const size = statSync(file).size;
     const label = relative(process.cwd(), file);
-    if (size > options.maxBytes) {
-      unreadable += 1;
-      reports.push({ fileName: label, verdict: "SKIPPED", reason: `supera --max-bytes (${size} B)`, violations: [] });
-      continue;
-    }
     try {
-      const report = auditCodeWithAST(readFileSync(file, "utf8"), label);
+      const buffer = readFileSync(file);
+      if (buffer.byteLength > options.maxBytes) {
+        unreadable += 1;
+        reports.push({ fileName: label, verdict: "SKIPPED", reason: `supera --max-bytes (${buffer.byteLength} B)`, violations: [] });
+        continue;
+      }
+      const report = auditCodeWithAST(buffer.toString("utf8"), label);
       reports.push(report);
       if (report.verdict === "REJECT") rejected += 1;
     } catch (error) {

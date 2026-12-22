@@ -5,3 +5,12 @@ The root LICENSE is Apache License 2.0 for original software within its document
 ODbL-1.0 is reserved for named, reviewed dataset releases only; the existence of the ODbL reference file does not place all project data under ODbL. The TAMV private license is a draft for future signed agreements covering specifically enumerated assets only; it is not currently an operative blanket license.
 
 Names, logos, marks, affiliation claims, personal data, credentials, confidential specifications, user contributions, and cultural/community-governed materials are not granted blanket permissions by this notice. See LICENSES/README.md and LICENSES/TRADEMARK-AND-AFFILIATION-POLICY-DRAFT.md. Rights in third-party assets and contributions must be independently verified.
+
+Isabella ORION: local provenance and IKES E0/E1 adaptation from OsoPanda1/Isabella-V6-TINA
+https://github.com/OsoPanda1/Isabella-V6-TINA/tree/8dddc96d1cfe1fff04a5ae8f36570664eb3f3d35
+src/memory/provenance.ts and src/cognition/epistemic-evaluator.ts
+Copyright (c) 2026 TAMV ONLINE ENTERPRISE. MIT terms: LICENSES/Isabella-V6-TINA.txt.
+
+Isabella Guardian telemetry thresholds adapted from OsoPanda1/visitarealdelmonte
+https://github.com/OsoPanda1/visitarealdelmonte/blob/79c6189b121f087cc5c8005835afeef354c93b76/src/core/ai/isabella-guardian.ts
+Copyright (c) 2026 RDM Digital LTOS. MIT terms: LICENSES/visitarealdelmonte.txt.

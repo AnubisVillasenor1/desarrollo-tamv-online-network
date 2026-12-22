@@ -9,11 +9,15 @@ import {
   type NotificationPreferences,
 } from "@/lib/notifications/preferences";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const SELECT_PREFERENCES = `SELECT in_app_enabled, email_enabled, email_reply, email_accepted,
-       email_moderation, email_report_resolved
+       email_moderation, email_report_resolved,
+       sound_enabled, sound_social, sound_mensajeria, sound_sistema,
+       sound_economia, sound_seguridad
   FROM public.notification_preferences WHERE user_id = $1`;
 
 function payload(preferences: NotificationPreferences) {
@@ -27,6 +31,8 @@ function payload(preferences: NotificationPreferences) {
 
 /** Preferencias propias; sin fila rigen los defaults (in-app sí, correo no). */
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "forum-notifications-preferences-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para consultar tus preferencias de notificación.", 401);
   try {
@@ -39,6 +45,8 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-notifications-preferences-patch", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para actualizar tus preferencias de notificación.", 401);
@@ -56,8 +64,10 @@ export async function PATCH(request: Request) {
     await pool.query(
       `INSERT INTO public.notification_preferences
          (user_id, in_app_enabled, email_enabled, email_reply, email_accepted,
-          email_moderation, email_report_resolved, updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,now())
+          email_moderation, email_report_resolved,
+          sound_enabled, sound_social, sound_mensajeria, sound_sistema,
+          sound_economia, sound_seguridad, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now())
        ON CONFLICT (user_id) DO UPDATE SET
          in_app_enabled = EXCLUDED.in_app_enabled,
          email_enabled = EXCLUDED.email_enabled,
@@ -65,6 +75,12 @@ export async function PATCH(request: Request) {
          email_accepted = EXCLUDED.email_accepted,
          email_moderation = EXCLUDED.email_moderation,
          email_report_resolved = EXCLUDED.email_report_resolved,
+         sound_enabled = EXCLUDED.sound_enabled,
+         sound_social = EXCLUDED.sound_social,
+         sound_mensajeria = EXCLUDED.sound_mensajeria,
+         sound_sistema = EXCLUDED.sound_sistema,
+         sound_economia = EXCLUDED.sound_economia,
+         sound_seguridad = EXCLUDED.sound_seguridad,
          updated_at = now()`,
       [
         session.user.id,
@@ -74,6 +90,12 @@ export async function PATCH(request: Request) {
         next.emailAccepted,
         next.emailModeration,
         next.emailReportResolved,
+        next.soundEnabled,
+        next.soundSocial,
+        next.soundMensajeria,
+        next.soundSistema,
+        next.soundEconomia,
+        next.soundSeguridad,
       ],
     );
     return apiJson(payload(next));

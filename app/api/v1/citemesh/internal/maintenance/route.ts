@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -13,6 +14,8 @@ function equalSecret(a: string, b: string): boolean {
 }
 
 export async function GET(request: Request): Promise<Response> {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-citemesh-internal-maintenance-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const secret = process.env.CRON_SECRET;
   if (typeof secret !== "string" || secret.length < 32) {
     return NextResponse.json(

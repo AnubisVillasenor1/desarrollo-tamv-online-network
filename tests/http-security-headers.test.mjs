@@ -11,14 +11,15 @@ test("global response headers include baseline browser hardening", () => {
     ["X-Permitted-Cross-Domain-Policies", "none"],
     ["Origin-Agent-Cluster", "?1"],
     ["Referrer-Policy", "strict-origin-when-cross-origin"],
-    ["Strict-Transport-Security", "max-age=63072000"],
+    ["Strict-Transport-Security", "max-age=63072000; includeSubDomains"],
     ["X-Frame-Options", "SAMEORIGIN"],
   ];
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   for (const [name, value] of expected) {
     assert.match(
       config,
-      new RegExp("key: ['\"]" + name + "['\"],\\s*value: ['\"]" + value.replace(/[?]/g, "\\?") + "['\"]"),
+      new RegExp("key: ['\"]" + esc(name) + "['\"],\\s*value: ['\"]" + esc(value) + "['\"]"),
       "missing or changed security header: " + name,
     );
   }

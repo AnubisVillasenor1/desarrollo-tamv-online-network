@@ -10,16 +10,24 @@ from . import rules
 from .codec import Rejected, canonical
 
 
+def _assert_http_url(url: str) -> str:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("https", "http") or not parsed.netloc:
+        raise Rejected("UNSUPPORTED_URL_SCHEME", "only http/https URLs are allowed")
+    return url
+
+
 class Client:
     def __init__(self, url: str, chain: str):
-        """`chain` es el hash de génesis que confías: nunca se toma del nodo al firmar."""
-        self.url = url.rstrip("/")
+        """`chain` es el hash de genesis confiado: nunca se toma del nodo al firmar."""
+        self.url = _assert_http_url(url.rstrip("/"))
         self.chain = chain
         self._checked = False
 
     def call(self, path, data=None):
+        target = _assert_http_url(self.url + path)
         request = urllib.request.Request(
-            self.url + path, data=canonical(data) if data is not None else None,
+            target, data=canonical(data) if data is not None else None,
             headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(request, timeout=30) as response:

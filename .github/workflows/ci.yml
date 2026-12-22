@@ -67,8 +67,12 @@ jobs:
         run: pnpm evolution:check
       - name: Validate generated presentation
         run: pnpm presentation:check
-      - name: Validate reproducible Isabella corpus
-        run: pnpm isabella:corpus:check
+      - name: Audit Isabella MLOps runtime with SVP AST rules
+        run: pnpm isabella:ml:static-audit
+      - name: Validate capability coverage registry
+        run: pnpm coverage:check
+      - name: Generate and validate reproducible Isabella corpus
+        run: pnpm isabella:corpus && pnpm isabella:corpus:check
       - name: Validate release-gate evidence snapshot
         run: pnpm release:gates
       - name: Validate audit response contract

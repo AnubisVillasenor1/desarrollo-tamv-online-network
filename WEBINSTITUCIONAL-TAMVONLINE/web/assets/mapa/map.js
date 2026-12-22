@@ -41,7 +41,13 @@
     } catch (err) { return {}; }
   })();
   const isRemote = (h) => (/^[a-z][a-z0-9+.-]*:/i.test(String(h || '')) || String(h || '').charAt(0) === '#');
-  const siteHref = (h) => (isRemote(h) ? h : (PATHS[String(h || '').replace(/^\.\//, '')] || h));
+  const safeRemoteHref = (h) => {
+    const s = String(h || '');
+    if (s.charAt(0) === '#') return s;
+    if (/^(?:https?:|mailto:|tel:)/i.test(s)) return s;
+    return '#';
+  };
+  const siteHref = (h) => (isRemote(h) ? safeRemoteHref(h) : (PATHS[String(h || '').replace(/^\.\//, '')] || h));
 
   const T = {
     es: {

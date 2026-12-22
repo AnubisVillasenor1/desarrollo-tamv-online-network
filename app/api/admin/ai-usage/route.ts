@@ -4,6 +4,8 @@ import { pool } from "@/lib/db";
 import { calculateAiCostUsd, getAiUsageSnapshot } from "@/lib/usage-billing/ai-usage";
 import { isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -20,6 +22,8 @@ async function admin(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "admin-ai-usage-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const authorization = await admin(request);
   if ("response" in authorization) return authorization.response;
   try {
@@ -36,6 +40,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "admin-ai-usage-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   const authorization = await admin(request);
   if ("response" in authorization) return authorization.response;
   if (!isSameOriginRequest(request)) return Response.json({ error: "origin_not_allowed" }, { status: 403, headers });

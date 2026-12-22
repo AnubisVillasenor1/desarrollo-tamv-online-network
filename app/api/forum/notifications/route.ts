@@ -2,6 +2,8 @@ import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -9,6 +11,8 @@ const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-
 
 /** Private inbox: every query is scoped to the authenticated recipient. */
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "forum-notifications-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para consultar tus notificaciones.", 401);
   try {
@@ -35,6 +39,8 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "forum-notifications-patch", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
   const session = await getRequestSession(request.headers);
   if (!session?.user) return apiError("Inicia sesión para actualizar tus notificaciones.", 401);

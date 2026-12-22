@@ -6,6 +6,8 @@ import { encyclopediaPrivateContent } from "@/lib/db/schema"
 import { getAppRole } from "@/lib/auth-helpers"
 import { apiError, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -40,6 +42,8 @@ async function authorizeEditor(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "encyclopedia-private-admin-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   try {
     const access = await authorizeEditor(request)
     if ("error" in access) return Response.json({ error: access.error }, { status: access.error === "authentication_required" ? 401 : 403, headers: privateHeaders })
@@ -86,6 +90,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "encyclopedia-private-admin-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen de solicitud no válido.", 403)
   try {
     const access = await authorizeEditor(request)

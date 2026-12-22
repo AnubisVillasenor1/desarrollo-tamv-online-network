@@ -10,6 +10,7 @@ import hcuFederationJson from "@/data/seed/hcu-federation-model.json"
 import legacyHcuJson from "@/data/seed/hcu-graph.json"
 import { buildPublicKnowledgeGraph, type ClaimsRegisterInput, type PublicGraphSupplements, type SourceRegisterInput } from "@/lib/knowledge/public-graph"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const revalidate = 300
 
@@ -19,6 +20,8 @@ export const revalidate = 300
  * Private content and full copyrighted source texts are not returned.
  */
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "public-knowledge-graph-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   try {
     const graph = buildPublicKnowledgeGraph(
       sourceRegisterJson as SourceRegisterInput,

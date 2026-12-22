@@ -4,6 +4,7 @@ import { pool } from "@/lib/db";
 import { recordFederatedVote } from "@/lib/msr/v2/federation-runtime";
 import { FEDERATION_NO_STORE, federationProblem, federationRuntimeError, readFederationWriteBody } from "@/lib/msr/v2/federation-http";
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -33,6 +34,8 @@ const requestSchema = z.object({
 }).strict();
 
 export async function POST(request: Request): Promise<Response> {
+  const limited = await enforcePublicRateLimit(request, { scope: "v2-msr-federation-votes-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   const input = await readFederationWriteBody(request, "msr-f-vote-write");
   if (input instanceof Response) return input;
   const parsed = requestSchema.safeParse(input);

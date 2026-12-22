@@ -50,7 +50,7 @@ export const orionSkill: TamvSkill<OrionSkillInput, OrionOutput> = {
   run: async (input, _context: SkillContext) => {
     const data = searchCorpus(input.corpus, input);
     const evidence = data.artifacts
-      .filter((artifact) => artifact.verified)
+      .filter(artifact => artifact.verified && data.provenance.sources.some(source => source.path === artifact.source))
       .map((artifact) => ({
         id: artifact.artifactId,
         source: artifact.source,

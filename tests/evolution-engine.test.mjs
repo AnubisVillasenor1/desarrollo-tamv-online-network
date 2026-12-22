@@ -224,3 +224,19 @@ test("a failing job is recorded and does not abort the cycle", async () => {
   assert.match(failures[0][1], /GitHub 404/);
   assert.ok(out.decisions);
 });
+
+test("cycle returns an auditable absorbPlan and never auto-opens PRs", async () => {
+  const { store, calls } = fakeStore({ flags: async () => ({ engine_enabled: true, dry_run: false, max_absorb_per_cycle: 3 }) });
+  const out = await runCycle({ store, github: fakeGitHub, masterRepo: "desarrollo-tamv-online-network", actor: "test", cycleId: "c5", discover: false, scanLimit: 5, now: NOW });
+  assert.ok(Array.isArray(out.absorbPlan));
+  for (const item of out.absorbPlan) {
+    assert.equal(item.requiresHumanReview, true);
+    assert.equal(item.autoOpenPr, false);
+    assert.equal(typeof item.slot, "string");
+  }
+  // Live mode with pending writes still emits the legacy audit event.
+  if (out.absorbPlan.length > 0) {
+    assert.ok(calls.audits.includes("test:absorb_plan_generated"));
+    assert.ok(calls.audits.includes("test:absorb_not_implemented"));
+  }
+});

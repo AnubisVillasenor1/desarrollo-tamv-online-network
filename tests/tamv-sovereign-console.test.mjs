@@ -29,10 +29,10 @@ test("console defines seven distinct selectable federation nodes", () => {
 });
 
 test("public records are linked without asserting peer review or institutional accreditation", () => {
-  assert.match(component, /https:\/\/orcid\.org\/0009-0008-5050-1539/);
-  assert.match(component, /10\.5281\/zenodo\.19436662/);
-  assert.match(component, /10\.5281\/zenodo\.20606361/);
-  assert.match(component, /10\.17605\/OSF\.IO\/T3WMY/);
+  assert.ok(component.includes("https://orcid.org/0009-0008-5050-1539"));
+  assert.ok(component.includes("10.5281/zenodo.19436662"));
+  assert.ok(component.includes("10.5281/zenodo.20606361"));
+  assert.ok(component.includes("10.17605/OSF.IO/T3WMY"));
   assert.match(component, /does not invent a title, author list, peer-review status, acceptance, or license/i);
 });
 
@@ -121,7 +121,7 @@ test("build evidence is cleared before Next.js and atomically published afterwar
   const script = await readFile(new URL("../scripts/write-build-evidence.mjs", import.meta.url), "utf8");
   const config = await readFile(new URL("../next.config.mjs", import.meta.url), "utf8");
 
-  assert.equal(pkg.scripts.build, "node scripts/write-build-evidence.mjs --clear && next build && node scripts/write-build-evidence.mjs");
+  assert.equal(pkg.scripts.build, "node scripts/write-build-evidence.mjs --clear && pnpm isabella:corpus && pnpm isabella:ml:static-audit && next build && node scripts/write-build-evidence.mjs");
   assert.match(script, /rm\(outputPath, \{ force: true \}\)/);
   assert.ok(script.indexOf("await writeFile(temporaryPath") < script.indexOf("await rename(temporaryPath, outputPath)"));
   assert.match(config, /source: '\/build-evidence\.json'[\s\S]*?key: 'Cache-Control', value: 'no-store'/);

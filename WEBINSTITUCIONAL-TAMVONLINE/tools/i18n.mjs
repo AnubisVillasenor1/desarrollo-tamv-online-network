@@ -433,9 +433,9 @@ export function createSite({ webDir, i18nDir, allowFile, patternFile } = {}) {
 
       if (p.code !== DEFAULT_LOCALE) {
         const text = stripSourceResidueExemptions(html)
-          .replace(/<head[\s\S]*?<\/head>/gi, ' ')
-          .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-          .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+          .replace(/<head\b[^>]*>[\s\S]*?<\/head\b[^>]*>/gi, ' ')
+          .replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, ' ')
+          .replace(/<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi, ' ')
           .replace(/<[^>]+>/g, ' ');
         const hits = new Map();
         for (const rx of RESIDUE) for (const w of text.match(new RegExp(rx.source, 'gi')) || []) {

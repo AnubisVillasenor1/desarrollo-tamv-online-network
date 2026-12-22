@@ -7,10 +7,13 @@ import { apiError, apiJson, isSameOriginRequest, readOptionalJsonBody, RequestBo
 import { communityApplicationWithdrawSchema } from "@/lib/validation"
 import { UUID_PATTERN } from "@/lib/validation/uuid"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-community-membership-id-withdraw-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user) return apiError("Inicia sesión para retirar tu solicitud.", 401)

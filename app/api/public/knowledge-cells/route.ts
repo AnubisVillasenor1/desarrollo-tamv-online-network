@@ -1,11 +1,14 @@
 import { createHash } from "node:crypto"
 import { getPublicKnowledgeRepo } from "../../../../lib/knowledge/cell-registry.ts"
 
+import { enforceReadOnlyRateLimit } from "../../../../lib/rate-limit/read-only.ts";
 export const runtime = "nodejs"
 export const revalidate = 300
 
 /** Public read-only catalogue of cell contracts; it does not invoke cell services. */
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "public-knowledge-cells-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   try {
     const body = JSON.stringify(getPublicKnowledgeRepo())
     const etag = `"${createHash("sha256").update(body).digest("hex")}"`

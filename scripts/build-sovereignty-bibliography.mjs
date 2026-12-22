@@ -184,11 +184,11 @@ export function parseBibtex(source) {
 
 export function normalizeBibtexText(value = "") {
   return value
-    .replace(/\\&amp;/gi, "&")
+    .replace(/\\&amp;/gi, "\\&")
+    .replace(/&amp;/gi, "&")
     .replace(/\\&/g, "&")
     .replace(/\{\\['`"^~=.ckuvHr]\{?([A-Za-z])\}?\}/g, "$1")
     .replace(/\\[%&#$]/g, "$1")
-    .replace(/&amp;/gi, "&")
     .replace(/\\([{}])|([{}])/g, (_match, escaped) => escaped ?? "")
     .replace(/\s+/g, " ")
     .trim()

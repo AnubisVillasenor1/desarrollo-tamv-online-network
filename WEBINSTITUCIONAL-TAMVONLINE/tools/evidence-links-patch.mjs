@@ -98,7 +98,7 @@ const COPE = {
 let nCope = 0;
 for (const [f, pairs] of Object.entries(COPE)) {
   let t = read(f);
-  if (t.includes(COPE_NEW) && /2026-10-29/.test(t)) continue;
+  if (t.includes(`href="${COPE_NEW}"`) && /2026-10-29/.test(t)) continue;
   for (const [from, to] of pairs) {
     if (!t.includes(from)) { console.error('NO COINCIDE: ' + f + ' — ' + from.slice(0, 50)); process.exitCode = 1; continue; }
     t = t.replace(from, to);

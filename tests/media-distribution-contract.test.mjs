@@ -41,15 +41,15 @@ function readMediaInventory() {
   return { source, slots }
 }
 
-test("media inventory contains exactly 21 unique image slots and 12 unique video slots", () => {
+test("media inventory contains exactly 26 unique image slots and 12 unique video slots", () => {
   const { slots } = readMediaInventory()
   const ids = slots.map((slot) => slot.id)
   const imageIds = slots.filter((slot) => slot.kind === "image").map((slot) => slot.id).sort()
   const videoIds = slots.filter((slot) => slot.kind === "video").map((slot) => slot.id).sort()
-  const expectedImageIds = Array.from({ length: 21 }, (_, index) => `IMG-${String(index + 1).padStart(2, "0")}`)
+  const expectedImageIds = Array.from({ length: 26 }, (_, index) => `IMG-${String(index + 1).padStart(2, "0")}`)
   const expectedVideoIds = Array.from({ length: 12 }, (_, index) => `VID-${String(index + 1).padStart(2, "0")}`)
 
-  assert.equal(slots.length, 33, "all 33 planned visual resources must remain in the inventory")
+  assert.equal(slots.length, 38, "all 38 planned visual resources must remain in the inventory")
   assert.equal(new Set(ids).size, ids.length, "slot identifiers must be unique")
   assert.deepEqual(imageIds, expectedImageIds, "the image inventory must remain complete and sequential")
   assert.deepEqual(videoIds, expectedVideoIds, "the video inventory must remain complete and sequential")

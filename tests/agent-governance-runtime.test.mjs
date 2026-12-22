@@ -68,6 +68,15 @@ function card(overrides = {}) {
         expectedValue: null,
       },
       {
+        ruleId: "R-TEST-ALLOW-COMMUNITY",
+        description: "Permite probar acciones comunitarias bajo la política de seguridad",
+        actionPrefix: "community.",
+        minPosture: "production",
+        verdict: "ALLOW",
+        conditionKey: null,
+        expectedValue: null,
+      },
+      {
         ruleId: "R-TEST-ALLOW-UNCLASSIFIED",
         description: "Permite que el gate clasifique intenciones no reconocidas",
         actionPrefix: "unclassified.",
@@ -146,6 +155,13 @@ test("deterministic router classifies known intents and leaves ambiguity unclass
   assert.equal(routeIntent("Procesa el pago con checkout").intent, "billing.write");
   assert.equal(routeIntent("Haz algo indeterminado").intent, "unclassified");
   assert.equal(routeIntent("").intent, "unclassified");
+});
+
+test("deterministic router classifies sensitive community actions", () => {
+  assert.equal(routeIntent("Enviar mensaje directo a otra cuenta").action, "community.direct_message");
+  assert.equal(routeIntent("Compartir ubicación precisa").action, "community.location.share_precise");
+  assert.equal(routeIntent("Compartir ubicación aproximada").action, "community.location.share_coarse");
+  assert.equal(routeIntent("Coordinar reunión presencial").action, "community.offline_meeting.arrange");
 });
 
 test("unclassified intent is denied, recorded and never executes an effect", async () => {
@@ -543,3 +559,92 @@ test("receipts, ledger and Merkle checkpoint remain cross-bound in every result"
   assert.equal(result.lgsEvent.metadata.receiptHash, result.receipt.receiptHash);
   assert.equal(result.merkle.verified, true);
 });
+
+test("sensitive community action is denied if trusted child-safety context is missing", async () => {
+  const governed = runtime();
+  let called = false;
+  const result = await governed.invoke({
+    requestId: "child-context-missing-1",
+    intentText: "Enviar mensaje directo a otra cuenta",
+    tool: "tool.web.read",
+    evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
+    effect: () => { called = true; return "should-not-run"; },
+  });
+  assert.equal(result.decision.verdict, "DENY");
+  assert.equal(result.decision.matchedRuleId, "CAP-CHILD-SAFETY-CONTEXT-MISSING");
+  assert.equal(called, false);
+});
+
+test("sensitive community action escalates when age is unknown", async () => {
+  const governed = runtime();
+  let called = false;
+  const result = await governed.invoke({
+    requestId: "child-context-unknown-1",
+    intentText: "Enviar mensaje directo a otra cuenta",
+    tool: "tool.web.read",
+    evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
+    childSafety: {
+      ageAssurance: "unknown",
+      action: "direct_message",
+      authenticated: true,
+      consentPresent: true,
+      consentPurposeMatches: true,
+      recipientKnown: true,
+    },
+    effect: () => { called = true; return "should-not-run"; },
+  });
+  assert.equal(result.decision.verdict, "REQUIRE_APPROVAL");
+  assert.equal(result.decision.matchedRuleId, "CAP-CHILD-SAFETY-REVIEW");
+  assert.equal(called, false);
+});
+
+test("precise location sharing by a minor is denied before effect", async () => {
+  const governed = runtime();
+  let called = false;
+  const result = await governed.invoke({
+    requestId: "child-location-minor-1",
+    intentText: "Compartir ubicación precisa",
+    tool: "tool.web.read",
+    evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
+    childSafety: {
+      ageAssurance: "minor",
+      action: "share_precise_location",
+      authenticated: true,
+      consentPresent: true,
+      consentPurposeMatches: true,
+      recipientKnown: true,
+    },
+    effect: () => { called = true; return "should-not-run"; },
+  });
+  assert.equal(result.decision.verdict, "DENY");
+  assert.equal(result.decision.matchedRuleId, "CAP-CHILD-SAFETY-POLICY");
+  assert.equal(called, false);
+});
+
+test("child-safety context cannot be reused to authorize a different action", async () => {
+  const governed = runtime();
+  let called = false;
+  const result = await governed.invoke({
+    requestId: "child-context-mismatch-1",
+    intentText: "Enviar mensaje directo a otra cuenta",
+    tool: "tool.web.read",
+    evaluatedAt: AT,
+    ...TRUSTED_GOVERNANCE_CONTEXT,
+    childSafety: {
+      ageAssurance: "adult",
+      action: "share_precise_location",
+      authenticated: true,
+      consentPresent: true,
+      consentPurposeMatches: true,
+      recipientKnown: true,
+    },
+    effect: () => { called = true; return "should-not-run"; },
+  });
+  assert.equal(result.decision.verdict, "DENY");
+  assert.equal(result.decision.matchedRuleId, "CAP-CHILD-SAFETY-ACTION-MISMATCH");
+  assert.equal(called, false);
+});
+

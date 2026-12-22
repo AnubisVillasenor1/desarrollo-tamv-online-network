@@ -1,8 +1,5 @@
-# Divulgación de seguridad de TAMV Online Network (RFC 9116).
-# Los informes privados se gestionan por el flujo de GitHub del repositorio.
-Contact: https://github.com/OsoPanda1/desarrollo-tamv-online-network/security/policy
-Expires: 2027-12-01T00:00:00.000Z
+Contact: https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/security/advisories/new
+Policy: https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/blob/main/SECURITY.md
 Preferred-Languages: es, en
 Canonical: https://desarrollo-tamv-online-network.vercel.app/.well-known/security.txt
-Policy: https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/SECURITY.md
-Acknowledgments: https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/SECURITY.md
+Expires: 2027-06-21T00:00:00.000Z

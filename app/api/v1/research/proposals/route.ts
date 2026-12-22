@@ -6,9 +6,13 @@ import { makeProposalEventHash } from "@/lib/research/provenance"
 import { proposalSchema } from "@/lib/validation"
 import { and, count, desc, eq, gte } from "drizzle-orm"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-research-proposals-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user) return apiError("Inicia sesión para consultar tus propuestas.", 401)
   const records = await db
@@ -20,6 +24,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "v1-research-proposals-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403)
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user) return apiError("Inicia sesión para enviar una propuesta.", 401)

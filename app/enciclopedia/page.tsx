@@ -6,6 +6,7 @@ import { PageIntro } from "@/components/shared/page-intro"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { resolveLocale } from "@/lib/i18n"
 import { EncyclopediaLibrary } from "@/components/encyclopedia/encyclopedia-library"
+import { ChapterConstellation } from "@/components/encyclopedia/chapter-constellation"
 type SearchParams = Promise<{ lang?: string }>
 export const dynamic = "force-dynamic"
 
@@ -22,6 +23,7 @@ export default async function EncyclopediaPage({ searchParams }: { searchParams:
     <section className="section"><div className="container">
       <div className="membership-live-gate-notice" role="note"><ShieldCheck aria-hidden="true" /><span>{english ? "Transparency note: encyclopedia chapters currently reside in this public Git repository. This page does not label those files as paywalled. Enforced premium access requires private content storage and server-side entitlement checks." : "Nota de transparencia: los capítulos residen actualmente en este repositorio público de Git. Esta página no presenta esos archivos como contenido bloqueado por pago. El acceso premium real requiere almacenamiento privado y validación de permisos en el servidor."}</span></div>
       <div className="section-heading-row"><div><p className="eyebrow">{english ? "01 / OPEN CORPUS" : "01 / CORPUS ABIERTO"}</p><h2>{english ? "Start exploring" : "Comienza la consulta"}</h2></div><p>{english ? "Methodology, essential concepts and evidence limits remain visible to everyone." : "La metodología, los conceptos esenciales y los límites de la evidencia permanecen visibles para todas las personas."}</p></div>
+      <ChapterConstellation locale={locale} />
       <EncyclopediaLibrary locale={locale} />
       <div className="encyclopedia-private-cta"><div><p className="eyebrow">{english ? "MEMBERS · PRIVATE RESEARCH" : "MEMBRESÍAS · INVESTIGACIÓN PRIVADA"}</p><h3>{english ? "A separate, server-protected research library" : "Una biblioteca de investigación separada y protegida por el servidor"}</h3><p>{english ? "Public chapters stay open. Approved member materials are delivered only after server-side entitlement checks." : "Los capítulos públicos permanecen abiertos. Los materiales aprobados para miembros solo se entregan después de comprobar los permisos en el servidor."}</p></div><Link className="knowledge-action knowledge-action--dark" href="/enciclopedia/privado"><LockKeyhole aria-hidden="true" /> {english ? "Open member library" : "Abrir biblioteca de miembros"} <ArrowUpRight aria-hidden="true" /></Link></div>
       <p className="encyclopedia-source-note"><FileCheck2 aria-hidden="true" /><span>{english ? "Machine-readable public evidence graph (JSON-LD):" : "Grafo público de evidencia legible por máquinas (JSON-LD):"} <a href="/api/public/knowledge-graph" target="_blank" rel="noopener noreferrer">{english ? "Open the graph API" : "Abrir la API del grafo"} <ArrowUpRight aria-hidden="true" /></a></span></p>

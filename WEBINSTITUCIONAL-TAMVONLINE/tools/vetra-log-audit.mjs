@@ -171,8 +171,20 @@ function e() { return '?'; }
   (function walk(dir) {
     for (const name of fs.readdirSync(dir)) {
       const p = path.join(dir, name);
-      if (fs.statSync(p).isDirectory()) { if (name !== '.git') walk(p); continue; }
-      if (/BEGIN (PRIVATE|OPENSSH) KEY/.test(fs.readFileSync(p, 'utf8').slice(0, 200))) priv.push(path.relative(ROOT, p));
+      let st;
+      try { st = fs.lstatSync(p); } catch { continue; }
+      if (st.isDirectory()) { if (name !== '.git') walk(p); continue; }
+      if (!st.isFile() || st.isSymbolicLink() || st.size > 1024 * 1024) continue;
+      let head = '';
+      try {
+        const fd = fs.openSync(p, 'r');
+        try {
+          const buf = Buffer.allocUnsafe(Math.min(200, st.size));
+          const n = fs.readSync(fd, buf, 0, buf.length, 0);
+          head = buf.subarray(0, Math.max(0, n)).toString('utf8');
+        } finally { fs.closeSync(fd); }
+      } catch { continue; }
+      if (/BEGIN (PRIVATE|OPENSSH) KEY/.test(head)) priv.push(path.relative(ROOT, p));
     }
   })(path.join(ROOT, 'web'));
   if (priv.length) fail('V5', 'clave privada dentro del árbol público: ' + priv.join(', '));

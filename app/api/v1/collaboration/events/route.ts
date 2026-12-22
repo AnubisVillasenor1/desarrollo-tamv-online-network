@@ -5,11 +5,14 @@ import { canAdministerProject, hasActiveCollaboratorIdentity, requireCollaborato
 import { canReadContribution } from "@/lib/collaboration/contributions"
 import { apiError, apiJson } from "@/lib/http"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 
 const EVENT_STREAM_PATTERN = /^(?:global:(?:collaborators|github)|project:[A-Za-z0-9_-]{1,120})$/;
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-collaboration-events-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const principal = await requireCollaboratorRequest(request.headers)
   if (!principal) return apiError("Se requiere una sesión autenticada.", 401)
   if (!await hasActiveCollaboratorIdentity(principal.user.id)) {

@@ -9,6 +9,7 @@
  *   node scripts/build-isabella-corpus.mjs
  *   node scripts/build-isabella-corpus.mjs --check
  */
+import { MAX_CORPUS_BYTES } from "../lib/isabella/corpus-limit.ts";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -576,6 +577,9 @@ function main() {
     return;
   }
   const serialized = `${JSON.stringify(corpus, null, 2)}\n`;
+  if (Buffer.byteLength(serialized) > MAX_CORPUS_BYTES) {
+    throw new Error("ORION corpus exceeds the runtime byte limit.");
+  }
   const target = join(root, CORPUS_PATH);
   if (check) {
     const current = existsSync(target) ? readFileSync(target, "utf8") : "";

@@ -1,10 +1,13 @@
 import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "social-relay-publications-id-image-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const session = await getRequestSession(request.headers);
   if (!session?.user) return new Response("Unauthorized", { status: 401 });
   const { id } = await context.params;

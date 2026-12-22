@@ -7,6 +7,8 @@ import { lgsAuditEvents } from "@/lib/db/schema"
 import { getLgsFounderAccess } from "@/lib/lgs-founder-guard"
 import { appendAuditEvent, verifyAuditChain, type LgsAuditEvent, type LgsAuditEventInput } from "@/lib/lgs/audit-chain"
 
+import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -49,7 +51,9 @@ function asAuditEvent(row: typeof lgsAuditEvents.$inferSelect): LgsAuditEvent {
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "lgs-audit-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const access = await authorizeRequest()
   if (access.response) return access.response
 
@@ -84,6 +88,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const limited = await enforcePublicRateLimit(request, { scope: "lgs-audit-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
   const access = await authorizeRequest()
   if (access.response) return access.response
 

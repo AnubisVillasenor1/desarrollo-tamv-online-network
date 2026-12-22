@@ -183,9 +183,10 @@ export function isAssetClass(value: string): value is AssetClass {
 }
 
 export function getAssetPolicy(assetClass: AssetClass): AssetPolicy {
-  const policy = ASSET_POLICIES[assetClass];
-  if (!policy) throw new MonetizationError("UNKNOWN_ASSET_CLASS", assetClass);
-  return policy;
+  if (typeof assetClass !== "string" || !isAssetClass(assetClass)) {
+    throw new MonetizationError("UNKNOWN_ASSET_CLASS", "Clase de activo desconocida.");
+  }
+  return ASSET_POLICIES[assetClass];
 }
 
 export interface SettlementInput {
@@ -216,8 +217,13 @@ export interface Settlement {
   readonly platformCents: number;
 }
 
+// Avoid rounding the intermediate product before allocating whole cents.
+function allocate(cents: number, weight: number, denominator: number): number {
+  return Number(BigInt(cents) * BigInt(weight) / BigInt(denominator));
+}
+
 function assertInteger(value: number, name: string, minimum: number): void {
-  if (!Number.isInteger(value) || value < minimum) {
+  if (!Number.isSafeInteger(value) || value < minimum) {
     throw new MonetizationError("INVALID_AMOUNT", `${name} debe ser un entero mayor o igual a ${minimum}.`);
   }
 }
@@ -261,7 +267,7 @@ export function settleSale(input: SettlementInput): Settlement {
     throw new MonetizationError("PUBLIC_ASSET_CANNOT_BE_SOLD", policy.rationaleEs);
   }
 
-  const creatorCents = Math.floor((netCents * creatorShareBps) / BPS_DENOMINATOR);
+  const creatorCents = allocate(netCents, creatorShareBps, BPS_DENOMINATOR);
   const platformCents = netCents - creatorCents;
   const platformWeightBps = policy.phoenixPlatformShareBps +
     policy.infrastructurePlatformShareBps + policy.daoTreasuryPlatformShareBps;
@@ -270,10 +276,10 @@ export function settleSale(input: SettlementInput): Settlement {
   }
   const phoenixFundCents = platformWeightBps === 0
     ? 0
-    : Math.floor((platformCents * policy.phoenixPlatformShareBps) / platformWeightBps);
+    : allocate(platformCents, policy.phoenixPlatformShareBps, platformWeightBps);
   const infrastructureCents = platformWeightBps === 0
     ? 0
-    : Math.floor((platformCents * policy.infrastructurePlatformShareBps) / platformWeightBps);
+    : allocate(platformCents, policy.infrastructurePlatformShareBps, platformWeightBps);
   const daoTreasuryCents = platformCents - phoenixFundCents - infrastructureCents;
 
   return {

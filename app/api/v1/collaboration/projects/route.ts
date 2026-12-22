@@ -4,9 +4,12 @@ import { collaborationProjects } from "@/lib/db/schema"
 import { hasActiveCollaboratorIdentity, requireCollaboratorRequest } from "@/lib/collaboration/access"
 import { apiError, apiJson } from "@/lib/http"
 
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const dynamic = "force-dynamic"
 
 export async function GET(request: Request) {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-collaboration-projects-get", limit: 120, windowMs: 60_000 });
+  if (limited) return limited;
   const principal = await requireCollaboratorRequest(request.headers)
   if (!principal) return apiError("Se requiere una sesión autenticada.", 401)
   if (!await hasActiveCollaboratorIdentity(principal.user.id)) {
