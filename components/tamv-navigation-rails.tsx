@@ -140,7 +140,7 @@ export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
     <>
       <button
         id="navigation-toggle-left"
-        className="navigation-rail-toggle navigation-rail-toggle-left"
+        className={`navigation-rail-toggle navigation-rail-toggle-left${activeLeftGroup ? " is-active" : ""}`}
         type="button"
         aria-expanded={leftOpen}
         aria-controls="navigation-drawer-left"
@@ -150,11 +150,14 @@ export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
         onClick={() => openDrawer("left")}
       >
         <PanelLeft aria-hidden="true" />
-        <span>{english ? "For users" : "Para usuarios"}</span>
+        <span className="navigation-rail-label">{english ? "For users" : "Para usuarios"}</span>
+        <span className="navigation-rail-tooltip" aria-hidden="true">
+          {english ? "User navigation · learn, research and publish" : "Navegación de usuarios · aprende, investiga y publica"}
+        </span>
       </button>
       <button
         id="navigation-toggle-right"
-        className="navigation-rail-toggle navigation-rail-toggle-right"
+        className={`navigation-rail-toggle navigation-rail-toggle-right${activeRightGroup ? " is-active" : ""}`}
         type="button"
         aria-expanded={rightOpen}
         aria-controls="navigation-drawer-right"
@@ -164,7 +167,10 @@ export function TamvNavigationRails({ locale = "es" }: { locale?: Locale }) {
         onClick={() => openDrawer("right")}
       >
         <PanelRight aria-hidden="true" />
-        <span>{english ? "For organizations" : "Para organizaciones"}</span>
+        <span className="navigation-rail-label">{english ? "For organizations" : "Para organizaciones"}</span>
+        <span className="navigation-rail-tooltip" aria-hidden="true">
+          {english ? "Organization navigation · cooperation and governance" : "Navegación organizacional · cooperación y gobernanza"}
+        </span>
       </button>
       {activeSide ? (
         <button

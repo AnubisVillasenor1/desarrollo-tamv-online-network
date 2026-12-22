@@ -10,8 +10,7 @@ import { TamvLatinAmericanPride } from "@/components/shared/tamv-latin-american-
 export function TamvAppShell({ children, locale = "es", vertical }: { children: React.ReactNode; locale?: Locale; vertical?: "study" | "community" }) {
   const english = locale === "en";
   return <>
-    <TamvNavigationChrome locale={locale} />
-    <TamvVerticalSwitch locale={locale} vertical={vertical} />
+    <TamvNavigationChrome locale={locale} verticalSwitch={<TamvVerticalSwitch locale={locale} vertical={vertical} />} />
     <main id="contenido" className="app-main" lang={locale}>{children}</main>
     <PageVisualLayer locale={locale} />
     <div className="container app-support-slot"><TamvDonationCTA locale={locale} variant="inline" /></div>

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Compass, MessageCircle, UserRound } from "lucide-react"
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Compass, FileCheck2, MessageCircle, ShieldCheck, UserRound, UsersRound } from "lucide-react"
 import { localizedPath, type Locale } from "@/lib/i18n"
 import styles from "./tamv-welcome-journey.module.css"
 
@@ -80,6 +80,12 @@ const BENEFITS = [
   },
 ]
 
+const PRINCIPLES = [
+  { icon: ShieldCheck, es: "Rigor epistemológico", en: "Epistemic rigor" },
+  { icon: FileCheck2, es: "Conocimiento rastreable", en: "Traceable knowledge" },
+  { icon: UsersRound, es: "Cocreación con IA", en: "Co-creation with AI" },
+] as const
+
 const ECOSYSTEM_VISUALS = [
   {
     image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-UCCQKfkXt3nYg0gaD20tutXz1SZqmD.png",
@@ -156,14 +162,15 @@ export function TamvWelcomeJourney({ locale = "es" }: { locale?: Locale }) {
       <section className={styles.hero} aria-labelledby="tamv-welcome-title">
         <div className={`${styles.container} ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>{english ? "RESEARCH · TECHNOLOGY · COMMUNITY" : "INVESTIGACIÓN · TECNOLOGÍA · COMUNIDAD"}</p>
+            <p className={styles.heroSeal}>{english ? "INDEPENDENT MEXICAN INITIATIVE · MINERAL DEL MONTE, HIDALGO" : "INICIATIVA MEXICANA INDEPENDIENTE · MINERAL DEL MONTE, HIDALGO"}</p>
+            <p className={styles.eyebrow}>{english ? "OPEN RESEARCH · RESPONSIBLE TECHNOLOGY" : "INVESTIGACIÓN ABIERTA · TECNOLOGÍA RESPONSABLE"}</p>
             <h1 id="tamv-welcome-title">
-              {english ? <>An open network to <em>learn and create together.</em></> : <>Una red abierta para <em>aprender juntos.</em></>}
+              {english ? <>An open network to <em>learn, research and create together.</em></> : <>Una red abierta para <em>aprender, investigar y crear juntos.</em></>}
             </h1>
             <p className={styles.heroLead}>
               {english
-                ? "TAMV connects people, ideas and open technology to research, share and create useful projects."
-                : "TAMV conecta personas, ideas y tecnología abierta para investigar, compartir y crear proyectos útiles."}
+                ? "TAMV connects people, ideas and open technology so research, knowledge and useful projects can grow with territorial context."
+                : "TAMV conecta personas, ideas y tecnología abierta para que la investigación, el conocimiento y los proyectos útiles crezcan con contexto territorial."}
             </p>
             <div className={styles.heroActions}>
               <Link className={styles.primaryButton} href={localizedPath("/ecosistema", locale)}>
@@ -179,6 +186,11 @@ export function TamvWelcomeJourney({ locale = "es" }: { locale?: Locale }) {
             <p className={styles.microcopy}>
               {english ? "No technical background needed. Already know you want to contribute?" : "No necesitas experiencia técnica. ¿Ya sabes que quieres participar?"} <Link href={signUpHref}>{english ? "Create a profile" : "Crea tu perfil"}</Link>
             </p>
+            <ul className={styles.heroPrinciples} aria-label={english ? "Institutional principles" : "Principios institucionales"}>
+              {PRINCIPLES.map(({ icon: Icon, es, en }) => (
+                <li key={en}><Icon aria-hidden="true" />{english ? en : es}</li>
+              ))}
+            </ul>
             <nav className={styles.heroPathways} aria-label={english ? "Choose a starting route" : "Elige una ruta para comenzar"}>
               <span>{english ? "START WITH" : "EMPIEZA POR"}</span>
               <Link href={localizedPath("/estudio", locale)}>{english ? "Learn" : "Aprender"}</Link>
@@ -187,6 +199,10 @@ export function TamvWelcomeJourney({ locale = "es" }: { locale?: Locale }) {
             </nav>
           </div>
           <figure className={styles.heroVisual}>
+            <div className={styles.heroVisualBar}>
+              <span className={styles.heroVisualBrand}>TAMV ONLINE NETWORK</span>
+              <span className={styles.heroVisualTag}>{english ? "Research · Technology · Living memory" : "Investigación · Tecnología · Memoria viva"}</span>
+            </div>
             <img
               src="/images/tamv-research-network.png"
               alt={english

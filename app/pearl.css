@@ -4302,7 +4302,7 @@ body:has(.tamv-origins-page) .isabella-launcher > svg {
 .chapter-constellation__caption h4 { margin: 0; color: #102c47; font-size: 1.05rem; line-height: 1.35; letter-spacing: -.015em; }
 .chapter-constellation__caption p { margin: 0; color: #4d6274; font-size: .86rem; line-height: 1.6; }
 .chapter-constellation__caption .text-link { color: #0a574e; font-weight: 750; }
-.chapter-constellation__note { color: #6b7f8e !important; font-size: .74rem !important; font-style: italic; }
+.chapter-constellation__note { color: #55646f !important; font-size: .74rem !important; font-style: italic; }
 @keyframes chapter-constellation-drift { to { stroke-dashoffset: -120; } }
 @media (prefers-reduced-motion: reduce) { .chapter-constellation__ring { animation: none; } }
 @media (max-width: 820px) {
@@ -4620,3 +4620,410 @@ body:has(.tamv-origins-page) .isabella-launcher > svg {
 /* La guía de gestos no debe cubrir al usuario, que ahora ocupa el centro del mapa. */
 .hcu-3d-stage .hcu-3d-instructions { top: 17px; bottom: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 460px); }
 @media (max-width: 900px) { .hcu-3d-stage .hcu-3d-instructions { top: auto; bottom: 10px; left: 10px; right: 10px; transform: none; width: auto; max-width: none; } }
+
+/* ISABELLA CERO: one metallic identity (deep black, platinum, electric blue,
+   pearl white, subtle copper) across every route, overriding legacy scoped tints. */
+body .isabella-launcher,
+body:has(.sovereign-hero) .isabella-launcher,
+body:has(.tamv-charter-page) .isabella-launcher,
+body:has(.tamv-origins-page) .isabella-launcher {
+  border-color: rgba(214, 220, 230, .34) !important;
+  background: linear-gradient(135deg, #0b1220 0%, #05070d 54%, #0b1a33 100%) !important;
+  color: #f4f2ed !important;
+  box-shadow: 0 18px 44px rgba(3, 8, 18, .42), 0 0 0 1px rgba(47, 123, 255, .16) inset, 0 1px 0 rgba(255, 255, 255, .16) inset !important;
+}
+
+body .isabella-launcher:hover,
+body:has(.sovereign-hero) .isabella-launcher:hover,
+body:has(.tamv-charter-page) .isabella-launcher:hover,
+body:has(.tamv-origins-page) .isabella-launcher:hover {
+  border-color: rgba(213, 150, 95, .68) !important;
+  background: linear-gradient(135deg, #101a2c 0%, #070b14 54%, #10233f 100%) !important;
+  box-shadow: 0 22px 52px rgba(3, 8, 18, .48), 0 0 0 1px rgba(47, 123, 255, .3) inset, 0 1px 0 rgba(255, 255, 255, .2) inset !important;
+}
+
+body .isabella-launcher-mark svg,
+body:has(.sovereign-hero) .isabella-launcher-mark svg,
+body:has(.tamv-charter-page) .isabella-launcher-mark svg,
+body:has(.tamv-origins-page) .isabella-launcher-mark svg { color: #e7ecf5 !important; }
+
+body .isabella-launcher-name { color: #f4f2ed !important; }
+body .isabella-launcher-name em { color: #d5965f !important; }
+
+body .isabella-launcher-caption,
+body:has(.sovereign-hero) .isabella-launcher-caption,
+body:has(.tamv-charter-page) .isabella-launcher-caption,
+body:has(.tamv-origins-page) .isabella-launcher-caption {
+  border-left-color: transparent !important;
+  color: #aab4c4 !important;
+}
+
+/* =========================================================================
+   READABLE LIGHT SURFACES (contrast pass)
+   -------------------------------------------------------------------------
+   Several sections originally authored for dark obsidian backgrounds were
+   repainted pearl-white by this theme while their typography kept the old
+   near-white ink. These rules restore AA contrast on the light surface while
+   leaving the intentional dark cards (milestones, resources, recognition
+   note, manifesto, portrait) untouched.
+   ========================================================================= */
+
+/* Orígenes: biography, headings and loose copy live directly on the pearl page. */
+.tamv-origins-biography { color: var(--pearl-ink-soft); }
+.tamv-origins-biography-heading h2 { color: var(--pearl-ink); }
+.tamv-origins-biography .tamv-origins-manifesto-kicker,
+.tamv-origins-milestones .tamv-origins-manifesto-kicker,
+.tamv-origins-resource-block .tamv-origins-manifesto-kicker,
+.tamv-origins-resource-heading .tamv-origins-manifesto-kicker { color: var(--pearl-teal); }
+.tamv-origins-biography-prose { color: var(--pearl-ink-soft); }
+.tamv-origins-biography-prose p { color: var(--pearl-ink-soft); }
+.tamv-origins-resource-heading h3 { color: var(--pearl-ink); }
+.tamv-origins-resource-heading > p:last-child { color: var(--pearl-muted); }
+.tamv-origins-contribution-grid article {
+  border-color: var(--pearl-line);
+  background: linear-gradient(150deg, #ffffff, #f6f3ec);
+}
+.tamv-origins-contribution-grid article > span { color: var(--pearl-gold); }
+.tamv-origins-contribution-grid h3 { color: var(--pearl-ink); }
+.tamv-origins-contribution-grid p { color: var(--pearl-muted); }
+
+/* Homepage: the HCU launch band was repainted light; its copy stays navy ink. */
+.hcu-launch-section { color: var(--pearl-ink); }
+.hcu-launch-kicker { color: var(--pearl-teal); }
+.hcu-launch-copy h2 { color: var(--pearl-ink); }
+.hcu-launch-copy > p:not(.hcu-launch-kicker) { color: var(--pearl-ink-soft); }
+.hcu-launch-meta span { color: var(--pearl-muted); }
+.hcu-launch-action > p { color: var(--pearl-muted); }
+.hcu-launch-button {
+  border-color: #10345f;
+  background: #10345f;
+  color: #fffefa;
+}
+.hcu-launch-button:hover { border-color: #091f3a; background: #091f3a; color: #fffefa; }
+.hcu-launch-button:focus-visible { outline-color: var(--pearl-teal); }
+
+/* Homepage disclosure + evidence captions sitting on pearl surfaces. */
+.sovereign-evidence-caption,
+body:has(.sovereign-hero) .sovereign-evidence-caption { color: #566570 !important; }
+
+/* Atlas visual: capsules and figures use the pearl inset background. */
+.video-index { color: var(--pearl-gold); }
+.video-duration { color: var(--pearl-muted); }
+.graph-source { color: #566570 !important; }
+.graph-source span { color: var(--pearl-gold); }
+
+/* =========================================================================
+   HCU IMMERSIVE OBSERVATORY — hero deck, field index dock and source notes
+   ========================================================================= */
+.hcu-hero-observatory {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(3.2rem, 6.5vw, 5.8rem) 0 clamp(2.4rem, 4.5vw, 3.8rem);
+  border-bottom: 1px solid rgba(127, 209, 212, .2);
+  background:
+    radial-gradient(ellipse 68% 62% at 82% 16%, rgba(30, 128, 141, .42), transparent 60%),
+    radial-gradient(ellipse 52% 58% at 6% 94%, rgba(190, 137, 74, .2), transparent 62%),
+    linear-gradient(155deg, #06121d 0%, #0a1f2e 46%, #071622 100%);
+  color: #eaf3f7;
+}
+.hcu-hero-observatory::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: .7;
+  background-image:
+    radial-gradient(1px 1px at 8% 22%, rgba(255, 255, 255, .85), transparent 60%),
+    radial-gradient(1px 1px at 18% 68%, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(1.5px 1.5px at 27% 34%, rgba(160, 232, 226, .8), transparent 60%),
+    radial-gradient(1px 1px at 36% 82%, rgba(255, 255, 255, .5), transparent 60%),
+    radial-gradient(1px 1px at 45% 12%, rgba(255, 255, 255, .7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 58% 58%, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(1px 1px at 67% 26%, rgba(160, 232, 226, .75), transparent 60%),
+    radial-gradient(1px 1px at 76% 76%, rgba(255, 255, 255, .5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 42%, rgba(255, 255, 255, .7), transparent 60%),
+    radial-gradient(1px 1px at 94% 12%, rgba(255, 255, 255, .6), transparent 60%),
+    radial-gradient(1px 1px at 52% 92%, rgba(240, 193, 126, .65), transparent 60%);
+  animation: hcu-star-drift 24s ease-in-out infinite alternate;
+}
+.hcu-hero-observatory::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(126, 205, 212, .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(126, 205, 212, .07) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse at 62% 40%, #000 5%, transparent 74%);
+}
+@keyframes hcu-star-drift {
+  from { transform: translate3d(0, 0, 0); opacity: .6; }
+  to { transform: translate3d(-14px, 10px, 0); opacity: .85; }
+}
+.hcu-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.6rem);
+}
+.hcu-hero-copy { min-width: 0; }
+.hcu-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 1.25rem;
+  color: #8fe0d6;
+  font: 800 .7rem/1.5 var(--mono, ui-monospace, monospace);
+  letter-spacing: .17em;
+}
+.hcu-hero-kicker span {
+  display: inline-grid;
+  width: 34px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid rgba(127, 209, 212, .42);
+  border-radius: 999px;
+  background: rgba(111, 224, 211, .1);
+  color: #c9f5ef;
+  letter-spacing: .04em;
+}
+.hcu-hero-copy h1 {
+  margin: 0;
+  color: #f6fbfd;
+  font: 500 clamp(2.5rem, 5.3vw, 4.9rem)/1.02 var(--serif, Georgia, serif);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.hcu-hero-copy h1 em {
+  color: #7ee3d7;
+  font-style: italic;
+  font-weight: 400;
+}
+.hcu-hero-lead {
+  max-width: 60ch;
+  margin: 1.4rem 0 0;
+  color: #b9ccd6;
+  font-size: clamp(.97rem, 1.2vw, 1.08rem);
+  line-height: 1.85;
+}
+.hcu-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1.9rem; }
+.hcu-hero-primary,
+.hcu-hero-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 46px;
+  padding: 0 1.15rem;
+  border-radius: 999px;
+  font-size: .84rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+.hcu-hero-primary svg,
+.hcu-hero-secondary svg { width: 16px; height: 16px; }
+.hcu-hero-primary {
+  border: 1px solid rgba(160, 240, 230, .7);
+  background: linear-gradient(135deg, #7ee6da, #35b1ae);
+  box-shadow: 0 12px 30px rgba(64, 190, 180, .28);
+  color: #04212a;
+}
+.hcu-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(64, 190, 180, .4); }
+.hcu-hero-secondary {
+  border: 1px solid rgba(164, 210, 220, .32);
+  background: rgba(9, 27, 40, .5);
+  color: #e6f2f6;
+}
+.hcu-hero-secondary:hover { transform: translateY(-2px); border-color: rgba(126, 228, 216, .8); background: rgba(15, 44, 60, .75); }
+.hcu-hero-primary:focus-visible,
+.hcu-hero-secondary:focus-visible { outline: 3px solid #d9b46c; outline-offset: 4px; }
+.hcu-hero-note { margin: 1.5rem 0 0; color: #92aab8; font-size: .76rem; line-height: 1.7; }
+
+.hcu-hero-deck {
+  position: relative;
+  min-width: 0;
+  padding: 1.35rem 1.35rem 1.15rem;
+  border: 1px solid rgba(127, 209, 212, .26);
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(15, 40, 56, .92), rgba(5, 16, 26, .94));
+  box-shadow: 0 34px 90px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .09);
+  backdrop-filter: blur(10px);
+}
+.hcu-deck-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hcu-deck-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #8fe0d6;
+  font: 800 .62rem/1.4 var(--mono, ui-monospace, monospace);
+  letter-spacing: .16em;
+}
+.hcu-deck-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6fe0d3;
+  box-shadow: 0 0 0 4px rgba(111, 224, 211, .18);
+  animation: hcu-live-pulse 2.6s ease-in-out infinite;
+}
+@keyframes hcu-live-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(111, 224, 211, .16); }
+  50% { box-shadow: 0 0 0 8px rgba(111, 224, 211, .04); }
+}
+.hcu-hero-observatory .language-switch { display: inline-flex; align-items: center; gap: 5px; color: #8ba3b1; font-size: .68rem; font-weight: 700; }
+.hcu-hero-observatory .language-switch a { color: inherit; text-decoration: none; }
+.hcu-hero-observatory .language-switch a[aria-current="page"] { color: #f2fbfd; }
+.hcu-deck-orbit {
+  position: relative;
+  display: grid;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  margin: .9rem auto .5rem;
+  place-items: center;
+}
+.hcu-deck-ring {
+  position: absolute;
+  border: 1px dashed rgba(127, 209, 212, .22);
+  border-radius: 50%;
+}
+.hcu-deck-ring-one { inset: 4%; animation: hcu-ring-spin 42s linear infinite; }
+.hcu-deck-ring-two { inset: 20%; border-style: solid; border-color: rgba(127, 209, 212, .14); animation: hcu-ring-spin 30s linear infinite reverse; }
+.hcu-deck-ring-three { inset: 35%; border-color: rgba(217, 180, 108, .3); border-style: dotted; animation: hcu-ring-spin 20s linear infinite; }
+@keyframes hcu-ring-spin { to { transform: rotate(360deg); } }
+.hcu-deck-core {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #9af2e8, #0f7d7b 68%, #063a40);
+  box-shadow: 0 0 44px rgba(111, 224, 211, .46), inset 0 1px 0 rgba(255, 255, 255, .4);
+  color: #03222a;
+  font: 800 .82rem/1 var(--mono, ui-monospace, monospace);
+  letter-spacing: .06em;
+}
+.hcu-deck-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  border-radius: 50%;
+  background: var(--node-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--node-color) 22%, transparent), 0 0 16px var(--node-color);
+  transform: rotate(var(--node-angle)) translateY(-118px);
+  animation: hcu-node-pulse 3.6s ease-in-out infinite;
+}
+.hcu-deck-node:nth-of-type(2n) { animation-delay: .6s; }
+.hcu-deck-node:nth-of-type(3n) { animation-delay: 1.2s; }
+@keyframes hcu-node-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.35); }
+}
+.hcu-deck-domains {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  margin: .35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hcu-deck-domains li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d6e6ec;
+  font-size: .76rem;
+  line-height: 1.35;
+}
+.hcu-deck-domains i { width: 7px; height: 7px; flex: none; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255, 255, 255, .06); }
+.hcu-deck-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: .95rem;
+  padding-top: .85rem;
+  border-top: 1px solid rgba(127, 209, 212, .16);
+}
+.hcu-deck-status span {
+  padding: 4px 10px;
+  border: 1px solid rgba(127, 209, 212, .2);
+  border-radius: 999px;
+  color: #b6cad3;
+  font: 700 .64rem/1.5 var(--mono, ui-monospace, monospace);
+  letter-spacing: .04em;
+}
+.hcu-deck-status .hcu-deck-profile { border-color: rgba(217, 180, 108, .38); color: #f0d39f; }
+
+/* Sticky field index dock */
+#campo-hcu, #federaciones, #flujo, #simulador, #referencia { scroll-margin-top: calc(var(--tamv-header-offset, 95px) + 58px); }
+.hcu-dock {
+  position: sticky;
+  top: var(--tamv-header-offset, 94px);
+  z-index: 40;
+  border-bottom: 1px solid rgba(127, 209, 212, .18);
+  background: color-mix(in srgb, #081a27 92%, transparent);
+  color: #d7e6ec;
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.hcu-dock-inner { display: flex; align-items: center; gap: 16px; min-height: 44px; }
+.hcu-dock-label { flex: none; color: #7fd8cf; font: 800 .6rem/1.4 var(--mono, ui-monospace, monospace); letter-spacing: .16em; }
+.hcu-dock-links { display: flex; flex: 1 1 auto; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.hcu-dock-links::-webkit-scrollbar { display: none; }
+.hcu-dock-links a,
+.hcu-dock-top {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: #c3d6de;
+  font-size: .74rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .16s ease, color .16s ease;
+}
+.hcu-dock-links a:hover,
+.hcu-dock-top:hover { background: rgba(111, 224, 211, .14); color: #ffffff; }
+.hcu-dock-links a:focus-visible,
+.hcu-dock-top:focus-visible { outline: 3px solid #d9b46c; outline-offset: 2px; }
+.hcu-dock-top { flex: none; border: 1px solid rgba(127, 209, 212, .26); color: #e7f3f6; }
+
+/* Source-profile notes under the hero */
+.hcu-source-notes { padding: 18px 0 0; background: linear-gradient(180deg, #fbfaf6, #f6f5f0); }
+.hcu-source-notes .container { display: grid; gap: 10px; }
+.hcu-source-notes .hcu-gap-note { margin: 0; }
+.hcu-guide-slot { display: flex; }
+.hcu-guide-slot .section-audio-guide { padding: 0; border: 0; }
+
+@media (max-width: 1020px) {
+  .hcu-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; }
+  .hcu-hero-deck { width: min(100%, 460px); justify-self: start; }
+  .hcu-dock-label { display: none; }
+}
+@media (max-width: 760px) {
+  .hcu-hero-observatory { padding-top: 2.6rem; }
+  .hcu-hero-copy h1 { font-size: clamp(2.25rem, 11vw, 3.2rem); }
+  .hcu-hero-actions { gap: .55rem; }
+  .hcu-hero-primary, .hcu-hero-secondary { min-height: 44px; padding-inline: .95rem; font-size: .78rem; }
+  .hcu-hero-deck { padding: 1.1rem 1rem; border-radius: 18px; }
+  .hcu-deck-orbit { width: min(100%, 250px); }
+  .hcu-deck-node { transform: rotate(var(--node-angle)) translateY(-98px); }
+  .hcu-dock-inner { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tamv-vertical-switch-link { transition: none; }
+  .hcu-hero-observatory::before,
+  .hcu-deck-ring,
+  .hcu-deck-node,
+  .hcu-deck-live i { animation: none; }
+}
