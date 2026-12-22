@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createHash } from "node:crypto";
 
 export const LITERARY_ENGINE_VERSION = "2.0.0";
@@ -6,7 +7,8 @@ export const MAX_RESULTS_PER_PROVIDER = 25;
 export const MAX_PROVIDER_RESPONSE_BYTES = 2 * 1024 * 1024;
 export const DEFAULT_TIMEOUT_MS = 8_000;
 
-export type LiteraryProvider = "zenodo" | "figshare" | "crossref" | "arxiv" | "github";
+export const literaryProviderSchema = z.enum(["zenodo", "figshare", "crossref", "arxiv", "github"]);
+export type LiteraryProvider = z.infer<typeof literaryProviderSchema>;
 export type RetrievalStatus = "COMPLETED" | "PARTIAL" | "FAILED" | "BLOCKED";
 export type EvidenceRelation = "supports" | "contradicts" | "mentions" | "irrelevant" | "undetermined";
 
@@ -69,7 +71,7 @@ function assertQuery(query: unknown): asserts query is string {
 }
 
 function assertProvider(provider: unknown): asserts provider is LiteraryProvider {
-  if (!["zenodo", "figshare", "crossref", "arxiv", "github"].includes(String(provider))) {
+  if (!literaryProviderSchema.safeParse(provider).success) {
     throw new LiteraryEngineError("PROVIDER_UNSUPPORTED", "El proveedor no está habilitado en el registro del motor.");
   }
 }
@@ -112,7 +114,10 @@ function record(
   normalized: Omit<LiteraryRecord, "recordId" | "provider" | "providerRecordId" | "retrievedAt" | "provenance"> & { providerRecordId: string },
   retrievedAt: string,
 ): LiteraryRecord {
-  const providerRecordId = normalized.providerRecordId.trim().slice(0, 512);
+  const providerRecordId = normalized.providerRecordId.trim();
+  if (!providerRecordId || providerRecordId.length > 512) {
+    throw new LiteraryEngineError("PROVIDER_INVALID_RECORD", "Identificador de registro inválido.");
+  }
   const digestInput = { ...normalized, provider, endpoint, providerRecordId };
   return {
     recordId: `${provider}:${sha256(providerRecordId).slice(0, 24)}`,
@@ -166,7 +171,11 @@ async function readBoundedResponse(response: Response): Promise<string> {
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new LiteraryEngineError("PROVIDER_INVALID_ENCODING", "Respuesta no válida en UTF-8.");
+  }
 }
 
 async function requestText(url: URL, init: RequestInit = {}, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<string> {
@@ -188,21 +197,81 @@ async function requestText(url: URL, init: RequestInit = {}, timeoutMs = DEFAULT
         ...(init.headers ?? {}),
       },
     });
+    if (!response.ok) {
+      void response.body?.cancel().catch(() => undefined);
+      throw new LiteraryEngineError(response.status === 429 ? "PROVIDER_RATE_LIMITED" : "PROVIDER_HTTP_ERROR",
+        `El proveedor respondió HTTP ${response.status}.`);
+    }
+    return await readBoundedResponse(response);
   } catch (error) {
+    if (error instanceof LiteraryEngineError) throw error;
     const name = error instanceof Error ? error.name : "";
     throw new LiteraryEngineError(name === "TimeoutError" || name === "AbortError" ? "PROVIDER_TIMEOUT" : "PROVIDER_NETWORK_ERROR",
       name === "TimeoutError" || name === "AbortError" ? "El proveedor excedió el tiempo máximo." : "No fue posible contactar al proveedor.");
   }
-  if (!response.ok) {
-    throw new LiteraryEngineError(response.status === 429 ? "PROVIDER_RATE_LIMITED" : "PROVIDER_HTTP_ERROR",
-      `El proveedor respondió HTTP ${response.status}.`);
-  }
-  return readBoundedResponse(response);
 }
 
-function parseJson(text: string): any {
-  try { return JSON.parse(text); }
+// Preserve additional provider fields for the raw metadata digest, but validate
+// every field consumed by the normalizers before interpreting a result.
+const textField = z.string().max(100_000).nullish();
+const identifier = z.union([z.int().positive(), z.string().min(1).max(512)]);
+const publicLink = z.string().max(2048).refine(value => {
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password;
+}).nullish();
+const author = z.looseObject({ given: textField, family: textField, name: textField, full_name: textField });
+const authors = z.array(author).max(5000).nullish();
+const dateField = z.looseObject({
+  "date-parts": z.array(z.array(z.int().min(1).max(9999)).min(1).max(3)).max(2),
+}).nullish();
+const crossref = z.looseObject({
+  DOI: z.string().max(512).regex(/^10\.\d{4,9}\/[^\s<>]+$/i), URL: publicLink,
+  title: z.array(z.string()).nullish(), author: authors, published: dateField, created: dateField,
+  abstract: textField, type: textField,
+});
+const zenodo = z.looseObject({
+  id: identifier, doi: textField, links: z.looseObject({ html: publicLink }).nullish(),
+  metadata: z.looseObject({
+    title: textField, description: textField, creators: authors, publication_date: textField,
+    resource_type: z.looseObject({ type: textField }).nullish(), version: textField,
+  }),
+});
+const figshare = z.looseObject({
+  id: identifier, title: textField, description: textField, authors, published_date: textField,
+  created_date: textField, doi: textField, url_public_html: publicLink,
+});
+const github = z.looseObject({
+  id: identifier, full_name: textField, description: textField, created_at: textField,
+  html_url: publicLink, owner: z.looseObject({ login: textField }).nullish(), default_branch: textField,
+});
+
+function parseJson<T>(text: string, schema: z.ZodType<T>): T {
+  let raw: unknown;
+  try { raw = JSON.parse(text); }
   catch { throw new LiteraryEngineError("PROVIDER_INVALID_JSON", "El proveedor devolvió JSON inválido."); }
+  const result = schema.safeParse(raw);
+  if (!result.success) throw new LiteraryEngineError("PROVIDER_INVALID_RECORD", "Metadatos de proveedor inválidos.");
+  return result.data;
+}
+
+function crossrefRecord(item: z.infer<typeof crossref>, endpoint: string, retrievedAt: string) {
+  const parts = item.published?.["date-parts"][0] ?? item.created?.["date-parts"][0];
+  let publishedAt: string | undefined;
+  if (parts) {
+    const [year, month = 1, day = 1] = parts;
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+      throw new LiteraryEngineError("PROVIDER_INVALID_RECORD", "Fecha de publicación inválida.");
+    }
+    publishedAt = date.toISOString();
+  }
+  return record("crossref", endpoint, item, {
+    providerRecordId: item.DOI, title: cleanText(item.title?.[0], 2_000) ?? "Untitled record",
+    abstract: cleanText(item.abstract),
+    authors: (item.author ?? []).map(a => [a.given, a.family].filter(Boolean).join(" ") || a.name || "").filter(Boolean),
+    publishedAt, doi: item.DOI, url: item.URL ?? undefined, resourceType: item.type ?? undefined,
+  }, retrievedAt);
 }
 
 function decodeXml(value: string): string {
@@ -227,16 +296,16 @@ async function searchZenodo(query: string, limit: number, timeoutMs: number): Pr
   url.searchParams.set("q", query);
   url.searchParams.set("size", String(limit));
   const endpoint = url.origin + url.pathname;
-  const json = parseJson(await requestText(url, {}, timeoutMs));
-  const items = Array.isArray(json.hits?.hits) ? json.hits.hits : [];
+  const items = parseJson(await requestText(url, {}, timeoutMs),
+    z.object({ hits: z.object({ hits: z.array(zenodo).max(limit) }) })).hits.hits;
   const retrievedAt = new Date().toISOString();
-  return { endpoint, records: items.map((item: any) => {
-    const meta = item.metadata ?? {};
+  return { endpoint, records: items.map((item) => {
+    const meta = item.metadata;
     return record("zenodo", endpoint, item, {
-      providerRecordId: String(item.id ?? item.doi ?? item.conceptrecid ?? ""),
+      providerRecordId: String(item.id),
       title: cleanText(meta.title, 2_000) ?? "Untitled record",
       abstract: cleanText(meta.description),
-      authors: Array.isArray(meta.creators) ? meta.creators.map((a: any) => String(a.name ?? "")).filter(Boolean) : [],
+      authors: Array.isArray(meta.creators) ? meta.creators.map((a) => String(a.name ?? "")).filter(Boolean) : [],
       publishedAt: safeIso(meta.publication_date),
       doi: typeof item.doi === "string" ? item.doi : undefined,
       url: typeof item.links?.html === "string" ? item.links.html : undefined,
@@ -249,18 +318,17 @@ async function searchZenodo(query: string, limit: number, timeoutMs: number): Pr
 async function searchFigshare(query: string, limit: number, timeoutMs: number): Promise<{ records: LiteraryRecord[]; endpoint: string }> {
   const url = new URL("https://api.figshare.com/v2/articles/search");
   const endpoint = url.origin + url.pathname;
-  const json = parseJson(await requestText(url, {
+  const items = parseJson(await requestText(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ search_for: query, limit }),
-  }, timeoutMs));
-  const items = Array.isArray(json) ? json : [];
+  }, timeoutMs), z.array(figshare).max(limit));
   const retrievedAt = new Date().toISOString();
-  return { endpoint, records: items.map((item: any) => record("figshare", endpoint, item, {
+  return { endpoint, records: items.map((item) => record("figshare", endpoint, item, {
     providerRecordId: String(item.id ?? ""),
     title: cleanText(item.title, 2_000) ?? "Untitled record",
     abstract: cleanText(item.description),
-    authors: Array.isArray(item.authors) ? item.authors.map((a: any) => String(a.full_name ?? a.name ?? "")).filter(Boolean) : [],
+    authors: Array.isArray(item.authors) ? item.authors.map((a) => String(a.full_name ?? a.name ?? "")).filter(Boolean) : [],
     publishedAt: safeIso(item.published_date ?? item.created_date),
     doi: typeof item.doi === "string" ? item.doi : undefined,
     url: typeof item.url_public_html === "string" ? item.url_public_html : undefined,
@@ -273,23 +341,10 @@ async function searchCrossref(query: string, limit: number, timeoutMs: number): 
   url.searchParams.set("query.bibliographic", query);
   url.searchParams.set("rows", String(limit));
   const endpoint = url.origin + url.pathname;
-  const json = parseJson(await requestText(url, {}, timeoutMs));
-  const items = Array.isArray(json.message?.items) ? json.message.items : [];
+  const items = parseJson(await requestText(url, {}, timeoutMs),
+    z.object({ message: z.object({ items: z.array(crossref).max(limit) }) })).message.items;
   const retrievedAt = new Date().toISOString();
-  return { endpoint, records: items.map((item: any) => {
-    const dateParts = item.published?.["date-parts"]?.[0] ?? item.created?.["date-parts"]?.[0];
-    const publishedAt = Array.isArray(dateParts) && dateParts.length ? safeIso(new Date(Date.UTC(dateParts[0], (dateParts[1] ?? 1) - 1, dateParts[2] ?? 1)).toISOString()) : undefined;
-    return record("crossref", endpoint, item, {
-      providerRecordId: String(item.DOI ?? item.URL ?? ""),
-      title: cleanText(Array.isArray(item.title) ? item.title[0] : "", 2_000) ?? "Untitled record",
-      abstract: cleanText(item.abstract),
-      authors: Array.isArray(item.author) ? item.author.map((a: any) => [a.given, a.family].filter(Boolean).join(" ")).filter(Boolean) : [],
-      publishedAt,
-      doi: typeof item.DOI === "string" ? item.DOI : undefined,
-      url: typeof item.URL === "string" ? item.URL : undefined,
-      resourceType: typeof item.type === "string" ? item.type : undefined,
-    }, retrievedAt);
-  }) };
+  return { endpoint, records: items.map(item => crossrefRecord(item, endpoint, retrievedAt)) };
 }
 
 async function searchArxiv(query: string, limit: number, timeoutMs: number): Promise<{ records: LiteraryRecord[]; endpoint: string }> {
@@ -299,9 +354,12 @@ async function searchArxiv(query: string, limit: number, timeoutMs: number): Pro
   url.searchParams.set("max_results", String(limit));
   const endpoint = url.origin + url.pathname;
   const xml = await requestText(url, {}, timeoutMs);
+  if (!/<feed(?:\s[^>]*)?>[\s\S]*<\/feed>\s*$/.test(xml)) {
+    throw new LiteraryEngineError("PROVIDER_INVALID_RECORD", "Respuesta Atom inválida.");
+  }
   const entries = xml.match(/<entry(?:\s[^>]*)?>[\s\S]*?<\/entry>/gi) ?? [];
   const retrievedAt = new Date().toISOString();
-  return { endpoint, records: entries.map((entry) => {
+  return { endpoint, records: entries.slice(0, limit).map((entry) => {
     const id = xmlTag(entry, "id") ?? "";
     const title = xmlTag(entry, "title") ?? "Untitled record";
     const doi = xmlTag(entry, "arxiv:doi") ?? undefined;
@@ -329,30 +387,18 @@ export async function resolveDoi(doiInput: string, timeoutMs = DEFAULT_TIMEOUT_M
   if (!/^10\.\d{4,9}\/\S+$/i.test(doi) || /[\s<>]/.test(doi)) {
     throw new LiteraryEngineError("DOI_INVALID", "El identificador no cumple el formato DOI esperado.");
   }
+  if (!Number.isFinite(timeoutMs) || doi.split("/").some(part => part === "." || part === "..")) {
+    throw new LiteraryEngineError("DOI_INVALID", "Solicitud DOI inválida.");
+  }
   const timeout = Math.max(500, Math.min(20_000, Math.floor(timeoutMs)));
   const url = new URL(`https://api.crossref.org/works/${doi.split("/").map(encodeURIComponent).join("/")}`);
   const endpoint = url.origin + "/works/{doi}";
-  const json = parseJson(await requestText(url, {}, timeout));
-  const item = json.message;
+  const { message: item } = parseJson(await requestText(url, {}, timeout), z.object({ message: crossref }));
   const returnedDoi = typeof item?.DOI === "string" ? item.DOI : "";
   if (!returnedDoi || returnedDoi.toLowerCase() !== doi.toLowerCase()) {
     throw new LiteraryEngineError("DOI_MISMATCH", "Crossref no devolvió una coincidencia exacta para el DOI solicitado.");
   }
-  const dateParts = item.published?.["date-parts"]?.[0] ?? item.created?.["date-parts"]?.[0];
-  const publishedAt = Array.isArray(dateParts) && dateParts.length
-    ? new Date(Date.UTC(dateParts[0], (dateParts[1] ?? 1) - 1, dateParts[2] ?? 1)).toISOString()
-    : undefined;
-  const retrievedAt = new Date().toISOString();
-  return record("crossref", endpoint, item, {
-    providerRecordId: returnedDoi,
-    title: cleanText(Array.isArray(item.title) ? item.title[0] : "", 2_000) ?? "Untitled record",
-    abstract: cleanText(item.abstract),
-    authors: Array.isArray(item.author) ? item.author.map((a: any) => [a.given, a.family].filter(Boolean).join(" ")).filter(Boolean) : [],
-    publishedAt,
-    doi: returnedDoi,
-    url: typeof item.URL === "string" ? item.URL : undefined,
-    resourceType: typeof item.type === "string" ? item.type : undefined,
-  }, retrievedAt);
+  return crossrefRecord(item, endpoint, new Date().toISOString());
 }
 
 async function searchGitHub(query: string, limit: number, timeoutMs: number): Promise<{ records: LiteraryRecord[]; endpoint: string }> {
@@ -361,10 +407,10 @@ async function searchGitHub(query: string, limit: number, timeoutMs: number): Pr
   url.searchParams.set("per_page", String(limit));
   url.searchParams.set("sort", "updated");
   const endpoint = url.origin + url.pathname;
-  const json = parseJson(await requestText(url, { headers: { accept: "application/vnd.github+json" } }, timeoutMs));
-  const items = Array.isArray(json.items) ? json.items : [];
+  const { items } = parseJson(await requestText(url, { headers: { accept: "application/vnd.github+json" } }, timeoutMs),
+    z.object({ items: z.array(github).max(limit) }));
   const retrievedAt = new Date().toISOString();
-  return { endpoint, records: items.map((item: any) => record("github", endpoint, item, {
+  return { endpoint, records: items.map((item) => record("github", endpoint, item, {
     providerRecordId: String(item.full_name ?? item.id ?? ""),
     title: cleanText(item.full_name, 2_000) ?? "Untitled repository",
     abstract: cleanText(item.description),
@@ -393,8 +439,11 @@ export async function searchLiterature(input: {
   executionId?: string;
 }): Promise<FederatedSearchResult> {
   assertQuery(input.query);
-  const providers = input.providers?.length ? [...new Set(input.providers)] : ["zenodo", "figshare", "crossref", "arxiv", "github"] as LiteraryProvider[];
+  const providers = input.providers?.length ? [...new Set(input.providers)] : literaryProviderSchema.options;
   providers.forEach(assertProvider);
+  if (!Number.isFinite(input.limit ?? 10) || !Number.isFinite(input.timeoutMs ?? DEFAULT_TIMEOUT_MS)) {
+    throw new LiteraryEngineError("INVALID_SEARCH_LIMIT", "Límite de búsqueda inválido.");
+  }
   const limit = Math.max(1, Math.min(MAX_RESULTS_PER_PROVIDER, Math.floor(input.limit ?? 10)));
   const timeoutMs = Math.max(500, Math.min(20_000, Math.floor(input.timeoutMs ?? DEFAULT_TIMEOUT_MS)));
   const startedAt = new Date().toISOString();

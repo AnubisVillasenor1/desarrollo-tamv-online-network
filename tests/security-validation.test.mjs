@@ -238,3 +238,31 @@ test("assistant keeps abuse and origin gates first and maps bounded body reader 
   assert.match(assistant, /: 400/)
   assert.match(assistant, /headers: \{ "Cache-Control": "no-store" \}/)
 })
+
+test("JSON deadline rejects a valid prefix when the producer never closes", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] })
+  let cancelled = false
+  const body = new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode("{}")) },
+    cancel() { cancelled = true },
+  })
+  const request = new Request("https://example.org", {
+    method: "POST", body, duplex: "half", headers: { "content-type": "application/json" },
+  })
+  const result = readJsonBody(request)
+  await Promise.resolve()
+  t.mock.timers.tick(15_000)
+  await assert.rejects(result, { code: "request_body_unreadable" })
+  assert.equal(cancelled, true)
+  assert.equal(body.locked, false)
+})
+
+test("JSON reader rejects invalid length and UTF-8", async () => {
+  for (const [length, code] of [["-1", "request_body_unreadable"], ["1", "invalid_utf8"]]) {
+    const request = new Request("https://example.org", {
+      method: "POST", body: new Uint8Array([255]),
+      headers: { "content-type": "application/json", "content-length": length },
+    })
+    await assert.rejects(readJsonBody(request), { code })
+  }
+})

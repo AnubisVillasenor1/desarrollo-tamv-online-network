@@ -1,0 +1,1095 @@
+{
+  "revision": 1,
+  "date": "2026-12-22",
+  "author": "Edwin Oswaldo Castillo Trejo",
+  "orcid": "0009-0008-5050-1539",
+  "inputs": {
+    "repositories.csv": "f06b0c47f5436e870f7fbac58150936aec40eceb85f8273e439677c8d67d9567",
+    "source-map.csv": "3f296c7e782627e49792b9980c7bf6d4c07b83d84a609235ef54077957762671"
+  },
+  "repositories": [
+    {
+      "name": ".github",
+      "commit": "f61c125775b83153e4014efd58ebc158dd936242",
+      "license": "MIT",
+      "fork": true,
+      "files": 0
+    },
+    {
+      "name": "access-academy",
+      "commit": "a66e38040389c00612b3ddc2340b09af1c4811b1",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 99
+    },
+    {
+      "name": "advanceisa",
+      "commit": "be505c2a03b27fd75004a2d5d3ead6b65c6cad17",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 289
+    },
+    {
+      "name": "alamexa-design-system",
+      "commit": "485195599b30467536e90c5d6a18338210c2c584",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 149
+    },
+    {
+      "name": "analiza-este-lovable-tamv",
+      "commit": "6b9f0854ac84e70a7eebde4e975a524d0ada8e6f",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 0
+    },
+    {
+      "name": "AntiChannelRobot",
+      "commit": "a826c3c261ad6fe3cf8daf32c52da91269665197",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 14
+    },
+    {
+      "name": "Anubis",
+      "commit": "e2a7c1b393e94e4e83df38c058646730e6117273",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 1
+    },
+    {
+      "name": "Anubis-",
+      "commit": null,
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 0
+    },
+    {
+      "name": "Anubis-I-O-Telegrambot",
+      "commit": "b6c9445e31575435f6cfa4486bc2a744fcffc83e",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 1
+    },
+    {
+      "name": "Anubisgram",
+      "commit": "ba19ee2b49b2fd9363f644757262f0448c7014d0",
+      "license": "GPL-2.0",
+      "fork": true,
+      "files": 10148
+    },
+    {
+      "name": "Anubis_superbot",
+      "commit": "3b4f9cda17ba9850c2013af1608f6aa20f66cd27",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 13
+    },
+    {
+      "name": "Anubis_Userbot1",
+      "commit": "f098869c925303be66f53c8fa8c046313c408833",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 0
+    },
+    {
+      "name": "aws-toolkit-vscode",
+      "commit": "78fb3fd59bab150e4e8ed77a302e2e15c6ff62c6",
+      "license": "Apache-2.0",
+      "fork": true,
+      "files": 1975
+    },
+    {
+      "name": "b2k4",
+      "commit": "d8ae86b7a8626f51a2bd76aee5051594038070f3",
+      "license": "Apache-2.0",
+      "fork": true,
+      "files": 16
+    },
+    {
+      "name": "Banall",
+      "commit": "b9ea8e653b893799afa5f32aed3629afef5008fd",
+      "license": "GPL-3.0",
+      "fork": true,
+      "files": 4
+    },
+    {
+      "name": "base-isabella",
+      "commit": "690e526ef06b0ea69395b810bd7c13e703ade3f2",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 6
+    },
+    {
+      "name": "BOOST_USERBOT",
+      "commit": "1643fb5e45f4770b64825afe638313eaaefe92f3",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 90
+    },
+    {
+      "name": "citemesh-roots",
+      "commit": "1b9a6a68e6e3f22697d26c274815bc1cf1d7127b",
+      "license": "NOASSERTION",
+      "fork": false,
+      "files": 124
+    },
+    {
+      "name": "conda",
+      "commit": "405fbaaa7c85e5a528d2a824158d9c1f3fa89846",
+      "license": "NOASSERTION",
+      "fork": true,
+      "files": 425
+    },
+    {
+      "name": "contract-verifier-config",
+      "commit": "2f7d9578acde869e37f73e1abc8e6b8debe24ea9",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 0
+    },
+    {
+      "name": "curso-musica-tamvonline",
+      "commit": "ccc653b431a294427c9063cb1a2495e1f1aad12b",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 110
+    },
+    {
+      "name": "datostamv",
+      "commit": "4a363e7b9ecb7123395948a2ff333d31aaf4b213",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 1
+    },
+    {
+      "name": "desarrollo-tamv-online-network",
+      "commit": "6e8f79a1600ca98d9d57edcc48fe1f2e08539100",
+      "license": "Apache-2.0",
+      "fork": false,
+      "files": 3185
+    },
+    {
+      "name": "digital-civilization-core",
+      "commit": "a709cf31bd14595cea0697fb5eb6d14e8043844f",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 137
+    },
+    {
+      "name": "DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI",
+      "commit": "b31d490ecfb06096c98e481e46b3f1a531d65672",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 3
+    },
+    {
+      "name": "documentacion-total-tamv-online",
+      "commit": "c0c9fda1ac75b52f8b8fa157bf1c1d6d9eb8a3ef",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 1
+    },
+    {
+      "name": "DogeRat",
+      "commit": "f273c31228054566fd556df6a8d31188662fd5b3",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 1
+    },
+    {
+      "name": "Dragon-Userbot",
+      "commit": "e02b95e0a0ed12eb296c16a559ea40edd45b6261",
+      "license": "GPL-3.0",
+      "fork": true,
+      "files": 34
+    },
+    {
+      "name": "dream-weaver",
+      "commit": "9628366943873f4d2987b1d1ae046044ec026486",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 123
+    },
+    {
+      "name": "ecosistema-nextgen-tamv",
+      "commit": "7d85edce66bcb534ae1f4e98356f1cf1487b21cb",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 226
+    },
+    {
+      "name": "Ecosistema-RDM-DIGITAL-HUB",
+      "commit": "5ae38272a8bd75023ace2be1a445890e25a19139",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 0
+    },
+    {
+      "name": "ECOSISTEMA-TAMVONLINE",
+      "commit": "60a501687cd3a1428cc88c78870757f5b575189f",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 200
+    },
+    {
+      "name": "ELTERRORDETELEGRAM",
+      "commit": "b5c93ad6df6910fcf9eb7034c20a0d65f9def7a0",
+      "license": "AGPL-3.0",
+      "fork": false,
+      "files": 24
+    },
+    {
+      "name": "federacion-tamv",
+      "commit": "d6d1290b11cfcb8995d74ca9236956221a5be461",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 98
+    },
+    {
+      "name": "FortranBot",
+      "commit": "4234844967942ebe025d45bbe200ded6d832d104",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 2
+    },
+    {
+      "name": "GbanUserBot",
+      "commit": "3f27383d6348420b27a83b26d60dcd0d482f9e4f",
+      "license": "AGPL-3.0",
+      "fork": true,
+      "files": 20
+    },
+    {
+      "name": "GbanWatch",
+      "commit": "187e16b7f9fb2bf0bc8e4d6e1d03e56be626c5e6",
+      "license": "AGPL-3.0",
+      "fork": true,
+      "files": 24
+    },
+    {
+      "name": "genesis-digytamv-nexus",
+      "commit": "2ec51a7d2d51be1310929c6d342034902153cbd1",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 109
+    },
+    {
+      "name": "GitGram",
+      "commit": "f587e918c9e063dc18b38c6a5a34a66c4b415ce2",
+      "license": "GPL-3.0",
+      "fork": true,
+      "files": 3
+    },
+    {
+      "name": "github-achievement",
+      "commit": "c2a061939c25144be999e0c30a87485cdb21dfef",
+      "license": "CC0-1.0",
+      "fork": true,
+      "files": 0
+    },
+    {
+      "name": "go-command-repo",
+      "commit": "e430c0872f8a6c45b9389c0adb81b532cf4cdae8",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 0
+    },
+    {
+      "name": "heptafederate-heart-3f66f855",
+      "commit": "5fcac548b802fac23443a6e18cd3b24430d02a51",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 669
+    },
+    {
+      "name": "Index-html",
+      "commit": "0040e04eda641afa8824383d560d73c79f4ba387",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 2
+    },
+    {
+      "name": "instagram-scraper",
+      "commit": "20935bd6f7cf2ebc0fd7e7e543d8114187ea65a3",
+      "license": "Unlicense",
+      "fork": true,
+      "files": 1
+    },
+    {
+      "name": "interfaz-curso-musica-ai-18",
+      "commit": "247fa45fff3f120b0353cc0b2b6289b621c57e58",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 74
+    },
+    {
+      "name": "intros123",
+      "commit": null,
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 0
+    },
+    {
+      "name": "IronBlood_Userbot",
+      "commit": "ad623c81e69b9f19798a378d6b04bc030996bd70",
+      "license": "GPL-3.0",
+      "fork": false,
+      "files": 7
+    },
+    {
+      "name": "isabella-ai-tina",
+      "commit": "ffebb7d4c35c5ba6ae2bfc3d8ed9320bb81fa792",
+      "license": "NOASSERTION",
+      "fork": false,
+      "files": 1372
+    },
+    {
+      "name": "isabella-mexa-rh",
+      "commit": "52b21c4ce5840b5f832e47dff7b0ce74d07760b3",
+      "license": "NOASSERTION",
+      "fork": false,
+      "files": 418
+    },
+    {
+      "name": "isabella-s-core-intelligence",
+      "commit": "bd57707bb9c5797b3d735024dcac161a6b9d3ffe",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 150
+    },
+    {
+      "name": "isabella-s-crown",
+      "commit": "3a3515c8629cc2eba6516a73a225915dfdc81b54",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 212
+    },
+    {
+      "name": "isabella-s-genesis-ai",
+      "commit": "8a1a43a554668651c506e4a38ee0fdd4ca49bd98",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 575
+    },
+    {
+      "name": "Isabella-V6-TINA",
+      "commit": "8dddc96d1cfe1fff04a5ae8f36570664eb3f3d35",
+      "license": "MIT",
+      "fork": false,
+      "files": 360
+    },
+    {
+      "name": "ISABELLA-VERSION-TERMINUS-V6",
+      "commit": "1040ef361445c37b4b4889caaeff7d348a46f6a2",
+      "license": "NOASSERTION",
+      "fork": false,
+      "files": 1845
+    },
+    {
+      "name": "isabella-villase-or-ai",
+      "commit": "548432a471cd344fcabb3ea84f372e6fe5e9bc12",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 78
+    },
+    {
+      "name": "Juegos",
+      "commit": "5c5ae63bdeac6f6126882ad18f5f64787ec43777",
+      "license": "GPL-3.0",
+      "fork": false,
+      "files": 3
+    },
+    {
+      "name": "litle-trust-fabric",
+      "commit": "476b9f3503eaaf04b4f8df68c7cd552e2444145c",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 186
+    },
+    {
+      "name": "Lord-Userbot",
+      "commit": "8b361005a5cd77dd71d7b80dd1e0b79a652f2b28",
+      "license": "NOASSERTION",
+      "fork": true,
+      "files": 161
+    },
+    {
+      "name": "m-sica-con-ia-ac2c1993",
+      "commit": "6146b408e07b41a231ccfc699fed3d845d3e666a",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 98
+    },
+    {
+      "name": "Master",
+      "commit": "c1e3c790bdd77e424dee42cd1c427da32964d4aa",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 1
+    },
+    {
+      "name": "master1",
+      "commit": "8d599c0ec26446e0780f561e000edc5a2f60b12d",
+      "license": "AGPL-3.0",
+      "fork": false,
+      "files": 24
+    },
+    {
+      "name": "metaverso-latino-tamv-online",
+      "commit": "89ca06fe40978e16758f766b79c534bb8f7d3883",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 208
+    },
+    {
+      "name": "metaverso-tamv-md-x4",
+      "commit": "35dc77422466c4ff49cbccc790dc694ecf9f30df",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 179
+    },
+    {
+      "name": "metodo4l",
+      "commit": "b6d1caef36a2b13e6e3d6a72b115648c6ffa3eea",
+      "license": "CC0-1.0",
+      "fork": false,
+      "files": 30
+    },
+    {
+      "name": "mexican-ai-isabella",
+      "commit": "6aaa5f4d4d06e48261fdbf5316ae3017b0b11033",
+      "license": "NOASSERTION",
+      "fork": false,
+      "files": 335
+    },
+    {
+      "name": "MI-ISABELLA",
+      "commit": "f6e54c026bb9adb93a635d68d9f9f32e9f1c1ade",
+      "license": "MIT",
+      "fork": false,
+      "files": 0
+    },
+    {
+      "name": "minter-contract",
+      "commit": "074b7d5f45f43552146fdf54f972020b2757bc18",
+      "license": "MIT",
+      "fork": true,
+      "files": 10
+    },
+    {
+      "name": "MultiSearchBot",
+      "commit": "8e3a6615c64b647eccbf5de00a9b9b584d198aba",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 6
+    },
+    {
+      "name": "multiverso-tamvonline",
+      "commit": "7e3d88f8b2275943a21fef745649854f4c17fcdf",
+      "license": "Apache-2.0",
+      "fork": false,
+      "files": 1
+    },
+    {
+      "name": "new-beginnings",
+      "commit": "d55a1b4788c9cc24b8e96d1161cd27a8df6383b2",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 281
+    },
+    {
+      "name": "NEWTAMVGENESIS",
+      "commit": "8b8fcfc424661d7b9de53072a5505f0fe9b2de1f",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 199
+    },
+    {
+      "name": "nodo-cero",
+      "commit": "076e01a402e9396f0ee7df1126a8fa0020e10361",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 542
+    },
+    {
+      "name": "omniverse-hub",
+      "commit": "2f44f56c4ca1124652b413f284a9cbb5fd0ef498",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 113
+    },
+    {
+      "name": "oso-data-weaver",
+      "commit": "ffe976202cdd9a64fdb3923bdca4bdd01e27b861",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 172
+    },
+    {
+      "name": "OsoPanda1",
+      "commit": "a08ee917c8554190cbf61fd123fd40c86cb124ed",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 23
+    },
+    {
+      "name": "oub-remix",
+      "commit": "987b3e7e68e552300b6abe36ce1f6c41c504f4bd",
+      "license": "NOASSERTION",
+      "fork": true,
+      "files": 126
+    },
+    {
+      "name": "Plataforma-tamv-md-x4",
+      "commit": "d37e89da9286b0d3dc3ca1ea31b8d46bc55a3ccb",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 21
+    },
+    {
+      "name": "Plataforma-Territorial-LTOS-REAL-DEL-MONTE",
+      "commit": "9ed5f370a59cea862b4046dedaa8c5c4df68be85",
+      "license": "GPL-3.0",
+      "fork": false,
+      "files": 0
+    },
+    {
+      "name": "proyecto-central",
+      "commit": "5af88d049e8dae150bda9a010b9bcbb8098bd672",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 90
+    },
+    {
+      "name": "PyroMan-Userbot",
+      "commit": "c454d26414c937ad7674e1de3099747e2000bf46",
+      "license": "GPL-3.0",
+      "fork": true,
+      "files": 83
+    },
+    {
+      "name": "quantum-system-tamv",
+      "commit": "da88a1bcac5191a7dad31aa2caa68e531d52f2bd",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 6
+    },
+    {
+      "name": "ragbot-starter",
+      "commit": "fc81fd4715d5eb1b62284e92534dbfc9ea0b7cf8",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 17
+    },
+    {
+      "name": "rdm-digital-hub",
+      "commit": "14a18e5a7a6d37d07f1e3a088736003e593b6758",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 3488
+    },
+    {
+      "name": "rdm-digital-hub-ldtocs",
+      "commit": "3a3ff8f3d380570935c95b5b4b981a788ae60dfa",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 150
+    },
+    {
+      "name": "rdm-digital-nodo-cero",
+      "commit": "c5ccdd4077124a55aac3c5386fb4023b9b6a3311",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 167
+    },
+    {
+      "name": "RDM-Digital-X",
+      "commit": "9efcbd94640d174acbeb1e38aa4642bdb12859ad",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 275
+    },
+    {
+      "name": "rdm-live-web",
+      "commit": "9264536f08f1ff3b0ef82d944dafa891256f5390",
+      "license": "MIT",
+      "fork": false,
+      "files": 959
+    },
+    {
+      "name": "rdm-smart-city-os",
+      "commit": "f314507adfc6772c6f947ffff9a9ede4cf58f1bb",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 282
+    },
+    {
+      "name": "rdm-turismodigital",
+      "commit": "01cf1e5e69e9f29faa626e1fcd2ea88aee917be8",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 175
+    },
+    {
+      "name": "real-del-monte-digital",
+      "commit": "6cee789e0c21d0780d63e0bbcbdcf46912ca497d",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 145
+    },
+    {
+      "name": "real-del-monte-elevated",
+      "commit": "9c0377cc6b2d5d27ceeb0321e2114916cc3966db",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 107
+    },
+    {
+      "name": "real-del-monte-explorer-7b2783c6",
+      "commit": "05a2b759239ca75babf2066910df806d6236486f",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 145
+    },
+    {
+      "name": "real-del-monte-twin",
+      "commit": "13fb08b89fc2cbd2d12f96718b37883d1dda50b1",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 120
+    },
+    {
+      "name": "remark-lint",
+      "commit": "425cef690d661ae1c5006b18119bcb499ff32b13",
+      "license": "MIT",
+      "fork": true,
+      "files": 79
+    },
+    {
+      "name": "repo-docs-hub",
+      "commit": "773e22a9986dcc0e8c359b503453c97cffcf9a59",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 133
+    },
+    {
+      "name": "repo-docs-hub-9675bd6d",
+      "commit": "ea436cd8a9715fcba4fa9a2b6809eed74e6950ed",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 178
+    },
+    {
+      "name": "RSSHub",
+      "commit": "7defaeac7ea5ee74cbd8a47943de640b708eabe4",
+      "license": "MIT",
+      "fork": true,
+      "files": 5975
+    },
+    {
+      "name": "Skynet-System",
+      "commit": "b88445a4bb4382de14878cfd54031bae2bab1790",
+      "license": "AGPL-3.0",
+      "fork": true,
+      "files": 26
+    },
+    {
+      "name": "SkyNet-Userbot",
+      "commit": "e4a889dac389cf836d1f0a5b8a8f0115f31e3c8c",
+      "license": "GPL-3.0",
+      "fork": false,
+      "files": 4
+    },
+    {
+      "name": "sovereign-union",
+      "commit": "1df5cf68567d039d5de600302643f8c7c7076b30",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 115
+    },
+    {
+      "name": "symbol-forge",
+      "commit": "8f3be4459444c1ec35536161e31fcc24418b8aa1",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 112
+    },
+    {
+      "name": "tamv-atlas",
+      "commit": "8865a3b2b9a76a7c50157f19b9880ae744141269",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 539
+    },
+    {
+      "name": "tamv-civilized",
+      "commit": "c299f25b81b41ca1bf922b8497e4f5f049d0f954",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 133
+    },
+    {
+      "name": "tamv-core-atlas",
+      "commit": "69153980f17e9c82d01a0bcf9bcd223a76f58323",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 654
+    },
+    {
+      "name": "tamv-creator-intelligence",
+      "commit": "5e8bd853457c5233c359b06ff2f35cacdbff5882",
+      "license": "AGPL-3.0",
+      "fork": true,
+      "files": 444
+    },
+    {
+      "name": "tamv-digital-nexus",
+      "commit": "beeac617f8c84482fb37d7f3a3feec257d37fd7e",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 323
+    },
+    {
+      "name": "tamv-documentacion",
+      "commit": "e4a7c698d034c8b88838fcc54e0d5f7dd1a5df65",
+      "license": "GPL-3.0",
+      "fork": false,
+      "files": 0
+    },
+    {
+      "name": "tamv-horizon",
+      "commit": "f69402d8a2d5df0f01a74cffe4fa1d5214d546f3",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 170
+    },
+    {
+      "name": "tamv-nexus-c449e2b2",
+      "commit": "b8159c2a9bfa5d25b75d13be682208c0f3f62a2f",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 87
+    },
+    {
+      "name": "tamv-nexus-verse",
+      "commit": "c0b61ade55cd9997bc61d50cc5a944511f19d2ea",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 148
+    },
+    {
+      "name": "TAMV-ONLINE-NEXTGEN-1.0",
+      "commit": "2545d40e69b7b9c68df42da3b0896243eee2b9c1",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 45
+    },
+    {
+      "name": "tamv-orchestrator",
+      "commit": "95338f99e48e8824836d1f72bc5a6545ed3fdc51",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 115
+    },
+    {
+      "name": "tamv-sentient-digital-nexus",
+      "commit": "594447cbb5289a40406c65c31ab5c83f5abc68a1",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 116
+    },
+    {
+      "name": "tamv-sovereign-hub",
+      "commit": "87bfc646a4d6343063d14c1cb2431a0fe45b5f6f",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 123
+    },
+    {
+      "name": "tamv-the-federated-frontier",
+      "commit": "d4d0ad6ca00bfd5941b1f42f4d4a7379145e7d6a",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 123
+    },
+    {
+      "name": "tamv-universe-online",
+      "commit": "8bce9ae66a63580aa3bd98599260722728eba525",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 148
+    },
+    {
+      "name": "tamvonline",
+      "commit": "be891912249f85fd19b0dfc6498dd3a36f0fb7d8",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 137
+    },
+    {
+      "name": "tamvonline-metanextgen",
+      "commit": "908b38d0ecf96b0a169d6ee8a065074f29c1919e",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 194
+    },
+    {
+      "name": "tamvonline-weboficial.com",
+      "commit": "7443ac117b9951d838a9efb92fc54c32059e9c56",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 91
+    },
+    {
+      "name": "tamvweb",
+      "commit": "0df96554c64a6f3e0c2f9186ad960e59b1f11de2",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 96
+    },
+    {
+      "name": "Telegram-Adder-Scraper-Members-NEW-2024-FREE",
+      "commit": "fd4c9fd6de6633d07ed966040a39cc7472f57082",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 0
+    },
+    {
+      "name": "telegram-backup-to-txt",
+      "commit": "6351c205b4a04d74e90e2004498ddf667c3708bc",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 2
+    },
+    {
+      "name": "telegram-reverse-shell-lib",
+      "commit": "0a197e782a4eba3d5300ee752345802d95bf92e5",
+      "license": "AGPL-3.0",
+      "fork": true,
+      "files": 6
+    },
+    {
+      "name": "TeleGram-Scraper",
+      "commit": "7aed26da9569c67e4191faa0a9a7f3cb175035c5",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 4
+    },
+    {
+      "name": "Telegram-scraper-api",
+      "commit": "d15f0688a5b651ee2c02cb959f4c38055b015ab8",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 1
+    },
+    {
+      "name": "Telegram-UserBot-1",
+      "commit": "dcf1ee5fa2ba7267550a06ab26c08422cb9c13ea",
+      "license": "NOASSERTION",
+      "fork": true,
+      "files": 47
+    },
+    {
+      "name": "Telegram-X",
+      "commit": "8b6b25806d8fe548ffd7163d3cbc5c35df4dd975",
+      "license": "GPL-3.0",
+      "fork": true,
+      "files": 1122
+    },
+    {
+      "name": "TelegramCopier",
+      "commit": "b177aec15581e820b605c203d17fe3db2d595304",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 3
+    },
+    {
+      "name": "TgDelBot",
+      "commit": "f7d037624ff6e27f3a208a389f6fac5637fe8333",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 1
+    },
+    {
+      "name": "Thanubis-Userbot",
+      "commit": "c7c344f2027c166ed333b52895bd224a783deb0a",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 13
+    },
+    {
+      "name": "ton",
+      "commit": "dd87c6e8a6e4462403777c831faa19926729942f",
+      "license": "MIT",
+      "fork": true,
+      "files": 35
+    },
+    {
+      "name": "ton-grpc",
+      "commit": "b9bfbcd762fda223d5e8a25f049520131568a888",
+      "license": "MIT",
+      "fork": true,
+      "files": 94
+    },
+    {
+      "name": "TRASCENDENCE-ATLAS",
+      "commit": "2a00dc9652d7605950f69e41f7b45a1bfa6a11ec",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 10
+    },
+    {
+      "name": "TURISMO-DEL-MONTE",
+      "commit": "bed818fec5aa0752276d6c710d89c279fe567a37",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 34
+    },
+    {
+      "name": "twa-template",
+      "commit": "40cccabfb6990146243604ffa111a63de8ef2639",
+      "license": "MIT",
+      "fork": true,
+      "files": 19
+    },
+    {
+      "name": "ugc-con-estilo",
+      "commit": "eb3d0f589276c58c5add63fd7a8238c109d7448e",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 80
+    },
+    {
+      "name": "Ultroid",
+      "commit": "8d9418eb787c5a76c11ecaafa20bcbf80f436650",
+      "license": "AGPL-3.0",
+      "fork": true,
+      "files": 185
+    },
+    {
+      "name": "unify-nexus-deployment",
+      "commit": "6fce771f1cb096cec4da79fd56a7782eaa6b613d",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 114
+    },
+    {
+      "name": "Userbot-Anubis",
+      "commit": "a3a3594ad28204136a681380178466ab0e65d2fe",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 0
+    },
+    {
+      "name": "utamv-academic-core",
+      "commit": "7a47478663b70e2c632d73bad97970cd1822d00d",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 210
+    },
+    {
+      "name": "utamv-campus",
+      "commit": "a52b514f30672152ae561038b916fe80478ff15f",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 199
+    },
+    {
+      "name": "utamv-elite-masterclass",
+      "commit": "d8cd92c4fc2a9567e1c91a787a6b838c980718d5",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 176
+    },
+    {
+      "name": "VELIA-RUNWAY",
+      "commit": "ac03a62b58e0fdc01448f96f400b26a1b2b2bda6",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 108
+    },
+    {
+      "name": "visitarealdelmonte",
+      "commit": "79c6189b121f087cc5c8005835afeef354c93b76",
+      "license": "MIT",
+      "fork": false,
+      "files": 872
+    },
+    {
+      "name": "web-4.0-genesis",
+      "commit": "95253ec7f8d856ad989ba8e5aeebf269af35d612",
+      "license": "UNDETECTED",
+      "fork": false,
+      "files": 126
+    },
+    {
+      "name": "web-scraping-telegram",
+      "commit": "f59b77989e3f37d765b0f864cfbc5e47045c4a1f",
+      "license": "UNDETECTED",
+      "fork": true,
+      "files": 6
+    },
+    {
+      "name": "WEBINSTITUCIONAL-TAMVONLINE",
+      "commit": "0e4693ed9bd8a4637f7de9fd25e4a9ea4d63b17d",
+      "license": "MIT",
+      "fork": false,
+      "files": 46
+    },
+    {
+      "name": "ZAID-USERBOT",
+      "commit": "c0668f717e2932eb48837910ac6f6b6b574caddf",
+      "license": "GPL-3.0",
+      "fork": true,
+      "files": 97
+    }
+  ],
+  "adaptations": [
+    {
+      "name": "Isabella-V6-TINA",
+      "path": "src/cognition/epistemic-evaluator.ts",
+      "sha256": "ec8ee6caa61c3f3e8f9c15beb8fd4a4cb33851a7b301f0a74419b76f6e625603",
+      "target": "lib/isabella/corpus-provenance.ts"
+    },
+    {
+      "name": "Isabella-V6-TINA",
+      "path": "src/memory/provenance.ts",
+      "sha256": "554807374830f05f533f13636151e30ca1dc34ec633501ce0b34f147941b85dc",
+      "target": "lib/isabella/corpus-provenance.ts"
+    },
+    {
+      "name": "visitarealdelmonte",
+      "path": "src/core/ai/isabella-guardian.ts",
+      "sha256": "06cc4d0ac4bf50b4b570e824e04b55b75b42acc74a1ed2c7a3239f3aca265f6d",
+      "target": "lib/isabella/kernel-input.ts"
+    }
+  ],
+  "references": [
+    {
+      "name": "DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI",
+      "path": "api/isabella-ai/openapi.yaml",
+      "sha256": "39ad12e6b118579db0b6e47634d00021edb3ebc809d036985e591e841da9016f"
+    },
+    {
+      "name": "DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI",
+      "path": "api/tamv-dm-x4/openapi.yaml",
+      "sha256": "d4e411a67105079bcd37756a20aae84cdda061d01b814af489397d57346fa1c4"
+    },
+    {
+      "name": "Isabella-V6-TINA",
+      "path": "src/evolution/engine.ts",
+      "sha256": "9ea0b17681d3fe373ef763290a3b9fbe6f0ea6906a375d4443ec5c3db67bc69a"
+    },
+    {
+      "name": "Isabella-V6-TINA",
+      "path": "src/isabella/engine.ts",
+      "sha256": "418773e646024633e57cf0e6efb5ff8b2d440c3d7684fafd8ac3559de31a09fa"
+    },
+    {
+      "name": "Isabella-V6-TINA",
+      "path": "src/protocols/catalog.ts",
+      "sha256": "2d86992a744e7bb83cebc6cc7fe2af6ad42a43a31eab39b8e59308fa5b268263"
+    }
+  ]
+}
