@@ -27,5 +27,13 @@ test("non-sensitive auth requests are delegated without the sensitive-operation 
   assert.match(route, /const requiresAbuseLimit = SENSITIVE_AUTH_PATHS\.some/);
   assert.match(route, /if \(requiresAbuseLimit\) \{/);
   assert.match(route, /return authHandler\.POST\(request\)/);
-  assert.match(route, /export const GET = authHandler\.GET/);
+  assert.match(route, /export async function GET\(request: Request\)/);
+});
+
+test("session reads fail closed to anonymous when the database is unreachable", () => {
+  assert.match(route, /await authHandler\.GET\(request\)/);
+  assert.match(route, /async function databaseReachable\(\)/);
+  assert.match(route, /pool\.query\("select 1"\)/);
+  assert.match(route, /pathname\.endsWith\("\/get-session"\)/);
+  assert.match(route, /return Response\.json\(null, \{ status: 200, headers: NO_STORE \}\)/);
 });

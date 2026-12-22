@@ -9,6 +9,20 @@ import { redirect } from "next/navigation"
 
 export type AppRole = "member" | "reviewer" | "editor" | "admin"
 
+const OFFLINE_DATABASE_CODES = new Set(["ECONNREFUSED", "ENOTFOUND", "ECONNRESET", "ETIMEDOUT", "EHOSTUNREACH"])
+
+function isOfflineDatabase(error: unknown): boolean {
+  const visited = new Set<unknown>()
+  let current: unknown = error
+  while (current && typeof current === "object" && !visited.has(current)) {
+    visited.add(current)
+    const candidate = current as { code?: string; cause?: unknown }
+    if (typeof candidate.code === "string" && OFFLINE_DATABASE_CODES.has(candidate.code)) return true
+    current = candidate.cause
+  }
+  return false
+}
+
 /**
  * Sesión para páginas. Si la autenticación o la base fallan, la visita se trata
  * como anónima: lo público sigue visible y lo protegido sigue cerrado.
@@ -18,7 +32,11 @@ export async function getServerSession() {
   try {
     return await auth.api.getSession({ headers: requestHeaders })
   } catch (error) {
-    console.error("[auth] sesión no disponible:", error instanceof Error ? error.name : "unknown")
+    // An unreachable database is an expected deployment state (public pages
+    // render anonymously). Only unexpected auth failures deserve a log entry.
+    if (!isOfflineDatabase(error)) {
+      console.error("[auth] sesión no disponible:", error instanceof Error ? error.name : "unknown")
+    }
     return null
   }
 }
