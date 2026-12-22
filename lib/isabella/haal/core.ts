@@ -1,4 +1,6 @@
 ﻿import { createHash, createHmac, timingSafeEqual, randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import os from "node:os";
 import { evaluateChoice, evaluateNoul, evaluateScore } from "../cognitive/decision-engine.ts";
 import type { ChoiceInput, NoulInput, ScoreInput } from "../cognitive/contracts.ts";
@@ -181,11 +183,44 @@ export interface HAALJournalEntry {
 
 export class EvidenceJournal {
   private readonly items: HAALJournalEntry[] = [];
+  private readonly filePath: string | null;
+  private readonly maxBytes: number;
+
+  constructor(opts: { filePath?: string | null; maxBytes?: number } = {}) {
+    this.filePath = opts.filePath ? path.resolve(opts.filePath) : null;
+    this.maxBytes = Math.max(1024, opts.maxBytes ?? 2_000_000);
+    if (this.filePath) this.loadFromDisk();
+  }
+
+  private loadFromDisk(): void {
+    if (!this.filePath || !fs.existsSync(this.filePath)) return;
+    const raw = fs.readFileSync(this.filePath, "utf8");
+    const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
+    const loaded: HAALJournalEntry[] = [];
+    for (const line of lines) loaded.push(JSON.parse(line) as HAALJournalEntry);
+    // verify before accepting
+    let previous = "0".repeat(64);
+    for (const item of loaded) {
+      const { digest, ...rest } = item;
+      if (rest.previous !== previous || sha256(canonical(rest)) !== digest) throw new HAALFailure("JOURNAL_CORRUPT", "HAAL journal integrity check failed", 500);
+      previous = digest;
+    }
+    this.items.push(...loaded);
+  }
+
   append(event: Record<string, unknown>): string {
     const previous = this.items.at(-1)?.digest ?? "0".repeat(64);
     const base = { sequence: this.items.length + 1, previous, event, timestamp: new Date().toISOString() };
     const digest = sha256(canonical(base));
-    this.items.push({ ...base, digest });
+    const row: HAALJournalEntry = { ...base, digest };
+    if (this.filePath) {
+      fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
+      const line = JSON.stringify(row) + "\n";
+      const currentSize = fs.existsSync(this.filePath) ? fs.statSync(this.filePath).size : 0;
+      if (currentSize + Buffer.byteLength(line, "utf8") > this.maxBytes) throw new HAALFailure("JOURNAL_LIMIT", "HAAL journal size limit reached", 507);
+      fs.appendFileSync(this.filePath, line, "utf8");
+    }
+    this.items.push(row);
     return digest;
   }
   verify(): boolean {
@@ -265,9 +300,26 @@ export class HAAL {
     return this.authority.issue(input);
   }
 
-  async execute(requestInput: unknown, token: unknown, question: unknown): Promise<HAALExecuteResult> {
+  async execute(requestInput: unknown, token: unknown, question: unknown): Promise<HAALExecuteResult & { replayed?: boolean }> {
     const request = validateRequest(requestInput);
     if (!this.authority.verify(token, request)) fail("DENIED_POLICY", "Policy token invalid/expired/mismatched", 403);
+
+    // Idempotencia/replay por traceId: si ya se completó, no re-ejecuta.
+    const prior = this.journal.export().find((e) => e.event.traceId === request.traceId && e.event.status === "COMPLETED");
+    if (prior) {
+      const priorResult = (prior.event.output && typeof prior.event.output === "object") ? (prior.event.output as Record<string, unknown>) : { replayed: true, outputHash: prior.event.outputHash ?? null };
+      return {
+        status: "COMPLETED",
+        backend: String(prior.event.backend ?? "cpu-native"),
+        profile: "CPU",
+        reservation: "replay",
+        evidenceId: prior.digest,
+        elapsedMs: 0,
+        result: priorResult,
+        replayed: true,
+      };
+    }
+
     if (this.active >= this.maxConcurrent) fail("BACKPRESSURE", "No capacity", 429);
     const backend = this.backends.find((b) => b.id === "cpu-native" && b.healthy && b.maxMemoryBytes >= request.budget.maxMemoryBytes);
     if (!backend) fail("BACKEND_UNAVAILABLE", "No compatible backend", 503);
@@ -289,6 +341,7 @@ export class HAAL {
         tenantIdHash: sha256(request.tenantId),
         operation: request.operation,
         outputHash: sha256(canonical(result)),
+        output: result,
         status: "COMPLETED",
       });
       return { status: "COMPLETED", backend: backend.id, profile: "CPU", reservation, evidenceId, elapsedMs: Date.now() - started, result };

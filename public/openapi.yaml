@@ -953,6 +953,55 @@ paths:
           description: Plan allowed (decision ready, non-authorizing).
         "422":
           description: Blocked/invalid/decision errors.
+  /api/v1/isabella/haal/contract:
+    get:
+      operationId: getIsabellaHaalContract
+      tags: [Isabella]
+      summary: HAAL native contract
+      description: Declares HAAL reference control-plane (CPU deterministic, policy/admission/journal/budget). Not OS sandbox/GPU inference.
+      responses:
+        "200":
+          description: HAAL contract.
+  /api/v1/isabella/haal/capabilities:
+    get:
+      operationId: getIsabellaHaalCapabilities
+      tags: [Isabella]
+      summary: HAAL detected capabilities
+      responses:
+        "200":
+          description: Local node capabilities.
+  /api/v1/isabella/haal/execute:
+    post:
+      operationId: executeIsabellaHaal
+      tags: [Isabella]
+      summary: Execute HAAL deterministic decision (fail-closed)
+      description: Requires valid HAAL policy token and configured HAAL_POLICY_KEY. Executes deterministic choice/noul/score with budget/admission/journal.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Completed or replayed decision.
+        "403":
+          description: Policy denied.
+        "429":
+          description: Backpressure.
+        "503":
+          description: HAAL not configured/backend unavailable.
+  /api/v1/isabella/haal/journal:
+    get:
+      operationId: getIsabellaHaalJournal
+      tags: [Isabella]
+      summary: HAAL journal status
+      responses:
+        "200":
+          description: Journal count/verification and recent entries.
+        "503":
+          description: HAAL not configured.
   /api/health:
     get:
       operationId: getApplicationHealth

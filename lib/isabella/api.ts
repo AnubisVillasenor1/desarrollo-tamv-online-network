@@ -31,7 +31,7 @@ import { runCognitiveDecision } from "./cognitive/engine.ts";
 import { tinaRouteCognitive } from "./cognitive/tina-router.ts";
 import { cognitiveDecisionToBookpiEvidence } from "./cognitive/bookpi-adapter.ts";
 import { getNativeCognitiveCapabilities } from "./cognitive/capabilities.ts";
-import { HAAL, PolicyAuthority, detect as detectHAAL } from "./haal/core.ts";
+import { HAAL, PolicyAuthority, EvidenceJournal, detect as detectHAAL } from "./haal/core.ts";
 import { analyzeCandidate } from "../nanolize/harness.ts";
 import { findArtifact, searchCorpus } from "./orion.ts";
 import { synthesize } from "./sophia.ts";
@@ -66,12 +66,15 @@ type Env = Readonly<Record<string, string | undefined>>;
 const MAX_BODY_BYTES = 65_536;
 let _haal: HAAL | null = null;
 let _haalKey = "";
+let _haalJournalFile = "";
 function getHAAL(env: Env): HAAL | null {
   const key = env.HAAL_POLICY_KEY;
   if (!key || key.length < 32) return null;
-  if (!_haal || _haalKey !== key) {
-    _haal = new HAAL({ authority: new PolicyAuthority(key) });
+  const journalFile = env.HAAL_JOURNAL_FILE?.trim() || "";
+  if (!_haal || _haalKey !== key || _haalJournalFile !== journalFile) {
+    _haal = new HAAL({ authority: new PolicyAuthority(key), journal: new EvidenceJournal({ filePath: journalFile || null }) });
     _haalKey = key;
+    _haalJournalFile = journalFile;
   }
   return _haal;
 }

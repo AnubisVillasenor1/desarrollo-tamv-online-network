@@ -50,3 +50,19 @@ test("HAAL: sin backend no ejecuta", async () => {
   const h = new HAAL({ authority, backends: [] });
   await assert.rejects(h.execute(request, authority.issue(request), { type: "noul", hypothesis: "X", supportProbability: 0.5 }), (e) => e.code === "BACKEND_UNAVAILABLE");
 });
+
+import { mkdtempSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+test("HAAL: journal persiste en disco y verifica cadena", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "haal-"));
+  const file = path.join(dir, "journal.jsonl");
+  const j1 = new EvidenceJournal({ filePath: file });
+  const h = new HAAL({ authority, journal: j1 });
+  const policy = authority.issue(request);
+  await h.execute(request, policy, { type: "noul", hypothesis: "X", supportProbability: 0.7, evidenceIds: ["e1"] });
+  const j2 = new EvidenceJournal({ filePath: file });
+  assert.equal(j2.verify(), true);
+  assert.equal(j2.export().length, 1);
+});
