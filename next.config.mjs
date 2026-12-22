@@ -59,7 +59,7 @@ const nextConfig = {
           { key: 'Origin-Agent-Cluster', value: '?1' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Download-Options', value: 'noopen' },
-          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
           { key: 'Cross-Origin-Resource-Policy', value: 'same-site' },
           { key: 'Permissions-Policy', value: citemeshPermissionsPolicy },

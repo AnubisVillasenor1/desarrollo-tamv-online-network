@@ -74,7 +74,7 @@
 }
 .link:hover { transform: translateY(-2px); background: #294e68; }
 .link svg { width: 15px; height: 15px; }
-.note { max-width: 575px; margin: 13px 0 0; color: #78838a; font-size: 10px; line-height: 1.7; }
+.note { max-width: 575px; margin: 13px 0 0; color: #566570; font-size: 10px; line-height: 1.7; }
 .figure {
   margin: 0;
   overflow: hidden;

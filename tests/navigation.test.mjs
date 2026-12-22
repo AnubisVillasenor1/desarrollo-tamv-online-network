@@ -54,8 +54,8 @@ test("active navigation matches exact routes and nested routes without prefix co
 test("both site shells share one navigation chrome and one skip-link contract", () => {
   assert.match(chrome, /className="skip-link" href="#contenido"/);
   assert.match(chrome, /<TamvNavigationRails locale=\{locale\} \/>/);
-  assert.match(chrome, /<TamvSiteHeader locale=\{locale\} \/>/);
-  assert.match(appShell, /<TamvNavigationChrome locale=\{locale\} \/>/);
+  assert.match(chrome, /<TamvSiteHeader locale=\{locale\} verticalSwitch=\{verticalSwitch\} \/>/);
+  assert.match(appShell, /<TamvNavigationChrome locale=\{locale\} verticalSwitch=\{<TamvVerticalSwitch locale=\{locale\} vertical=\{vertical\} \/>\} \/>/);
   assert.match(home, /<TamvNavigationChrome locale=\{locale\} \/>/);
   assert.doesNotMatch(appShell, /<TamvSiteHeader/);
   assert.doesNotMatch(home, /<TamvSiteHeader/);

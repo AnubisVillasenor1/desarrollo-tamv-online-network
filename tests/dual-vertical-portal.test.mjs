@@ -61,7 +61,7 @@ test("shared shell exposes both spaces and active-route semantics", () => {
   const study = read("../app/estudio/page.tsx")
   const community = read("../app/comunidad/page.tsx")
   const styles = read("../app/pearl.css")
-  assert.match(shell, /tamv-vertical-switch/)
+  assert.match(shell, /verticalSwitch=\{<TamvVerticalSwitch/)
   const switchComponent = read("../components/shared/tamv-vertical-switch.tsx")
   assert.match(switchComponent, /usePathname\(\)/)
   assert.match(switchComponent, /studyPrefixes/)

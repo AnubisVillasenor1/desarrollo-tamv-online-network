@@ -72,7 +72,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" className={`${sans.variable} ${serif.variable} bg-background`} suppressHydrationWarning>
+    <html lang="es" className={`${sans.variable} ${serif.variable} bg-background`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="antialiased">
         <TamvSoundProvider>
           <Suspense fallback={null}><DocumentLanguage /></Suspense>

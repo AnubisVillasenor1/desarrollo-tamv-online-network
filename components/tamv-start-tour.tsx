@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useEffect, useId, useMemo, useState } from "react"
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, CircleDollarSign, Compass, FileCheck2, RotateCcw, UserRound, UsersRound } from "lucide-react"
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, CircleDollarSign, Compass, FileCheck2, RotateCcw, SkipForward, UserRound, UsersRound } from "lucide-react"
 import { localizedPath, type Locale } from "@/lib/i18n"
 
 type GoalId = "account" | "research" | "publish" | "support" | "contribute"
@@ -212,12 +212,16 @@ export function TamvStartTour({ locale = "es" }: { locale?: Locale }) {
   const [stepIndex, setStepIndex] = useState(0)
   const [completed, setCompleted] = useState<string[]>([])
   const [hydrated, setHydrated] = useState(false)
+  const [resumedGoal, setResumedGoal] = useState<GoalId | null>(null)
+  const [notice, setNotice] = useState("")
   const headingId = useId()
 
   const selected = goals.find((goal) => goal.id === selectedId) ?? goals[0]
   const step = selected.steps[stepIndex] ?? selected.steps[0]
   const completedHere = selected.steps.filter((_, index) => completed.includes(`${selected.id}:${index}`)).length
   const finished = completedHere === selected.steps.length
+  const progressPercent = Math.round((completedHere / selected.steps.length) * 100)
+  const nextStep = stepIndex < selected.steps.length - 1 ? selected.steps[stepIndex + 1] : null
 
   useEffect(() => {
     const stored = readStoredProgress(goals)
@@ -227,6 +231,7 @@ export function TamvStartTour({ locale = "es" }: { locale?: Locale }) {
       const firstOpen = goal?.steps.findIndex((_, index) => !stored.completed.includes(`${stored.goal}:${index}`)) ?? 0
       setStepIndex(firstOpen < 0 ? Math.max(0, (goal?.steps.length ?? 1) - 1) : firstOpen)
       setCompleted(stored.completed)
+      if (stored.completed.length > 0) setResumedGoal(stored.goal)
     }
     setHydrated(true)
   }, [goals])
@@ -252,11 +257,26 @@ export function TamvStartTour({ locale = "es" }: { locale?: Locale }) {
     const key = `${selected.id}:${stepIndex}`
     setCompleted((current) => current.includes(key) ? current : [...current, key])
     setStepIndex((current) => Math.min(current + 1, selected.steps.length - 1))
+    setNotice("")
   }
 
   function reset() {
     setCompleted((current) => current.filter((key) => !key.startsWith(`${selected.id}:`)))
     setStepIndex(0)
+    setResumedGoal(null)
+    setNotice("")
+  }
+
+  function skipRoute() {
+    const currentIndex = goals.findIndex((goal) => goal.id === selected.id)
+    const ordered = [...goals.slice(currentIndex + 1), ...goals.slice(0, currentIndex)]
+    const next = ordered.find((goal) => goal.steps.some((_, index) => !completed.includes(`${goal.id}:${index}`))) ?? ordered[0]
+    if (!next) return
+    setResumedGoal(null)
+    chooseGoal(next.id)
+    setNotice(english
+      ? `Route skipped. You can resume “${selected.title}” whenever you want.`
+      : `Ruta omitida. Puedes retomar «${selected.title}» cuando quieras.`)
   }
 
   return (
@@ -273,7 +293,21 @@ export function TamvStartTour({ locale = "es" }: { locale?: Locale }) {
         <div className="tamv-start-goals" role="group" aria-label={english ? "Choose a tutorial goal" : "Elige una meta del tutorial"}>
           {goals.map((goal) => {
             const Icon = goal.icon
-            return <button key={goal.id} type="button" className={selected.id === goal.id ? "is-active" : ""} aria-pressed={selected.id === goal.id} onClick={() => chooseGoal(goal.id)}><Icon aria-hidden="true" /><span>{goal.title}</span></button>
+            const goalDone = goal.steps.every((_, index) => completed.includes(`${goal.id}:${index}`))
+            const classes = [selected.id === goal.id ? "is-active" : "", goalDone ? "is-complete" : ""].filter(Boolean).join(" ")
+            return (
+              <button
+                key={goal.id}
+                type="button"
+                className={classes || undefined}
+                aria-pressed={selected.id === goal.id}
+                onClick={() => chooseGoal(goal.id)}
+              >
+                <Icon aria-hidden="true" />
+                <span>{goal.title}</span>
+                {goalDone ? <Check className="tamv-start-goal-check" aria-hidden="true" /> : null}
+              </button>
+            )
           })}
         </div>
 
@@ -286,10 +320,27 @@ export function TamvStartTour({ locale = "es" }: { locale?: Locale }) {
             <p className="tamv-start-tour-purpose">{selected.purpose}</p>
             <dl className="tamv-start-tour-facts"><div><dt>{english ? "When to use this route" : "Cuándo usar esta ruta"}</dt><dd>{selected.when}</dd></div></dl>
 
+            {hydrated && resumedGoal === selected.id && !finished ? (
+              <div className="tamv-start-tour-resume" role="status">
+                <Compass aria-hidden="true" />
+                <p>{english ? `Resumed route: ${completedHere} of ${selected.steps.length} steps completed.` : `Ruta retomada: ${completedHere} de ${selected.steps.length} pasos completados.`}</p>
+                <button type="button" onClick={() => setResumedGoal(null)}>{english ? "Dismiss" : "Ocultar"}</button>
+              </div>
+            ) : null}
+
+            <div className="tamv-start-tour-meter" role="progressbar" aria-valuemin={0} aria-valuemax={selected.steps.length} aria-valuenow={completedHere} aria-valuetext={english ? `${completedHere} of ${selected.steps.length} steps completed` : `${completedHere} de ${selected.steps.length} pasos completados`} aria-label={english ? "Route progress" : "Avance de la ruta"}>
+              <div className="tamv-start-tour-meter-copy">
+                <span>{finished ? (english ? "Route completed" : "Ruta completada") : (english ? "Route progress" : "Avance de la ruta")}</span>
+                <strong>{progressPercent}%</strong>
+              </div>
+              <span className="tamv-start-tour-meter-track" aria-hidden="true"><span className="tamv-start-tour-meter-fill" style={{ width: `${progressPercent}%` }} /></span>
+            </div>
+
             <ol className="tamv-start-tour-progress" aria-label={english ? "Tutorial steps" : "Pasos del tutorial"}>
               {selected.steps.map((item, index) => {
                 const done = completed.includes(`${selected.id}:${index}`)
-                return <li key={item.title} className={index === stepIndex ? "is-current" : ""}><button type="button" onClick={() => setStepIndex(index)} aria-current={index === stepIndex ? "step" : undefined}><span>{done ? <Check aria-hidden="true" /> : index + 1}</span>{item.title}</button></li>
+                const classes = [index === stepIndex ? "is-current" : "", done ? "is-done" : ""].filter(Boolean).join(" ")
+                return <li key={item.title} className={classes || undefined}><button type="button" onClick={() => { setStepIndex(index); setNotice("") }} aria-current={index === stepIndex ? "step" : undefined}><span>{done ? <Check aria-hidden="true" /> : index + 1}</span>{item.title}</button></li>
               })}
             </ol>
 
@@ -298,12 +349,18 @@ export function TamvStartTour({ locale = "es" }: { locale?: Locale }) {
               <h4>{step.title}</h4>
               <p>{step.detail}</p>
               {step.route ? <Link className="tamv-start-tour-action" href={routeWithLocale(step.route, locale)}>{step.action ?? (english ? "Open route" : "Abrir ruta")}<ArrowUpRight aria-hidden="true" /></Link> : null}
+              {nextStep ? <p className="tamv-start-tour-hint"><ArrowRight aria-hidden="true" /><span><strong>{english ? "Next step:" : "Siguiente paso:"}</strong> {nextStep.title}</span></p> : null}
             </div>
 
+            {notice ? <p className="tamv-start-tour-notice" role="status">{notice}</p> : null}
+
             <footer className="tamv-start-tour-controls">
-              <button type="button" className="tamv-start-tour-secondary" onClick={() => setStepIndex((current) => Math.max(0, current - 1))} disabled={stepIndex === 0}><ArrowLeft aria-hidden="true" />{english ? "Previous" : "Anterior"}</button>
-              <span>{completedHere}/{selected.steps.length}</span>
-              <button type="button" className="tamv-start-tour-next" onClick={advance}>{stepIndex === selected.steps.length - 1 ? (english ? "Finish route" : "Finalizar ruta") : (english ? "Complete and continue" : "Completar y continuar")}<ArrowRight aria-hidden="true" /></button>
+              <button type="button" className="tamv-start-tour-secondary" onClick={() => { setStepIndex((current) => Math.max(0, current - 1)); setNotice("") }} disabled={stepIndex === 0}><ArrowLeft aria-hidden="true" />{english ? "Previous" : "Anterior"}</button>
+              <div className="tamv-start-tour-status">
+                <span>{completedHere}/{selected.steps.length} {english ? "steps" : "pasos"}</span>
+                <button type="button" className="tamv-start-tour-skip" onClick={skipRoute}><SkipForward aria-hidden="true" />{english ? "Skip route" : "Saltar ruta"}</button>
+              </div>
+              <button type="button" className="tamv-start-tour-next" onClick={advance} disabled={finished}>{finished ? (english ? "Route completed" : "Ruta completada") : stepIndex === selected.steps.length - 1 ? (english ? "Finish route" : "Finalizar ruta") : (english ? "Complete and continue" : "Completar y continuar")}{finished ? <Check aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}</button>
             </footer>
           </article>
 
