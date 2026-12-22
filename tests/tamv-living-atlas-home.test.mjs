@@ -15,8 +15,16 @@ test("homepage renders one Living Atlas tree and preserves bilingual institution
   assert.match(home, /localizedPath\("\/proyectos", locale\)/);
   assert.match(home, /localizedPath\("\/investigacion", locale\)/);
   assert.match(home, /localizedPath\("\/guia", locale\)/);
-  assert.ok(includesUrl(home, "https://orcid.org/0009-0008-5050-1539"));
-  assert.ok(includesUrl(home, "https://isni.org/isni/0000000531699229"));
+  assert.ok(home.includes("https://orcid.org/0009-0008-5050-1539"));
+  const hasExpectedIsniUrl = (home.match(/https?:\/\/[^\s"'`<>()]+/g) ?? []).some((candidate) => {
+    try {
+      const parsed = new URL(candidate);
+      return parsed.hostname === "isni.org" && parsed.pathname === "/isni/0000000531699229";
+    } catch {
+      return false;
+    }
+  });
+  assert.ok(hasExpectedIsniUrl);
   assert.match(home, /mailto:anubiscastillo@visitarealdelmonte\.online/);
 });
 
