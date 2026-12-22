@@ -27,6 +27,9 @@ import { buildMemoryEntry, MemoryStore, verifyMemoryEntry } from "./mnemos.ts";
 import { assessOperation, federationMap } from "./federation.ts";
 import { runNativeMission } from "./native-mission.ts";
 import { appendMissionRecord, getMissionRecord, listMissionRecords } from "./mission-store.ts";
+import { runCognitiveDecision } from "./cognitive/engine.ts";
+import { tinaRouteCognitive } from "./cognitive/tina-router.ts";
+import { cognitiveDecisionToBookpiEvidence } from "./cognitive/bookpi-adapter.ts";
 import { analyzeCandidate } from "../nanolize/harness.ts";
 import { findArtifact, searchCorpus } from "./orion.ts";
 import { synthesize } from "./sophia.ts";
@@ -176,11 +179,11 @@ function error(status: number, code: string, detail?: string): Response {
   return json(status, { success: false, error: code, ...(detail ? { detail } : {}) });
 }
 
-async function readBody(request: Request): Promise<{ ok: true; value: unknown } | { ok: false; response: Response }> {
+async function readBody(request: Request, maxBytes = MAX_BODY_BYTES): Promise<{ ok: true; value: unknown } | { ok: false; response: Response }> {
   const type = request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
   if (type !== "application/json") return { ok: false, response: error(415, "UNSUPPORTED_MEDIA_TYPE") };
   const declared = Number(request.headers.get("content-length") ?? 0);
-  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+  if (Number.isFinite(declared) && declared > maxBytes) {
     return { ok: false, response: error(413, "REQUEST_TOO_LARGE") };
   }
   let raw: string;
@@ -189,7 +192,7 @@ async function readBody(request: Request): Promise<{ ok: true; value: unknown } 
   } catch {
     return { ok: false, response: error(400, "REQUEST_BODY_UNREADABLE") };
   }
-  if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
+  if (new TextEncoder().encode(raw).byteLength > maxBytes) {
     return { ok: false, response: error(413, "REQUEST_TOO_LARGE") };
   }
   try {
@@ -1010,6 +1013,23 @@ export async function handleIsabellaRequest(
       const row = getMissionRecord(missionId, env);
       if (!row) return error(404, "MISSION_NOT_FOUND");
       return json(200, { success: true, traceId, data: row });
+    }
+
+    if (method === "POST" && route === "cognitive/decision") {
+      const body = await readBody(request, 6_000_000);
+      if (!body.ok) return body.response;
+      const result = await runCognitiveDecision(body.value, { now });
+      if (!result.ok) return error(422, result.code, result.message);
+      const evidence = cognitiveDecisionToBookpiEvidence(result.record);
+      return json(200, { success: true, traceId, data: { decision: result.record, bookpiEvidence: evidence } });
+    }
+
+    if (method === "POST" && route === "cognitive/tina-plan") {
+      const body = await readBody(request, 6_000_000);
+      if (!body.ok) return body.response;
+      const plan = await tinaRouteCognitive(body.value, { now, env, allowInference: false });
+      const status = plan.allowed ? 200 : 422;
+      return json(status, { success: plan.allowed, traceId, data: plan });
     }
 
     return error(404, "ISABELLA_ROUTE_NOT_FOUND");
