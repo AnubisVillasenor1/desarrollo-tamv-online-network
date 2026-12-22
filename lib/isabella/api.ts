@@ -31,6 +31,7 @@ import { runCognitiveDecision } from "./cognitive/engine.ts";
 import { tinaRouteCognitive } from "./cognitive/tina-router.ts";
 import { cognitiveDecisionToBookpiEvidence } from "./cognitive/bookpi-adapter.ts";
 import { getNativeCognitiveCapabilities } from "./cognitive/capabilities.ts";
+import { HAAL, PolicyAuthority, detect as detectHAAL } from "./haal/core.ts";
 import { analyzeCandidate } from "../nanolize/harness.ts";
 import { findArtifact, searchCorpus } from "./orion.ts";
 import { synthesize } from "./sophia.ts";
@@ -63,6 +64,18 @@ import type {
 type Env = Readonly<Record<string, string | undefined>>;
 
 const MAX_BODY_BYTES = 65_536;
+let _haal: HAAL | null = null;
+let _haalKey = "";
+function getHAAL(env: Env): HAAL | null {
+  const key = env.HAAL_POLICY_KEY;
+  if (!key || key.length < 32) return null;
+  if (!_haal || _haalKey !== key) {
+    _haal = new HAAL({ authority: new PolicyAuthority(key) });
+    _haalKey = key;
+  }
+  return _haal;
+}
+
 const BASE_HEADERS = {
   "Cache-Control": "no-store, max-age=0",
   "X-Content-Type-Options": "nosniff",
@@ -1035,6 +1048,64 @@ export async function handleIsabellaRequest(
 
     if (method === "GET" && route === "cognitive/capabilities") {
       return json(200, { success: true, traceId, data: getNativeCognitiveCapabilities() });
+    }
+
+    if (method === "GET" && route === "haal/capabilities") {
+      return json(200, { success: true, traceId, data: detectHAAL() });
+    }
+
+    if (method === "GET" && route === "haal/contract") {
+      return json(200, {
+        success: true,
+        traceId,
+        data: {
+          schema: "tamv.haal.contract.v1",
+          mode: "CPU_DETERMINISTIC_REFERENCE",
+          status: "partial",
+          note: "HAAL nativo de referencia: admisión/política/presupuesto/journal hash-chained para decisiones deterministas (choice/noul/score). No ejecuta inferencia LLM/GPU real ni sandbox OS nativo; fail-closed sin HAAL_POLICY_KEY.",
+          federations: ["F1-A","F1-B","F2-A","F2-B","F3-A","F3-B","F4-A","F4-B","F5-A","F5-B","F6-A","F6-B","F7-A","F7-B"],
+          operations: ["choice", "noul", "score"],
+        },
+      });
+    }
+
+    if (method === "POST" && route === "haal/policy/issue") {
+      if (env.HAAL_ALLOW_POLICY_ISSUE !== "true") return error(403, "HAAL_POLICY_ISSUE_DISABLED");
+      const haal = getHAAL(env);
+      if (!haal) return error(503, "HAAL_NOT_CONFIGURED");
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (!isRecord(body.value)) return error(422, "INVALID_POLICY_REQUEST");
+      try {
+        const token = haal.issuePolicy(body.value as never);
+        return json(200, { success: true, traceId, data: { token } });
+      } catch (cause) {
+        const code = cause instanceof Error && "code" in cause ? String((cause as { code: unknown }).code) : "POLICY_INVALID";
+        return error(422, code, cause instanceof Error ? cause.message : undefined);
+      }
+    }
+
+    if (method === "POST" && route === "haal/execute") {
+      const haal = getHAAL(env);
+      if (!haal) return error(503, "HAAL_NOT_CONFIGURED");
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (!isRecord(body.value)) return error(422, "INVALID_HAAL_REQUEST");
+      try {
+        const result = await haal.execute(body.value.request, body.value.policy, body.value.question);
+        return json(200, { success: true, traceId, data: result });
+      } catch (cause) {
+        const code = cause instanceof Error && "code" in cause ? String((cause as { code: unknown }).code) : "HAAL_ERROR";
+        const status = cause instanceof Error && "status" in cause ? Number((cause as { status: unknown }).status) || 400 : 400;
+        return error(status, code, cause instanceof Error ? cause.message : undefined);
+      }
+    }
+
+    if (method === "GET" && route === "haal/journal") {
+      const haal = getHAAL(env);
+      if (!haal) return error(503, "HAAL_NOT_CONFIGURED");
+      const items = haal.getJournal().export();
+      return json(200, { success: true, traceId, data: { count: items.length, valid: haal.getJournal().verify(), items: items.slice(-100) } });
     }
 
     return error(404, "ISABELLA_ROUTE_NOT_FOUND");
