@@ -9,16 +9,15 @@ import {
   rejectCrossOrigin,
   requireAgentSessionActor,
 } from "@/lib/agent-session/server";
-import { searchLiterature, type LiteraryProvider } from "@/lib/isabella/literary-engine.ts";
+import { searchLiterature, literaryProviderSchema, MAX_QUERY_LENGTH } from "@/lib/isabella/literary-engine.ts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const providerSchema = z.enum(["zenodo", "figshare", "crossref", "arxiv", "github"]);
 const searchSchema = z.object({
-  query: z.string().trim().min(2).max(1_000),
-  providers: z.array(providerSchema).min(1).max(5).optional(),
+  query: z.string().trim().min(2).max(MAX_QUERY_LENGTH),
+  providers: z.array(literaryProviderSchema).min(1).max(5).optional(),
   limit: z.number().int().min(1).max(10).optional(),
   consent_granted: z.literal(true),
 }).strict();
@@ -52,7 +51,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const result = await searchLiterature({
       query: parsed.data.query,
-      providers: parsed.data.providers as LiteraryProvider[] | undefined,
+      providers: parsed.data.providers,
       limit: parsed.data.limit,
       executionId: `lit-${randomUUID()}`,
     });

@@ -122,3 +122,46 @@ test("el resolvedor DOI rechaza identificadores malformados antes de contactar l
     (error) => error instanceof LiteraryEngineError && error.code === "DOI_INVALID",
   );
 });
+
+test("invalid provider envelopes are failures, distinct from zero results", async t => {
+  t.mock.method(globalThis, "fetch", async url => {
+    if (url.hostname === "zenodo.org") return Response.json({ hits: { hits: [] } });
+    if (url.hostname === "api.figshare.com") return Response.json([{ id: 1, url_public_html: "javascript:void(0)" }]);
+    if (url.hostname === "api.github.com") return Response.json({ items: [null] });
+    if (url.hostname === "export.arxiv.org") return new Response("invalid");
+    return Response.json({ message: { items: {} } });
+  });
+  const result = await searchLiterature({ query: "TAMV" });
+  assert.equal(result.status, "PARTIAL");
+  assert.deepEqual(result.records, []);
+  for (const r of result.providerResults) {
+    assert.equal(r.status, r.provider === "zenodo" ? "COMPLETED" : "FAILED");
+    if (r.status === "FAILED") assert.equal(r.errorCode, "PROVIDER_INVALID_RECORD");
+  }
+});
+
+test("Crossref lookup and search normalize the same record and reject invalid dates", async t => {
+  const item = { DOI: "10.1234/test", title: ["Example"], author: [{ name: "Group" }],
+    published: { "date-parts": [[2024, 2, 29]] } };
+  t.mock.method(globalThis, "fetch", async url => Response.json({
+    message: url.search ? { items: [item, item] } : item,
+  }));
+  const result = await searchLiterature({ query: "TAMV", providers: ["crossref", "crossref"] });
+  const found = await resolveDoi(item.DOI);
+  assert.equal(result.records.length, 1);
+  assert.equal(found.recordId, result.records[0].recordId);
+  assert.deepEqual(found.authors, ["Group"]);
+  assert.equal(found.publishedAt, "2024-02-29T00:00:00.000Z");
+  await assert.rejects(resolveDoi("10.1234/other"), { code: "DOI_MISMATCH" });
+  item.published["date-parts"][0][0] = 2023;
+  await assert.rejects(resolveDoi(item.DOI), { code: "PROVIDER_INVALID_RECORD" });
+});
+
+test("provider timeouts during response reading stay classified", async t => {
+  t.mock.method(globalThis, "fetch", async () => new Response(new ReadableStream({
+    start(controller) { controller.error(new DOMException("internal", "TimeoutError")); },
+  })));
+  await assert.rejects(resolveDoi("10.1234/test"), { code: "PROVIDER_TIMEOUT" });
+  await assert.rejects(resolveDoi("10.1234/../test"), { code: "DOI_INVALID" });
+  await assert.rejects(searchLiterature({ query: "TAMV", limit: NaN }), { code: "INVALID_SEARCH_LIMIT" });
+});

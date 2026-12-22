@@ -29,7 +29,20 @@ test("console defines seven distinct selectable federation nodes", () => {
 });
 
 test("public records are linked without asserting peer review or institutional accreditation", () => {
-  assert.ok(component.includes("https://orcid.org/0009-0008-5050-1539"));
+  const urls = Array.from(component.matchAll(/https:\/\/[^\s"'<>`]+/g), (match) => match[0]);
+  const hasExpectedOrcidUrl = urls.some((candidate) => {
+    try {
+      const parsed = new URL(candidate);
+      return (
+        parsed.protocol === "https:" &&
+        parsed.host === "orcid.org" &&
+        parsed.pathname === "/0009-0008-5050-1539"
+      );
+    } catch {
+      return false;
+    }
+  });
+  assert.ok(hasExpectedOrcidUrl, "expected ORCID URL with host orcid.org and the specific identifier");
   assert.ok(component.includes("10.5281/zenodo.19436662"));
   assert.ok(component.includes("10.5281/zenodo.20606361"));
   assert.ok(component.includes("10.17605/OSF.IO/T3WMY"));

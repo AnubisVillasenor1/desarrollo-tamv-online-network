@@ -208,3 +208,45 @@ test("private encyclopedia editor requires admin/editor, same-origin writes, lic
   assert.match(editorUi, /Save version|Guardar versión/);
   assert.match(editorUi, /rightsConfirmed/);
 });
+
+import { buildCatalog, snapshotSchema } from "../lib/encyclopedia/catalog.ts";
+import { filterRecords, searchKey } from "../lib/encyclopedia/search.ts";
+
+const snapshot = readJson("data/ecosystem/encyclopedia-snapshot.json");
+
+test("catalog distinguishes pinned sources, documentation and narrow adaptations", () => {
+  const { records, citation } = buildCatalog(snapshot);
+  assert.deepEqual(buildCatalog(structuredClone(snapshot)).citation, citation);
+  assert.equal(records.filter(r => !r.path).length, 148);
+  assert.equal(records.filter(r => r.tier === "E0").length, 2);
+  assert.equal(records.filter(r => r.status.includes("DOCUMENTED_ONLY")).length, 2);
+  const filters = { query: "ISABELLA", status: "TESTED", tier: "E1", license: "MIT" };
+  const matches = filterRecords(records, filters);
+  assert.equal(matches.length, 3);
+  for (const r of matches) {
+    assert.ok(existsSync(resolve(root, r.target)));
+    assert.ok(r.url.endsWith("/blob/" + r.commit + "/" + r.path));
+  }
+  assert.deepEqual(filterRecords(records, { ...filters, tier: "E0" }), []);
+  assert.equal(searchKey("  MÉTODO "), "metodo");
+});
+
+test("catalog rejects duplicate sources, malformed identifiers and unapproved attributions", () => {
+  const first = snapshot.adaptations[0];
+  for (const patch of [
+    { orcid: "0009-0008-5050-1538" }, { doi: "pending" }, { isni: "0000000000000000" },
+    { repositories: [...snapshot.repositories, snapshot.repositories[0]] },
+    { adaptations: [first, first] }, { adaptations: [{ ...first, target: "lib/http.ts" }] },
+    { references: [{ ...snapshot.references[0], path: "../file.ts" }] },
+    { adaptations: [{ ...first, sha256: "x" }] },
+    { repositories: snapshot.repositories.map(r => r.name === first.name ? { ...r, license: "NOASSERTION" } : r) },
+  ]) assert.equal(snapshotSchema.safeParse({ ...snapshot, ...patch }).success, false);
+});
+
+test("catalog has labelled filters, a live result count and keyboard focus styles", () => {
+  const ui = readFileSync(resolve(root, "components/encyclopedia/evidence-catalog.tsx"), "utf8");
+  assert.match(ui, /<label>[^]*?<input type="search"/);
+  assert.match(ui, /<label key=\{key\}>[^]*?<select/);
+  assert.match(ui, /role="status"/);
+  assert.match(readFileSync(resolve(root, "components/encyclopedia/evidence.module.css"), "utf8"), /:focus-visible/);
+});
