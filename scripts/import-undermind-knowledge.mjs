@@ -9,6 +9,8 @@ function parseArgs(argv) {
   const a = { out: "data/research/undermind/imported" };
   for (let i=0; i<argv.length; i++) {
     if (argv[i] === "--input") a.input = argv[++i];
+    else if (argv[i] === "--stdin") a.stdin = true;
+    else if (argv[i] === "--inbox") a.inbox = argv[++i];
     else if (argv[i] === "--out") a.out = argv[++i];
     else if (argv[i] === "--dry-run") a.dry = true;
     else if (argv[i] === "--help") a.help = true;
@@ -34,10 +36,15 @@ function normalize(r, i) {
     verification:{state:"integrity_checked_metadata_unverified",sourceVerified:false,licenseVerified:false,doiVerified:false}
   };
 }
+async function readStdin() {
+  const chunks=[];
+  for await (const chunk of process.stdin) chunks.push(chunk);
+  return Buffer.concat(chunks).toString("utf8");
+}
 async function main() {
   const a=parseArgs(process.argv.slice(2));
-  if (a.help || !a.input) { console.log("Usage: pnpm undermind:import --input <bundle.json> [--out <directory>] [--dry-run]"); if(!a.input) process.exitCode=a.help?0:2; return; }
-  const raw=await readFile(a.input,"utf8"), bundle=JSON.parse(raw);
+  if (a.help || (!a.input && !a.stdin)) { console.log("Usage: pnpm undermind:import (--input <bundle.json> | --stdin) [--inbox <directory>] [--out <directory>] [--dry-run]"); if(!a.input && !a.stdin) process.exitCode=a.help?0:2; return; }
+  const raw=a.stdin?await readStdin():await readFile(a.input,"utf8"), bundle=JSON.parse(raw);
   if (!bundle || !Array.isArray(bundle.records)) throw new Error("Bundle must contain records[]");
   if (bundle.schemaVersion && bundle.schemaVersion!==VERSION) throw new Error("Unsupported bundle schemaVersion");
   const rows=bundle.records.map(normalize), doiGroups=new Map(), contentGroups=new Map(), seen=new Set(), duplicates=[];
@@ -47,6 +54,12 @@ async function main() {
   const manifest={schemaVersion:"tamv.undermind.import-manifest.v1",createdAt:new Date().toISOString(),source:bundle.source??{system:"Undermind"},sourceBundleSha256:hash(raw),recordsReceived:rows.length,recordsWritten:rows.length,uniquePayloads:seen.size,duplicateCandidates:duplicates.length,countsByKind,duplicates,verificationPolicy:{hash:"SHA-256",doi:"not externally verified",license:"not legally verified",source:"requires independent comparison"},status:"prepared_not_independently_verified"};
   manifest.outputBundleSha256=hash(stable({manifest,rows}));
   if(a.dry){console.log(JSON.stringify(manifest,null,2));return;}
+  if(a.inbox){
+    const inboxDir=path.resolve(a.inbox), snapshotPath=path.join(inboxDir,"latest.json"), snapshotTemp=path.join(inboxDir,`latest.${process.pid}.tmp.json`);
+    await mkdir(inboxDir,{recursive:true});
+    await writeFile(snapshotTemp,JSON.stringify(bundle,null,2)+"\n",{flag:"wx",mode:0o600});
+    await rename(snapshotTemp,snapshotPath);
+  }
   const dir=path.resolve(a.out); await mkdir(dir,{recursive:true});
   const jp=path.join(dir,"records.jsonl"),mp=path.join(dir,"manifest.json"),jt=jp+".tmp",mt=mp+".tmp";
   await writeFile(jt,rows.map(JSON.stringify).join("\n")+"\n","utf8"); await writeFile(mt,JSON.stringify(manifest,null,2)+"\n","utf8");

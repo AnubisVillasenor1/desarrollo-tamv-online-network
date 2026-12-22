@@ -169,16 +169,19 @@ function e() { return '?'; }
 {
   const priv = [];
   (function walk(dir) {
-    for (const name of fs.readdirSync(dir)) {
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      const name = entry.name;
       const p = path.join(dir, name);
-      let st;
-      try { st = fs.lstatSync(p); } catch { continue; }
-      if (st.isDirectory()) { if (name !== '.git') walk(p); continue; }
-      if (!st.isFile() || st.isSymbolicLink() || st.size > 1024 * 1024) continue;
+      if (entry.isDirectory()) { if (name !== '.git') walk(p); continue; }
+      if (!entry.isFile() || entry.isSymbolicLink()) continue;
       let head = '';
       try {
         const fd = fs.openSync(p, 'r');
         try {
+          const st = fs.fstatSync(fd);
+          if (st.size > 1024 * 1024) continue;
           const buf = Buffer.allocUnsafe(Math.min(200, st.size));
           const n = fs.readSync(fd, buf, 0, buf.length, 0);
           head = buf.subarray(0, Math.max(0, n)).toString('utf8');

@@ -698,7 +698,7 @@ export const SecuritySystem = {
     for (const pattern of hostilePatterns) {
       if (lowercase.includes(pattern)) {
         return {
-          clean: text.replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, '[CONTIENE_SCRIPT_VETADO]'),
+          clean: text.replace(/<script[^>]*>([\s\S]*?)<\/script[^>]*>/gi, '[CONTIENE_SCRIPT_VETADO]'),
           flagged: true,
           reason: `Se detectó patrón hostil catalogado: "${pattern}"`,
         };

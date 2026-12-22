@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { scryptSync } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import {
   resolvePostgresUrl,
@@ -77,7 +77,7 @@ function recordFixture(id: string, lastUsedAt: string | null): StoredKey {
 }
 
 function sha256Digest(secret: string): Buffer {
-  return createHash('sha256').update(secret, 'utf8').digest();
+  return scryptSync(secret, 'isabella-api-key-digest', 32, { N: 16384, r: 8, p: 1 });
 }
 
 describe('resolvePostgresUrl', () => {

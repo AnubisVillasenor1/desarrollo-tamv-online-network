@@ -57,9 +57,26 @@ const OUTPUT_SCHEMA = {
   },
 } as const;
 
+function leadingDigits(value: string): string {
+  let end = 0;
+  while (end < value.length) {
+    const code = value.charCodeAt(end);
+    if (code < 48 || code > 57) break;
+    end += 1;
+  }
+  return value.slice(0, end);
+}
+
+function coreVersion(version: string): string {
+  const parts = version.split('.');
+  if (parts.length < 3) return '0.0.0';
+  const core = [leadingDigits(parts[0]), leadingDigits(parts[1]), leadingDigits(parts.slice(2).join('.'))];
+  return core.every((part) => part.length > 0) ? core.join('.') : '0.0.0';
+}
+
 export function evolvedMethodId(skillId: string, risk: SkillRisk, version: string): string {
   const fn = `execute_${skillId.replace(/[^A-Za-z0-9]+/g, '_').toLowerCase()}`;
-  const core = version.match(/\d+\.\d+\.\d+/)?.[0] ?? '0.0.0';
+  const core = coreVersion(version);
   return [
     EVOLVED_TINA,
     EVOLVED_YUN,

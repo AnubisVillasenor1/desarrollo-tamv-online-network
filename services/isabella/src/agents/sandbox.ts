@@ -21,7 +21,8 @@
  * de seguridad contra un proceso hostil con acceso al mismo directorio.
  */
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { lstat, mkdir, open, readdir, type FileHandle } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 export const SANDBOX_MAX_FILE_BYTES = 256 * 1024;
@@ -167,15 +168,37 @@ export async function writeSandboxFile(
 
   const path = resolveSandboxPath(root, input);
   await assertNoSymlink(path);
-
-  const created = await lstat(path.absolute).then(
-    () => false,
-    () => true
-  );
   await mkdir(dirname(path.absolute), { recursive: true });
-  await writeFile(path.absolute, content, { encoding: 'utf8', mode: 0o600 });
+
+  // El descriptor se abre una sola vez: 'wx' crea en exclusiva y, si el archivo ya
+  // existe, se abre para truncarlo. Así no hay comprobación previa de existencia.
+  const { handle, created } = await openForWrite(path.absolute);
+  try {
+    await handle.writeFile(content, { encoding: 'utf8' });
+  } finally {
+    await handle.close();
+  }
 
   return { relative: path.relative, bytes, sha3_512: sha3_512(content), created };
+}
+
+async function openForWrite(
+  absolutePath: string
+): Promise<{ readonly handle: FileHandle; readonly created: boolean }> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const handle = await open(
+        absolutePath,
+        attempt === 0
+          ? constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW
+          : constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW,
+        0o600
+      );
+      return { handle, created: attempt === 0 };
+    } catch (error) {
+      if (attempt > 0 || (error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    }
+  }
 }
 
 export interface SandboxReadResult {
@@ -194,24 +217,30 @@ export async function readSandboxFile(
   const path = resolveSandboxPath(root, input);
   await assertNoSymlink(path);
 
-  const info = await lstat(path.absolute);
-  if (!info.isFile()) {
-    throw new SandboxViolation('NOT_A_FILE', 'la ruta no es un archivo regular');
-  }
-  if (info.size > maxBytes) {
-    throw new SandboxViolation(
-      'FILE_TOO_LARGE',
-      `máximo ${maxBytes} bytes, encontrados ${info.size}`
-    );
-  }
+  // El tamaño y el tipo se miden sobre el descriptor abierto (fstat), no sobre la ruta.
+  const handle = await open(path.absolute, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    const info = await handle.stat();
+    if (!info.isFile()) {
+      throw new SandboxViolation('NOT_A_FILE', 'la ruta no es un archivo regular');
+    }
+    if (info.size > maxBytes) {
+      throw new SandboxViolation(
+        'FILE_TOO_LARGE',
+        `máximo ${maxBytes} bytes, encontrados ${info.size}`
+      );
+    }
 
-  const content = await readFile(path.absolute, 'utf8');
-  return {
-    relative: path.relative,
-    content,
-    bytes: Buffer.byteLength(content, 'utf8'),
-    sha3_512: sha3_512(content),
-  };
+    const content = await handle.readFile({ encoding: 'utf8' });
+    return {
+      relative: path.relative,
+      content,
+      bytes: Buffer.byteLength(content, 'utf8'),
+      sha3_512: sha3_512(content),
+    };
+  } finally {
+    await handle.close();
+  }
 }
 
 /** Lista acotada y determinista de archivos del sandbox, sin seguir symlinks. */

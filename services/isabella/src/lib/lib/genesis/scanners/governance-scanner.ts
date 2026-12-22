@@ -180,15 +180,19 @@ export class GovernanceScanner {
   }
 
   private pathExists(pattern: string): boolean {
-    const fullPath = path.join(this.config.rootDir, pattern.replace('**/', ''));
+    const normalized = pattern.replaceAll('**/', '');
+    const fullPath = path.join(this.config.rootDir, normalized);
     try {
       if (fs.existsSync(fullPath)) return true;
       if (pattern.includes('*')) {
         const dir = path.dirname(fullPath);
         if (fs.existsSync(dir)) {
           const files = fs.readdirSync(dir);
-          const regex = pattern.replace('**/', '').replace('*', '.*');
-          return files.some((f) => new RegExp(regex).test(f));
+          const source = normalized
+            .split('*')
+            .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+            .join('.*');
+          return files.some((f) => new RegExp(source).test(f));
         }
       }
     } catch {

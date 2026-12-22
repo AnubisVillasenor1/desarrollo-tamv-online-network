@@ -12,6 +12,10 @@ const latamvJs = fs.readFileSync('src/ui/latamv.js', 'utf8');
 const server = fs.readFileSync('src/server.ts', 'utf8');
 const vercelConfig = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
 
+const urlHosts = (source) =>
+  (source.match(/https?:\/\/[^\s"'`<>)]+/g) ?? []).flatMap((href) => {
+    try { return [new URL(href).hostname]; } catch { return []; }
+  });
 const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const ids = new Set(allIds);
 assert.equal(ids.size, allIds.length, 'Every HTML id must be unique to keep navigation and ARIA references deterministic');
@@ -94,7 +98,7 @@ assert.ok(html.includes('intro-enter'), 'Final intro scene must provide a direct
 assert.ok(html.includes('id="immersionGate"'), 'Cinematic intro must require an explicit immersion consent');
 assert.ok(html.includes('id="introVideo"'), 'Cinematic intro must include the governed video layer');
 assert.ok(html.includes('/assets/video/IntroVideoIsabella.mp4'), 'Cinematic intro must reference the self-hosted intro video');
-assert.ok(!html.includes('mux.com'), 'Cinematic intro must not depend on external Mux streaming');
+assert.ok(!urlHosts(html).some((host) => host === 'mux.com' || host.endsWith('.mux.com')), 'Cinematic intro must not depend on external Mux streaming');
 assert.ok(js.includes('startIntroMedia'), 'Intro video must have an explicit media lifecycle');
 assert.ok(ids.has('immersionConsent') && ids.has('immersionConsentStatus'), 'Intro requires a clear audiovisual consent control and status');
 assert.ok(!html.includes('humanCheckCode') && !js.includes('humanCheckCode') && !js.includes('humanCheckBox'), 'The UI must not contain stale client-side verification references');

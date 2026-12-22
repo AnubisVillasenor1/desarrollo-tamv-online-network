@@ -248,7 +248,8 @@ export function registerFederationRoutes(deps: FederationRouteDeps): void {
       res.status(401).json({ success: false, error: 'WEBHOOK_VERIFY_REJECTED' });
       return;
     }
-    res.type('text/plain').status(200).send(challenge);
+    res.set('Content-Type', 'text/plain; charset=utf-8');
+    res.status(200).send(challenge);
   });
 
   app.post('/api/v1/federation/webhooks/:connectorId', async (req, res) => {

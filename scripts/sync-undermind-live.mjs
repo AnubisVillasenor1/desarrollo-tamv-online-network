@@ -13,7 +13,7 @@
  *   UNDERMIND_SYNC_TIMEOUT_MS (default 60000)
  */
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,23 +93,25 @@ async function main() {
   const inbox = path.join(ROOT, "data", "research", "undermind", "inbox");
   const inboxRoot = inbox + path.sep;
   await mkdir(inbox, { recursive: true });
-  const tempBundle = path.join(inbox, `latest.${process.pid}.tmp.json`);
   const bundlePath = path.join(inbox, "latest.json");
-  if (!tempBundle.startsWith(inboxRoot) || !bundlePath.startsWith(inboxRoot)) {
+  if (!bundlePath.startsWith(inboxRoot)) {
     throw new Error("OUTPUT_PATH_OUTSIDE_ALLOWED_ROOT");
   }
-  // Persist the validated bundle (not raw network bytes) to break taint and keep a canonical snapshot.
+  // El importador canónico recibe el bundle validado por stdin y persiste él mismo la
+  // instantánea `inbox/latest.json`; este script no escribe bytes de red y reconstruye
+  // el informe a partir de los artefactos ya verificados en disco.
   const validatedBundleJson = JSON.stringify(bundle, null, 2) + "\n";
-  await writeFile(tempBundle, validatedBundleJson, { flag: "wx", mode: 0o600 });
-  await rename(tempBundle, bundlePath);
-
   const importer = spawnSync(process.execPath, [
     path.join(ROOT, "scripts/import-undermind-knowledge.mjs"),
-    "--input", bundlePath,
+    "--stdin",
+    "--inbox", inbox,
     "--out", path.join(ROOT, "data/research/undermind/imported")
-  ], { cwd: ROOT, encoding: "utf8", timeout: timeoutMs, maxBuffer: 4 * 1024 * 1024 });
+  ], { cwd: ROOT, input: validatedBundleJson, encoding: "utf8", timeout: timeoutMs, maxBuffer: 4 * 1024 * 1024 });
   if (importer.status !== 0) throw new Error(`Canonical importer failed: ${(importer.stderr || importer.stdout || "unknown error").trim()}`);
 
+  const snapshot = await readFile(bundlePath, "utf8");
+  const persisted = JSON.parse(snapshot);
+  const snapshotSha256 = sha256(snapshot);
   const imported = await readFile(path.join(ROOT, "data/research/undermind/imported/records.jsonl"), "utf8");
   const rows = imported.split("\n").filter(Boolean).map((line) => JSON.parse(line));
   const researchChunks = [];
@@ -126,7 +128,7 @@ async function main() {
         content,
         contentSha256: sha256(content),
         provenance: {
-          bundleSha256: sha256(raw),
+          bundleSha256: snapshotSha256,
           sourcePayloadSha256: row.payloadSha256,
           importedAt: stamp,
           sourceVerification: "not_independently_verified",
@@ -152,8 +154,8 @@ async function main() {
     schemaVersion: "tamv.undermind.sync-report.v1",
     generatedAt: stamp,
     sourceEndpointHost: endpoint.host,
-    bundleSha256: sha256(raw),
-    recordsReceived: bundle.records.length,
+    bundleSha256: snapshotSha256,
+    recordsReceived: persisted.records.length,
     normalizedRecords: rows.length,
     retrievalChunks: researchChunks.length,
     trainingEligibleChunks: researchChunks.filter((row) => row.training.eligible).length,

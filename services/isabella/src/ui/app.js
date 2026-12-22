@@ -397,7 +397,15 @@ const setRuntimeStatus = (label, state, title) => {
 };
 
 /* ------------------------------------------------------------ chat handling */
-let sessionId = crypto.randomUUID?.() || Math.random().toString(36).slice(2);
+const newSessionId = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
+};
+let sessionId = newSessionId();
 let abortController = null;
 
 const sanitizeFileName = (value) =>
@@ -687,7 +695,7 @@ const WELCOME_TEXT =
 
 const resetConversation = ({ keepFocus } = {}) => {
   messages.querySelectorAll('.message, .empty-state').forEach((node) => node.remove());
-  sessionId = crypto.randomUUID?.() || Math.random().toString(36).slice(2);
+  sessionId = newSessionId();
   clearAttachment();
   addMessage(WELCOME_TEXT, 'isabella');
   refreshWorkspaceContext();

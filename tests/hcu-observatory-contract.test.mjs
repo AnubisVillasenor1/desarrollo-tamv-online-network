@@ -4,6 +4,8 @@ import { readFileSync, existsSync, statSync } from "node:fs"
 import { resolve } from "node:path"
 
 const read = (path) => readFileSync(resolve(process.cwd(), path), "utf8")
+const urlTokens = (source) => source.match(/https?:\/\/[^\s"'`<>)]+/g) ?? []
+const includesUrl = (source, url) => urlTokens(source).some((href) => href.startsWith(url))
 
 test("active HCU explorer defaults to the interactive 3D field and preserves analytical alternatives", () => {
   const graph = read("components/hcu/hcu-graph.tsx")
@@ -190,11 +192,11 @@ test("Origins presents the founder portrait and first-person authenticity manife
 test("Origins exposes traceable author profiles, DOI records, and the founder-supplied CITIS invitation without overstating academic credentials", () => {
   const origins = read("app/origenes/page.tsx")
   const styles = read("app/globals.css")
-  assert.ok(origins.includes("https://orcid.org/0009-0008-5050-1539"))
-  assert.ok(origins.includes("https://isni.org/isni/0000000531699229"))
+  assert.ok(includesUrl(origins, "https://orcid.org/0009-0008-5050-1539"))
+  assert.ok(includesUrl(origins, "https://isni.org/isni/0000000531699229"))
   assert.ok(origins.includes("https://lounge.ai/@tamvonline"))
-  assert.ok(origins.includes("https://www.facebook.com/share/p/1Fku3aeEfZ/"))
-  assert.ok(origins.includes("https://citis.ups.edu.ec/es/"))
+  assert.ok(includesUrl(origins, "https://www.facebook.com/share/p/1Fku3aeEfZ/"))
+  assert.ok(includesUrl(origins, "https://citis.ups.edu.ec/es/"))
   assert.ok(origins.includes("10.6084/m9.figshare.32135389"))
   assert.ok(origins.includes("10.6084/m9.figshare.32098846"))
   assert.match(origins, /no se presenta como confirmado un grado Ph\.D\./i)

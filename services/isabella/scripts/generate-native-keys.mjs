@@ -15,8 +15,8 @@
  *   node scripts/generate-native-keys.mjs [--force] [--out=.env.native]
  *                                         [--approver=<id-humano>]
  */
-import { createHash, generateKeyPairSync, randomBytes } from "node:crypto";
-import { chmodSync, existsSync, writeFileSync } from "node:fs";
+import { generateKeyPairSync, randomBytes, scryptSync } from "node:crypto";
+import { chmodSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const argv = process.argv.slice(2);
@@ -29,12 +29,8 @@ const APPROVER = (approverArg ? approverArg.slice("--approver=".length) : "edwin
 const secret = () => randomBytes(48).toString("base64url");
 const token = () => randomBytes(32).toString("base64url");
 const hexKey = () => randomBytes(32).toString("hex");
-const fingerprint = (value) => createHash("sha256").update(value, "utf8").digest("hex").slice(0, 16);
-
-if (existsSync(OUT) && !force) {
-  console.error(`[keys] ${path.basename(OUT)} ya existe. Usa --force para rotar (sobrescribe).`);
-  process.exit(1);
-}
+const fingerprint = (value) =>
+  scryptSync(value, "tamv-native-key-fingerprint", 16).toString("hex").slice(0, 16);
 
 const bookpiSecret = secret();
 const hypercoreSigningKey = secret();
@@ -113,7 +109,19 @@ const lines = [
   "",
 ];
 
-writeFileSync(OUT, lines.join("\n"), { encoding: "utf8", mode: 0o600 });
+try {
+  writeFileSync(OUT, lines.join("\n"), {
+    encoding: "utf8",
+    mode: 0o600,
+    flag: force ? "w" : "wx",
+  });
+} catch (error) {
+  if (error && error.code === "EEXIST") {
+    console.error(`[keys] ${path.basename(OUT)} ya existe. Usa --force para rotar (sobrescribe).`);
+    process.exit(1);
+  }
+  throw error;
+}
 try {
   chmodSync(OUT, 0o600);
 } catch {

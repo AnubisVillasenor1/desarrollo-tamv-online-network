@@ -918,25 +918,24 @@ export function registerRevenueFabricRoutes(deps: RevenueFabricDeps): void {
   // Public health response exposes only service state. Operators may request details
   // with ?details=true, but only after admin authentication.
   app.get('/api/v1/revenue/health', async (req, res) => {
-    if (req.query.details === 'true') {
-      if (!authorizeAdmin(req, res)) return;
-      const diagnostics = await getRevenueHealthDiagnostics();
+    const diagnostics = await getRevenueHealthDiagnostics();
+    if (req.query.details !== 'true') {
       return res.status(diagnostics.ready ? 200 : 503).json({
         success: diagnostics.ready,
+        status: diagnostics.ready ? 'ready' : 'degraded',
         service: 'revenue-fabric',
         version: '5.0.0',
-        ...diagnostics,
+        persistenceSchema: diagnostics.persistenceSchema,
+        ledgerValid: diagnostics.ledgerValid,
         timestamp: new Date().toISOString(),
       });
     }
-    const diagnostics = await getRevenueHealthDiagnostics();
+    if (!authorizeAdmin(req, res)) return;
     return res.status(diagnostics.ready ? 200 : 503).json({
       success: diagnostics.ready,
-      status: diagnostics.ready ? 'ready' : 'degraded',
       service: 'revenue-fabric',
       version: '5.0.0',
-      persistenceSchema: diagnostics.persistenceSchema,
-      ledgerValid: diagnostics.ledgerValid,
+      ...diagnostics,
       timestamp: new Date().toISOString(),
     });
   });

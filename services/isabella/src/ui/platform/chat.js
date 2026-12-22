@@ -93,13 +93,11 @@
   };
 
   const uid = () => {
-    try {
-      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
-        return crypto.randomUUID();
-    } catch {
-      /* fall through */
-    }
-    return `local-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+      return crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return `local-${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
   };
 
   const esc = (value) =>

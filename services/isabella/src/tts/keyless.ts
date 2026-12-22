@@ -10,6 +10,8 @@
  * an LRU cache. No credential is required and no audio is fabricated.
  */
 
+import { trimTrailingSlashes } from '../lib/trim-trailing-slashes';
+
 const ENABLE_VALUES: ReadonlySet<string> = new Set([
   'on',
   'true',
@@ -48,7 +50,7 @@ export function keylessTtsConfigFromEnv(
 ): KeylessTtsConfig | null {
   const flag = (env.ISABELLA_KEYLESS_TTS ?? '').trim().toLowerCase();
   if (!ENABLE_VALUES.has(flag)) return null;
-  const endpoint = (env.ISABELLA_KEYLESS_TTS_URL?.trim() || DEFAULT_ENDPOINT).replace(/\/+$/, '');
+  const endpoint = trimTrailingSlashes(env.ISABELLA_KEYLESS_TTS_URL?.trim() || DEFAULT_ENDPOINT);
   if (!/^https:\/\//i.test(endpoint)) return null;
   const maxChars = Math.min(
     2_000,

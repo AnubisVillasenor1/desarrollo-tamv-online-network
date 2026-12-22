@@ -29,7 +29,8 @@ test("MCP explainer distinguishes declared integration from verified deployment"
 
 test("alphaXiv client fixes the upstream URL and does not forward MCP session identifiers", () => {
   const client = read("services/isabella/src/mcp/alphaxiv-client.ts")
-  assert.ok(client.includes("https://api.alphaxiv.org/mcp/v1"))
+  const clientUrls = client.match(/https?:\/\/[^\s"'`<>)]+/g) ?? []
+  assert.ok(clientUrls.some((href) => href.startsWith("https://api.alphaxiv.org/mcp/v1")))
   assert.match(client, /authorization:\s*'Bearer '\s*\+\s*options\.apiKey/)
   assert.match(client, /redirect:\s*'error'/)
   assert.doesNotMatch(client, /mcp-session-id['"]\s*:/i)
