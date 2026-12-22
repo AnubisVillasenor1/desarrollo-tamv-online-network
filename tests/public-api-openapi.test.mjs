@@ -130,6 +130,7 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/v1/ecosystem/metadata",
     "/api/v1/exports/research",
     "/api/v1/governance/provenance",
+    "/api/v1/hcu/activity",
     "/api/v1/hcu/graph",
     "/api/v1/hcu/seed",
     "/api/v1/hcu/spec",

@@ -128,6 +128,54 @@ paths:
                 $ref: "#/components/schemas/HcuGraph"
         "503":
           $ref: "#/components/responses/CatalogUnavailable"
+  /api/v1/hcu/activity:
+    get:
+      operationId: getPublicHcuActivity
+      tags: [HCU]
+      summary: Retrieve public activity events for the HCU pulse layer
+      description: >-
+        Returns bounded, sanitized public events (consented publications,
+        public research projects, system atoms and visible forum topics) used
+        to anchor the HCU Pulse layer. Keyword anchoring is a heuristic and
+        event recency is not a measure of impact. The scope=mine variant
+        returns private user activity, requires a session, and is not part of
+        this public contract. Failures return 503 instead of fabricated events.
+      parameters:
+        - name: scope
+          in: query
+          required: false
+          description: Only the default public scope is part of this contract.
+          schema:
+            type: string
+            enum: [public]
+      responses:
+        "200":
+          description: Public activity events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, scope, events, projects, caveat]
+                properties:
+                  version:
+                    type: string
+                  scope:
+                    type: string
+                    enum: [public]
+                  events:
+                    type: array
+                    items:
+                      type: object
+                  projects:
+                    type: array
+                    items:
+                      type: object
+                  caveat:
+                    type: string
+        "400":
+          description: Unsupported scope value.
+        "503":
+          $ref: "#/components/responses/CatalogUnavailable"
   /api/v1/exports/research:
     get:
       operationId: exportPublicResearchCatalog

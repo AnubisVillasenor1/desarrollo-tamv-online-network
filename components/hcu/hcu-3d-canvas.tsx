@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { Locale } from "@/lib/i18n"
+import { drawPulseLayer, type PulseLayerData, type PulseNode } from "@/components/hcu/hcu-pulse-draw"
 import { getHcuSecurityLevel, HCU_SECURITY_LEVELS } from "@/lib/hcu/security-state"
 import { clampHcuZoom, cycleVisibleAtomId, motionAfterPreferenceChange, pinchZoomTarget } from "@/lib/hcu/map-navigation"
 import { pointOnRoute, ringPoint, routeForDomain, satellitePosition, SHELL_RINGS, SHELL_SATELLITES, type ShellRingId, type ShellSatellite } from "@/lib/hcu/user-shell"
@@ -184,6 +185,7 @@ export function Hcu3DCanvas({
   locale = "es",
   onSelect,
   onNavigateRecord,
+  pulse,
 }: {
   graph: Graph
   visibleAtomIds: string[]
@@ -193,6 +195,8 @@ export function Hcu3DCanvas({
   locale?: Locale
   onSelect: (selection: Hcu3DSelection) => void
   onNavigateRecord: (selection: Exclude<Hcu3DSelection, null>) => void
+  /** Capa opcional de eventos (Pulso). Sin ella el campo se comporta como antes. */
+  pulse?: PulseLayerData
 }) {
   const english = locale === "en"
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -200,16 +204,16 @@ export function Hcu3DCanvas({
   const stageRef = useRef<HTMLDivElement>(null)
   const layout = useMemo(() => buildWorldLayout(graph), [graph])
   const layoutRef = useRef(layout)
-  const propsRef = useRef({ graph, visibleAtomIds, visibleEdgeIds, domainFilter, selection, locale, onSelect })
+  const propsRef = useRef({ graph, visibleAtomIds, visibleEdgeIds, domainFilter, selection, locale, onSelect, pulse })
   layoutRef.current = layout
-  propsRef.current = { graph, visibleAtomIds, visibleEdgeIds, domainFilter, selection, locale, onSelect }
+  propsRef.current = { graph, visibleAtomIds, visibleEdgeIds, domainFilter, selection, locale, onSelect, pulse }
 
   const [playing, setPlaying] = useState(false)
   const [immersive, setImmersive] = useState(false)
   const [showLabels, setShowLabels] = useState(false)
   const [speechAvailable, setSpeechAvailable] = useState(false)
   const [speaking, setSpeaking] = useState(false)
-  const [layers, setLayers] = useState({ orbits: true, flows: true, density: true, risk: false, evidence: true, shell: true, routes: true })
+  const [layers, setLayers] = useState({ orbits: true, flows: true, density: true, risk: false, evidence: true, shell: true, routes: true, pulse: true })
   const playingRef = useRef(false)
   const speechRef = useRef<SpeechSynthesisUtterance | null>(null)
   const layersRef = useRef(layers)
@@ -266,7 +270,7 @@ export function Hcu3DCanvas({
 
   useEffect(() => {
     requestRenderRef.current?.()
-  }, [graph, visibleAtomIds, visibleEdgeIds, domainFilter, locale])
+  }, [graph, visibleAtomIds, visibleEdgeIds, domainFilter, locale, pulse])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -888,6 +892,13 @@ export function Hcu3DCanvas({
         ctx.restore()
       })
 
+      const pulseLayer = current.pulse
+      if (pulseLayer && currentLayers.pulse) {
+        const pulseNodes = new Map<string, PulseNode>()
+        screenNodes.forEach((node) => pulseNodes.set(node.id, { sx: node.sx, sy: node.sy, screenRadius: node.screenRadius, color: node.color, perspective: node.perspective }))
+        drawPulseLayer(ctx, pulseNodes, pulseLayer, { tick, playing: playingRef.current, width, height })
+      }
+
       // Bloom: re-composite the frame blurred and additively so lit nodes and
       // energy streams bleed light. Only while playing, and only where ctx.filter
       // exists (Safari before 18 lacks it and simply skips the pass).
@@ -1282,6 +1293,7 @@ export function Hcu3DCanvas({
         <button type="button" className={layers.risk ? "is-active" : ""} aria-pressed={layers.risk} onClick={() => toggleLayer("risk")}>{english ? "Risk halo" : "Halo de riesgo"}</button>
         <button type="button" className={layers.evidence ? "is-active" : ""} aria-pressed={layers.evidence} onClick={() => toggleLayer("evidence")}>{english ? "Evidence state" : "Estado de evidencia"}</button>
         <button type="button" className={layers.shell ? "is-active" : ""} aria-pressed={layers.shell} onClick={() => toggleLayer("shell")}>{english ? "Governance + Isabella rings" : "Anillos Gobernanza + Isabella"}</button>
+        {pulse && <button type="button" className={layers.pulse ? "is-active" : ""} aria-pressed={layers.pulse} onClick={() => toggleLayer("pulse")}>{english ? "TAMV pulse" : "Pulso TAMV"}</button>}
         <button type="button" className={layers.routes ? "is-active" : ""} aria-pressed={layers.routes} onClick={() => toggleLayer("routes")}>{english ? "Data routes to user" : "Rutas de datos al usuario"}</button>
       </div>
       <div className="hcu-3d-camera-controls" role="group" aria-label={english ? "Camera controls" : "Controles de cámara"}>

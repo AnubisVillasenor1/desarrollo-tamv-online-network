@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type CSSProperties } from "react"
 import { ArrowUpRight } from "lucide-react"
-import { HcuGraph, type HcuGraphData } from "@/components/hcu/hcu-graph"
+import { HcuGraph, type HcuActivityInput, type HcuGraphData } from "@/components/hcu/hcu-graph"
 import { HcuFederationModel } from "@/components/hcu/hcu-federation-model"
 import { HcuFlowView } from "@/components/hcu/hcu-flow-view"
 import { HcuSimulator } from "@/components/hcu/hcu-simulator"
@@ -79,7 +79,7 @@ function mergeHcuGraphs(publicGraph: HcuGraphInput, federationGraph: HcuGraphInp
   }
 }
 
-export function HcuExperience({ graph, federationGraph, loggedIn, locale, simulationAtoms, publicGraphAvailable = true }: { graph: HcuGraphInput; federationGraph: HcuGraphInput; loggedIn: boolean; locale: Locale; publicGraphAvailable?: boolean; simulationAtoms?: Array<Pick<HcuGraphData["atoms"][number], "id" | "nameEs" | "nameEn" | "isQuarantined" | "riskY" | "isProvisional">> }) {
+export function HcuExperience({ graph, federationGraph, loggedIn, locale, simulationAtoms, publicGraphAvailable = true, activity }: { graph: HcuGraphInput; federationGraph: HcuGraphInput; loggedIn: boolean; locale: Locale; publicGraphAvailable?: boolean; activity?: HcuActivityInput; simulationAtoms?: Array<Pick<HcuGraphData["atoms"][number], "id" | "nameEs" | "nameEn" | "isQuarantined" | "riskY" | "isProvisional">> }) {
   const english = locale === "en"
   const unifiedGraph = useMemo(() => mergeHcuGraphs(graph, federationGraph, publicGraphAvailable), [graph, federationGraph, publicGraphAvailable])
   const [simulationProfile, setSimulationProfile] = useState<ModelProfile>("federations-v1")
@@ -156,7 +156,7 @@ export function HcuExperience({ graph, federationGraph, loggedIn, locale, simula
     <section className="section hcu-map-section" aria-labelledby="hcu-map-heading">
       <div className="container">
         <div className="section-heading-row"><div><p className="eyebrow">{english ? "UNIFIED HCU GRAPH · 3D FIELD" : "GRAFO HCU UNIFICADO · CAMPO 3D"}</p><h2 id="hcu-map-heading">{english ? "Two source profiles. One spatial view." : "Dos perfiles de origen. Una sola vista espacial."}</h2></div><p>{english ? "The public graph and the synthetic federation profile share one 3D field. Source namespaces, provisional status and evidence gaps remain explicit; no value is presented as independently measured." : "El grafo público y el perfil federativo sintético comparten un único campo 3D. Se mantienen explícitos la procedencia, el carácter provisional y los vacíos de evidencia; ningún valor se presenta como medición independiente."}</p></div>
-        <HcuGraph graph={unifiedGraph} locale={locale} onUseAtom={(atomId) => atomId.startsWith("federation:") ? useAtomInScenario(atomId.slice("federation:".length), "federations-v1") : useAtomInScenario(atomId.slice("public:".length), "public-graph-v1")} />
+        <HcuGraph graph={unifiedGraph} locale={locale} activity={activity} loggedIn={loggedIn} onUseAtom={(atomId) => atomId.startsWith("federation:") ? useAtomInScenario(atomId.slice("federation:".length), "federations-v1") : useAtomInScenario(atomId.slice("public:".length), "public-graph-v1")} />
         <p className="hcu-integrity-link">{english ? "Current public graph digest:" : "Huella del grafo público actual:"} <a href="/api/v1/hcu/graph" target="_blank" rel="noopener noreferrer">{english ? "Open snapshot and SHA3-512 metadata" : "Consultar snapshot y metadatos SHA3-512"} <ArrowUpRight aria-hidden="true" /></a></p>
       </div>
     </section>
