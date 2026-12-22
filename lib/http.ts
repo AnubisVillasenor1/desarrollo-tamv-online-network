@@ -49,60 +49,7 @@ export async function readJsonBody(request: Request, maxBytes = 32_768): Promise
     throw new RequestBodyError("Se requiere contenido JSON.", "unsupported_media_type")
   }
 
-  const declaredLength = Number(request.headers.get("content-length") ?? 0)
-  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
-    try {
-      await request.body?.cancel()
-    } catch {
-      // A cancellation failure must not change the size classification.
-    }
-    throw new RequestBodyError("La solicitud excede el tamaño permitido.", "payload_too_large")
-  }
-
-  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
-  try {
-    reader = request.body?.getReader()
-  } catch {
-    throw new RequestBodyError("No se pudo leer el cuerpo de la solicitud.", "request_body_unreadable")
-  }
-
-  const chunks: Uint8Array[] = []
-  let totalBytes = 0
-  if (reader) {
-    try {
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        totalBytes += value.byteLength
-        if (totalBytes > maxBytes) {
-          try {
-            await reader.cancel()
-          } catch {
-            // Preserve payload_too_large even when the stream cannot be cancelled.
-          }
-          throw new RequestBodyError("La solicitud excede el tamaño permitido.", "payload_too_large")
-        }
-        chunks.push(value)
-      }
-    } catch (error) {
-      if (error instanceof RequestBodyError) throw error
-      throw new RequestBodyError("No se pudo leer el cuerpo de la solicitud.", "request_body_unreadable")
-    } finally {
-      try {
-        reader.releaseLock()
-      } catch {
-        // Releasing a broken stream must not mask its established error classification.
-      }
-    }
-  }
-
-  const bytes = new Uint8Array(totalBytes)
-  let offset = 0
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-
+  const bytes = await readRawBody(request, maxBytes)
   let raw: string
   try {
     raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes)
@@ -118,10 +65,13 @@ export async function readJsonBody(request: Request, maxBytes = 32_768): Promise
 }
 
 export async function readRawBody(request: Request, maxBytes = 32_768): Promise<Uint8Array> {
-  const declaredLength = Number(request.headers.get("content-length") ?? 0)
-  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+  const length = request.headers.get("content-length")
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0 || (length !== null && !/^\d+$/.test(length))) {
+    throw new RequestBodyError("Longitud de solicitud inválida.", "request_body_unreadable")
+  }
+  if (Number(length) > maxBytes) {
     try {
-      await request.body?.cancel()
+      void request.body?.cancel().catch(() => undefined)
     } catch {
       // A cancellation failure must not change the size classification.
     }
@@ -138,14 +88,24 @@ export async function readRawBody(request: Request, maxBytes = 32_768): Promise<
   const chunks: Uint8Array[] = []
   let totalBytes = 0
   if (reader) {
+    // One deadline for the entire body. Cancellation resolves pending reads as
+    // done, so reject before passing even a syntactically valid prefix on.
+    const stream = reader
+    let expired = false
+    const deadline = setTimeout(() => {
+      expired = true
+      void stream.cancel().catch(() => undefined)
+    }, 15_000)
     try {
       while (true) {
         const { done, value } = await reader.read()
+        if (expired) throw new RequestBodyError("Tiempo de lectura agotado.", "request_body_unreadable")
         if (done) break
+        if (!value.byteLength) continue
         totalBytes += value.byteLength
         if (totalBytes > maxBytes) {
           try {
-            await reader.cancel()
+            void reader.cancel().catch(() => undefined)
           } catch {
             // Preserve payload_too_large even when the stream cannot be cancelled.
           }
@@ -157,6 +117,7 @@ export async function readRawBody(request: Request, maxBytes = 32_768): Promise<
       if (error instanceof RequestBodyError) throw error
       throw new RequestBodyError("No se pudo leer el cuerpo de la solicitud.", "request_body_unreadable")
     } finally {
+      clearTimeout(deadline)
       try {
         reader.releaseLock()
       } catch {

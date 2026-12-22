@@ -1,5 +1,6 @@
 "use client"
 
+import { searchKey } from "@/lib/encyclopedia/search"
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { ArrowDownToLine, ArrowUpRight, BookOpen, Search } from "lucide-react"
@@ -38,7 +39,7 @@ export const CHAPTER_SLUGS: Record<string, string> = {
   "12": "12-taxonomias-alternativas", "13": "13-investigacion-consolidacion", "14": "14-exodo-brutal",
   "15": "15-reconciliacion-versiones-respaldo", "16": "16-arquitectura-multiuniverso-conocimiento-abierto", "17": "17-hcu-perfiles-reproducibilidad", "18": "18-registro-integracion", "19": "19-secciones-pendientes", "20": "20-anexos-no-canonicos",
 }
-const GITHUB_DOCS = "https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/docs/encyclopedia/"
+const GITHUB_DOCS = "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/blob/main/docs/encyclopedia/"
 export const groups = [
   { id: "foundations", ids: ["00", "01", "02", "03"], titleEs: "Fundamentos y mapa del ecosistema", titleEn: "Foundations and ecosystem map", descriptionEs: "Identidad, alcance y estructura de los espacios de conocimiento.", descriptionEn: "Identity, scope, and structure of the knowledge spaces." },
   { id: "architecture", ids: ["04", "05", "07", "11", "12", "17"], titleEs: "Arquitectura, módulos y gobernanza", titleEn: "Architecture, modules and governance", descriptionEs: "Sistemas técnicos, seguridad, estándares y modelos alternativos.", descriptionEn: "Technical systems, security, standards, and alternative models." },
@@ -51,8 +52,8 @@ export function EncyclopediaLibrary({ locale }: { locale: Locale }) {
   const [query, setQuery] = useState("")
   const [activeGroup, setActiveGroup] = useState<"all" | "methods" | "governance" | "technical">("all")
   const filtered = useMemo(() => chapters.filter((chapter) => {
-    const text = (chapter.id + " " + chapter.title + " " + chapter.description).toLocaleLowerCase(english ? "en" : "es")
-    const matchesQuery = text.includes(query.trim().toLocaleLowerCase(english ? "en" : "es"))
+    const text = searchKey(chapter.id + " " + chapter.title + " " + chapter.description)
+    const matchesQuery = text.includes(searchKey(query))
     const matchesGroup = activeGroup === "all"
       || (activeGroup === "methods" && ["00", "06", "08", "09", "10", "13", "16"].includes(chapter.id))
       || (activeGroup === "governance" && ["05", "12", "14", "15"].includes(chapter.id))
@@ -65,7 +66,7 @@ export function EncyclopediaLibrary({ locale }: { locale: Locale }) {
       <label className="encyclopedia-search">
         <Search aria-hidden="true" />
         <span className="sr-only">{english ? "Search encyclopedia chapters" : "Buscar capítulos de la enciclopedia"}</span>
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={english ? "Search concepts, evidence, governance…" : "Buscar conceptos, evidencia, gobernanza…"} />
+        <input type="search" maxLength={120} aria-label={english ? "Search chapters" : "Buscar capítulos"} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={english ? "Search concepts, evidence, governance…" : "Buscar conceptos, evidencia, gobernanza…"} />
       </label>
       <div className="encyclopedia-filters" role="group" aria-label={english ? "Filter chapters" : "Filtrar capítulos"}>
         {([

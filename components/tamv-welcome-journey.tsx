@@ -169,12 +169,12 @@ export function TamvWelcomeJourney({ locale = "es" }: { locale?: Locale }) {
             </h1>
             <p className={styles.heroLead}>
               {english
-                ? "TAMV connects people, ideas and open technology so research, knowledge and useful projects can grow with territorial context."
-                : "TAMV conecta personas, ideas y tecnología abierta para que la investigación, el conocimiento y los proyectos útiles crezcan con contexto territorial."}
+                ? "Find a research project, meet other creators and share what you learn. For eligible marketplace sales, creators receive 75% of net revenue and TAMV receives 25%."
+                : "Encuentra un proyecto de investigación, conoce a otros creadores y comparte lo que aprendes. En ventas elegibles del mercado, el creador recibe el 75% del ingreso neto y TAMV el 25%."}
             </p>
             <div className={styles.heroActions}>
-              <Link className={styles.primaryButton} href={localizedPath("/ecosistema", locale)}>
-                {english ? "Explore the ecosystem" : "Explorar el ecosistema"} <ArrowUpRight aria-hidden="true" />
+              <Link className={styles.primaryButton} href={signUpHref}>
+                {english ? "Join the community" : "Únete a la comunidad"} <ArrowUpRight aria-hidden="true" />
               </Link>
               <Link className={styles.secondaryButton} href={localizedPath("/guia", locale)}>
                 {english ? "Follow a guided route" : "Seguir una ruta guiada"} <Compass aria-hidden="true" />
@@ -184,7 +184,7 @@ export function TamvWelcomeJourney({ locale = "es" }: { locale?: Locale }) {
               </a>
             </div>
             <p className={styles.microcopy}>
-              {english ? "No technical background needed. Already know you want to contribute?" : "No necesitas experiencia técnica. ¿Ya sabes que quieres participar?"} <Link href={signUpHref}>{english ? "Create a profile" : "Crea tu perfil"}</Link>
+              {english ? "Explore without an account:" : "Explora sin registro:"} <Link href={localizedPath("/ecosistema", locale)}>{english ? "Ecosystem" : "Ecosistema"}</Link> · <Link href={localizedPath("/enciclopedia", locale) + "#evidencia"}>{english ? "Sources and federations" : "Fuentes y federaciones"}</Link>
             </p>
             <ul className={styles.heroPrinciples} aria-label={english ? "Institutional principles" : "Principios institucionales"}>
               {PRINCIPLES.map(({ icon: Icon, es, en }) => (

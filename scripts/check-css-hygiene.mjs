@@ -9,7 +9,7 @@
  *      rules and makes the cascade hard to reason about.
  *   2. Unbalanced braces, which truncate the rest of a stylesheet at runtime.
  *
- * Usage: node scripts/check-css-hygiene.mjs [files...]
+ * Usage: node scripts/check-css-hygiene.mjs [--strict] [files...]
  * Defaults to every CSS file under app/ and components/.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs"
@@ -132,8 +132,13 @@ function auditCss(css) {
   return issues
 }
 
-const targets = process.argv.slice(2).length
-  ? process.argv.slice(2).map((file) => resolve(root, file))
+const files = process.argv.slice(2).filter((arg) => arg !== "--strict")
+if (files.some((file) => file.startsWith("-") || !file.endsWith(".css"))) {
+  console.error("Usage: node scripts/check-css-hygiene.mjs [--strict] [files...]")
+  process.exit(2)
+}
+const targets = files.length
+  ? files.map((file) => resolve(root, file))
   : [...collectCssFiles(resolve(root, "app")), ...collectCssFiles(resolve(root, "components"))]
 
 let total = 0

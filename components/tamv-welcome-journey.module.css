@@ -234,6 +234,7 @@
 }
 
 .heroVisual {
+  animation: heroRise .8s cubic-bezier(.22, .61, .36, 1) .15s both;
   position: relative;
   overflow: hidden;
   margin: 0;
@@ -303,6 +304,9 @@
 .heroPathways a:hover { color: var(--welcome-accent); }
 
 .microcopy a {
+  display: inline-block;
+  padding-block: .4rem;
+  scroll-margin-block: 8rem;
   color: var(--welcome-white);
   font-weight: 700;
   text-underline-offset: 3px;
@@ -347,9 +351,6 @@
 .heroCopy > :nth-child(7) { animation-delay: .3s; }
 .heroCopy > :nth-child(8) { animation-delay: .34s; }
 
-.heroVisual {
-  animation: heroRise .8s cubic-bezier(.22, .61, .36, 1) .15s both;
-}
 
 .intro {
   padding-block: 58px 66px;

@@ -8,7 +8,7 @@ import {
   rejectCrossOrigin,
   requireAgentSessionActor,
 } from "@/lib/agent-session/server";
-import { resolveDoi } from "@/lib/isabella/literary-engine.ts";
+import { LiteraryEngineError, resolveDoi } from "@/lib/isabella/literary-engine.ts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -59,7 +59,7 @@ export async function POST(request: Request): Promise<Response> {
       },
     });
   } catch (error) {
-    const code = error instanceof Error && "code" in error && typeof error.code === "string"
+    const code = error instanceof LiteraryEngineError
       ? error.code
       : "DOI_RESOLUTION_FAILED";
     const status = code === "DOI_INVALID" ? 400 : code === "PROVIDER_TIMEOUT" ? 504 : 502;

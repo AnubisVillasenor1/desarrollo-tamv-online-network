@@ -5,7 +5,25 @@
 **Actualización de investigación y reconciliación:** 3 de diciembre de 2026  
 **Estado:** borrador curado y trazable; requiere revisión editorial y validación automatizada antes de declararse publicación canónica. La edición 0.5.0 incorpora el capítulo 16 y ampliaciones técnicas en todos los capítulos; no cambia la naturaleza declarada, especificada o pendiente de las capacidades descritas.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:085e3538beec04defccbf780a2feab684cc682298b16c04b59f4c9c513edb69c -->
+
+## Catálogo de evidencia · corte del 22 de diciembre de 2026
+
+[Inventario v1](../../data/ecosystem/encyclopedia-snapshot.json) · [Esquema y clasificación](../../lib/encyclopedia/catalog.ts) · [Autoría del proyecto](../../CITATION.cff)
+
+El catálogo de /enciclopedia#evidencia separa 148 repositorios de OsoPanda1 de ocho fichas de archivo. Dos repositorios sin revisión quedan en E0. E1 indica fuente localizada por revisión, sin implicar revisión por pares, autorización, licencia de cada archivo ni despliegue. Los recuentos de archivos corresponden a candidatos del inventario, no al tamaño del repositorio.
+
+- IMPLEMENTED, INTEGRATED y TESTED describen exclusivamente las adaptaciones parciales: integridad y clasificación IKES en [ORION](../../lib/isabella/corpus-provenance.ts) y recomendaciones Guardian en [el núcleo](../../lib/isabella/kernel-input.ts). Ver [evaluación](../../tests/isabella-ml-eval.test.mjs) y [pruebas de capacidades](../../tests/isabella-agent-capability-integration.test.mjs). No equivalen a importar motores completos.
+- DOCUMENTED_ONLY identifica dos contratos OpenAPI externos. UNVERIFIED no afirma equivalencia funcional. NOASSERTION y UNDETECTED no conceden derechos.
+- Las [federaciones](../../config/federations/registry.v2.json) son mandatos. Las [correspondencias históricas](../../config/federations/taxonomy-adapters.v1.json) solo cambian por decisión registrada del mantenedor.
+
+Para reproducir una cita, exportar JSON indicando filtros, fecha, revisión y URL del archivo; distinguir al titular de la cuenta del autor de TAMV. Comparar el SHA-256 de los bytes originales con la ficha. El resumen del inventario usa JSON canónico de TAMV sobre el documento completo, no sobre la selección. Los dos hashes de entrada identifican los CSV del estudio original. No se asigna DOI ni se afirma certificación externa.
+
 ## Propósito
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Esta enciclopedia organiza definiciones, diseños, contratos, implementaciones observables, pruebas, referencias, decisiones y asuntos abiertos de TAMV Online Network y sus proyectos vinculados. Su propósito es permitir que usuarios, autores, investigadores, evaluadores y desarrolladores rastreen el origen de cada afirmación y distingan la visión del proyecto de una capacidad demostrada.
 

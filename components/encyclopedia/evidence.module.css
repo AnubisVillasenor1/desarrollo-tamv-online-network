@@ -1,0 +1,105 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-block: 3rem;
+  scroll-margin-top: 7rem;
+}
+
+.panel {
+  background: #102438;
+  border-radius: 1.25rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: #ecf5ff;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.panel h2 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  line-height: 1.2;
+  margin: .4rem 0 1rem;
+  color: inherit;
+}
+
+.panel small, .panel a {
+  color: #ffcb95;
+  font-weight: 600;
+}
+
+.panel a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.controls, .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.4rem;
+}
+
+.controls label {
+  min-width: 0;
+}
+
+.controls input, .controls select, .actions button, .panel > button {
+  border-radius: .55rem;
+  background: #f5faff;
+  color: #102438;
+  min-height: 44px;
+  border: 1px solid #9eb4cb;
+  font: inherit;
+  padding: .45rem .8rem;
+}
+
+.controls input, .controls select {
+  width: 100%;
+  display: block;
+  margin-top: .35rem;
+}
+
+.actions {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.actions strong {
+  margin-right: auto;
+}
+
+.panel summary, .panel button {
+  cursor: pointer;
+}
+
+.panel summary {
+  padding-block: .75rem;
+}
+
+.panel :focus-visible {
+  outline: 3px solid #ffce8b;
+  outline-offset: 4px;
+}
+
+.cards article {
+  background: #19364f;
+  border: 1px solid #456079;
+  border-radius: .85rem;
+  padding: 1.15rem;
+  min-width: 0;
+}
+
+.cards h3 {
+  font-size: 1.1rem;
+  color: inherit;
+  line-height: 1.4;
+  margin: .6rem 0;
+}
+
+.panel p, .panel code {
+  color: #d4e6f8;
+  font-size: .96rem;
+  white-space: normal;
+}

@@ -2,9 +2,6 @@ import profile from "@/data/ecosystem/osopanda1-profile.json";
 import catalog from "@/data/ecosystem/osopanda1-repos.json";
 import type { Locale } from "@/lib/i18n";
 
-type Profile = typeof profile;
-type Catalog = typeof catalog;
-
 const statusLabel: Record<string, [string, string]> = {
   implemented_partial: ["Implementado parcial", "Partially implemented"],
   documented_partial: ["Documentado parcial", "Partially documented"],
@@ -35,10 +32,10 @@ function clabel(value: string, english: boolean) {
 
 export function EcosystemProfileIngest({ locale }: { locale: Locale }) {
   const english = locale === "en";
-  const p = profile as Profile;
-  const c = catalog as Catalog;
-  const cats = Object.entries(c.byCategory as Record<string, number>).sort((a,b)=>b[1]-a[1]);
-  const recent = [...(c.repos as any[])].sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 18);
+  const p = profile;
+  const c = catalog;
+  const cats = Object.entries(c.byCategory).sort((a,b)=>b[1]-a[1]);
+  const recent = [...c.repos].sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 18);
 
   return (
     <div style={{ display: "grid", gap: 20 }}>
@@ -106,7 +103,7 @@ export function EcosystemProfileIngest({ locale }: { locale: Locale }) {
         <div className="card" style={{ padding: 20 }}>
           <h3 style={{ marginTop: 0 }}>{english ? "Recently updated repos (sample)" : "Repos actualizados recientemente (muestra)"}</h3>
           <ul style={{ margin: 0, paddingLeft: 18 }}>
-            {recent.map((r: any) => (
+            {recent.map((r) => (
               <li key={r.fullName} style={{ marginBottom: 8 }}>
                 <a href={r.url} target="_blank" rel="noreferrer noopener"><code>{r.name}</code></a>
                 <div style={{ fontSize: 12, opacity: 0.8 }}>{r.description || (english ? "(no description)" : "(sin descripción)")} · {clabel(r.category, english)} · {r.updatedAt}</div>
