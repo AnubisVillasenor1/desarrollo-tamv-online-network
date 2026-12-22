@@ -46,3 +46,4 @@ export {
 } from "./api.ts";
 export { runNativeMission } from "./native-mission.ts";
 export type { NativeMissionRecord, NativeMissionRequest, MissionStepRecord } from "./native-mission.ts";
+export { missionToEvidenceNodeInput } from "./native-mission.ts";

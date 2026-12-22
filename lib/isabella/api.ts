@@ -26,6 +26,7 @@ import type { MemoryKind, MemoryStatus } from "../operations/memory.ts";
 import { buildMemoryEntry, MemoryStore, verifyMemoryEntry } from "./mnemos.ts";
 import { assessOperation, federationMap } from "./federation.ts";
 import { runNativeMission } from "./native-mission.ts";
+import { appendMissionRecord, getMissionRecord, listMissionRecords } from "./mission-store.ts";
 import { analyzeCandidate } from "../nanolize/harness.ts";
 import { findArtifact, searchCorpus } from "./orion.ts";
 import { synthesize } from "./sophia.ts";
@@ -949,8 +950,28 @@ export async function handleIsabellaRequest(
       if (!body.ok) return body.response;
       const result = await runNativeMission(body.value, { env, now });
       if (!result.ok) return error(422, result.code, result.message);
+
+      // Idempotent replay by requestId: if same requestId was already persisted, return it.
+      const requestId = result.record.requestId;
+      if (requestId) {
+        const existing = listMissionRecords(env, 100).rows.find((row) => row.record.requestId === requestId);
+        if (existing) {
+          return json(200, { success: existing.record.status !== "blocked", traceId, data: existing.record, replayed: true });
+        }
+      }
+
+      let stored: { seq: number; hash: string; previousHash: string } | null = null;
+      try {
+        const row = appendMissionRecord(result.record, env);
+        stored = { seq: row.seq, hash: row.hash, previousHash: row.previousHash };
+      } catch (cause) {
+        // Persistencia local es best-effort; no ocultamos el error.
+        const code = cause instanceof Error ? cause.message : "MISSION_STORE_ERROR";
+        return error(503, code, "No se pudo persistir el registro de misión.");
+      }
+
       const status = result.record.status === "blocked" ? 422 : 200;
-      return json(status, { success: result.record.status !== "blocked", traceId, data: result.record });
+      return json(status, { success: result.record.status !== "blocked", traceId, data: result.record, stored });
     }
 
     if (method === "GET" && route === "mission/contract") {
@@ -959,15 +980,36 @@ export async function handleIsabellaRequest(
         traceId,
         data: {
           schema: "tamv.isabella.native-mission.contract.v1",
-          durable: false,
-          note: "Contrato nativo: registro auditable/replay-safe compuesto por federacion+hypercore+latido. Durabilidad externa real requiere persistencia en BookPI/evidence graph/MSR y worker/cola desplegado.",
+          durable: "local_append_only_jsonl",
+          note: "Contrato nativo: registro auditable/replay-safe compuesto por federacion+hypercore+latido. Persistencia local append-only (hash chain) para auditoría; durabilidad distribuida real requiere BookPI/evidence graph/MSR + worker/cola desplegado.",
           steps: [
             { name: "federation_assessment", replay: "safe", source: "lib/isabella/federation.ts" },
             { name: "hypercore_preflight", replay: "safe", source: "lib/isabella/hypercore-bridge.ts" },
             { name: "latido_signal", replay: "safe", source: "lib/isabella/latido.ts" },
           ],
+          security: {
+            modelChoosesCode: false,
+            hostShellExposed: false,
+            workspace: "none (no shell/tool execution); hypercore is deterministic local preflight only",
+          },
         },
       });
+    }
+
+    if (method === "GET" && route === "mission/recent") {
+      const reqUrl = new URL(request.url);
+      const limitRaw = Number(reqUrl.searchParams.get("limit") ?? "20");
+      const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(100, Math.floor(limitRaw))) : 20;
+      const listed = listMissionRecords(env, limit);
+      return json(200, { success: true, traceId, data: { ...listed, count: listed.rows.length } });
+    }
+
+    if (method === "GET" && path[0] === "mission" && path[1] && path.length === 2) {
+      const missionId = decodeURIComponent(path[1]);
+      if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(missionId)) return error(400, "INVALID_MISSION_ID");
+      const row = getMissionRecord(missionId, env);
+      if (!row) return error(404, "MISSION_NOT_FOUND");
+      return json(200, { success: true, traceId, data: row });
     }
 
     return error(404, "ISABELLA_ROUTE_NOT_FOUND");

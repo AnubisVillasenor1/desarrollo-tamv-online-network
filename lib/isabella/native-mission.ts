@@ -28,6 +28,8 @@ export interface MissionStepRecord {
 
 export interface NativeMissionRequest {
   missionId?: string;
+  /** Idempotency key del solicitante (replay-safe). */
+  requestId?: string;
   operation: OperationRequest;
   /** Texto a evaluar por HyperCore preflight (determinista/local). */
   preflightText?: string;
@@ -38,6 +40,7 @@ export interface NativeMissionRequest {
 export interface NativeMissionRecord {
   schema: "tamv.isabella.native-mission.v1";
   missionId: string;
+  requestId: string | null;
   createdAt: string;
   finishedAt: string;
   status: "planned" | "blocked" | "review_required";
@@ -64,6 +67,25 @@ export interface NativeMissionRecord {
   recordHash: string;
 }
 
+export function missionToEvidenceNodeInput(record: NativeMissionRecord) {
+  return {
+    kind: "decision" as const,
+    ref: record.missionId,
+    title: `Isabella native mission ${record.status}`,
+    status: record.status === "blocked" ? ("failed" as const) : ("declared" as const),
+    actor: "isabella:native-mission",
+    metadata: {
+      schema: record.schema,
+      requestId: record.requestId,
+      recordHash: record.recordHash,
+      verdict: record.federation.assessment.verdict,
+      hypercoreVerdict: record.hypercore.verdict,
+      latidoCode: record.latido.code,
+      stepDigests: record.steps.map((s) => ({ name: s.name, status: s.status, digest: s.digest })),
+    },
+  };
+}
+
 export interface NativeMissionOptions {
   now?: () => Date;
   env?: Readonly<Record<string, string | undefined>>;
@@ -83,9 +105,10 @@ function textOf(value: unknown, max = MAX_TEXT): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-function missionIdOf(value: unknown, now: Date): string {
+function missionIdOf(value: unknown, now: Date, requestId: string | null): string {
   const given = textOf(value, MAX_MISSION_ID);
   if (given && MISSION_ID_RE.test(given)) return given;
+  if (requestId) return `mission-${sha256Hex(canonicalJson({ requestId, salt: "tamv-native-mission" })).slice(0, 24)}`;
   return `mission-${sha256Hex(canonicalJson({ now: now.toISOString(), salt: "tamv-native-mission" })).slice(0, 24)}`;
 }
 
@@ -106,8 +129,10 @@ export async function runNativeMission(
   const operation = body.operation;
   const preflightText = textOf(body.preflightText) || textOf(asRecord(operation).description) || textOf(asRecord(asRecord(operation).action).action);
   const includeLatido = body.includeLatido === true;
+  const requestIdRaw = textOf(body.requestId, MAX_MISSION_ID);
+  const requestId = requestIdRaw && MISSION_ID_RE.test(requestIdRaw) ? requestIdRaw : null;
   const createdAt = now().toISOString();
-  const missionId = missionIdOf(body.missionId, new Date(createdAt));
+  const missionId = missionIdOf(body.missionId, new Date(createdAt), requestId);
   const steps: MissionStepRecord[] = [];
 
   // 1) Federation / reason-of-state assessment (pure, deterministic).
@@ -126,7 +151,7 @@ export async function runNativeMission(
   });
   if (assessment.verdict === "block" || assessment.scores === null) {
     const finishedAt = now().toISOString();
-    const record = finalizeRecord({ missionId, createdAt, finishedAt, assessment, hypercore: { configured: false, verdict: null, receiptHash: null }, latido: { requested: includeLatido, configured: false, status: null, code: null }, steps, status: "blocked" });
+    const record = finalizeRecord({ missionId, requestId, createdAt, finishedAt, assessment, hypercore: { configured: false, verdict: null, receiptHash: null }, latido: { requested: includeLatido, configured: false, status: null, code: null }, steps, status: "blocked" });
     return { ok: true, record };
   }
 
@@ -210,12 +235,13 @@ export async function runNativeMission(
   const finishedAt = now().toISOString();
   const status: NativeMissionRecord["status"] =
     assessment.verdict === "escalate_human" || assessment.verdict === "restrict" ? "review_required" : "planned";
-  const record = finalizeRecord({ missionId, createdAt, finishedAt, assessment, hypercore, latido, steps, status });
+  const record = finalizeRecord({ missionId, requestId, createdAt, finishedAt, assessment, hypercore, latido, steps, status });
   return { ok: true, record };
 }
 
 function finalizeRecord(input: {
   missionId: string;
+  requestId: string | null;
   createdAt: string;
   finishedAt: string;
   assessment: OperationAssessment;
@@ -228,6 +254,7 @@ function finalizeRecord(input: {
   const base = {
     schema: "tamv.isabella.native-mission.v1" as const,
     missionId: input.missionId,
+    requestId: input.requestId,
     createdAt: input.createdAt,
     finishedAt: input.finishedAt,
     status: input.status,
