@@ -119,7 +119,7 @@ export function redactDiffText(text: string): string {
 
 const SENSITIVE_PATH = /(auth|security|policy|rls|migration|payment|stripe|deploy|workflow)/;
 const LOCKFILE = /package-lock|pnpm-lock|bun\.lock|poetry\.lock/;
-const CREDENTIAL_PATH = /\.env|credentials|id_rsa|\.pem$/;
+const CREDENTIAL_PATH = /\.env|credentials|id_rsa/;
 
 export function assessDiffRisk(file: DiffFile): { risk: DiffRiskLevel; reasons: string[] } {
   const reasons: string[] = [];
@@ -128,7 +128,7 @@ export function assessDiffRisk(file: DiffFile): { risk: DiffRiskLevel; reasons: 
   if (SENSITIVE_PATH.test(path)) reasons.push('sensitive-path');
   if (file.deletions > 300 || file.additions > 500) reasons.push('large-change');
   if (LOCKFILE.test(path)) reasons.push('dependency-lock');
-  if (CREDENTIAL_PATH.test(path)) reasons.push('credential-like-path');
+  if (CREDENTIAL_PATH.test(path) || path.endsWith('.pem')) reasons.push('credential-like-path');
 
   const risk: DiffRiskLevel =
     reasons.includes('possible-secret') || reasons.includes('credential-like-path')

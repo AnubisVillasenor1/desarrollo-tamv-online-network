@@ -194,7 +194,12 @@ async function appendLedger(
     return event;
   } catch (err) {
     const message = err instanceof Error ? err.message : '';
-    const safeReason = /integrity secret|required.*secret/iu.test(message)
+    const normalized = message.toLowerCase();
+    const requiredIndex = normalized.indexOf('required');
+    const secretMissing =
+      normalized.includes('integrity secret') ||
+      (requiredIndex !== -1 && requiredIndex < normalized.lastIndexOf('secret'));
+    const safeReason = secretMissing
       ? 'secreto de integridad no configurado'
       : /permission|RLS|42501/iu.test(message)
         ? 'permiso de almacenamiento denegado'

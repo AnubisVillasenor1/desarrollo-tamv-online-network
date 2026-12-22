@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { spawnSync, execFileSync } from "node:child_process";
+import { constants } from "node:fs";
 import { lstat, open, readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { resolve, sep, join } from "node:path";
 import { tmpdir } from "node:os";
@@ -58,11 +59,7 @@ try {
   for (const relative of files) {
     const path = resolve(root, relative);
     if (path !== root && !path.startsWith(root + sep)) throw new Error("Invalid skill file path: " + relative);
-    const lst = await lstat(path);
-    if (!lst.isFile() || lst.isSymbolicLink() || lst.size === 0) {
-      throw new Error("Missing or invalid installed skill file: " + relative);
-    }
-    const fh = await open(path, "r");
+    const fh = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
     let installedBytes;
     try {
       const st = await fh.stat();

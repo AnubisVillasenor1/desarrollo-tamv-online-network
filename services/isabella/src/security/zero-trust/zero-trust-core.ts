@@ -1464,6 +1464,34 @@ export class ZeroTrustCore extends EventEmitter {
   }
 
   /**
+   * Verifica un dispositivo reclamado. Sin deviceId la petición no reclama dispositivo,
+   * así que no hay nada que verificar.
+   */
+  private async verifyClaimedDevice(
+    identityId: string,
+    deviceId: string | undefined,
+    proof: { challenge: string; response: string } | undefined
+  ): Promise<Device | undefined> {
+    if (!deviceId) return undefined;
+    let device = this.deviceManager
+      .getDevicesForIdentity(identityId)
+      .find((d) => d.id === deviceId);
+    if (!device) throw new Error('DEVICE_NOT_FOUND');
+    if (!proof) throw new Error('DEVICE_PROOF_REQUIRED');
+    const verification = await this.deviceManager.verifyDevice(
+      device.id,
+      proof.challenge,
+      proof.response
+    );
+    if (!verification.valid) throw new Error('DEVICE_VERIFICATION_FAILED');
+    device =
+      this.deviceManager
+        .getDevicesForIdentity(identityId)
+        .find((d) => d.id === deviceId) ?? device;
+    return device;
+  }
+
+  /**
    * Authenticate and authorize a request
    */
   async authenticateAndAuthorize(params: {
@@ -1505,27 +1533,11 @@ export class ZeroTrustCore extends EventEmitter {
     }
 
     // A claimed device must prove possession of its key with the current challenge.
-    let device: Device | undefined;
-    if (params.deviceId) {
-      device = this.deviceManager
-        .getDevicesForIdentity(params.identityId)
-        .find((d) => d.id === params.deviceId);
-      if (!device) throw new Error('DEVICE_NOT_FOUND');
-
-      const proof = params.deviceProof;
-      if (!proof) throw new Error('DEVICE_PROOF_REQUIRED');
-
-      const verification = await this.deviceManager.verifyDevice(
-        device.id,
-        proof.challenge,
-        proof.response
-      );
-      if (!verification.valid) throw new Error('DEVICE_VERIFICATION_FAILED');
-      device =
-        this.deviceManager
-          .getDevicesForIdentity(params.identityId)
-          .find((d) => d.id === params.deviceId) ?? device;
-    }
+    const device = await this.verifyClaimedDevice(
+      params.identityId,
+      params.deviceId,
+      params.deviceProof
+    );
 
     // Create session
     const session: Session = {

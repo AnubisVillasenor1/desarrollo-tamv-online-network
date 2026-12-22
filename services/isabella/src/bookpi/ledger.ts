@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import {
   closeSync,
   existsSync,
+  fstatSync,
   fsyncSync,
   mkdirSync,
   openSync,
@@ -70,17 +71,20 @@ function atomicDurableWrite(path: string, content: string | Uint8Array): void {
 function appendDurableLine(path: string, line: string): void {
   const directory = dirname(path);
   mkdirSync(directory, { recursive: true });
-  const existed = existsSync(path);
   const fd = openSync(path, 'a', 0o600);
   const bytes = Buffer.from(line, 'utf8');
+  let createdNew = false;
   try {
+    // La creación se deduce del descriptor ya abierto: un archivo nuevo mide 0 bytes
+    // antes de escribir la primera línea, sin una comprobación de existencia aparte.
+    createdNew = fstatSync(fd).size === 0;
     writeAll(fd, bytes);
     fsyncSync(fd);
   } finally {
     closeSync(fd);
     bytes.fill(0);
   }
-  if (!existed) syncDirectory(directory);
+  if (createdNew) syncDirectory(directory);
 }
 
 export interface BookPiEventInput {

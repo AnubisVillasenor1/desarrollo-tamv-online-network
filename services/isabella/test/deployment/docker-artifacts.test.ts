@@ -80,6 +80,7 @@ describe("docker compose stack", () => {
     const m = /HEALTHCHECK[\s\S]*?localhost:8080(\/\S*)/.exec(dockerfile);
     expect(m).not.toBeNull();
     const server = readFileSync(fileURLToPath(new URL("../../src/server.ts", import.meta.url)), "utf8");
-    expect(server).toMatch(new RegExp(`app\\.get\\(['"]${(m?.[1] ?? "").replace(/\//g, "\\/")}['"]`));
+    const route = (m?.[1] ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    expect(server).toMatch(new RegExp(`app\\.get\\(['\"]${route}['\"]`));
   });
 });

@@ -33,6 +33,7 @@ import {
 } from './http/error-response';
 import { buildAsset, contentHash, serveAsset, type StaticAsset } from './http/static-assets';
 import express, { type Application, type NextFunction, type Request, type Response } from 'express';
+import rateLimit from 'express-rate-limit';
 import {
   createPublicKey,
   randomUUID,
@@ -574,6 +575,25 @@ const blackoutController = new BlackoutController({
 });
 
 const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
+/**
+ * Límite de tasa global (ventana fija por IP) para TODA la superficie HTTP, incluidas las
+ * rutas estáticas y las registradas desde módulos. Se instala antes de definir cualquier
+ * ruta: los límites finos por ruta (`enforceRateLimit`) siguen aplicándose encima.
+ */
+const globalHttpRateLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: parseDefaultRateLimit(
+    process.env.API_GLOBAL_RATE_LIMIT_PER_MIN ?? process.env.API_DEFAULT_RATE_LIMIT_PER_MIN
+  ),
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: 'RATE_LIMIT_EXCEEDED',
+    scope: 'global-http',
+  },
+});
+app.use(globalHttpRateLimiter);
 /**
  * Compuerta de salida fail-closed sobre las superficies que devuelven texto generado por
  * modelos, agentes o herramientas. Va aquí, antes de registrar cualquier ruta, porque
@@ -1649,6 +1669,37 @@ function enforceRateLimit(
   return true;
 }
 
+/**
+ * Autoriza el uso de un proveedor externo de modelos. La identidad de la API key se
+ * resuelve en el servidor (`res.locals`); el cuerpo de la petición nunca concede acceso.
+ */
+function ensureModelProviderAccess(
+  req: Request,
+  res: Response,
+  apiKeyRecord: { id: string; scopes: readonly string[] } | undefined
+): boolean {
+  if (apiKeyRecord) {
+    if (!apiKeyRecord.scopes.includes('cognition:write')) {
+      res.status(403).json({ success: false, error: 'API_KEY_SCOPE_REQUIRED' });
+      return false;
+    }
+    return enforceRateLimit(req, res, apiKeyCognitionLimiter, `api-key:${apiKeyRecord.id}`);
+  }
+  // Auto may use external providers. Require operator/provider credentials
+  // before any prompt leaves the process; public local fast lanes remain available.
+  if (!authorizeProviderRoute(req, res)) return false;
+  return enforceRateLimit(req, res, publicModelLimiter, 'public-model');
+}
+
+/**
+ * Verifica la cadena de evidencia solo cuando la petición la incluye. El retorno temprano
+ * mantiene la presencia de la cadena fuera de la operación criptográfica.
+ */
+function verifyOptionalEvidenceChain(chain: unknown): boolean | null {
+  if (!chain) return null;
+  return verifyEvidenceChain(chain as Parameters<typeof verifyEvidenceChain>[0]);
+}
+
 // Rate-limit reads and writes across every API route as a bounded per-IP backstop.
 // OPTIONS is exempt inside the middleware so browser CORS preflights remain unaffected.
 app.use(
@@ -2553,38 +2604,38 @@ app.post('/api/v1/cognition/route', async (req, res) => {
   if (res.destroyed && !res.writableEnded)
     requestAbortController.abort(new Error('CLIENT_DISCONNECTED'));
   if (!enforceRateLimit(req, res, publicCognitionLimiter, 'cognition')) return;
+  // Request validation runs before the guarded section and always aborts early, so an
+  // invalid request can never reach the provider authorization branch or the runtime.
+  const body = req.body ?? {};
+  const modelEngine = ['auto', 'sovereign', 'open-science', 'gemini'].includes(body.modelEngine)
+    ? body.modelEngine
+    : 'auto';
+  if (modelEngine !== 'auto' && modelEngine !== 'sovereign' && !authorizeProviderRoute(req, res))
+    return;
+  const history = sanitizePublicHistory(body.history);
+  const input = typeof body.input === 'string' ? body.input.trim() : '';
+  const threat = assessThreat(input);
+  if (threat.level === 'critical') {
+    res.status(403).json({ success: false, error: 'THREAT_BLOCKED', assessment: threat });
+    return;
+  }
+  const focusLens = ['territorial', 'epistemic', 'security', 'governance'].includes(body.focusLens)
+    ? body.focusLens
+    : 'general';
+  if (input.length > 20_000) {
+    res.status(413).json({ success: false, error: 'COGNITIVE_INPUT_SIZE_LIMIT_EXCEEDED' });
+    return;
+  }
+  if (typeof body.memoryQuery === 'string' && body.memoryQuery.trim()) {
+    res.status(403).json({ success: false, error: 'PUBLIC_MEMORY_RETRIEVAL_DISABLED_UNSCOPED' });
+    return;
+  }
+  if (!input) {
+    res.status(400).json({ success: false, error: 'input es requerido' });
+    return;
+  }
   try {
-    const body = req.body ?? {};
-    const modelEngine = ['auto', 'sovereign', 'open-science', 'gemini'].includes(body.modelEngine)
-      ? body.modelEngine
-      : 'auto';
-    if (modelEngine !== 'auto' && modelEngine !== 'sovereign' && !authorizeProviderRoute(req, res))
-      return;
-    const history = sanitizePublicHistory(body.history);
-    const input = typeof body.input === 'string' ? body.input.trim() : '';
-    const threat = assessThreat(input);
-    if (threat.level === 'critical') {
-      res.status(403).json({ success: false, error: 'THREAT_BLOCKED', assessment: threat });
-      return;
-    }
-    const focusLens = ['territorial', 'epistemic', 'security', 'governance'].includes(
-      body.focusLens
-    )
-      ? body.focusLens
-      : 'general';
     const cognitionStartedAt = process.hrtime.bigint();
-    if (input.length > 20_000) {
-      res.status(413).json({ success: false, error: 'COGNITIVE_INPUT_SIZE_LIMIT_EXCEEDED' });
-      return;
-    }
-    if (typeof body.memoryQuery === 'string' && body.memoryQuery.trim()) {
-      res.status(403).json({ success: false, error: 'PUBLIC_MEMORY_RETRIEVAL_DISABLED_UNSCOPED' });
-      return;
-    }
-    if (!input) {
-      res.status(400).json({ success: false, error: 'input es requerido' });
-      return;
-    }
     // Provider calls receive a deterministic, budgeted view; the original sanitized
     // turns remain the public count and cache-key input.
     const contextBudget = budgetConversationHistory(history, chatContextMaxInputTokens, {
@@ -2827,19 +2878,7 @@ app.post('/api/v1/cognition/route', async (req, res) => {
       // the public IP quota. Public request bodies never grant this authority.
       const apiKeyRecord = res.locals.isabellaApiKey as
         { id: string; scopes: readonly string[] } | undefined;
-      if (apiKeyRecord) {
-        if (!apiKeyRecord.scopes.includes('cognition:write')) {
-          res.status(403).json({ success: false, error: 'API_KEY_SCOPE_REQUIRED' });
-          return;
-        }
-        if (!enforceRateLimit(req, res, apiKeyCognitionLimiter, `api-key:${apiKeyRecord.id}`))
-          return;
-      } else {
-        // Auto may use external providers. Require operator/provider credentials
-        // before any prompt leaves the process; public local fast lanes remain available.
-        if (!authorizeProviderRoute(req, res)) return;
-        if (!enforceRateLimit(req, res, publicModelLimiter, 'public-model')) return;
-      }
+      if (!ensureModelProviderAccess(req, res, apiKeyRecord)) return;
       // Free/open inference is the default. Paid or billing-enabled providers are never
       // silently selected by Auto/Open Science; they require an explicit operator opt-in.
       if (modelEngine === 'auto') {
@@ -4689,26 +4728,26 @@ app.get('/api/v1/hsf/status', async (_req, res) => {
 app.post('/api/v1/hsf/invoke', async (req, res) => {
   if (!authorizeApiToken(req, res, 'HSF_API_TOKEN')) return;
   if (!enforceRateLimit(req, res, publicScanLimiter, 'hsf-invoke')) return;
+  const configuredToken = process.env.HSF_API_TOKEN;
+  const authorizationHeader = req.header('authorization') ?? '';
+  const suppliedToken = authorizationHeader.startsWith('Bearer ')
+    ? authorizationHeader.slice(7)
+    : '';
+  if (!configuredToken) {
+    res.status(503).json({ success: false, error: 'HSF_API_TOKEN_NOT_CONFIGURED' });
+    return;
+  }
+  const suppliedTokenBuffer = Buffer.from(suppliedToken);
+  const configuredTokenBuffer = Buffer.from(configuredToken);
+  if (
+    !suppliedToken ||
+    suppliedTokenBuffer.length !== configuredTokenBuffer.length ||
+    !timingSafeEqual(suppliedTokenBuffer, configuredTokenBuffer)
+  ) {
+    res.status(401).json({ success: false, error: 'HSF_AUTHENTICATION_REQUIRED' });
+    return;
+  }
   try {
-    const configuredToken = process.env.HSF_API_TOKEN;
-    const authorizationHeader = req.header('authorization') ?? '';
-    const suppliedToken = authorizationHeader.startsWith('Bearer ')
-      ? authorizationHeader.slice(7)
-      : '';
-    if (!configuredToken) {
-      res.status(503).json({ success: false, error: 'HSF_API_TOKEN_NOT_CONFIGURED' });
-      return;
-    }
-    const suppliedTokenBuffer = Buffer.from(suppliedToken);
-    const configuredTokenBuffer = Buffer.from(configuredToken);
-    if (
-      !suppliedToken ||
-      suppliedTokenBuffer.length !== configuredTokenBuffer.length ||
-      !timingSafeEqual(suppliedTokenBuffer, configuredTokenBuffer)
-    ) {
-      res.status(401).json({ success: false, error: 'HSF_AUTHENTICATION_REQUIRED' });
-      return;
-    }
     const body = req.body ?? {};
     const capabilityId = typeof body.capabilityId === 'string' ? body.capabilityId : '';
     const input = body.input;
@@ -4790,14 +4829,14 @@ app.get('/api/v1/quantum/pennylane/status', async (_req, res) => {
 app.post('/api/v1/quantum/pennylane/execute', async (req, res) => {
   if (!authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
   if (!enforceRateLimit(req, res, publicScanLimiter, 'quantum-execute')) return;
+  const body = req.body ?? {};
+  const circuit = body.circuit;
+  const input = JSON.stringify({ circuit, backend: body.backend, shots: body.shots });
+  if (input.length > 65_536) {
+    res.status(413).json({ success: false, error: 'QUANTUM_CIRCUIT_SIZE_LIMIT_EXCEEDED' });
+    return;
+  }
   try {
-    const body = req.body ?? {};
-    const circuit = body.circuit;
-    const input = JSON.stringify({ circuit, backend: body.backend, shots: body.shots });
-    if (input.length > 65_536) {
-      res.status(413).json({ success: false, error: 'QUANTUM_CIRCUIT_SIZE_LIMIT_EXCEEDED' });
-      return;
-    }
     const principal = createPrincipal({
       id: 'service:quantum-api',
       kind: 'machine',
@@ -5862,14 +5901,14 @@ app.post('/api/v1/litle/attest', (req, res) => {
 
 app.post('/api/v1/litle/verify', (req, res) => {
   if (!enforceRateLimit(req, res, publicScanLimiter, 'litle-verify')) return;
+  const body = req.body ?? {};
+  if (!body.certificate || typeof body.certificate !== 'object') {
+    res.status(400).json({ success: false, error: 'CERTIFICATE_OBJECT_REQUIRED' });
+    return;
+  }
   try {
-    const body = req.body ?? {};
-    if (!body.certificate || typeof body.certificate !== 'object') {
-      res.status(400).json({ success: false, error: 'CERTIFICATE_OBJECT_REQUIRED' });
-      return;
-    }
     const certificateValid = verifyCertificate(body.certificate, bookPiSecret());
-    const evidenceValid = body.evidenceChain ? verifyEvidenceChain(body.evidenceChain) : null;
+    const evidenceValid = verifyOptionalEvidenceChain(body.evidenceChain);
     let id = null;
     try {
       id = typeof body.certificate.litleId === 'string' ? parseAny(body.certificate.litleId) : null;

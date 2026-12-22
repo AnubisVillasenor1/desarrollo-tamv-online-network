@@ -37,7 +37,8 @@ export class RetryExhaustedError extends Error {
 
 export function secureRandom(): number {
   const b = randomBytes(6);
-  return (b.readUIntBE(0, 6) % 2 ** 48) / 2 ** 48;
+  // 48 bits uniformes en [0,1): readUIntBE(0,6) ya está en [0, 2^48), sin módulo.
+  return b.readUIntBE(0, 6) * 2 ** -48;
 }
 
 export function backoffDelay(

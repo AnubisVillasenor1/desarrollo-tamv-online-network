@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { constants } from "node:fs";
 import { lstat, open } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 
@@ -30,11 +31,7 @@ async function readRegularFile(relativePath) {
   if (absolutePath !== skillRoot && !absolutePath.startsWith(skillRoot + sep)) {
     throw new Error("Path escapes skill root: " + relativePath);
   }
-  const lst = await lstat(absolutePath);
-  if (!lst.isFile() || lst.isSymbolicLink() || lst.size === 0) {
-    throw new Error("Expected a non-empty copied regular file: " + relativePath);
-  }
-  const fh = await open(absolutePath, "r");
+  const fh = await open(absolutePath, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     const st = await fh.stat();
     if (!st.isFile() || st.size === 0) {

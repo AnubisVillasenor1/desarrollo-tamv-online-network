@@ -73,7 +73,7 @@ describe("differential privacy", () => {
     for (let i = 0; i < n; i += 1) {
       const x = laplaceNoise(b);
       s += x;
-      s2 += x * x;
+      s2 += x ** 2;
     }
     expect(Math.abs(s / n)).toBeLessThan(0.1);
     expect(Math.abs(s2 / n - 2 * b * b) / (2 * b * b)).toBeLessThan(0.1);

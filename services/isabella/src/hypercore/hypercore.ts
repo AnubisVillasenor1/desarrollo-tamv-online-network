@@ -32,6 +32,7 @@ import {
   HYPERCORE_VERSION,
 } from './types';
 import type {
+  AuthorizationDecision,
   AuthorizationPort,
   CognitiveState,
   EnergyBudget,
@@ -191,6 +192,26 @@ interface FinalizeInput {
   readonly principal: string;
 }
 
+/**
+ * Consulta al puerto de autorización solo cuando la tarea lo exige. Las comprobaciones
+ * previas salen temprano para que la decisión de autorización sea siempre explícita.
+ */
+function resolveAuthorization(
+  dependencies: HyperCoreDependencies,
+  task: HyperCoreTask,
+  versions: CacheVersions,
+  requiresAuthorization: boolean
+): AuthorizationDecision | null {
+  if (!requiresAuthorization) return null;
+  if (!dependencies.authorizer) return null;
+  return dependencies.authorizer({
+    taskId: task.taskId,
+    intent: task.intent,
+    risk: task.risk,
+    policyVersion: versions.policyVersion,
+  });
+}
+
 export function createHyperCore(dependencies: HyperCoreDependencies = {}): HyperCore {
   const cache = dependencies.cache ?? createGovernedSemanticCache();
   const experts = dependencies.experts ?? createDefaultExperts();
@@ -284,11 +305,13 @@ export function createHyperCore(dependencies: HyperCoreDependencies = {}): Hyper
     const reasons: string[] = [];
 
     // Authorization precedes prediction, cache reads and expert execution.
-    // A caller-supplied false flag must never downgrade a high/critical task.
+    // A caller-supplied false flag must never downgrade a high/critical task; the
+    // authorizer is consulted only when policy or the caller requires it.
     const requiresAuthorization =
-      task.requiresAuthorization === true || isCritical(task.risk) || requireAuthDefault;
+      isCritical(task.risk) || requireAuthDefault || task.requiresAuthorization === true;
+    const authorization = resolveAuthorization(dependencies, task, versions, requiresAuthorization);
     if (requiresAuthorization) {
-      if (!dependencies.authorizer) {
+      if (!authorization) {
         reasons.push('AUTHORIZATION_REQUIRED');
         return finalize({
           status: 'ESCALATED',
@@ -308,12 +331,6 @@ export function createHyperCore(dependencies: HyperCoreDependencies = {}): Hyper
           principal,
         });
       }
-      const authorization = dependencies.authorizer({
-        taskId: task.taskId,
-        intent: task.intent,
-        risk: task.risk,
-        policyVersion: versions.policyVersion,
-      });
       if (!authorization.authorized) {
         reasons.push(`AUTHORIZATION_DENIED:${authorization.reason}`);
         return finalize({

@@ -16,7 +16,7 @@ export class ApiKeyCrypto {
   private static readonly ITERATIONS = 100000;
   private static readonly KEYLEN = 64;
   private static readonly DIGEST = 'sha512';
-  private static readonly FORMAT_VERSION = 'v7'; // 7-Layer Format
+  private static readonly FORMAT_VERSION = 'v8'; // PBKDF2 con master key ligada a la sal
 
   /**
    * Genera un prefijo corto para búsquedas e identificación de llave.
@@ -38,9 +38,10 @@ export class ApiKeyCrypto {
   public static hashSecret(secret: string): string {
     const salt = crypto.randomBytes(16).toString('hex');
     const masterKey = secrets.apiKeyHashSecret();
-    const boundSecret = crypto.createHmac('sha512', masterKey).update(secret).digest('hex');
+    // El secreto entra directo al KDF de contraseñas y la master key del servidor se
+    // mezcla en la sal: el hash queda ligado al entorno sin un HMAC intermedio.
     const derivedKey = crypto
-      .pbkdf2Sync(boundSecret, salt, this.ITERATIONS, this.KEYLEN, this.DIGEST)
+      .pbkdf2Sync(secret, `${salt}:${masterKey}`, this.ITERATIONS, this.KEYLEN, this.DIGEST)
       .toString('hex');
     return `${this.FORMAT_VERSION}.${salt}.${derivedKey}`;
   }
@@ -58,9 +59,8 @@ export class ApiKeyCrypto {
       return false;
     }
     const masterKey = secrets.apiKeyHashSecret();
-    const boundSecret = crypto.createHmac('sha512', masterKey).update(secret).digest('hex');
     const computedDerivedKey = crypto
-      .pbkdf2Sync(boundSecret, salt, this.ITERATIONS, this.KEYLEN, this.DIGEST)
+      .pbkdf2Sync(secret, `${salt}:${masterKey}`, this.ITERATIONS, this.KEYLEN, this.DIGEST)
       .toString('hex');
 
     const computedBuf = Buffer.from(computedDerivedKey, 'hex');

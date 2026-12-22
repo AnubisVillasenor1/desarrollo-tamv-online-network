@@ -9,6 +9,7 @@ const TABLE_MAP: Record<string, string> = {
   audit: 'audit_events',
 };
 
+const AUDIT_CHAIN_ITERATIONS = 1000;
 const SQL_IDENTIFIER = /^[a-z_][a-z0-9_]*$/;
 function assertIdentifier(value: string, label: string): string {
   if (!SQL_IDENTIFIER.test(value)) throw toRepositoryError(`Invalid SQL ${label}`, 400);
@@ -212,7 +213,7 @@ export class NeonRepository<T extends object> implements IRepository<T> {
   /** Durable, per-tenant serialized audit append. */
   async audit(entry: AuditEntry): Promise<void> {
     const pool = getPgPool();
-    const { createHash, randomUUID } = await import('node:crypto');
+    const { pbkdf2Sync, randomUUID } = await import('node:crypto');
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
@@ -226,7 +227,15 @@ export class NeonRepository<T extends object> implements IRepository<T> {
       const id = entry.id ?? `audit_${randomUUID().slice(0, 8)}`;
       const details = JSON.stringify(entry.details ?? {});
       const payload = `${id}|${timestamp}|${entry.traceId}|${entry.action}|${entry.resource}|${entry.actor}|${entry.result}|${details}|${entry.severity}|${entry.tenantId}|${previousLogHash}`;
-      const verificationHash = createHash('sha256').update(payload).digest('hex');
+      // Cadena de auditoría: PBKDF2 con el hash anterior como sal. Determinista para
+      // recomputar la cadena y costoso frente a fuerza bruta offline sobre los detalles.
+      const verificationHash = pbkdf2Sync(
+        payload,
+        previousLogHash,
+        AUDIT_CHAIN_ITERATIONS,
+        32,
+        'sha256'
+      ).toString('hex');
       await client.query(
         `INSERT INTO audit_events
           (id, tenant_id, trace_id, correlation_id, actor_ip, actor, action, resource, event, severity, result, details, remediated, verification_hash, previous_log_hash)

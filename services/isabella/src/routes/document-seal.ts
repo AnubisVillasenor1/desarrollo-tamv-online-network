@@ -110,31 +110,31 @@ export function registerDocumentSealRoutes(deps: DocumentSealRouteDeps): void {
   app.post('/api/v1/security/document-seal/verify', async (req, res) => {
     if (!deps.authorizeAdmin(req, res)) return;
     if (!deps.enforceRateLimit(req, res, deps.rateLimiter, 'security-document-seal-verify')) return;
+    const body = (req.body ?? {}) as {
+      manifest?: DocumentSealManifest;
+      contentBase64?: string;
+      publicKeyPem?: string;
+    };
+    if (!body.manifest || typeof body.manifest !== 'object') {
+      res.status(400).json({ success: false, error: 'manifest es requerido' });
+      return;
+    }
+    if (
+      typeof body.publicKeyPem !== 'string' ||
+      !body.publicKeyPem.includes('BEGIN PUBLIC KEY')
+    ) {
+      res.status(400).json({ success: false, error: 'publicKeyPem es requerido (SPKI PEM)' });
+      return;
+    }
+    const bytes = decodeContentBase64(body.contentBase64);
+    if (!bytes) {
+      res.status(400).json({
+        success: false,
+        error: `contentBase64 es requerido (1..${DOCUMENT_SEAL_MAX_BYTES} bytes decodificados)`,
+      });
+      return;
+    }
     try {
-      const body = (req.body ?? {}) as {
-        manifest?: DocumentSealManifest;
-        contentBase64?: string;
-        publicKeyPem?: string;
-      };
-      if (!body.manifest || typeof body.manifest !== 'object') {
-        res.status(400).json({ success: false, error: 'manifest es requerido' });
-        return;
-      }
-      if (
-        typeof body.publicKeyPem !== 'string' ||
-        !body.publicKeyPem.includes('BEGIN PUBLIC KEY')
-      ) {
-        res.status(400).json({ success: false, error: 'publicKeyPem es requerido (SPKI PEM)' });
-        return;
-      }
-      const bytes = decodeContentBase64(body.contentBase64);
-      if (!bytes) {
-        res.status(400).json({
-          success: false,
-          error: `contentBase64 es requerido (1..${DOCUMENT_SEAL_MAX_BYTES} bytes decodificados)`,
-        });
-        return;
-      }
       const report = await deps.verifyDocumentSeal({
         manifest: body.manifest,
         bytes,

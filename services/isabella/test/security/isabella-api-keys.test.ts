@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { scryptSync } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createDefaultApiKeyStore,
@@ -56,7 +56,7 @@ function storedKey(secret: string, id = 'k1'): StoredKey {
     expiresAt: null,
     revokedAt: null,
     lastUsedAt: null,
-    digest: createHash('sha256').update(secret, 'utf8').digest(),
+    digest: scryptSync(secret, 'isabella-api-key-digest', 32, { N: 16384, r: 8, p: 1 }),
   };
 }
 

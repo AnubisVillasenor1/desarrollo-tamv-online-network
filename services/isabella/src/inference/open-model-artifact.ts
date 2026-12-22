@@ -595,6 +595,20 @@ async function resolveInsideRoot(rootDir: string, relativePath: string): Promise
   return realCandidate;
 }
 
+async function readBoundedText(
+  absolutePath: string,
+  maxBytes: number
+): Promise<{ readonly tooLarge: boolean; readonly text: string }> {
+  const handle = await open(absolutePath, 'r');
+  try {
+    const info = await handle.stat();
+    if (info.size > maxBytes) return { tooLarge: true, text: '' };
+    return { tooLarge: false, text: await handle.readFile('utf8') };
+  } finally {
+    await handle.close();
+  }
+}
+
 async function sha256File(file: string): Promise<string> {
   const hash = createHash('sha256');
   for await (const chunk of createReadStream(file)) hash.update(chunk as Buffer);
@@ -845,8 +859,8 @@ export async function inspectModelArtifact(
   if (options.manifestPath) {
     try {
       const manifestPath = await resolveInsideRoot(options.rootDir, options.manifestPath);
-      const manifestInfo = await stat(manifestPath);
-      if (manifestInfo.size > MAX_MANIFEST_BYTES) {
+      const manifestRead = await readBoundedText(manifestPath, MAX_MANIFEST_BYTES);
+      if (manifestRead.tooLarge) {
         findings.push({
           code: 'MANIFEST_TOO_LARGE',
           severity: 'error',
@@ -854,7 +868,7 @@ export async function inspectModelArtifact(
         });
         manifest = { path: options.manifestPath, valid: false };
       } else {
-        const raw = await readFile(manifestPath, 'utf8');
+        const raw = manifestRead.text;
         let parsed: unknown;
         try {
           parsed = JSON.parse(raw);

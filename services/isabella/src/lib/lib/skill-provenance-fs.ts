@@ -6,7 +6,16 @@
  * El escaneo es acotado (archivo por skill, tamaño por archivo, bytes totales):
  * un catálogo externo no puede convertir la verificación en un consumo de memoria.
  */
-import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import {
+  closeSync,
+  fstatSync,
+  openSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+  mkdirSync,
+} from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import {
   computeSkillFingerprint,
@@ -88,16 +97,22 @@ export function scanSkillDirectory(skillDir: string): ScannedSkill | ScanFailure
   let totalBytes = 0;
   for (const path of listing) {
     const source = join(absolute, path);
-    let size = 0;
+    let content = '';
     try {
-      size = statSync(source).size;
+      const fd = openSync(source, 'r');
+      try {
+        const size = fstatSync(fd).size;
+        if (size > MAX_FILE_BYTES) return fail(`${path} excede ${MAX_FILE_BYTES} bytes`);
+        totalBytes += size;
+        if (totalBytes > MAX_TOTAL_BYTES) return fail(`directorio excede ${MAX_TOTAL_BYTES} bytes`);
+        content = readFileSync(fd, 'utf8');
+      } finally {
+        closeSync(fd);
+      }
     } catch {
       return fail(`no se pudo medir ${path}`);
     }
-    if (size > MAX_FILE_BYTES) return fail(`${path} excede ${MAX_FILE_BYTES} bytes`);
-    totalBytes += size;
-    if (totalBytes > MAX_TOTAL_BYTES) return fail(`directorio excede ${MAX_TOTAL_BYTES} bytes`);
-    files.set(path, readFileSync(source, 'utf8'));
+    files.set(path, content);
   }
   if (!files.has(SKILL_FILE)) return fail(`${SKILL_FILE} no apareció en el listado`);
 

@@ -5,6 +5,8 @@ import test from "node:test";
 const home = await readFile(new URL("../components/tamv-institutional-site.tsx", import.meta.url), "utf8");
 const consoleSource = await readFile(new URL("../components/tamv-sovereign-console.tsx", import.meta.url), "utf8");
 const fingerprint = await readFile(new URL("../components/tamv-sovereign-console.tsx", import.meta.url), "utf8");
+const urlTokens = (source) => source.match(/https?:\/\/[^\s"'`<>)]+/g) ?? [];
+const includesUrl = (source, url) => urlTokens(source).some((href) => href.startsWith(url));
 
 test("homepage renders one Living Atlas tree and preserves bilingual institutional chrome", () => {
   assert.match(home, /<TamvNavigationChrome locale=\{locale\} \/>/);

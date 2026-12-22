@@ -1,4 +1,6 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { pbkdf2Sync, randomBytes } from 'node:crypto';
+
+const SESSION_ID_ITERATIONS = 10_000;
 
 export interface SessionMessage {
   readonly role: 'user' | 'assistant';
@@ -107,12 +109,14 @@ export class SessionMemory {
 
 export function deriveSessionId(raw: string | undefined | null, owner = 'public'): string {
   if (typeof raw === 'string' && raw.trim().length > 0) {
-    return createHash('sha256')
-      .update(owner)
-      .update('\u0000')
-      .update(raw.trim())
-      .digest('hex')
-      .slice(0, 32);
+    // Derivación determinista con PBKDF2: el mismo (raw, owner) produce siempre el mismo id.
+    return pbkdf2Sync(
+      raw.trim(),
+      `isabella-session-id:${owner}`,
+      SESSION_ID_ITERATIONS,
+      16,
+      'sha256'
+    ).toString('hex');
   }
   // CSPRNG: un id de sesión anónimo no debe ser predecible (Math.random + Date.now son adivinables).
   return randomBytes(16).toString('hex');
