@@ -1,11 +1,34 @@
 import Link from "next/link"
-import { ChevronDown, X } from "lucide-react"
+import {
+  BookOpen,
+  Building2,
+  ChevronDown,
+  Code2,
+  Compass,
+  GraduationCap,
+  Landmark,
+  PenLine,
+  UserRound,
+  X,
+  type LucideIcon,
+} from "lucide-react"
 import { localizedPath, type Locale } from "@/lib/i18n"
 import {
   isNavigationPathActive,
   navigationLabel,
   type NavigationGroup,
 } from "@/lib/navigation"
+
+const GROUP_ICONS: Readonly<Record<string, LucideIcon>> = {
+  "user-start": Compass,
+  "user-research": BookOpen,
+  "user-create": PenLine,
+  "user-account": UserRound,
+  "organization-companies": Building2,
+  "organization-institutions": Landmark,
+  "organization-academies": GraduationCap,
+  "organization-development": Code2,
+}
 
 type NavigationDrawerProps = {
   side: "left" | "right"
@@ -67,8 +90,13 @@ export function NavigationDrawer({
         {groups.map((group) => {
           const expanded = openGroups.includes(group.id)
           const panelId = `navigation-group-${side}-${group.id}`
+          const activeHere = group.links.some((link) => isNavigationPathActive(pathname, link.href))
+          const GroupIcon = GROUP_ICONS[group.id] ?? Compass
           return (
-            <section className="navigation-accordion" key={group.id}>
+            <section
+              className={`navigation-accordion${activeHere ? " is-active" : ""}`}
+              key={group.id}
+            >
               <h3>
                 <button
                   type="button"
@@ -76,7 +104,11 @@ export function NavigationDrawer({
                   aria-controls={panelId}
                   onClick={() => onToggleGroup(group.id)}
                 >
-                  <span>{locale === "en" ? group.labelEn : group.labelEs}</span>
+                  <span className="navigation-accordion-title">
+                    <GroupIcon aria-hidden="true" />
+                    <span>{locale === "en" ? group.labelEn : group.labelEs}</span>
+                    {activeHere ? <span className="navigation-accordion-active" aria-hidden="true" /> : null}
+                  </span>
                   <ChevronDown aria-hidden="true" />
                 </button>
               </h3>

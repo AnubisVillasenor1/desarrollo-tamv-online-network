@@ -4620,3 +4620,40 @@ body:has(.tamv-origins-page) .isabella-launcher > svg {
 /* La guía de gestos no debe cubrir al usuario, que ahora ocupa el centro del mapa. */
 .hcu-3d-stage .hcu-3d-instructions { top: 17px; bottom: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 460px); }
 @media (max-width: 900px) { .hcu-3d-stage .hcu-3d-instructions { top: auto; bottom: 10px; left: 10px; right: 10px; transform: none; width: auto; max-width: none; } }
+
+/* ISABELLA CERO: one metallic identity (deep black, platinum, electric blue,
+   pearl white, subtle copper) across every route, overriding legacy scoped tints. */
+body .isabella-launcher,
+body:has(.sovereign-hero) .isabella-launcher,
+body:has(.tamv-charter-page) .isabella-launcher,
+body:has(.tamv-origins-page) .isabella-launcher {
+  border-color: rgba(214, 220, 230, .34) !important;
+  background: linear-gradient(135deg, #0b1220 0%, #05070d 54%, #0b1a33 100%) !important;
+  color: #f4f2ed !important;
+  box-shadow: 0 18px 44px rgba(3, 8, 18, .42), 0 0 0 1px rgba(47, 123, 255, .16) inset, 0 1px 0 rgba(255, 255, 255, .16) inset !important;
+}
+
+body .isabella-launcher:hover,
+body:has(.sovereign-hero) .isabella-launcher:hover,
+body:has(.tamv-charter-page) .isabella-launcher:hover,
+body:has(.tamv-origins-page) .isabella-launcher:hover {
+  border-color: rgba(213, 150, 95, .68) !important;
+  background: linear-gradient(135deg, #101a2c 0%, #070b14 54%, #10233f 100%) !important;
+  box-shadow: 0 22px 52px rgba(3, 8, 18, .48), 0 0 0 1px rgba(47, 123, 255, .3) inset, 0 1px 0 rgba(255, 255, 255, .2) inset !important;
+}
+
+body .isabella-launcher-mark svg,
+body:has(.sovereign-hero) .isabella-launcher-mark svg,
+body:has(.tamv-charter-page) .isabella-launcher-mark svg,
+body:has(.tamv-origins-page) .isabella-launcher-mark svg { color: #e7ecf5 !important; }
+
+body .isabella-launcher-name { color: #f4f2ed !important; }
+body .isabella-launcher-name em { color: #d5965f !important; }
+
+body .isabella-launcher-caption,
+body:has(.sovereign-hero) .isabella-launcher-caption,
+body:has(.tamv-charter-page) .isabella-launcher-caption,
+body:has(.tamv-origins-page) .isabella-launcher-caption {
+  border-left-color: transparent !important;
+  color: #aab4c4 !important;
+}

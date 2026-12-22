@@ -1467,11 +1467,18 @@ svg { flex-shrink: 0; }
 .guide-source-note a { color: #f1c7a6; text-underline-offset: 3px; }
 
 .isabella-assistant { position: relative; z-index: 60; }
-.isabella-launcher { position: fixed; right: 24px; bottom: 22px; display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 17px; border: 1px solid #c4916c; background: var(--navy); color: #fffefa; box-shadow: 0 12px 32px rgba(14,34,52,.2); cursor: pointer; }
-.isabella-launcher > svg { width: 18px; height: 18px; color: #e6bd9d; }
-.isabella-launcher > span:nth-of-type(1) { font-size: 13px; font-weight: 700; }
-.isabella-launcher-caption { padding-left: 10px; border-left: 1px solid rgba(255,255,255,.28); color: #d5dde2; font-size: 10px; }
-.isabella-launcher:hover { background: #1c3c58; }
+.isabella-launcher { position: fixed; right: 24px; bottom: 22px; z-index: 70; display: inline-flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 18px 8px 9px; overflow: hidden; border: 1px solid rgba(214,220,230,.34); border-radius: 999px; background: linear-gradient(135deg, #0b1220 0%, #05070d 54%, #0b1a33 100%); color: #f4f2ed; box-shadow: 0 18px 44px rgba(3,8,18,.42), 0 0 0 1px rgba(47,123,255,.16) inset, 0 1px 0 rgba(255,255,255,.16) inset; cursor: pointer; isolation: isolate; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.isabella-launcher::before { position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, transparent 22%, rgba(214,220,230,.22) 46%, rgba(47,123,255,.3) 52%, transparent 72%); background-size: 260% 100%; background-position: 120% 0; content: ""; transition: background-position .8s ease; }
+.isabella-launcher:hover { transform: translateY(-2px); border-color: rgba(213,150,95,.68); box-shadow: 0 22px 52px rgba(3,8,18,.48), 0 0 0 1px rgba(47,123,255,.3) inset, 0 1px 0 rgba(255,255,255,.2) inset; }
+.isabella-launcher:hover::before { background-position: -40% 0; }
+.isabella-launcher:active { transform: translateY(0); }
+.isabella-launcher:focus-visible { outline: 3px solid #d5965f; outline-offset: 4px; }
+.isabella-launcher-mark { position: relative; display: grid; width: 42px; height: 42px; flex: none; place-items: center; border: 1px solid rgba(214,220,230,.4); border-radius: 50%; background: radial-gradient(circle at 32% 28%, #2f7bff 0%, #0f2d63 44%, #05070d 80%); box-shadow: 0 0 0 1px rgba(47,123,255,.24), 0 6px 16px rgba(3,8,18,.45); }
+.isabella-launcher-mark svg { width: 18px; height: 18px; color: #e7ecf5; }
+.isabella-launcher-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.isabella-launcher-name { color: #f4f2ed; font-size: 12px; font-weight: 800; letter-spacing: .14em; line-height: 1.1; }
+.isabella-launcher-name em { color: #d5965f; font-style: normal; font-weight: 800; }
+.isabella-launcher-caption { color: #aab4c4; font-size: 9.5px; font-weight: 600; letter-spacing: .04em; line-height: 1.2; }
 .isabella-dialog { position: fixed; inset: auto 24px 90px auto; width: min(430px, calc(100vw - 36px)); max-width: none; max-height: calc(100dvh - 120px); margin: 0; padding: 0; overflow: visible; border: 0; background: transparent; color: var(--ink); }
 .isabella-dialog::backdrop { background: rgba(12,27,40,.32); backdrop-filter: blur(2px); }
 .isabella-panel { display: flex; max-height: min(700px, calc(100dvh - 120px)); flex-direction: column; overflow: hidden; border: 1px solid #d6d2c8; background: var(--white); box-shadow: 0 20px 60px rgba(14,34,52,.22); }
@@ -1540,8 +1547,9 @@ svg { flex-shrink: 0; }
   .open-science-card { min-height: 0; }
   .guide-benefits { margin-top: 28px; padding: 21px 17px; }
   .guide-benefits-heading > svg { width: 20px; height: 20px; }
-  .isabella-launcher { right: 14px; bottom: 14px; min-height: 48px; padding: 0 13px; }
-  .isabella-launcher-caption { padding-left: 8px; }
+  .isabella-launcher { right: 14px; bottom: 14px; width: 56px; height: 56px; min-height: 0; justify-content: center; gap: 0; padding: 0; border-radius: 50%; }
+  .isabella-launcher-mark { width: 40px; height: 40px; }
+  .isabella-launcher-copy { display: none; }
   .isabella-dialog { inset: auto 8px 74px; width: auto; max-height: calc(100dvh - 94px); }
   .isabella-panel { max-height: calc(100dvh - 94px); }
   .isabella-transcript { min-height: 190px; }
@@ -3058,7 +3066,7 @@ body {
 .tamv-start-tour-action:hover { border-color: #704426; background: #ecd8c6; }
 .tamv-start-tour-action svg { width: 15px; height: 15px; }
 .tamv-start-tour-controls { display: grid; grid-template-columns: minmax(130px, auto) 1fr minmax(190px, auto); gap: 12px; align-items: center; margin-top: 28px; padding-top: 22px; border-top: 1px solid #d4dad8; }
-.tamv-start-tour-controls > span { color: #5a6a74; font: 700 12px/1 var(--mono); text-align: center; }
+.tamv-start-tour-status { display: flex; align-items: center; justify-content: center; gap: 10px; color: #5a6a74; font: 700 12px/1 var(--mono); text-align: center; }
 .tamv-start-tour-controls button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
 .tamv-start-tour-controls button svg { width: 16px; height: 16px; }
 .tamv-start-tour-secondary { border: 1px solid #b9c5c8; background: #fffefa; color: #344f60; }
@@ -3111,7 +3119,7 @@ body {
   .tamv-start-tour-progress { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tamv-start-tour-progress button { min-height: 56px; }
   .tamv-start-tour-controls { grid-template-columns: 1fr 1fr; }
-  .tamv-start-tour-controls > span { grid-column: 1 / -1; grid-row: 1; }
+  .tamv-start-tour-status { grid-column: 1 / -1; grid-row: 1; }
   .tamv-start-tour-aside { grid-template-columns: 1fr; }
   .tamv-start-tour-storage { grid-column: auto; }
 }
@@ -6334,3 +6342,33 @@ a.orcid-id-badge:focus-visible { border-bottom-color: currentColor; }
 @media (prefers-reduced-motion: reduce) {
   .section-audio-guide * { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* Tutorial: progressive route progress, resume banner and skip control. */
+.tamv-start-tour-resume { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; padding: 11px 13px; border: 1px solid #b9d0c4; border-radius: 10px; background: #edf6f1; color: #1d4a3a; }
+.tamv-start-tour-resume > svg { width: 17px; height: 17px; flex: none; color: #176c68; }
+.tamv-start-tour-resume p { flex: 1; margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+.tamv-start-tour-resume button { min-height: 34px; padding: 6px 10px; border: 1px solid #a9c4b6; border-radius: 8px; background: #fffefa; color: #1d4a3a; font-size: 11px; font-weight: 700; cursor: pointer; }
+.tamv-start-tour-meter { margin-top: 22px; }
+.tamv-start-tour-meter-copy { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: #415a6b; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.tamv-start-tour-meter-copy strong { color: #142a3b; font: 700 13px/1 var(--mono); letter-spacing: 0; }
+.tamv-start-tour-meter-track { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: #e3e9e8; }
+.tamv-start-tour-meter-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #176c68, #2f7bff 70%, #c6a257); transition: width .35s ease; }
+.tamv-start-goals button { position: relative; }
+.tamv-start-goal-check { position: absolute; top: 10px; right: 10px; width: 15px; height: 15px; padding: 2px; border-radius: 50%; background: #176c68; color: #fffefa !important; }
+.tamv-start-goals button.is-complete:not(.is-active) { border-color: #a9c4b6; }
+.tamv-start-tour-progress li.is-done button > span { border-color: #176c68; background: #176c68; color: #fffefa; }
+.tamv-start-tour-hint { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; padding: 10px 12px; border: 1px dashed #c7d2d3; border-radius: 10px; color: #415a6b; font-size: 12.5px; line-height: 1.55; }
+.tamv-start-tour-hint svg { width: 15px; height: 15px; margin-top: 2px; flex: none; color: #176c68; }
+.tamv-start-tour-hint strong { color: #142a3b; }
+.tamv-start-tour-notice { margin: 16px 0 0; padding: 10px 12px; border-left: 3px solid #176c68; background: #eff6f3; color: #28495c; font-size: 12.5px; line-height: 1.55; }
+.tamv-start-tour-controls .tamv-start-tour-skip { min-height: 36px; padding: 6px 10px; border: 0; background: transparent; color: #415a6b; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.tamv-start-tour-controls .tamv-start-tour-skip:hover:not(:disabled) { color: #176c68; filter: none; }
+.tamv-start-tour-controls .tamv-start-tour-skip svg { width: 14px; height: 14px; }
+.tamv-start-tour-resume button:focus-visible,
+.tamv-start-tour-controls .tamv-start-tour-skip:focus-visible { outline: 3px solid #b47442; outline-offset: 3px; }
+@media (max-width: 720px) {
+  .tamv-start-tour-controls { grid-template-columns: 1fr; }
+  .tamv-start-tour-status { order: 3; }
+  .tamv-start-tour-controls .tamv-start-tour-next { order: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .tamv-start-tour-meter-fill { transition: none; } }
