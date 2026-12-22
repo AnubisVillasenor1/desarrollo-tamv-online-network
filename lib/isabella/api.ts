@@ -25,6 +25,7 @@ import {
 import type { MemoryKind, MemoryStatus } from "../operations/memory.ts";
 import { buildMemoryEntry, MemoryStore, verifyMemoryEntry } from "./mnemos.ts";
 import { assessOperation, federationMap } from "./federation.ts";
+import { runNativeMission } from "./native-mission.ts";
 import { analyzeCandidate } from "../nanolize/harness.ts";
 import { findArtifact, searchCorpus } from "./orion.ts";
 import { synthesize } from "./sophia.ts";
@@ -941,6 +942,32 @@ export async function handleIsabellaRequest(
       const result = await latidoToyRun({ steps, seed }, { env });
       if (!result.ok) return error(result.status, result.code);
       return json(200, { success: true, traceId, data: result.data });
+    }
+
+    if (method === "POST" && route === "mission/plan") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      const result = await runNativeMission(body.value, { env, now });
+      if (!result.ok) return error(422, result.code, result.message);
+      const status = result.record.status === "blocked" ? 422 : 200;
+      return json(status, { success: result.record.status !== "blocked", traceId, data: result.record });
+    }
+
+    if (method === "GET" && route === "mission/contract") {
+      return json(200, {
+        success: true,
+        traceId,
+        data: {
+          schema: "tamv.isabella.native-mission.contract.v1",
+          durable: false,
+          note: "Contrato nativo: registro auditable/replay-safe compuesto por federacion+hypercore+latido. Durabilidad externa real requiere persistencia en BookPI/evidence graph/MSR y worker/cola desplegado.",
+          steps: [
+            { name: "federation_assessment", replay: "safe", source: "lib/isabella/federation.ts" },
+            { name: "hypercore_preflight", replay: "safe", source: "lib/isabella/hypercore-bridge.ts" },
+            { name: "latido_signal", replay: "safe", source: "lib/isabella/latido.ts" },
+          ],
+        },
+      });
     }
 
     return error(404, "ISABELLA_ROUTE_NOT_FOUND");

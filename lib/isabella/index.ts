@@ -44,3 +44,5 @@ export {
   CORPUS_CACHE_TTL_MS,
   type IsabellaApiOptions,
 } from "./api.ts";
+export { runNativeMission } from "./native-mission.ts";
+export type { NativeMissionRecord, NativeMissionRequest, MissionStepRecord } from "./native-mission.ts";
