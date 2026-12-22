@@ -32,6 +32,7 @@ import { tinaRouteCognitive } from "./cognitive/tina-router.ts";
 import { cognitiveDecisionToBookpiEvidence } from "./cognitive/bookpi-adapter.ts";
 import { getNativeCognitiveCapabilities } from "./cognitive/capabilities.ts";
 import { HAAL, PolicyAuthority, EvidenceJournal, detect as detectHAAL } from "./haal/core.ts";
+import { haalExecutionToBookpiEvidence } from "./haal/bookpi-adapter.ts";
 import { analyzeCandidate } from "../nanolize/harness.ts";
 import { findArtifact, searchCorpus } from "./orion.ts";
 import { synthesize } from "./sophia.ts";
@@ -1096,7 +1097,14 @@ export async function handleIsabellaRequest(
       if (!isRecord(body.value)) return error(422, "INVALID_HAAL_REQUEST");
       try {
         const result = await haal.execute(body.value.request, body.value.policy, body.value.question);
-        return json(200, { success: true, traceId, data: result });
+        const req = isRecord(body.value.request) ? body.value.request : {};
+        const bookpiEvidence = haalExecutionToBookpiEvidence(result, {
+          traceId: typeof req.traceId === "string" ? req.traceId : traceId,
+          federation: typeof req.federation === "string" ? req.federation : "unknown",
+          runtime: typeof req.runtime === "string" ? req.runtime : "unknown",
+          operation: typeof req.operation === "string" ? req.operation : "unknown",
+        });
+        return json(200, { success: true, traceId, data: { ...result, bookpiEvidence } });
       } catch (cause) {
         const code = cause instanceof Error && "code" in cause ? String((cause as { code: unknown }).code) : "HAAL_ERROR";
         const status = cause instanceof Error && "status" in cause ? Number((cause as { status: unknown }).status) || 400 : 400;
