@@ -867,6 +867,92 @@ paths:
           description: Rate limit exceeded.
         "503":
           description: Local corpus unavailable.
+  /api/v1/isabella/mission/contract:
+    get:
+      operationId: getIsabellaMissionContract
+      tags: [Isabella]
+      summary: Native mission harness contract
+      description: Declares the TAMV-native mission contract (federation + hypercore + LATIDO signal), replay policy and security limits. No execution.
+      responses:
+        "200":
+          description: Mission contract.
+  /api/v1/isabella/mission/plan:
+    post:
+      operationId: planIsabellaNativeMission
+      tags: [Isabella]
+      summary: Plan/evaluate a native Isabella mission
+      description: Runs deterministic reason-of-state (federation), optional HyperCore preflight and optional LATIDO health signal. Persists an append-only local hash-chained record; idempotent by requestId. No external side effects beyond local store.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Mission planned/review_required.
+        "422":
+          description: Mission blocked or invalid.
+        "503":
+          description: Local mission store unavailable.
+  /api/v1/isabella/mission/recent:
+    get:
+      operationId: listRecentIsabellaMissions
+      tags: [Isabella]
+      summary: List recent native mission records
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        "200":
+          description: Recent mission rows and integrity status.
+  /api/v1/isabella/cognitive/capabilities:
+    get:
+      operationId: getIsabellaCognitiveCapabilities
+      tags: [Isabella]
+      summary: Native cognitive capabilities contract
+      description: Declares deterministic/provider cognitive capabilities, fail-closed status, and that model output never authorizes actions.
+      responses:
+        "200":
+          description: Capability manifest.
+  /api/v1/isabella/cognitive/decision:
+    post:
+      operationId: runIsabellaCognitiveDecision
+      tags: [Isabella]
+      summary: Run deterministic cognitive decision (fail-closed)
+      description: Validates request/images and evaluates choice/noul/score deterministically. No model inference by default; model output is never authorization. Returns BookPI evidence adapter payload.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Decision record (non-authorizing) + BookPI evidence.
+        "422":
+          description: Invalid request or invalid image.
+  /api/v1/isabella/cognitive/tina-plan:
+    post:
+      operationId: planIsabellaTinaCognitive
+      tags: [Isabella]
+      summary: TINA-gated cognitive plan
+      description: Runs mission/federation gate first, then deterministic cognitive decision. Fail-closed; no model inference by default; no action authorization.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Plan allowed (decision ready, non-authorizing).
+        "422":
+          description: Blocked/invalid/decision errors.
   /api/health:
     get:
       operationId: getApplicationHealth

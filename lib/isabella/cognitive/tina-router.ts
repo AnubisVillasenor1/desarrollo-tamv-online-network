@@ -1,12 +1,15 @@
 ﻿import { runCognitiveDecision, type CognitiveEngineOptions, type CognitiveDecisionRecord } from "./engine.ts";
-import { runNativeMission } from "../native-mission.ts";
+import { runNativeMission, type NativeMissionRecord } from "../native-mission.ts";
+import { cognitiveDecisionToBookpiEvidence } from "./bookpi-adapter.ts";
 
 export interface TinaCognitivePlan {
   schema: "tamv.tina.cognitive-plan.v1";
   allowed: boolean;
   reason: string;
   missionStatus: "planned" | "blocked" | "review_required" | null;
+  mission: NativeMissionRecord | null;
   decision: CognitiveDecisionRecord | null;
+  bookpiEvidence: ReturnType<typeof cognitiveDecisionToBookpiEvidence> | null;
 }
 
 export async function tinaRouteCognitive(
@@ -41,21 +44,24 @@ export async function tinaRouteCognitive(
   }, { now: options.now, env: options.env });
 
   if (!mission.ok) {
-    return { schema: "tamv.tina.cognitive-plan.v1", allowed: false, reason: "MISSION_INVALID", missionStatus: null, decision: null };
+    return { schema: "tamv.tina.cognitive-plan.v1", allowed: false, reason: "MISSION_INVALID", missionStatus: null, mission: null, decision: null, bookpiEvidence: null };
   }
   if (mission.record.status === "blocked") {
-    return { schema: "tamv.tina.cognitive-plan.v1", allowed: false, reason: "MISSION_BLOCKED", missionStatus: mission.record.status, decision: null };
+    return { schema: "tamv.tina.cognitive-plan.v1", allowed: false, reason: "MISSION_BLOCKED", missionStatus: mission.record.status, mission: mission.record, decision: null, bookpiEvidence: null };
   }
 
   const decision = await runCognitiveDecision(rawInput, options);
   if (!decision.ok) {
-    return { schema: "tamv.tina.cognitive-plan.v1", allowed: false, reason: decision.code, missionStatus: mission.record.status, decision: null };
+    return { schema: "tamv.tina.cognitive-plan.v1", allowed: false, reason: decision.code, missionStatus: mission.record.status, mission: mission.record, decision: null, bookpiEvidence: null };
   }
+  const bookpiEvidence = cognitiveDecisionToBookpiEvidence(decision.record);
   return {
     schema: "tamv.tina.cognitive-plan.v1",
     allowed: decision.record.errors.length === 0,
     reason: decision.record.errors.length === 0 ? "DECISION_READY_NON_AUTHORIZING" : "DECISION_HAS_ERRORS",
     missionStatus: mission.record.status,
+    mission: mission.record,
     decision: decision.record,
+    bookpiEvidence,
   };
 }

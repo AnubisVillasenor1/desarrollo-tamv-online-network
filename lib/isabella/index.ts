@@ -47,3 +47,4 @@ export {
 export { runNativeMission } from "./native-mission.ts";
 export type { NativeMissionRecord, NativeMissionRequest, MissionStepRecord } from "./native-mission.ts";
 export { missionToEvidenceNodeInput } from "./native-mission.ts";
+export * from "./cognitive/index.ts";

@@ -30,6 +30,7 @@ import { appendMissionRecord, getMissionRecord, listMissionRecords } from "./mis
 import { runCognitiveDecision } from "./cognitive/engine.ts";
 import { tinaRouteCognitive } from "./cognitive/tina-router.ts";
 import { cognitiveDecisionToBookpiEvidence } from "./cognitive/bookpi-adapter.ts";
+import { getNativeCognitiveCapabilities } from "./cognitive/capabilities.ts";
 import { analyzeCandidate } from "../nanolize/harness.ts";
 import { findArtifact, searchCorpus } from "./orion.ts";
 import { synthesize } from "./sophia.ts";
@@ -1030,6 +1031,10 @@ export async function handleIsabellaRequest(
       const plan = await tinaRouteCognitive(body.value, { now, env, allowInference: false });
       const status = plan.allowed ? 200 : 422;
       return json(status, { success: plan.allowed, traceId, data: plan });
+    }
+
+    if (method === "GET" && route === "cognitive/capabilities") {
+      return json(200, { success: true, traceId, data: getNativeCognitiveCapabilities() });
     }
 
     return error(404, "ISABELLA_ROUTE_NOT_FOUND");
