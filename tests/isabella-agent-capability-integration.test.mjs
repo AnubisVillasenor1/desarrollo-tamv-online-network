@@ -164,3 +164,40 @@ test("capability policy fails closed for identity, scope, rollout, approval and 
     approvalGranted: true,
   }).reasonCode, "ENVIRONMENT_NOT_ALLOWED");
 });
+
+test("ORION rejects malformed filters and client authority instead of expanding a search", async () => {
+  for (const bad of [{ scopes: [42] }, { tags: ["a", "a"] }, { limit: 21 }, { query: "" }, { governancePassed: true }]) {
+    const request = new Request("http://localhost/api/v1/isabella/orion/search", {
+      method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ query: "BookPI", ...bad }),
+    });
+    const response = await handleIsabellaRequest(request, ["orion", "search"], { env, corpus });
+    assert.equal(response.status, 422);
+  }
+});
+
+test("authenticated kernel validates telemetry and returns advisory Guardian modes only", async () => {
+  async function call(body, route = "kernel/aesthetic", authorized = true) {
+    return handleIsabellaRequest(new Request("http://localhost/api/v1/isabella/" + route, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...(authorized ? { authorization: "Bearer " + token } : {}) },
+      body: JSON.stringify(body),
+    }), route.split("/"), { env, corpus });
+  }
+  const metrics = { errorRate: 0, latencyMs: 20 };
+  const load = { cpuLoad: 0.8, requestPerSecond: 1000, latencyP95: 2000 };
+  assert.equal((await call({ metrics }, "kernel/aesthetic", false)).status, 401);
+  assert.equal((await (await call({ metrics })).json()).data.guardian, undefined);
+  for (const [patch, mode] of [[{}, "NORMAL"], [{ cpuLoad: 0.9 }, "SAFE"], [{ latencyP95: 2001, cpuLoad: 1 }, "EMERGENCY"]]) {
+    const { data } = await (await call({ metrics: { ...metrics, load: { ...load, ...patch } } })).json();
+    assert.equal(data.guardian.mode, mode);
+    assert.equal(data.guardian.grantsAuthority, false);
+  }
+  for (const invalid of [{ load: {} }, { errorRate: -1 }, { action: "allow" }, { load: { ...load, cpuLoad: 2 } }]) {
+    assert.equal((await call({ metrics: { ...metrics, ...invalid } })).status, 422);
+  }
+  const node = { nodeId: "n", online: true, capacity: 1 };
+  assert.equal((await call({ nodes: [node, node] }, "kernel/mesh")).status, 422);
+  assert.equal((await call({ nodes: [null] }, "kernel/resonance")).status, 422);
+  assert.equal((await call({ nodes: [{ id: "x", agent: "a", capability: "c", risk: "unknown" }] }, "pipeline/plan")).status, 422);
+});

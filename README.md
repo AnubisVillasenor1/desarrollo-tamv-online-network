@@ -35,7 +35,87 @@ Este README describe el estado del código en este repositorio. **Código presen
 - [Contribución](CONTRIBUTING.md)
 - [Política de seguridad](SECURITY.md)
 - [Licencias y atribución](LICENSES.md)
-- [Servidor MCP de investigación alphaXiv](docs/operations/mcp-alphaxiv.md)
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a3e8551a22c5b8c0373d7d9afd90fa8c04d70ac9d8c79275975a55d8159155f7 -->
+
+- [Servidor MCP de investigación alphaXiv](docs/mcp/alphaxiv-mcp-bridge.md)
+- [Enciclopedia técnica](docs/encyclopedia/README.md)
+- [Observatorio HCU](docs/architecture/hcu-observatory-v2.md): la aplicación combina datos públicos de PostgreSQL y un perfil de simulación. El mapa institucional usa el corpus independiente de `graph.js`.
+
+El software original se ofrece bajo Apache-2.0. La documentación propia usa CC BY 4.0. Los materiales de terceros conservan sus avisos y condiciones.
+
+## Estado funcional según el registro versionado
+
+<!-- functional-status:start -->
+Revisado el 2026-12-18. **53 funciones**: 41 construidas (**77 %**), de ellas 8 comprobadas en un servidor local (**15 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+
+| Estado | Funciones | % |
+|---|---:|---:|
+| Comprobada en un servidor local | 8 | 15 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 16 | 30 % |
+| Implementada, requiere configurar un servicio externo | 17 | 32 % |
+| Parcial | 5 | 9 % |
+| No implementada | 7 | 13 % |
+
+| Área | Función | Estado | Evidencia |
+|---|---|---|---|
+| Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |
+| Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |
+| Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
+| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
+| Cuentas | Recuperación de contraseña y verificación de correo | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/account-settings-recovery-contract.test.mjs; tests/auth-runtime-config.test.mjs; tests/auth-mail.test.mjs` |
+| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
+| Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
+| Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
+| Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |
+| Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |
+| Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |
+| Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |
+| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |
+| Isabella ML | ML nativo: entrenamiento supervisado con consentimiento verificado | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/train; tests/isabella-native-ml.test.mjs; tests/isabella-native-ml-api-contract.test.mjs` |
+| Isabella ML | ML nativo: aprobación humana y registro de artefactos | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/models/[id]/approve; tests/isabella-native-ml.test.mjs` |
+| Isabella ML | MLOps: registro gobernado con AIBOM SPDX 3.0 firmado Ed25519 | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/registry; lib/isabella/aibom-generator.ts; tests/isabella-aibom.test.mjs; tests/isabella-mlops-governance.test.mjs` |
+| Isabella ML | MLOps: promoción con quórum heptafederado F1–F7 | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/models/[id]/promote; scripts/isabella-hepta-vote.mjs; tests/isabella-hepta-vote.test.mjs` |
+| Isabella ML | MLOps: detección de drift KS/PSI/MMD y cuarentena automática | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/drift; lib/isabella/drift-detector.ts; tests/isabella-mlops-governance.test.mjs; tests/isabella-mlops-runtime.test.mjs` |
+| Isabella ML | MLOps: cola durable con leases, fencing y dead-letter | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/jobs; lib/isabella/mlops-worker.ts; tests/isabella-ml-worker.test.mjs` |
+| Isabella ML | MLOps: inferencia gobernada con ecuación ALLOW y recibos encadenados | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/predict; lib/isabella/policy-evaluator.ts; tests/isabella-mlops-runtime.test.mjs` |
+| Isabella ML | MLOps: worker durable de trabajos ML | Implementada, requiere configurar un servicio externo | `scripts/isabella-ml-worker.mjs; tests/isabella-ml-worker.test.mjs` |
+| Isabella ML | MLOps: compuerta SVP de ejecución y auditoría AST | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/svp-execution-gate.ts; tests/isabella-svp-gate.test.mjs; tests/isabella-static-audit.test.mjs` |
+| Isabella ML | ILWP: marca de agua criptográfica de documentos y verificación | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/watermark.ts; scripts/isabella-watermark.mjs; tests/isabella-mlops-runtime.test.mjs` |
+| Isabella ML | MSR v2: inferencia gobernada de Isabella | Implementada, requiere configurar un servicio externo | `app/api/v2/msr/isabella; tests/isabella-mlops-runtime.test.mjs` |
+| Isabella ML | MSR v2: verificación de documentos con marca de agua ILWP | Implementada, requiere configurar un servicio externo | `app/api/v2/msr/verify-document; tests/isabella-mlops-runtime.test.mjs` |
+| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |
+| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |
+| Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |
+| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |
+| Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |
+| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |
+| Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |
+| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |
+| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |
+| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |
+| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |
+| Plataforma | Social Relay | Parcial | `app/api/social-relay` |
+| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |
+| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |
+| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |
+| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |
+| Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Parcial | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates` |
+| Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Parcial | `migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks` |
+| Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
+| Conocimiento | Archivo documental consultable (índice, búsqueda, duplicados y candidatos canónicos) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `app/archivo/page.tsx; app/api/public/document-archive; tests/document-archive.test.mjs` |
+| Conocimiento | Atlas vivo: clasificación de repositorios, relaciones y deuda canónica | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/atlas/*; app/api/public/atlas-live; app/atlas; tests/live-atlas.test.mjs` |
+| Infraestructura | Instantánea del orquestador (configuración IA, evidencia federada, economía) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/operations/orchestrator-snapshot.ts; app/api/v1/observability/orchestrator; tests/orchestrator-snapshot.test.mjs` |
+<!-- functional-status:end -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Qué contiene el repositorio
 

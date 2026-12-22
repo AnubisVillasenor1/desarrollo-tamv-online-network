@@ -100,6 +100,7 @@ export interface OrionGap {
 }
 
 export interface OrionOutput {
+  provenance: ReturnType<typeof import("./corpus-provenance.ts").retrievalEvidence>;
   query: string;
   artifacts: OrionArtifact[];
   relations: OrionRelation[];

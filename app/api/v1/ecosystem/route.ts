@@ -1,6 +1,6 @@
 import { getPublicEcosystemCatalog } from "../../../../lib/ecosystem/registry.ts";
 
-import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
+import { enforceReadOnlyRateLimit } from "../../../../lib/rate-limit/read-only.ts";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

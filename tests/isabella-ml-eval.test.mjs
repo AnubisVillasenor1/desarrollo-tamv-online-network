@@ -73,3 +73,21 @@ test("loadCorpus revalidates by TTL and mtime, fail-closed on invalid reload", (
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("ORION binds sections to the manifest without granting authority from query terms", async () => {
+  const { parseCorpus } = await import("../lib/isabella/corpus-provenance.ts");
+  const section = corpus.documents[0];
+  const sample = { ...corpus, documents: [section] };
+  assert.ok(parseCorpus(sample));
+  for (const documents of [
+    [section, section], [{ ...section, text: section.text + "!" }],
+    [{ ...section, path: "../bad" }], [{ ...section, path: "unlisted.md" }],
+  ]) assert.equal(parseCorpus({ ...sample, documents }), null);
+  assert.equal(parseCorpus({ ...sample, sourceManifest: [...sample.sourceManifest, sample.sourceManifest[0]] }), null);
+  const result = searchCorpus(corpus, { query: "BookPI SHA-256 CAPABILITY AUTHORITY" });
+  assert.equal(result.provenance.state, "E1_SOURCE_FOUND");
+  assert.equal(result.provenance.grantsAuthority, false);
+  assert.ok(result.provenance.sources.length > 0);
+  assert.equal(new Set(result.provenance.sources.map(s => s.path)).size, result.provenance.sources.length);
+  assert.equal(searchCorpus({ ...corpus, documents: [] }, { query: "BookPI" }).provenance.state, "E0_UNVERIFIED");
+});

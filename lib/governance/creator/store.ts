@@ -7,7 +7,7 @@ function canonical(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
   const obj = value as Record<string, unknown>;
-  const keys = Object.keys(obj).sort();
+  const keys = Object.keys(obj).filter(key => obj[key] !== undefined).sort();
   return `{${keys.map((k) => JSON.stringify(k) + ":" + canonical(obj[k])).join(",")}}`;
 }
 function sha256(value: string): string { return createHash("sha256").update(value,"utf8").digest("hex"); }
@@ -31,7 +31,11 @@ export class JsonlCreatorGovernanceStore {
   append(input: CreatorGovernanceRecord): StoredCreatorRecord {
     const v = validateCreatorRecord(input);
     if (!v.ok) throw new Error(v.errors.join(","));
-    const prevHash = this.readAll().slice(-1)[0]?.hash ?? "GENESIS";
+    const records = this.readAll();
+    if (records.some(record => record.id === input.id)) {
+      throw Object.assign(new Error("Duplicate creator record"), { code: "23505" });
+    }
+    const prevHash = records.at(-1)?.hash ?? "GENESIS";
     const body = { ...input, prevHash };
     const hash = sha256(canonical(body));
     const record: StoredCreatorRecord = { ...body, hash };

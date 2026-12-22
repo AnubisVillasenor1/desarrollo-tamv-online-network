@@ -1,3 +1,4 @@
+import { intentByDomain, readIsabellaGate } from "@/lib/governance/isabella-gate";
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -110,15 +111,6 @@ export async function POST(request: Request) {
   const license = consent.policyKey.slice("tamv-governance:".length) as
     "CC-BY-4.0" | "Apache-2.0" | "AGPL-3.0" | "TAMV-PRIVATE" | "HYBRID";
   const intentDomain = classifyTamvIntent(parsed.data.message);
-  const intentByDomain = {
-    governance: "technical_analysis",
-    isabella: "technical_analysis",
-    territory: "territorial_service",
-    research: "scientific_documentation",
-    developers: "technical_analysis",
-    community: "commercial_flow",
-    guide: "creative_work",
-  } as const;
   const gateHeaders = new Headers(request.headers);
   gateHeaders.set("Content-Type", "application/json");
   gateHeaders.set("Origin", new URL(request.url).origin);
@@ -146,20 +138,8 @@ export async function POST(request: Request) {
   } catch {
     return apiError("La compuerta M.U.O.-TAMV no está disponible.", 503);
   }
-  const gatePayload = await gateResponse.json().catch(() => null) as {
-    success?: unknown;
-    error?: unknown;
-    decision?: unknown;
-    audit?: { eventId?: unknown; hash?: unknown; sequence?: unknown };
-  } | null;
-  if (!gateResponse.ok || gatePayload?.success !== true) {
-    return Response.json({
-      success: false,
-      error: typeof gatePayload?.error === "string" ? gatePayload.error : "GOVERNANCE_BLOCKED",
-      decision: gatePayload?.decision ?? null,
-    }, { status: gateResponse.status, headers: { "Cache-Control": "no-store, max-age=0" } });
-  }
-  const muoAudit = gatePayload.audit ?? null;
+  const audit = await readIsabellaGate(gateResponse, intentByDomain[intentDomain]);
+  if (audit instanceof Response) return audit;
 
   const internalRequest = new Request(new URL("/api/v1/isabella/model/chat", request.url), {
     method: "POST",
@@ -247,7 +227,7 @@ export async function POST(request: Request) {
           policyVersion,
           license,
           intent: intentByDomain[intentDomain],
-          audit: muoAudit,
+          audit,
         },
       },
       research: {

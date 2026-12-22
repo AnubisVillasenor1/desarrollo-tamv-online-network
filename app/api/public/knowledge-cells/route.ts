@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto"
 import { getPublicKnowledgeRepo } from "../../../../lib/knowledge/cell-registry.ts"
 
-import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
+import { enforceReadOnlyRateLimit } from "../../../../lib/rate-limit/read-only.ts";
 export const runtime = "nodejs"
 export const revalidate = 300
 

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { pool } from "@/lib/db";
+import { pool } from "../../db/pool.ts";
 import { validateCreatorRecord, type CreatorGovernanceRecord } from "./contract.ts";
 
 function canonical(value: unknown): string {
@@ -20,14 +20,21 @@ export interface VerifyOk { ok: true; count: number; head: string }
 export interface VerifyFail { ok: false; error: string }
 export type VerifyResult = VerifyOk | VerifyFail;
 
-function rowToRecord(row: any): StoredCreatorRecord {
+type CreatorRow = Pick<StoredCreatorRecord, "id" | "phase" | "actor" | "reason" | "hash"> & {
+  decision: CreatorGovernanceRecord["decision"] | null;
+  evidence_ref: string | null;
+  at: Date;
+  prev_hash: string;
+};
+
+function rowToRecord(row: CreatorRow): StoredCreatorRecord {
   return {
     id: row.id,
     phase: row.phase,
     actor: row.actor,
-    decision: row.decision ?? undefined,
+    ...(row.decision == null ? {} : { decision: row.decision }),
     reason: row.reason,
-    evidenceRef: row.evidence_ref ?? undefined,
+    ...(row.evidence_ref == null ? {} : { evidenceRef: row.evidence_ref }),
     at: new Date(row.at).toISOString(),
     prevHash: row.prev_hash,
     hash: row.hash,
@@ -36,7 +43,7 @@ function rowToRecord(row: any): StoredCreatorRecord {
 
 export class PgCreatorGovernanceStore {
   async readAll(): Promise<StoredCreatorRecord[]> {
-    const res = await pool.query(
+    const res = await pool.query<CreatorRow>(
       `SELECT id, phase, actor, decision, reason, evidence_ref, at, prev_hash, hash
        FROM public.creator_governance_records ORDER BY at ASC, id ASC`,
     );
@@ -44,7 +51,7 @@ export class PgCreatorGovernanceStore {
   }
 
   async tail(limit = 20): Promise<StoredCreatorRecord[]> {
-    const res = await pool.query(
+    const res = await pool.query<CreatorRow>(
       `SELECT id, phase, actor, decision, reason, evidence_ref, at, prev_hash, hash
        FROM public.creator_governance_records ORDER BY at DESC, id DESC LIMIT $1`,
       [limit],
@@ -64,11 +71,19 @@ export class PgCreatorGovernanceStore {
     try {
       await client.query("BEGIN");
       await client.query("SELECT pg_advisory_xact_lock(hashtext('creator_governance_records_chain'))");
-      const prev = await client.query(
-        `SELECT hash FROM public.creator_governance_records ORDER BY at DESC, id DESC LIMIT 1`,
+      const prev = await client.query<{ hash: string; at: Date }>(
+        `SELECT hash, at FROM public.creator_governance_records ORDER BY at DESC, id DESC LIMIT 1`,
       );
+      // The timestamp must follow lock acquisition order even for simultaneous calls.
+      const previous = prev.rows[0];
+      at = new Date(Math.max(Date.parse(at), previous ? previous.at.getTime() + 1 : -Infinity)).toISOString();
       const prevHash = prev.rows[0]?.hash ?? "GENESIS";
-      const body = { ...input, at, prevHash };
+      const body = {
+        id: input.id, phase: input.phase, actor: input.actor, reason: input.reason,
+        ...(input.decision === undefined ? {} : { decision: input.decision }),
+        ...(input.evidenceRef === undefined ? {} : { evidenceRef: input.evidenceRef }),
+        at, prevHash,
+      };
       const hash = sha256(canonical(body));
       const record: StoredCreatorRecord = { ...body, hash };
       await client.query(
@@ -95,7 +110,10 @@ export class PgCreatorGovernanceStore {
       if (r.prevHash !== prev) return { ok: false, error: `PREV_HASH_MISMATCH_AT_${i}` };
       const { hash, ...body } = r;
       const expected = sha256(canonical(body));
-      if (hash !== expected) return { ok: false, error: `HASH_MISMATCH_AT_${i}` };
+      // Older API writes included explicitly undefined optional keys in canonical text.
+      if (hash !== expected && hash !== sha256(canonical({ ...body, decision: r.decision, evidenceRef: r.evidenceRef }))) {
+        return { ok: false, error: `HASH_MISMATCH_AT_${i}` };
+      }
       prev = hash;
     }
     return { ok: true, count: recs.length, head: prev };

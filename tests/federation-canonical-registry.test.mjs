@@ -42,8 +42,8 @@ test("el registro canónico v2 fija el perfil operativo y siete federaciones F1�
   assert.equal(registry.schema, "tamv-federation-registry/v2");
   assert.equal(registry.profileId, "tamv-hepta-operational-v2");
   assert.equal(registry.profileVersion, "2.0.0");
-  assert.equal(registry.registryRevision, 1);
-  assert.equal(registry.effectiveFrom, "2026-12-17");
+  assert.equal(registry.registryRevision, 2);
+  assert.equal(registry.effectiveFrom, "2026-12-22");
   assert.equal(registry.taxonomyScope, "canonical-operational-profile-only");
   assert.deepEqual(registry.federations.map(({ code }) => code), [...CANONICAL_FEDERATION_CODES]);
   assert.deepEqual(registry.sharedContracts.knownTaskTypes, [...CANONICAL_FEDERATION_TASKS]);
@@ -103,7 +103,7 @@ test("la migración 0047 coincide con el registro y las referencias declaradas e
 });
 
 test("el digest del registro es determinista, separado por dominio y cambia si cambia el contenido", () => {
-  const expected = "sha256:f87fc779166d711433003d8b247248acc6ddd6c7325855e9793f04c638347a51";
+  const expected = "sha256:e109a838a8cd2ea3452328a5dffbf0911c6a81dc5ce310cca3c28409d86c6045";
   assert.equal(federationRegistryDigest(registry), expected);
   assert.equal(federationRegistryDigest(parseFederationRegistry(structuredClone(registryJson))), expected);
   assert.equal(

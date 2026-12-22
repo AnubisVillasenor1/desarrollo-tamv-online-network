@@ -1,3 +1,4 @@
+import { FederationRuntimeError } from "./federation-runtime.ts";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
@@ -38,10 +39,10 @@ export async function readFederationWriteBody(request: Request, scope: string): 
 }
 
 export function federationRuntimeError(error: unknown): Response {
-  const candidate = error as { code?: unknown; status?: unknown; message?: unknown };
-  const status = typeof candidate?.status === "number" ? candidate.status : 503;
-  const code = typeof candidate?.code === "string" ? candidate.code : "MSR_F_RUNTIME_ERROR";
-  const detail = typeof candidate?.message === "string" ? candidate.message : "No fue posible completar la operación federada.";
+  const known = error instanceof FederationRuntimeError;
+  const status = known ? error.status : 503;
+  const code = known ? error.code : "MSR_F_RUNTIME_ERROR";
+  const detail = known && status < 500 ? error.message : "No fue posible completar la operación federada.";
   // A conflict or rollback on a strong lane is an operator/security state,
   // not an ordinary validation error. Return machine-readable fail-closed
   // guidance so API consumers cannot mistake a rejected write for safe signing.

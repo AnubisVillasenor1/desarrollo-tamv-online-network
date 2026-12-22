@@ -1,9 +1,9 @@
 {
   "schema": "tamv-federation-registry/v2",
-  "registryRevision": 1,
+  "registryRevision": 2,
   "profileId": "tamv-hepta-operational-v2",
   "profileVersion": "2.0.0",
-  "effectiveFrom": "2026-12-17",
+  "effectiveFrom": "2026-12-22",
   "taxonomyScope": "canonical-operational-profile-only",
   "statement": "Registro canónico versionado de la taxonomía operativa F1–F7 del perfil tamv-hepta-operational-v2. Fija códigos, nombres, responsabilidades, tareas permitidas y superficies del runtime v2. No declara equivalencia con otros perfiles F1–F7 ni con mapas históricos; esas correspondencias requieren una decisión explícita en config/federations/taxonomy-adapters.v1.json. No acredita migración aplicada, nodos vivos ni despliegue en producción.",
   "sharedContracts": {
@@ -305,6 +305,7 @@
       "operationalState": {
         "status": "UNVERIFIED",
         "inRepoImplementation": [
+          "ORION local: procedencia IKES E0/E1, sin autoridad de ejecución ni prueba de nodo vivo",
           "Tarea knowledge.lookup restringida a F4 por el runtime y por CHECK de la migración 0049"
         ],
         "gaps": [
@@ -319,7 +320,8 @@
       "evidence": [
         "lib/federation/heptafederation-runtime.ts",
         "migrations/0049_tamv_federation_node_capabilities.sql",
-        "tests/heptafederation-node-capabilities.test.mjs"
+        "tests/heptafederation-node-capabilities.test.mjs",
+        "lib/isabella/corpus-provenance.ts"
       ]
     },
     {
@@ -369,6 +371,7 @@
         "inRepoImplementation": [
           "Ruta POST /api/v1/federation/isabella/chat con sesión, consentimiento, M.U.O., verificación de nodo F5 vivo y encolado",
           "Tarea isabella.inference restringida a F5 por el runtime y por CHECK de la migración 0049",
+          "Guardian local: recomendaciones sobre telemetría, sin ejecución ni autoridad sobre nodos",
           "Agente F5 con Gateway fijo y modelo explícito en services/federation-node/src/agent.mjs"
         ],
         "gaps": [
@@ -384,6 +387,7 @@
         "app/api/v1/federation/isabella/chat/route.ts",
         "lib/federation/heptafederation-runtime.ts",
         "services/federation-node/src/agent.mjs",
+        "lib/isabella/kernel-input.ts",
         "migrations/0049_tamv_federation_node_capabilities.sql",
         "tests/heptafederation-runtime-contract.test.mjs",
         "tests/heptafederation-node-capabilities.test.mjs"

@@ -7,6 +7,7 @@ import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 import { canonicalizeMerkleRecord } from "@/lib/lgs/merkle.ts";
 import {
   evaluateMuoTamv,
+  MUO_ACTIONS, MUO_INTENTS, MUO_LICENSES, MUO_MODES,
   FEDERATIONS,
   LEVELS,
   SUBLEVELS,
@@ -21,23 +22,15 @@ const requestSchema = z.object({
   federation: z.enum(FEDERATIONS),
   level: z.enum(LEVELS),
   sublevel: z.enum(SUBLEVELS),
-  mode: z.enum(["online", "island"]),
-  intent: z.enum([
-    "technical_analysis",
-    "speculative_generation",
-    "scientific_documentation",
-    "commercial_flow",
-    "creative_work",
-    "territorial_service",
-    "training",
-  ]),
-  license: z.enum(["CC-BY-4.0", "Apache-2.0", "AGPL-3.0", "TAMV-PRIVATE", "HYBRID"]),
-  requestedAction: z.enum(["read", "draft", "mutate", "publish", "financial_settlement", "learn", "deploy"]),
+  mode: z.enum(MUO_MODES),
+  intent: z.enum(MUO_INTENTS),
+  license: z.enum(MUO_LICENSES),
+  requestedAction: z.enum(MUO_ACTIONS),
   evidenceRefs: z.array(z.string().trim().min(1).max(200)).min(1).max(100)
     .refine((refs) => new Set(refs).size === refs.length, "evidenceRefs must be unique"),
 }).strict();
 
-const LICENSES = new Set(["CC-BY-4.0", "Apache-2.0", "AGPL-3.0", "TAMV-PRIVATE", "HYBRID"]);
+const LICENSES = new Set<string>(MUO_LICENSES);
 const sha256 = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 const sha3_512 = (value: string) => createHash("sha3-512").update(value, "utf8").digest("hex");
 const csvSet = (value: string | undefined) =>

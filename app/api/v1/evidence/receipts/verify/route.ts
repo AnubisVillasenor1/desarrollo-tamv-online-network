@@ -4,7 +4,7 @@ import {
   verifyReceipt,
 } from "../../../../../../lib/evidence/receipt.ts"
 
-import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { enforcePublicRateLimit } from "../../../../../../lib/rate-limit/server.ts";
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 

@@ -1,6 +1,23 @@
 # Registro federativo canónico v2 y adaptadores de taxonomías divergentes
 
-**Vigente desde:** 2026-12-17 · **Perfil:** `tamv-hepta-operational-v2` · **Versión del perfil:** 2.0.0 · **Revisión del registro:** 1
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c9dafdfe40c32bf6965edc5a399282bba5e05a98aaf76aab0563ffe49124671 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fd0585b6141b808c952d22555d5abeb0aa2195797357d6ff423e3a9d17aee95b -->
+
+**Vigente desde:** 2026-12-22 · **Perfil:** `tamv-hepta-operational-v2` · **Versión del perfil:** 2.0.0 · **Revisión del registro:** 2
+
+Revisión 2: `sha256:e109a838a8cd2ea3452328a5dffbf0911c6a81dc5ce310cca3c28409d86c6045`.
+F4 registra la procedencia de ORION local, adaptada de [Isabella-V6-TINA](https://github.com/OsoPanda1/Isabella-V6-TINA/tree/8dddc96d1cfe1fff04a5ae8f36570664eb3f3d35/src) bajo MIT (ver NOTICE). El cargador y la evaluación comprueban las secciones del corpus v2. POST /api/isabella/search y POST /api/v1/isabella/orion/search devuelven provenance con fuentes únicas, estado E0_UNVERIFIED o E1_SOURCE_FOUND y grantsAuthority=false. Los hashes de archivo proceden del manifiesto local. No acreditan la veracidad del texto, independencia de fuentes, autorización ni ejecución federada. El servicio local no requiere nuevas credenciales. No se habilitan tareas adicionales en F4 o F5.
+
+F5 registra [Isabella Guardian](https://github.com/OsoPanda1/visitarealdelmonte/blob/79c6189b121f087cc5c8005835afeef354c93b76/src/core/ai/isabella-guardian.ts) (MIT). POST /api/v1/isabella/kernel/aesthetic usa la autenticación interna ISA-API. Con metrics.load (cpuLoad de 0 a 1, requestPerSecond no negativo y latencyP95 en ms), devuelve guardian.mode, recommendations y grantsAuthority=false. Las recomendaciones se basan en datos declarados por el cliente. No cambian límites, cachés ni permisos. El planificador exige un nivel de riesgo explícito; rechaza niveles desconocidos y nodos duplicados.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
 **Estado de esta implementación:** código, configuración, validador y pruebas presentes en el repositorio. Migraciones aplicadas, claves registradas, nodos vivos y despliegue en producción: **UNVERIFIED**.
 
 > **Alcance.** Este documento y sus archivos fijan la taxonomía y las reglas de tareas del perfil operativo `tamv-hepta-operational-v2`. No declaran equivalencia entre ese perfil y ninguna otra taxonomía F1–F7, ni con los seis mapas históricos de Drive. Toda afirmación sobre una correspondencia entre taxonomías requiere una decisión registrada en `config/federations/taxonomy-adapters.v1.json`; por defecto el resultado es `UNMAPPED`.

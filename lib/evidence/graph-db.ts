@@ -1,8 +1,21 @@
-import { pool } from "../db/index.ts";
+import { pool } from "../db/pool.ts";
 import { buildNode, verifyChain, sealNode, type EvidenceNodeInput, type EvidenceNodeRecord } from "./graph.ts";
 import { getIntegrityKeyId, getIntegrityPrivateKeyPem } from "../security/integrity-env.ts";
 
-function rowToRecord(row: any): EvidenceNodeRecord {
+type EvidenceRow = Pick<EvidenceNodeRecord, "id" | "kind" | "ref" | "title" | "status" | "hash"> & {
+  actor: string | null;
+  metadata: Record<string, unknown> | null;
+  at: Date;
+  prev_hash: string;
+  integrity_alg: "sha256+ed25519:v1" | null;
+  integrity_digest: string | null;
+  integrity_signature: string | null;
+  integrity_key_id: string | null;
+  integrity_signed_at: Date | null;
+};
+
+function rowToRecord(row: EvidenceRow): EvidenceNodeRecord {
+  if (row.integrity_alg && !row.integrity_digest) throw new Error("INVALID_INTEGRITY_DIGEST");
   return {
     id: row.id,
     kind: row.kind,
@@ -14,19 +27,19 @@ function rowToRecord(row: any): EvidenceNodeRecord {
     at: new Date(row.at).toISOString(),
     prevHash: row.prev_hash,
     hash: row.hash,
-    integrity: row.integrity_alg ? {
+    integrity: row.integrity_alg && row.integrity_digest ? {
       alg: row.integrity_alg,
       digest: row.integrity_digest,
       signature: row.integrity_signature ?? null,
       keyId: row.integrity_key_id ?? null,
       signedAt: row.integrity_signed_at ? new Date(row.integrity_signed_at).toISOString() : new Date(row.at).toISOString(),
     } : undefined,
-  } as EvidenceNodeRecord;
+  };
 }
 
 export class PgEvidenceGraphStore {
-  async readAll(limit = 500): Promise<EvidenceNodeRecord[]> {
-    const res = await pool.query(
+  async readAll(limit = 5000): Promise<EvidenceNodeRecord[]> {
+    const res = await pool.query<EvidenceRow>(
       `SELECT id, kind, ref, title, status, actor, metadata, at, prev_hash, hash,
               integrity_alg, integrity_digest, integrity_signature, integrity_key_id, integrity_signed_at
          FROM public.bookpi_evidence_nodes
@@ -43,9 +56,12 @@ export class PgEvidenceGraphStore {
       await client.query("BEGIN");
       // Serialize appends to preserve hash-chain integrity.
       await client.query("SELECT pg_advisory_xact_lock(hashtext('bookpi_evidence_nodes_chain'))");
-      const prev = await client.query(
-        `SELECT hash FROM public.bookpi_evidence_nodes ORDER BY at DESC, id DESC LIMIT 1`,
+      const prev = await client.query<{ hash: string; at: Date }>(
+        `SELECT hash, at FROM public.bookpi_evidence_nodes ORDER BY at DESC, id DESC LIMIT 1`,
       );
+      // The timestamp must follow lock acquisition order even for simultaneous calls.
+      const previous = prev.rows[0];
+      at = new Date(Math.max(Date.parse(at), previous ? previous.at.getTime() + 1 : -Infinity)).toISOString();
       const prevHash = prev.rows[0]?.hash ?? "GENESIS";
       const base = buildNode(input, prevHash, at);
       const priv = getIntegrityPrivateKeyPem();
@@ -72,7 +88,9 @@ export class PgEvidenceGraphStore {
   }
 
   async verify(limit = 5000): Promise<{ ok: true; count: number; head: string } | { ok: false; error: string }> {
-    const records = await this.readAll(limit);
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 5000) throw new Error("INVALID_VERIFY_LIMIT");
+    const records = await this.readAll(limit + 1);
+    if (records.length > limit) return { ok: false, error: "EVIDENCE_VERIFICATION_LIMIT_EXCEEDED" };
     return verifyChain(records);
   }
 }

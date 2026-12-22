@@ -8,7 +8,9 @@ import assert from "node:assert/strict";
  */
 const enabled = process.env.TAMV_CREATOR_GOVERNANCE_INTEGRATION === "1" && !!process.env.DATABASE_URL;
 
-test("creator governance db integration (guarded)", { skip: !enabled }, async () => {
+test("creator governance db integration (guarded)", { skip: !enabled }, async (t) => {
+  const { pool } = await import("../lib/db/pool.ts");
+  t.after(() => pool.end());
   const { PgCreatorGovernanceStore } = await import("../lib/governance/creator/store-db.ts");
   const store = new PgCreatorGovernanceStore();
   const at = new Date().toISOString();
@@ -20,7 +22,11 @@ test("creator governance db integration (guarded)", { skip: !enabled }, async ()
     at,
   });
   assert.ok(rec.hash);
+  const concurrent = await Promise.all([1, 2].map(i => store.append({
+    id: rec.id + "-" + i, phase: "proposal", actor: "integration-test", reason: "parallel append", at,
+  }, at)));
+  assert.notEqual(concurrent[0].at, concurrent[1].at);
   const v = await store.verify();
   assert.equal(v.ok, true);
-  assert.ok(v.count >= 1);
+  assert.ok(v.count >= 3);
 });

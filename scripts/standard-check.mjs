@@ -12,38 +12,42 @@
  */
 
 import { readFileSync } from "node:fs"
+import { z } from "zod"
 import { resolve } from "node:path"
 import { validateAndEvaluate } from "../lib/standard/index.ts"
 
 const args = process.argv.slice(2)
-const json = args.includes("--json")
-const referenceIndex = args.indexOf("--reference-date")
-const referenceDate =
-  referenceIndex >= 0 && args[referenceIndex + 1] ? args[referenceIndex + 1] : undefined
-
+if (args[0] === "--") args.shift()
+let json = false
+let referenceDate
 let file
-for (let index = 0; index < args.length; index += 1) {
-  const arg = args[index]
-  if (arg === "--json") continue
-  if (arg === "--reference-date") {
-    index += 1
-    continue
-  }
-  if (arg.startsWith("--")) continue
-  file = arg
-  break
-}
+const isoDate = z.union([z.iso.date(), z.iso.datetime({ offset: true })])
 
-if (!file) {
+function usage() {
   console.error("Usage: standard-check.mjs <declaration.json> [--json] [--reference-date <ISO-8601>]")
   process.exit(3)
 }
 
+for (let index = 0; index < args.length; index += 1) {
+  const arg = args[index]
+  if (arg === "--json" && !json) {
+    json = true
+  } else if (arg === "--reference-date" && referenceDate === undefined) {
+    referenceDate = args[++index]
+    if (!isoDate.safeParse(referenceDate).success || !Number.isFinite(Date.parse(referenceDate))) usage()
+  } else if (!file && arg.trim() && !arg.startsWith("-")) {
+    file = arg
+  } else {
+    usage()
+  }
+}
+if (!file) usage()
+
 let parsed
 try {
   parsed = JSON.parse(readFileSync(resolve(process.cwd(), file), "utf8"))
-} catch (error) {
-  console.error(`Could not read or parse ${file}: ${error.message}`)
+} catch {
+  console.error("Could not read or parse declaration JSON.")
   process.exit(3)
 }
 

@@ -151,8 +151,8 @@ const ID_PATTERN = /^[a-z0-9][a-z0-9._-]{2,63}$/u;
 const MAX_AMOUNT = 1_000_000_000;
 
 export function splitAmount(amount: number, creatorShare = 0.75): QuantumSplit {
-  if (!Number.isInteger(amount) || amount <= 0) throw new Error("El monto debe ser un entero positivo.");
-  if (creatorShare < 0.75 || creatorShare > 1) throw new Error("El creador debe conservar al menos el 75 %.");
+  if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("El monto debe ser un entero positivo.");
+  if (!Number.isFinite(creatorShare) || creatorShare < 0.75 || creatorShare > 1) throw new Error("El creador debe conservar al menos el 75 %.");
   const creator = Math.floor(amount * creatorShare);
   const remaining = amount - creator;
   const community = Math.floor(remaining * 0.6);
@@ -233,7 +233,7 @@ export class MsrLedger {
     this.council = options.council ?? {};
     this.guardianPublicKey = options.guardianPublicKey;
     this.creatorShare = options.creatorShare ?? 0.75;
-    if (this.creatorShare < 0.75 || this.creatorShare > 1) {
+    if (!Number.isFinite(this.creatorShare) || this.creatorShare < 0.75 || this.creatorShare > 1) {
       throw new Error("creatorShare no puede ser menor a 0.75.");
     }
     const loaded = this.store.load();

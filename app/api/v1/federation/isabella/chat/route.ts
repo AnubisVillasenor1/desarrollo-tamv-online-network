@@ -1,3 +1,4 @@
+import { intentByDomain, readIsabellaGate } from "@/lib/governance/isabella-gate";
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -39,14 +40,6 @@ function noStore(body: unknown, status = 200): Response {
       "X-Content-Type-Options": "nosniff",
     },
   });
-}
-
-function errorCode(payload: unknown): string {
-  if (payload && typeof payload === "object" && "error" in payload &&
-      typeof (payload as { error?: unknown }).error === "string") {
-    return (payload as { error: string }).error.slice(0, 128);
-  }
-  return "GOVERNANCE_BLOCKED";
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -142,16 +135,6 @@ export async function POST(request: Request): Promise<Response> {
 
   const license = consent.policyKey.slice("tamv-governance:".length) as License;
   const intentDomain = classifyTamvIntent(parsed.data.message);
-  const intentByDomain = {
-    governance: "technical_analysis",
-    isabella: "technical_analysis",
-    territory: "territorial_service",
-    research: "scientific_documentation",
-    developers: "technical_analysis",
-    community: "commercial_flow",
-    guide: "creative_work",
-  } as const;
-
   const gateHeaders = new Headers(request.headers);
   gateHeaders.set("Content-Type", "application/json");
   gateHeaders.set("Origin", new URL(request.url).origin);
@@ -181,21 +164,9 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return apiError("La compuerta M.U.O.-TAMV no está disponible.", 503);
   }
-  const gatePayload: unknown = await gateResponse.json().catch(() => null);
-  if (!gateResponse.ok || !gatePayload || typeof gatePayload !== "object" ||
-      (gatePayload as { success?: unknown }).success !== true) {
-    return noStore({
-      success: false,
-      error: errorCode(gatePayload),
-      decision: gatePayload && typeof gatePayload === "object"
-        ? (gatePayload as { decision?: unknown }).decision ?? null
-        : null,
-    }, gateResponse.status);
-  }
+  const audit = await readIsabellaGate(gateResponse, intentByDomain[intentDomain]);
+  if (audit instanceof Response) return audit;
 
-  const audit = (gatePayload as {
-    audit?: { eventId?: unknown; hash?: unknown; sequence?: unknown };
-  }).audit ?? {};
   const requestId = randomUUID();
 
   try {
@@ -214,11 +185,7 @@ export async function POST(request: Request): Promise<Response> {
           policyVersion,
           license,
           intent: intentByDomain[intentDomain],
-          audit: {
-            eventId: typeof audit.eventId === "string" ? audit.eventId : null,
-            hash: typeof audit.hash === "string" ? audit.hash : null,
-            sequence: typeof audit.sequence === "number" ? audit.sequence : null,
-          },
+          audit,
         },
       },
     });

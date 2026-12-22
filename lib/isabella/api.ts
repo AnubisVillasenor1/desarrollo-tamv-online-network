@@ -6,6 +6,9 @@
  * local y determinista. El modelo externo es opcional, se configura aparte y
  * pasa por LUMEN, redacción de secretos y auditoría antes de salir.
  */
+import { z } from "zod";
+import { parseCorpus } from "./corpus-provenance.ts";
+import { MAX_CORPUS_BYTES } from "./corpus-limit.ts";
 import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { join } from "node:path";
 
@@ -28,7 +31,8 @@ import { synthesize } from "./sophia.ts";
 import { simulate, validateArgusInput } from "./argus.ts";
 import { LATIDO_TOY_MAX_STEPS, latidoHealth, latidoToyRun } from "./latido.ts";
 import { evaluateAction, routeIntent } from "./lumen.ts";
-import { aesthetic, antifragile, meshPlan, planWorkflow, resonance, timeUp } from "./kernel.ts";
+import { planWorkflow } from "./kernel.ts";
+import { kernelInputs, workflowInput } from "./kernel-input.ts";
 import { chatWithModel, loadModelConfig } from "./model/index.ts";
 import { retrieveResearchContext } from "./research-corpus.ts";
 import { runIsabellaHypercorePreflight } from "./hypercore-bridge.ts";
@@ -84,6 +88,15 @@ export interface IsabellaApiOptions {
  */
 export const CORPUS_CACHE_TTL_MS = 30_000;
 
+const filters = z.array(z.string().trim().min(1).max(512)).min(1).max(32)
+  .refine(items => new Set(items).size === items.length);
+const orionSearch = z.object({
+  query: z.string().trim().min(2).max(2048),
+  scopes: filters.optional(),
+  tags: filters.optional(),
+  limit: z.number().int().min(1).max(20).optional(),
+}).strict();
+
 interface CorpusCacheEntry {
   corpus: Corpus;
   mtimeMs: number;
@@ -112,7 +125,7 @@ function readFileBounded(path: string, maxBytes: number): { raw: string; mtimeMs
       offset += read;
     }
     if (offset !== st.size) return null;
-    return { raw: buffer.toString("utf8"), mtimeMs: st.mtimeMs, size: st.size };
+    return { raw: new TextDecoder("utf-8", { fatal: true }).decode(buffer), mtimeMs: st.mtimeMs, size: st.size };
   } catch {
     return null;
   } finally {
@@ -126,7 +139,7 @@ export function loadCorpus(root = process.cwd(), nowMs = Date.now()): Corpus | n
   const path = join(root, "data", "isabella", "corpus.json");
   const cached = corpusCache.get(path);
   if (cached && nowMs - cached.checkedAtMs < CORPUS_CACHE_TTL_MS) return cached.corpus;
-  const file = readFileBounded(path, 2_000_000);
+  const file = readFileBounded(path, MAX_CORPUS_BYTES);
   if (!file) {
     corpusCache.delete(path);
     return null;
@@ -136,12 +149,11 @@ export function loadCorpus(root = process.cwd(), nowMs = Date.now()): Corpus | n
     return cached.corpus;
   }
   try {
-    const parsed = JSON.parse(file.raw) as unknown;
-    if (!isRecord(parsed) || !Array.isArray(parsed.documents) || typeof parsed.schemaVersion !== "number") {
+    const corpus = parseCorpus(JSON.parse(file.raw));
+    if (!corpus) {
       corpusCache.delete(path);
       return null;
     }
-    const corpus = parsed as unknown as Corpus;
     corpusCache.set(path, { corpus, mtimeMs: file.mtimeMs, size: file.size, checkedAtMs: nowMs });
     return corpus;
   } catch {
@@ -752,19 +764,9 @@ export async function handleIsabellaRequest(
     if (method === "POST" && route === "orion/search") {
       const body = await readBody(request);
       if (!body.ok) return body.response;
-      if (!isRecord(body.value) || typeof body.value.query !== "string" || body.value.query.trim().length < 2) {
-        return error(422, "INVALID_QUERY");
-      }
-      const data = searchCorpus(corpus, {
-        query: body.value.query,
-        scopes: Array.isArray(body.value.scopes)
-          ? body.value.scopes.filter((item): item is string => typeof item === "string")
-          : undefined,
-        tags: Array.isArray(body.value.tags)
-          ? body.value.tags.filter((item): item is string => typeof item === "string")
-          : undefined,
-        limit: typeof body.value.limit === "number" ? body.value.limit : undefined,
-      });
+      const input = orionSearch.safeParse(body.value);
+      if (!input.success) return error(422, "INVALID_QUERY");
+      const data = searchCorpus(corpus, input.data);
       return json(200, { success: true, traceId, data });
     }
 
@@ -904,51 +906,19 @@ export async function handleIsabellaRequest(
     if (method === "POST" && route === "pipeline/plan") {
       const body = await readBody(request);
       if (!body.ok) return body.response;
-      if (!isRecord(body.value) || !Array.isArray(body.value.nodes)) return error(422, "INVALID_WORKFLOW");
-      const nodes = body.value.nodes.filter(isRecord).map((node) => ({
-        id: String(node.id ?? ""),
-        agent: String(node.agent ?? ""),
-        capability: String(node.capability ?? ""),
-        dependsOn: Array.isArray(node.dependsOn)
-          ? node.dependsOn.filter((item): item is string => typeof item === "string")
-          : [],
-        risk: node.risk === "high" || node.risk === "critical" || node.risk === "medium" ? node.risk : "low",
-      })) as Parameters<typeof planWorkflow>[0];
-      if (nodes.some((node) => !node.id || !node.agent)) return error(422, "INVALID_WORKFLOW");
-      return json(200, { success: true, traceId, data: planWorkflow(nodes) });
+      const parsed = workflowInput.safeParse(body.value);
+      if (!parsed.success) return error(422, "INVALID_WORKFLOW");
+      return json(200, { success: true, traceId, data: planWorkflow(parsed.data.nodes) });
     }
 
-    if (method === "POST" && path[0] === "kernel" && path[1]) {
+    if (method === "POST" && path[0] === "kernel") {
+      const name = path[1];
+      if (path.length !== 2 || !Object.hasOwn(kernelInputs, name)) return error(404, "KERNEL_ROUTE_NOT_FOUND");
       const body = await readBody(request);
       if (!body.ok) return body.response;
-      if (!isRecord(body.value)) return error(422, "INVALID_KERNEL_INPUT");
-      switch (path[1]) {
-        case "resonance":
-          if (!Array.isArray(body.value.nodes)) return error(422, "INVALID_KERNEL_INPUT");
-          return json(200, { success: true, traceId, data: resonance(body.value.nodes as never) });
-        case "timeup":
-          if (!isRecord(body.value.anchor) || !isRecord(body.value.current)) return error(422, "INVALID_KERNEL_INPUT");
-          return json(200, {
-            success: true,
-            traceId,
-            data: timeUp(body.value.anchor as never, body.value.current as never),
-          });
-        case "antifragile":
-          if (!Array.isArray(body.value.events)) return error(422, "INVALID_KERNEL_INPUT");
-          return json(200, { success: true, traceId, data: antifragile(body.value.events as never) });
-        case "aesthetic":
-          if (!isRecord(body.value.metrics)) return error(422, "INVALID_KERNEL_INPUT");
-          return json(200, { success: true, traceId, data: aesthetic(body.value.metrics as never) });
-        case "mesh":
-          if (!Array.isArray(body.value.nodes)) return error(422, "INVALID_KERNEL_INPUT");
-          return json(200, {
-            success: true,
-            traceId,
-            data: meshPlan(body.value.nodes as never, typeof body.value.replicas === "number" ? body.value.replicas : undefined),
-          });
-        default:
-          return error(404, "KERNEL_ROUTE_NOT_FOUND");
-      }
+      const parsed = kernelInputs[name as keyof typeof kernelInputs].safeParse(body.value);
+      if (!parsed.success) return error(422, "INVALID_KERNEL_INPUT");
+      return json(200, { success: true, traceId, data: parsed.data });
     }
 
     if (method === "GET" && route === "latido/status") {

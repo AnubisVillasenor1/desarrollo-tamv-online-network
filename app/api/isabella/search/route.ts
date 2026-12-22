@@ -52,6 +52,7 @@ export async function POST(request: Request) {
     success: true,
     data: {
       query: result.query,
+      provenance: result.provenance,
       searched_documents: result.searchedDocuments,
       artifacts: result.artifacts.map((artifact) => ({
         id: artifact.artifactId,
