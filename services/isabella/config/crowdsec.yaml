@@ -39,9 +39,8 @@ api:
     listen_addr: 0.0.0.0:8081
 
 # Local API Client (for bouncers)
-local_api_credentials:
-  login: isabella-bouncer
-  password: ""  # Set via environment variable
+# Las credenciales reales las emite `cscli machines add` y viven en
+# /etc/crowdsec/local_api_credentials.yaml; nunca se versionan en este archivo.
 
 # Acquisition Configuration
 acquisition:

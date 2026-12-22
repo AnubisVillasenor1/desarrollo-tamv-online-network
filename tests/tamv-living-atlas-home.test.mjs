@@ -5,6 +5,8 @@ import test from "node:test";
 const home = await readFile(new URL("../components/tamv-institutional-site.tsx", import.meta.url), "utf8");
 const consoleSource = await readFile(new URL("../components/tamv-sovereign-console.tsx", import.meta.url), "utf8");
 const fingerprint = await readFile(new URL("../components/tamv-sovereign-console.tsx", import.meta.url), "utf8");
+const urlTokens = (source) => source.match(/https?:\/\/[^\s"'`<>)]+/g) ?? [];
+const includesUrl = (source, url) => urlTokens(source).some((href) => href.startsWith(url));
 
 test("homepage renders one Living Atlas tree and preserves bilingual institutional chrome", () => {
   assert.match(home, /<TamvNavigationChrome locale=\{locale\} \/>/);
@@ -13,8 +15,8 @@ test("homepage renders one Living Atlas tree and preserves bilingual institution
   assert.match(home, /localizedPath\("\/proyectos", locale\)/);
   assert.match(home, /localizedPath\("\/investigacion", locale\)/);
   assert.match(home, /localizedPath\("\/guia", locale\)/);
-  assert.ok(home.includes("https://orcid.org/0009-0008-5050-1539"));
-  assert.ok(home.includes("https://isni.org/isni/0000000531699229"));
+  assert.ok(includesUrl(home, "https://orcid.org/0009-0008-5050-1539"));
+  assert.ok(includesUrl(home, "https://isni.org/isni/0000000531699229"));
   assert.match(home, /mailto:anubiscastillo@visitarealdelmonte\.online/);
 });
 

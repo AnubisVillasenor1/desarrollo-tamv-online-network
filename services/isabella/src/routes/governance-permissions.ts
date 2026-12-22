@@ -62,19 +62,17 @@ export function registerOrderPermissionRoutes(deps: OrderPermissionRouteDeps): v
   app.post('/api/v1/governance/order-authorize', (req, res) => {
     if (deps.authorizeAdmin && !deps.authorizeAdmin(req, res)) return;
     if (!deps.enforceRateLimit(req, res, deps.rateLimiter, 'governance-order-authorize')) return;
+    const body = req.body ?? {};
+    const order = body.order as OrderIntent | undefined;
+    const principalId = typeof body.principalId === 'string' ? body.principalId : undefined;
+    const decisions = Array.isArray(body.decisions)
+      ? (body.decisions as PermissionDecision[])
+      : undefined;
+    if (!order || !principalId || !decisions) {
+      res.status(400).json({ success: false, error: 'order, principalId y decisions son requeridos' });
+      return;
+    }
     try {
-      const body = req.body ?? {};
-      const order = body.order as OrderIntent | undefined;
-      const principalId = typeof body.principalId === 'string' ? body.principalId : undefined;
-      const decisions = Array.isArray(body.decisions)
-        ? (body.decisions as PermissionDecision[])
-        : undefined;
-      if (!order || !principalId || !decisions) {
-        res
-          .status(400)
-          .json({ success: false, error: 'order, principalId y decisions son requeridos' });
-        return;
-      }
       const catalog = deps.mapOrderPermissions(order);
       const envelope = createAuthorizationEnvelope(catalog, { principalId, decisions });
       const verification = deps.verifyOrderAuthorization(envelope, catalog);

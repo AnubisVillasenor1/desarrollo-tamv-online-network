@@ -4,6 +4,7 @@ import type {
   KnowledgeClaim,
   KnowledgeSource,
 } from './ikes';
+import { trimTrailingSlashes } from '../lib/trim-trailing-slashes';
 
 export interface SupabaseIkesConfig {
   supabaseUrl: string;
@@ -69,7 +70,7 @@ export class SupabaseIkesPersistence implements IKESEnginePersistencePort {
   private readonly pageSize: number;
 
   constructor(config: SupabaseIkesConfig) {
-    const baseUrl = config.supabaseUrl.trim().replace(/\/+$/, '');
+    const baseUrl = trimTrailingSlashes(config.supabaseUrl.trim());
     const key = config.serviceRoleKey.trim();
     if (!/^https:\/\//i.test(baseUrl) || !key) throw new Error('IKES_SUPABASE_CONFIG_INVALID');
     this.baseUrl = baseUrl;

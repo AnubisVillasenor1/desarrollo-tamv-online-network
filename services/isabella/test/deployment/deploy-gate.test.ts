@@ -8,7 +8,7 @@
  * El punto que cubre el bloque de ataduras al SHA: un artefacto legítimo pero
  * de OTRA corrida no puede aprobar el despliegue de este commit.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -158,8 +158,7 @@ describe('verify-deploy-gate', () => {
   });
 
   it('lee el directorio de artefactos tal como lo producen los workflows', () => {
-    const dir = join(tmpdir(), `deploy-gate-${Date.now()}`);
-    mkdirSync(dir, { recursive: true });
+    const dir = mkdtempSync(join(tmpdir(), 'deploy-gate-'));
     try {
       writeFileSync(join(dir, 'production-evidence.json'), JSON.stringify(goodEvidence));
       writeFileSync(join(dir, 'security-suite.json'), JSON.stringify(goodSecurity));

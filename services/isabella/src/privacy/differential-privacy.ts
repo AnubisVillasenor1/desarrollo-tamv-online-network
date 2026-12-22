@@ -14,10 +14,10 @@ import { randomBytes } from 'node:crypto';
 
 /** Uniforme en (0,1) con 53 bits de CSPRNG; nunca devuelve 0 ni 1. */
 export function secureUniform(): number {
-  const buf = randomBytes(8);
-  const hi = buf.readUInt32BE(0) >>> 11; // 21 bits
-  const lo = buf.readUInt32BE(4); // 32 bits
-  return (hi * 2 ** 32 + lo + 0.5) / 2 ** 53;
+  const buf = randomBytes(6);
+  const value = buf.readUIntBE(0, 6); // 48 bits uniformes
+  // Punto medio exacto de cada intervalo de 2^-48: uniforme en (0,1), sin 0 ni 1.
+  return (value + 0.5) * 2 ** -48;
 }
 
 export function laplaceNoise(scale: number, uniform: () => number = secureUniform): number {
@@ -87,7 +87,7 @@ export class PrivacyBudget {
       throw new RangeError('DP: resolution must be positive and finite');
     this.charge(epsilon, label);
     const noisy = trueValue + laplaceNoise(sensitivity / epsilon, uniform);
-    const value = Math.round(noisy / resolution) * resolution;
+    const value = Math.round(noisy * (1 / resolution)) * resolution;
     return { value, epsilonSpent: epsilon, epsilonRemaining: this.remaining, mechanism: 'laplace' };
   }
 

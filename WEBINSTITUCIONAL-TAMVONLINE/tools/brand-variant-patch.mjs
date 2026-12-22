@@ -250,12 +250,13 @@ const FORBIDDEN = [
 ];
 const leftovers = [];
 (function walk(dir) {
-  for (const name of fs.readdirSync(dir)) {
+  let entries;
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+  for (const entry of entries) {
+    const name = entry.name;
     const p = path.join(dir, name);
-    let st;
-    try { st = fs.lstatSync(p); } catch { continue; }
-    if (st.isDirectory()) { walk(p); continue; }
-    if (!st.isFile() || st.isSymbolicLink()) continue;
+    if (entry.isDirectory()) { walk(p); continue; }
+    if (!entry.isFile() || entry.isSymbolicLink()) continue;
     if (!/\.(html|json)$/.test(name)) continue;
     const rel = path.relative(ROOT, p).replace(/\\/g, '/');
     if (rel.startsWith('web/assets/')) continue;

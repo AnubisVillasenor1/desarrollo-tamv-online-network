@@ -9,6 +9,7 @@
 
 import { resolveCanonicalVoice } from './voice-profile';
 import { keylessTtsConfigFromEnv, synthesizeKeylessSpeech } from '../tts/keyless';
+import { trimTrailingSlashes } from '../lib/trim-trailing-slashes';
 
 export const SPEECH_CONTRACT_VERSION = '1.0.0';
 
@@ -84,7 +85,7 @@ function groqSpeechConfig(env: Record<string, string | undefined>): GroqSpeechCo
   if (!key) return null;
   return {
     key,
-    baseUrl: (nonEmpty(env.GROQ_BASE_URL) ?? DEFAULT_GROQ_BASE).replace(/\/+$/, ''),
+    baseUrl: trimTrailingSlashes(nonEmpty(env.GROQ_BASE_URL) ?? DEFAULT_GROQ_BASE),
     ttsModel: nonEmpty(env.GROQ_TTS_MODEL) ?? DEFAULT_TTS_MODEL,
     // One canonical female identity: request bodies cannot select another voice.
     ttsVoice: resolveCanonicalVoice(env).providerVoice,

@@ -187,7 +187,7 @@ async function checkRobots(sourceUrl, allowedHosts) {
     return { allowed: true, delayMs: REQUEST_DELAY_MS, reason: "robots.txt not found (404/410)" };
   }
   if (result.response.status < 200 || result.response.status >= 300) {
-    return { allowed: false, delayMs: REQUEST_DELAY_MS, reason: `robots.txt returned HTTP ${result.response.status}` };
+    return { allowed: false, delayMs: REQUEST_DELAY_MS, reason: "robots.txt returned a non-success status" };
   }
   const parsed = parseRobots(result.body.toString("utf8"), new URL(sourceUrl).pathname);
   return { ...parsed, reason: parsed.allowed ? "robots.txt permits this path" : "robots.txt disallows this path" };
@@ -252,7 +252,12 @@ async function main() {
 
       await new Promise((resolveDelay) => setTimeout(resolveDelay, delayMs));
       const { response, body, finalUrl } = await fetchBounded(url.toString(), allowedHosts);
-      const contentType = response.headers.get("content-type") ?? "unknown";
+      // Los valores del response se normalizan a primitivos acotados antes de persistirlos.
+      const declaredContentType = response.headers.get("content-type") ?? "";
+      const contentTypeMatch = /^\s*([a-z0-9][a-z0-9.+-]*\/[a-z0-9][a-z0-9.+-]*)/i.exec(declaredContentType);
+      const contentType = contentTypeMatch ? contentTypeMatch[1].toLowerCase() : "unknown";
+      const httpStatus = Number.parseInt(String(response.status), 10) || 0;
+      const responseOk = response.ok === true;
       const isText = /^(?:text\/(?:html|plain|xml)|application\/(?:xhtml\+xml|xml|json))(?:[;\s]|$)/i.test(contentType);
       if (!isText) {
         summary.blocked += 1;
@@ -271,7 +276,7 @@ async function main() {
         canonicalUrl: source.url,
         finalUrl,
         retrievedAt,
-        httpStatus: response.status,
+        httpStatus,
         contentType,
         bodyBytesObserved: body.byteLength,
         observedResponseHashSha256: sha256(body),
@@ -284,7 +289,7 @@ async function main() {
         retentionNote: "Response body was not retained. The observed response hash fingerprints this retrieval only; it is not a hash of a stored snapshot."
       };
 
-      const mayRetain = capturePermittedContent && fullContentAllowed(source) && response.ok;
+      const mayRetain = capturePermittedContent && fullContentAllowed(source) && responseOk;
       if (mayRetain) {
         metadata.captureMode = "permitted-text-snapshot";
         metadata.rightsCleared = true;

@@ -37,7 +37,14 @@
   const PATHS = (() => {
     try {
       const n = document.getElementById('hcu-paths');
-      return n ? JSON.parse(n.textContent) : {};
+      const raw = n ? JSON.parse(n.textContent) : {};
+      const paths = {};
+      Object.keys(raw).forEach((key) => {
+        const v = raw[key];
+        // Los destinos son rutas internas estáticas: se descartan meta-caracteres HTML.
+        if (typeof v === 'string') paths[key] = v.replace(/[<>"']/g, '');
+      });
+      return paths;
     } catch (err) { return {}; }
   })();
   const isRemote = (h) => (/^[a-z][a-z0-9+.-]*:/i.test(String(h || '')) || String(h || '').charAt(0) === '#');

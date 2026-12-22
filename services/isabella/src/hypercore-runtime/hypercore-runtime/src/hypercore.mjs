@@ -114,8 +114,11 @@ function validateRequest(r) {
 
 export async function runHypercore(input, adapters, { cache = new TTLCache(), policyVersion = 'policy-v1', systemVersion = 'isabella-core-v1', emit = () => {} } = {}) {
   const r = validateRequest(input); const started = now(); const traceId = randomUUID();
-  const deadlineAt = started + r.deadlineMs; const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(abortError()), r.deadlineMs);
+  // Cota superior explícita antes de programar el temporizador: el retardo nunca supera 30 s.
+  let deadlineMs = 30000;
+  if (r.deadlineMs < 30000) deadlineMs = r.deadlineMs;
+  const deadlineAt = started + deadlineMs; const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(abortError()), deadlineMs);
   const event = (name, fields = {}) => { try { emit({ name, traceId, at: Date.now(), fields }); } catch { /* telemetry must not break request */ } };
   const finish = (result) => ({ ...result, elapsedMs: Math.round((now() - started) * 100) / 100, traceId });
   const cacheKey = makeCacheKey(r, policyVersion, systemVersion);

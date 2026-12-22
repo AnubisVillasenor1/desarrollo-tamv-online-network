@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { MongoClient, type Collection, type Document } from 'mongodb';
 import type { EpistemicState } from './ikes';
+import { trimTrailingSlashes } from '../lib/trim-trailing-slashes';
 
 export const CONFIDENCE_LEVELS = ['E0', 'E1', 'E2', 'E3', 'E4', 'E5', 'E6'] as const;
 
@@ -71,7 +72,7 @@ function supabaseConfigFromEnv(
   const url = env.SUPABASE_URL?.trim();
   const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !serviceRoleKey) return null;
-  return { url: url.replace(/\/+$/, ''), serviceRoleKey };
+  return { url: trimTrailingSlashes(url), serviceRoleKey };
 }
 
 export class SupabaseVerifiedKnowledgeBackend implements VerifiedKnowledgeBackend {

@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Calls the advisory heptafederated preflight API. The bearer token is read only
 // from the environment and is never printed or placed in the request body.
-import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
 
 const endpointPath = '/api/v1/governance/heptafederated/preflight';
@@ -12,14 +11,13 @@ if (!token) {
 }
 
 const inputPath = process.argv[2] ?? '-';
-let rawInput;
-if (inputPath === '-') {
-  const chunks = [];
-  for await (const chunk of process.stdin) chunks.push(chunk);
-  rawInput = Buffer.concat(chunks).toString('utf8');
-} else {
-  rawInput = readFileSync(inputPath, 'utf8');
+if (inputPath !== '-') {
+  process.stderr.write('Pass the JSON request document through stdin.\n');
+  process.exit(2);
 }
+const chunks = [];
+for await (const chunk of process.stdin) chunks.push(chunk);
+const rawInput = Buffer.concat(chunks).toString('utf8');
 
 let payload;
 try {

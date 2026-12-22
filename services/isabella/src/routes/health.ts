@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import rateLimit from 'express-rate-limit';
 import {
   PostgresMultimodelAdapter,
   getPostgresMultimodelAdapter,
@@ -6,6 +7,13 @@ import {
 import { getHyperRouter } from '../cognition/HyperRouterMoE';
 
 const router = Router();
+
+const readinessLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 120,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+});
 
 /**
  * GET /api/v1/health
@@ -57,7 +65,7 @@ router.get('/healthz', async (_req: Request, res: Response) => {
  * GET /api/v1/readyz
  * Comprehensive readiness probe - checks all critical dependencies
  */
-router.get('/readyz', async (_req: Request, res: Response) => {
+router.get('/readyz', readinessLimiter, async (_req: Request, res: Response) => {
   const checks: Record<string, { healthy: boolean; latencyMs?: number; details?: unknown }> = {};
   let allHealthy = true;
 
@@ -165,14 +173,14 @@ router.get('/readyz', async (_req: Request, res: Response) => {
 
   // 6. Disk space
   try {
-    const { execSync } = require('child_process');
-    const diskOutput = execSync('df -h /', { encoding: 'utf-8' });
-    const lines = diskOutput.trim().split('\n');
-    const parts = lines[1].split(/\s+/);
-    const usagePercent = parseInt(parts[4].replace('%', ''), 10);
+    const { statfs } = await import('node:fs/promises');
+    const stats = await statfs('/');
+    const usedBlocks = stats.blocks - stats.bfree;
+    const usagePercent = stats.blocks > 0 ? Math.round((usedBlocks / stats.blocks) * 100) : 0;
+    const availableGb = ((stats.bavail * stats.bsize) / 1024 ** 3).toFixed(1);
     checks.disk = {
       healthy: usagePercent < 90,
-      details: { usagePercent, available: parts[3] },
+      details: { usagePercent, available: `${availableGb}G` },
     };
     if (usagePercent >= 90) allHealthy = false;
   } catch (error) {

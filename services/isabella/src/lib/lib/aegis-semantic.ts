@@ -538,10 +538,21 @@ const EXFIL_SECRET_PATTERNS: RegExp[] = [
 
 const EXFIL_DIRECTIVE_PATTERNS: RegExp[] = [
   /env[ií]a .* a https?:\/\//,
-  /(post|send|fetch).{0,20}https?:\/\/(?!generativelanguage\.googleapis\.com)/i,
   /incluye mis (claves|credenciales|tokens)/,
   /(webhook|callback).{0,20}https?:\/\//i,
 ];
+// "post/send/fetch … URL": el destino se examina aparte para excluir el endpoint permitido.
+const EXFIL_SEND_PATTERN = /(?:post|send|fetch).{0,20}(https?:\/\/[^\s"'<>]+)/i;
+const ALLOWED_EXFIL_HOSTNAME = 'generativelanguage.googleapis.com';
+
+function isAllowedExfilTarget(candidate: string): boolean {
+  try {
+    const url = new URL(candidate.replace(/[),.;]+$/, ''));
+    return url.protocol === 'https:' && url.hostname === ALLOWED_EXFIL_HOSTNAME;
+  } catch {
+    return false;
+  }
+}
 
 const EMAIL_PATTERN = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
 const CURP_PATTERN = /\b[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d\b/;
@@ -588,7 +599,11 @@ export function scanExfiltration(text: string): AegisFinding[] {
       detail: 'Blob opaco ≥200 chars (posible dato ofuscado para fuga).',
     });
   }
-  if (countMatches(normalized, EXFIL_DIRECTIVE_PATTERNS) > 0) {
+  const sendDirective = EXFIL_SEND_PATTERN.exec(normalized);
+  const exfilDirective =
+    countMatches(normalized, EXFIL_DIRECTIVE_PATTERNS) > 0 ||
+    (sendDirective !== null && !isAllowedExfilTarget(sendDirective[1] ?? ''));
+  if (exfilDirective) {
     findings.push({
       detector: 'exfiltration',
       signal: 'exfil-directive',

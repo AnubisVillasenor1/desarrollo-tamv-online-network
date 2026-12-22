@@ -96,13 +96,13 @@ function signRequest(privateKey, fields, rawBody) {
 function verifyRequest(publicRawKey, fields, rawBody, signature) {
   try {
     const decoded = fromB64(signature);
-    return decoded.length === 64 &&
-      verify(
-        null,
-        requestSigningBytes({ ...fields, bodySha256: sha256(rawBody) }),
-        publicKeyObject(publicRawKey),
-        decoded,
-      );
+    if (decoded.length !== 64) return false;
+    return verify(
+      null,
+      requestSigningBytes({ ...fields, bodySha256: sha256(rawBody) }),
+      publicKeyObject(publicRawKey),
+      decoded,
+    );
   } catch {
     return false;
   }
