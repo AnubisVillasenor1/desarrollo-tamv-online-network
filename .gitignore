@@ -64,3 +64,6 @@ data/isabella-hypercore-ledger.jsonl
 # Local BookPI evidence graph (runtime artifact)
 data/security/evidence-graph.jsonl
 data/security/creator-governance.jsonl
+
+# Isabella mission harness local ledger (runtime data)
+data/security/isabella-missions.jsonl
