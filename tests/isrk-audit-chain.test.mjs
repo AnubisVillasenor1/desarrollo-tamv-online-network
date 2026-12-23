@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { verifyIsrkAuditChain } from "../lib/isabella/isrk.ts";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { appendIsrkAudit, verifyIsrkAuditChain } from "../lib/isabella/isrk.ts";
 
 function hashEntry(entry) {
   return createHash("sha256").update(JSON.stringify({
@@ -83,5 +86,29 @@ test("ISRK audit verifier rejects malformed JSON and sequence gaps", () => {
   if (!result.ok) {
     assert.equal(result.line, 2);
     assert.equal(result.reason, "sequence_mismatch");
+  }
+});
+
+test("ISRK append fails closed instead of resetting a corrupted ledger to GENESIS", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tamv-isrk-audit-"));
+  const previousDir = process.env.ISRK_DATA_DIR;
+  try {
+    process.env.ISRK_DATA_DIR = directory;
+    await mkdir(directory, { recursive: true });
+    await writeFile(path.join(directory, "audit.jsonl"), '{"seq":99,"hash":"tampered"}\\n', "utf8");
+    await assert.rejects(
+      appendIsrkAudit({
+        runtimeId: "isrk-test",
+        state: "DEGRADED",
+        action: "health.read",
+        decision: "DENY",
+        reason: "test",
+      }),
+      /ISRK audit chain integrity failure/,
+    );
+  } finally {
+    if (previousDir === undefined) delete process.env.ISRK_DATA_DIR;
+    else process.env.ISRK_DATA_DIR = previousDir;
+    await rm(directory, { recursive: true, force: true });
   }
 });
