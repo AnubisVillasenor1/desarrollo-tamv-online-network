@@ -70,3 +70,5 @@ data/security/isabella-missions.jsonl
 
 # HAAL local journal (runtime data)
 data/security/haal-journal.jsonl
+.vercel
+.env*
