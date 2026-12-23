@@ -15,7 +15,7 @@ Auditoría inicial basada en la API de GitHub y los archivos versionados de `mai
 |---|---|---|---|---|
 | TD-001 | Crítica | La rama predeterminada `main` figura sin protección. | GitHub API `/branches` devolvió `protected: false`. Cambios directos pueden saltarse revisión y checks requeridos. | Activar reglas de protección/ruleset con PR obligatorio, checks requeridos y restricción de force-push/eliminación; verificar lectura posterior. |
 | TD-002 | Alta | La documentación del README contradice el runtime declarado. | `package.json` exige Node `24.x`; la acción compuesta de CI usa Node `24`, pero el README declaraba Node 22 y referenciaba `.nvmrc`, que no existe en la rama consultada. | README alineado con Node 24 y CI; decidir si añadir un archivo de versión solo si las herramientas locales lo consumen. |
-| TD-003 | Alta | El estado del CI del SHA auditado aún no es concluyente. | Las ejecuciones recientes de CI, CodeQL, Secret scanning, Quarantine Guard y Actions Doctor para `b54f5a1` estaban en estado `queued` en la consulta. | Esperar resultados terminales; revisar fallos y re-ejecutar los checks necesarios sobre el SHA candidato final. |
+| TD-003 | Crítica | La validación integral no está verde. | En el PR #84, CodeQL, análisis de dependencias, secret scanning, Quarantine Guard, SBOM y varias pruebas pasaron en una ejecución observada; fallaron `Validate generated presentation`, `Run tests` y `PostgreSQL migration bootstrap and replay safety`. Las nuevas ejecuciones del SHA `456672a` se encontraban en cola al actualizar este informe. | Corregir la generación reproducible de presentación, obtener el fallo concreto de la suite de tests y reparar el bootstrap PostgreSQL; reejecutar todo sobre un único SHA final. |
 | TD-004 | Alta | La integración Vercel no expone los proyectos del equipo en esta sesión. | La consulta de proyectos del team `team_QbYxBq0wdGuWTaCKV6U5TL2N` devolvió una lista vacía; consultas previas por nombres conocidos devolvieron 404 en el contexto actual. Esto no prueba que los proyectos no existan. | Aprobar el consentimiento de equipo de Vercel, repetir inventario y verificar por proyecto Git, dominios, variables por entorno, integraciones y despliegues. |
 | TD-005 | Alta | El estado productivo de base de datos y migraciones no se puede inferir del repo. | El contrato de migraciones exige plan de solo lectura, digest revisado, respaldo restaurable y preflight; no se ha consultado una base productiva identificada en esta auditoría. | Por cada entorno: backup comprobado, plan/digest, revisión de colisiones históricas, aplicación aprobada, preflight y evidencia posterior. |
 | TD-006 | Media | Los estados funcionales contienen límites explícitos que deben mantenerse como puertas de salida. | El README registra funciones parciales/no implementadas y distingue código, pruebas automatizadas, recorrido E2E y producción. | Mantener la clasificación; cerrar cada brecha con pruebas y evidencia, no cambiando etiquetas o porcentajes manualmente. |
@@ -26,13 +26,19 @@ Auditoría inicial basada en la API de GitHub y los archivos versionados de `mai
 | Área | Estado actual de esta auditoría | Próxima evidencia exigida |
 |---|---|---|
 | Código / tipos | Configurado: TypeScript estricto, script `typecheck` y puerta en CI. No ejecutado por esta auditoría. | Salida de `pnpm typecheck` sobre SHA final. |
-| Tests / build | Scripts y jobs existen; la ejecución remota consultada seguía en cola. | Todos los jobs obligatorios en verde y build reproducible. |
-| Seguridad de dependencias | Existe job `pnpm audit --prod --audit-level high`. Resultado del SHA no disponible al consultar. | Resultado de auditoría de dependencias y resolución documentada de hallazgos. |
-| Secretos / SAST | Workflows de secret scanning y CodeQL aparecen en ejecución/cola. | Resultados terminados; rotación si se encuentra exposición; ningún secreto en logs o artefactos. |
+| Tests / build | No aprobado: un job de validación de presentación y otro de test/build fallaron en la ejecución observada; CodeQL y CodeFactor pasaron. La nueva ejecución sigue pendiente. | Identificar fallos, corregirlos y obtener todos los jobs obligatorios en verde sobre el mismo SHA. |
+| Seguridad de dependencias | La auditoría de dependencias de producción pasó en la ejecución observada; esto no demuestra ausencia de todos los riesgos ni compatibilidad legal. | Mantener el resultado ligado al SHA final y resolver cualquier advisory nuevo. |
+| Secretos / SAST | Secret scanning reportó `No leaks detected` y CodeQL pasó en la ejecución observada. La nueva ejecución está pendiente. | Confirmar sobre el SHA final; revisar alertas históricas y rotar credenciales solo si hay exposición. |
 | PostgreSQL | Hay runner de migraciones y job de integración con PostgreSQL efímero. Estado de producción desconocido. | Plan y preflight de cada base objetivo; backup y restauración probada. |
 | Vercel | Inventario de proyectos no accesible desde el contexto actual. | Consentimiento de equipo, inventario confirmado y verificación por entorno. |
 | Gobernanza Git | `main` sin protección según API. | Ruleset/branch protection habilitado y comprobado. |
 | Operación | Scorecard del repo marca elementos de producción como desconocidos, incluyendo backups/alertas/smoke actuales. | Runbook, alertas probadas, smoke en staging/producción y rollback ensayado. |
+
+## Fallos de CI que deben corregirse antes de promover
+
+1. **Presentación generada:** `pnpm presentation:check` falla porque `docs/presentation/tamv-executive-brief.html` y/o `docs/presentation/tamv-executive-brief.md` no coinciden con la salida determinista de `scripts/build-presentation.mjs`. Ejecutar `pnpm presentation:build`, revisar el diff generado y confirmar el check en CI; no ocultar la divergencia desactivando el gate.
+2. **Suite de tests:** `pnpm test` terminó con código 1 en la ejecución de validación del PR. La evidencia consultada no expone el nombre de la prueba fallida; descargar el log completo y aislar la primera aserción/fixture fallida antes de modificar tests o comportamiento.
+3. **Bootstrap PostgreSQL:** `pnpm db:bootstrap` terminó con código 1 contra PostgreSQL 17 efímero. El script es fail-closed y aborta si el plan de migración falla; capturar la salida completa del paso, reproducir en una base efímera y corregir el contrato/migración causal sin tocar historiales aplicados.
 
 ## Plan de cierre, orden obligatorio
 
@@ -54,4 +60,4 @@ Auditoría inicial basada en la API de GitHub y los archivos versionados de `mai
 
 ## Resultado
 
-La auditoría ha confirmado riesgos de gobernanza de cambios y discrepancia documental, y ha identificado bloqueos de verificación en CI, Vercel y producción. **La deuda técnica global no está cerrada todavía.** Este documento sirve como registro de cierre verificable; cada fila debe cerrarse con evidencia concreta y no con estimaciones.
+La auditoría ha confirmado riesgos de gobernanza de cambios, discrepancia documental y tres fallos de CI que impiden considerar el PR listo. La auditoría de dependencias, el escaneo de secretos y CodeQL pasaron en una ejecución observada; eso no compensa los fallos funcionales. **La deuda técnica global no está cerrada todavía.** Este documento sirve como registro de cierre verificable; cada fila debe cerrarse con evidencia concreta y no con estimaciones.
