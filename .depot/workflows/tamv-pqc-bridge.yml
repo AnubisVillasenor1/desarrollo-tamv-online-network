@@ -1,0 +1,37 @@
+# Depot CI Migration
+# Source: .github\workflows\tamv-pqc-bridge.yml
+#
+# Changes made:
+# - Rewrote .github/ path references to .depot/
+
+name: TAMV PQC bridge (research only)
+on:
+  pull_request:
+    paths: ['security/pqc-bridge/**', '.depot/workflows/tamv-pqc-bridge.yml']
+  push:
+    branches: [main]
+    paths: ['security/pqc-bridge/**', '.depot/workflows/tamv-pqc-bridge.yml']
+  workflow_dispatch:
+jobs:
+  test-lab-reference:
+    runs-on: depot-ubuntu-24.04
+    container: debian:trixie-slim
+    timeout-minutes: 15
+    steps:
+      - name: Install OpenSSL and Python
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git openssl python3 python3-venv python3-pip
+          rm -rf /var/lib/apt/lists/*
+          openssl version | grep -E 'OpenSSL 3\.[5-9]'
+          openssl list -kem-algorithms | grep -qi 'ML-KEM-768'
+          openssl list -signature-algorithms | grep -qi 'ML-DSA-65'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - name: Install pinned test dependencies
+        working-directory: security/pqc-bridge
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --no-cache-dir -r requirements.txt
+      - name: Run tests
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests -q

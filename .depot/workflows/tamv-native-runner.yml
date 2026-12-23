@@ -1,0 +1,53 @@
+# Depot CI Migration
+# Source: .github\workflows\tamv-native-runner.yml
+#
+# Changes made:
+# - Changed runs-on from "self-hosted" to "depot-ubuntu-latest" in job "native-validation"
+# - Changed runs-on from "tamv-runner" to "depot-ubuntu-latest" in job "native-validation"
+
+name: TAMV Native Runner (self-hosted)
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Validation profile
+        required: true
+        type: choice
+        options: [quick, validation, full]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tamv-native-runner-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-validation:
+    # Manual-only and trusted main: never execute untrusted PR code on a self-hosted host.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: [depot-ubuntu-latest, depot-ubuntu-latest] # was: self-hosted. Nonstandard GitHub runner label detected, changed to default Depot runner. was: tamv-runner. Nonstandard GitHub runner label detected, changed to default Depot runner.
+    timeout-minutes: 60
+    steps:
+      - name: Checkout trusted main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Verify Node runtime
+        run: node --version
+      - name: Install locked dependencies
+        run: corepack pnpm install --frozen-lockfile
+      - name: Execute native validation profile
+        env:
+          TAMV_PROFILE: ${{ inputs.profile }}
+        run: node tools/tamv-native-runner.mjs "$TAMV_PROFILE"
+      - name: Upload evidence even if checks fail
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tamv-native-evidence-${{ github.run_id }}-${{ inputs.profile }}
+          path: .tamv/evidence/
+          if-no-files-found: warn
+          retention-days: 30

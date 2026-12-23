@@ -1,0 +1,133 @@
+# Depot CI Migration
+# Source: .github\workflows\actions-doctor.yml
+#
+# No automatic rewrites were applied; review any notes below.
+
+name: TAMV Actions Doctor
+
+# Read-only diagnostics. This workflow never retries, cancels, edits, or deploys a run.
+on:
+  workflow_run:
+    workflows:
+      - CI
+      - CodeQL
+      - License, SBOM and release evidence
+      - Secret scanning
+      - Meticulous Agent Swarm
+      - Research review contract
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "GitHub Actions run ID to inspect"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: tamv-actions-doctor-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    name: Diagnose failed workflow
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TARGET_RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+    steps:
+      - name: Validate target run identifier
+        shell: bash
+        run: |
+          if [[ ! "$TARGET_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::TARGET_RUN_ID must be a numeric GitHub Actions run ID."
+            exit 2
+          fi
+
+      - name: Fetch run and job metadata (no raw logs or secrets)
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TARGET_RUN_ID" > run.json
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$TARGET_RUN_ID/jobs?per_page=100" > jobs-pages.json
+          node <<'NODE'
+          const fs = require('node:fs');
+          const raw = JSON.parse(fs.readFileSync('jobs-pages.json', 'utf8'));
+          const pages = Array.isArray(raw) ? raw : [raw];
+          const jobs = pages.flatMap((page) => Array.isArray(page.jobs) ? page.jobs : []);
+          fs.writeFileSync('jobs.json', JSON.stringify({ jobs }, null, 2) + '\n');
+          NODE
+
+      - name: Classify failure and write report
+        id: report
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const run = JSON.parse(fs.readFileSync('run.json', 'utf8'));
+          const { jobs = [] } = JSON.parse(fs.readFileSync('jobs.json', 'utf8'));
+          const failed = jobs.filter((job) => job.conclusion === 'failure');
+          const unallocated = failed.filter((job) => !job.runner_id || !Array.isArray(job.steps) || job.steps.length === 0);
+          const failedSteps = failed.flatMap((job) => (job.steps || [])
+            .filter((step) => step.conclusion === 'failure')
+            .map((step) => ({ job: job.name, step: step.name })));
+          let category = 'NO_FAILURE_RECORDED';
+          let next = 'Inspect the linked run and confirm whether it completed successfully.';
+          if (run.conclusion === 'failure' && unallocated.length > 0 && failedSteps.length === 0) {
+            category = 'RUNNER_OR_INFRASTRUCTURE_BEFORE_STEPS';
+            next = 'The failed job has no runner allocation or step records. Check GitHub Status, Actions billing/minutes, runner availability, repository/org policy and the run attempt before changing application code.';
+          } else if (failedSteps.length > 0) {
+            category = 'JOB_STEP_FAILURE';
+            next = 'Open each failed step in the run logs, reproduce the exact command locally with the pinned Node/pnpm versions, and fix the first causal error before downstream errors.';
+          } else if (run.conclusion === 'cancelled') {
+            category = 'CANCELLED_OR_CONCURRENCY';
+            next = 'Check concurrency groups, cancellation events and conditions using always(); prefer !cancelled() for cleanup jobs unless unconditional execution is explicitly required.';
+          } else if (run.conclusion === 'timed_out' || jobs.some((job) => job.conclusion === 'timed_out')) {
+            category = 'TIMEOUT_OR_HANG';
+            next = 'Inspect the last completed step, external service latency, process termination and timeout-minutes. Add bounded timeouts and diagnostic output without printing credentials.';
+          } else if (run.conclusion === 'success') {
+            category = 'SUCCESS';
+            next = 'No failed run detected. This is a metadata diagnosis only, not a substitute for build, integration or production smoke tests.';
+          } else if (run.conclusion === 'failure') {
+            category = 'FAILURE_NEEDS_LOG_REVIEW';
+            next = 'Open the run and job logs. Check skipped conditions, missing artifacts, service dependencies and external-provider errors; do not infer a source defect without a failing step.';
+          }
+          const lines = [
+            '# TAMV Actions Doctor report',
+            '',
+            `- Workflow: **${run.name || 'unknown'}**`,
+            `- Run: [#${run.run_number || run.id}](${run.html_url})`,
+            `- Event / branch: ${run.event || 'unknown'} / ${run.head_branch || 'unknown'}`,
+            `- Commit: \`${run.head_sha || 'unknown'}\``,
+            `- Conclusion: **${run.conclusion || run.status || 'unknown'}**`,
+            `- Diagnostic classification: **${category}**`,
+            '',
+            '## Jobs',
+            ...(jobs.length ? jobs.map((job) => `- ${job.conclusion || job.status}: ${job.name} (runner: ${job.runner_name || 'not allocated'}; runner_id: ${job.runner_id ?? 'none'}; steps recorded: ${Array.isArray(job.steps) ? job.steps.length : 0})`) : ['- No job metadata returned.']),
+            '',
+            '## Failed steps',
+            ...(failedSteps.length ? failedSteps.map((step) => `- ${step.job} → ${step.step}`) : ['- No failed step was recorded in the API response.']),
+            '',
+            '## Recommended next action',
+            next,
+            '',
+            '## Evidence boundary',
+            'This report uses GitHub run/job metadata only. It does not download raw logs, expose secrets, rerun/cancel jobs, or prove application correctness or production availability.',
+            '',
+          ];
+          fs.writeFileSync('tamv-actions-doctor-report.md', lines.join('\n'));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n'));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `category=${category}\n`);
+          NODE
+
+      - name: Upload redacted diagnostic report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tamv-actions-doctor-${{ env.TARGET_RUN_ID }}
+          path: tamv-actions-doctor-report.md
+          if-no-files-found: error
+          retention-days: 14

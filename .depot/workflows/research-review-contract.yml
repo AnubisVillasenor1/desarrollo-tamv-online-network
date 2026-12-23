@@ -1,0 +1,50 @@
+# Depot CI Migration
+# Source: .github\workflows\research-review-contract.yml
+#
+# Changes made:
+# - Rewrote .github/ path references to .depot/
+
+name: Research review contract
+
+on:
+  push:
+    branches: [main, "feat/**", "fix/**", "security/**"]
+    paths:
+      - "scripts/validate-research-review.mjs"
+      - "docs/research/**"
+      - "tests/research-review-validator.test.mjs"
+      - ".depot/workflows/research-review-contract.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/validate-research-review.mjs"
+      - "docs/research/**"
+      - "tests/research-review-validator.test.mjs"
+      - ".depot/workflows/research-review-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-review-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-review-contract:
+    name: Validate review-record contract
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Validate proposal template
+        run: node scripts/validate-research-review.mjs docs/research/review-record-template.json
+      - name: Run review validator regression tests
+        run: node --test tests/research-review-validator.test.mjs

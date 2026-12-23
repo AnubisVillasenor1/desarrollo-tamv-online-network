@@ -1,0 +1,99 @@
+# Depot CI Migration
+# Source: .github\workflows\isabella-ci.yml
+#
+# Changes made:
+# - Rewrote .github/ path references to .depot/
+
+name: Isabella CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "services/isabella/**"
+      - "lib/**"
+      - "components/**"
+      - "services/**"
+      - "security/**"
+      - "edge/**"
+      - "tamv-msr/**"
+      - "govcard_unified/**"
+      - "isabella-foundation-core/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - ".depot/actions/**"
+      - ".depot/workflows/isabella-ci.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "services/isabella/**"
+      - "lib/**"
+      - "components/**"
+      - "services/**"
+      - "security/**"
+      - "edge/**"
+      - "tamv-msr/**"
+      - "govcard_unified/**"
+      - "isabella-foundation-core/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.json"
+      - ".depot/actions/**"
+      - ".depot/workflows/isabella-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isabella-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Lint, typecheck, test and build Isabella
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: services/isabella
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.28.0
+          package_json_file: services/isabella/package.json
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: services/isabella/pnpm-lock.yaml
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Typecheck additional layers
+        run: pnpm run typecheck:layers
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm run build

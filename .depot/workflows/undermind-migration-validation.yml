@@ -1,0 +1,149 @@
+# Depot CI Migration
+# Source: .github\workflows\undermind-migration-validation.yml
+#
+# Changes made:
+# - Rewrote .github/ path references to .depot/
+
+name: Undermind and Red Hat integration validation
+
+on:
+  pull_request:
+    paths:
+      - "scripts/import-undermind-knowledge.mjs"
+      - "scripts/hash-undermind-source-corpus.mjs"
+      - "scripts/build-isabella-corpus.mjs"
+      - "scripts/redhat-preflight.mjs"
+      - "lib/integrations/redhat/**"
+      - "tests/undermind-import.test.mjs"
+      - "tests/isabella-corpus.test.mjs"
+      - "tests/redhat-oauth-client.test.mjs"
+      - "docs/research/undermind/deep-searches/**"
+      - "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/**"
+      - "data/isabella/corpus.json"
+      - "package.json"
+      - ".env.example"
+      - "scripts/build-research-catalog.mjs"
+      - "scripts/inspect-research-archive.mjs"
+      - "docs/research/bibliography/archive/**"
+      - "docs/research/bibliography/guide-seed-supplement.bib"
+      - "docs/research/bibliography/import-manifest.json"
+      - "docs/research/bibliography/README.md"
+      - ".depot/workflows/undermind-migration-validation.yml"
+  push:
+    branches:
+      - "feat/undermind-full-knowledge-migration-2026-12-17"
+    paths:
+      - "scripts/import-undermind-knowledge.mjs"
+      - "scripts/hash-undermind-source-corpus.mjs"
+      - "scripts/build-isabella-corpus.mjs"
+      - "scripts/redhat-preflight.mjs"
+      - "lib/integrations/redhat/**"
+      - "tests/undermind-import.test.mjs"
+      - "tests/isabella-corpus.test.mjs"
+      - "tests/redhat-oauth-client.test.mjs"
+      - "docs/research/undermind/deep-searches/**"
+      - "docs/research/undermind/source-documents/workspace-applied/investigacion-integral/**"
+      - "data/isabella/corpus.json"
+      - "package.json"
+      - ".env.example"
+      - "scripts/build-research-catalog.mjs"
+      - "scripts/inspect-research-archive.mjs"
+      - "docs/research/bibliography/archive/**"
+      - "docs/research/bibliography/guide-seed-supplement.bib"
+      - "docs/research/bibliography/import-manifest.json"
+      - "docs/research/bibliography/README.md"
+      - ".depot/workflows/undermind-migration-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Syntax-check tools
+        run: |
+          node --check scripts/import-undermind-knowledge.mjs
+          node --check scripts/hash-undermind-source-corpus.mjs
+          node --check scripts/redhat-preflight.mjs
+      - name: Test Undermind importer
+        run: node --test tests/undermind-import.test.mjs
+      - name: Build Isabella retrieval corpus
+        run: node scripts/build-isabella-corpus.mjs
+      - name: Test Isabella retrieval corpus
+        run: node --experimental-strip-types --test tests/isabella-corpus.test.mjs
+      - name: Test Red Hat OAuth adapter
+        run: node --test tests/redhat-oauth-client.test.mjs
+      - name: Calculate functional progress and release readiness
+        run: |
+          node scripts/production-progress.mjs --json
+          node scripts/production-readiness-report.mjs --json
+          node scripts/check-env-example.mjs
+      - name: Hash migrated source documents
+        run: |
+          mkdir -p .artifacts
+          node scripts/hash-undermind-source-corpus.mjs --out .artifacts/undermind-source-hashes.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: undermind-source-integrity-manifest
+          path: .artifacts/undermind-source-hashes.json
+          if-no-files-found: error
+
+  refresh-generated-corpus:
+    if: github.event_name == 'push'
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Regenerate canonical corpus
+        run: node scripts/build-isabella-corpus.mjs
+      - name: Commit generated corpus if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/isabella/corpus.json
+          if git diff --cached --quiet; then
+            echo "Corpus is already current."
+          else
+            git commit -m "chore(isabella): refresh reviewed research retrieval corpus"
+            git push origin HEAD:"$GITHUB_REF_NAME"
+          fi
+
+  refresh-research-catalog:
+    if: github.event_name == 'push'
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Diagnose archived BibTeX and source-register parts
+        run: node scripts/inspect-research-archive.mjs
+      - name: Reconstruct and validate archived original BibTeX
+        run: node scripts/build-research-catalog.mjs
+      - name: Commit canonical source register if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/research/bibliography/source-register.csv
+          if git diff --cached --quiet; then
+            echo "Research source register is already current."
+          else
+            git commit -m "chore(research): refresh bibliography source register"
+            git push origin HEAD:"$GITHUB_REF_NAME"
+          fi

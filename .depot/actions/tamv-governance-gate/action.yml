@@ -1,0 +1,37 @@
+name: TAMV Governance Gate
+description: Fail-closed capability policy gate with explicit approval and SHA-256 audit receipt.
+author: TAMV Online Network
+inputs:
+  capability:
+    description: Named operation to authorize.
+    required: true
+  policy-json:
+    description: JSON object with allowedCapabilities and optional requireApprovalFor arrays.
+    required: true
+  approval-granted:
+    description: Explicit approval from a trusted workflow/reviewer.
+    required: false
+    default: "false"
+  mode:
+    description: enforce or dry-run. Dry-run never grants permission.
+    required: false
+    default: enforce
+  audit-directory:
+    description: Relative output directory inside GITHUB_WORKSPACE.
+    required: false
+    default: .tamv/audit
+outputs:
+  decision:
+    description: allow, deny, would_allow, or would_deny
+  allowed:
+    description: true only when enforce mode permits the capability
+  receipt-path:
+    description: Workspace-relative JSON audit receipt path
+  receipt-sha256:
+    description: SHA-256 digest of the canonical audit receipt JSON
+runs:
+  using: node24
+  main: index.js
+branding:
+  icon: shield
+  color: blue

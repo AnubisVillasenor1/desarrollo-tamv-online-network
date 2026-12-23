@@ -1,0 +1,89 @@
+# Depot CI Migration
+# Source: .github\workflows\citemesh-sfu-ci.yml
+#
+# Changes made:
+# - Rewrote .github/ path references to .depot/
+
+name: CITEMESH SFU CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/citemesh-sfu/**"
+      - "services/isabella/src/fabric/citemesh*.ts"
+      - "services/isabella/test/fabric/citemesh*.test.ts"
+      - "app/citemesh/**"
+      - "app/api/v1/citemesh/**"
+      - "components/citemesh/**"
+      - "migrations/0048_citemesh_native_media_mesh.sql"
+      - "tests/citemesh-native-runtime-contract.test.mjs"
+      - "docker-compose.citemesh.yml"
+      - ".depot/workflows/citemesh-sfu-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "services/citemesh-sfu/**"
+      - "services/isabella/src/fabric/citemesh*.ts"
+      - "services/isabella/test/fabric/citemesh*.test.ts"
+      - "app/citemesh/**"
+      - "app/api/v1/citemesh/**"
+      - "components/citemesh/**"
+      - "migrations/0048_citemesh_native_media_mesh.sql"
+      - "tests/citemesh-native-runtime-contract.test.mjs"
+      - "docker-compose.citemesh.yml"
+      - ".depot/workflows/citemesh-sfu-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: citemesh-sfu-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: CITEMESH runtime contract
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - name: Verify CITEMESH contract and migration identity
+        run: |
+          node --experimental-strip-types --test tests/citemesh-native-runtime-contract.test.mjs
+          node --experimental-strip-types --test tests/db-migration-contract.test.mjs tests/public-api-openapi.test.mjs
+
+  sfu:
+    name: CITEMESH SFU package check and tests
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: services/citemesh-sfu
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - name: Install SFU dependencies with prebuilt mediasoup worker
+        env:
+          MEDIASOUP_FORCE_WORKER_PREBUILT_DOWNLOAD: "true"
+        run: npm install --no-audit --no-fund --no-package-lock
+      - name: Syntax check
+        run: npm run check
+      - name: Build server and browser bundles
+        run: npm run build
+      - name: Unit tests
+        run: npm test

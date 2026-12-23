@@ -1,0 +1,86 @@
+# Depot CI Migration
+# Source: .github\workflows\undermind-live-sync.yml
+#
+# Changes made:
+# - Rewrote .github/ path references to .depot/
+
+name: Undermind live research sync
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches:
+      - "feat/undermind-github-live-bridge-2026-12-18"
+    paths:
+      - "scripts/sync-undermind-live.mjs"
+      - "scripts/import-undermind-knowledge.mjs"
+      - "scripts/validate-claim-ledger.mjs"
+      - "scripts/validate-research-corpus.mjs"
+      - "lib/isabella/research-corpus.ts"
+      - "lib/isabella/api.ts"
+      - "app/api/isabella/chat/route.ts"
+      - "tests/research-corpus.test.mjs"
+      - "tests/research-corpus-validation.test.mjs"
+      - "tests/claim-ledger.test.mjs"
+      - ".depot/workflows/undermind-live-sync.yml"
+      - "docs/research/undermind/LIVE-SYNC-AND-ISABELLA-CORPUS.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: undermind-live-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check source connection configuration
+        id: config
+        env:
+          UNDERMIND_SYNC_URL: ${{ secrets.UNDERMIND_SYNC_URL }}
+          UNDERMIND_SYNC_TOKEN: ${{ secrets.UNDERMIND_SYNC_TOKEN }}
+        run: |
+          if [ -z "$UNDERMIND_SYNC_URL" ] || [ -z "$UNDERMIND_SYNC_TOKEN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Live sync skipped: configure UNDERMIND_SYNC_URL and UNDERMIND_SYNC_TOKEN after confirming a supported provider export endpoint."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate JavaScript and claim ledger gates
+        run: |
+          node --check scripts/sync-undermind-live.mjs
+          node --check scripts/validate-claim-ledger.mjs
+          node --check scripts/validate-research-corpus.mjs
+          node --test tests/claim-ledger.test.mjs tests/research-corpus-validation.test.mjs
+          node --experimental-strip-types --test tests/research-corpus.test.mjs
+      - name: Fetch and normalize Undermind export
+        if: steps.config.outputs.configured == 'true'
+        env:
+          UNDERMIND_SYNC_URL: ${{ secrets.UNDERMIND_SYNC_URL }}
+          UNDERMIND_SYNC_TOKEN: ${{ secrets.UNDERMIND_SYNC_TOKEN }}
+        run: node scripts/sync-undermind-live.mjs
+      - name: Validate generated research corpus
+        if: steps.config.outputs.configured == 'true'
+        run: node scripts/validate-research-corpus.mjs
+      - name: Upload migration evidence
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: undermind-live-sync-evidence
+          path: |
+            data/research/undermind/imported/manifest.json
+            data/research/undermind/sync-report.json
+            data/isabella/research-corpus.jsonl
+          if-no-files-found: error
+          retention-days: 30

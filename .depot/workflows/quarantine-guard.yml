@@ -1,0 +1,47 @@
+# Depot CI Migration
+# Source: .github\workflows\quarantine-guard.yml
+#
+# No automatic rewrites were applied; review any notes below.
+
+name: Quarantine Guard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quarantine:
+    name: Quarantine guard (author/path/pattern)
+    runs-on: depot-ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Evaluate change quarantine policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+            node scripts/quarantine-check.mjs --base "$BASE" --head "$HEAD"
+          else
+            BEFORE="${{ github.event.before }}"
+            AFTER="${{ github.sha }}"
+            if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              node scripts/quarantine-check.mjs --range "${AFTER}~1..${AFTER}"
+            else
+              node scripts/quarantine-check.mjs --base "$BEFORE" --head "$AFTER"
+            fi
+          fi

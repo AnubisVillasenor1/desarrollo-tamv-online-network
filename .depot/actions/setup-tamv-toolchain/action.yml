@@ -1,0 +1,24 @@
+name: Setup TAMV toolchain
+description: Set up the repository-pinned Node.js and pnpm toolchain for reproducible TAMV CI jobs.
+inputs:
+  node-version:
+    description: Node.js version or version range
+    required: false
+    default: "24"
+  pnpm-version:
+    description: Exact pnpm version
+    required: false
+    default: "12.16.1"
+runs:
+  using: composite
+  steps:
+    - name: Set up pnpm
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        version: ${{ inputs.pnpm-version }}
+        run_install: false
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: pnpm

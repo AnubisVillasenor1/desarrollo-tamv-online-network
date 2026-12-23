@@ -1,0 +1,69 @@
+# Depot CI Migration
+# Source: .github\workflows\isabella-drift.yml
+#
+# Changes made:
+# - Rewrote .github/ path references to .depot/
+
+name: Isabella Drift Gate
+
+# servicios/isabella es una copia vendorizada de
+# AnubisVillasenor1/ISABELLA-VERSION-TERMINUS-V6. Este gate falla si el árbol
+# commiteado difiere del manifiesto hasheado, de modo que toda modificación de
+# la copia debe registrar su sincronización en el mismo commit.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/isabella/**"
+      - ".isabella-drift.json"
+      - "scripts/check-isabella-drift.mjs"
+      - ".depot/workflows/isabella-drift.yml"
+  pull_request:
+    paths:
+      - "services/isabella/**"
+      - ".isabella-drift.json"
+      - "scripts/check-isabella-drift.mjs"
+      - ".depot/workflows/isabella-drift.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isabella-drift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    name: Isabella vendored tree matches manifest
+    runs-on: depot-ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - name: Verify vendored tree hash
+        run: node scripts/check-isabella-drift.mjs
+      - name: Reject unrecorded edits when manifest is unchanged
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          if ! git diff --quiet "origin/${{ github.base_ref }}...HEAD" -- .isabella-drift.json; then
+            echo "Manifiesto actualizado en este PR: sincronización explícita registrada."
+            exit 0
+          fi
+          if git diff --quiet "origin/${{ github.base_ref }}...HEAD" -- services/isabella; then
+            echo "Sin cambios en services/isabella."
+            exit 0
+          fi
+          echo "services/isabella cambió sin actualizar .isabella-drift.json."
+          echo "Ejecuta: node scripts/check-isabella-drift.mjs --update --upstream-commit <sha>"
+          exit 1
