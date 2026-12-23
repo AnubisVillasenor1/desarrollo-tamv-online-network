@@ -1052,7 +1052,7 @@ export async function handleIsabellaRequest(
     }
 
     if (method === "GET" && (route === "" || route === "status" || route === "activation")) {
-      const hasDb = Boolean(process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || process.env.SUPABASE_DB_URL?.trim());
+      const hasDb = Boolean(env.DATABASE_URL?.trim() || env.POSTGRES_URL?.trim() || env.SUPABASE_DB_URL?.trim());
       const haalKey = Boolean(env.HAAL_POLICY_KEY && env.HAAL_POLICY_KEY.length >= 32);
       const hypercoreKey = Boolean(env.ISABELLA_HYPERCORE_API_KEY && env.ISABELLA_HYPERCORE_API_KEY.length >= 24);
       const latido = Boolean(env.LATIDO_G_URL?.trim() && env.LATIDO_G_TOKEN && env.LATIDO_G_TOKEN.length >= 32);
