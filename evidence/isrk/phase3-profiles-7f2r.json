@@ -1,0 +1,80 @@
+{
+  "schema": "tamv.isrk.evidence.v1",
+  "phase": "3",
+  "generatedAt": "2026-12-23T05:38:32.418227Z",
+  "profiles": [
+    {
+      "file": "f1-a.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f1-b.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f2-a.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f2-b.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f3-a.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f3-b.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f4-a.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f4-b.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f5-a.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f5-b.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f6-a.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f6-b.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f7-a.example.env",
+      "ok": true,
+      "missing": []
+    },
+    {
+      "file": "f7-b.example.env",
+      "ok": true,
+      "missing": []
+    }
+  ],
+  "total": 14,
+  "result": "PASS",
+  "note": "Plantillas de perfiles 7F×2R (14). No despliegue real, no SSAC demostrado."
+}
