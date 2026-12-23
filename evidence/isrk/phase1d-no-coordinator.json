@@ -1,0 +1,53 @@
+{
+  "schema": "tamv.isrk.evidence.v1",
+  "phase": "1d",
+  "generatedAt": "2026-12-23T05:27:49.572Z",
+  "coordinatorReachable": false,
+  "status": {
+    "schema": "tamv.isrk.status.v1",
+    "runtimeId": "isrk-f4-b-local",
+    "federation": "F4",
+    "state": "ISLAND",
+    "coordinatorReachable": false,
+    "capabilities": [
+      "service_identity",
+      "local_policy_verifier",
+      "capability_catalog",
+      "basic_cpu_executor",
+      "authorized_local_storage",
+      "integrity_verifier",
+      "local_audit_log",
+      "recovery_mechanism",
+      "resource_control",
+      "sync_interface",
+      "trust_state",
+      "isolation_protocol"
+    ],
+    "implementation": "partial",
+    "note": "ISRK mínimo local (Etapa 1). No demuestra SSAC/L3/L4 ni despliegue distribuido."
+  },
+  "checks": {
+    "allow": {
+      "decision": "ALLOW",
+      "reason": "ok",
+      "state": "ISLAND"
+    },
+    "denyGlobal": {
+      "decision": "DENY",
+      "reason": "capability_prohibited",
+      "state": "ISLAND"
+    },
+    "denyExpired": {
+      "decision": "DENY",
+      "reason": "lease_expired",
+      "state": "ISLAND"
+    }
+  },
+  "auditEntry": {
+    "seq": 1,
+    "hash": "f698ab1abdb625cf61520933a1251d5d0ef3ca85d6a641431ef9405d537f63ae",
+    "prevHash": "GENESIS"
+  },
+  "result": "PASS",
+  "note": "Prueba local sin coordinador (funciones ISRK). No demuestra SSAC/L3/L4 ni despliegue distribuido."
+}

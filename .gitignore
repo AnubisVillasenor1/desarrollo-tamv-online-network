@@ -73,3 +73,6 @@ data/security/haal-journal.jsonl
 .vercel
 .env.local
 .env*.local
+
+# ISRK runtime local audit
+data/isrk/
