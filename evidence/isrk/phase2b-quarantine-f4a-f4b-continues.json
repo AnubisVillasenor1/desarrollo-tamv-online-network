@@ -1,0 +1,73 @@
+{
+  "schema": "tamv.isrk.evidence.v1",
+  "phase": "2b",
+  "generatedAt": "2026-12-23T05:34:56.406Z",
+  "scenario": "F4-A quarantined/compromised simulation; F4-B island continuity",
+  "a": {
+    "status": {
+      "schema": "tamv.isrk.status.v1",
+      "runtimeId": "isrk-f4-a",
+      "federation": "F4",
+      "state": "QUARANTINED",
+      "coordinatorReachable": false,
+      "capabilities": [
+        "service_identity",
+        "local_policy_verifier",
+        "capability_catalog",
+        "basic_cpu_executor",
+        "authorized_local_storage",
+        "integrity_verifier",
+        "local_audit_log",
+        "recovery_mechanism",
+        "resource_control",
+        "sync_interface",
+        "trust_state",
+        "isolation_protocol"
+      ],
+      "implementation": "partial",
+      "note": "ISRK mínimo local (Etapa 1). No demuestra SSAC/L3/L4 ni despliegue distribuido."
+    },
+    "decision": {
+      "decision": "DENY",
+      "reason": "quarantined",
+      "state": "QUARANTINED"
+    }
+  },
+  "b": {
+    "status": {
+      "schema": "tamv.isrk.status.v1",
+      "runtimeId": "isrk-f4-b",
+      "federation": "F4",
+      "state": "ISLAND",
+      "coordinatorReachable": false,
+      "capabilities": [
+        "service_identity",
+        "local_policy_verifier",
+        "capability_catalog",
+        "basic_cpu_executor",
+        "authorized_local_storage",
+        "integrity_verifier",
+        "local_audit_log",
+        "recovery_mechanism",
+        "resource_control",
+        "sync_interface",
+        "trust_state",
+        "isolation_protocol"
+      ],
+      "implementation": "partial",
+      "note": "ISRK mínimo local (Etapa 1). No demuestra SSAC/L3/L4 ni despliegue distribuido."
+    },
+    "decision": {
+      "decision": "ALLOW",
+      "reason": "ok",
+      "state": "ISLAND"
+    },
+    "denyGlobal": {
+      "decision": "DENY",
+      "reason": "global_action_requires_connected",
+      "state": "ISLAND"
+    }
+  },
+  "result": "PASS",
+  "note": "Simulación local. No demuestra compromiso real detectado, aislamiento L3/L4, ni SSAC 1/14."
+}

@@ -90,7 +90,7 @@ export function evaluateLease(lease: SovereignCapabilityLease, requestedCapabili
   if ((lease.prohibitions||[]).includes(requestedCapability)) return { decision: "DENY", reason: "capability_prohibited", state };
   if (!lease.capabilities.includes(requestedCapability)) return { decision: "DENY", reason: "capability_not_in_lease", state };
   // Never amplify privileges on disconnect.
-  if (state === "DEGRADED" && requestedCapability.startsWith("global.")) return { decision: "DENY", reason: "global_action_requires_connected", state };
+  if ((state === "DEGRADED" || state === "ISLAND") && requestedCapability.startsWith("global.")) return { decision: "DENY", reason: "global_action_requires_connected", state };
   return { decision: "ALLOW", reason: "ok", state };
 }
 
@@ -132,3 +132,4 @@ export function getIsrkStatus() {
     note: "ISRK mínimo local (Etapa 1). No demuestra SSAC/L3/L4 ni despliegue distribuido.",
   };
 }
+
