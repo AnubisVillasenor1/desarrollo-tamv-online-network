@@ -1,0 +1,72 @@
+{
+  "schema": "tamv.isrk.evidence.v1",
+  "phase": "2c",
+  "generatedAt": "2026-12-23T05:37:22.887Z",
+  "pending": {
+    "status": {
+      "schema": "tamv.isrk.status.v1",
+      "runtimeId": "isrk-f4-a",
+      "federation": "F4",
+      "state": "RECOVERY_PENDING",
+      "coordinatorReachable": false,
+      "capabilities": [
+        "service_identity",
+        "local_policy_verifier",
+        "capability_catalog",
+        "basic_cpu_executor",
+        "authorized_local_storage",
+        "integrity_verifier",
+        "local_audit_log",
+        "recovery_mechanism",
+        "resource_control",
+        "sync_interface",
+        "trust_state",
+        "isolation_protocol"
+      ],
+      "implementation": "partial",
+      "note": "ISRK mínimo local (Etapa 1). No demuestra SSAC/L3/L4 ni despliegue distribuido."
+    },
+    "pendingHealth": {
+      "decision": "ALLOW",
+      "reason": "ok",
+      "state": "RECOVERY_PENDING"
+    },
+    "pendingLocal": {
+      "decision": "DENY",
+      "reason": "recovery_pending",
+      "state": "RECOVERY_PENDING"
+    }
+  },
+  "connected": {
+    "status": {
+      "schema": "tamv.isrk.status.v1",
+      "runtimeId": "isrk-f4-a",
+      "federation": "F4",
+      "state": "CONNECTED",
+      "coordinatorReachable": true,
+      "capabilities": [
+        "service_identity",
+        "local_policy_verifier",
+        "capability_catalog",
+        "basic_cpu_executor",
+        "authorized_local_storage",
+        "integrity_verifier",
+        "local_audit_log",
+        "recovery_mechanism",
+        "resource_control",
+        "sync_interface",
+        "trust_state",
+        "isolation_protocol"
+      ],
+      "implementation": "partial",
+      "note": "ISRK mínimo local (Etapa 1). No demuestra SSAC/L3/L4 ni despliegue distribuido."
+    },
+    "connectedLocal": {
+      "decision": "ALLOW",
+      "reason": "ok",
+      "state": "CONNECTED"
+    }
+  },
+  "result": "PASS",
+  "note": "Simulación local de RECOVERY_PENDING -> CONNECTED. No demuestra validación real de integridad/software/attestation."
+}
