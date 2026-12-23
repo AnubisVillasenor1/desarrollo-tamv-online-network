@@ -128,7 +128,7 @@ function auditEntryHash(entry: Omit<IsrkAuditEntry, "hash">): string {
 }
 
 export function verifyIsrkAuditChain(raw: string): { ok: true; seq: number; hash: string } | { ok: false; line: number; reason: string } {
-  const lines = raw.split(/\\r?\\n/);
+  const lines = raw.split(/\r?\n/);
   if (lines.length && lines[lines.length - 1] === "") lines.pop();
   let seq = 0;
   let previousHash = "GENESIS";
@@ -170,7 +170,7 @@ export function appendIsrkAudit(entry: Omit<IsrkAuditEntry,"seq"|"hash"|"prevHas
     const base = { seq: prev.seq + 1, ts: new Date().toISOString(), prevHash: prev.hash, ...entry };
     const hash = auditEntryHash(base);
     const full: IsrkAuditEntry = { ...base, hash };
-    await appendFile(auditFile(), JSON.stringify(full) + "\\n", { encoding: "utf8", flag: "a" });
+    await appendFile(auditFile(), JSON.stringify(full) + "\n", { encoding: "utf8", flag: "a" });
     return full;
   });
   auditWriteQueue = operation.then(() => undefined, () => undefined);
