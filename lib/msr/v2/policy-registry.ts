@@ -242,7 +242,7 @@ export function loadTrustedPolicyRegistry(
   try {
     // Un solo descriptor: se verifica y se lee el mismo archivo abierto,
     // sin ventana entre comprobación y lectura (TOCTOU).
-    fd = openSync(filePath, "r");
+    fd = openSync(/* turbopackIgnore: true */ filePath, "r");
     const stats = fstatSync(fd);
     if (!stats.isFile()) {
       return { configured: true, ok: false, code: "POLICY_REGISTRY_UNREADABLE", detail: "La ruta no es un archivo regular." };

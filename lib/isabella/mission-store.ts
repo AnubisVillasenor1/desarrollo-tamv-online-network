@@ -3,7 +3,7 @@ import path from "node:path";
 import { canonicalJson, sha256Hex } from "./mnemos.ts";
 import type { NativeMissionRecord } from "./native-mission.ts";
 
-const DEFAULT_FILE = path.resolve(process.cwd(), "data/security/isabella-missions.jsonl");
+const DEFAULT_FILE = path.resolve(/* turbopackIgnore: true */ process.cwd(), "data/security/isabella-missions.jsonl");
 const MAX_BYTES = 2_000_000;
 
 export interface MissionStoreRow {
@@ -15,11 +15,11 @@ export interface MissionStoreRow {
 
 function storeFile(env: Readonly<Record<string, string | undefined>> = process.env): string {
   const configured = env.ISABELLA_MISSION_STORE_FILE?.trim();
-  return path.resolve(configured || DEFAULT_FILE);
+  return path.resolve(/* turbopackIgnore: true */ configured || DEFAULT_FILE);
 }
 
 function readRows(file: string): MissionStoreRow[] {
-  if (!fs.existsSync(file)) return [];
+  if (!fs.existsSync(/* turbopackIgnore: true */ file)) return [];
   const raw = fs.readFileSync(file, "utf8");
   const rows: MissionStoreRow[] = [];
   for (const line of raw.split("\n")) {
@@ -61,7 +61,7 @@ export function appendMissionRecord(
     record,
   };
   const line = JSON.stringify(row) + "\n";
-  const currentSize = fs.existsSync(file) ? fs.statSync(file).size : 0;
+  const currentSize = fs.existsSync(/* turbopackIgnore: true */ file) ? fs.statSync(/* turbopackIgnore: true */ file).size : 0;
   if (currentSize + Buffer.byteLength(line, "utf8") > MAX_BYTES) {
     throw new Error("ISABELLA_MISSION_STORE_LIMIT");
   }
@@ -93,4 +93,32 @@ export function listMissionRecords(
   } catch {
     return { rows: [], integrity: "corrupt" };
   }
+}
+
+function wantsDb(env: Readonly<Record<string, string | undefined>> = process.env): boolean {
+  return (env.ISABELLA_MISSION_STORE_MODE ?? "").trim().toLowerCase() === "db";
+}
+
+export async function appendMissionRecordSmart(record: NativeMissionRecord, env: Readonly<Record<string, string | undefined>> = process.env): Promise<MissionStoreRow> {
+  if (wantsDb(env)) {
+    const mod = await import("./mission-store-db.ts");
+    return new mod.PgIsabellaMissionStore().append(record);
+  }
+  return appendMissionRecord(record, env);
+}
+
+export async function getMissionRecordSmart(missionId: string, env: Readonly<Record<string, string | undefined>> = process.env): Promise<MissionStoreRow | null> {
+  if (wantsDb(env)) {
+    const mod = await import("./mission-store-db.ts");
+    return new mod.PgIsabellaMissionStore().getById(missionId);
+  }
+  return getMissionRecord(missionId, env);
+}
+
+export async function listMissionRecordsSmart(env: Readonly<Record<string, string | undefined>> = process.env, limit = 20): Promise<{ rows: MissionStoreRow[]; integrity: "ok" | "corrupt" }> {
+  if (wantsDb(env)) {
+    const mod = await import("./mission-store-db.ts");
+    return new mod.PgIsabellaMissionStore().list(limit);
+  }
+  return listMissionRecords(env, limit);
 }

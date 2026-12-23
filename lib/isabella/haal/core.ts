@@ -187,13 +187,13 @@ export class EvidenceJournal {
   private readonly maxBytes: number;
 
   constructor(opts: { filePath?: string | null; maxBytes?: number } = {}) {
-    this.filePath = opts.filePath ? path.resolve(opts.filePath) : null;
+    this.filePath = opts.filePath ? path.resolve(/* turbopackIgnore: true */ opts.filePath) : null;
     this.maxBytes = Math.max(1024, opts.maxBytes ?? 2_000_000);
     if (this.filePath) this.loadFromDisk();
   }
 
   private loadFromDisk(): void {
-    if (!this.filePath || !fs.existsSync(this.filePath)) return;
+    if (!this.filePath || !fs.existsSync(/* turbopackIgnore: true */ this.filePath)) return;
     const raw = fs.readFileSync(this.filePath, "utf8");
     const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
     const loaded: HAALJournalEntry[] = [];
@@ -216,7 +216,7 @@ export class EvidenceJournal {
     if (this.filePath) {
       fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
       const line = JSON.stringify(row) + "\n";
-      const currentSize = fs.existsSync(this.filePath) ? fs.statSync(this.filePath).size : 0;
+      const currentSize = fs.existsSync(/* turbopackIgnore: true */ this.filePath) ? fs.statSync(/* turbopackIgnore: true */ this.filePath).size : 0;
       if (currentSize + Buffer.byteLength(line, "utf8") > this.maxBytes) throw new HAALFailure("JOURNAL_LIMIT", "HAAL journal size limit reached", 507);
       fs.appendFileSync(this.filePath, line, "utf8");
     }

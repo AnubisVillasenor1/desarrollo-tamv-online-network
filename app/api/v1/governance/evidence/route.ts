@@ -26,7 +26,7 @@ async function getStore() {
   }
   if (mode !== "file") throw new Error("INVALID_STORE_MODE");
   const file = process.env.TAMV_EVIDENCE_GRAPH_FILE?.trim() || "./data/security/evidence-graph.jsonl";
-  return new JsonlEvidenceGraphStore(path.resolve(file));
+  return new JsonlEvidenceGraphStore(path.resolve(/* turbopackIgnore: true */ file));
 }
 
 export async function GET(request: Request) {

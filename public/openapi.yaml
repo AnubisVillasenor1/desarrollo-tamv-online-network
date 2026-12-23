@@ -1,6 +1,6 @@
-openapi: 3.1.0
+﻿openapi: 3.1.0
 info:
-  title: TAMV Online Network — Public Research API
+  title: TAMV Online Network â€” Public Research API
   version: 1.0.0
   description: >-
     Contract for the public, read-only API routes implemented in the TAMV
@@ -908,6 +908,15 @@ paths:
       responses:
         "200":
           description: Recent mission rows and integrity status.
+  /api/v1/isabella/status:
+    get:
+      operationId: getIsabellaActivationStatus
+      tags: [Isabella]
+      summary: Isabella activation/status report
+      description: Declarative status of Isabella components (configured/missing). Does not prove live DB/model/deploy health.
+      responses:
+        "200":
+          description: Activation/status report.
   /api/v1/isabella/cognitive/capabilities:
     get:
       operationId: getIsabellaCognitiveCapabilities
@@ -1002,6 +1011,28 @@ paths:
           description: Journal count/verification and recent entries.
         "503":
           description: HAAL not configured.
+  /api/v1/isabella/haal/journal/sync:
+    post:
+      operationId: syncIsabellaHaalJournalToDb
+      tags: [Isabella]
+      summary: Sync HAAL file journal to Postgres (guarded)
+      description: Requires HAAL_ALLOW_JOURNAL_SYNC=true and configured HAAL/DB. Imports local JSONL journal entries into public.haal_journal_entries.
+      responses:
+        "200":
+          description: Sync result.
+        "403":
+          description: Sync disabled.
+  /api/v1/isabella/haal/journal/db:
+    get:
+      operationId: getIsabellaHaalJournalDb
+      tags: [Isabella]
+      summary: HAAL DB journal status (guarded)
+      description: Requires HAAL_ALLOW_JOURNAL_SYNC=true and configured DB.
+      responses:
+        "200":
+          description: DB journal verification and recent entries.
+        "403":
+          description: Disabled.
   /api/health:
     get:
       operationId: getApplicationHealth
@@ -1060,7 +1091,7 @@ paths:
         - name: q
           in: query
           required: false
-          description: Case-insensitive text filter over topic title and body (2–120 characters).
+          description: Case-insensitive text filter over topic title and body (2â€“120 characters).
           schema:
             type: string
             minLength: 2
@@ -1784,7 +1815,7 @@ components:
         ok: { type: boolean, const: true }
         provider:
           type: string
-          enum: ["TAMV Online Network — Institutional Research Platform", "TAMV Online Network — Public Research Providers"]
+          enum: ["TAMV Online Network â€” Institutional Research Platform", "TAMV Online Network â€” Public Research Providers"]
         query: { type: string, minLength: 3, maxLength: 180 }
         type: { type: string, enum: [research, organizations] }
         retrievedAt: { type: string, format: date-time }
@@ -2432,3 +2463,4 @@ components:
         report:
           $ref: "#/components/schemas/StandardReport"
         note: { type: string }
+

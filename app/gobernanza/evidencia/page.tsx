@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function EvidenceGraphPage() {
   const file = process.env.TAMV_EVIDENCE_GRAPH_FILE?.trim() || "./data/security/evidence-graph.jsonl";
-  const store = new JsonlEvidenceGraphStore(path.resolve(file));
+  const store = new JsonlEvidenceGraphStore(path.resolve(/* turbopackIgnore: true */ file));
   let verification: { ok: boolean; count?: number; head?: string; error?: string } = { ok: false, error: "UNREADABLE" };
   let tail: Array<{ id: string; kind: string; ref: string; title: string; status: string; at: string; sealed: boolean }> = [];
   try {

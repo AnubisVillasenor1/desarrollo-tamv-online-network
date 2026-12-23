@@ -1,5 +1,7 @@
 ﻿import { pool } from "../../db/pool.ts";
 import { canonical, sha256, type HAALJournalEntry } from "./core.ts";
+import fs from "node:fs";
+import path from "node:path";
 
 type Row = { seq: number; previous_hash: string; digest: string; event: Record<string, unknown>; created_at: Date };
 
@@ -67,3 +69,25 @@ export class PgHaalJournal {
     return { ok: true, count: items.length };
   }
 }
+
+export async function syncHaalJournalFileToDb(filePath: string): Promise<{ inserted: number; total: number; lastDigest: string | null }> {
+  const resolved = path.resolve(/* turbopackIgnore: true */ filePath);
+  if (!fs.existsSync(/* turbopackIgnore: true */ resolved)) return { inserted: 0, total: 0, lastDigest: null };
+  const raw = fs.readFileSync(/* turbopackIgnore: true */ resolved, "utf8");
+  const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
+  const rows = lines.map((l) => JSON.parse(l) as HAALJournalEntry);
+  const db = new PgHaalJournal();
+  const existing = await db.readAll();
+  const existingDigests = new Set(existing.map((r) => r.digest));
+  let inserted = 0;
+  for (const row of rows) {
+    if (existingDigests.has(row.digest)) continue;
+    // insert preserving sequence order by appending; DB will assign its own sequence if we used append(),
+    // but we want to preserve original event/digest chain reference as metadata. Use append(event+meta).
+    await db.append({ ...row.event, _source: "file-sync", _sourceDigest: row.digest, _sourceSequence: row.sequence, _sourcePrevious: row.previous, _sourceTimestamp: row.timestamp });
+    inserted++;
+  }
+  const all = await db.readAll();
+  return { inserted, total: all.length, lastDigest: all.at(-1)?.digest ?? null };
+}
+

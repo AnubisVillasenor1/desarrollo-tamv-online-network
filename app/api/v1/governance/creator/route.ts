@@ -28,7 +28,7 @@ async function getStore() {
   }
   if (mode !== "file") throw new Error("INVALID_STORE_MODE");
   const file = process.env.TAMV_CREATOR_GOVERNANCE_FILE?.trim() || "./data/security/creator-governance.jsonl";
-  return new JsonlCreatorGovernanceStore(path.resolve(file));
+  return new JsonlCreatorGovernanceStore(path.resolve(/* turbopackIgnore: true */ file));
 }
 
 export async function GET(request: Request) {

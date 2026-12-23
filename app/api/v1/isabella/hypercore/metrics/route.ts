@@ -13,7 +13,7 @@ let cachedKey = "";
 function getCore(): Hypercore | null {
   const apiKey = process.env.ISABELLA_HYPERCORE_API_KEY;
   if (!apiKey || apiKey.length < 24) return null;
-  const ledgerFile = path.resolve(process.env.ISABELLA_HYPERCORE_LEDGER_FILE || "./data/isabella-hypercore-ledger.jsonl");
+  const ledgerFile = path.resolve(/* turbopackIgnore: true */ process.env.ISABELLA_HYPERCORE_LEDGER_FILE || "./data/isabella-hypercore-ledger.jsonl");
   const policyVersion = process.env.ISABELLA_HYPERCORE_POLICY_VERSION || "policy-v1";
   const key = `${apiKey}\n${ledgerFile}\n${policyVersion}`;
   if (!cached || cachedKey !== key) {
