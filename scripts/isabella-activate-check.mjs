@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { resolveDatabaseUrl } from "../lib/db/database-url.ts";
+import { loadModelConfig } from "../lib/isabella/model/config.ts";
 
 const env = process.env;
 const dbUrl = resolveDatabaseUrl(env);
+const modelConfig = loadModelConfig(env);
 const evidenceStore = (env.TAMV_EVIDENCE_GRAPH_STORE ?? "file").trim().toLowerCase();
 const creatorStore = (env.TAMV_CREATOR_GOVERNANCE_STORE ?? "file").trim().toLowerCase();
 const latidoUrl = Boolean(env.LATIDO_G_URL?.trim());
@@ -15,7 +17,7 @@ const checks = [
   { name: "TAMV_EVIDENCE_GRAPH_STORE (file|db)", ok: validStore(evidenceStore), value: evidenceStore, required: true },
   { name: "TAMV_CREATOR_GOVERNANCE_STORE (file|db)", ok: validStore(creatorStore), value: creatorStore, required: true },
   { name: "LATIDO_G_URL + LATIDO_G_TOKEN (token >=32 chars)", ok: latidoUrl && latidoToken, required: false, optionalLabel: "optional integration" },
-  { name: "ISABELLA_MODEL_ENDPOINT (activation hint only)", ok: Boolean(env.ISABELLA_MODEL_ENDPOINT?.trim()), required: false, optionalLabel: "optional hint; does not prove inference" },
+  { name: "TAMV_ISABELLA_MODEL (valid provider/model config)", ok: modelConfig.ok, value: modelConfig.ok ? modelConfig.config.model : "invalid", required: true, optionalLabel: "valid config does not prove inference" },
 ];
 
 let missing = 0;
