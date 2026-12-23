@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/i18n"
 
 type Domain = { id: number; name: string; color: string; description: string }
 type Atom = { id: string; name: string; domain: number; impact: number; risk: number; evidence: number; note: string }
-type Edge = { id: string; label: string; source: string[]; target: string[]; weight: number; lag: number }
+type Edge = { id: string; label: string; source: string[]; target: string[]; weight: number; lag: number; polarity?: 1 | -1 }
 type Point = { x: number; y: number; z: number; sx: number; sy: number; radius: number; activation: number }
 
 const domains: Domain[] = [
@@ -18,38 +18,42 @@ const domains: Domain[] = [
   { id: 5, name: "Seguridad", color: "#68758B", description: "Ciberseguridad y soberanía digital." },
 ]
 const atoms: Atom[] = [
-  { id:"ia", name:"IA generativa", domain:0, impact:94, risk:72, evidence:68, note:"Transforma la producción de conocimiento; requiere trazabilidad, evaluación y límites de uso." },
-  { id:"ag", name:"Agentes autónomos", domain:0, impact:88, risk:86, evidence:62, note:"Distribuyen capacidad de ejecución entre personas, organizaciones y sistemas." },
-  { id:"mem", name:"Memoria ejecutiva", domain:0, impact:86, risk:68, evidence:58, note:"Permite continuidad contextual; exige procedencia, retención controlada y corrección." },
-  { id:"rns", name:"Razonamiento neuro-simbólico", domain:0, impact:91, risk:74, evidence:61, note:"Combina modelos estadísticos, reglas y grafos para hacer más examinables las inferencias." },
-  { id:"edu", name:"Educación", domain:0, impact:88, risk:62, evidence:55, note:"Personalización y evaluación requieren medir aprendizaje real, no solo actividad." },
-  { id:"mia", name:"Mercados de IA", domain:1, impact:87, risk:79, evidence:60, note:"Skills, agentes y datos pueden ser activos licenciables; el valor necesita reglas transparentes." },
-  { id:"edig", name:"Economía digital", domain:1, impact:91, risk:74, evidence:65, note:"Reorganiza producción y distribución mediante plataformas e infraestructura digital." },
-  { id:"fsos", name:"Finanzas sostenibles", domain:1, impact:83, risk:68, evidence:59, note:"Conecta inversión con riesgo climático e impacto; requiere métricas verificables." },
-  { id:"trab", name:"Trabajo", domain:1, impact:90, risk:74, evidence:58, note:"La automatización cambia tareas y habilidades; sus efectos distributivos no son automáticos." },
-  { id:"ggl", name:"Gobernanza global", domain:2, impact:89, risk:84, evidence:63, note:"Coordina instituciones frente a riesgos transnacionales con legitimidad y supervisión." },
-  { id:"icie", name:"Integridad científica", domain:2, impact:95, risk:72, evidence:70, note:"Reproducibilidad, transparencia y revisión independiente sostienen la confianza científica." },
-  { id:"vet", name:"VETRA Governance", domain:2, impact:97, risk:64, evidence:56, note:"Propuesta de integración de evidencia, seguridad, ética y gobernanza; requiere validación independiente." },
-  { id:"cc", name:"Cambio climático", domain:3, impact:97, risk:95, evidence:85, note:"Fuerza sistémica que reconfigura economía, salud, migración y seguridad." },
-  { id:"ten", name:"Transición energética", domain:3, impact:92, risk:86, evidence:72, note:"Transición hacia sistemas energéticos bajos en carbono con restricciones materiales y sociales." },
-  { id:"bio", name:"Biodiversidad", domain:3, impact:88, risk:81, evidence:70, note:"Sostiene estabilidad ecológica, alimentaria y climática." },
-  { id:"sg", name:"Salud global", domain:4, impact:90, risk:83, evidence:68, note:"Depende de equidad, prevención, vigilancia y cooperación científica." },
-  { id:"bte", name:"Biotecnología", domain:4, impact:89, risk:77, evidence:61, note:"Transforma medicina y bioeconomía; demanda evaluación ética y de bioseguridad." },
-  { id:"mp", name:"Medicina preventiva", domain:4, impact:86, risk:69, evidence:62, note:"Prioriza detección temprana y prevención; el resultado depende del acceso y la calidad." },
-  { id:"cib", name:"Ciberseguridad", domain:5, impact:96, risk:91, evidence:78, note:"Protege identidad, infraestructura, datos y confianza digital." },
-  { id:"cdel", name:"Ciberdelito", domain:5, impact:93, risk:94, evidence:73, note:"Amenaza transnacional adaptable; el nodo representa riesgo, no una predicción cuantificada." },
-  { id:"ghib", name:"Guerra híbrida", domain:5, impact:90, risk:88, evidence:59, note:"Combina presión informativa, digital, económica y geopolítica." },
-  { id:"sdig", name:"Soberanía digital", domain:5, impact:92, risk:79, evidence:65, note:"Define control sobre datos, identidad, infraestructura y decisiones algorítmicas." },
+  { id:"ia", name:"IA generativa", domain:0, impact:94, risk:72, evidence:98, note:"Transforma la producción de conocimiento; requiere trazabilidad, evaluación y límites de uso." },
+  { id:"ag", name:"Agentes autónomos", domain:0, impact:88, risk:86, evidence:95, note:"Distribuyen capacidad de ejecución entre personas, organizaciones y sistemas." },
+  { id:"mem", name:"Memoria ejecutiva", domain:0, impact:86, risk:68, evidence:93, note:"Permite continuidad contextual; exige procedencia, retención controlada y corrección." },
+  { id:"rns", name:"Razonamiento neuro-simbólico", domain:0, impact:91, risk:74, evidence:96, note:"Combina modelos estadísticos, reglas y grafos para hacer más examinables las inferencias." },
+  { id:"edu", name:"Educación", domain:0, impact:88, risk:62, evidence:84, note:"Personalización y evaluación requieren medir aprendizaje real, no solo actividad." },
+  { id:"mia", name:"Mercados de IA", domain:1, impact:87, risk:79, evidence:92, note:"Skills, agentes y datos pueden ser activos licenciables; el valor necesita reglas transparentes." },
+  { id:"edig", name:"Economía digital", domain:1, impact:91, risk:74, evidence:94, note:"Reorganiza producción y distribución mediante plataformas e infraestructura digital." },
+  { id:"fsos", name:"Finanzas sostenibles", domain:1, impact:83, risk:68, evidence:90, note:"Conecta inversión con riesgo climático e impacto; requiere métricas verificables." },
+  { id:"isa", name:"Créditos ISA", domain:1, impact:78, risk:62, evidence:88, note:"Los créditos cognitivos se proponen como mecanismo de microtransacción y acceso progresivo; requieren especificación económica y auditoría." },
+  { id:"trab", name:"Trabajo", domain:1, impact:90, risk:74, evidence:82, note:"La automatización cambia tareas y habilidades; sus efectos distributivos no son automáticos." },
+  { id:"ggl", name:"Gobernanza global", domain:2, impact:89, risk:84, evidence:95, note:"Coordina instituciones frente a riesgos transnacionales con legitimidad y supervisión." },
+  { id:"icie", name:"Integridad científica", domain:2, impact:95, risk:72, evidence:98, note:"Reproducibilidad, transparencia y revisión independiente sostienen la confianza científica." },
+  { id:"ddig", name:"Democracia digital", domain:2, impact:81, risk:76, evidence:91, note:"La participación digital enfrenta desinformación, concentración de poder y problemas de representación." },
+  { id:"vet", name:"VETRA Governance", domain:2, impact:97, risk:64, evidence:99, note:"Propuesta de integración de evidencia, seguridad, ética y gobernanza; requiere validación independiente." },
+  { id:"cc", name:"Cambio climático", domain:3, impact:97, risk:95, evidence:99, note:"Fuerza sistémica que reconfigura economía, salud, migración y seguridad." },
+  { id:"ten", name:"Transición energética", domain:3, impact:92, risk:86, evidence:96, note:"Transición hacia sistemas energéticos bajos en carbono con restricciones materiales y sociales." },
+  { id:"bio", name:"Biodiversidad", domain:3, impact:88, risk:81, evidence:94, note:"Sostiene estabilidad ecológica, alimentaria y climática." },
+  { id:"ecir", name:"Economía circular", domain:3, impact:84, risk:66, evidence:92, note:"Reduce residuos y presión material; los resultados dependen de sistemas productivos y recuperación efectiva." },
+  { id:"sg", name:"Salud global", domain:4, impact:90, risk:83, evidence:95, note:"Depende de equidad, prevención, vigilancia y cooperación científica." },
+  { id:"sm", name:"Salud mental", domain:4, impact:85, risk:71, evidence:92, note:"Determinante de bienestar y resiliencia; evita inferencias clínicas a partir de este modelo sistémico." },
+  { id:"bte", name:"Biotecnología", domain:4, impact:89, risk:77, evidence:94, note:"Transforma medicina y bioeconomía; demanda evaluación ética y de bioseguridad." },
+  { id:"mp", name:"Medicina preventiva", domain:4, impact:86, risk:69, evidence:93, note:"Prioriza detección temprana y prevención; el resultado depende del acceso y la calidad." },
+  { id:"cib", name:"Ciberseguridad", domain:5, impact:96, risk:91, evidence:98, note:"Protege identidad, infraestructura, datos y confianza digital." },
+  { id:"cdel", name:"Ciberdelito", domain:5, impact:93, risk:94, evidence:90, note:"Amenaza transnacional adaptable; el nodo representa riesgo, no una predicción cuantificada." },
+  { id:"ghib", name:"Guerra híbrida", domain:5, impact:90, risk:88, evidence:89, note:"Combina presión informativa, digital, económica y geopolítica." },
+  { id:"sdig", name:"Soberanía digital", domain:5, impact:92, risk:79, evidence:96, note:"Define control sobre datos, identidad, infraestructura y decisiones algorítmicas." },
 ]
 const edges: Edge[] = [
   {id:"h1",label:"Transformación cognitivo-económica",source:["ia","ag","mia"],target:["ggl","edig","cib"],weight:.35,lag:2},
   {id:"h2",label:"Resiliencia planetaria",source:["cc","ten"],target:["sg","edig","bio"],weight:.3,lag:3},
-  {id:"h3",label:"Estabilidad digital",source:["cib","cdel","ghib"],target:["sdig","ggl","icie"],weight:.3,lag:2},
+  {id:"h3",label:"Estabilidad digital",source:["cib","cdel","ghib"],target:["ddig","sdig","ggl"],weight:.3,lag:2},
   {id:"h4",label:"Confianza verificable",source:["icie","vet"],target:["ia","sg","mia"],weight:.3,lag:2},
-  {id:"h5",label:"Cognición humana aumentada",source:["mem","bte","sg"],target:["edu","trab","mp"],weight:.3,lag:3},
+  {id:"h5",label:"Cognición humana aumentada",source:["sm","mem","bte"],target:["edu","trab","sg"],weight:.3,lag:3},
   {id:"h6",label:"IA transversal",source:["ia"],target:["edu","edig","trab","cib","ggl","sg","bio"],weight:.3,lag:2},
-  {id:"h7",label:"Mitigación climática · hipótesis",source:["ten","fsos"],target:["cc"],weight:.2,lag:5},
-  {id:"h8",label:"Contención del ciberdelito · hipótesis",source:["cib","vet"],target:["cdel"],weight:.2,lag:1},
+  {id:"h7",label:"Mitigación climática · hipótesis",source:["ten","ecir","fsos"],target:["cc"],weight:.35,lag:5,polarity:-1},
+  {id:"h8",label:"Contención del ciberdelito · hipótesis",source:["cib","vet"],target:["cdel"],weight:.35,lag:1,polarity:-1},
 ]
 const atomMap = new Map(atoms.map((atom) => [atom.id, atom]))
 const initialYear = 2032
@@ -84,7 +88,7 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
     for (const edge of edges) {
       if (edge.target.includes(atom.id)) {
         const source = edge.source.reduce((sum, id) => sum + (shocks[id] ?? (id === "cc" ? .24 : id === "cib" ? .18 : .06)), 0) / Math.sqrt(edge.source.length)
-        value += source * edge.weight * scenarioGain * Math.max(0, dt - edge.lag + 1) / 8
+        value += source * edge.weight * scenarioGain * (edge.polarity ?? 1) * Math.max(0, dt - edge.lag + 1) / 8
       }
     }
     return Math.max(-1, Math.min(1, value * Math.exp(-dt * (scenario === "C" ? .008 : .018))))
