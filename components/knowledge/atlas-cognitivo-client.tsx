@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react"
 import Link from "next/link"
 import type { Locale } from "@/lib/i18n"
 
@@ -216,18 +216,18 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
     if(best)setSelected(best.id)
   }
 
-  const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const onPointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
     dragRef.current.active=true;dragRef.current.x=event.clientX;dragRef.current.y=event.clientY;dragRef.current.moved=false
     event.currentTarget.setPointerCapture(event.pointerId)
   }
-  const onPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const onPointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
     const drag=dragRef.current
     if(!drag.active)return
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y
     if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true
     drag.yaw+=dx*.006;drag.pitch=Math.max(-1.3,Math.min(1.3,drag.pitch+dy*.006));drag.x=event.clientX;drag.y=event.clientY
   }
-  const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const onPointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
     const drag=dragRef.current
     if(!drag.moved)chooseAt(event.clientX-event.currentTarget.getBoundingClientRect().left,event.clientY-event.currentTarget.getBoundingClientRect().top)
     drag.active=false
