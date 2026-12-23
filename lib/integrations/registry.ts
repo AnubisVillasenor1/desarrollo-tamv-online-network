@@ -15,9 +15,11 @@ export function buildIntegrationRegistry(env: Environment): IntegrationRecord[] 
   const orcidKeys = ["ORCID_CLIENT_ID", "ORCID_CLIENT_SECRET", "ORCID_REDIRECT_URI", "ORCID_TOKEN_ENCRYPTION_KEY"]
   const orcidReady = allPresent(env, orcidKeys)
   const orcidPartial = orcidKeys.some((key) => present(env, key))
-  const neonReady = present(env, "DATABASE_URL")
-  const supabaseReady = allPresent(env, ["SUPABASE_URL", "SUPABASE_JWT_SECRET"])
-  const supabasePartial = present(env, "SUPABASE_URL") || present(env, "SUPABASE_JWT_SECRET")
+  const dbUrlReady = present(env, "DATABASE_URL") || present(env, "POSTGRES_URL") || present(env, "SUPABASE_DB_URL")
+  const supabaseReady = allPresent(env, ["SUPABASE_URL", "SUPABASE_ANON_KEY"])
+  const supabasePartial = present(env, "SUPABASE_URL") || present(env, "SUPABASE_ANON_KEY") || present(env, "SUPABASE_SERVICE_ROLE_KEY") || present(env, "SUPABASE_JWT_SECRET") || present(env, "SUPABASE_DB_URL")
+  const tursoReady = allPresent(env, ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"])
+  const tursoPartial = present(env, "TURSO_DATABASE_URL") || present(env, "TURSO_AUTH_TOKEN")
   const stripeMode = env.TAMV_BILLING_MODE?.trim().toLowerCase() || "disabled"
   const stripeReady = allPresent(env, ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"])
     && (stripeMode === "test" || stripeMode === "live")
@@ -36,20 +38,28 @@ export function buildIntegrationRegistry(env: Environment): IntegrationRecord[] 
       href: "/portal/colaboracion", actionLabel: "Abrir colaboración",
     },
     {
-      id: "neon", name: "Neon · PostgreSQL", category: "Base de datos · autoridad TAMV",
-      state: neonReady ? "configured" : "pending",
-      stateLabel: neonReady ? "DATABASE_URL presente; salud se verifica aparte" : "DATABASE_URL no configurada",
-      summary: "La app web usa PostgreSQL mediante un pool pg compartido con Drizzle y Better Auth.",
+      id: "neon", name: "Neon / Vercel Postgres", category: "Base de datos · autoridad TAMV",
+      state: dbUrlReady ? "configured" : "pending",
+      stateLabel: dbUrlReady ? "URL Postgres presente; salud/migraciones se verifican aparte" : "DATABASE_URL/POSTGRES_URL no configurada",
+      summary: "La app web usa PostgreSQL mediante un pool pg compartido con Drizzle y Better Auth (compatible Neon/Vercel Postgres/Supabase Postgres).",
       detail: "La presencia de la URL no prueba conexión, migraciones aplicadas ni preparación de producción. Prisma no es el ORM de la app web.",
       href: "/portal/integraciones", actionLabel: "Revisar estado",
     },
     {
-      id: "supabase", name: "Supabase · adaptador Isabella", category: "Base de datos · uso acotado",
-      state: supabasePartial ? "partial" : "pending",
-      stateLabel: supabaseReady ? "Variables presentes; no es la autoridad principal" : supabasePartial ? "Configuración incompleta" : "Sin configuración detectada",
-      summary: "El servicio Isabella conserva adaptadores opcionales; la app TAMV principal usa Neon/PostgreSQL.",
-      detail: "La fábrica de persistencia de Isabella solo permite PostgreSQL/Neon como autoridad en producción. Esta tarjeta no afirma que haya una conexión Supabase activa.",
+      id: "supabase", name: "Supabase · integración Vercel", category: "Base de datos / auth · configurable",
+      state: supabaseReady ? "configured" : supabasePartial ? "partial" : "pending",
+      stateLabel: supabaseReady ? "Variables presentes; conexión real por verificar" : supabasePartial ? "Configuración incompleta" : "Sin configuración detectada",
+      summary: "Soporta variables de integración Vercel/Supabase (URL/keys/JWT/DB URL). Puede usarse como Postgres por SUPABASE_DB_URL o servicio complementario.",
+      detail: "La presencia de variables no prueba conexión, RLS/policies ni migraciones. La autoridad de datos debe declararse explícitamente por entorno.",
       href: "/portal/integraciones", actionLabel: "Revisar alcance",
+    },
+    {
+      id: "turso", name: "Turso · libSQL", category: "Base de datos · edge/SQLite",
+      state: tursoReady ? "configured" : tursoPartial ? "partial" : "pending",
+      stateLabel: tursoReady ? "TURSO_DATABASE_URL/TOKEN presentes; conexión real por verificar" : tursoPartial ? "Configuración incompleta" : "Sin configuración detectada",
+      summary: "Cableado para integración Vercel/Turso mediante TURSO_DATABASE_URL y TURSO_AUTH_TOKEN.",
+      detail: "Turso/libSQL no reemplaza automáticamente el pool Postgres actual. Requiere cliente @libsql/client y adaptadores específicos antes de usarse como autoridad.",
+      href: "/portal/integraciones", actionLabel: "Revisar estado",
     },
     {
       id: "stripe", name: "Stripe · membresías", category: "Pagos · suscripciones",
