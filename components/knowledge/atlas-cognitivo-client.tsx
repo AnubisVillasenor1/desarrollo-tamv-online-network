@@ -64,8 +64,34 @@ const scenarioParameters = {
   B: { name: "Transformación estructural", gain: 1, decay: .72, amp: .5 },
   C: { name: "Mutación sistémica", gain: 1.3, decay: .85, amp: 1 },
 }
-function simulateModel(scenario: "A" | "B" | "C", shocks: Shock[], quarantined: string[]) {
+function createSeededRandom(seed: number) {
+  let state = seed >>> 0 || 0x9e3779b9
+  return () => {
+    state ^= state << 13
+    state ^= state >>> 17
+    state ^= state << 5
+    return (state >>> 0) / 0x1_0000_0000
+  }
+}
+
+function percentile(values: number[], quantile: number) {
+  if (!values.length) return 0
+  const sorted = values.slice().sort((a, b) => a - b)
+  return sorted[Math.floor((sorted.length - 1) * quantile)]
+}
+
+function seedFromText(value: string) {
+  let hash = 2166136261
+  for (let index = 0; index < value.length; index++) {
+    hash ^= value.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
+  }
+  return hash >>> 0
+}
+
+function simulateModel(scenario: "A" | "B" | "C", shocks: Shock[], quarantined: string[], uncertaintySeed?: number) {
   const params = scenarioParameters[scenario]
+  const random = uncertaintySeed === undefined ? null : createSeededRandom(uncertaintySeed)
   const count = domains.length + atoms.length
   const frames: Float64Array[] = []
   const qf = Array.from({ length: count }, (_, index) => {
@@ -75,7 +101,9 @@ function simulateModel(scenario: "A" | "B" | "C", shocks: Shock[], quarantined: 
   for (let t = 0; t <= 24; t++) {
     const current = new Float64Array(count)
     const previous = t ? frames[t - 1] : null
-    if (previous) for (let i = 0; i < count; i++) current[i] = previous[i] * params.decay
+    const decay = params.decay * (random ? .95 + random() * .1 : 1)
+    const gain = params.gain * (random ? .9 + random() * .2 : 1)
+    if (previous) for (let i = 0; i < count; i++) current[i] = previous[i] * decay
     if (t > 0) {
       for (const edge of edges) {
         const sourceFrame = frames[t - edge.lag]
@@ -86,18 +114,19 @@ function simulateModel(scenario: "A" | "B" | "C", shocks: Shock[], quarantined: 
           const target = atomIndex.get(targetId)
           if (target === undefined) continue
           const atom = atoms[target - domains.length]
-          current[target] += (edge.polarity ?? 1) * edge.weight * params.gain * source * (1 + params.amp * (atom.risk / 100 - .5))
+          const edgeWeight = edge.weight * (random ? .8 + random() * .4 : 1)
+          current[target] += (edge.polarity ?? 1) * edgeWeight * gain * source * (1 + params.amp * (atom.risk / 100 - .5))
         }
       }
       for (const domain of domains) {
         const members = atoms.map((atom, index) => atom.domain === domain.id ? index + domains.length : -1).filter((index) => index >= domains.length)
         if (members.length) {
           const mean = members.reduce((sum, index) => sum + previous[index] * qf[index], 0) / members.length
-          current[domain.id] += .25 * params.gain * mean
+          current[domain.id] += .25 * gain * mean
         }
         const domainActivation = previous[domain.id] * qf[domain.id]
         if (domainActivation !== 0) {
-          for (const index of members) current[index] += .1 * params.gain * domainActivation
+          for (const index of members) current[index] += .1 * gain * domainActivation
         }
       }
     }
@@ -135,6 +164,17 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
   ), [domainFilter, query])
 
   const simulation = useMemo(() => simulateModel(scenario, shocks, quarantined), [scenario, shocks, quarantined])
+  const uncertainty = useMemo(() => {
+    const targetIndex = atomIndex.get(selected)
+    if (targetIndex === undefined) return { p10: 0, p50: 0, p90: 0, runs: 128 }
+    const seed = seedFromText(JSON.stringify({ scenario, year, selected, shocks, quarantined }))
+    const samples = Array.from({ length: 128 }, (_, run) => {
+      const sample = simulateModel(scenario, shocks, quarantined, seed + run + 1)
+      return quarantined.includes(selected) ? 0 : sample[year - 2026]?.[targetIndex] ?? 0
+    })
+    return { p10: percentile(samples, .1), p50: percentile(samples, .5), p90: percentile(samples, .9), runs: samples.length }
+  }, [scenario, year, selected, shocks, quarantined])
+
   const activation = useCallback((atom: Atom, atYear = year) => {
     const index = atomIndex.get(atom.id)
     if (index === undefined) return 0
@@ -328,7 +368,7 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
         <div className={"ca-activation "+(selectedActivation<-.02?"negative":quarantined.includes(selectedAtom.id)?"stopped":"positive")}><span>{selectedActivation>0?"+":""}{selectedActivation.toFixed(3)}</span><div><strong>{quarantined.includes(selectedAtom.id)?(english?"Quarantined":"En cuarentena"):selectedActivation<-.02?(english?"Opposite effect":"Efecto opuesto"):(english?"Same-direction / neutral":"Mismo sentido / neutro")}</strong><small>{english?"Scenario activation · illustrative model":"Activación de escenario · modelo ilustrativo"}</small></div></div>
         <div className="ca-metrics">{[["Impact",selectedAtom.impact],["Risk",selectedAtom.risk],["Evidence",selectedAtom.evidence]].map(([label,value])=><div key={String(label)}><span>{english?(label==="Impact"?"Impact":label==="Risk"?"Risk":"Declared evidence"):(label==="Impact"?"Impacto":label==="Risk"?"Riesgo":"Evidencia declarada")}</span><strong>{value}<small>/100</small></strong><i><b style={{width:`${value}%`}}/></i></div>)}</div>
         <div className="ca-history">
-          <div className="ca-history-head"><span>{english?"ACTIVATION 2026—2050":"ACTIVACIÓN 2026—2050"}</span><small>{english?"scenario path · no confidence band":"trayectoria del escenario · sin banda de confianza"}</small></div>
+          <div className="ca-history-head"><span>{english?"ACTIVATION 2026—2050":"ACTIVACIÓN 2026—2050"}</span><small>{english?"exploratory uncertainty · 128 runs":"incertidumbre exploratoria · 128 réplicas"}</small></div>
           <svg viewBox="0 0 320 92" role="img" aria-label={english?"Selected node activation over the scenario horizon":"Activación del átomo seleccionado a lo largo del escenario"}>
             <line x1="8" y1="45" x2="312" y2="45" stroke="#d4dce5" strokeDasharray="3 4"/>
             <line x1={8+(year-2026)/24*304} y1="7" x2={8+(year-2026)/24*304} y2="78" stroke="#b88a37" strokeDasharray="3 3"/>
@@ -336,6 +376,12 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
             <circle cx={8+(year-2026)/24*304} cy={45-(simulation[year-2026]?.[atomIndex.get(selectedAtom.id) ?? 0] ?? 0)*34} r="4" fill="#b88a37" stroke="#fff" strokeWidth="1.5"/>
             <text x="8" y="88" fill="#7a8796" fontSize="9">2026</text><text x="312" y="88" textAnchor="end" fill="#7a8796" fontSize="9">2050</text>
           </svg>
+          <div className="ca-uncertainty" aria-label={english?"Monte Carlo exploratory percentiles":"Percentiles exploratorios Monte Carlo"}>
+            <div><span>P10</span><strong>{uncertainty.p10.toFixed(3)}</strong></div>
+            <div><span>P50</span><strong>{uncertainty.p50.toFixed(3)}</strong></div>
+            <div><span>P90</span><strong>{uncertainty.p90.toFixed(3)}</strong></div>
+            <p>{english?"128 deterministic-seed simulations; edge weights vary ±20% and gain/decay ±10%. These are model-sensitivity bands, not empirical confidence intervals.":"128 simulaciones con semilla determinista; los pesos de arista varían ±20% y ganancia/decadencia ±10%. Son bandas de sensibilidad del modelo, no intervalos de confianza empíricos."}</p>
+          </div>
         </div>
         <div className="ca-section-title">{english?"Incident relations":"Relaciones incidentes"} <span>{edges.filter((edge)=>edge.source.includes(selectedAtom.id)||edge.target.includes(selectedAtom.id)).length}</span></div>
         <ul className="ca-relations">{edges.filter((edge)=>edge.source.includes(selectedAtom.id)||edge.target.includes(selectedAtom.id)).map((edge)=><li key={edge.id}><span><i style={{background:edge.id==="h7"||edge.id==="h8"?"#B88A37":"#2766D8"}}/>{edge.label}</span><small>w {edge.weight.toFixed(2)} · λ {edge.lag}</small></li>)}</ul>
@@ -366,7 +412,7 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
       .ca-detail{padding:22px;display:flex;flex-direction:column;gap:15px}.ca-detail-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.ca-domain-tag{display:inline-flex;align-items:center;gap:7px;font-size:10px;color:var(--ca-muted)}.ca-id{font:10px ui-monospace,monospace;color:#7a8796;letter-spacing:.12em}.ca-detail h2{font-size:clamp(25px,2.6vw,34px);line-height:1.05;letter-spacing:-.04em;margin:0}.ca-note{color:var(--ca-muted);font-size:13px;line-height:1.7;margin:0}
       .ca-activation{display:flex;align-items:center;gap:12px;border:1px solid #dce6e2;border-radius:9px;padding:12px;background:#f5fbf8}.ca-activation>span{font:600 22px ui-monospace,monospace;color:#28745b}.ca-activation strong,.ca-activation small{display:block}.ca-activation strong{font-size:11px}.ca-activation small{font-size:9px;color:var(--ca-muted);margin-top:3px}.ca-activation.negative{background:#fff6f4;border-color:#f0d5d0}.ca-activation.negative>span{color:#b64037}.ca-activation.stopped{background:#f1f3f6;border-color:#d4dce5}.ca-activation.stopped>span{color:#69788b}
       .ca-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ca-metrics>div{border:1px solid #e1e6ec;border-radius:8px;padding:9px 8px}.ca-metrics span{display:block;min-height:26px;color:var(--ca-muted);font-size:9px}.ca-metrics strong{font:600 17px ui-monospace,monospace;display:block;margin:5px 0}.ca-metrics strong small{font-size:9px;color:#8995a4}.ca-metrics i{display:block;height:3px;background:#e8edf2;border-radius:3px;overflow:hidden}.ca-metrics i b{display:block;height:100%;background:#2766d8}.ca-section-title{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ca-muted);padding-bottom:8px;border-bottom:1px solid #e5eaf0}.ca-section-title span{font:11px ui-monospace,monospace}
-      .ca-history{border:1px solid #e1e6ec;border-radius:9px;padding:10px 11px;background:linear-gradient(135deg,#fbfcff,#fffdf7)}.ca-history-head{display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:4px}.ca-history-head span{font:600 9px ui-monospace,monospace;letter-spacing:.08em;color:#526579}.ca-history-head small{font-size:8px;color:#8995a4;text-align:right}.ca-history svg{display:block;width:100%;height:auto;overflow:visible}
+      .ca-history{border:1px solid #e1e6ec;border-radius:9px;padding:10px 11px;background:linear-gradient(135deg,#fbfcff,#fffdf7)}.ca-history-head{display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:4px}.ca-history-head span{font:600 9px ui-monospace,monospace;letter-spacing:.08em;color:#526579}.ca-history-head small{font-size:8px;color:#8995a4;text-align:right}.ca-history svg{display:block;width:100%;height:auto;overflow:visible}.ca-uncertainty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.ca-uncertainty>div{border:1px solid #e1e6ec;border-radius:6px;padding:6px 7px}.ca-uncertainty span,.ca-uncertainty strong{display:block}.ca-uncertainty span{font:9px ui-monospace,monospace;color:#7a8796}.ca-uncertainty strong{font:600 13px ui-monospace,monospace;color:#102c4a;margin-top:3px}.ca-uncertainty p{grid-column:1/-1;font-size:8px;line-height:1.5;color:#7a8796;margin:2px 0 0}
       .ca-relations{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ca-relations li{display:flex;justify-content:space-between;align-items:start;gap:8px;font-size:10px}.ca-relations li span{display:flex;gap:7px;align-items:start}.ca-relations li i{width:6px;height:6px;border-radius:50%;margin-top:4px;flex:none}.ca-relations li small{font:9px ui-monospace,monospace;color:#7a8796;white-space:nowrap}
       .ca-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:auto}.ca-actions button{font-size:10px}.ca-actions button:first-child{background:#edf3ff;border-color:#cadbfb;color:#174ba5}.ca-actions button.danger{background:#fff4f1;border-color:#f0d1ca;color:#a43b33}.ca-actions button.wide{grid-column:1/-1}.ca-actions button.ghost{background:#f8f9fb}.ca-caveat{font-size:10px;line-height:1.6;color:#7a8796;border-top:1px solid #e6ebf1;padding-top:12px;margin:0}
       .ca-bottom{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr);gap:16px;margin-top:16px}.ca-timeline,.ca-scenarios{border:1px solid var(--ca-line);border-radius:12px;background:#fff;padding:18px}.ca-timeline label{display:flex;justify-content:space-between;font-size:12px;font-weight:600}.ca-timeline label strong{font:600 18px ui-monospace,monospace;color:#2766d8}.ca-timeline input{width:100%;margin:18px 0 5px;accent-color:#2766d8}.ca-timeline>div{display:flex;justify-content:space-between;font:10px ui-monospace,monospace;color:var(--ca-muted)}
