@@ -289,7 +289,7 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
   const toggleQuarantine=() => setQuarantined((current)=>current.includes(selectedAtom.id)?current.filter((id)=>id!==selectedAtom.id):[...current,selectedAtom.id])
   const injectShock=(value:number) => setShocks((current)=>[...current,{node:selectedAtom.id,year,mag:value}].slice(-64))
 
-  return <main className="cognitive-atlas">
+  return <div className="cognitive-atlas">
     <div className="ca-top">
       <div className="ca-brand">
         <Link href={`/atlas?lang=${locale}`} className="ca-back">← {english?"Visual atlas":"Atlas visual"}</Link>
@@ -376,5 +376,5 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
       @media(max-width:620px){.cognitive-atlas{padding:20px 12px}.ca-brand h1{font-size:37px}.ca-domains{flex-wrap:nowrap;overflow:auto;padding:12px 0}.ca-domains button{white-space:nowrap;flex:none}.ca-stage{height:500px}.ca-hud{top:8px;left:8px;gap:4px}.ca-hud>div{min-width:76px;padding:6px 7px}.ca-hud strong{font-size:14px}.ca-hud small{font-size:8px}.ca-scene-tools{left:8px;right:8px;bottom:8px;gap:4px}.ca-scene-tools button{font-size:9px;padding:6px 7px}.ca-scene-foot{align-items:start;flex-direction:column}.ca-detail{display:flex;padding:16px}.ca-relations{grid-template-columns:1fr}.ca-bottom{grid-template-columns:1fr}.ca-scenarios>div{grid-template-columns:1fr}.ca-scenarios button{flex-direction:row;align-items:center}.ca-scenarios button small{margin-left:auto;text-align:right;max-width:70%}}
       @media(prefers-reduced-motion:reduce){.ca-search button,.ca-domains button{transition:none}}
     `}</style>
-  </main>
+  </div>
 }
