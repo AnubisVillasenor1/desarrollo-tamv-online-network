@@ -128,7 +128,8 @@ Corte documental 2026-12-23. **54 funciones registradas**: 41 construidas según
 - **Estado:** implementación en rama de trabajo y PR; no debe describirse como fusionada ni desplegada en producción hasta comprobar esos estados.
 - **Modelo:** los valores de impacto, riesgo, evidencia y propagación son hipótesis declaradas del modelo. No constituyen predicciones validadas ni evidencia empírica independiente.
 - **Alcance actual:** visualización de átomos y relaciones, exploración de escenarios, impulsos y cuarentena de nodos.
-- **Pendiente de portabilidad respecto del HTML fuente:** simulación Monte Carlo con percentiles P10/P50/P90; sello SHA3-512 y ledger encadenado verificable; validación/certificación de identidades y niveles de evidencia; persistencia de cambios.
+- **Monte Carlo implementado en esta rama:** 128 réplicas con semilla determinista y percentiles P10/P50/P90; los pesos de arista varían ±20 % y ganancia/decadencia ±10 %. Es una banda de sensibilidad del modelo, no un intervalo de confianza empírico.
+- **Pendiente de portabilidad respecto del HTML fuente:** sello SHA3-512 y ledger encadenado verificable; validación/certificación de identidades y niveles de evidencia; persistencia de cambios.
 - **Seguridad de evidencia:** un ledger calculado únicamente en el navegador no sería inmutable ni prueba independiente. Cualquier sello final requerirá verificación reproducible y, para anclaje fuerte, custodia externa.
 - **Criterio de aceptación:** typecheck, lint, pruebas pertinentes y build verdes sobre el SHA candidato; revisión del diff; comprobación de accesibilidad y errores de consola; solo después se considera la fusión y el despliegue.
 
