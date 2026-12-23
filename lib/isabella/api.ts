@@ -31,6 +31,7 @@ import { runCognitiveDecision } from "./cognitive/engine.ts";
 import { tinaRouteCognitive } from "./cognitive/tina-router.ts";
 import { cognitiveDecisionToBookpiEvidence } from "./cognitive/bookpi-adapter.ts";
 import { getNativeCognitiveCapabilities } from "./cognitive/capabilities.ts";
+import { buildIsabellaUnifiedContract } from "./isa-contract.ts";
 import { HAAL, PolicyAuthority, EvidenceJournal, detect as detectHAAL } from "./haal/core.ts";
 import { haalExecutionToBookpiEvidence } from "./haal/bookpi-adapter.ts";
 import { analyzeCandidate } from "../nanolize/harness.ts";
@@ -1091,6 +1092,15 @@ export async function handleIsabellaRequest(
       });
     }
 
+    if (method === "GET" && (route === "contract" || route === "unified-contract")) {
+      return json(200, { success: true, traceId, data: buildIsabellaUnifiedContract() });
+    }
+
+    if (method === "GET" && route === "catalog") {
+      const c = buildIsabellaUnifiedContract();
+      return json(200, { success: true, traceId, data: { schema: "tamv.isabella.catalog.v1", count: c.surfaces.length, surfaces: c.surfaces } });
+    }
+
     if (method === "GET" && route === "cognitive/capabilities") {
       return json(200, { success: true, traceId, data: getNativeCognitiveCapabilities() });
     }
@@ -1194,6 +1204,7 @@ export async function handleIsabellaRequest(
     return error(500, "ISABELLA_INTERNAL_ERROR");
   }
 }
+
 
 
 

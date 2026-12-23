@@ -1,0 +1,35 @@
+{
+  "schema": "tamv.ingest.summary.v1",
+  "generated_at": "2026-12-23T04:15:10.679321Z",
+  "sources": [
+    "C:\\Users\\tamvo\\Downloads\\export (3).ris",
+    "C:\\Users\\tamvo\\Downloads\\export (4).ris"
+  ],
+  "total_records": 2291,
+  "by_resolution": {
+    "rejected": 46,
+    "duplicate": 515,
+    "hold": 1730
+  },
+  "by_domain": {
+    "unknown": 1235,
+    "platform": 122,
+    "governance": 278,
+    "docs": 31,
+    "isabella": 379,
+    "deploy": 71,
+    "ops": 9,
+    "legal": 156,
+    "xr": 10
+  },
+  "by_sensitivity": {
+    "internal": 2277,
+    "secret-candidate": 9,
+    "restricted": 5
+  },
+  "notes": [
+    "RIS sin metadatos suficientes (solo TY/TI/AU). No ingerir a RAG productivo sin resolver fuente real.",
+    "Items secret-candidate/redacted no deben indexarse ni exponerse; títulos sensibles redactados en el manifest.",
+    "Clasificación heurística por título (primera pasada). Requiere revisión humana y resolución de fuente."
+  ]
+}
