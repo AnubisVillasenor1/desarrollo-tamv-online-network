@@ -31,7 +31,7 @@ concurrency:
 jobs:
   drift:
     name: Isabella vendored tree matches manifest
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Checkout

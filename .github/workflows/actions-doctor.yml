@@ -29,7 +29,7 @@ concurrency:
 jobs:
   diagnose:
     name: Diagnose failed workflow
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 5
     env:
       GH_TOKEN: ${{ github.token }}

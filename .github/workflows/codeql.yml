@@ -17,7 +17,7 @@ concurrency:
 jobs:
   analyze:
     name: Analyze TypeScript and JavaScript
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 20
     permissions:
       actions: read

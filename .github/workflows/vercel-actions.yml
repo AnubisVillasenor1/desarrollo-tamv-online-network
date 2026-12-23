@@ -38,7 +38,7 @@ concurrency:
 jobs:
   preflight:
     name: Validate required configuration
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 5
     outputs:
       deploy_ready: ${{ steps.check.outputs.deploy_ready }}
@@ -143,7 +143,7 @@ jobs:
     name: Deploy with Vercel Actions
     needs: preflight
     if: ${{ (inputs.operation == 'deploy-preview' || inputs.operation == 'deploy-production') && needs.preflight.outputs.deploy_ready == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 20
     environment: ${{ inputs.operation == 'deploy-production' && 'production' || 'preview' }}
     permissions:
@@ -169,7 +169,7 @@ jobs:
     name: Push public environment values
     needs: preflight
     if: ${{ inputs.operation == 'sync-public-env' && needs.preflight.outputs.env_sync_ready == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 10
     environment: production
     steps:
@@ -204,7 +204,7 @@ jobs:
     name: Generate documentation embeddings
     needs: preflight
     if: ${{ inputs.operation == 'generate-embeddings' && needs.preflight.outputs.embeddings_ready == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -232,7 +232,7 @@ jobs:
     name: Draft release notes with AI
     needs: preflight
     if: ${{ inputs.operation == 'ai-release-notes' && needs.preflight.outputs.ai_ready == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout

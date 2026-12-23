@@ -16,7 +16,7 @@ jobs:
       vars.TAMV_AUDIT_LABEL != '' && github.event.label.name == vars.TAMV_AUDIT_LABEL &&
       (github.actor == 'AnubisVillasenor1' || github.actor == 'OsoPanda1') &&
       github.triggering_actor == github.actor
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 90
     permissions:
       contents: read
@@ -102,7 +102,7 @@ jobs:
     needs: audit
     if: needs.audit.outputs.ready == 'true' || needs.audit.outputs.existing == 'true'
     concurrency: tamv-publish-${{ github.event.issue.number }}
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write

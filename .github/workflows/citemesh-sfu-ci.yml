@@ -39,7 +39,7 @@ concurrency:
 jobs:
   contract:
     name: CITEMESH runtime contract
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -57,7 +57,7 @@ jobs:
 
   sfu:
     name: CITEMESH SFU package check and tests
-    runs-on: ubuntu-latest
+    runs-on: depot-ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
