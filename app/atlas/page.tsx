@@ -216,6 +216,30 @@ export default async function AtlasPage({ searchParams }: { searchParams: Search
         </div>
       </section>
 
+      <section className="section atlas-section" id="atlas-cognitivo-hcu">
+        <div className="container">
+          <header className="atlas-head">
+            <p className="eyebrow">{locale === "en" ? "COGNITIVE ATLAS · HCU" : "ATLAS COGNITIVO · HCU"}</p>
+            <h2>{locale === "en" ? "Explore the system as a living hypergraph" : "Explora el sistema como un hipergrafo vivo"}</h2>
+            <p>
+              {locale === "en"
+                ? "A navigable 3D model of cognitive domains, directed relationships, scenario assumptions, node impact, risk and declared evidence. The model explicitly distinguishes hypotheses from validated forecasts."
+                : "Un modelo 3D navegable de dominios cognitivos, relaciones dirigidas, hipótesis de escenarios, impacto, riesgo y evidencia declarada. Distingue explícitamente las hipótesis de los pronósticos validados."}
+            </p>
+          </header>
+          <div className="atlas-closing-inner">
+            <p className="atlas-footnote">
+              {locale === "en"
+                ? "Browser-side exploration prototype. Scenario changes are not persisted and declared values are not independent evidence."
+                : "Prototipo de exploración en el navegador. Los cambios de escenario no se persisten y los valores declarados no constituyen evidencia independiente."}
+            </p>
+            <Link className="atlas-cta" href={`/atlas-cognitivo?lang=${locale}`}>
+              {locale === "en" ? "Open the cognitive hypergraph" : "Abrir el hipergrafo cognitivo"} <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section className="section atlas-section atlas-closing">
         <div className="container atlas-closing-inner">
           <div>

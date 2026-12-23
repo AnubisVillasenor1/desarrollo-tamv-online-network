@@ -24,9 +24,9 @@ export function render(registry) {
   const { total, levels, e2ePercent, builtPercent, built } = summarize(registry);
   const lines = [
     START,
-    `Revisado el ${registry.reviewedAt}. **${total} funciones**: ${built} construidas (**${builtPercent} %**), de ellas ${levels[0].count} comprobadas en un servidor local (**${e2ePercent} %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.`,
+    `Corte documental ${registry.reviewedAt}. **${total} funciones registradas**: ${built} construidas según el inventario (**${builtPercent} %**), de ellas ${levels[0].count} comprobadas en un servidor local (**${e2ePercent} %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.`,
     "",
-    "| Estado | Funciones | % |",
+    "| Estado | Funciones | % del inventario |",
     "|---|---:|---:|",
     ...levels.map((item) => `| ${registry.levels[item.level]} | ${item.count} | ${item.percent} % |`),
     "",
