@@ -39,7 +39,7 @@ function chain(count = 2) {
 
 test("ISRK audit verifier accepts a valid sequential hash chain", () => {
   const entries = chain();
-  assert.deepEqual(verifyIsrkAuditChain(entries.map(JSON.stringify).join("\n") + "\n"), {
+  assert.deepEqual(verifyIsrkAuditChain(entries.map((entry) => JSON.stringify(entry)).join("\n") + "\n"), {
     ok: true,
     seq: 2,
     hash: entries[1].hash,
@@ -49,7 +49,7 @@ test("ISRK audit verifier accepts a valid sequential hash chain", () => {
 test("ISRK audit verifier rejects a tampered entry", () => {
   const entries = chain();
   entries[0].reason = "modified-after-write";
-  const result = verifyIsrkAuditChain(entries.map(JSON.stringify).join("\n") + "\n");
+  const result = verifyIsrkAuditChain(entries.map((entry) => JSON.stringify(entry)).join("\n") + "\n");
   assert.equal(result.ok, false);
   if (!result.ok) {
     assert.equal(result.line, 1);
@@ -61,7 +61,7 @@ test("ISRK audit verifier rejects a broken previous-hash link", () => {
   const entries = chain();
   entries[1].prevHash = "0".repeat(64);
   entries[1].hash = hashEntry(entries[1]);
-  const result = verifyIsrkAuditChain(entries.map(JSON.stringify).join("\n") + "\n");
+  const result = verifyIsrkAuditChain(entries.map((entry) => JSON.stringify(entry)).join("\n") + "\n");
   assert.equal(result.ok, false);
   if (!result.ok) {
     assert.equal(result.line, 2);
@@ -78,7 +78,7 @@ test("ISRK audit verifier rejects malformed JSON and sequence gaps", () => {
   const entries = chain();
   entries[1].seq = 3;
   entries[1].hash = hashEntry(entries[1]);
-  const result = verifyIsrkAuditChain(entries.map(JSON.stringify).join("\n") + "\n");
+  const result = verifyIsrkAuditChain(entries.map((entry) => JSON.stringify(entry)).join("\n") + "\n");
   assert.equal(result.ok, false);
   if (!result.ok) {
     assert.equal(result.line, 2);
