@@ -145,7 +145,7 @@ Monorepo con web pública (Next.js), APIs v1/v2, módulos Isabella/MLOps, gobern
 | Señal | Valor observado |
 |---|---|
 | Framework | Next.js 16 (App Router) + React 19 + TypeScript |
-| Runtime / gestor | Node.js 22 (`.nvmrc` / `engines`) · pnpm (`pnpm@12.16.1`) |
+| Runtime / gestor | Node.js 24.x (`package.json` `engines` y acción de CI) · pnpm (`pnpm@12.16.1`) |
 | Superficie web | 91 páginas (`app/**/page.tsx`) |
 | Superficie API | 200 rutas (`app/**/route.ts`) bajo `app/api/` |
 | Base de datos | PostgreSQL (`pg`) + esquema Drizzle (`lib/db/schema*`) |
@@ -187,8 +187,8 @@ Límite: la presencia de código/rutas no equivale a modelo entrenado en producc
 ## Inicio rápido (local)
 
 ### Requisitos
-- Node.js 22.x
-- pnpm 12.x
+- Node.js 24.x (alineado con `package.json` y CI)
+- pnpm 12.16.1
 - PostgreSQL (solo para ejecutar rutas/funciones que usan DB)
 
 ### Instalación
