@@ -34,9 +34,21 @@ tasks:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
 
+  - key: captain
+    call: rwx/install-captain 1.2.0
+
   - key: unit-and-regression-tests
-    use: pnpm-install
-    run: pnpm test
+    use: [pnpm-install, captain]
+    run: |
+      mkdir -p artifacts
+      pnpm isabella:corpus
+      captain run tamv-node-regression \
+        --command "node --experimental-strip-types --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=artifacts/node-tests.xml tests/*.test.mjs scripts/tests/*.test.mjs" \
+        --test-results artifacts/node-tests.xml \
+        --language JavaScript \
+        --framework "Node.js test runner" \
+        --reporter rwx-v1-json=artifacts/captain-results.json \
+        --print-summary
 
   - key: typecheck
     use: pnpm-install
