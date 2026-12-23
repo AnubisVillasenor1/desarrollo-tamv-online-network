@@ -56,7 +56,61 @@ const edges: Edge[] = [
   {id:"h8",label:"Contención del ciberdelito · hipótesis",source:["cib","vet"],target:["cdel"],weight:.35,lag:1,polarity:-1},
 ]
 const atomMap = new Map(atoms.map((atom) => [atom.id, atom]))
+const atomIndex = new Map(atoms.map((atom, index) => [atom.id, index + domains.length]))
 const initialYear = 2032
+type Shock = { node: string; year: number; mag: number }
+const scenarioParameters = {
+  A: { name: "Expansión controlada", gain: .8, decay: .6, amp: .2 },
+  B: { name: "Transformación estructural", gain: 1, decay: .72, amp: .5 },
+  C: { name: "Mutación sistémica", gain: 1.3, decay: .85, amp: 1 },
+}
+function simulateModel(scenario: "A" | "B" | "C", shocks: Shock[], quarantined: string[]) {
+  const params = scenarioParameters[scenario]
+  const count = domains.length + atoms.length
+  const frames: Float64Array[] = []
+  const qf = Array.from({ length: count }, (_, index) => {
+    if (index < domains.length) return 1
+    return quarantined.includes(atoms[index - domains.length].id) ? 0 : 1
+  })
+  for (let t = 0; t <= 24; t++) {
+    const current = new Float64Array(count)
+    const previous = t ? frames[t - 1] : null
+    if (previous) for (let i = 0; i < count; i++) current[i] = previous[i] * params.decay
+    if (t > 0) {
+      for (const edge of edges) {
+        const sourceFrame = frames[t - edge.lag]
+        if (edge.lag > t || !sourceFrame) continue
+        const source = edge.source.reduce((sum, id) => sum + sourceFrame[atomIndex.get(id) ?? -1] * qf[atomIndex.get(id) ?? -1], 0) / Math.sqrt(edge.source.length)
+        if (!Number.isFinite(source) || source === 0) continue
+        for (const targetId of edge.target) {
+          const target = atomIndex.get(targetId)
+          if (target === undefined) continue
+          const atom = atoms[target - domains.length]
+          current[target] += (edge.polarity ?? 1) * edge.weight * params.gain * source * (1 + params.amp * (atom.risk / 100 - .5))
+        }
+      }
+      for (const domain of domains) {
+        const members = atoms.map((atom, index) => atom.domain === domain.id ? index + domains.length : -1).filter((index) => index >= domains.length)
+        if (members.length) {
+          const mean = members.reduce((sum, index) => sum + previous[index] * qf[index], 0) / members.length
+          current[domain.id] += .25 * params.gain * mean
+        }
+        const domainActivation = previous[domain.id] * qf[domain.id]
+        if (domainActivation !== 0) {
+          for (const index of members) current[index] += .1 * params.gain * domainActivation
+        }
+      }
+    }
+    for (const shock of shocks) {
+      if (shock.year - 2026 !== t) continue
+      const index = atomIndex.get(shock.node)
+      if (index !== undefined) current[index] += shock.mag
+    }
+    for (let i = 0; i < count; i++) current[i] = Math.max(-1, Math.min(1, current[i]))
+    frames.push(current)
+  }
+  return frames
+}
 
 export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
   const english = locale === "en"
@@ -73,34 +127,26 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
   const [showLabels, setShowLabels] = useState(true)
   const [view, setView] = useState<"cosmos"|"plane"|"profile">("cosmos")
   const [quarantined, setQuarantined] = useState<string[]>([])
-  const [shocks, setShocks] = useState<Record<string, number>>({ ia: 1 })
+  const [shocks, setShocks] = useState<Shock[]>([{ node: "ia", year: 2026, mag: 1 }])
 
   const filteredAtoms = useMemo(() => atoms.filter((atom) =>
     (domainFilter === null || atom.domain === domainFilter) &&
     (!query.trim() || (atom.name + " " + atom.id + " " + domains[atom.domain].name).toLowerCase().includes(query.trim().toLowerCase()))
   ), [domainFilter, query])
 
+  const simulation = useMemo(() => simulateModel(scenario, shocks, quarantined), [scenario, shocks, quarantined])
   const activation = useCallback((atom: Atom, atYear = year) => {
-    if (quarantined.includes(atom.id)) return 0
-    const dt = Math.max(0, atYear - 2026)
-    const scenarioGain = scenario === "A" ? .62 : scenario === "B" ? .88 : 1.12
-    let value = (shocks[atom.id] ?? 0) * Math.pow(scenarioGain, dt / 4)
-    for (const edge of edges) {
-      if (edge.target.includes(atom.id)) {
-        const source = edge.source.reduce((sum, id) => sum + (shocks[id] ?? (id === "cc" ? .24 : id === "cib" ? .18 : .06)), 0) / Math.sqrt(edge.source.length)
-        value += source * edge.weight * scenarioGain * (edge.polarity ?? 1) * Math.max(0, dt - edge.lag + 1) / 8
-      }
-    }
-    return Math.max(-1, Math.min(1, value * Math.exp(-dt * (scenario === "C" ? .008 : .018))))
-  }, [year, scenario, quarantined, shocks])
+    const index = atomIndex.get(atom.id)
+    if (index === undefined) return 0
+    return simulation[Math.max(0, Math.min(24, atYear - 2026))]?.[index] ?? 0
+  }, [simulation, year])
 
   const metrics = useMemo(() => {
     const values = atoms.map((atom) => activation(atom))
-    const active = values.filter((value) => Math.abs(value) > .02)
-    const opposite = values.filter((value) => value < -.02).length
-    const coherent = values.length ? values.filter((value) => value >= 0).length / values.length : 0
+    const positiveWeight = values.reduce((sum, value, index) => sum + (value > .02 ? atoms[index].impact : 0), 0)
+    const negativeWeight = values.reduce((sum, value, index) => sum + (value < -.02 ? atoms[index].impact : 0), 0)
     const tension = values.reduce((sum, value, index) => sum + Math.abs(value) * atoms[index].impact, 0) / atoms.reduce((sum, atom) => sum + atom.impact, 0)
-    return { count: atoms.length, edges: edges.length, active: active.length, opposite, coherent, tension, quarantine: quarantined.length }
+    return { count: atoms.length, edges: edges.length, active: values.filter((value) => Math.abs(value) > .02).length, opposite: values.filter((value) => value < -.02).length, coherent: positiveWeight + negativeWeight ? positiveWeight / (positiveWeight + negativeWeight) : 0, tension, quarantine: quarantined.length }
   }, [activation, quarantined.length])
 
   const draw = useCallback(() => {
@@ -240,7 +286,7 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
   const selectedDomain=domains[selectedAtom.domain]
   const selectedActivation=activation(selectedAtom)
   const toggleQuarantine=() => setQuarantined((current)=>current.includes(selectedAtom.id)?current.filter((id)=>id!==selectedAtom.id):[...current,selectedAtom.id])
-  const injectShock=(value:number) => setShocks((current)=>({...current,[selectedAtom.id]:value}))
+  const injectShock=(value:number) => setShocks((current)=>[...current,{node:selectedAtom.id,year,mag:value}].slice(-64))
 
   return <main className="cognitive-atlas">
     <div className="ca-top">
@@ -282,7 +328,7 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
         <div className="ca-metrics">{[["Impact",selectedAtom.impact],["Risk",selectedAtom.risk],["Evidence",selectedAtom.evidence]].map(([label,value])=><div key={String(label)}><span>{english?(label==="Impact"?"Impact":label==="Risk"?"Risk":"Declared evidence"):(label==="Impact"?"Impacto":label==="Risk"?"Riesgo":"Evidencia declarada")}</span><strong>{value}<small>/100</small></strong><i><b style={{width:`${value}%`}}/></i></div>)}</div>
         <div className="ca-section-title">{english?"Incident relations":"Relaciones incidentes"} <span>{edges.filter((edge)=>edge.source.includes(selectedAtom.id)||edge.target.includes(selectedAtom.id)).length}</span></div>
         <ul className="ca-relations">{edges.filter((edge)=>edge.source.includes(selectedAtom.id)||edge.target.includes(selectedAtom.id)).map((edge)=><li key={edge.id}><span><i style={{background:edge.id==="h7"||edge.id==="h8"?"#B88A37":"#2766D8"}}/>{edge.label}</span><small>w {edge.weight.toFixed(2)} · λ {edge.lag}</small></li>)}</ul>
-        <div className="ca-actions"><button onClick={()=>injectShock(1)}>{english?"Inject positive impulse":"+ Impulso"}</button><button className="danger" onClick={()=>injectShock(-1)}>{english?"Inject negative impulse":"− Error"}</button><button className="wide" onClick={toggleQuarantine}>{quarantined.includes(selectedAtom.id)?(english?"Release from quarantine":"Liberar de cuarentena"):(english?"Quarantine node":"Poner en cuarentena")}</button><button className="wide ghost" onClick={()=>{setShocks({});setQuarantined([])}}>{english?"Clear impulses and quarantine":"Limpiar impulsos y cuarentenas"}</button></div>
+        <div className="ca-actions"><button onClick={()=>injectShock(1)}>{english?"Inject positive impulse":"+ Impulso"}</button><button className="danger" onClick={()=>injectShock(-1)}>{english?"Inject negative impulse":"− Error"}</button><button className="wide" onClick={toggleQuarantine}>{quarantined.includes(selectedAtom.id)?(english?"Release from quarantine":"Liberar de cuarentena"):(english?"Quarantine node":"Poner en cuarentena")}</button><button className="wide ghost" onClick={()=>{setShocks([]);setQuarantined([])}}>{english?"Clear impulses and quarantine":"Limpiar impulsos y cuarentenas"}</button></div>
         <p className="ca-caveat">{english?"Seed values, weights and delays are author-declared hypotheses, not validated forecasts. This browser-only prototype does not persist changes or certify evidence.":"Los valores semilla, pesos y rezagos son hipótesis declaradas por el autor, no pronósticos validados. Este prototipo local no persiste cambios ni certifica evidencia."}</p>
       </aside>
     </section>
