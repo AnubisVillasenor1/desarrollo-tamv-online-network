@@ -21,13 +21,19 @@ entire login
 entire auth status
 ```
 
-Install Brain using the official installer. It verifies release checksums and registers the plugin:
+Install the Brain plugin through the requested Entire CLI command:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/entireio/entire-brain/main/scripts/get-brain.sh | bash
+entire plugin install brain
 entire plugin list
 entire plugin doctor
 entire plugin info brain
+```
+
+If the plugin index cannot resolve `brain`, use the official Brain installer, which verifies release checksums and registers the plugin:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/entireio/entire-brain/main/scripts/get-brain.sh | bash
 ```
 
 Install Graph for code-aware retrieval:
