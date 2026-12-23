@@ -1059,8 +1059,8 @@ export async function handleIsabellaRequest(
       const model = Boolean(env.ISABELLA_MODEL_ENDPOINT?.trim());
       const missionFile = env.ISABELLA_MISSION_STORE_FILE?.trim() || "./data/security/isabella-missions.jsonl";
       const haalJournalFile = env.HAAL_JOURNAL_FILE?.trim() || "./data/security/haal-journal.jsonl";
-      const evidenceMode = (env.TAMV_EVIDENCE_GRAPH_STORE_MODE ?? "file").trim().toLowerCase();
-      const creatorMode = (env.TAMV_CREATOR_GOVERNANCE_STORE_MODE ?? "file").trim().toLowerCase();
+      const evidenceMode = (env.TAMV_EVIDENCE_GRAPH_STORE ?? "file").trim().toLowerCase();
+      const creatorMode = (env.TAMV_CREATOR_GOVERNANCE_STORE ?? "file").trim().toLowerCase();
       return json(200, {
         success: true,
         traceId,
