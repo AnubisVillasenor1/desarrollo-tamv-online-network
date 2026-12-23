@@ -131,6 +131,7 @@ Monorepo con web pública (Next.js), APIs v1/v2, módulos Isabella/MLOps, gobern
 - **TRKI (contrato de consolidación):** `lib/trki/contract.ts` + `GET /api/v1/trki/contract` (24 subsistemas, F1–F7, mapeo honesto) + doc `docs/architecture/TRKI-HYPERCORE-FUSION-2026-12-22.md`.
 - **IHDR/SSAC (arquitectura de referencia):** `lib/isabella/ihdr-contract.ts` + `GET /api/v1/isabella/ihdr/contract` + doc `docs/architecture/ISABELLA-IHDR-SSAC-2026-12-22.md` (especificado; no SSAC demostrado).
 - **Ingesta documental (staging):** `scripts/ingest-ris-manifest.mjs`, `data/ingest/export-3-4.*`, `docs/ingest/INGESTA-RIS-EXPORT-3-4-2026-12-22.md` (normalizado/dedup/redacción sensibles; no indexado a RAG productivo).
+- **ISRK/SSAC (base ejecutable + evidencia local):** `lib/isabella/isrk.ts` + APIs `status/evaluate/issue`, selftest y evidencias `evidence/isrk/phase1d..phase4-ssac-simulation-matrix.json` (PASS local/simulación; **SSAC real 1/14 no demostrado**).
 - **Evidencia local:** `tsc --noEmit` OK (estado de trabajo). Deploy Vercel previo completado para SHA `2ec7d557` (log compartido); hay commits posteriores en `main`.
 - **Pendiente para producción operativa (no reclamado):** aplicar migraciones 0061–0064 en DB real, configurar secretos/env en Vercel (team `tamv-online-network`), smoke test en URL desplegada, CI verde del SHA final, backup/restore, alertas/runbooks y verificación de reglas GitHub/Vercel.
 

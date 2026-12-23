@@ -1448,6 +1448,18 @@ paths:
         "200":
           description: Estado del runtime ISRK
 
+
+  /api/v1/isabella/isrk/issue:
+    post:
+      operationId: postIsabellaIsrkIssue
+      tags: [Isabella]
+      summary: Emitir SCL firmada (solo dev, gated)
+      description: Requiere ISRK_ALLOW_DEV_ISSUE=true y secreto configurado.
+      responses:
+        "200":
+          description: Lease firmada
+        "404":
+          description: No habilitado
   /api/v1/isabella/isrk/evaluate:
     post:
       operationId: postIsabellaIsrkEvaluate
