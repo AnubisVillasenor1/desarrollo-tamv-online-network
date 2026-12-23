@@ -33,8 +33,8 @@ export interface IsrkAuditEntry {
 }
 
 const ROOT = process.cwd();
-const ISRK_DIR = path.join(ROOT, "data", "isrk");
-const AUDIT_FILE = path.join(ISRK_DIR, "audit.jsonl");
+function isrkDir() { return path.resolve(process.env.ISRK_DATA_DIR || path.join(ROOT, "data", "isrk")); }
+function auditFile() { return path.join(isrkDir(), "audit.jsonl"); }
 
 function secret() { return process.env.ISRK_SCL_SECRET || process.env.HAAL_POLICY_KEY || ""; }
 function sha(input: string) { return crypto.createHash("sha256").update(input).digest("hex"); }
@@ -96,7 +96,7 @@ export function evaluateLease(lease: SovereignCapabilityLease, requestedCapabili
 
 async function readLastHash(): Promise<{ seq: number; hash: string }> {
   try {
-    const raw = await readFile(AUDIT_FILE, "utf8");
+    const raw = await readFile(auditFile(), "utf8");
     const lines = raw.trim().split(/\r?\n/).filter(Boolean);
     if (lines.length === 0) return { seq: 0, hash: "GENESIS" };
     const last = JSON.parse(lines[lines.length-1]) as IsrkAuditEntry;
@@ -107,12 +107,12 @@ async function readLastHash(): Promise<{ seq: number; hash: string }> {
 }
 
 export async function appendIsrkAudit(entry: Omit<IsrkAuditEntry,"seq"|"hash"|"prevHash"|"ts">): Promise<IsrkAuditEntry> {
-  await mkdir(ISRK_DIR, { recursive: true });
+  await mkdir(isrkDir(), { recursive: true });
   const prev = await readLastHash();
   const base = { seq: prev.seq + 1, ts: new Date().toISOString(), prevHash: prev.hash, ...entry };
   const hash = sha(JSON.stringify(base));
   const full: IsrkAuditEntry = { ...base, hash };
-  await appendFile(AUDIT_FILE, JSON.stringify(full) + "\n", "utf8");
+  await appendFile(auditFile(), JSON.stringify(full) + "\n", "utf8");
   return full;
 }
 

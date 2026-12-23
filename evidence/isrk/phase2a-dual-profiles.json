@@ -1,0 +1,96 @@
+{
+  "schema": "tamv.isrk.evidence.v1",
+  "phase": "2a",
+  "generatedAt": "2026-12-23T05:32:22.180Z",
+  "profiles": [
+    {
+      "name": "f4-a",
+      "status": {
+        "schema": "tamv.isrk.status.v1",
+        "runtimeId": "isrk-f4-a",
+        "federation": "F4",
+        "state": "CONNECTED",
+        "coordinatorReachable": true,
+        "capabilities": [
+          "service_identity",
+          "local_policy_verifier",
+          "capability_catalog",
+          "basic_cpu_executor",
+          "authorized_local_storage",
+          "integrity_verifier",
+          "local_audit_log",
+          "recovery_mechanism",
+          "resource_control",
+          "sync_interface",
+          "trust_state",
+          "isolation_protocol"
+        ],
+        "implementation": "partial",
+        "note": "ISRK mínimo local (Etapa 1). No demuestra SSAC/L3/L4 ni despliegue distribuido."
+      },
+      "allowLocal": {
+        "decision": "ALLOW",
+        "reason": "ok",
+        "state": "CONNECTED"
+      },
+      "denyGlobal": {
+        "decision": "DENY",
+        "reason": "capability_prohibited",
+        "state": "CONNECTED"
+      },
+      "denyWrongSig": {
+        "decision": "DENY",
+        "reason": "ok",
+        "state": "CONNECTED"
+      }
+    },
+    {
+      "name": "f4-b",
+      "status": {
+        "schema": "tamv.isrk.status.v1",
+        "runtimeId": "isrk-f4-b",
+        "federation": "F4",
+        "state": "ISLAND",
+        "coordinatorReachable": false,
+        "capabilities": [
+          "service_identity",
+          "local_policy_verifier",
+          "capability_catalog",
+          "basic_cpu_executor",
+          "authorized_local_storage",
+          "integrity_verifier",
+          "local_audit_log",
+          "recovery_mechanism",
+          "resource_control",
+          "sync_interface",
+          "trust_state",
+          "isolation_protocol"
+        ],
+        "implementation": "partial",
+        "note": "ISRK mínimo local (Etapa 1). No demuestra SSAC/L3/L4 ni despliegue distribuido."
+      },
+      "allowLocal": {
+        "decision": "ALLOW",
+        "reason": "ok",
+        "state": "ISLAND"
+      },
+      "denyGlobal": {
+        "decision": "DENY",
+        "reason": "capability_prohibited",
+        "state": "ISLAND"
+      },
+      "denyWrongSig": {
+        "decision": "DENY",
+        "reason": "ok",
+        "state": "ISLAND"
+      }
+    }
+  ],
+  "separateAuditDirs": {
+    "f4a": true,
+    "f4b": true,
+    "different": true
+  },
+  "result": "PASS",
+  "note": "Prueba local de dos perfiles F4-A/F4-B con IDs/estados/secretos/data dirs separados. No demuestra aislamiento L3/L4 ni SSAC."
+}
