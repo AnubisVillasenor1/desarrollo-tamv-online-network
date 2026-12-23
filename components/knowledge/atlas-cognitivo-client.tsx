@@ -57,6 +57,7 @@ const edges: Edge[] = [
 ]
 const atomMap = new Map(atoms.map((atom) => [atom.id, atom]))
 const atomIndex = new Map(atoms.map((atom, index) => [atom.id, index + domains.length]))
+const domainMembers = domains.map((domain) => atoms.flatMap((atom, index) => atom.domain === domain.id ? [index + domains.length] : []))
 const initialYear = 2032
 type Shock = { node: string; year: number; mag: number }
 const scenarioParameters = {
@@ -94,10 +95,8 @@ function simulateModel(scenario: "A" | "B" | "C", shocks: Shock[], quarantined: 
   const random = uncertaintySeed === undefined ? null : createSeededRandom(uncertaintySeed)
   const count = domains.length + atoms.length
   const frames: Float64Array[] = []
-  const qf = Array.from({ length: count }, (_, index) => {
-    if (index < domains.length) return 1
-    return quarantined.includes(atoms[index - domains.length].id) ? 0 : 1
-  })
+  const quarantinedSet = new Set(quarantined)
+  const qf = Array.from({ length: count }, (_, index) => index < domains.length || !quarantinedSet.has(atoms[index - domains.length].id) ? 1 : 0)
   for (let t = 0; t <= 24; t++) {
     const current = new Float64Array(count)
     const previous = t ? frames[t - 1] : null
@@ -119,7 +118,7 @@ function simulateModel(scenario: "A" | "B" | "C", shocks: Shock[], quarantined: 
         }
       }
       for (const domain of domains) {
-        const members = atoms.map((atom, index) => atom.domain === domain.id ? index + domains.length : -1).filter((index) => index >= domains.length)
+        const members = domainMembers[domain.id]
         if (members.length) {
           const mean = members.reduce((sum, index) => sum + previous[index] * qf[index], 0) / members.length
           current[domain.id] += .25 * gain * mean
@@ -267,20 +266,16 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
   }, [activation, filteredAtoms, quarantined, selected, showEdges, showLabels, view, year])
 
   useEffect(() => {
-    let frame = 0
     let raf = 0
     const tick = () => {
-      if (playing) {
-        dragRef.current.yaw += .0018
-        frame++
-      }
+      if (playing) dragRef.current.yaw += .0018
       draw()
       raf = window.requestAnimationFrame(tick)
     }
     raf = window.requestAnimationFrame(tick)
-    const observer = new ResizeObserver(() => draw())
+    const observer = new ResizeObserver(draw)
     if (stageRef.current) observer.observe(stageRef.current)
-    return () => { window.cancelAnimationFrame(raf); observer.disconnect(); void frame }
+    return () => { window.cancelAnimationFrame(raf); observer.disconnect() }
   }, [draw, playing])
 
   const chooseAt = (x:number,y:number) => {
@@ -288,8 +283,6 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
     const stage=stageRef.current
     if(!canvas||!stage)return
     const rect=canvas.getBoundingClientRect()
-    const ctx=canvas.getContext("2d")
-    if(!ctx)return
     // Hit-testing uses the same deterministic projection as a compact screen-space fallback.
     const w=rect.width,h=rect.height,cx=w*(w<760?.5:.47),cy=h*.52
     const drag=dragRef.current,rad=Math.min(w*.36,h*.42,310)*drag.zoom
