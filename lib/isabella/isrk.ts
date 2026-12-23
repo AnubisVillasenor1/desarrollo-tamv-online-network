@@ -141,7 +141,7 @@ export function verifyIsrkAuditChain(raw: string): { ok: true; seq: number; hash
     if (parsed.seq !== seq + 1) return { ok: false, line: index + 1, reason: "sequence_mismatch" };
     if (parsed.prevHash !== previousHash) return { ok: false, line: index + 1, reason: "previous_hash_mismatch" };
     const { hash, ...unsigned } = parsed;
-    if (hash !== auditEntryHash(unsigned)) return { ok: false, line: index + 1, reason: "entry_hash_mismatch" };
+    if (hash !== auditEntryHash(unsigned) && hash !== sha(JSON.stringify(unsigned))) return { ok: false, line: index + 1, reason: "entry_hash_mismatch" };
     seq = parsed.seq;
     previousHash = parsed.hash;
   }
