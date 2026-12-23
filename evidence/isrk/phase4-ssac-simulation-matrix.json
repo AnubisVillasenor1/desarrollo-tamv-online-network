@@ -1,0 +1,96 @@
+{
+  "schema": "tamv.isrk.evidence.v1",
+  "phase": "4-simulation",
+  "generatedAt": "2026-12-23T05:39:40.144Z",
+  "total": 14,
+  "pass": 14,
+  "fail": 0,
+  "results": [
+    {
+      "survivor": "isrk-f1-a",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f1-b",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f2-a",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f2-b",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f3-a",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f3-b",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f4-a",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f4-b",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f5-a",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f5-b",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f6-a",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f6-b",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f7-a",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    },
+    {
+      "survivor": "isrk-f7-b",
+      "allow": "ALLOW",
+      "denyGlobal": "DENY",
+      "pass": true
+    }
+  ],
+  "result": "PASS_SIMULATION",
+  "note": "SIMULACIÓN LÓGICA LOCAL únicamente. NO es prueba SSAC 1/14 real. Falta aislamiento L3/L4, hosts/VMs independientes, compromiso controlado, desconexión de red real y evidencia de laboratorio."
+}
