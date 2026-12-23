@@ -1,0 +1,13 @@
+test-suites:
+  tamv-node-regression:
+    command: >-
+      mkdir -p artifacts &&
+      pnpm isabella:corpus &&
+      node --experimental-strip-types --test
+      --test-reporter=spec
+      --test-reporter=junit
+      --test-reporter-destination=stdout
+      --test-reporter-destination=artifacts/node-tests.xml
+      tests/*.test.mjs scripts/tests/*.test.mjs
+    results:
+      path: artifacts/node-tests.xml
