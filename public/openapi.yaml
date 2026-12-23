@@ -1437,6 +1437,16 @@ paths:
         "503":
           description: The snapshot did not pass its internal validation.
 
+
+  /api/v1/isabella/ihdr/contract:
+    get:
+      operationId: getIsabellaIhdrContract
+      tags: [Isabella]
+      summary: Contrato IHDR/SSAC (arquitectura 7F x 2R)
+      description: Arquitectura de referencia propuesta (no validación SSAC demostrada).
+      responses:
+        "200":
+          description: Contrato IHDR
   /api/v1/trki/contract:
     get:
       operationId: getTrkiContract
