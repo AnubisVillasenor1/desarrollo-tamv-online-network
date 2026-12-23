@@ -18,3 +18,10 @@ test("every registered function has a known level and evidence", () => {
     assert.ok(item.evidence, item.name);
   }
 });
+
+test("Atlas Cognitivo is registered as partial until end-to-end validation", () => {
+  const atlas = registry.functions.find((item) => item.name === "Atlas Cognitivo: hipergrafo interactivo y simulación de escenarios 2026–2050");
+  assert.ok(atlas, "Atlas Cognitivo debe existir en el registro canónico");
+  assert.equal(atlas.level, "partial");
+  assert.match(atlas.evidence, /app\/atlas-cognitivo\/page\.tsx/);
+});
