@@ -4,18 +4,18 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } 
 import Link from "next/link"
 import type { Locale } from "@/lib/i18n"
 
-type Domain = { id: number; name: string; color: string; description: string }
+type Domain = { id: number; name: string; color: string }
 type Atom = { id: string; name: string; domain: number; impact: number; risk: number; evidence: number; note: string }
 type Edge = { id: string; label: string; source: string[]; target: string[]; weight: number; lag: number; polarity?: 1 | -1 }
-type Point = { x: number; y: number; z: number; sx: number; sy: number; radius: number; activation: number }
+type Point = { x: number; y: number; z: number; radius: number; activation: number }
 
 const domains: Domain[] = [
-  { id: 0, name: "IA y Cognición", color: "#2766D8", description: "Agentes, memoria y razonamiento verificable." },
-  { id: 1, name: "Economía Soberana", color: "#B88A37", description: "Valor, trabajo y activos cognitivos." },
-  { id: 2, name: "Gobernanza", color: "#52728D", description: "Integridad, legitimidad y rendición de cuentas." },
-  { id: 3, name: "Clima y Biosfera", color: "#4E8B73", description: "Resiliencia planetaria y transición material." },
-  { id: 4, name: "Salud y Vida", color: "#A56A91", description: "Prevención, salud global y biotecnología." },
-  { id: 5, name: "Seguridad", color: "#68758B", description: "Ciberseguridad y soberanía digital." },
+  { id: 0, name: "IA y Cognición", color: "#2766D8" },
+  { id: 1, name: "Economía Soberana", color: "#B88A37" },
+  { id: 2, name: "Gobernanza", color: "#52728D" },
+  { id: 3, name: "Clima y Biosfera", color: "#4E8B73" },
+  { id: 4, name: "Salud y Vida", color: "#A56A91" },
+  { id: 5, name: "Seguridad", color: "#68758B" },
 ]
 const atoms: Atom[] = [
   { id:"ia", name:"IA generativa", domain:0, impact:94, risk:72, evidence:98, note:"Transforma la producción de conocimiento; requiere trazabilidad, evaluación y límites de uso." },
@@ -186,7 +186,7 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
     const negativeWeight = values.reduce((sum, value, index) => sum + (value < -.02 ? atoms[index].impact : 0), 0)
     const liveImpact = atoms.reduce((sum, atom) => sum + (quarantined.includes(atom.id) ? 0 : atom.impact), 0)
     const tension = liveImpact ? values.reduce((sum, value, index) => sum + Math.abs(value) * atoms[index].impact, 0) / liveImpact : 0
-    return { count: atoms.length, edges: edges.length, active: values.filter((value) => Math.abs(value) > .02).length, opposite: values.filter((value) => value < -.02).length, coherent: positiveWeight + negativeWeight ? positiveWeight / (positiveWeight + negativeWeight) : 0, tension, quarantine: quarantined.length }
+    return { opposite: values.filter((value) => value < -.02).length, coherent: positiveWeight + negativeWeight ? positiveWeight / (positiveWeight + negativeWeight) : 0, tension, quarantine: quarantined.length }
   }, [activation, quarantined])
 
   const draw = useCallback(() => {
@@ -226,7 +226,7 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
       const y = (atom.evidence - 65) * .8 + (atom.impact - 85) * .25
       const p = project(x, view === "plane" ? y*.12 : view === "profile" ? (atom.domain-2.5)*13 : y, z)
       const act = activation(atom)
-      points.set(atom.id, { ...p, sx:p.x, sy:p.y, radius:Math.max(4, (4.5+atom.impact/30)*p.scale), activation:act })
+      points.set(atom.id, { ...p, radius:Math.max(4, (4.5+atom.impact/30)*p.scale), activation:act })
     })
     // Domain orbits: fine platinum rings and restrained gold reference arcs.
     for (let ring=1; ring<=6; ring++) {
@@ -268,11 +268,12 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
   useEffect(() => {
     let raf = 0
     const tick = () => {
-      if (playing) dragRef.current.yaw += .0018
+      dragRef.current.yaw += .0018
       draw()
       raf = window.requestAnimationFrame(tick)
     }
-    raf = window.requestAnimationFrame(tick)
+    draw()
+    if (playing) raf = window.requestAnimationFrame(tick)
     const observer = new ResizeObserver(draw)
     if (stageRef.current) observer.observe(stageRef.current)
     return () => { window.cancelAnimationFrame(raf); observer.disconnect() }
