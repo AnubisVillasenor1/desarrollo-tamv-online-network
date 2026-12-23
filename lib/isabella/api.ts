@@ -1055,8 +1055,8 @@ export async function handleIsabellaRequest(
       const hasDb = Boolean(process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim() || process.env.SUPABASE_DB_URL?.trim());
       const haalKey = Boolean(env.HAAL_POLICY_KEY && env.HAAL_POLICY_KEY.length >= 32);
       const hypercoreKey = Boolean(env.ISABELLA_HYPERCORE_API_KEY && env.ISABELLA_HYPERCORE_API_KEY.length >= 24);
-      const latido = Boolean(env.LATIDO_G_WEBHOOK_URL?.trim());
-      const model = Boolean(env.ISABELLA_MODEL_ENDPOINT?.trim());
+      const latido = Boolean(env.LATIDO_G_URL?.trim() && env.LATIDO_G_TOKEN && env.LATIDO_G_TOKEN.length >= 32);
+      const modelConfig = loadModelConfig(env);
       const missionFile = env.ISABELLA_MISSION_STORE_FILE?.trim() || "./data/security/isabella-missions.jsonl";
       const haalJournalFile = env.HAAL_JOURNAL_FILE?.trim() || "./data/security/haal-journal.jsonl";
       const evidenceMode = (env.TAMV_EVIDENCE_GRAPH_STORE ?? "file").trim().toLowerCase();
@@ -1070,20 +1070,21 @@ export async function handleIsabellaRequest(
           operational: false,
           note: "Estado declarativo por configuraciÃ³n detectada. No prueba conexiÃ³n real a DB, despliegue, ni modelo externo.",
           components: {
-            cognitive: { implemented: true, failClosed: true, modelConfigured: model, modelEndpoint: model ? "configured" : "missing" },
+            cognitive: { implemented: true, failClosed: true, modelConfigValid: modelConfig.ok, modelId: modelConfig.ok ? modelConfig.config.model : null, inferenceVerified: false },
             missionHarness: { implemented: true, storeMode: (env.ISABELLA_MISSION_STORE_MODE ?? 'file').trim().toLowerCase(), storeFile: missionFile, dbConfigured: hasDb },
             haal: { implemented: true, configured: haalKey, journalFile: haalJournalFile, policyIssueEnabled: env.HAAL_ALLOW_POLICY_ISSUE === "true", journalSyncEnabled: env.HAAL_ALLOW_JOURNAL_SYNC === "true" },
             hypercore: { implemented: true, configured: hypercoreKey },
-            latido: { implemented: true, configured: latido, failClosed: true },
+            latido: { implemented: true, configured: latido, failClosed: true, configurationSource: "LATIDO_G_URL+LATIDO_G_TOKEN" },
             bookpiEvidenceGraph: { implemented: true, storeMode: evidenceMode, dbConfigured: hasDb },
             creatorGovernance: { implemented: true, storeMode: creatorMode, dbConfigured: hasDb },
             db: { configured: hasDb, migrationsPendingEvidence: "verify with pnpm db:migrate" },
-            vercel: { projectLinkedLocal: true, deploymentEvidence: "see Vercel deployment logs / smoke test" },
+            vercel: { deploymentEnvironmentDetected: Boolean(env.VERCEL_URL || env.VERCEL_PROJECT_PRODUCTION_URL), projectLinkVerified: false, deploymentEvidence: "not verified by this configuration check; confirm project/team and run a live smoke test" },
           },
           missingForOperational: [
             ...(hasDb ? [] : ["DATABASE_URL/POSTGRES_URL/SUPABASE_DB_URL"]),
             ...(haalKey ? [] : ["HAAL_POLICY_KEY (min 32 chars)"]),
             ...(hypercoreKey ? [] : ["ISABELLA_HYPERCORE_API_KEY (min 24 chars)"]),
+            ...(modelConfig.ok ? [] : ["Valid TAMV_ISABELLA_MODEL configuration; model inference remains unverified"]),
             "Aplicar migraciones en DB real (incluye 0061/0062/0063)",
             "Smoke test de endpoints en despliegue",
             "Configurar secretos en Vercel (team tamv-online-network/proyecto correspondiente)",
