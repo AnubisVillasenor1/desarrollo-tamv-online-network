@@ -101,26 +101,80 @@ export function evaluateLease(lease: SovereignCapabilityLease, requestedCapabili
   return { decision: "ALLOW", reason: "ok", state };
 }
 
-async function readLastHash(): Promise<{ seq: number; hash: string }> {
-  try {
-    const raw = await readFile(auditFile(), "utf8");
-    const lines = raw.trim().split(/\r?\n/).filter(Boolean);
-    if (lines.length === 0) return { seq: 0, hash: "GENESIS" };
-    const last = JSON.parse(lines[lines.length-1]) as IsrkAuditEntry;
-    return { seq: last.seq || 0, hash: last.hash || "GENESIS" };
-  } catch {
-    return { seq: 0, hash: "GENESIS" };
-  }
+function isAuditEntry(value: unknown): value is IsrkAuditEntry {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const item = value as Record<string, unknown>;
+  return Number.isSafeInteger(item.seq) && (item.seq as number) > 0
+    && typeof item.ts === "string" && Number.isFinite(Date.parse(item.ts))
+    && typeof item.runtimeId === "string" && item.runtimeId.length > 0
+    && ["CONNECTED", "DEGRADED", "ISLAND", "QUARANTINED", "RECOVERY_PENDING"].includes(String(item.state))
+    && typeof item.action === "string" && (item.decision === "ALLOW" || item.decision === "DENY")
+    && typeof item.reason === "string" && typeof item.hash === "string"
+    && typeof item.prevHash === "string";
 }
 
-export async function appendIsrkAudit(entry: Omit<IsrkAuditEntry,"seq"|"hash"|"prevHash"|"ts">): Promise<IsrkAuditEntry> {
-  await mkdir(isrkDir(), { recursive: true });
-  const prev = await readLastHash();
-  const base = { seq: prev.seq + 1, ts: new Date().toISOString(), prevHash: prev.hash, ...entry };
-  const hash = sha(JSON.stringify(base));
-  const full: IsrkAuditEntry = { ...base, hash };
-  await appendFile(auditFile(), JSON.stringify(full) + "\n", "utf8");
-  return full;
+function auditEntryHash(entry: Omit<IsrkAuditEntry, "hash">): string {
+  // The field order is part of the persisted ledger format.
+  return sha(JSON.stringify({
+    seq: entry.seq,
+    ts: entry.ts,
+    prevHash: entry.prevHash,
+    runtimeId: entry.runtimeId,
+    state: entry.state,
+    action: entry.action,
+    decision: entry.decision,
+    reason: entry.reason,
+  }));
+}
+
+export function verifyIsrkAuditChain(raw: string): { ok: true; seq: number; hash: string } | { ok: false; line: number; reason: string } {
+  const lines = raw.split(/\r?\n/);
+  if (lines.length && lines[lines.length - 1] === "") lines.pop();
+  let seq = 0;
+  let previousHash = "GENESIS";
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line.trim()) return { ok: false, line: index + 1, reason: "empty_line" };
+    let parsed: unknown;
+    try { parsed = JSON.parse(line); } catch { return { ok: false, line: index + 1, reason: "invalid_json" }; }
+    if (!isAuditEntry(parsed)) return { ok: false, line: index + 1, reason: "invalid_entry" };
+    if (parsed.seq !== seq + 1) return { ok: false, line: index + 1, reason: "sequence_mismatch" };
+    if (parsed.prevHash !== previousHash) return { ok: false, line: index + 1, reason: "previous_hash_mismatch" };
+    const { hash, ...unsigned } = parsed;
+    if (hash !== auditEntryHash(unsigned) && hash !== sha(JSON.stringify(unsigned))) return { ok: false, line: index + 1, reason: "entry_hash_mismatch" };
+    seq = parsed.seq;
+    previousHash = parsed.hash;
+  }
+  return { ok: true, seq, hash: previousHash };
+}
+
+async function readLastHash(): Promise<{ seq: number; hash: string }> {
+  let raw: string;
+  try {
+    raw = await readFile(auditFile(), "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { seq: 0, hash: "GENESIS" };
+    throw error;
+  }
+  const verified = verifyIsrkAuditChain(raw);
+  if (!verified.ok) throw new Error(`ISRK audit chain integrity failure at line ${verified.line}: ${verified.reason}`);
+  return { seq: verified.seq, hash: verified.hash };
+}
+
+let auditWriteQueue: Promise<void> = Promise.resolve();
+
+export function appendIsrkAudit(entry: Omit<IsrkAuditEntry,"seq"|"hash"|"prevHash"|"ts">): Promise<IsrkAuditEntry> {
+  const operation = auditWriteQueue.then(async () => {
+    await mkdir(isrkDir(), { recursive: true });
+    const prev = await readLastHash();
+    const base = { seq: prev.seq + 1, ts: new Date().toISOString(), prevHash: prev.hash, ...entry };
+    const hash = auditEntryHash(base);
+    const full: IsrkAuditEntry = { ...base, hash };
+    await appendFile(auditFile(), JSON.stringify(full) + "\n", { encoding: "utf8", flag: "a" });
+    return full;
+  });
+  auditWriteQueue = operation.then(() => undefined, () => undefined);
+  return operation;
 }
 
 export function getIsrkStatus() {
