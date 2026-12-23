@@ -121,6 +121,17 @@ Revisado el 2026-12-18. **53 funciones**: 41 construidas (**77 %**), de ellas 8 
 
 Monorepo con web pública (Next.js), APIs v1/v2, módulos Isabella/MLOps, gobernanza MSR/BookPI, migraciones PostgreSQL, scripts operativos, pruebas y documentación técnica/compliance.
 
+### Actualización operativa (2026-12-22, evidencia local)
+
+- **Isabella (código integrado):** endpoints nativos `GET /api/v1/isabella/status` (activación declarativa), HAAL (`/api/v1/isabella/haal/*`, policy/admission/journal/budget/replay), mission store `file|db` (`ISABELLA_MISSION_STORE_MODE`) + migración `0064_isabella_mission_store.sql`, journal HAAL sync a DB (guarded), observabilidad nativa TAMV (`/api/v1/observability/metrics`, `/api/v1/observability/insights`) con señales de integridad/gobernanza.
+- **Evidencia local:** `npx tsc --noEmit` OK; tests focales Isabella/HAAL/cognitive/mission/OpenAPI pasaron en esta rama de trabajo. Deploy Vercel previo completado para SHA `2ec7d557` (log compartido); este estado incluye commits posteriores.
+- **Pendiente para producción operativa (no reclamado):** aplicar migraciones 0061–0064 en DB real, configurar secretos/env en Vercel (team `tamv-online-network`), smoke test en URL desplegada, CI verde del SHA final, backup/restore, alertas/runbooks y verificación de reglas GitHub/Vercel.
+
+**Porcentajes (rúbrica fija, auditable):**
+- *Rúbrica:* Código/integración 30, CI/tests verdes SHA 15, Seguridad/gobernanza activa 15, DB/migraciones/backup-restore real 15, Deploy+smoke+rollback verificado 15, Observabilidad/legal/operación 10.
+- *Código/integración (repo):* **79/100** (sube por Isabella/HAAL/mission DB/observabilidad nativa; no equivale a producción).
+- *Producción + despliegue (evidencia operativa):* **46/100** (Código 25/30, CI 9/15, Seguridad 8/15, DB 4/15, Deploy 5/15, Operación 2/10).
+
 ## Estado técnico y límites
 
 | Señal | Valor observado |

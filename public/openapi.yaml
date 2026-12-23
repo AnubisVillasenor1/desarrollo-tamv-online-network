@@ -1436,6 +1436,44 @@ paths:
                 additionalProperties: true
         "503":
           description: The snapshot did not pass its internal validation.
+  /api/v1/observability/insights:
+    get:
+      operationId: getObservabilityInsights
+      tags: [Observability]
+      summary: TAMV native observability insights
+      description: Native TAMV insights combining custom metrics with governance/integrity signals (mission ledger, HAAL journal, DB config). No secrets.
+      responses:
+        "200":
+          description: Insights snapshot
+  /api/v1/observability/metrics:
+    get:
+      operationId: getObservabilityCustomMetrics
+      tags: [Observability]
+      summary: TAMV native custom metrics snapshot
+      responses:
+        "200":
+          description: Metric counters/series/recent points
+    post:
+      operationId: postObservabilityCustomMetric
+      tags: [Observability]
+      summary: Emit a TAMV custom metric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, value]
+              properties:
+                name: { type: string, maxLength: 64 }
+                value: { type: number }
+                attrs: { type: object, additionalProperties: true }
+      responses:
+        "200":
+          description: Accepted
+        "422":
+          description: Invalid metric
+
   /api/v1/community/status:
     get:
       operationId: getCommunityStatus
