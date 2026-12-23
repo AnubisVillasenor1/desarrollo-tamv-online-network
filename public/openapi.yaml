@@ -1436,6 +1436,16 @@ paths:
                 additionalProperties: true
         "503":
           description: The snapshot did not pass its internal validation.
+
+  /api/v1/trki/contract:
+    get:
+      operationId: getTrkiContract
+      tags: [TRKI]
+      summary: Contrato de consolidación TRKI (24 subsistemas, F1-F7)
+      description: Especificación/mapeo honesto TRKI+HyperCore para TAMV. No implica implementación completa.
+      responses:
+        "200":
+          description: Contrato TRKI
   /api/v1/observability/insights:
     get:
       operationId: getObservabilityInsights
