@@ -1438,6 +1438,26 @@ paths:
           description: The snapshot did not pass its internal validation.
 
 
+
+  /api/v1/isabella/isrk/status:
+    get:
+      operationId: getIsabellaIsrkStatus
+      tags: [Isabella]
+      summary: Estado ISRK local (Etapa 1)
+      responses:
+        "200":
+          description: Estado del runtime ISRK
+
+  /api/v1/isabella/isrk/evaluate:
+    post:
+      operationId: postIsabellaIsrkEvaluate
+      tags: [Isabella]
+      summary: Evaluar SCL/capacidad localmente (fail-closed)
+      responses:
+        "200":
+          description: Decisión ALLOW/DENY
+        "503":
+          description: Auditoría no disponible
   /api/v1/isabella/ihdr/contract:
     get:
       operationId: getIsabellaIhdrContract
