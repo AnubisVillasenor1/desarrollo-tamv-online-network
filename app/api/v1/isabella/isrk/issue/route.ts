@@ -1,7 +1,7 @@
-﻿import crypto from "node:crypto";
 import { z } from "zod";
 import { apiError, apiJson, readJsonBody } from "@/lib/http";
 import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
+import { signLease, type SovereignCapabilityLeaseUnsigned } from "@/lib/isabella/isrk";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,23 +21,6 @@ const Body = z.object({
   offlineAllowed: z.boolean(),
 });
 
-function canonicalLease(lease: any) {
-  return JSON.stringify({
-    schema: "tamv.scl.v1",
-    leaseId: lease.leaseId,
-    runtimeId: lease.runtimeId,
-    federation: lease.federation,
-    capabilities: [...lease.capabilities].sort(),
-    prohibitions: [...(lease.prohibitions||[])].sort(),
-    policyVersion: lease.policyVersion,
-    resourceLimits: lease.resourceLimits || {},
-    dataScope: [...(lease.dataScope||[])].sort(),
-    issuedAt: lease.issuedAt,
-    expiresAt: lease.expiresAt,
-    offlineAllowed: lease.offlineAllowed,
-  });
-}
-
 export async function POST(request: Request) {
   const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-isabella-isrk-issue-post", limit: 10, windowMs: 60_000 });
   if (limited) return limited;
@@ -48,8 +31,8 @@ export async function POST(request: Request) {
     const body = await readJsonBody(request);
     const parsed = Body.safeParse(body);
     if (!parsed.success) return apiError("INVALID_REQUEST", 422);
-    const leaseBase = { schema: "tamv.scl.v1" as const, ...parsed.data };
-    const signature = crypto.createHmac("sha256", secret).update(canonicalLease(leaseBase)).digest("hex");
+    const leaseBase: SovereignCapabilityLeaseUnsigned = { schema: "tamv.scl.v1", ...parsed.data };
+    const signature = signLease(leaseBase);
     return apiJson({ ok: true, data: { ...leaseBase, signature } }, 200);
   } catch (e) {
     const code = (e as { code?: string })?.code;

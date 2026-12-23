@@ -1,5 +1,5 @@
 ﻿import assert from "node:assert/strict";
-import { evaluateLease, verifyLeaseSignature } from "../lib/isabella/isrk.ts";
+import { evaluateLease, verifyLeaseSignature, signLease } from "../lib/isabella/isrk.ts";
 
 process.env.ISRK_SCL_SECRET = "test-secret-12345678901234567890";
 process.env.ISRK_STATE = "CONNECTED";
@@ -61,6 +61,15 @@ assert.deepEqual(evaluateLease(leaseOffline, "local.read", new Date("2026-12-22T
 process.env.ISRK_STATE = "DEGRADED";
 const leaseGlobal = { ...base, capabilities: ["global.sync"], offlineAllowed: true, signature: await hmac(canonicalLease({ ...base, capabilities: ["global.sync"], offlineAllowed: true })) };
 assert.deepEqual(evaluateLease(leaseGlobal, "global.sync", new Date("2026-12-22T12:00:00Z")).reason, "global_action_requires_connected");
+
+// Roundtrip: signLease produces a verifiable signature (single-source canonicalization).
+process.env.ISRK_STATE = "CONNECTED";
+const now = new Date("2026-12-22T12:00:00Z");
+const baseUnsigned = { schema:"tamv.scl.v1", leaseId:"l4", runtimeId:"isrk-local-01", federation:"F4", capabilities:["local.read"], prohibitions:[], policyVersion:"v1", resourceLimits:{}, dataScope:[], issuedAt:"2026-12-22T00:00:00.000Z", expiresAt:"2026-12-23T00:00:00.000Z", offlineAllowed:false };
+const signed = { ...baseUnsigned, signature: signLease(baseUnsigned) };
+assert.equal(evaluateLease(signed, "local.read", now).decision, "ALLOW", "signed roundtrip allow");
+const signedTampered = { ...signed, capabilities:["local.read","global.admin"] };
+assert.equal(evaluateLease(signedTampered, "global.admin", now).reason, "signature_invalid", "tamper after sign denied");
 
 console.log("isrk-selftest: ok");
 

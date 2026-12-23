@@ -40,31 +40,38 @@ function secret() { return process.env.ISRK_SCL_SECRET || process.env.HAAL_POLIC
 function sha(input: string) { return crypto.createHash("sha256").update(input).digest("hex"); }
 function hmac(payload: string) { const s = secret(); return s ? crypto.createHmac("sha256", s).update(payload).digest("hex") : ""; }
 
-function canonicalLease(lease: Omit<SovereignCapabilityLease, "signature">) {
+export type SovereignCapabilityLeaseUnsigned = Omit<SovereignCapabilityLease, "signature">;
+
+export function canonicalLease(lease: SovereignCapabilityLeaseUnsigned) {
   return JSON.stringify({
     schema: lease.schema,
     leaseId: lease.leaseId,
     runtimeId: lease.runtimeId,
     federation: lease.federation,
     capabilities: [...lease.capabilities].sort(),
-    prohibitions: [...(lease.prohibitions||[])].sort(),
+    prohibitions: [...(lease.prohibitions || [])].sort(),
     policyVersion: lease.policyVersion,
     resourceLimits: lease.resourceLimits || {},
-    dataScope: [...(lease.dataScope||[])].sort(),
+    dataScope: [...(lease.dataScope || [])].sort(),
     issuedAt: lease.issuedAt,
     expiresAt: lease.expiresAt,
     offlineAllowed: lease.offlineAllowed,
   });
 }
 
+export function signLease(lease: SovereignCapabilityLeaseUnsigned): string {
+  return hmac(canonicalLease(lease));
+}
+
 export function verifyLeaseSignature(lease: SovereignCapabilityLease): { ok: boolean; reason: string } {
   const s = secret();
   if (!s) return { ok: false, reason: "missing_secret" };
-  const expected = hmac(canonicalLease({ ...lease, signature: "" } as any));
+  const expected = signLease(lease);
   const a = Buffer.from(expected, "hex");
   const b = Buffer.from(lease.signature || "", "hex");
   if (a.length !== b.length || a.length === 0) return { ok: false, reason: "signature_invalid" };
-  return { ok: crypto.timingSafeEqual(a, b), reason: "ok" };
+  const ok = crypto.timingSafeEqual(a, b);
+  return { ok, reason: ok ? "ok" : "signature_invalid" };
 }
 
 export function getIsrkState(): IsrkState {
