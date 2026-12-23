@@ -205,7 +205,7 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
     let best: {id:string;distance:number}|null=null
     atoms.forEach((atom,index)=>{
       const theta=index*2.399963229728653,ring=25+(atom.domain+1)*7+(index%4)*4
-      let px=Math.cos(theta)*ring,pz=Math.sin(theta)*ring,py=(atom.evidence-65)*.8+(atom.impact-85)*.25
+      const px=Math.cos(theta)*ring,pz=Math.sin(theta)*ring,py=(atom.evidence-65)*.8+(atom.impact-85)*.25
       const x1=px*Math.cos(drag.yaw)-pz*Math.sin(drag.yaw),z1=px*Math.sin(drag.yaw)+pz*Math.cos(drag.yaw)
       const y1=(view==="plane"?py*.12:view==="profile"?(atom.domain-2.5)*13:py)*Math.cos(drag.pitch)-z1*Math.sin(drag.pitch)
       const z2=(view==="plane"?py*.12:view==="profile"?(atom.domain-2.5)*13:py)*Math.sin(drag.pitch)+z1*Math.cos(drag.pitch)
