@@ -51,14 +51,14 @@ El software original se ofrece bajo Apache-2.0. La documentación propia usa CC 
 ## Estado funcional según el registro versionado
 
 <!-- functional-status:start -->
-Revisado el 2026-12-18. **53 funciones**: 41 construidas (**77 %**), de ellas 8 comprobadas en un servidor local (**15 %** del total). Es un conteo de funciones sin ponderar por tamaño ni importancia, y ninguna cifra mide lo que está funcionando en producción.
+Corte documental actualizado el 2026-12-23 para esta rama. **54 funciones registradas**: 41 construidas según el inventario heredado (**76 %** del total), de ellas 8 comprobadas en un servidor local (**15 %** del total). Se añadió Atlas Cognitivo como función parcial en esta rama; aún no cuenta como probada end-to-end ni desplegada. Es un conteo sin ponderar por tamaño ni importancia: no equivale a porcentaje de producto terminado ni de producción.
 
-| Estado | Funciones | % |
+| Estado | Funciones | % del inventario |
 |---|---:|---:|
 | Comprobada en un servidor local | 8 | 15 % |
 | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 16 | 30 % |
-| Implementada, requiere configurar un servicio externo | 17 | 32 % |
-| Parcial | 5 | 9 % |
+| Implementada, requiere configurar un servicio externo | 17 | 31 % |
+| Parcial | 6 | 11 % |
 | No implementada | 7 | 13 % |
 
 | Área | Función | Estado | Evidencia |
@@ -115,6 +115,7 @@ Revisado el 2026-12-18. **53 funciones**: 41 construidas (**77 %**), de ellas 8 
 | Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
 | Conocimiento | Archivo documental consultable (índice, búsqueda, duplicados y candidatos canónicos) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `app/archivo/page.tsx; app/api/public/document-archive; tests/document-archive.test.mjs` |
 | Conocimiento | Atlas vivo: clasificación de repositorios, relaciones y deuda canónica | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/atlas/*; app/api/public/atlas-live; app/atlas; tests/live-atlas.test.mjs` |
+| Conocimiento | Atlas Cognitivo: hipergrafo interactivo y simulación de escenarios 2026–2050 | Parcial | `app/atlas-cognitivo/page.tsx; components/knowledge/atlas-cognitivo-client.tsx; PR #85` |
 | Infraestructura | Instantánea del orquestador (configuración IA, evidencia federada, economía) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/operations/orchestrator-snapshot.ts; app/api/v1/observability/orchestrator; tests/orchestrator-snapshot.test.mjs` |
 <!-- functional-status:end -->
 
