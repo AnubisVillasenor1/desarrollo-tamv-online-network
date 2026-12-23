@@ -120,6 +120,17 @@ Revisado el 2026-12-18. **53 funciones**: 41 construidas (**77 %**), de ellas 8 
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+## Atlas Cognitivo TAMV
+
+**Ruta:** [`/atlas-cognitivo`](https://desarrollo-tamv-online-network.vercel.app/atlas-cognitivo) (la disponibilidad de la URL debe verificarse por separado). La interfaz React incorporada en la rama `feature/atlas-cognitivo-hcu-2026-12-23` presenta una visualización interactiva del grafo de conocimiento, filtros por dominio, búsqueda de nodos, selección de escenarios y horizonte temporal 2026–2050.
+
+- **Estado:** implementación en rama de trabajo y PR; no debe describirse como fusionada ni desplegada en producción hasta comprobar esos estados.
+- **Modelo:** los valores de impacto, riesgo, evidencia y propagación son hipótesis declaradas del modelo. No constituyen predicciones validadas ni evidencia empírica independiente.
+- **Alcance actual:** visualización de átomos y relaciones, exploración de escenarios, impulsos y cuarentena de nodos.
+- **Pendiente de portabilidad respecto del HTML fuente:** simulación Monte Carlo con percentiles P10/P50/P90; sello SHA3-512 y ledger encadenado verificable; validación/certificación de identidades y niveles de evidencia; persistencia de cambios.
+- **Seguridad de evidencia:** un ledger calculado únicamente en el navegador no sería inmutable ni prueba independiente. Cualquier sello final requerirá verificación reproducible y, para anclaje fuerte, custodia externa.
+- **Criterio de aceptación:** typecheck, lint, pruebas pertinentes y build verdes sobre el SHA candidato; revisión del diff; comprobación de accesibilidad y errores de consola; solo después se considera la fusión y el despliegue.
+
 ## Qué contiene el repositorio
 
 Monorepo con web pública (Next.js), APIs v1/v2, módulos Isabella/MLOps, gobernanza MSR/BookPI, migraciones PostgreSQL, scripts operativos, pruebas y documentación técnica/compliance.
@@ -135,10 +146,23 @@ Monorepo con web pública (Next.js), APIs v1/v2, módulos Isabella/MLOps, gobern
 - **Evidencia local:** `tsc --noEmit` OK (estado de trabajo). Deploy Vercel previo completado para SHA `2ec7d557` (log compartido); hay commits posteriores en `main`.
 - **Pendiente para producción operativa (no reclamado):** aplicar migraciones 0061–0064 en DB real, configurar secretos/env en Vercel (team `tamv-online-network`), smoke test en URL desplegada, CI verde del SHA final, backup/restore, alertas/runbooks y verificación de reglas GitHub/Vercel.
 
-**Porcentajes (rúbrica fija, auditable):**
-- *Rúbrica:* Código/integración 30, CI/tests verdes SHA 15, Seguridad/gobernanza activa 15, DB/migraciones/backup-restore real 15, Deploy+smoke+rollback verificado 15, Observabilidad/legal/operación 10.
-- *Código/integración (repo):* **81/100** (sube por contratos TRKI/IHDR, observabilidad nativa, ingest staging, unificación API Isabella; no equivale a producción).
-- *Producción + despliegue (evidencia operativa):* **46/100** (Código 26/30, CI 9/15, Seguridad 8/15, DB 4/15, Deploy 5/15, Operación 2/10).
+**Rúbrica de madurez operativa (100 puntos, ponderación fija):**
+
+| Dimensión | Peso máximo | Puntuación registrada | Evidencia / condición para puntuar |
+|---|---:|---:|---|
+| Código e integración | 30 | 26 | Implementación localizada en el repositorio; no implica recorrido completo de usuario. |
+| CI y pruebas del SHA candidato | 15 | 9 | Solo se puntúa evidencia de checks identificados; un check pendiente/cancelado no cuenta como aprobado. |
+| Seguridad y gobernanza activas | 15 | 8 | Controles presentes en código; configuración y operación externa requieren verificación independiente. |
+| Base de datos, migraciones y recuperación | 15 | 4 | Contratos y scripts presentes; faltan pruebas verificadas de migración y restauración en el entorno real. |
+| Despliegue, smoke test y rollback | 15 | 5 | Evidencia histórica de despliegue no sustituye una comprobación del SHA candidato actual. |
+| Observabilidad, cumplimiento y operación | 10 | 2 | Instrumentación parcial; faltan evidencias operativas completas y runbooks validados. |
+| **Total ponderado registrado** | **100** | **54/100** | Suma aritmética: 26 + 9 + 8 + 4 + 5 + 2 = 54. |
+
+**Interpretación:** 54/100 es una puntuación documental de preparación operativa, no un porcentaje de funciones terminadas, disponibilidad, seguridad garantizada ni aprobación para producción. Se conserva el desglose anterior para trazabilidad; debe recalcularse cuando se adjunte evidencia nueva del mismo SHA y entorno.
+
+**Porcentaje de integración de código:** el valor histórico de **81/100** queda retirado como indicador vigente porque no tenía un desglose reproducible por componente y evidencia. No se reemplaza por una cifra inventada: se publicará de nuevo cuando exista un inventario de módulos con criterios de aceptación, pruebas y estado por SHA.
+
+**Regla de actualización:** cada cifra debe incluir fecha de corte, commit SHA, entorno, comando o fuente de evidencia y resultado. Los estados *especificado*, *presente en código*, *integrado*, *probado localmente*, *probado end-to-end* y *verificado en producción* no son intercambiables.
 
 ## Estado técnico y límites
 
