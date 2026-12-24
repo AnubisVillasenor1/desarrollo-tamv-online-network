@@ -81,3 +81,15 @@ test("sin inferencia, probabilidades ausentes siguen fallando", async () => {
   assert.ok(r.record.errors.includes("choice:CHOICE_PROBABILITIES_REQUIRED"));
   assert.ok(r.record.errors.includes("score:SCORE_PROBABILITIES_REQUIRED"));
 });
+
+test("evidence references are preserved in the hashed decision record", async () => {
+  const r = await runCognitiveDecision({
+    intent: "validar evidencia",
+    choice: { options: ["a", "b"], probabilities: [0.7, 0.3], evidenceIds: ["doc:alpha", "doc:beta"] },
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  assert.deepEqual(r.record.evidenceRefs, ["doc:alpha", "doc:beta"]);
+  assert.equal(verifyDecisionRecord(r.record), true);
+  assert.equal(verifyDecisionRecord({ ...r.record, evidenceRefs: ["doc:fake"] }), false);
+});
