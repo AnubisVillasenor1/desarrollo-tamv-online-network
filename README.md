@@ -48,6 +48,10 @@ Este README describe el estado del código en este repositorio. **Código presen
 
 El software original se ofrece bajo Apache-2.0. La documentación propia usa CC BY 4.0. Los materiales de terceros conservan sus avisos y condiciones.
 
+## Avance global del proyecto
+
+**Línea base global comunicada por TAMV: 77 %.** Este indicador pertenece a la rúbrica global del proyecto y no debe sustituirse por el porcentaje del inventario de funciones ni por el marcador de preparación para producción. Los tres indicadores tienen alcance y denominadores distintos; cualquier actualización del 77 % exige aplicar la misma rúbrica global y conservar evidencia comparable.
+
 ## Estado funcional según el registro versionado
 
 <!-- functional-status:start -->
@@ -121,6 +125,24 @@ Corte documental 2026-12-24. **57 funciones registradas**: 43 construidas según
 | Gobernanza | TINA: política determinista fail-closed, clasificación de acciones y traza hash | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/tina-policy.ts; lib/isabella/cognitive/tina-router.ts; tests/isabella-bookpi-tina-governance.test.mjs` |
 | Isabella | Motor cognitivo nativo: Choice/Noul/Score, proveedor GGUF local por CLI y hash de decisión verificable | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/engine.ts; lib/isabella/cognitive/llama-provider.ts; scripts/isabella-cognitive-decide.mjs; tests/isabella-cognitive-hardening.test.mjs` |
 <!-- functional-status:end -->
+
+## Auditoría de deuda técnica y capacidades incompletas
+
+Ejecuta `pnpm audit:functional` para validar el esquema del inventario, detectar funciones duplicadas, niveles inválidos, referencias a rutas inexistentes y evidencias demasiado genéricas. Ejecuta también `pnpm audit:account-erasure` para inventariar las referencias de clave foránea hacia `user` y detectar bloqueos de borrado físico; `pnpm audit:account-erasure -- --json` genera el informe procesable y `pnpm audit:account-erasure -- --strict` falla mientras no exista una política de borrado compatible con las restricciones detectadas. Solo después de revisar y aprobar explícitamente la política puede pasarse `--retention-policy-verified`; aun así, el resultado máximo es `READY_FOR_MANUAL_VALIDATION`, no autorización automática para borrar cuentas. Este preflight no borra datos ni sustituye una consulta al catálogo de la base de datos de producción. Usa `pnpm audit:functional -- --json` para obtener un informe procesable y `pnpm audit:functional -- --strict` para fallar cuando existan referencias de evidencia rotas. Complementa el análisis con `pnpm audit:gaps`, `pnpm typecheck`, `pnpm test` y `pnpm build`.
+
+El inventario vigente identifica como **no implementadas** capacidades como eliminación de cuenta por la persona usuaria, modelo de lenguaje propio entrenado, emisión de DOI, anclaje externo con sello de tiempo, notificaciones push, criptografía poscuántica y despliegue federado distribuido con consenso. Entre las capacidades **parciales** figuran Social Relay, el motor de evolución, Atlas Cognitivo y componentes MSR-F. BookPI ya cuenta en esta rama con adaptador PostgreSQL, registro de evidencias cableado en las rutas cognitivas de Isabella/TINA y respuesta explícita del estado de persistencia; sigue pendiente confirmar CI, aplicar/verificar la migración `0065_bookpi_evidence_registry.sql` en cada base objetivo y validar el comportamiento en producción. Por eso no se declara completado el circuito. Consulta el registro JSON para la lista exacta y su evidencia; estos elementos no deben describirse como terminados hasta que exista código integrado y pruebas verificables.
+
+La auditoría estática identifica incoherencias y referencias rotas; no reemplaza pruebas de ejecución, revisión de seguridad, verificación de migraciones ni validación en producción.
+
+### BookPI: estado del cableado de persistencia
+
+- `lib/isabella/cognitive/bookpi-runtime.ts` carga el registro de forma diferida y solo cuando existe una URL PostgreSQL configurada.
+- `POST cognitive/decision` registra la evidencia derivada de la decisión cuando la base está disponible; si la evidencia es obligatoria y el registro no está disponible, responde con error en lugar de simular persistencia.
+- `POST cognitive/tina-plan` inyecta el registro en TINA para verificar referencias y registra la evidencia de decisión generada.
+- Las respuestas distinguen `stored` de `unavailable`; ninguna de estas etiquetas sustituye la comprobación de que la migración esté aplicada y las pruebas hayan pasado.
+- La migración `0065_bookpi_evidence_registry.sql` implementa inserción append-only en PostgreSQL. No se ha aplicado desde esta interacción a ninguna base de datos.
+
+
 
 <!-- /coderabbit-ai-generated:v1 -->
 

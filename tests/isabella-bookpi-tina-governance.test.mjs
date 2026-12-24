@@ -6,6 +6,7 @@ import {
 } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
 import { evaluateTinaPolicy } from "../lib/isabella/cognitive/tina-policy.ts";
 import { classifyTinaRequest } from "../lib/isabella/cognitive/tina-router.ts";
+import { cognitiveDecisionToBookpiEvidence, cognitiveDecisionToBookpiRegistryInput } from "../lib/isabella/cognitive/bookpi-adapter.ts";
 
 class MemoryEvidenceStore {
   records = new Map();
@@ -122,4 +123,49 @@ test("BookPI registry fails closed without exposing persistence errors", async (
   const registry = new BookpiEvidenceRegistry(unavailableStore);
   assert.deepEqual(await registry.register(evidence), { ok: false, code: "EVIDENCE_STORE_UNAVAILABLE" });
   assert.deepEqual(await registry.resolve(evidence.id), { ok: false, code: "EVIDENCE_STORE_UNAVAILABLE" });
+});
+
+test("cognitive adapter emits the exact BookPI registry input contract", () => {
+  const record = {
+    schema: "tamv.isabella.cognitive.decision.v1",
+    requestId: "req-adapter-test",
+    at: "2026-12-24T12:00:00.000Z",
+    intent: "summarize",
+    provider: null,
+    images: [],
+    choice: null,
+    noul: null,
+    score: null,
+    inferenceText: null,
+    evidenceRefs: [],
+    sources: { choice: null, noul: null, score: null },
+    authorization: { authorized: false, reason: "MODEL_OUTPUT_IS_NOT_AUTHORIZATION" },
+    evidence: { required: false, imageHashes: [], decisionHash: "a".repeat(64) },
+    errors: [],
+  };
+  const adapted = cognitiveDecisionToBookpiEvidence(record);
+  assert.equal(adapted.ref, record.requestId);
+  assert.equal(adapted.kind, "evidence");
+  assert.equal(adapted.status, "declared");
+  assert.equal(adapted.metadata.decisionHash, record.evidence.decisionHash);
+  const registryInput = cognitiveDecisionToBookpiRegistryInput(record);
+  assert.equal(registryInput.id, `decision:${record.evidence.decisionHash}`);
+  assert.equal(registryInput.kind, "decision");
+  assert.equal(registryInput.contentSha256, record.evidence.decisionHash);
+  assert.equal(registryInput.createdAt, record.at);
+  assert.equal(typeof registryInput.source, "string");
+  assert.equal(typeof registryInput.title, "string");
+  const registry = new BookpiEvidenceRegistry(new MemoryEvidenceStore());
+  const registered = await registry.register(registryInput);
+  assert.equal(registered.ok, true);
+});
+
+test("BookPI runtime does not initialize PostgreSQL when no database URL is configured", async () => {
+  const { getBookpiEvidenceRegistry } = await import("../lib/isabella/cognitive/bookpi-runtime.ts");
+  assert.equal(await getBookpiEvidenceRegistry({}), null);
+});
+
+test("BookPI runtime rejects a database URL that differs from the canonical process pool", async () => {
+  const { getBookpiEvidenceRegistry } = await import("../lib/isabella/cognitive/bookpi-runtime.ts");
+  assert.equal(await getBookpiEvidenceRegistry({ DATABASE_URL: "postgres://mismatch.invalid/database" }), null);
 });

@@ -21,8 +21,13 @@ type Notification = {
   replyId: string | null;
   createdAt: string;
   readAt: string | null;
+  adaptive?: { priority: "urgent" | "important" | "normal"; category: string; digestEligible: boolean; ageMinutes: number | null };
 };
-type ResponsePayload = { notifications?: Notification[]; unreadCount?: number; error?: string };
+type NotificationDigest = {
+  total: number; unread: number; digestEligible: number;
+  byPriority: { urgent: number; important: number; normal: number };
+};
+type ResponsePayload = { notifications?: Notification[]; unreadCount?: number; digest?: NotificationDigest; error?: string };
 type PreferencesPayload = { preferences?: NotificationPreferences; emailDeliveryConfigured?: boolean; error?: string };
 
 const POLL_INTERVAL_MS = 30_000;
@@ -36,6 +41,7 @@ function dateLabel(value: string) {
 export function ForumNotifications() {
   const [items, setItems] = useState<Notification[]>([]);
   const [unread, setUnread] = useState(0);
+  const [digest, setDigest] = useState<NotificationDigest | null>(null);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -71,6 +77,7 @@ export function ForumNotifications() {
       announceNewNotifications(notifications);
       setItems(notifications);
       setUnread(payload.unreadCount ?? 0);
+      setDigest(payload.digest ?? null);
       setError("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Error al cargar notificaciones.");
@@ -186,12 +193,22 @@ export function ForumNotifications() {
           <button type="button" onClick={() => void markAllRead()} disabled={unread === 0 || loading}
             className="inline-flex items-center gap-1 text-xs underline disabled:opacity-50"><CheckCheck size={14} /> Marcar leídas</button>
         </div>
+        {digest && <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-border p-2 text-center text-xs" aria-label="Resumen de prioridad de notificaciones">
+          <div><strong className="block">{digest.byPriority.urgent}</strong><span>Urgentes</span></div>
+          <div><strong className="block">{digest.byPriority.important}</strong><span>Importantes</span></div>
+          <div><strong className="block">{digest.digestEligible}</strong><span>Agrupables</span></div>
+        </div>}
         {error && <p className="mt-3 text-sm text-red-700" role="alert">{error}</p>}
         {loading ? <p className="mt-3 text-sm text-muted-foreground">Cargando…</p> :
           items.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No tienes notificaciones todavía.</p> :
           <ul className="mt-3 max-h-80 space-y-2 overflow-y-auto">
             {items.map((item) => <li key={item.id} className={`rounded-xl border border-border p-3 ${item.readAt ? "" : "bg-muted/60"}`}>
-              <p className="text-sm font-semibold">{item.title}</p>
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm font-semibold">{item.title}</p>
+                {item.adaptive && <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide" aria-label={`Prioridad ${item.adaptive.priority}`}>
+                  {item.adaptive.priority === "urgent" ? "Urgente" : item.adaptive.priority === "important" ? "Importante" : "Normal"}
+                </span>}
+              </div>
               <p className="mt-1 text-sm text-muted-foreground">{item.body}</p>
               <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                 <time dateTime={item.createdAt}>{dateLabel(item.createdAt)}</time>

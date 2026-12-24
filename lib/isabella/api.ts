@@ -29,7 +29,8 @@ import { runNativeMission } from "./native-mission.ts";
 import { appendMissionRecordSmart, getMissionRecordSmart, listMissionRecordsSmart } from "./mission-store.ts";
 import { runCognitiveDecision } from "./cognitive/engine.ts";
 import { tinaRouteCognitive } from "./cognitive/tina-router.ts";
-import { cognitiveDecisionToBookpiEvidence } from "./cognitive/bookpi-adapter.ts";
+import { cognitiveDecisionToBookpiEvidence, cognitiveDecisionToBookpiRegistryInput } from "./cognitive/bookpi-adapter.ts";
+import { getBookpiEvidenceRegistry } from "./cognitive/bookpi-runtime.ts";
 import { getNativeCognitiveCapabilities } from "./cognitive/capabilities.ts";
 import { buildIsabellaUnifiedContract } from "./isa-contract.ts";
 import { HAAL, PolicyAuthority, EvidenceJournal, detect as detectHAAL } from "./haal/core.ts";
@@ -73,6 +74,18 @@ import type {
 type Env = Readonly<Record<string, string | undefined>>;
 
 const MAX_BODY_BYTES = 65_536;
+
+function evidenceRefsRequired(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const body = value as Record<string, unknown>;
+  if (body.requireEvidence === true) return true;
+  return ["choice", "noul"].some((key) => {
+    const section = body[key];
+    return Boolean(section && typeof section === "object" && !Array.isArray(section)
+      && Array.isArray((section as Record<string, unknown>).evidenceIds)
+      && ((section as Record<string, unknown>).evidenceIds as unknown[]).length > 0);
+  });
+}
 let _haal: HAAL | null = null;
 let _haalKey = "";
 let _haalJournalFile = "";
@@ -1185,15 +1198,38 @@ export async function handleIsabellaRequest(
       const result = await runCognitiveDecision(body.value, { now });
       if (!result.ok) return error(422, result.code, result.message);
       const evidence = cognitiveDecisionToBookpiEvidence(result.record);
-      return json(200, { success: true, traceId, data: { decision: result.record, bookpiEvidence: evidence } });
+      const registryInput = cognitiveDecisionToBookpiRegistryInput(result.record);
+      let persistence: "stored" | "unavailable" = "unavailable";
+      let persistedEvidence: unknown = null;
+      const evidenceRegistry = await getBookpiEvidenceRegistry(env).catch(() => null);
+      if (evidenceRegistry) {
+        const stored = await evidenceRegistry.register(registryInput);
+        if (!stored.ok) return error(503, stored.code, "No fue posible registrar la evidencia cognitiva de forma durable.");
+        persistence = "stored";
+        persistedEvidence = stored.value;
+      } else if (evidenceRefsRequired(body.value)) {
+        return error(503, "BOOKPI_PERSISTENCE_UNAVAILABLE", "Se requiere persistencia BookPI y no está disponible.");
+      }
+      return json(200, { success: true, traceId, data: { decision: result.record, bookpiEvidence: evidence, bookpiEvidenceRecord: persistedEvidence, evidencePersistence: persistence } });
     }
 
     if (method === "POST" && route === "cognitive/tina-plan") {
       const body = await readBody(request, 6_000_000);
       if (!body.ok) return body.response;
-      const plan = await tinaRouteCognitive(body.value, { now, env, allowInference: false });
+      const evidenceRegistry = await getBookpiEvidenceRegistry(env).catch(() => null);
+      const plan = await tinaRouteCognitive(body.value, { now, env, allowInference: false, evidenceRegistry: evidenceRegistry ?? undefined });
       const status = plan.allowed ? 200 : 422;
-      return json(status, { success: plan.allowed, traceId, data: plan });
+      if (!evidenceRegistry && (plan.decision?.evidenceRefs.length || (body.value && typeof body.value === "object" && (body.value as Record<string, unknown>).requireEvidence === true))) {
+        return error(503, "BOOKPI_PERSISTENCE_UNAVAILABLE", "TINA exige evidencias verificables y el registro PostgreSQL no está disponible.");
+      }
+      let persistedEvidence: unknown = null;
+      if (evidenceRegistry && plan.bookpiEvidence && plan.decision) {
+        const registryInput = cognitiveDecisionToBookpiRegistryInput(plan.decision);
+        const stored = await evidenceRegistry.register(registryInput);
+        if (!stored.ok) return error(503, stored.code, "TINA no puede confirmar el registro durable de la evidencia de decisión.");
+        persistedEvidence = stored.value;
+      }
+      return json(status, { success: plan.allowed, traceId, data: { ...plan, bookpiEvidenceRecord: persistedEvidence, evidencePersistence: persistedEvidence ? "stored" : "unavailable" } });
     }
 
     if (method === "GET" && (route === "" || route === "status" || route === "activation")) {

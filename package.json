@@ -108,7 +108,9 @@
     "css:audit": "node scripts/check-css-hygiene.mjs",
     "maestro:check": "node --experimental-strip-types scripts/check-maestro-controls.mjs --check",
     "maestro:evidence": "node --experimental-strip-types scripts/check-maestro-controls.mjs --write --check",
-    "isabella:activate:check": "node --experimental-strip-types scripts/isabella-activate-check.mjs"
+    "isabella:activate:check": "node --experimental-strip-types scripts/isabella-activate-check.mjs",
+    "audit:functional": "node scripts/audit-functional-inventory.mjs",
+    "audit:account-erasure": "node scripts/audit-account-erasure.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.203",
