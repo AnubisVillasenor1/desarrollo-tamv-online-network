@@ -12,7 +12,7 @@ This document describes the authenticated HTTP adapter at `POST /api/v1/federati
 - Returns `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
 - The route does not accept caller-supplied role authority. F2 evaluates the role supplied by the server-side authenticated session.
 - F5 inference is rejected here. It must use `POST /api/v1/federation/isabella/chat`, which applies consent and M.U.O. governance.
-- Successful operations append a privacy-minimized receipt to the existing federated event chain: actor, operation, request/result SHA-256 digests and chain receipt. Raw request/result bodies are not stored in that receipt. If the ledger cannot commit, the route does not return success.
+- Successful and rejected domain operations append privacy-minimized receipts to the existing federated event chain: actor, operation, request/result SHA-256 digests, outcome and chain receipt. Raw request/result bodies are not stored. If the ledger cannot commit, the route returns 503 rather than claiming an audited result. Invalid JSON rejected by the shared body parser is rejected before domain execution.
 - The endpoint does not claim actual compute execution, knowledge indexing, payment settlement, cryptographic identity verification or production readiness.
 
 ## Operation matrix
