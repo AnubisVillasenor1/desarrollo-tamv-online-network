@@ -36,11 +36,14 @@ test("Merkle root is deterministic, order-sensitive and validates inputs", () =>
 test("BookPI projection carries TOIP digest metadata without claiming persistence", () => { const r=root(); const b=toipRecordToBookpiInput(r,"Fuente primaria"); assert.equal(b.kind,"document"); assert.equal(b.contentSha256,r.payload.contentDigest.value); assert.equal(b.metadata.recordDigest,r.recordDigest); assert.match(b.id,/^toip:[a-f0-9]{64}$/); });
 
 test("TOIP-to-BookPI bridge verifies signed bytes before durable-registry adapter", async () => {
- const registry = new BookpiEvidenceRegistry(new MemoryStore());
+ const store = new MemoryStore();
+ const registry = new BookpiEvidenceRegistry(store);
  const r = root();
  const ok = await registerVerifiedToipRecordInBookpi(registry,r,"Fuente primaria TAMV","Fuente primaria");
  assert.equal(ok.ok,true);
+ assert.equal(store.records.size,1);
  if (ok.ok) assert.equal(ok.record.metadata.recordDigest,r.recordDigest);
  const rejected = await registerVerifiedToipRecordInBookpi(registry,r,"bytes alterados","Fuente primaria");
  assert.deepEqual(rejected,{ok:false,code:"TOIP_VERIFICATION_FAILED",detail:"CONTENT_DIGEST_MISMATCH"});
+ assert.equal(store.records.size,1,"invalid content must never reach the evidence store");
 });
