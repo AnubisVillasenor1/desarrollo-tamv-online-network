@@ -32,7 +32,7 @@ test("TOIP verified record persists through PostgreSQL BookPI; invalid writes an
 
   const rejected = await registerVerifiedToipRecordInBookpi(registry, { ...record, signature: "AAAA" }, body, "invalid signature");
   assert.deepEqual(rejected, { ok: false, code: "TOIP_VERIFICATION_FAILED", detail: "SIGNATURE_INVALID" });
-  const beforeValidWrite = await pool.query<{ count: string }>(
+  const beforeValidWrite = await pool.query(
     "SELECT count(*)::text AS count FROM public.bookpi_evidence_records WHERE id = $1",
     [evidenceId],
   );
@@ -51,7 +51,7 @@ test("TOIP verified record persists through PostgreSQL BookPI; invalid writes an
 
   const conflict = await registerVerifiedToipRecordInBookpi(registry, record, body, "attempted replacement");
   assert.deepEqual(conflict, { ok: false, code: "BOOKPI_REGISTRATION_FAILED", detail: "EVIDENCE_ID_CONFLICT" });
-  const afterConflict = await pool.query<{ count: string }>(
+  const afterConflict = await pool.query(
     "SELECT count(*)::text AS count FROM public.bookpi_evidence_records WHERE id = $1",
     [evidenceId],
   );
