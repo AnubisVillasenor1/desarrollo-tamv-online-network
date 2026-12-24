@@ -139,7 +139,7 @@ async function setDomainScope(client: import("pg").PoolClient, code: FederationC
 }
 
 /**
- * Persists a privacy-minimized receipt for a successful domain operation.
+ * Persists a privacy-minimized receipt for a successful or rejected domain operation.
  * Raw request and result bodies are deliberately excluded from the append-only ledger.
  */
 export async function recordFederationDomainOperation(input: {
