@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
+import { executeFederationDomainOperation, isFederationCode, DomainOperationError } from "@/lib/federation/domain-operations";
+import { FEDERATION_NO_STORE, federationProblem, readFederationJson, requireFederationSession } from "@/lib/federation/http";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export async function POST(request: Request, context: { params: Promise<{ code: string }> }): Promise<Response> {
+  const limited = await enforceReadOnlyRateLimit(request, { scope: "v1-federation-domain-operation-post", limit: 30, windowMs: 60_000 });
+  if (limited) return limited;
+  const actor = await requireFederationSession(request);
+  if (actor instanceof Response) return actor;
+  const { code: rawCode } = await context.params;
+  if (!isFederationCode(rawCode)) {
+    return federationProblem(404, "FEDERATION_NOT_FOUND", "La federación solicitada no pertenece al perfil operativo F1–F7.");
+  }
+  const input = await readFederationJson(request, 16 * 1024);
+  if (input instanceof Response) return input;
+  try {
+    const data = executeFederationDomainOperation(rawCode, input);
+    return NextResponse.json({ success: true, data }, { status: 200, headers: FEDERATION_NO_STORE });
+  } catch (error) {
+    if (error instanceof DomainOperationError) {
+      return federationProblem(error.status, error.code, error.message);
+    }
+    return federationProblem(503, "FEDERATION_DOMAIN_OPERATION_FAILED", "No fue posible ejecutar el contrato de dominio.");
+  }
+}
