@@ -44,7 +44,7 @@ const DESTINATIONS: DestinationGroup[] = [
     items: [
       { title: "Construye tecnología", href: "/desarrolladores", alt: "Desarrolladores colaborando frente a una computadora" },
       { title: "Continúa una conversación", href: "/foro", alt: "Diálogo de investigación en una llamada remota" },
-      { title: "Conecta proyectos", href: "/proyectos", alt: "Equipo local revisando un mapa de trabajo" },
+      { title: "Co-crea con crédito y recibo", href: "/co-creacion", alt: "Equipo local revisando un mapa de trabajo" },
       { title: "Explora infraestructura", href: "/atlas-infraestructura-digital", alt: "Centro de datos con infraestructura de red" },
       { title: "Comparte conocimiento", href: "/origenes", alt: "Persona consultando un archivo digital" },
     ],

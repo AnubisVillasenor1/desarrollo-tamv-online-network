@@ -1,0 +1,1139 @@
+{
+  "generatedBy": "scripts/generate-marketplace-inventory.mjs",
+  "sources": [
+    ".agents/skills",
+    ".claude/skills",
+    "app/api"
+  ],
+  "creatorSkills": [
+    {
+      "name": "agent-browser",
+      "description": "Browser automation CLI for AI agents. Use when the user needs to interact with websites, including navigating pages, filling forms, clicking buttons, taking screenshots, extracting data, testing web apps, or automating any browser task. Triggers include requests to \"open a website\", \"fill out a form\", \"click a button\", \"take a screenshot\", \"scrape data from a page\", \"test this web app\", \"login to a site\", \"automate browser actions\", or any task requiring programmatic web interaction. Also use for exploratory testing, dogfooding, QA, bug hunts, or reviewing app quality. Also use for automating Electron desktop apps (VS Code, Slack, Discord, Figma, Notion, Spotify), checking Slack unreads, sending Slack messages, searching Slack conversations, running browser automation in Vercel Sandbox microVMs, or using AWS Bedrock AgentCore cloud browsers. Prefer agent-browser over any built-in browser automation or web tools.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/agent-browser/SKILL.md"
+    },
+    {
+      "name": "airunway-aks-setup",
+      "description": "Set up AI Runway on AKS — from bare cluster to running model. Covers cluster verification, controller install, GPU assessment, provider setup, and first deployment. WHEN: \\\"setup AI Runway\\\", \\\"onboard AKS cluster\\\", \\\"install AI Runway\\\", \\\"airunway setup\\\", \\\"deploy model to AKS\\\", \\\"GPU inference on AKS\\\", \\\"KAITO setup on AKS\\\", \\\"run LLM on AKS\\\", \\\"vLLM on AKS\\\", \\\"set up model serving on AKS\\\", \\\"AI Runway controller\\\".",
+      "license": "MIT",
+      "version": "1.1.2",
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/airunway-aks-setup/SKILL.md"
+    },
+    {
+      "name": "deploy-to-vercel",
+      "description": "Deploy applications and websites to Vercel. Use when the user requests deployment actions like \"deploy my app\", \"deploy and give me the link\", \"push this live\", or \"create a preview deployment\".",
+      "license": null,
+      "version": "4.0.0",
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/deploy-to-vercel/SKILL.md"
+    },
+    {
+      "name": "find-skills",
+      "description": "Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express interest in extending capabilities. This skill should be used when the user is looking for functionality that might exist as an installable skill.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/find-skills/SKILL.md"
+    },
+    {
+      "name": "grill-me",
+      "description": "A relentless interview to sharpen a plan or design.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/grill-me/SKILL.md"
+    },
+    {
+      "name": "hf-cli",
+      "description": "Hugging Face Hub CLI (`hf`) for downloading, uploading, and managing models, datasets, spaces, buckets, repos, papers, jobs, and more on the Hugging Face Hub. Use when: handling authentication; managing local cache; managing Hugging Face Buckets; running or scheduling jobs on Hugging Face infrastructure; managing Hugging Face repos; discussions and pull requests; browsing models, datasets and spaces; reading, searching, or browsing academic papers; managing collections; querying datasets; configuring spaces; setting up webhooks; or deploying and managing HF Inference Endpoints. Make sure to use this skill whenever the user mentions 'hf', 'huggingface', 'Hugging Face', 'huggingface-cli', or 'hugging face cli', or wants to do anything related to the Hugging Face ecosystem and to AI and ML in general. Also use for cloud storage needs like training checkpoints, data pipelines, or agent traces. Use even if the user doesn't explicitly ask for a CLI command. Replaces the deprecated `huggingface-cli`.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/hf-cli/SKILL.md"
+    },
+    {
+      "name": "tamv-accessibility-review",
+      "description": "Revisar lectura, subtítulos y alternativas accesibles. Activar cuando se solicita accesibilidad para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-accessibility-review/SKILL.md"
+    },
+    {
+      "name": "tamv-audience-research",
+      "description": "Definir segmentos a partir de datos propios y necesidades verificables. Activar cuando se solicita audiencia para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-audience-research/SKILL.md"
+    },
+    {
+      "name": "tamv-audio-intelligence",
+      "description": "Inteligencia audiovisual TAMV para música local, voz característica, DSP, mezcla, masterización, visuales y lanzamientos responsables.",
+      "license": "AGPL-3.0-only",
+      "version": "3.0.0",
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-audio-intelligence/SKILL.md"
+    },
+    {
+      "name": "tamv-audiocore-dsp",
+      "description": "Análisis y procesamiento de audio con C++17 y Python.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-audiocore-dsp/SKILL.md"
+    },
+    {
+      "name": "tamv-brand-voice",
+      "description": "Establecer tono propio sin imitar personas ni marcas. Activar cuando se solicita voz de marca para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-brand-voice/SKILL.md"
+    },
+    {
+      "name": "tamv-bullmq-redis",
+      "description": "Diseñar colas de trabajo y workers para tareas pesadas.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-bullmq-redis/SKILL.md"
+    },
+    {
+      "name": "tamv-campaign-measurement",
+      "description": "Comparar campañas con denominadores y periodos explícitos. Activar cuando se solicita medición para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-campaign-measurement/SKILL.md"
+    },
+    {
+      "name": "tamv-channel-adaptation",
+      "description": "Adaptar contenido propio a restricciones del canal. Activar cuando se solicita adaptación por canal para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-channel-adaptation/SKILL.md"
+    },
+    {
+      "name": "tamv-community-care",
+      "description": "Preparar respuestas respetuosas y escalar casos sensibles. Activar cuando se solicita comunidad para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-community-care/SKILL.md"
+    },
+    {
+      "name": "tamv-consent-ledger",
+      "description": "Verificar alcance, vigencia y revocación de permisos. Activar cuando se solicita consentimiento para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-consent-ledger/SKILL.md"
+    },
+    {
+      "name": "tamv-content-review",
+      "description": "Revisar un borrador según audiencia, canal y objetivo. Activar cuando se solicita revisión de contenido para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-content-review/SKILL.md"
+    },
+    {
+      "name": "tamv-conversion-optimizer",
+      "description": "CRO y estrategia de precios.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-conversion-optimizer/SKILL.md"
+    },
+    {
+      "name": "tamv-core-governance",
+      "description": "Aplicar gobernanza algorítmica TAMV a cualquier solución generada con este paquete.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-core-governance/SKILL.md"
+    },
+    {
+      "name": "tamv-creator-growth",
+      "description": "Acompañar el crecimiento del creador.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-creator-growth/SKILL.md"
+    },
+    {
+      "name": "tamv-creator-os",
+      "description": "Sistema operativo del creador TAMV para convertir una visión en identidad, contenido, lanzamientos, comunidad y aprendizaje sostenible.",
+      "license": "AGPL-3.0-only",
+      "version": "3.0.0",
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-creator-os/SKILL.md"
+    },
+    {
+      "name": "tamv-editorial-calendar",
+      "description": "Planificar publicaciones sin automatizar su publicación. Activar cuando se solicita calendario editorial para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-editorial-calendar/SKILL.md"
+    },
+    {
+      "name": "tamv-experiment-design",
+      "description": "Diseñar experimentos medibles sin manipular métricas. Activar cuando se solicita experimentos para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-experiment-design/SKILL.md"
+    },
+    {
+      "name": "tamv-growth-engine",
+      "description": "Motor de crecimiento TAMV para SEO, AI SEO, contenido, conversión, monetización ética, email, analítica y experimentación medible.",
+      "license": "AGPL-3.0-only",
+      "version": "3.0.0",
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-growth-engine/SKILL.md"
+    },
+    {
+      "name": "tamv-launch-strategist",
+      "description": "Planear lanzamientos.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-launch-strategist/SKILL.md"
+    },
+    {
+      "name": "tamv-learning-path",
+      "description": "Diseñar aprendizaje musical progresivo. Activar cuando se solicita ruta educativa para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-learning-path/SKILL.md"
+    },
+    {
+      "name": "tamv-lesson-design",
+      "description": "Crear lecciones con material propio o autorizado. Activar cuando se solicita diseño de lecciones para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-lesson-design/SKILL.md"
+    },
+    {
+      "name": "tamv-license-authority",
+      "description": "Licenciamiento híbrido con Vault Transit + Ed25519.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-license-authority/SKILL.md"
+    },
+    {
+      "name": "tamv-marketing-growth",
+      "description": "Marketing y contenido para creadores.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-marketing-growth/SKILL.md"
+    },
+    {
+      "name": "tamv-metadata-provenance",
+      "description": "Registrar origen y hash sin exponer contenido privado. Activar cuando se solicita procedencia para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-metadata-provenance/SKILL.md"
+    },
+    {
+      "name": "tamv-monetization-advisor",
+      "description": "Diseñar monetización ética para creadores.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-monetization-advisor/SKILL.md"
+    },
+    {
+      "name": "tamv-musicgen-local",
+      "description": "Integrar generación musical local con MusicGen / AudioCraft.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-musicgen-local/SKILL.md"
+    },
+    {
+      "name": "tamv-nextjs-supabase-builder",
+      "description": "Construir apps fullstack con Next.js, TypeScript, Tailwind y Supabase.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-nextjs-supabase-builder/SKILL.md"
+    },
+    {
+      "name": "tamv-play-and-go-architect",
+      "description": "Diseñar arquitectura completa de PLAY & GO como Creator Operating System.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-play-and-go-architect/SKILL.md"
+    },
+    {
+      "name": "tamv-practice-coach",
+      "description": "Proponer rutinas sostenibles sin promesas de rendimiento. Activar cuando se solicita práctica musical para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-practice-coach/SKILL.md"
+    },
+    {
+      "name": "tamv-privacy-minimization",
+      "description": "Minimizar datos antes de enviarlos a servicios externos. Activar cuando se solicita privacidad para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-privacy-minimization/SKILL.md"
+    },
+    {
+      "name": "tamv-quality-gate",
+      "description": "Validar entregables contra contratos y criterios verificables. Activar cuando se solicita control de calidad para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-quality-gate/SKILL.md"
+    },
+    {
+      "name": "tamv-release-readiness",
+      "description": "Comprobar derechos y pendientes antes del lanzamiento. Activar cuando se solicita preparación de lanzamiento para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-release-readiness/SKILL.md"
+    },
+    {
+      "name": "tamv-retention-insights",
+      "description": "Analizar abandono con datos propios y sin causalidad inventada. Activar cuando se solicita retención para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-retention-insights/SKILL.md"
+    },
+    {
+      "name": "tamv-rights-safety-guard",
+      "description": "Proteger derechos de autor, identidad vocal, privacidad y uso responsable de IA.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-rights-safety-guard/SKILL.md"
+    },
+    {
+      "name": "tamv-seo-discoverability",
+      "description": "Optimizar SEO y descubrimiento.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-seo-discoverability/SKILL.md"
+    },
+    {
+      "name": "tamv-sovereign-platform",
+      "description": "Plataforma soberana TAMV para gobernanza, integridad, firmas, datos, frontend, pruebas y operación fail-closed.",
+      "license": "AGPL-3.0-only",
+      "version": "3.0.0",
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-sovereign-platform/SKILL.md"
+    },
+    {
+      "name": "tamv-storytelling",
+      "description": "Transformar una idea original en un relato coherente. Activar cuando se solicita narrativa para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-storytelling/SKILL.md"
+    },
+    {
+      "name": "tamv-supabase-rls-security",
+      "description": "Aplicar RLS, auditoría y trazabilidad.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-supabase-rls-security/SKILL.md"
+    },
+    {
+      "name": "tamv-support-assistant",
+      "description": "Soporte técnico al creador.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-support-assistant/SKILL.md"
+    },
+    {
+      "name": "tamv-voice-identity",
+      "description": "Crear perfiles de voz propios y autorizados.",
+      "license": "AGPL-3.0-only",
+      "version": null,
+      "pack": "tamv-creator-intelligence",
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-voice-identity/SKILL.md"
+    },
+    {
+      "name": "tamv-workflow-orchestrator",
+      "description": "Ordenar habilidades con dependencias y controles humanos. Activar cuando se solicita orquestación para contenido de un creador.",
+      "license": null,
+      "version": null,
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/tamv-workflow-orchestrator/SKILL.md"
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "description": "React composition patterns that scale. Use when refactoring components with boolean prop proliferation, building flexible component libraries, or designing reusable APIs. Triggers on tasks involving compound components, render props, context providers, or component architecture. Includes React 19 API changes.",
+      "license": "MIT",
+      "version": "1.0.0",
+      "pack": null,
+      "mirrors": [
+        ".agents/skills",
+        ".claude/skills"
+      ],
+      "sourcePath": ".agents/skills/vercel-composition-patterns/SKILL.md"
+    }
+  ],
+  "apiGroups": [
+    {
+      "group": "account",
+      "routeCount": 3,
+      "routes": [
+        "/api/account/consent",
+        "/api/account/consent/proof",
+        "/api/account/delete"
+      ]
+    },
+    {
+      "group": "admin",
+      "routeCount": 2,
+      "routes": [
+        "/api/admin/ai-usage",
+        "/api/admin/marketplace/products/[id]/review"
+      ]
+    },
+    {
+      "group": "assistant",
+      "routeCount": 1,
+      "routes": [
+        "/api/assistant"
+      ]
+    },
+    {
+      "group": "auth",
+      "routeCount": 1,
+      "routes": [
+        "/api/auth/[...all]"
+      ]
+    },
+    {
+      "group": "billing",
+      "routeCount": 3,
+      "routes": [
+        "/api/billing/checkout",
+        "/api/billing/me",
+        "/api/billing/portal"
+      ]
+    },
+    {
+      "group": "cron",
+      "routeCount": 2,
+      "routes": [
+        "/api/cron/evolution-engine",
+        "/api/cron/notifications"
+      ]
+    },
+    {
+      "group": "encyclopedia",
+      "routeCount": 3,
+      "routes": [
+        "/api/encyclopedia/private",
+        "/api/encyclopedia/private/[slug]",
+        "/api/encyclopedia/private/admin"
+      ]
+    },
+    {
+      "group": "evolution-engine",
+      "routeCount": 3,
+      "routes": [
+        "/api/evolution-engine/cycle",
+        "/api/evolution-engine/health",
+        "/api/evolution-engine/webhook"
+      ]
+    },
+    {
+      "group": "forum",
+      "routeCount": 23,
+      "routes": [
+        "/api/forum/attachments/[id]",
+        "/api/forum/contributors",
+        "/api/forum/me",
+        "/api/forum/me/export",
+        "/api/forum/moderation",
+        "/api/forum/notifications",
+        "/api/forum/notifications/preferences",
+        "/api/forum/reports",
+        "/api/forum/reports/[id]",
+        "/api/forum/sanctions",
+        "/api/forum/tags",
+        "/api/forum/topics",
+        "/api/forum/topics/[id]",
+        "/api/forum/topics/[id]/accept",
+        "/api/forum/topics/[id]/citation",
+        "/api/forum/topics/[id]/moderation",
+        "/api/forum/topics/[id]/participation",
+        "/api/forum/topics/[id]/pin",
+        "/api/forum/topics/[id]/reactions",
+        "/api/forum/topics/[id]/replies",
+        "/api/forum/topics/[id]/replies/[replyId]",
+        "/api/forum/topics/[id]/revisions",
+        "/api/forum/topics/[id]/subscription"
+      ]
+    },
+    {
+      "group": "governance",
+      "routeCount": 1,
+      "routes": [
+        "/api/governance/consent/preview"
+      ]
+    },
+    {
+      "group": "health",
+      "routeCount": 2,
+      "routes": [
+        "/api/health",
+        "/api/health/ready"
+      ]
+    },
+    {
+      "group": "integrations",
+      "routeCount": 4,
+      "routes": [
+        "/api/integrations/figshare/articles",
+        "/api/integrations/figshare/articles/[id]",
+        "/api/integrations/figshare/drafts",
+        "/api/integrations/figshare/status"
+      ]
+    },
+    {
+      "group": "isabella",
+      "routeCount": 6,
+      "routes": [
+        "/api/isabella/ask",
+        "/api/isabella/cero-v3/evaluate",
+        "/api/isabella/chat",
+        "/api/isabella/search",
+        "/api/isabella/status",
+        "/api/isabella/svp/audit"
+      ]
+    },
+    {
+      "group": "lgs",
+      "routeCount": 1,
+      "routes": [
+        "/api/lgs/audit"
+      ]
+    },
+    {
+      "group": "marketplace",
+      "routeCount": 2,
+      "routes": [
+        "/api/marketplace/connect",
+        "/api/marketplace/products"
+      ]
+    },
+    {
+      "group": "memberships",
+      "routeCount": 1,
+      "routes": [
+        "/api/memberships/course-progress"
+      ]
+    },
+    {
+      "group": "public",
+      "routeCount": 5,
+      "routes": [
+        "/api/public/ask",
+        "/api/public/atlas-live",
+        "/api/public/document-archive",
+        "/api/public/knowledge-cells",
+        "/api/public/knowledge-graph"
+      ]
+    },
+    {
+      "group": "social-relay",
+      "routeCount": 3,
+      "routes": [
+        "/api/social-relay/publications",
+        "/api/social-relay/publications/[id]",
+        "/api/social-relay/publications/[id]/image"
+      ]
+    },
+    {
+      "group": "tamv-pass",
+      "routeCount": 2,
+      "routes": [
+        "/api/tamv-pass/metadata",
+        "/api/tamv-pass/token"
+      ]
+    },
+    {
+      "group": "telemetry",
+      "routeCount": 2,
+      "routes": [
+        "/api/telemetry/vitals",
+        "/api/telemetry/vitals/summary"
+      ]
+    },
+    {
+      "group": "v1/achievements",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/achievements"
+      ]
+    },
+    {
+      "group": "v1/admin",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/admin/bootstrap"
+      ]
+    },
+    {
+      "group": "v1/attachments",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/attachments/evaluate"
+      ]
+    },
+    {
+      "group": "v1/capabilities",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/capabilities"
+      ]
+    },
+    {
+      "group": "v1/citemesh",
+      "routeCount": 6,
+      "routes": [
+        "/api/v1/citemesh/internal/heartbeat",
+        "/api/v1/citemesh/internal/maintenance",
+        "/api/v1/citemesh/monitoring",
+        "/api/v1/citemesh/rooms",
+        "/api/v1/citemesh/rooms/[roomId]/join-token",
+        "/api/v1/citemesh/telemetry"
+      ]
+    },
+    {
+      "group": "v1/collaboration",
+      "routeCount": 21,
+      "routes": [
+        "/api/v1/collaboration/access-check",
+        "/api/v1/collaboration/collaborators/[id]/status",
+        "/api/v1/collaboration/contributions",
+        "/api/v1/collaboration/contributions/[id]",
+        "/api/v1/collaboration/contributions/[id]/github/sync",
+        "/api/v1/collaboration/contributions/[id]/reviews",
+        "/api/v1/collaboration/contributions/[id]/scan",
+        "/api/v1/collaboration/contributions/[id]/transitions",
+        "/api/v1/collaboration/events",
+        "/api/v1/collaboration/events/verify",
+        "/api/v1/collaboration/github/oauth/callback",
+        "/api/v1/collaboration/github/oauth/start",
+        "/api/v1/collaboration/grants",
+        "/api/v1/collaboration/grants/[id]/revoke",
+        "/api/v1/collaboration/identity",
+        "/api/v1/collaboration/migrations",
+        "/api/v1/collaboration/migrations/[id]/actions",
+        "/api/v1/collaboration/projects",
+        "/api/v1/collaboration/promotions",
+        "/api/v1/collaboration/promotions/[id]/actions",
+        "/api/v1/collaboration/webhooks/github"
+      ]
+    },
+    {
+      "group": "v1/community",
+      "routeCount": 7,
+      "routes": [
+        "/api/v1/community/members",
+        "/api/v1/community/membership",
+        "/api/v1/community/membership/[id]/review",
+        "/api/v1/community/membership/[id]/withdraw",
+        "/api/v1/community/modules",
+        "/api/v1/community/nexus",
+        "/api/v1/community/status"
+      ]
+    },
+    {
+      "group": "v1/ecosystem",
+      "routeCount": 2,
+      "routes": [
+        "/api/v1/ecosystem",
+        "/api/v1/ecosystem/metadata"
+      ]
+    },
+    {
+      "group": "v1/evidence",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/evidence/receipts/verify"
+      ]
+    },
+    {
+      "group": "v1/exports",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/exports/research"
+      ]
+    },
+    {
+      "group": "v1/federation",
+      "routeCount": 14,
+      "routes": [
+        "/api/v1/federation/domains",
+        "/api/v1/federation/domains/[code]/audit/verify",
+        "/api/v1/federation/domains/[code]/operations",
+        "/api/v1/federation/events",
+        "/api/v1/federation/isabella/chat",
+        "/api/v1/federation/jobs",
+        "/api/v1/federation/jobs/[jobId]",
+        "/api/v1/federation/jobs/[jobId]/complete",
+        "/api/v1/federation/jobs/claim",
+        "/api/v1/federation/knowledge/lookup",
+        "/api/v1/federation/nodes",
+        "/api/v1/federation/nodes/[nodeId]",
+        "/api/v1/federation/nodes/heartbeat",
+        "/api/v1/federation/status"
+      ]
+    },
+    {
+      "group": "v1/governance",
+      "routeCount": 8,
+      "routes": [
+        "/api/v1/governance/creator",
+        "/api/v1/governance/evidence",
+        "/api/v1/governance/evolution",
+        "/api/v1/governance/muo-tamv",
+        "/api/v1/governance/muo-tamv/consent",
+        "/api/v1/governance/operations/[id]",
+        "/api/v1/governance/operations/by-idempotency-key/[key]",
+        "/api/v1/governance/provenance"
+      ]
+    },
+    {
+      "group": "v1/hcu",
+      "routeCount": 11,
+      "routes": [
+        "/api/v1/hcu/activity",
+        "/api/v1/hcu/atoms",
+        "/api/v1/hcu/graph",
+        "/api/v1/hcu/hyperedges",
+        "/api/v1/hcu/lint",
+        "/api/v1/hcu/replay",
+        "/api/v1/hcu/runs",
+        "/api/v1/hcu/runs/[id]/export",
+        "/api/v1/hcu/seed",
+        "/api/v1/hcu/simulate",
+        "/api/v1/hcu/spec"
+      ]
+    },
+    {
+      "group": "v1/huggingface",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/huggingface"
+      ]
+    },
+    {
+      "group": "v1/isabella",
+      "routeCount": 16,
+      "routes": [
+        "/api/v1/isabella/[...path]",
+        "/api/v1/isabella/hypercore/analyze",
+        "/api/v1/isabella/hypercore/health",
+        "/api/v1/isabella/hypercore/metrics",
+        "/api/v1/isabella/ihdr/contract",
+        "/api/v1/isabella/isrk/evaluate",
+        "/api/v1/isabella/isrk/issue",
+        "/api/v1/isabella/isrk/status",
+        "/api/v1/isabella/ml/drift",
+        "/api/v1/isabella/ml/evaluate",
+        "/api/v1/isabella/ml/jobs",
+        "/api/v1/isabella/ml/models/[id]/approve",
+        "/api/v1/isabella/ml/models/[id]/promote",
+        "/api/v1/isabella/ml/predict",
+        "/api/v1/isabella/ml/registry",
+        "/api/v1/isabella/ml/train"
+      ]
+    },
+    {
+      "group": "v1/maestro",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/maestro/verify"
+      ]
+    },
+    {
+      "group": "v1/moderation",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/moderation/proposals/[id]/review"
+      ]
+    },
+    {
+      "group": "v1/msr",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/msr/[...path]"
+      ]
+    },
+    {
+      "group": "v1/observability",
+      "routeCount": 4,
+      "routes": [
+        "/api/v1/observability",
+        "/api/v1/observability/insights",
+        "/api/v1/observability/metrics",
+        "/api/v1/observability/orchestrator"
+      ]
+    },
+    {
+      "group": "v1/opencode",
+      "routeCount": 4,
+      "routes": [
+        "/api/v1/opencode/chat",
+        "/api/v1/opencode/models",
+        "/api/v1/opencode/status",
+        "/api/v1/opencode/usage"
+      ]
+    },
+    {
+      "group": "v1/orcid",
+      "routeCount": 8,
+      "routes": [
+        "/api/v1/orcid/coauthor-invitations",
+        "/api/v1/orcid/coauthor-invitations/claim",
+        "/api/v1/orcid/connection",
+        "/api/v1/orcid/disconnect",
+        "/api/v1/orcid/oauth/callback",
+        "/api/v1/orcid/oauth/start",
+        "/api/v1/orcid/profile/import",
+        "/api/v1/orcid/works/[proposalId]"
+      ]
+    },
+    {
+      "group": "v1/pat",
+      "routeCount": 4,
+      "routes": [
+        "/api/v1/pat/audit",
+        "/api/v1/pat/maps",
+        "/api/v1/pat/privacy/requests",
+        "/api/v1/pat/read"
+      ]
+    },
+    {
+      "group": "v1/provenance",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/provenance/validate"
+      ]
+    },
+    {
+      "group": "v1/research",
+      "routeCount": 10,
+      "routes": [
+        "/api/v1/research/federated",
+        "/api/v1/research/interests",
+        "/api/v1/research/projects",
+        "/api/v1/research/proposals",
+        "/api/v1/research/proposals/[id]/appeal",
+        "/api/v1/research/proposals/[id]/consent",
+        "/api/v1/research/proposals/[id]/evidence",
+        "/api/v1/research/proposals/[id]/resubmit",
+        "/api/v1/research/proposals/[id]/tqaf",
+        "/api/v1/research/topics"
+      ]
+    },
+    {
+      "group": "v1/researcher-profile",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/researcher-profile"
+      ]
+    },
+    {
+      "group": "v1/researchers",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/researchers"
+      ]
+    },
+    {
+      "group": "v1/standard",
+      "routeCount": 4,
+      "routes": [
+        "/api/v1/standard",
+        "/api/v1/standard/evaluate",
+        "/api/v1/standard/references",
+        "/api/v1/standard/schema"
+      ]
+    },
+    {
+      "group": "v1/tamv-pass",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/tamv-pass/verify"
+      ]
+    },
+    {
+      "group": "v1/trki",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/trki/contract"
+      ]
+    },
+    {
+      "group": "v1/tts-ledger",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/tts-ledger/[...path]"
+      ]
+    },
+    {
+      "group": "v2/agent-sessions",
+      "routeCount": 5,
+      "routes": [
+        "/api/v2/agent-sessions",
+        "/api/v2/agent-sessions/[id]",
+        "/api/v2/agent-sessions/[id]/actions",
+        "/api/v2/agent-sessions/[id]/close",
+        "/api/v2/agent-sessions/[id]/events"
+      ]
+    },
+    {
+      "group": "v2/msr",
+      "routeCount": 14,
+      "routes": [
+        "/api/v2/msr/checkpoints",
+        "/api/v2/msr/checkpoints/[id]/proof",
+        "/api/v2/msr/federation/bookpi/outbox/[action]",
+        "/api/v2/msr/federation/certificates",
+        "/api/v2/msr/federation/status",
+        "/api/v2/msr/federation/votes",
+        "/api/v2/msr/federation/watermarks",
+        "/api/v2/msr/federation/watermarks/assess",
+        "/api/v2/msr/isabella",
+        "/api/v2/msr/isabella/heartbeat",
+        "/api/v2/msr/receipts/[id]",
+        "/api/v2/msr/receipts/issue",
+        "/api/v2/msr/receipts/verify",
+        "/api/v2/msr/verify-document"
+      ]
+    },
+    {
+      "group": "v2/research",
+      "routeCount": 2,
+      "routes": [
+        "/api/v2/research/literature",
+        "/api/v2/research/literature/identifier"
+      ]
+    },
+    {
+      "group": "webhooks",
+      "routeCount": 1,
+      "routes": [
+        "/api/webhooks/stripe"
+      ]
+    }
+  ]
+}

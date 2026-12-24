@@ -41,3 +41,33 @@
   .card { min-height: 250px; }
   .filter, .filterActive { min-height: 36px; font-size: 10px; }
 }
+
+/* Fase 2: paleta institucional 3S — obsidiana #0B0D11, turquesa #38B7A6, oro #D6A54A.
+   Uso sobrio: acentos y estados, sin reescribir la superficie clara existente. */
+.filterActive { border-color: #0B0D11; background: #0B0D11; color: #F4EFE6; }
+.filterActive span { color: #38B7A6; opacity: 1; }
+.filter:focus-visible, .filterActive:focus-visible, .details summary:focus-visible,
+.details > a:focus-visible, .empty button:focus-visible {
+  outline: 2px solid #38B7A6; outline-offset: 2px;
+}
+.search:focus-within { outline-color: #38B7A6; }
+.card { border-top: 2px solid rgba(214, 165, 74, .55); }
+.status { align-items: flex-start; line-height: 1.55; }
+.status strong { color: var(--ink); }
+.statusDot {
+  flex: none; width: 9px; height: 9px; margin-top: 3px; border-radius: 999px;
+  border: 1px solid rgba(11, 13, 17, .35);
+}
+.filter .statusDot, .filterActive .statusDot { margin-top: 0; }
+.status-funcional { background: #38B7A6; }
+.status-parcial { background: #D6A54A; }
+.status-fail-closed { background: #0B0D11; }
+.status-declarado { background: transparent; }
+.price {
+  display: flex; align-items: center; gap: 7px; margin: 10px 0 0;
+  color: var(--ink); font-size: 11px; font-weight: 700;
+}
+.price svg { width: 14px; height: 14px; color: #1F7A6E; flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .filter, .filterActive, .card { transition: none; }
+}

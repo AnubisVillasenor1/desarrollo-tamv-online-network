@@ -291,3 +291,23 @@ test("the historical chain has exactly thirteen self-wrapped migrations and all 
   assert.ok(wrapped.every(({ stripped }) => stripped === 2));
   assert.ok(wrapped.every(({ sql }) => !/^(BEGIN|COMMIT);$/mu.test(sql)));
 });
+
+test("stripTransactionControl removes a leading UTF-8 BOM PostgreSQL would reject", () => {
+  const result = stripTransactionControl("\uFEFF-- header\nCREATE TABLE t (id int);\n");
+  assert.equal(result.bomStripped, 1);
+  assert.equal(result.sql, "-- header\nCREATE TABLE t (id int);\n");
+  assert.equal(stripTransactionControl("SELECT 1;").bomStripped, 0);
+});
+
+test("the historical chain BOM migrations are exactly 0063/0064 and normalize cleanly", async () => {
+  const files = await loadMigrationFiles(fileURLToPath(new URL("../migrations", import.meta.url)));
+  const bom = files
+    .map(({ name, sql }) => ({ name, ...stripTransactionControl(sql) }))
+    .filter(({ bomStripped }) => bomStripped > 0);
+  // Fixed list: a new BOM migration must be an explicit review, not a surprise.
+  assert.deepEqual(bom.map(({ name }) => name), [
+    "0063_haal_journal_entries.sql",
+    "0064_isabella_mission_store.sql",
+  ]);
+  assert.ok(bom.every(({ sql }) => !sql.startsWith("\uFEFF")));
+});

@@ -65,6 +65,8 @@ export const userNavigation: NavigationGroup[] = [
   {
     id: "user-create", labelEs: "Crear y publicar", labelEn: "Create and publish",
     links: [
+      { href: "/co-creacion", labelEs: "Co-crear con crédito y recibo", labelEn: "Co-create with credit and receipt" },
+      { href: "/marketplace", labelEs: "Marketplace", labelEn: "Marketplace" },
       { href: "/portal/propuestas/nueva", labelEs: "Nueva propuesta", labelEn: "New proposal" },
       { href: "/portal/propuestas", labelEs: "Mis propuestas", labelEn: "My proposals" },
       { href: "/hcu", labelEs: "Mapa HCU", labelEn: "HCU map" },
