@@ -9,6 +9,12 @@
  *   node scripts/quarantine-check.mjs --diff-file changes.diff --author "Name <email>"
  *
  * Exit codes: 0 allow, 2 review, 3 quarantine, 1 usage/config error.
+ * --owner-approved records that a repository owner reviewed the change
+ * (the workflow verifies an APPROVED review by an owner account via the
+ * GitHub API before passing it). It satisfies a `review` verdict only;
+ * a `quarantine` verdict still exits 3. Without it, review stays red:
+ * before this flag existed, no legitimate sensitive-path change could
+ * ever turn this guard green, because review had no satisfaction path.
  * No secrets are printed.
  */
 import { execFileSync } from "node:child_process";
@@ -83,7 +89,7 @@ function collectRange(range) {
 
 function main() {
   if (has("--help")) {
-    console.log("Usage: node scripts/quarantine-check.mjs --range HEAD~1..HEAD | --base origin/main --head HEAD | --diff-file file --author 'Name <email>'");
+    console.log("Usage: node scripts/quarantine-check.mjs --range HEAD~1..HEAD | --base origin/main --head HEAD | --diff-file file --author 'Name <email>' [--owner-approved]");
     process.exit(0);
   }
   let items = [];
@@ -112,7 +118,14 @@ function main() {
     worst = maxVerdict(worst, r.verdict);
   }
   if (worst === "quarantine") process.exit(3);
-  if (worst === "review") process.exit(2);
+  if (worst === "review") {
+    if (has("--owner-approved")) {
+      console.log("[quarantine] verdict=review satisfied by verified owner approval; findings above remain on record.");
+      process.exit(0);
+    }
+    console.log("[quarantine] verdict=review requires an APPROVED review by a repository owner account; re-run this check after that approval.");
+    process.exit(2);
+  }
   process.exit(0);
 }
 

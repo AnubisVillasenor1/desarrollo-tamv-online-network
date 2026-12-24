@@ -185,6 +185,12 @@ async function main() {
             " transaction-control statement(s); executing inside the migrator transaction so migration and tracker stay atomic."
           );
         }
+        if (executable.bomStripped > 0) {
+          console.log(
+            "Note: " + migration.name + " starts with a UTF-8 BOM; executing without it " +
+            "while the file and its ledger SHA-256 stay untouched."
+          );
+        }
         await client.query(executable.sql);
         await client.query(
           "INSERT INTO public.tamv_schema_migrations (name, sha256) VALUES ($1, $2)",

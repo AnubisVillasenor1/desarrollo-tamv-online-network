@@ -217,10 +217,27 @@ describe('Isabella API key store', () => {
   });
 
   it('keeps the MAX_KEYS ceiling', async () => {
-    const store = new IsabellaApiKeyStore();
-    for (let index = 0; index < MAX_KEYS; index += 1) {
-      await store.issue({ tenantId: 'tenant-a', name: `key-${index}`, scopes: ['cognition:read'] });
-    }
+    // Fill to the ceiling through persistence hydration with precomputed
+    // records: issuing MAX_KEYS real keys runs MAX_KEYS scrypt hashes
+    // (~5,000 x 50-100 ms), which cannot finish inside the test timeout
+    // and is not what this ceiling assertion is about. The digest bytes
+    // are inert here because list()/issue() never verify them.
+    const digest = Buffer.alloc(32, 7);
+    const records: StoredKey[] = Array.from({ length: MAX_KEYS }, (_, index) => ({
+      id: `k${index}`,
+      prefix: `isa_live_${index}`,
+      tenantId: 'tenant-a',
+      name: `key-${index}`,
+      scopes: ['cognition:read'],
+      createdAt: new Date('2026-01-01T00:00:00.000Z').toISOString(),
+      expiresAt: null,
+      revokedAt: null,
+      lastUsedAt: null,
+      digest,
+    }));
+    const store = new IsabellaApiKeyStore({
+      persistence: { load: () => records, save: () => undefined },
+    });
     expect(store.list()).toHaveLength(MAX_KEYS);
     await expect(
       store.issue({ tenantId: 'tenant-a', name: 'one more', scopes: ['cognition:read'] })
