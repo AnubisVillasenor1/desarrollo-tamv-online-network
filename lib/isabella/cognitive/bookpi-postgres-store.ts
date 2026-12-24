@@ -3,7 +3,7 @@ import type { BookpiEvidenceRecord, BookpiEvidenceStore } from "./bookpi-evidenc
 
 /**
  * PostgreSQL adapter for BookPI evidence.
- * Requires migrations/0056_bookpi_evidence_registry.sql to be applied.
+ * Requires migrations/0065_bookpi_evidence_registry.sql to be applied.
  * Records are append-only at the database layer; the service still verifies SHA-256 digests.
  */
 export class PostgresBookpiEvidenceStore implements BookpiEvidenceStore {
