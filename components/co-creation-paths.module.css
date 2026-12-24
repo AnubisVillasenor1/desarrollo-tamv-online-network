@@ -1,0 +1,56 @@
+/* Co-creación TAMV — paleta institucional 3S: obsidiana #0B0D11,
+   turquesa soberano #38B7A6, oro #D6A54A. Sobrio, sin caricatura. */
+.band {
+  background: linear-gradient(145deg, #0B0D11 0%, #0D1116 62%, #0A0C10 100%);
+  color: #E9EDEF;
+  padding: clamp(34px, 6vw, 64px) 0;
+}
+.bandCompact { padding: clamp(26px, 4vw, 44px) 0; }
+.eyebrow {
+  margin: 0 0 10px; color: #38B7A6;
+  font: 700 10px/1.5 var(--sans, sans-serif); letter-spacing: .14em; text-transform: uppercase;
+}
+.title { margin: 0; color: #F4EFE6; font: 500 clamp(28px, 4vw, 42px)/1.12 var(--serif, serif); max-width: 22ch; }
+.title em { color: #D6A54A; font-style: italic; }
+.lede { margin: 14px 0 0; max-width: 68ch; color: #C7CFD6; font-size: 14px; line-height: 1.75; }
+.grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px; margin-top: 30px; padding: 0; list-style: none;
+}
+.card {
+  display: flex; flex-direction: column; gap: 8px; min-height: 210px;
+  padding: 18px; border: 1px solid rgba(199, 206, 212, .22);
+  border-top: 2px solid rgba(214, 165, 74, .65);
+  background: rgba(255, 255, 255, .03);
+}
+.step { color: #38B7A6; font: 700 10px/1.4 var(--mono, monospace); letter-spacing: .12em; }
+.card h3 { margin: 0; color: #F4EFE6; font: 500 21px/1.2 var(--serif, serif); }
+.card p { margin: 0; color: #C7CFD6; font-size: 12.5px; line-height: 1.7; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: auto; padding-top: 10px; }
+.links a {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: #38B7A6; font-size: 12px; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.links a svg { width: 13px; height: 13px; }
+.links a:hover { color: #D6A54A; }
+.links a:focus-visible { outline: 2px solid #38B7A6; outline-offset: 3px; }
+.states {
+  display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 26px 0 0; padding: 16px 0 0;
+  border-top: 1px solid rgba(199, 206, 212, .22);
+  color: #C7CFD6; font-size: 12px; line-height: 1.6; list-style: none;
+}
+.states li { display: flex; align-items: baseline; gap: 8px; max-width: 34ch; }
+.dot { flex: none; width: 9px; height: 9px; border-radius: 999px; border: 1px solid rgba(233, 237, 239, .5); transform: translateY(1px); }
+.dotFuncional { background: #38B7A6; }
+.dotParcial { background: #D6A54A; }
+.dotFailClosed { background: #0B0D11; }
+.dotDeclarado { background: transparent; }
+.note { margin: 18px 0 0; color: #9AA6B1; font-size: 12px; line-height: 1.7; max-width: 78ch; }
+@media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .grid { grid-template-columns: 1fr; }
+  .card { min-height: 0; }
+  .links a { min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .links a { transition: none; } }
