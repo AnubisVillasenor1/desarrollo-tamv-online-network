@@ -625,6 +625,18 @@
       ]
     },
     {
+      "group": "community",
+      "routeCount": 6,
+      "routes": [
+        "/api/community/chats",
+        "/api/community/chats/[id]/messages",
+        "/api/community/chats/[id]/messages/[messageId]",
+        "/api/community/groups",
+        "/api/community/groups/[id]",
+        "/api/community/groups/[id]/membership"
+      ]
+    },
+    {
       "group": "cron",
       "routeCount": 2,
       "routes": [
@@ -740,13 +752,21 @@
     },
     {
       "group": "public",
-      "routeCount": 5,
+      "routeCount": 6,
       "routes": [
         "/api/public/ask",
+        "/api/public/atlas-cognitivo",
         "/api/public/atlas-live",
         "/api/public/document-archive",
         "/api/public/knowledge-cells",
         "/api/public/knowledge-graph"
+      ]
+    },
+    {
+      "group": "push",
+      "routeCount": 1,
+      "routes": [
+        "/api/push/status"
       ]
     },
     {
@@ -912,10 +932,11 @@
     },
     {
       "group": "v1/hcu",
-      "routeCount": 11,
+      "routeCount": 12,
       "routes": [
         "/api/v1/hcu/activity",
         "/api/v1/hcu/atoms",
+        "/api/v1/hcu/community",
         "/api/v1/hcu/graph",
         "/api/v1/hcu/hyperedges",
         "/api/v1/hcu/lint",
@@ -1073,6 +1094,21 @@
       "routeCount": 1,
       "routes": [
         "/api/v1/tamv-pass/verify"
+      ]
+    },
+    {
+      "group": "v1/toip",
+      "routeCount": 9,
+      "routes": [
+        "/api/v1/toip/health",
+        "/api/v1/toip/issuers",
+        "/api/v1/toip/lineage/[id]",
+        "/api/v1/toip/log/checkpoint",
+        "/api/v1/toip/log/integrity",
+        "/api/v1/toip/records",
+        "/api/v1/toip/records/[id]",
+        "/api/v1/toip/records/[id]/proof",
+        "/api/v1/toip/verify"
       ]
     },
     {

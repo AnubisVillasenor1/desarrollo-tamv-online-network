@@ -6,6 +6,8 @@ import { HcuGraph, type HcuActivityInput, type HcuGraphData } from "@/components
 import { HcuFederationModel } from "@/components/hcu/hcu-federation-model"
 import { HcuFlowView } from "@/components/hcu/hcu-flow-view"
 import { HcuSimulator } from "@/components/hcu/hcu-simulator"
+import { HcuCommunitySector } from "@/components/hcu/hcu-community-sector"
+import type { CommunitySectorReport } from "@/lib/hcu/community-sector"
 import type { Locale } from "@/lib/i18n"
 
 type ModelProfile = "federations-v1" | "public-graph-v1"
@@ -79,7 +81,7 @@ function mergeHcuGraphs(publicGraph: HcuGraphInput, federationGraph: HcuGraphInp
   }
 }
 
-export function HcuExperience({ graph, federationGraph, loggedIn, locale, simulationAtoms, publicGraphAvailable = true, activity }: { graph: HcuGraphInput; federationGraph: HcuGraphInput; loggedIn: boolean; locale: Locale; publicGraphAvailable?: boolean; activity?: HcuActivityInput; simulationAtoms?: Array<Pick<HcuGraphData["atoms"][number], "id" | "nameEs" | "nameEn" | "isQuarantined" | "riskY" | "isProvisional">> }) {
+export function HcuExperience({ graph, federationGraph, loggedIn, locale, simulationAtoms, publicGraphAvailable = true, activity, communityReport }: { graph: HcuGraphInput; federationGraph: HcuGraphInput; loggedIn: boolean; locale: Locale; publicGraphAvailable?: boolean; activity?: HcuActivityInput; communityReport?: CommunitySectorReport | null; simulationAtoms?: Array<Pick<HcuGraphData["atoms"][number], "id" | "nameEs" | "nameEn" | "isQuarantined" | "riskY" | "isProvisional">> }) {
   const english = locale === "en"
   const unifiedGraph = useMemo(() => mergeHcuGraphs(graph, federationGraph, publicGraphAvailable), [graph, federationGraph, publicGraphAvailable])
   const [simulationProfile, setSimulationProfile] = useState<ModelProfile>("federations-v1")
@@ -171,6 +173,7 @@ export function HcuExperience({ graph, federationGraph, loggedIn, locale, simula
     <div id="flujo">
       <HcuFlowView graph={federationGraph} locale={locale} />
     </div>
+    {communityReport ? <HcuCommunitySector report={communityReport} locale={locale} /> : null}
     <section className="section hcu-simulation-section" id="simulador" aria-labelledby="hcu-simulation-heading">
       <div className="container">
         <div className="section-heading-row"><div><p className="eyebrow">{english ? "REPRODUCIBLE EXPLORATION" : "EXPLORACIÓN REPRODUCIBLE"}</p><h2 id="hcu-simulation-heading">{english ? "Test assumptions, not outcomes." : "Explora supuestos, no resultados."}</h2></div><p>{english ? "Each run stores its model version, seed, input digest, output digest, and annual percentile range in your private portal." : "Cada ejecución conserva versión del modelo, semilla, resumen de entrada, resumen de salida y rango anual en tu portal privado."}</p></div>
