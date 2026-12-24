@@ -1,6 +1,6 @@
 import { createHash, createPrivateKey, createPublicKey, sign as signBytes, verify as verifyBytes } from "node:crypto";
 import { canonicalJson } from "../governance/canonical-json.ts";
-import type { ToipSignedRecord, ToipSemanticStatus } from "./v0_3.ts";
+import { verifyToipRecord, type ToipSignedRecord, type ToipSemanticStatus } from "./v0_3.ts";
 
 const digest = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
 const fingerprint = (key: string) => createHash("sha256").update(Buffer.from(key, "base64")).digest("hex");
@@ -52,6 +52,8 @@ export function createIndependentSemanticAssessment(input: {
   publicKeyPem: string;
   evaluatedAt?: string;
 }): ToipIndependentSemanticAssessment {
+  const recordVerification = verifyToipRecord(input.record, input.evaluatedContent);
+  if (!recordVerification.valid) throw new TypeError("Independent assessment requires a valid signed subject record");
   const publicKey = createPublicKey(input.publicKeyPem);
   const privateKey = createPrivateKey(input.privateKeyPem);
   if (publicKey.asymmetricKeyType !== "ed25519" || privateKey.asymmetricKeyType !== "ed25519") throw new TypeError("Semantic assessor requires Ed25519 keys");
@@ -96,6 +98,7 @@ export function verifyIndependentSemanticAssessment(
   const { signature, ...unsigned } = value;
   if (!validateUnsigned(unsigned) || typeof signature !== "string" || !base64.test(signature)) return { valid: false, code: "INVALID_ASSESSMENT" };
   if (value.subjectRecordDigest !== record.recordDigest) return { valid: false, code: "SUBJECT_MISMATCH" };
+  if (!verifyToipRecord(record, evaluatedContent).valid) return { valid: false, code: "CONTENT_DIGEST_MISMATCH" };
   if (value.assessorKeyFingerprint === record.keyFingerprint || value.assessor === record.payload.issuer) return { valid: false, code: "ASSESSOR_NOT_INDEPENDENT" };
   if (digest(sourceContent) !== value.sourceContentDigest || digest(evaluatedContent) !== value.evaluatedContentDigest ||
       digest(evaluatedContent) !== record.payload.contentDigest.value ||
