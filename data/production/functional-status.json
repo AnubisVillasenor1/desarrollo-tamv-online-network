@@ -1,6 +1,6 @@
 {
   "schema": "tamv-functional-status/v1",
-  "reviewedAt": "2026-12-23",
+  "reviewedAt": "2026-12-24",
   "levels": {
     "e2e": "Comprobada en un servidor local",
     "tested": "Implementada con pruebas automatizadas, sin recorrido de extremo a extremo",
@@ -334,16 +334,22 @@
       "evidence": "app/atlas-cognitivo/page.tsx; components/knowledge/atlas-cognitivo-client.tsx; PR #85"
     },
     {
-      "area": "Federaciones",
-      "name": "F1–F7: contratos de operación de dominio con validación de entrada y límites explícitos",
+      "area": "Evidencia",
+      "name": "BookPI: registro de evidencias con digest SHA-256 y adaptador PostgreSQL append-only (runtime pendiente)",
       "level": "partial",
-      "evidence": "lib/federation/domain-operations.ts; app/api/v1/federation/domains/[code]/operations/route.ts; tests/federation-domain-operations.test.mjs; tests/federation-domain-route-contract.test.mjs"
+      "evidence": "lib/isabella/cognitive/bookpi-evidence-registry.ts; lib/isabella/cognitive/bookpi-postgres-store.ts; migrations/0065_bookpi_evidence_registry.sql; tests/isabella-bookpi-tina-governance.test.mjs"
     },
     {
-      "area": "Federaciones",
-      "name": "F1–F7: verificación del ledger append-only y detección de manipulación",
-      "level": "partial",
-      "evidence": "lib/federation/event-ledger.ts; lib/federation/heptafederation-runtime.ts; app/api/v1/federation/domains/[code]/audit/verify/route.ts; tests/federation-event-ledger.test.mjs"
+      "area": "Gobernanza",
+      "name": "TINA: política determinista fail-closed, clasificación de acciones y traza hash",
+      "level": "tested",
+      "evidence": "lib/isabella/cognitive/tina-policy.ts; lib/isabella/cognitive/tina-router.ts; tests/isabella-bookpi-tina-governance.test.mjs"
+    },
+    {
+      "area": "Isabella",
+      "name": "Motor cognitivo nativo: Choice/Noul/Score, proveedor GGUF local por CLI y hash de decisión verificable",
+      "level": "tested",
+      "evidence": "lib/isabella/cognitive/engine.ts; lib/isabella/cognitive/llama-provider.ts; scripts/isabella-cognitive-decide.mjs; tests/isabella-cognitive-hardening.test.mjs"
     }
   ]
 }

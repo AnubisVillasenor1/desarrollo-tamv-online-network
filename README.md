@@ -51,15 +51,15 @@ El software original se ofrece bajo Apache-2.0. La documentación propia usa CC 
 ## Estado funcional según el registro versionado
 
 <!-- functional-status:start -->
-Corte documental 2026-12-23. **56 funciones registradas**: 41 construidas según el inventario (**73 %**), de ellas 8 comprobadas en un servidor local (**14 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
+Corte documental 2026-12-24. **57 funciones registradas**: 43 construidas según el inventario (**75 %**), de ellas 8 comprobadas en un servidor local (**14 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
 
 | Estado | Funciones | % del inventario |
 |---|---:|---:|
 | Comprobada en un servidor local | 8 | 14 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 16 | 29 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 18 | 32 % |
 | Implementada, requiere configurar un servicio externo | 17 | 30 % |
-| Parcial | 8 | 14 % |
-| No implementada | 7 | 13 % |
+| Parcial | 7 | 12 % |
+| No implementada | 7 | 12 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -117,8 +117,9 @@ Corte documental 2026-12-23. **56 funciones registradas**: 41 construidas según
 | Conocimiento | Atlas vivo: clasificación de repositorios, relaciones y deuda canónica | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/atlas/*; app/api/public/atlas-live; app/atlas; tests/live-atlas.test.mjs` |
 | Infraestructura | Instantánea del orquestador (configuración IA, evidencia federada, economía) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/operations/orchestrator-snapshot.ts; app/api/v1/observability/orchestrator; tests/orchestrator-snapshot.test.mjs` |
 | Conocimiento | Atlas Cognitivo: hipergrafo interactivo y simulación de escenarios 2026–2050 | Parcial | `app/atlas-cognitivo/page.tsx; components/knowledge/atlas-cognitivo-client.tsx; PR #85` |
-| Federaciones | F1–F7: contratos de operación de dominio con validación de entrada y límites explícitos | Parcial | `lib/federation/domain-operations.ts; app/api/v1/federation/domains/[code]/operations/route.ts; tests/federation-domain-operations.test.mjs; tests/federation-domain-route-contract.test.mjs` |
-| Federaciones | F1–F7: verificación del ledger append-only y detección de manipulación | Parcial | `lib/federation/event-ledger.ts; lib/federation/heptafederation-runtime.ts; app/api/v1/federation/domains/[code]/audit/verify/route.ts; tests/federation-event-ledger.test.mjs` |
+| Evidencia | BookPI: registro de evidencias con digest SHA-256 y adaptador PostgreSQL append-only (runtime pendiente) | Parcial | `lib/isabella/cognitive/bookpi-evidence-registry.ts; lib/isabella/cognitive/bookpi-postgres-store.ts; migrations/0065_bookpi_evidence_registry.sql; tests/isabella-bookpi-tina-governance.test.mjs` |
+| Gobernanza | TINA: política determinista fail-closed, clasificación de acciones y traza hash | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/tina-policy.ts; lib/isabella/cognitive/tina-router.ts; tests/isabella-bookpi-tina-governance.test.mjs` |
+| Isabella | Motor cognitivo nativo: Choice/Noul/Score, proveedor GGUF local por CLI y hash de decisión verificable | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/engine.ts; lib/isabella/cognitive/llama-provider.ts; scripts/isabella-cognitive-decide.mjs; tests/isabella-cognitive-hardening.test.mjs` |
 <!-- functional-status:end -->
 
 <!-- /coderabbit-ai-generated:v1 -->
@@ -177,7 +178,7 @@ Monorepo con web pública (Next.js), APIs v1/v2, módulos Isabella/MLOps, gobern
 | Superficie web | 91 páginas (`app/**/page.tsx`) |
 | Superficie API | 200 rutas (`app/**/route.ts`) bajo `app/api/` |
 | Base de datos | PostgreSQL (`pg`) + esquema Drizzle (`lib/db/schema*`) |
-| Migraciones SQL | 64 archivos en `migrations/` (con colisiones/gaps históricos documentados en contrato) |
+| Migraciones SQL | 65 archivos en `migrations/` (con colisiones/gaps históricos documentados en contrato) |
 | Isabella | Política/capability gate, SVP, auditoría estática, AIBOM, drift, motor literario, BiblioGraph, MLOps (registro/evaluación/predicción/drift/jobs), heartbeat federado |
 | Gobernanza/evidencia | Contratos MSR/BookPI, ledger, verificaciones y utilidades en `lib/msr/`, `lib/governance/`, `scripts/` |
 | Seguridad observable | Workflows CI/security en `.github/workflows/` (CodeQL, secret scan, SBOM, migraciones). Dependabot alerts abiertas: 0 (consulta API). CodeQL: sujeto a reescaneo tras commits de hardening |
@@ -201,6 +202,16 @@ No se afirma despliegue productivo, migraciones aplicadas en producción, audito
 ## Isabella (estado técnico honesto)
 
 Isabella está implementada como conjunto de módulos y rutas en este repositorio (no como sistema autónomo declarado operativo en producción por defecto).
+
+### Motor cognitivo nativo, TINA y BookPI
+
+- **Motor de decisión:** `lib/isabella/cognitive/engine.ts` valida Choice/Noul/Score, conserva el origen de las probabilidades y genera un hash canónico verificable del registro. El hash detecta cambios; no es una firma digital ni demuestra que el contenido de origen sea verdadero.
+- **Inferencia local:** `lib/isabella/cognitive/llama-provider.ts` y `pnpm isabella:decide` ofrecen un adaptador GGUF invocable desde CLI. No implica que la API web tenga un modelo conectado ni que haya visión multimodal.
+- **TINA:** `lib/isabella/cognitive/tina-router.ts` clasifica la acción solicitada antes de evaluar la política. Riesgo mínimo: `write/publish → high`; `transfer/delete/execute` y acciones desconocidas explícitas → `critical`. El cliente puede elevar el riesgo, nunca reducir el mínimo. El gate es fail-closed y nunca concede autorización de efectos secundarios.
+- **BookPI:** `lib/isabella/cognitive/bookpi-evidence-registry.ts` valida registros y digest SHA-256; `bookpi-postgres-store.ts` implementa el adaptador PostgreSQL y `migrations/0065_bookpi_evidence_registry.sql` define almacenamiento append-only frente a UPDATE/DELETE ordinarios. Los errores del adaptador devuelven `EVIDENCE_STORE_UNAVAILABLE` sin filtrar detalles de conexión.
+- **Límite de integración:** el adaptador PostgreSQL requiere aplicar la migración y conectarse al runtime. No se declara la persistencia operativa verificada, la protección contra un administrador de base de datos ni un ledger WORM.
+- **Pruebas focalizadas:** `tests/isabella-bookpi-tina-governance.test.mjs` y `tests/isabella-cognitive-hardening.test.mjs`. Ejecutar en entorno local/CI; la presencia de archivos de prueba no equivale a resultado PASS del SHA actual.
+- **Comandos de verificación:** `pnpm typecheck`; `node --experimental-strip-types --test tests/isabella-bookpi-tina-governance.test.mjs tests/isabella-cognitive-hardening.test.mjs`; `node scripts/functional-status.mjs --check`; `pnpm build`. Ejecutarlos contra el SHA candidato antes de afirmar que CI o producción están validados.
 
 - **Control y gobernanza:** `policy-evaluator.ts`, `agent-capability-policy.ts`, `governance.ts`, `svp-gate.ts`, `svp-execution-gate.ts`, `static-audit.ts`.
 - **Runtime y conocimiento:** `api.ts`, `research-corpus.ts`, `literary-engine.ts`, `biblio-graph/`, `orion.ts`, `lumen.ts`, `mnemos.ts`, `latido.ts`.

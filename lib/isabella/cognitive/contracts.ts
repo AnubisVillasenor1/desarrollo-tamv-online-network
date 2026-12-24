@@ -3,7 +3,7 @@
 export const ProbabilitySchema = z.number().min(0).max(1).finite();
 
 export const ChoiceInputSchema = z.object({
-  options: z.array(z.string().trim().min(1).max(200)).min(2).max(32),
+  options: z.array(z.string().trim().min(1).max(200)).min(2).max(32).refine((v) => new Set(v).size === v.length, "options must be unique"),
   // Probabilidades declaradas por proveedor/modelo. Deben cubrir TODAS las opciones.
   probabilities: z.array(ProbabilitySchema).optional(),
   evidenceIds: z.array(z.string().trim().min(1).max(200)).max(64).optional(),
@@ -24,11 +24,12 @@ export const NoulInputSchema = z.object({
 export type NoulInput = z.infer<typeof NoulInputSchema>;
 
 export const ScoreInputSchema = z.object({
-  labels: z.array(z.string().trim().min(1).max(200)).min(1).max(32),
-  probabilities: z.array(ProbabilitySchema).min(1).max(32),
+  labels: z.array(z.string().trim().min(1).max(200)).min(2).max(32).refine((v) => new Set(v).size === v.length, "labels must be unique"),
+  // Puede omitirse solo cuando un proveedor de inferencia calcula la distribución.
+  probabilities: z.array(ProbabilitySchema).min(2).max(32).optional(),
   rubric: z.string().trim().min(1).max(200).optional(),
 }).strict().superRefine((value, ctx) => {
-  if (value.probabilities.length !== value.labels.length) {
+  if (value.probabilities && value.probabilities.length !== value.labels.length) {
     ctx.addIssue({ code: "custom", message: "probabilities must match labels length exactly" });
   }
 });
@@ -50,7 +51,7 @@ export const VisionImageSchema = z.object({
 export type VisionImageInput = z.infer<typeof VisionImageSchema>;
 
 export const CognitiveRequestSchema = z.object({
-  requestId: z.string().trim().min(1).max(128).optional(),
+  requestId: z.string().trim().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/).optional(),
   intent: z.string().trim().min(1).max(500),
   text: z.string().trim().min(1).max(8000).optional(),
   images: z.array(VisionImageSchema).max(4).optional(),

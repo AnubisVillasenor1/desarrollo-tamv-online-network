@@ -42,6 +42,7 @@
     "smoke:pages": "node scripts/smoke-pages.mjs",
     "status:functions": "node scripts/functional-status.mjs --write",
     "nanolize": "node scripts/nanolize.mjs",
+    "isabella:decide": "node --experimental-strip-types scripts/isabella-cognitive-decide.mjs",
     "isabella:corpus": "node scripts/build-isabella-corpus.mjs",
     "isabella:corpus:check": "node scripts/build-isabella-corpus.mjs --check",
     "isabella:drift": "node scripts/check-isabella-drift.mjs",

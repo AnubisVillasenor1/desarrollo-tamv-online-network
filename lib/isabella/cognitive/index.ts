@@ -6,3 +6,7 @@ export * from "./engine.ts";
 export * from "./bookpi-adapter.ts";
 export * from "./tina-router.ts";
 export * from "./capabilities.ts";
+export * from "./llama-provider.ts";
+export * from "./bookpi-evidence-registry.ts";
+export * from "./tina-policy.ts";
+export * from "./bookpi-postgres-store.ts";
