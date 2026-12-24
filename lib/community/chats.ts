@@ -299,7 +299,7 @@ export function postChatMessage(
   actorId: string,
   channelId: string,
   raw: unknown,
-): Promise<ChatResult<{ message: ChatMessageRow; pending: boolean }>> {
+): Promise<ChatResult<{ message: ChatMessageRow }>> {
   if (!isUuid(channelId)) return Promise.resolve(fail(404, "Canal no encontrado."));
   const rawRecord = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...(raw as Record<string, unknown>) } : {};
   // Sanea el cuerpo antes de validar longitud: los caracteres de control no
@@ -349,7 +349,6 @@ export function postChatMessage(
     const row = inserted.rows[0];
     return {
       ok: true,
-      pending: access.membership?.status === "pending",
       message: {
         id: String(row.id),
         channelId: String(row.channelId),

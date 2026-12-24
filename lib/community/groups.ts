@@ -13,7 +13,6 @@ import type { PoolClient } from "pg";
 import { pool } from "@/lib/db";
 import {
   canModerateGroup,
-  canViewGroup,
   isActiveMember,
   isUuid,
   membershipStatusForJoin,
@@ -290,16 +289,4 @@ export function changeGroupMembership(
     await client.query("DELETE FROM public.community_group_members WHERE group_id=$1::uuid AND user_id=$2", [groupId, memberId]);
     return { ok: true, status: null, role: null };
   });
-}
-
-export async function viewerCanSeeGroup(group: CommunityGroupRow): Promise<boolean> {
-  return canViewGroup(
-    {
-      category: group.category,
-      visibility: group.visibility,
-      joinPolicy: group.joinPolicy,
-      archivedAt: null,
-    },
-    group.viewerStatus && group.viewerRole ? { role: group.viewerRole, status: group.viewerStatus } : null,
-  );
 }

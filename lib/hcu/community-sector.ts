@@ -596,7 +596,7 @@ export function buildCommunitySectorReport(snapshot: CommunitySectorSnapshot): C
     }
   }
   const groupMembers = snapshot.groups.reduce((sum, group) => sum + group.memberCount, 0);
-  const groupMessages = snapshot.channels.reduce((sum, channel) => sum + channel.messageCount, 0) + snapshot.messages.length * 0;
+  const groupMessages = snapshot.channels.reduce((sum, channel) => sum + channel.messageCount, 0);
   const chatsMetrics: CommunitySectorMetrics["chats"] = {
     channels: snapshot.channels.length,
     messages: messages.length,
@@ -631,12 +631,12 @@ export function buildCommunitySectorReport(snapshot: CommunitySectorSnapshot): C
     bucket.replies += 1;
     bucket.reactions += reply.reactionCount;
   }
+  const channelGroupById = new Map(snapshot.channels.map((channel) => [channel.id, channel.groupId]));
   for (const message of messages) {
-    const channel = snapshot.channels.find((item) => item.id === message.channelId);
-    const group = channel?.groupId ? snapshot.groups.find((item) => item.id === channel.groupId) : null;
+    const groupId = channelGroupById.get(message.channelId) ?? message.groupId;
     // Sin texto del mensaje, los canales abiertos se asignan a participación y
     // los de grupo a territorio/comunidad; es un criterio declarado, no semántico.
-    const domain: CommunityDomainId = group ? "d7" : message.groupId ? "d7" : "d6";
+    const domain: CommunityDomainId = groupId ? "d7" : "d6";
     domainAccumulator.get(domain)!.messages += 1;
   }
   const rawDomains = COMMUNITY_SECTOR_DOMAINS.map((domain) => {
