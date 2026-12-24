@@ -57,6 +57,8 @@ export function createIndependentSemanticAssessment(input: {
   const publicKey = createPublicKey(input.publicKeyPem);
   const privateKey = createPrivateKey(input.privateKeyPem);
   if (publicKey.asymmetricKeyType !== "ed25519" || privateKey.asymmetricKeyType !== "ed25519") throw new TypeError("Semantic assessor requires Ed25519 keys");
+  const keyPairProbe = Buffer.from("tamv.toip.semantic-assessor.key-pair-check.v1");
+  if (!verifyBytes(null, keyPairProbe, publicKey, signBytes(null, keyPairProbe, privateKey))) throw new TypeError("Semantic assessor public and private keys do not match");
   const publicKeyDer = publicKey.export({ type: "spki", format: "der" }).toString("base64");
   const assessorKeyFingerprint = fingerprint(publicKeyDer);
   if (assessorKeyFingerprint === input.record.keyFingerprint || input.assessor === input.record.payload.issuer) {
