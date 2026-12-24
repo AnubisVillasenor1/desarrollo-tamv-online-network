@@ -7,6 +7,7 @@ import {
   type BookpiEvidenceStore,
 } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
 import { evaluateTinaPolicy } from "../lib/isabella/cognitive/tina-policy.ts";
+import { classifyTinaRequest } from "../lib/isabella/cognitive/tina-router.ts";
 
 class MemoryEvidenceStore implements BookpiEvidenceStore {
   records = new Map<string, BookpiEvidenceRecord>();
@@ -95,4 +96,21 @@ test("TINA decision trace is deterministic and sensitive to policy input", () =>
   assert.equal(evaluateTinaPolicy(policyBase).traceHash, evaluateTinaPolicy({ ...policyBase }).traceHash);
   assert.notEqual(evaluateTinaPolicy(policyBase).traceHash, evaluateTinaPolicy({ ...policyBase, risk: "high" }).traceHash);
   assert.notEqual(evaluateTinaPolicy(policyBase).inputDigest, evaluateTinaPolicy({ ...policyBase, requestId: "req-2" }).inputDigest);
+});
+
+
+test("TINA classifies requested side effects before the policy gate and cannot downgrade risk", () => {
+  assert.deepEqual(classifyTinaRequest({ intent: "summarize" }), { action: "analyze", risk: "medium" });
+  assert.deepEqual(classifyTinaRequest({ requestedAction: "delete", risk: "low" }), { action: "delete", risk: "critical" });
+  assert.deepEqual(classifyTinaRequest({ action: "publish", risk: "low" }), { action: "publish", risk: "high" });
+  assert.deepEqual(classifyTinaRequest({ action: "read", risk: "critical" }), { action: "read", risk: "critical" });
+  assert.deepEqual(classifyTinaRequest({ action: "run-shell-command" }), { action: "execute", risk: "critical" });
+  assert.equal(evaluateTinaPolicy({
+    ...policyBase,
+    ...classifyTinaRequest({ requestedAction: "delete" }),
+  }).outcome, "deny");
+  assert.equal(evaluateTinaPolicy({
+    ...policyBase,
+    ...classifyTinaRequest({ requestedAction: "publish" }),
+  }).outcome, "require_review");
 });
