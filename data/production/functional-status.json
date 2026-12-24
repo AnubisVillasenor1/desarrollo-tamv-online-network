@@ -332,6 +332,12 @@
       "name": "Atlas Cognitivo: hipergrafo interactivo y simulación de escenarios 2026–2050",
       "level": "partial",
       "evidence": "app/atlas-cognitivo/page.tsx; components/knowledge/atlas-cognitivo-client.tsx; PR #85"
+    },
+    {
+      "area": "Federaciones",
+      "name": "F1–F7: contratos de operación de dominio con validación de entrada y límites explícitos",
+      "level": "partial",
+      "evidence": "lib/federation/domain-operations.ts; app/api/v1/federation/domains/[code]/operations/route.ts; tests/federation-domain-operations.test.mjs; tests/federation-domain-route-contract.test.mjs"
     }
   ]
 }
