@@ -6,7 +6,7 @@ import {
 } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
 import { evaluateTinaPolicy } from "../lib/isabella/cognitive/tina-policy.ts";
 import { classifyTinaRequest } from "../lib/isabella/cognitive/tina-router.ts";
-import { cognitiveDecisionToBookpiEvidence } from "../lib/isabella/cognitive/bookpi-adapter.ts";
+import { cognitiveDecisionToBookpiEvidence, cognitiveDecisionToBookpiRegistryInput } from "../lib/isabella/cognitive/bookpi-adapter.ts";
 
 class MemoryEvidenceStore {
   records = new Map();
@@ -144,15 +144,19 @@ test("cognitive adapter emits the exact BookPI registry input contract", () => {
     errors: [],
   };
   const adapted = cognitiveDecisionToBookpiEvidence(record);
-  assert.equal(adapted.id, `decision:${record.evidence.decisionHash}`);
-  assert.equal(adapted.kind, "decision");
-  assert.equal(adapted.contentSha256, record.evidence.decisionHash);
-  assert.equal(adapted.createdAt, record.at);
-  assert.equal(typeof adapted.source, "string");
-  assert.equal(typeof adapted.title, "string");
+  assert.equal(adapted.ref, record.requestId);
+  assert.equal(adapted.kind, "evidence");
+  assert.equal(adapted.status, "declared");
   assert.equal(adapted.metadata.decisionHash, record.evidence.decisionHash);
+  const registryInput = cognitiveDecisionToBookpiRegistryInput(record);
+  assert.equal(registryInput.id, `decision:${record.evidence.decisionHash}`);
+  assert.equal(registryInput.kind, "decision");
+  assert.equal(registryInput.contentSha256, record.evidence.decisionHash);
+  assert.equal(registryInput.createdAt, record.at);
+  assert.equal(typeof registryInput.source, "string");
+  assert.equal(typeof registryInput.title, "string");
   const registry = new BookpiEvidenceRegistry(new MemoryEvidenceStore());
-  const registered = await registry.register(adapted);
+  const registered = await registry.register(registryInput);
   assert.equal(registered.ok, true);
 });
 
