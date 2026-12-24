@@ -2090,6 +2090,133 @@ paths:
           description: Public rate limit exceeded.
         "503":
           description: TOIP persistence is not configured.
+  /api/v1/hcu/community:
+    get:
+      operationId: getHcuCommunitySector
+      tags: [HCU, Community]
+      summary: Community sector metrics computed from real forum, group and chat activity
+      description: >-
+        Runs twelve deterministic algorithms over PostgreSQL records (forum
+        topics, replies, reactions, RSVP and poll votes, community groups and
+        chat messages). When no database is configured or reachable the
+        response returns HTTP 200 with available=false and null metrics instead
+        of estimated values. The composite health index is a heuristic of
+        recorded activity, not a measure of impact or quality.
+      responses:
+        "200":
+          description: Community sector report, or the explicit unavailable report.
+        "429":
+          description: Public rate limit exceeded.
+  /api/community/groups:
+    get:
+      operationId: listCommunityGroups
+      tags: [Community]
+      summary: List public groups and, when authenticated, the viewer's groups
+      description: >-
+        Private groups are only visible to active members; pending memberships
+        grant neither reading nor writing. Returns 503 with an empty list when
+        the database is unavailable.
+      responses:
+        "200":
+          description: Visible groups with membership state for the viewer.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: Database unavailable; no sample groups are fabricated.
+  /api/community/groups/{id}:
+    get:
+      operationId: getCommunityGroup
+      tags: [Community]
+      summary: Read one visible community group and its active members
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Group detail with members and viewer membership state.
+        "404":
+          description: Group not found or not visible to the viewer.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: Database unavailable.
+  /api/community/chats:
+    get:
+      operationId: listCommunityChatChannels
+      tags: [Community]
+      summary: List chat channels visible to the viewer
+      description: >-
+        Includes the open plaza and group channels. Channels of private groups
+        are only listed for active members.
+      responses:
+        "200":
+          description: Visible chat channels with message counts.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: Database unavailable.
+  /api/community/chats/{id}/messages:
+    get:
+      operationId: listCommunityChatMessages
+      tags: [Community]
+      summary: Read recent messages from a visible chat channel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: before
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Channel metadata and messages; removed bodies are masked.
+        "404":
+          description: Channel not found or not visible to the viewer.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: Database unavailable.
+  /api/public/atlas-cognitivo:
+    get:
+      operationId: getPublicAtlasCognitivo
+      tags: [HCU]
+      summary: Validated cognitive atlas hypergraph
+      description: >-
+        Returns the declared Atlas Cognitivo hypergraph when it validates;
+        otherwise fails closed with 503. It is a declared model, not empirical
+        evidence.
+      responses:
+        "200":
+          description: Hypergraph summary and optional reachability from a node.
+        "503":
+          description: Hypergraph validation failed.
+  /api/push/status:
+    get:
+      operationId: getPushGateStatus
+      tags: [Community]
+      summary: Fail-closed push notification gate state
+      description: >-
+        Reports whether VAPID is configured without reading or exposing
+        secrets. When it is not configured no subscription is accepted and
+        nothing is sent.
+      responses:
+        "200":
+          description: Push gate state.
 components:
   responses:
     ApiError:
