@@ -114,3 +114,14 @@ test("TINA classifies requested side effects before the policy gate and cannot d
     ...classifyTinaRequest({ requestedAction: "publish" }),
   }).outcome, "require_review");
 });
+
+
+test("BookPI registry fails closed without exposing persistence errors", async () => {
+  const unavailableStore = {
+    async get() { throw new Error("postgres://secret-host/private-db"); },
+    async putIfAbsent() { throw new Error("postgres://secret-host/private-db"); },
+  };
+  const registry = new BookpiEvidenceRegistry(unavailableStore);
+  assert.deepEqual(await registry.register(evidence), { ok: false, code: "EVIDENCE_STORE_UNAVAILABLE" });
+  assert.deepEqual(await registry.resolve(evidence.id), { ok: false, code: "EVIDENCE_STORE_UNAVAILABLE" });
+});
