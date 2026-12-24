@@ -23,6 +23,7 @@ export interface CognitiveDecisionRecord {
   noul: NoulDecision | null;
   score: ScoreDecision | null;
   inferenceText: string | null;
+  evidenceRefs: string[];
   sources: { choice: "caller" | "model" | null; noul: "caller" | "model" | null; score: "caller" | "model" | null };
   authorization: {
     authorized: false;
@@ -155,6 +156,7 @@ export async function runCognitiveDecision(
     noul,
     score,
     inferenceText: inference?.text ?? null,
+    evidenceRefs: [...new Set([...(input.choice?.evidenceIds ?? []), ...(input.noul?.evidenceIds ?? [])])].sort(),
     sources,
     authorization: {
       authorized: false as const,
