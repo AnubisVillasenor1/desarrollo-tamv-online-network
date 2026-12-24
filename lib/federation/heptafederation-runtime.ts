@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import registryJson from "../../config/federations/registry.v2.json" with { type: "json" };
 import { pool } from "@/lib/db";
 import { canonicalJson, sha256Hex } from "@/lib/msr/v2/canonical";
+import { federationEventDigest, verifyFederationEventRows, type FederationEventRow } from "./event-ledger.ts";
 import { verifyFederationNodeRequest } from "@/services/federation-node/src/protocol.mjs";
 import {
   isFederationTaskAllowed,
@@ -32,6 +33,7 @@ export const FEDERATION_DOMAINS = CANONICAL_FEDERATION_REGISTRY.federations.map(
 const MAX_SIGNED_BODY_BYTES = 64 * 1024;
 const MAX_CLOCK_SKEW_MS = 2 * 60 * 1000;
 const NONCE_TTL_MS = 10 * 60 * 1000;
+const MAX_SYNCHRONOUS_LEDGER_VERIFY_EVENTS = 50_000;
 
 export class FederationRuntimeError extends Error {
   constructor(readonly code: string, message: string, readonly status = 409) {
@@ -104,18 +106,17 @@ async function appendFederationEvent(
   if (!head) throw new FederationRuntimeError("FEDERATION_EVENT_HEAD_MISSING", "Falta la cabeza de evidencia federativa.", 503);
   const sequence = Number(head.last_sequence) + 1;
   const previousDigest = head.last_digest;
-  const digest = sha256Hex([
-    "TAMV:FEDERATION-EVENT:V1",
-    FEDERATION_PROFILE_ID,
+  const digest = federationEventDigest({
+    profileId: FEDERATION_PROFILE_ID,
     federationCode,
-    String(sequence),
+    sequence,
     previousDigest,
     eventId,
     eventType,
     actorType,
     actorId,
-    payloadHash,
-  ].join("\n"));
+    payloadSha256: payloadHash,
+  });
   await client.query(
     `INSERT INTO public.tamv_federation_events
       (profile_id, federation_code, sequence, event_id, event_type, actor_type,
@@ -135,6 +136,110 @@ async function appendFederationEvent(
 
 async function setDomainScope(client: import("pg").PoolClient, code: FederationCode | "*") {
   await client.query("SELECT set_config('app.tamv_federation_code', $1, true)", [code]);
+}
+
+/**
+ * Persists a privacy-minimized receipt for a successful or rejected domain operation.
+ * Raw request and result bodies are deliberately excluded from the append-only ledger.
+ */
+export async function recordFederationDomainOperation(input: {
+  federationCode: FederationCode;
+  actorUserId: string;
+  operation: string;
+  request: Record<string, unknown>;
+  result: Record<string, unknown>;
+  outcome?: "completed" | "rejected";
+  errorCode?: string;
+}) {
+  if (!isFederationCode(input.federationCode) ||
+      !input.actorUserId.trim() ||
+      !/^[a-z][a-z0-9.-]{2,79}$/u.test(input.operation)) {
+    throw new FederationRuntimeError("DOMAIN_OPERATION_AUDIT_INPUT_INVALID", "La evidencia de operación contiene campos inválidos.", 422);
+  }
+  const requestSha256 = sha256Hex(canonicalJson(input.request));
+  const resultSha256 = sha256Hex(canonicalJson(input.result));
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await setDomainScope(client, "*");
+    const domain = await client.query(
+      "SELECT status FROM public.tamv_federation_domains WHERE profile_id = $1 AND federation_code = $2 FOR KEY SHARE",
+      [FEDERATION_PROFILE_ID, input.federationCode],
+    );
+    if (domain.rows[0]?.status !== "active") {
+      throw new FederationRuntimeError("FEDERATION_DOMAIN_DISABLED", "La federación no está activa.", 409);
+    }
+    const receipt = await appendFederationEvent(
+      client,
+      input.federationCode,
+      input.outcome === "rejected" ? "domain.operation.rejected" : "domain.operation.completed",
+      "user",
+      input.actorUserId,
+      {
+        contract: "TAMV.FEDERATION.DOMAIN_OPERATION.V1",
+        operation: input.operation,
+        requestSha256,
+        resultSha256,
+        outcome: input.outcome ?? "completed",
+        errorCode: input.errorCode ?? null,
+        rawPayloadStored: false,
+      },
+    );
+    await client.query("COMMIT");
+    return { ...receipt, requestSha256, resultSha256 };
+  } catch (error) {
+    try { await client.query("ROLLBACK"); } catch { /* keep primary error */ }
+    if (error instanceof FederationRuntimeError) throw error;
+    throw new FederationRuntimeError("DOMAIN_OPERATION_AUDIT_UNAVAILABLE", "No se pudo persistir el recibo de auditoría federativa.", 503);
+  } finally {
+    client.release();
+  }
+}
+
+export async function verifyFederationEventLedger(federationCode: FederationCode) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN READ ONLY");
+    await setDomainScope(client, "*");
+    const headResult = await client.query(
+      "SELECT last_sequence, last_digest FROM public.tamv_federation_event_heads WHERE profile_id = $1 AND federation_code = $2",
+      [FEDERATION_PROFILE_ID, federationCode],
+    );
+    const head = headResult.rows[0] as { last_sequence: number | string; last_digest: string } | undefined;
+    if (!head) throw new FederationRuntimeError("FEDERATION_EVENT_HEAD_MISSING", "No existe cabeza de evidencia para la federación.", 404);
+    const countResult = await client.query(
+      "SELECT count(*)::bigint AS event_count FROM public.tamv_federation_events WHERE profile_id = $1 AND federation_code = $2",
+      [FEDERATION_PROFILE_ID, federationCode],
+    );
+    const eventCount = Number(countResult.rows[0]?.event_count ?? 0);
+    if (!Number.isSafeInteger(eventCount) || eventCount > MAX_SYNCHRONOUS_LEDGER_VERIFY_EVENTS) {
+      throw new FederationRuntimeError("FEDERATION_LEDGER_TOO_LARGE", "El ledger supera el límite de verificación síncrona; se requiere una verificación fuera de línea.", 413);
+    }
+    const result = await client.query(
+      "SELECT sequence, event_id::text AS event_id, event_type, actor_type, actor_id, payload, payload_sha256, previous_digest, event_digest FROM public.tamv_federation_events WHERE profile_id = $1 AND federation_code = $2 ORDER BY sequence ASC",
+      [FEDERATION_PROFILE_ID, federationCode],
+    );
+    const events = result.rows as FederationEventRow[];
+    const verification = verifyFederationEventRows({
+      profileId: FEDERATION_PROFILE_ID,
+      federationCode,
+      events,
+      head,
+    });
+    await client.query("COMMIT");
+    return {
+      profileId: FEDERATION_PROFILE_ID,
+      federationCode,
+      ...verification,
+      checkedAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    try { await client.query("ROLLBACK"); } catch { /* preserve original */ }
+    if (error instanceof FederationRuntimeError) throw error;
+    throw new FederationRuntimeError("FEDERATION_LEDGER_VERIFY_FAILED", "No se pudo verificar el ledger federativo.", 503);
+  } finally {
+    client.release();
+  }
 }
 
 export async function authenticateFederationNode(request: Request): Promise<SignedNodeRequest> {

@@ -26,71 +26,175 @@
         "method": "GET",
         "path": "/api/v1/federation/status",
         "auth": "authenticated-session",
-        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
         "note": "Estado agregado por federación; operational sólo es true si las siete tienen al menos un nodo vivo."
       },
       {
         "method": "GET",
         "path": "/api/v1/federation/nodes",
         "auth": "admin",
-        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
         "note": "Lista nodos del perfil; requiere rol admin y mismo origen."
       },
       {
         "method": "POST",
         "path": "/api/v1/federation/nodes",
         "auth": "admin",
-        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
         "note": "Registra clave pública Ed25519 y allowedTasks autorizadas por administración."
       },
       {
         "method": "DELETE",
         "path": "/api/v1/federation/nodes/{nodeId}",
         "auth": "admin",
-        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
         "note": "Revoca el nodo y libera sus leases activos."
       },
       {
         "method": "POST",
         "path": "/api/v1/federation/nodes/heartbeat",
         "auth": "ed25519-signed-request",
-        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
         "note": "Firma de nodo activo con nonce anti-replay; no puede elevar capacidades."
       },
       {
         "method": "POST",
         "path": "/api/v1/federation/jobs",
         "auth": "admin",
-        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
         "note": "Encolado administrativo genérico limitado a runtime.health y federation.echo."
       },
       {
         "method": "POST",
         "path": "/api/v1/federation/jobs/claim",
         "auth": "ed25519-signed-request",
-        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
         "note": "Reclama trabajos de la federación del nodo dentro de sus capacidades autorizadas."
       },
       {
         "method": "POST",
         "path": "/api/v1/federation/jobs/{jobId}/complete",
         "auth": "ed25519-signed-request",
-        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
         "note": "Cierra la tarea con lease vigente del mismo nodo."
       },
       {
         "method": "GET",
         "path": "/api/v1/federation/jobs/{jobId}",
         "auth": "owner-or-admin",
-        "appliesTo": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
         "note": "Consulta de resultado sin exponer el payload original."
       },
       {
         "method": "POST",
         "path": "/api/v1/federation/isabella/chat",
         "auth": "authenticated-session+consent+MUO",
-        "appliesTo": ["F5"],
+        "appliesTo": [
+          "F5"
+        ],
         "note": "Exige nodo F5 vivo con isabella.inference y encola la inferencia tras consentimiento y M.U.O."
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/federation/domains/{code}/operations",
+        "auth": "authenticated-session",
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
+        "note": "Contratos tipados por dominio: inspección estructural F1, evaluación base fail-closed F2, planificación de recursos F3, digest de evidencia F4, F5 sólo por ruta de Isabella con consentimiento y M.U.O., cotización sin liquidación F6 y validación de evento F7. No afirma persistencia ni ejecución externa."
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/federation/domains/{code}/audit/verify",
+        "auth": "admin",
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
+        "note": "Verifica secuencia, payload SHA-256, digest encadenado y cabeza del ledger federativo; sólo lectura y rol admin."
       }
     ]
   },
@@ -134,11 +238,14 @@
         "status": "UNVERIFIED",
         "inRepoImplementation": [
           "Registro y revocación de nodos Ed25519 con rol admin en /api/v1/federation/nodes",
-          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases"
+          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases",
+          "Contrato HTTP de operación de dominio: credential.inspect: valida estructura y huella de claims; no verifica firma, emisor ni revocación.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin propietario funcional nominado en el repositorio",
-          "Migración 0047/0049 aplicada, claves registradas y heartbeats reales no verificados en este entorno"
+          "Migración 0047/0049 aplicada, claves registradas y heartbeats reales no verificados en este entorno",
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -150,7 +257,11 @@
         "app/api/v1/federation/nodes/route.ts",
         "app/api/v1/federation/nodes/heartbeat/route.ts",
         "tests/heptafederation-runtime-contract.test.mjs",
-        "tests/heptafederation-node-capabilities.test.mjs"
+        "tests/heptafederation-node-capabilities.test.mjs",
+        "lib/federation/domain-operations.ts",
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -192,12 +303,15 @@
         "status": "UNVERIFIED",
         "inRepoImplementation": [
           "Tareas base runtime.health y federation.echo en cola PostgreSQL",
-          "Gobernanza M.U.O. aplicada en el plano de control antes de encolar la ruta de chat de Isabella (F5)"
+          "Gobernanza M.U.O. aplicada en el plano de control antes de encolar la ruta de chat de Isabella (F5)",
+          "Contrato HTTP de operación de dominio: policy.evaluate: evalúa política base usando el rol de sesión confiable; no reemplaza el motor institucional completo.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin ruta HTTP dedicada de políticas en el perfil operativo v2",
           "El gateway de ejecución gobernada no forma parte de este registro ni está verificado en este entorno",
-          "Migración aplicada y nodos vivos no verificados en este entorno"
+          "Migración aplicada y nodos vivos no verificados en este entorno",
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -208,7 +322,11 @@
         "lib/federation/heptafederation-runtime.ts",
         "lib/governance/muo-tamv.ts",
         "app/api/v1/federation/isabella/chat/route.ts",
-        "tests/heptafederation-runtime-contract.test.mjs"
+        "tests/heptafederation-runtime-contract.test.mjs",
+        "lib/federation/domain-operations.ts",
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -249,11 +367,14 @@
       "operationalState": {
         "status": "UNVERIFIED",
         "inRepoImplementation": [
-          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases"
+          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases",
+          "Contrato HTTP de operación de dominio: compute.plan: valida límites de recursos y crea un plan; no ejecuta cargas ni aplica cuotas de infraestructura.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin ejecutor de cómputo dedicado ni ruta de cuotas en el perfil operativo v2",
-          "Migración aplicada y nodos vivos no verificados en este entorno"
+          "Migración aplicada y nodos vivos no verificados en este entorno",
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -263,7 +384,11 @@
       "evidence": [
         "lib/federation/heptafederation-runtime.ts",
         "docker-compose.federation.yml",
-        "tests/heptafederation-runtime-contract.test.mjs"
+        "tests/heptafederation-runtime-contract.test.mjs",
+        "lib/federation/domain-operations.ts",
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -306,11 +431,14 @@
         "status": "UNVERIFIED",
         "inRepoImplementation": [
           "ORION local: procedencia IKES E0/E1, sin autoridad de ejecución ni prueba de nodo vivo",
-          "Tarea knowledge.lookup restringida a F4 por el runtime y por CHECK de la migración 0049"
+          "Tarea knowledge.lookup restringida a F4 por el runtime y por CHECK de la migración 0049",
+          "Contrato HTTP de operación de dominio: knowledge.digest: calcula SHA-256 del texto suministrado; no verifica procedencia ni escribe en el índice.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin ruta HTTP dedicada de knowledge.lookup en el perfil v2; depende del ejecutor del nodo",
-          "Migración aplicada y nodos vivos no verificados en este entorno"
+          "Migración aplicada y nodos vivos no verificados en este entorno",
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -321,7 +449,11 @@
         "lib/federation/heptafederation-runtime.ts",
         "migrations/0049_tamv_federation_node_capabilities.sql",
         "tests/heptafederation-node-capabilities.test.mjs",
-        "lib/isabella/corpus-provenance.ts"
+        "lib/isabella/corpus-provenance.ts",
+        "lib/federation/domain-operations.ts",
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -372,11 +504,14 @@
           "Ruta POST /api/v1/federation/isabella/chat con sesión, consentimiento, M.U.O., verificación de nodo F5 vivo y encolado",
           "Tarea isabella.inference restringida a F5 por el runtime y por CHECK de la migración 0049",
           "Guardian local: recomendaciones sobre telemetría, sin ejecución ni autoridad sobre nodos",
-          "Agente F5 con Gateway fijo y modelo explícito en services/federation-node/src/agent.mjs"
+          "Agente F5 con Gateway fijo y modelo explícito en services/federation-node/src/agent.mjs",
+          "Contrato HTTP de operación de dominio: inference.enqueue: rechaza la ruta genérica y obliga a utilizar el endpoint de Isabella con consentimiento y M.U.O.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin prueba E2E contra PostgreSQL vivo, Vercel AI Gateway y nodo F5 real en este entorno",
-          "Migración aplicada, claves registradas y heartbeats reales no verificados en este entorno"
+          "Migración aplicada, claves registradas y heartbeats reales no verificados en este entorno",
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -390,7 +525,11 @@
         "lib/isabella/kernel-input.ts",
         "migrations/0049_tamv_federation_node_capabilities.sql",
         "tests/heptafederation-runtime-contract.test.mjs",
-        "tests/heptafederation-node-capabilities.test.mjs"
+        "tests/heptafederation-node-capabilities.test.mjs",
+        "lib/federation/domain-operations.ts",
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -431,11 +570,14 @@
       "operationalState": {
         "status": "UNVERIFIED",
         "inRepoImplementation": [
-          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases"
+          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases",
+          "Contrato HTTP de operación de dominio: economy.quote: calcula una cotización en unidades menores; no crea transferencias ni liquidaciones.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin módulo de mensajería federada, medición económica ni liquidación en el perfil operativo v2",
-          "Migración aplicada y nodos vivos no verificados en este entorno"
+          "Migración aplicada y nodos vivos no verificados en este entorno",
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -445,7 +587,11 @@
       "evidence": [
         "lib/federation/heptafederation-runtime.ts",
         "tests/heptafederation-runtime-contract.test.mjs",
-        "tests/heptafederation-node-capabilities.test.mjs"
+        "tests/heptafederation-node-capabilities.test.mjs",
+        "lib/federation/domain-operations.ts",
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -486,11 +632,14 @@
       "operationalState": {
         "status": "UNVERIFIED",
         "inRepoImplementation": [
-          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases"
+          "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases",
+          "Contrato HTTP de operación de dominio: interaction.validate: valida y resume un evento; no persiste analítica ni atribuye consentimiento.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin rutas dedicadas de interacción, CLI o voz en el perfil operativo v2",
-          "Migración aplicada y nodos vivos no verificados en este entorno"
+          "Migración aplicada y nodos vivos no verificados en este entorno",
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -500,7 +649,11 @@
       "evidence": [
         "lib/federation/heptafederation-runtime.ts",
         "docker-compose.federation.yml",
-        "tests/heptafederation-runtime-contract.test.mjs"
+        "tests/heptafederation-runtime-contract.test.mjs",
+        "lib/federation/domain-operations.ts",
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     }
   ]
