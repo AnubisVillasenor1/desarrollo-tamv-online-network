@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { FEDERATION_CODES, type FederationCode } from "./heptafederation-runtime.ts";
+import { CANONICAL_FEDERATION_CODES, type CanonicalFederationCode } from "./canonical-registry.ts";
+
+export type FederationCode = CanonicalFederationCode;
+const FEDERATION_CODES = CANONICAL_FEDERATION_CODES;
 
 export const DOMAIN_OPERATION_CONTRACT = "TAMV.FEDERATION.DOMAIN_OPERATION.V1" as const;
 const MAX_INPUT_BYTES = 16 * 1024;
@@ -61,7 +64,6 @@ export function executeFederationDomainOperation(code: FederationCode, rawInput:
       const value = input as z.infer<typeof operations.F2>;
       const roleRank = { anonymous: 0, member: 1, researcher: 2, moderator: 3, admin: 4 } as const;
       const minimumRole = { "read.public": 0, "read.private": 1, "publish.content": 1, "moderate.content": 3, "manage.federation": 4 } as const;
-      const visibilityRank = { public: 0, member: 1, restricted: 2 } as const;
       const permitted = roleRank[value.actorRole] >= minimumRole[value.action]
         && (value.action !== "read.private" || value.resourceVisibility !== "restricted" || roleRank[value.actorRole] >= 2)
         && (value.action !== "publish.content" || value.resourceVisibility !== "restricted");
