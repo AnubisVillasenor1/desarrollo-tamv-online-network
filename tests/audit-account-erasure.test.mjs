@@ -47,3 +47,15 @@ test("does not borrow a neighboring foreign key's ON DELETE action", () => {
   const refs = scanSqlUserReferences(sql, "adjacent.sql");
   assert.deepEqual(refs.map((item) => item.action), ["NO ACTION", "RESTRICT"]);
 });
+
+test("explicitly verified retention policy only advances to manual validation", () => {
+  const report = buildAccountErasureReport({
+    schemaFiles: [],
+    migrationFiles: [],
+    endpointExists: true,
+    retentionPolicyVerified: true,
+  });
+  assert.equal(report.decision, "READY_FOR_MANUAL_VALIDATION");
+  assert.equal(report.retentionPolicyVerified, true);
+  assert.ok(report.caveats.some((item) => item.includes("production foreign keys")));
+});
