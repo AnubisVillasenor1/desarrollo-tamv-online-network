@@ -1222,12 +1222,14 @@ export async function handleIsabellaRequest(
       if (!evidenceRegistry && (plan.decision?.evidenceRefs.length || (body.value && typeof body.value === "object" && (body.value as Record<string, unknown>).requireEvidence === true))) {
         return error(503, "BOOKPI_PERSISTENCE_UNAVAILABLE", "TINA exige evidencias verificables y el registro PostgreSQL no está disponible.");
       }
+      let persistedEvidence: unknown = null;
       if (evidenceRegistry && plan.bookpiEvidence && plan.decision) {
         const registryInput = cognitiveDecisionToBookpiRegistryInput(plan.decision);
         const stored = await evidenceRegistry.register(registryInput);
         if (!stored.ok) return error(503, stored.code, "TINA no puede confirmar el registro durable de la evidencia de decisión.");
+        persistedEvidence = stored.value;
       }
-      return json(status, { success: plan.allowed, traceId, data: { ...plan, evidencePersistence: evidenceRegistry && plan.bookpiEvidence ? "stored" : "unavailable" } });
+      return json(status, { success: plan.allowed, traceId, data: { ...plan, bookpiEvidenceRecord: persistedEvidence, evidencePersistence: persistedEvidence ? "stored" : "unavailable" } });
     }
 
     if (method === "GET" && (route === "" || route === "status" || route === "activation")) {
