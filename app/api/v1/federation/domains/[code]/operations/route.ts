@@ -45,6 +45,25 @@ export async function POST(request: Request, context: { params: Promise<{ code: 
     }, { status: 200, headers: FEDERATION_NO_STORE });
   } catch (error) {
     if (error instanceof DomainOperationError) {
+      const rawOperation = input && typeof input === "object" && "operation" in input
+        ? (input as { operation?: unknown }).operation
+        : undefined;
+      const operation = typeof rawOperation === "string" && /^[a-z][a-z0-9.-]{2,79}$/u.test(rawOperation)
+        ? rawOperation
+        : "request.invalid";
+      try {
+        await recordFederationDomainOperation({
+          federationCode: rawCode,
+          actorUserId: actor.userId,
+          operation,
+          request: Object.assign({}, input),
+          result: { code: error.code, status: error.status },
+          outcome: "rejected",
+          errorCode: error.code,
+        });
+      } catch {
+        return federationProblem(503, "DOMAIN_OPERATION_AUDIT_UNAVAILABLE", "No se pudo registrar el rechazo en el ledger federativo.");
+      }
       return federationProblem(error.status, error.code, error.message);
     }
     return federationProblem(503, "FEDERATION_DOMAIN_OPERATION_FAILED", "No fue posible ejecutar el contrato de dominio.");
