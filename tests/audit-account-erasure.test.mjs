@@ -41,3 +41,9 @@ test("strict readiness remains blocked until retention policy is explicitly veri
   assert.equal(report.decision, "BLOCKED_PENDING_ERASURE_POLICY");
   assert.equal(report.retentionPolicyVerified, false);
 });
+
+test("does not borrow a neighboring foreign key's ON DELETE action", () => {
+  const sql = 'owner_id text REFERENCES public."user"(id), actor_id text REFERENCES public."user"(id) ON DELETE RESTRICT;';
+  const refs = scanSqlUserReferences(sql, "adjacent.sql");
+  assert.deepEqual(refs.map((item) => item.action), ["NO ACTION", "RESTRICT"]);
+});
