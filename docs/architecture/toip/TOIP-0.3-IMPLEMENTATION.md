@@ -14,7 +14,7 @@ Se añadió `migrations/0066_toip_issuer_key_lifecycle.sql` y `lib/toip/postgres
 
 ## Evaluación semántica firmada — implementación parcial
 
-Se añadió `lib/toip/semantic-assessment.ts` con una declaración de evaluación separada y firmada por Ed25519, vinculada al digest del registro TOIP y a los digests del contenido fuente y evaluado. La verificación exige que el sujeto TOIP sea criptográficamente válido, que la firma de la evaluación valide y que la clave/identidad declarada del evaluador no coincida con la del emisor. El estado `preserved` exige igualdad exacta de digests y se requieren referencias de evidencia.
+Se añadió `lib/toip/semantic-assessment.ts` con una declaración de evaluación separada y firmada por Ed25519, vinculada al digest del registro TOIP, al digest de un registro fuente firmado y a los digests del contenido fuente y evaluado; además exige que el sujeto declare el registro fuente como padre `derived_from`. La verificación exige que el sujeto TOIP sea criptográficamente válido, que la firma de la evaluación valide y que la clave/identidad declarada del evaluador no coincida con la del emisor. El estado `preserved` exige igualdad exacta de digests y se requieren referencias de evidencia.
 
 Esto prueba separación criptográfica de claves y vinculación de contenido, **no independencia institucional ni identidad confiable del evaluador**. La identidad del evaluador necesita validación F1/PKI y la evidencia referenciada debe poder resolverse y revisarse de forma independiente.
 
