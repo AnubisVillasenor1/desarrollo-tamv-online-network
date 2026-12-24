@@ -137,6 +137,60 @@ async function setDomainScope(client: import("pg").PoolClient, code: FederationC
   await client.query("SELECT set_config('app.tamv_federation_code', $1, true)", [code]);
 }
 
+/**
+ * Persists a privacy-minimized receipt for a successful domain operation.
+ * Raw request and result bodies are deliberately excluded from the append-only ledger.
+ */
+export async function recordFederationDomainOperation(input: {
+  federationCode: FederationCode;
+  actorUserId: string;
+  operation: string;
+  request: Record<string, unknown>;
+  result: Record<string, unknown>;
+}) {
+  if (!isFederationCode(input.federationCode) ||
+      !input.actorUserId.trim() ||
+      !/^[a-z][a-z0-9.-]{2,79}$/u.test(input.operation)) {
+    throw new FederationRuntimeError("DOMAIN_OPERATION_AUDIT_INPUT_INVALID", "La evidencia de operación contiene campos inválidos.", 422);
+  }
+  const requestSha256 = sha256Hex(canonicalJson(input.request));
+  const resultSha256 = sha256Hex(canonicalJson(input.result));
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await setDomainScope(client, "*");
+    const domain = await client.query(
+      "SELECT status FROM public.tamv_federation_domains WHERE profile_id = $1 AND federation_code = $2 FOR KEY SHARE",
+      [FEDERATION_PROFILE_ID, input.federationCode],
+    );
+    if (domain.rows[0]?.status !== "active") {
+      throw new FederationRuntimeError("FEDERATION_DOMAIN_DISABLED", "La federación no está activa.", 409);
+    }
+    const receipt = await appendFederationEvent(
+      client,
+      input.federationCode,
+      "domain.operation.completed",
+      "user",
+      input.actorUserId,
+      {
+        contract: "TAMV.FEDERATION.DOMAIN_OPERATION.V1",
+        operation: input.operation,
+        requestSha256,
+        resultSha256,
+        rawPayloadStored: false,
+      },
+    );
+    await client.query("COMMIT");
+    return { ...receipt, requestSha256, resultSha256 };
+  } catch (error) {
+    try { await client.query("ROLLBACK"); } catch { /* keep primary error */ }
+    if (error instanceof FederationRuntimeError) throw error;
+    throw new FederationRuntimeError("DOMAIN_OPERATION_AUDIT_UNAVAILABLE", "No se pudo persistir el recibo de auditoría federativa.", 503);
+  } finally {
+    client.release();
+  }
+}
+
 export async function authenticateFederationNode(request: Request): Promise<SignedNodeRequest> {
   const rawBody = await request.text();
   if (Buffer.byteLength(rawBody, "utf8") > MAX_SIGNED_BODY_BYTES) {
