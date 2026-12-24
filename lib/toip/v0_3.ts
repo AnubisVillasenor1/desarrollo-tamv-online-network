@@ -33,7 +33,8 @@ const federations = new Set<ToipFederation>(["F1","F2","F3","F4","F5","F6","F7"]
 const maturities = new Set<ToipMaturity>(["SPECIFIED","IMPLEMENTED","TESTED","PRODUCTION"]);
 const semanticStatuses = new Set<ToipSemanticStatus>(["not_assessed","preserved","indeterminate","modified","contradicted","omitted"]);
 const relations = new Set<ToipParent["relation"]>(["derived_from","quotes","transforms","supports","contradicts"]);
-const hash = (v: string | Uint8Array) => createHash("sha256").update(v).digest("hex");
+export const toipSha256 = (v: string | Uint8Array) => createHash("sha256").update(v).digest("hex");
+export const toipKeyFingerprint = (keyDerBase64: string) => toipSha256(Buffer.from(keyDerBase64, "base64"));
 const isObj = (v: unknown): v is Record<string, any> => typeof v === "object" && v !== null && !Array.isArray(v);
 const derBase64 = (key: any, type: "spki" | "pkcs8") => key.export({ type, format: "der" }).toString("base64");
 function validPayload(v: unknown): v is ToipPayload {
@@ -58,8 +59,8 @@ function validPayload(v: unknown): v is ToipPayload {
   if (p.semanticAssessment.status !== "not_assessed" && (!p.semanticAssessment.assessor?.trim() || p.semanticAssessment.evidenceRefs.length === 0)) return false;
   return true;
 }
-const payloadDigest = (payload: ToipPayload) => hash(canonicalJson({ domain: "tamv.toip.record.v0.3", payload }));
-const keyFingerprint = (key: string) => hash(Buffer.from(key, "base64"));
+const payloadDigest = (payload: ToipPayload) => toipSha256(canonicalJson({ domain: "tamv.toip.record.v0.3", payload }));
+
 
 export function generateToipEd25519KeyPair() {
   const pair = generateKeyPairSync("ed25519");
@@ -78,7 +79,7 @@ export function createToipRecord(input: {
   const publicKeyDer = derBase64(publicKey, "spki");
   const payload: ToipPayload = {
     protocol: "TOIP", version: TOIP_VERSION, recordId: input.recordId, kind: input.kind, issuer: input.issuer,
-    createdAt: input.createdAt, contentDigest: { algorithm: "sha-256", value: hash(input.content) },
+    createdAt: input.createdAt, contentDigest: { algorithm: "sha-256", value: toipSha256(input.content) },
     parents: [...(input.parents ?? [])].map(x => ({ ...x })).sort((a,b) => a.recordId.localeCompare(b.recordId)),
     federationId: input.federationId ?? null, runtimeId: input.runtimeId ?? null, policyVersion: input.policyVersion, maturity: input.maturity,
     semanticAssessment: input.semanticAssessment ?? { status: "not_assessed", assessor: null, evidenceRefs: [] }, metadata: input.metadata ?? {},
@@ -86,7 +87,7 @@ export function createToipRecord(input: {
   if (!validPayload(payload)) throw new TypeError("Invalid TOIP 0.3 payload");
   const recordDigest = payloadDigest(payload);
   const signature = signBytes(null, Buffer.from(canonicalJson({ domain: "tamv.toip.signature.v0.3", digest: recordDigest })), privateKey).toString("base64");
-  return { payload, signatureAlgorithm: "Ed25519", signature, publicKey: publicKeyDer, keyFingerprint: keyFingerprint(publicKeyDer), recordDigest };
+  return { payload, signatureAlgorithm: "Ed25519", signature, publicKey: publicKeyDer, keyFingerprint: toipKeyFingerprint(publicKeyDer), recordDigest };
 }
 function verifyToipEnvelope(record: unknown): ToipVerification {
   if (!isObj(record) || !validPayload(record.payload) || record.signatureAlgorithm !== "Ed25519" ||
@@ -107,7 +108,7 @@ export function verifyToipRecord(record: unknown, content: string | Uint8Array):
   const envelope = verifyToipEnvelope(record);
   if (!envelope.valid) return envelope;
   const r = record as ToipSignedRecord;
-  if (hash(content) !== r.payload.contentDigest.value) return { valid: false, code: "CONTENT_DIGEST_MISMATCH" };
+  if (toipSha256(content) !== r.payload.contentDigest.value) return { valid: false, code: "CONTENT_DIGEST_MISMATCH" };
   return envelope;
 }
 
