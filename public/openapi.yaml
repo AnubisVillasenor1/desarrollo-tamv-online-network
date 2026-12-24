@@ -1033,6 +1033,187 @@ paths:
           description: DB journal verification and recent entries.
         "403":
           description: Disabled.
+  /api/isabella/search:
+    post:
+      operationId: searchIsabellaCorpus
+      tags: [Research]
+      summary: Search the local Isabella corpus with cited excerpts
+      description: >-
+        Deterministic lexical retrieval over the versioned local corpus.
+        Same-origin and rate limited (30/min); no session, database or
+        external model. Uncovered terms are declared as gaps, never filled.
+        Errors use the common envelope (success, error, code, message,
+        requestId) and every response carries X-Request-Id and Server-Timing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [query]
+              properties:
+                query: { type: string, minLength: 2, maxLength: 200 }
+                limit: { type: integer, minimum: 1, maximum: 8, default: 5 }
+      responses:
+        "200":
+          description: Cited excerpts, searched document count and declared gaps.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, requestId, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  requestId: { type: string }
+                  data:
+                    type: object
+                    required: [query, searched_documents, artifacts, gaps, limits]
+                    properties:
+                      query: { type: string }
+                      searched_documents: { type: integer, minimum: 0 }
+                      artifacts:
+                        type: array
+                        items:
+                          type: object
+                          required: [id, title, summary, source, score, verified]
+                          properties:
+                            id: { type: string }
+                            title: { type: string }
+                            summary: { type: string }
+                            section: { type: [string, "null"] }
+                            source: { type: string }
+                            score: { type: number }
+                            verified: { type: boolean }
+                      gaps:
+                        type: array
+                        items:
+                          type: object
+                          required: [kind, detail, terms]
+                          properties:
+                            kind: { type: string }
+                            detail: { type: string }
+                            terms: { type: array, items: { type: string } }
+                      limits: { type: array, items: { type: string } }
+        "400":
+          $ref: "#/components/responses/ApiError"
+        "403":
+          $ref: "#/components/responses/ApiError"
+        "413":
+          $ref: "#/components/responses/ApiError"
+        "415":
+          $ref: "#/components/responses/ApiError"
+        "422":
+          $ref: "#/components/responses/ApiError"
+        "429":
+          description: Rate limit exceeded (30 requests per minute).
+        "503":
+          description: Local corpus unavailable or shared rate limiter unavailable (fail-closed).
+  /api/isabella/status:
+    get:
+      operationId: getIsabellaStatus
+      tags: [Observability]
+      summary: Isabella local readiness and measured in-process latency
+      description: >-
+        Reports corpus availability and document count, local ask/search
+        availability, external inference and ML configuration by presence
+        only (never values), CROWN sixth-factor approval state
+        (V=VALIDITY, not_approved) and latency measured in-process for a
+        real corpus search and extractive answer. It does not certify
+        production deployment. 503 only when the local corpus is missing;
+        external inference without credentials is declared not_configured.
+      responses:
+        "200":
+          description: Isabella local modes ready.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, requestId, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  requestId: { type: string }
+                  data:
+                    type: object
+                    required: [status, corpus, externalInference, crown, latencyMs]
+                    properties:
+                      status: { type: string, enum: [ready, not_ready] }
+                      corpus:
+                        type: object
+                        required: [state, documents]
+                        properties:
+                          state: { type: string, enum: [available, unavailable] }
+                          documents: { type: [integer, "null"], minimum: 0 }
+                      externalInference: { type: string, enum: [configured, not_configured] }
+                      crown:
+                        type: object
+                        required: [version, sixthFactor, sixthFactorApproval]
+                        properties:
+                          version: { type: string }
+                          sixthFactor: { type: string, const: "V=VALIDITY" }
+                          sixthFactorApproval: { type: string, const: not_approved }
+                      latencyMs:
+                        type: object
+                        required: [corpusLoad, search, ask]
+                        properties:
+                          corpusLoad: { type: number, minimum: 0 }
+                          search: { type: [number, "null"], minimum: 0 }
+                          ask: { type: [number, "null"], minimum: 0 }
+        "429":
+          description: Rate limit exceeded (60 requests per minute).
+        "503":
+          description: Local corpus unavailable, or shared rate limiter unavailable (fail-closed).
+  /api/v1/capabilities:
+    get:
+      operationId: getApiCapabilities
+      tags: [Observability]
+      summary: Discover implemented API surfaces and configuration state
+      description: >-
+        Truthful discovery for METAVERSO TAMV (heptafederated model, 7
+        federations; UTAMV as academy and open-science network without
+        RVOE): implemented surfaces with access class, rate limits and
+        fail-closed behaviour, error-envelope contract, and Isabella
+        configuration by presence only. Private routes are declared by
+        class, not published as callable public operations, and no
+        deployment or production availability is certified.
+      responses:
+        "200":
+          description: Capability discovery document.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, requestId, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  requestId: { type: string }
+                  data:
+                    type: object
+                    required: [contractVersion, ecosystem, federationModel, surfaces]
+                    properties:
+                      contractVersion: { type: string }
+                      ecosystem: { type: string, const: "METAVERSO TAMV" }
+                      federationModel:
+                        type: object
+                        required: [kind, federations]
+                        properties:
+                          kind: { type: string, const: heptafederado }
+                          federations: { type: integer, const: 7 }
+                      surfaces:
+                        type: array
+                        items:
+                          type: object
+                          required: [id, method, path, access, failClosed]
+                          properties:
+                            id: { type: string }
+                            method: { type: string, enum: [GET, POST] }
+                            path: { type: string }
+                            access: { type: string, enum: [public, same-origin, session, bearer, internal-bearer] }
+                            failClosed: { type: string }
+        "429":
+          description: Rate limit exceeded (120 requests per minute).
+        "503":
+          description: Shared rate limiter unavailable (fail-closed).
   /api/health:
     get:
       operationId: getApplicationHealth
@@ -1668,6 +1849,15 @@ paths:
           description: The directory is unavailable because its table could not be read.
 components:
   responses:
+    ApiError:
+      description: Common error envelope; error keeps the human message and code is the stable machine code.
+      headers:
+        X-Request-Id:
+          schema: { type: string }
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
     CatalogUnavailable:
       description: A database-backed public catalog could not be read or exceeded its operational record limit.
       content:
@@ -2075,8 +2265,20 @@ components:
       type: object
       required: [error]
       properties:
+        success: { type: boolean, const: false }
         error:
           type: string
+          description: Human-readable message (historical field, kept as string).
+        code:
+          type: string
+          description: Stable machine-readable error code.
+        message:
+          type: string
+        requestId:
+          type: string
+        retryAfterSeconds:
+          type: integer
+          minimum: 0
       additionalProperties: true
     BilingualText:
       type: object

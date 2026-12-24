@@ -1,10 +1,21 @@
 import { timingSafeEqual } from "node:crypto";
 import { readLimitedText } from "@/lib/http/read-limited-text";
+import { contractHeaders } from "@/lib/api/contract";
 
 export const ML_NO_STORE_HEADERS = { "Cache-Control": "no-store, max-age=0", "X-Content-Type-Options": "nosniff" };
 
-export function mlJson(status: number, body: Record<string, unknown>): Response {
-  return Response.json(body, { status, headers: ML_NO_STORE_HEADERS });
+export function mlJson(
+  status: number,
+  body: Record<string, unknown>,
+  requestId?: string,
+  durationMs?: number,
+): Response {
+  if (!requestId) return Response.json(body, { status, headers: ML_NO_STORE_HEADERS });
+  const code = typeof body.error === "string" ? body.error : undefined;
+  const envelope = status >= 400
+    ? { success: false, ...body, code, message: code, requestId }
+    : { ...body, requestId };
+  return Response.json(envelope, { status, headers: contractHeaders(requestId, durationMs) });
 }
 
 export function authorizeMLRequest(request: Request, envName: string): "ok" | "not_configured" | "unauthorized" {

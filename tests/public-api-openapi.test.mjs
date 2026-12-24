@@ -117,6 +117,8 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/.well-known/jwks.json",
     "/api/health",
     "/api/health/ready",
+    "/api/isabella/status",
+    "/api/v1/capabilities",
     "/api/public/knowledge-cells",
     "/api/public/knowledge-graph",
     "/api/public/atlas-live",

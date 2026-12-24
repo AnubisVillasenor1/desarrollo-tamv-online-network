@@ -2,11 +2,12 @@ import { z } from "zod";
 import type { PoolClient } from "pg";
 import { pool } from "@/lib/db";
 import { predictBinaryClassifier, type NativeMLModel } from "@/lib/isabella/native-ml";
-import { authorizeMLRequest, mlJson, readMLJson } from "@/lib/isabella/ml-http";
+import { authorizeMLRequest, mlJson as mlJsonBase, readMLJson } from "@/lib/isabella/ml-http";
 import { evaluateMLOpsPolicy, inspectMLOpsOperationalSafety } from "@/lib/isabella/mlops-policy";
 import { sha256Canonical } from "@/lib/isabella/mlops-crypto";
 import { appendMLReceipt } from "@/lib/isabella/mlops-store";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { elapsedMs, resolveRequestId, withContractHeaders } from "@/lib/api/contract";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,12 +17,16 @@ const schema = z.object({
 }).strict();
 
 export async function POST(request: Request) {
+  const started = performance.now();
+  const requestId = resolveRequestId(request);
+  const mlJson = (status: number, body: Record<string, unknown>) =>
+    mlJsonBase(status, body, requestId, elapsedMs(started));
   const rateLimitResponse = await enforcePublicRateLimit(request, {
     scope: "isabella-ml-inference",
     limit: 60,
     windowMs: 60_000,
   });
-  if (rateLimitResponse) return rateLimitResponse;
+  if (rateLimitResponse) return withContractHeaders(rateLimitResponse, requestId, elapsedMs(started));
   const auth = authorizeMLRequest(request, "ISABELLA_ML_INFERENCE_TOKEN");
   if (auth === "not_configured") return mlJson(503, { error: "ML_INFERENCE_NOT_CONFIGURED" });
   if (auth !== "ok") return mlJson(401, { error: "UNAUTHORIZED" });
