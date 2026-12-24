@@ -34,10 +34,16 @@ export async function tinaRouteCognitive(
   const body = (rawInput && typeof rawInput === "object" && !Array.isArray(rawInput)) ? (rawInput as Record<string, unknown>) : {};
   const requestId = typeof body.requestId === "string" ? body.requestId : "missing-request-id";
   const evidenceRefs = collectEvidenceRefs(body);
-  const evidenceVerification = options.evidenceRegistry && evidenceRefs.length
-    ? await options.evidenceRegistry.verifyReferences(evidenceRefs)
-    : null;
-  const evidenceRefsVerified = evidenceRefs.length > 0 && evidenceVerification?.ok === true;
+  let evidenceRefsVerified = false;
+  if (options.evidenceRegistry && evidenceRefs.length > 0) {
+    try {
+      const evidenceVerification = await options.evidenceRegistry.verifyReferences(evidenceRefs);
+      evidenceRefsVerified = evidenceVerification.ok;
+    } catch {
+      // Store outages must become a policy denial, never an unhandled route error.
+      evidenceRefsVerified = false;
+    }
+  }
   const risk = "medium" as TinaRisk;
 
   const mission = await runNativeMission({
