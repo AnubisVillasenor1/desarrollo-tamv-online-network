@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   buildNotificationDigest,
   classifyAdaptiveNotification,
@@ -53,4 +54,16 @@ test("digest aggregates total, unread, category, priority and digest-eligible co
   assert.equal(digest.byPriority.important, 1);
   assert.equal(digest.byPriority.normal, 2);
   assert.equal(digest.digestEligible, 2);
+});
+
+test("notification API and inbox UI expose the adaptive policy without replacing legacy fields", () => {
+  const route = readFileSync(new URL("../app/api/forum/notifications/route.ts", import.meta.url), "utf8");
+  const component = readFileSync(new URL("../components/forum/forum-notifications.tsx", import.meta.url), "utf8");
+  assert.match(route, /buildNotificationDigest\(result\.rows\)/);
+  assert.match(route, /adaptive: classifyAdaptiveNotification\(row\)/);
+  assert.match(route, /notifications,\s*unreadCount:/);
+  assert.match(component, /payload\.digest/);
+  assert.match(component, /item\.adaptive\.priority/);
+  assert.match(component, /Urgentes/);
+  assert.match(component, /Agrupables/);
 });
