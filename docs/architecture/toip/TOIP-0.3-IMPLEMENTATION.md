@@ -4,7 +4,7 @@
 
 ## Capacidades incorporadas
 
-`lib/toip/v0_3.ts` ofrece registros canónicos versionados, hash SHA-256 del contenido y payload, firma Ed25519, huella de clave pública, relaciones con padres y digest, federaciones F1–F7, runtime lógico, política y madurez declarada, evaluación semántica separada, verificación de genealogía, raíz Merkle determinista y proyección de entrada para BookPI.
+`lib/toip/v0_3.ts` ofrece registros canónicos versionados, hash SHA-256 del contenido y payload, firma Ed25519, huella de clave pública, relaciones con padres y digest, federaciones F1–F7, runtime lógico, política y madurez declarada, evaluación semántica separada, verificación de genealogía, raíz Merkle determinista, proyección BookPI y puente que verifica la firma/contenido antes de registrar en el adaptador BookPI. También incluye `POST /api/v1/toip/verify`, un verificador criptográfico sin persistencia.
 
 ## Límites de confianza
 
