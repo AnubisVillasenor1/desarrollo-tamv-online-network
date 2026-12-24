@@ -124,7 +124,7 @@ export async function runCognitiveDecision(
   }
 
   if (input.noul) {
-    const model = input.noul.supportProbability === undefined ? inference?.noulSupportProbability : undefined;
+    const model = input.noul.supportProbability == null ? inference?.noulSupportProbability : undefined;
     const r = evaluateNoul(model === undefined ? input.noul : { ...input.noul, supportProbability: model });
     if (r.ok) { noul = r.value; sources.noul = model === undefined ? "caller" : "model"; } else errors.push(`noul:${r.code}`);
   }
