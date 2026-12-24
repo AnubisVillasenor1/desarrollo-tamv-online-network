@@ -18,13 +18,13 @@ test("F1 valida el sobre de credencial sin afirmar autenticidad criptográfica",
 
 test("F2 deniega por defecto permisos de moderación y administración a miembros", () => {
   const denied = executeFederationDomainOperation("F2", {
-    operation: "policy.evaluate", actorRole: "member", action: "manage.federation", resourceVisibility: "restricted",
-  });
+    operation: "policy.evaluate", action: "manage.federation", resourceVisibility: "restricted",
+  }, { actorRole: "member" });
   assert.equal(denied.decision, "deny");
   assert.equal(denied.failClosed, true);
   const allowed = executeFederationDomainOperation("F2", {
-    operation: "policy.evaluate", actorRole: "admin", action: "manage.federation", resourceVisibility: "restricted",
-  });
+    operation: "policy.evaluate", action: "manage.federation", resourceVisibility: "restricted",
+  }, { actorRole: "admin" });
   assert.equal(allowed.decision, "allow");
 });
 
@@ -77,8 +77,8 @@ test("el contrato rechaza campos desconocidos, tamaños excesivos y códigos inv
   assert.equal(isFederationCode("F7"), true);
   assert.equal(isFederationCode("F8"), false);
   assert.throws(() => executeFederationDomainOperation("F2", {
-    operation: "policy.evaluate", actorRole: "admin", action: "manage.federation",
-    resourceVisibility: "restricted", bypass: true,
+    operation: "policy.evaluate", action: "manage.federation",
+    resourceVisibility: "restricted", actorRole: "admin", bypass: true,
   }), (error) => error instanceof DomainOperationError && error.code === "DOMAIN_INPUT_INVALID");
   assert.throws(() => executeFederationDomainOperation("F4", {
     operation: "knowledge.digest", documentId: "doc:alpha", sourceUri: "https://example.org/paper",
