@@ -32,7 +32,7 @@ export class DomainOperationError extends Error {
 }
 
 function recordHash(value: unknown): string {
-  return digest(JSON.stringify(value));
+  return digest(JSON.stringify(value) ?? "null");
 }
 
 export function executeFederationDomainOperation(code: FederationCode, rawInput: unknown, context: { actorRole?: string } = {}) {
