@@ -37,6 +37,8 @@ test("cada dominio tiene una operación explícita y F5 conserva la compuerta go
   assert.match(operations, /failClosed: true/);
   assert.match(operations, /settlementCreated: false/);
   assert.match(runtime, /domain\.operation\.completed/);
+  assert.match(runtime, /domain\.operation\.rejected/);
+  assert.match(route, /outcome: "rejected"/);
   assert.match(runtime, /rawPayloadStored: false/);
   assert.match(runtime, /appendFederationEvent/);
   assert.match(operations, /verified: false/);
