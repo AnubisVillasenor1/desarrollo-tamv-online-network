@@ -1,0 +1,423 @@
+/* TOIP 0.2 — verificación pública de procedencia */
+
+.toip-page-section {
+  border-top: 1px solid rgba(23, 43, 61, 0.12);
+}
+
+.toip-notice {
+  align-items: flex-start;
+  margin-bottom: 26px;
+}
+
+.toip-notice svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--copper-dark);
+}
+
+.toip-notice strong {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.toip-notice p {
+  margin: 0;
+  color: var(--muted-ink);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.toip-principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-bottom: 34px;
+  border: 1px solid rgba(23, 43, 61, 0.14);
+  background: rgba(23, 43, 61, 0.14);
+}
+
+.toip-principles article {
+  padding: 22px 20px;
+  background: var(--paper);
+}
+
+.toip-principles svg {
+  width: 18px;
+  height: 18px;
+  color: var(--copper-dark);
+}
+
+.toip-principles h2 {
+  margin: 14px 0 8px;
+  color: var(--navy);
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.toip-principles p {
+  margin: 0;
+  color: var(--muted-ink);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.toip-section-head {
+  max-width: 760px;
+  margin-bottom: 26px;
+}
+
+.toip-section-head-gap {
+  margin-top: 46px;
+}
+
+.toip-section-head h2 {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+}
+
+.toip-section-head p:not(.eyebrow) {
+  margin: 0;
+  color: var(--muted-ink);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.toip-verifier {
+  display: grid;
+  gap: 18px;
+}
+
+.toip-panel {
+  border: 1px solid rgba(23, 43, 61, 0.16);
+  background: var(--paper);
+}
+
+.toip-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(23, 43, 61, 0.12);
+}
+
+.toip-panel-head h3 {
+  margin: 0;
+  color: var(--navy);
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.toip-panel-head p {
+  margin: 4px 0 0;
+  color: var(--muted-ink);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.toip-panel-body {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 20px;
+}
+
+.toip-field {
+  display: grid;
+  gap: 6px;
+}
+
+.toip-field label {
+  color: var(--muted-ink);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.toip-field textarea,
+.toip-field input,
+.toip-field select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(23, 43, 61, 0.22);
+  background: #fbf9f4;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.toip-field textarea {
+  min-height: 148px;
+  resize: vertical;
+}
+
+.toip-field textarea:focus-visible,
+.toip-field input:focus-visible,
+.toip-field select:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: -2px;
+}
+
+.toip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.toip-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: 1px solid var(--navy);
+  background: var(--navy);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.toip-button:hover:not(:disabled) {
+  border-color: var(--copper-dark);
+  background: var(--copper-dark);
+}
+
+.toip-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.toip-button-ghost {
+  border-color: rgba(23, 43, 61, 0.28);
+  background: transparent;
+  color: var(--navy);
+}
+
+.toip-button-ghost:hover:not(:disabled) {
+  border-color: var(--copper-dark);
+  background: transparent;
+  color: var(--copper-dark);
+}
+
+.toip-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.toip-spin {
+  animation: toip-spin 0.9s linear infinite;
+}
+
+@keyframes toip-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.toip-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 2px solid #9b2c2c;
+  background: #fbf1ef;
+  color: #6f1d1d;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.toip-error svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+}
+
+.toip-result {
+  display: grid;
+  gap: 16px;
+}
+
+.toip-stamp {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid rgba(23, 43, 61, 0.16);
+  border-left: 3px solid var(--muted-ink);
+  background: #fffefa;
+}
+
+.toip-stamp span {
+  color: var(--muted-ink);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.toip-stamp strong {
+  font-family: var(--serif);
+  font-size: clamp(24px, 3vw, 33px);
+  font-weight: 400;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.toip-stamp p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.toip-stamp code {
+  color: var(--muted-ink);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.toip-stamp-valid {
+  border-left-color: #2f6b45;
+}
+
+.toip-stamp-warn {
+  border-left-color: var(--copper-dark);
+}
+
+.toip-stamp-invalid {
+  border-left-color: #9b2c2c;
+}
+
+.toip-chain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1px;
+  border: 1px solid rgba(23, 43, 61, 0.14);
+  background: rgba(23, 43, 61, 0.14);
+}
+
+.toip-chain li {
+  display: grid;
+  gap: 3px;
+  padding: 12px 16px;
+  background: #fbf9f4;
+}
+
+.toip-chain span {
+  color: var(--muted-ink);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.toip-chain code {
+  color: var(--ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.toip-json {
+  border: 1px solid rgba(23, 43, 61, 0.14);
+  background: #fbf9f4;
+}
+
+.toip-json summary {
+  padding: 11px 16px;
+  color: var(--navy);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.toip-json pre {
+  margin: 0;
+  padding: 0 16px 16px;
+  overflow-x: auto;
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.toip-endpoints {
+  display: grid;
+  gap: 1px;
+  border: 1px solid rgba(23, 43, 61, 0.14);
+  background: rgba(23, 43, 61, 0.14);
+}
+
+.toip-endpoint {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 14px;
+  padding: 13px 16px;
+  background: var(--paper);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.toip-endpoint strong {
+  color: var(--copper-dark);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.toip-endpoint code {
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.toip-endpoint p {
+  margin: 0;
+  color: var(--muted-ink);
+}
+
+.toip-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.toip-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid rgba(23, 43, 61, 0.22);
+  color: var(--navy);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.toip-links a:hover {
+  border-color: var(--copper-dark);
+  color: var(--copper-dark);
+}
+
+@media (max-width: 860px) {
+  .toip-principles {
+    grid-template-columns: 1fr;
+  }
+
+  .toip-endpoint {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

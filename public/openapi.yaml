@@ -45,6 +45,12 @@ tags:
     description: Public, read-only community forum listings and attachment downloads. Posting, replying and reporting require a session and are outside this contract.
   - name: TAMV Pass
     description: Public issuer metadata and offline consumer verification of locally signed tokens.
+  - name: TOIP
+    description: >-
+      TAMV Origin Integrity Protocol 0.2: append-only provenance log, inclusion
+      proofs, signed checkpoints and content verification. A verification result
+      describes what the local log records; it is not a certification of
+      authorship, truth or legal validity.
 paths:
   /api/v1/research/topics:
     get:
@@ -1847,6 +1853,243 @@ paths:
           description: Public rate limit exceeded.
         "503":
           description: The directory is unavailable because its table could not be read.
+  /api/v1/toip/health:
+    get:
+      operationId: getToipHealth
+      tags: [TOIP]
+      summary: TOIP runtime and persistence status
+      description: >-
+        Reports protocol version, number of log entries, persistence backend and
+        operator key mode. In production a missing database or operator key
+        returns 503 instead of silently falling back to ephemeral state.
+      responses:
+        "200":
+          description: Runtime status of the local TOIP log.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Content-Type-Options:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToipHealth"
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: TOIP persistence or operator key is not configured.
+  /api/v1/toip/verify:
+    post:
+      operationId: verifyContentToip
+      tags: [TOIP]
+      summary: Verify content provenance against the TOIP log
+      description: >-
+        Stateless lookup of content in the local provenance log. Returns one of
+        VERIFIED_PRIMARY, VERIFIED_DERIVED, CONTESTED_ORIGIN,
+        AUTHORITY_CLAIM_REJECTED, PROVENANCE_UNACCREDITED or INVALID_RECORD with
+        the record lineage. It never asserts authorship.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                content: { type: string, maxLength: 5242880 }
+                content_b64: { type: string, maxLength: 6990508 }
+                claimed_classification: { type: string, enum: [PRIMARY, DERIVED] }
+      responses:
+        "200":
+          description: Content verification result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToipVerification"
+        "400":
+          description: Invalid payload or malformed content.
+        "413":
+          description: Content exceeds 5 MiB.
+        "422":
+          description: The request violates a TOIP protocol rule.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: TOIP persistence is not configured.
+  /api/v1/toip/records:
+    post:
+      operationId: submitToipRecord
+      tags: [TOIP]
+      summary: Append a signed TOIP record (operator only)
+      description: >-
+        Requires a moderator session and a same-origin request. Validates the
+        issuer registration, Ed25519 signature, payload rules and lineage before
+        appending. Returns 201 with the log receipt.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [record]
+              properties:
+                record: { type: object }
+                content_b64: { type: string, maxLength: 6990508 }
+      responses:
+        "201":
+          description: Record appended to the log.
+        "400":
+          description: Invalid payload.
+        "403":
+          description: Operator role or same-origin request required.
+        "422":
+          description: The record violates a TOIP protocol rule.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: TOIP persistence or authentication is not configured.
+  /api/v1/toip/issuers:
+    post:
+      operationId: registerToipIssuer
+      tags: [TOIP]
+      summary: Register an issuer public key (operator only)
+      description: >-
+        Requires a moderator session and a same-origin request. The key is stored
+        as SELF_REGISTERED with the derived key_id; it is not accredited.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [issuer_id, public_key]
+              properties:
+                issuer_id: { type: string, maxLength: 200 }
+                public_key: { type: string, description: raw Ed25519 public key in base64 }
+      responses:
+        "201":
+          description: Issuer registered.
+        "400":
+          description: Invalid issuer payload.
+        "403":
+          description: Operator role or same-origin request required.
+        "422":
+          description: The key is already registered to another issuer.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: TOIP persistence or authentication is not configured.
+  /api/v1/toip/records/{id}:
+    get:
+      operationId: getToipRecord
+      tags: [TOIP]
+      summary: Retrieve a TOIP record and its log position
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 200 }
+      responses:
+        "200":
+          description: Record envelope, record hash, log sequence and content presence.
+        "400":
+          description: Invalid record id.
+        "404":
+          description: Record not found.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: TOIP persistence is not configured.
+  /api/v1/toip/records/{id}/proof:
+    get:
+      operationId: getToipInclusionProof
+      tags: [TOIP]
+      summary: Merkle inclusion proof for a TOIP record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 200 }
+      responses:
+        "200":
+          description: Audit path, leaf index, tree size and root hash.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToipInclusionProof"
+        "400":
+          description: Invalid record id.
+        "404":
+          description: Record not found.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: TOIP persistence is not configured.
+  /api/v1/toip/lineage/{id}:
+    get:
+      operationId: getToipLineage
+      tags: [TOIP]
+      summary: Document lineage graph for a TOIP record
+      description: >-
+        Walks DERIVED parents up to PRIMARY roots and re-verifies every
+        signature and record hash. Returns LINEAGE_VALID, LINEAGE_BROKEN or
+        NOT_FOUND (HTTP 404).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 200 }
+      responses:
+        "200":
+          description: Lineage status, roots and chain.
+        "400":
+          description: Invalid record id.
+        "404":
+          description: Record not found.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: TOIP persistence is not configured.
+  /api/v1/toip/log/checkpoint:
+    get:
+      operationId: getToipCheckpoint
+      tags: [TOIP]
+      summary: Signed checkpoint of the current TOIP log tree
+      description: >-
+        Signs tree_size, root_hash and timestamp with the log operator key. With
+        `anchor=1` it also requests an anchor receipt from the configured
+        adapter; the simulated development anchor is labelled as such.
+      parameters:
+        - name: anchor
+          in: query
+          schema: { type: string, enum: ["1"] }
+      responses:
+        "200":
+          description: Signed checkpoint record, optionally with anchor_receipt.
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: TOIP persistence or the operator key is not configured.
+  /api/v1/toip/log/integrity:
+    get:
+      operationId: getToipIntegrity
+      tags: [TOIP]
+      summary: Recompute hash chain, signatures and sequence of the TOIP log
+      responses:
+        "200":
+          description: Integrity report with entries count and problems list.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToipIntegrity"
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: TOIP persistence is not configured.
 components:
   responses:
     ApiError:
@@ -2789,4 +3032,87 @@ components:
         report:
           $ref: "#/components/schemas/StandardReport"
         note: { type: string }
+    ToipHealth:
+      type: object
+      additionalProperties: false
+      required: [status, protocol, entries, persistence, operator, bookpi, anchor]
+      properties:
+        status: { type: string, const: ok }
+        protocol: { type: string, const: "0.2" }
+        entries: { type: integer, minimum: 0 }
+        persistence: { type: string, enum: [postgres, memory] }
+        operator: { type: string, enum: [configured, ephemeral] }
+        bookpi: { type: string, enum: [postgres, unavailable] }
+        anchor: { type: string }
+    ToipLineageNode:
+      type: object
+      additionalProperties: false
+      required: [record_id, depth, classification, authority, issuer, signature_valid]
+      properties:
+        record_id: { type: string }
+        depth: { type: integer, minimum: 0 }
+        classification: { type: [string, "null"] }
+        authority: { type: [string, "null"] }
+        issuer: { type: string }
+        signature_valid: { type: boolean }
+    ToipLineage:
+      type: object
+      additionalProperties: false
+      required: [status, record_id]
+      properties:
+        status: { type: string, enum: [LINEAGE_VALID, LINEAGE_BROKEN, NOT_FOUND] }
+        record_id: { type: string }
+        roots:
+          type: array
+          items: { type: string }
+        chain:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToipLineageNode"
+    ToipVerification:
+      type: object
+      additionalProperties: false
+      required: [status, explanation, content_sha256, record_id]
+      properties:
+        status:
+          type: string
+          enum:
+            - VERIFIED_PRIMARY
+            - VERIFIED_DERIVED
+            - CONTESTED_ORIGIN
+            - AUTHORITY_CLAIM_REJECTED
+            - PROVENANCE_UNACCREDITED
+            - INVALID_RECORD
+        explanation: { type: string }
+        content_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        record_id: { type: [string, "null"] }
+        lineage:
+          $ref: "#/components/schemas/ToipLineage"
+        candidate_primaries:
+          type: array
+          items: { type: string }
+        note: { type: string }
+    ToipInclusionProof:
+      type: object
+      additionalProperties: false
+      required: [record_id, leaf_index, tree_size, record_hash, audit_path, root_hash]
+      properties:
+        record_id: { type: string }
+        leaf_index: { type: integer, minimum: 0 }
+        tree_size: { type: integer, minimum: 1 }
+        record_hash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        audit_path:
+          type: array
+          items: { type: string, pattern: "^[a-f0-9]{64}$" }
+        root_hash: { type: string, pattern: "^[a-f0-9]{64}$" }
+    ToipIntegrity:
+      type: object
+      additionalProperties: false
+      required: [ok, entries, problems]
+      properties:
+        ok: { type: boolean }
+        entries: { type: integer, minimum: 0 }
+        problems:
+          type: array
+          items: { type: string }
 

@@ -32,6 +32,7 @@ export const discoveryNavigation: NavigationLink[] = [
   { href: "/ecosistema", labelEs: "Ecosistema", labelEn: "Ecosystem" },
   { href: "/desarrolladores", labelEs: "Desarrolladores", labelEn: "Developers" },
   { href: "/estandar", labelEs: "Estándar", labelEn: "Standard" },
+  { href: "/toip", labelEs: "TOIP · procedencia", labelEn: "TOIP · provenance" },
   { href: "/membresias", labelEs: "Membresías", labelEn: "Memberships" },
   { href: "/institucionalizacion", labelEs: "Institucionalización", labelEn: "Institutional pathway" },
   { href: "/gobernanza", labelEs: "Gobernanza", labelEn: "Governance" },
