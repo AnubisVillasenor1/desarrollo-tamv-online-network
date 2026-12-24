@@ -96,7 +96,7 @@ function verifyToipEnvelope(record: unknown): ToipVerification {
       typeof record.recordDigest !== "string" || !hex64.test(record.recordDigest)) return { valid: false, code: "INVALID_SHAPE" };
   const r = record as ToipSignedRecord;
   if (payloadDigest(r.payload) !== r.recordDigest) return { valid: false, code: "RECORD_DIGEST_MISMATCH" };
-  if (keyFingerprint(r.publicKey) !== r.keyFingerprint) return { valid: false, code: "KEY_FINGERPRINT_MISMATCH" };
+  if (toipKeyFingerprint(r.publicKey) !== r.keyFingerprint) return { valid: false, code: "KEY_FINGERPRINT_MISMATCH" };
   try {
     const key = createPublicKey({ key: Buffer.from(r.publicKey, "base64"), format: "der", type: "spki" });
     const valid = key.asymmetricKeyType === "ed25519" && verifyBytes(null, Buffer.from(canonicalJson({ domain: "tamv.toip.signature.v0.3", digest: r.recordDigest })), key, Buffer.from(r.signature, "base64"));
