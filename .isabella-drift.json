@@ -15,6 +15,6 @@
     "__pycache__",
     ".turbo"
   ],
-  "generatedAt": "2026-12-23T17:29:03.642Z",
+  "generatedAt": "2026-12-24T14:09:44.388Z",
   "generatedBy": "scripts/check-isabella-drift.mjs --update"
 }

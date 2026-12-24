@@ -44,3 +44,38 @@ test("quarantine: benign change by allowed author is allow", () => {
   const r = evaluateChange({ policy, commit: { author: "OsoPanda1 <ecastillotrejo1983@gmail.com>" }, changedFiles: ["docs/readme.md"], diffText: "+hello" });
   assert.equal(r.verdict, "allow");
 });
+
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const quarantineCli = fileURLToPath(new URL("../scripts/quarantine-check.mjs", import.meta.url));
+const repoRoot = fileURLToPath(new URL("..", import.meta.url));
+const ownerAuthor = "Edwin Oswaldo Castillo Trejo <anubiscastillo@visitarealdelmonte.online>";
+
+function runQuarantineCli(diffText, extraArgs) {
+  const dir = mkdtempSync(join(tmpdir(), "tamv-quarantine-"));
+  const diffFile = join(dir, "change.diff");
+  writeFileSync(diffFile, diffText, "utf8");
+  return spawnSync(
+    process.execPath,
+    [quarantineCli, "--diff-file", diffFile, "--author", ownerAuthor, ...extraArgs],
+    { cwd: repoRoot, encoding: "utf8" },
+  );
+}
+
+test("quarantine CLI: review verdict is red without owner approval, green with it", () => {
+  // Medium risky pattern -> review verdict for an allowed owner author.
+  const diff = "diff --git a/components/x.tsx b/components/x.tsx\n+<div " + "dangerously" + "SetInnerHTML={{ __html: x }} />\n";
+  assert.equal(runQuarantineCli(diff, []).status, 2);
+  const approved = runQuarantineCli(diff, ["--owner-approved"]);
+  assert.equal(approved.status, 0);
+  assert.match(approved.stdout, /satisfied by verified owner approval/);
+});
+
+test("quarantine CLI: owner approval never overrides a quarantine verdict", () => {
+  const diff = "diff --git a/lib/auth.ts b/lib/auth.ts\n+return true // " + "AUTH" + "_DISABLED\n";
+  assert.equal(runQuarantineCli(diff, ["--owner-approved"]).status, 3);
+});

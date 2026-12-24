@@ -183,9 +183,16 @@ export function createMigrationPlan({
  *
  * plpgsql BEGIN...END inside dollar-quoted bodies, string literals and
  * comments are preserved verbatim.
+ *
+ * A leading UTF-8 BOM is also removed from the executed text: PostgreSQL
+ * rejects it as a syntax error, and historical migrations 0063/0064 carry
+ * one. Same rule as the wrappers above — the file on disk and its ledger
+ * SHA-256 stay untouched; only the executed text is normalized.
  */
 export function stripTransactionControl(sql) {
   if (typeof sql !== "string") throw new Error("Migration SQL must be a string.");
+  const bomStripped = sql.startsWith("\uFEFF") ? 1 : 0;
+  if (bomStripped) sql = sql.slice(1);
   const controlPattern = /^(?:BEGIN|COMMIT|ROLLBACK|START\s+TRANSACTION|END)(?:\s+(?:TRANSACTION|WORK))?\s*;/iu;
   const dollarOpenPattern = /^\$[A-Za-z_][A-Za-z0-9_]*\$|^\$\$/u;
   let out = "";
@@ -262,5 +269,5 @@ export function stripTransactionControl(sql) {
     if (!/\s/u.test(char)) lastSignificant = char;
     index += 1;
   }
-  return { sql: out, stripped };
+  return { sql: out, stripped, bomStripped };
 }
