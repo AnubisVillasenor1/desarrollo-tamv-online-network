@@ -147,6 +147,8 @@ export async function recordFederationDomainOperation(input: {
   operation: string;
   request: Record<string, unknown>;
   result: Record<string, unknown>;
+  outcome?: "completed" | "rejected";
+  errorCode?: string;
 }) {
   if (!isFederationCode(input.federationCode) ||
       !input.actorUserId.trim() ||
@@ -169,7 +171,7 @@ export async function recordFederationDomainOperation(input: {
     const receipt = await appendFederationEvent(
       client,
       input.federationCode,
-      "domain.operation.completed",
+      input.outcome === "rejected" ? "domain.operation.rejected" : "domain.operation.completed",
       "user",
       input.actorUserId,
       {
@@ -177,6 +179,8 @@ export async function recordFederationDomainOperation(input: {
         operation: input.operation,
         requestSha256,
         resultSha256,
+        outcome: input.outcome ?? "completed",
+        errorCode: input.errorCode ?? null,
         rawPayloadStored: false,
       },
     );
