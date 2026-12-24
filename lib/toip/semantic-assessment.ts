@@ -1,9 +1,7 @@
-import { createHash, createPrivateKey, createPublicKey, sign as signBytes, verify as verifyBytes } from "node:crypto";
+import { createPrivateKey, createPublicKey, sign as signBytes, verify as verifyBytes } from "node:crypto";
 import { canonicalJson } from "../governance/canonical-json.ts";
-import { verifyToipRecord, type ToipSignedRecord, type ToipSemanticStatus } from "./v0_3.ts";
+import { toipKeyFingerprint, toipSha256, verifyToipRecord, type ToipSignedRecord, type ToipSemanticStatus } from "./v0_3.ts";
 
-const digest = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
-const fingerprint = (key: string) => createHash("sha256").update(Buffer.from(key, "base64")).digest("hex");
 const hex64 = /^[a-f0-9]{64}$/;
 const base64 = /^[A-Za-z0-9+/]+={0,2}$/;
 const statuses = new Set<ToipSemanticStatus>(["preserved","indeterminate","modified","contradicted","omitted"]);
@@ -66,7 +64,7 @@ export function createIndependentSemanticAssessment(input: {
   const keyPairProbe = Buffer.from("tamv.toip.semantic-assessor.key-pair-check.v1");
   if (!verifyBytes(null, keyPairProbe, publicKey, signBytes(null, keyPairProbe, privateKey))) throw new TypeError("Semantic assessor public and private keys do not match");
   const publicKeyDer = publicKey.export({ type: "spki", format: "der" }).toString("base64");
-  const assessorKeyFingerprint = fingerprint(publicKeyDer);
+  const assessorKeyFingerprint = toipKeyFingerprint(publicKeyDer);
   if (assessorKeyFingerprint === input.record.keyFingerprint || input.assessor === input.record.payload.issuer) {
     throw new TypeError("Semantic assessor must be distinct from the record issuer key and identity");
   }
@@ -75,8 +73,8 @@ export function createIndependentSemanticAssessment(input: {
       input.evidenceRefs.some(x => typeof x !== "string" || !x.trim() || x.length > 500)) {
     throw new TypeError("Independent semantic assessment requires evidence references");
   }
-  const sourceContentDigest = digest(input.sourceContent);
-  const evaluatedContentDigest = digest(input.evaluatedContent);
+  const sourceContentDigest = toipSha256(input.sourceContent);
+  const evaluatedContentDigest = toipSha256(input.evaluatedContent);
   if (input.status === "preserved" && sourceContentDigest !== evaluatedContentDigest) {
     throw new TypeError("A preserved assessment requires identical source and evaluated content digests");
   }
@@ -112,14 +110,14 @@ export function verifyIndependentSemanticAssessment(
   if (!record.payload.parents.some(parent => parent.recordId === sourceRecord.payload.recordId && parent.digest === sourceRecord.recordDigest && parent.relation === "derived_from")) return { valid: false, code: "SOURCE_RECORD_MISMATCH" };
   if (!verifyToipRecord(record, evaluatedContent).valid) return { valid: false, code: "CONTENT_DIGEST_MISMATCH" };
   if (value.assessorKeyFingerprint === record.keyFingerprint || value.assessor === record.payload.issuer) return { valid: false, code: "ASSESSOR_NOT_INDEPENDENT" };
-  if (digest(sourceContent) !== value.sourceContentDigest || digest(evaluatedContent) !== value.evaluatedContentDigest ||
-      digest(evaluatedContent) !== record.payload.contentDigest.value ||
+  if (toipSha256(sourceContent) !== value.sourceContentDigest || toipSha256(evaluatedContent) !== value.evaluatedContentDigest ||
+      toipSha256(evaluatedContent) !== record.payload.contentDigest.value ||
       (value.status === "preserved" && value.sourceContentDigest !== value.evaluatedContentDigest)) {
     return { valid: false, code: "CONTENT_DIGEST_MISMATCH" };
   }
   try {
     const key = createPublicKey({ key: Buffer.from(value.publicKey, "base64"), format: "der", type: "spki" });
-    if (key.asymmetricKeyType !== "ed25519" || fingerprint(value.publicKey) !== value.assessorKeyFingerprint) return { valid: false, code: "INVALID_ASSESSMENT" };
+    if (key.asymmetricKeyType !== "ed25519" || toipKeyFingerprint(value.publicKey) !== value.assessorKeyFingerprint) return { valid: false, code: "INVALID_ASSESSMENT" };
     const valid = verifyBytes(null, Buffer.from(canonicalJson({ domain: "tamv.toip.semantic-assessment.v1", assessment: unsigned })), key, Buffer.from(signature, "base64"));
     return valid ? { valid: true, assessorKeyFingerprint: value.assessorKeyFingerprint } : { valid: false, code: "SIGNATURE_INVALID" };
   } catch { return { valid: false, code: "SIGNATURE_INVALID" }; }
