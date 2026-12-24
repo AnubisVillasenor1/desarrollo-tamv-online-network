@@ -51,14 +51,14 @@ El software original se ofrece bajo Apache-2.0. La documentación propia usa CC 
 ## Estado funcional según el registro versionado
 
 <!-- functional-status:start -->
-Corte documental 2026-12-23. **55 funciones registradas**: 41 construidas según el inventario (**75 %**), de ellas 8 comprobadas en un servidor local (**15 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
+Corte documental 2026-12-23. **56 funciones registradas**: 41 construidas según el inventario (**73 %**), de ellas 8 comprobadas en un servidor local (**14 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
 
 | Estado | Funciones | % del inventario |
 |---|---:|---:|
-| Comprobada en un servidor local | 8 | 15 % |
+| Comprobada en un servidor local | 8 | 14 % |
 | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 16 | 29 % |
-| Implementada, requiere configurar un servicio externo | 17 | 31 % |
-| Parcial | 7 | 13 % |
+| Implementada, requiere configurar un servicio externo | 17 | 30 % |
+| Parcial | 8 | 14 % |
 | No implementada | 7 | 13 % |
 
 | Área | Función | Estado | Evidencia |
@@ -118,6 +118,7 @@ Corte documental 2026-12-23. **55 funciones registradas**: 41 construidas según
 | Infraestructura | Instantánea del orquestador (configuración IA, evidencia federada, economía) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/operations/orchestrator-snapshot.ts; app/api/v1/observability/orchestrator; tests/orchestrator-snapshot.test.mjs` |
 | Conocimiento | Atlas Cognitivo: hipergrafo interactivo y simulación de escenarios 2026–2050 | Parcial | `app/atlas-cognitivo/page.tsx; components/knowledge/atlas-cognitivo-client.tsx; PR #85` |
 | Federaciones | F1–F7: contratos de operación de dominio con validación de entrada y límites explícitos | Parcial | `lib/federation/domain-operations.ts; app/api/v1/federation/domains/[code]/operations/route.ts; tests/federation-domain-operations.test.mjs; tests/federation-domain-route-contract.test.mjs` |
+| Federaciones | F1–F7: verificación del ledger append-only y detección de manipulación | Parcial | `lib/federation/event-ledger.ts; lib/federation/heptafederation-runtime.ts; app/api/v1/federation/domains/[code]/audit/verify/route.ts; tests/federation-event-ledger.test.mjs` |
 <!-- functional-status:end -->
 
 <!-- /coderabbit-ai-generated:v1 -->
