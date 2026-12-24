@@ -6,3 +6,4 @@ export * from "./engine.ts";
 export * from "./bookpi-adapter.ts";
 export * from "./tina-router.ts";
 export * from "./capabilities.ts";
+export * from "./llama-provider.ts";
