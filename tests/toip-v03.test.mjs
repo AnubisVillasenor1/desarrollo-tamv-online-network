@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { createToipRecord, generateToipEd25519KeyPair, verifyToipRecord, verifyToipGenealogy, toipMerkleRoot, toipRecordToBookpiInput } from "../lib/toip/v0_3.ts";
 import { registerVerifiedToipRecordInBookpi } from "../lib/toip/bookpi-bridge.ts";
@@ -7,6 +8,25 @@ class MemoryStore { records = new Map(); async get(id) { return this.records.get
 const keys = generateToipEd25519KeyPair();
 const root = () => createToipRecord({ recordId:"doc:origin-1", kind:"primary", issuer:"tamv:key-1", content:"Fuente primaria TAMV", createdAt:"2026-12-24T00:00:00Z", policyVersion:"PNSAO-0.3", maturity:"TESTED", federationId:"F7", privateKeyPem:keys.privateKeyPem, publicKeyPem:keys.publicKeyPem });
 test("Ed25519 signature and SHA-256 content integrity verify", () => { const r=root(); assert.equal(verifyToipRecord(r,"Fuente primaria TAMV").valid,true); assert.deepEqual(verifyToipRecord(r,"contenido alterado"),{valid:false,code:"CONTENT_DIGEST_MISMATCH"}); assert.equal(verifyToipRecord({...r,payload:{...r.payload,issuer:"forged"}},"Fuente primaria TAMV").valid,false); });
+test("tampered signature and substituted public key are rejected", () => {
+ const r = root();
+ assert.deepEqual(verifyToipRecord({ ...r, signature: "AAAA" }, "Fuente primaria TAMV"), { valid: false, code: "SIGNATURE_INVALID" });
+ const other = generateToipEd25519KeyPair();
+ const substitutedKey = Buffer.from(other.publicKeyPem.replace(/-----[^-]+-----/g, "").replace(/\s/g, ""), "base64").toString("base64");
+ const fingerprint = createHash("sha256").update(Buffer.from(substitutedKey, "base64")).digest("hex");
+ assert.deepEqual(verifyToipRecord({ ...r, publicKey: substitutedKey, keyFingerprint: fingerprint }, "Fuente primaria TAMV"), { valid: false, code: "SIGNATURE_INVALID" });
+});
+test("genealogy rejects a tampered record even when parent links still look consistent", () => {
+ const p = root();
+ const child = createToipRecord({ recordId:"doc:child-signed", kind:"derived", issuer:"tamv:key-1", content:"Resumen", createdAt:"2026-12-24T00:01:00Z", parents:[{recordId:p.payload.recordId,digest:p.recordDigest,relation:"derived_from"}], policyVersion:"PNSAO-0.3", maturity:"TESTED", federationId:"F2", privateKeyPem:keys.privateKeyPem, publicKeyPem:keys.publicKeyPem });
+ const forged = { ...child, payload: { ...child.payload, issuer: "tamv:forged-issuer" } };
+ const result = verifyToipGenealogy([p, forged]);
+ assert.equal(result.valid, false);
+ assert.ok(result.errors.some(error => error.startsWith("invalid_record:doc:child-signed:RECORD_DIGEST_MISMATCH")));
+});
+test("semantic assessments require assessor and evidence references", () => {
+ assert.throws(() => createToipRecord({ recordId:"doc:semantic-invalid", kind:"primary", issuer:"tamv:key-1", content:"source", createdAt:"2026-12-24T00:00:00Z", policyVersion:"PNSAO-0.3", maturity:"IMPLEMENTED", semanticAssessment:{status:"preserved",assessor:"reviewer",evidenceRefs:[]}, privateKeyPem:keys.privateKeyPem, publicKeyPem:keys.publicKeyPem }), /Invalid TOIP/);
+});
 test("primary records cannot have parents and derived records require parents", () => {
  assert.throws(()=>createToipRecord({recordId:"doc:bad",kind:"primary",issuer:"x",content:"x",createdAt:"2026-12-24T00:00:00Z",parents:[{recordId:"parent",digest:"a".repeat(64),relation:"derived_from"}],policyVersion:"p1",maturity:"IMPLEMENTED",privateKeyPem:keys.privateKeyPem,publicKeyPem:keys.publicKeyPem}),/Invalid TOIP/);
  assert.throws(()=>createToipRecord({recordId:"doc:bad-derived",kind:"derived",issuer:"x",content:"x",createdAt:"2026-12-24T00:00:00Z",policyVersion:"p1",maturity:"IMPLEMENTED",privateKeyPem:keys.privateKeyPem,publicKeyPem:keys.publicKeyPem}),/Invalid TOIP/);
