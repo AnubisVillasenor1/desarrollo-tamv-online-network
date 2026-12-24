@@ -11,6 +11,8 @@ const registry = parseFederationRegistry(JSON.parse(read("config/federations/reg
 const route = read("app/api/v1/federation/domains/[code]/operations/route.ts");
 const operations = read("lib/federation/domain-operations.ts");
 const runtime = read("lib/federation/heptafederation-runtime.ts");
+const verifyRoute = read("app/api/v1/federation/domains/[code]/audit/verify/route.ts");
+const eventLedger = read("lib/federation/event-ledger.ts");
 
 test("el contrato operativo F1-F7 está registrado y limitado a sesión autenticada", () => {
   const contract = registry.sharedContracts.routes.find((item) =>
@@ -49,4 +51,17 @@ test("el contrato no afirma persistencia ni ejecución de cómputo inexistentes"
   assert.match(operations, /indexUpdated: false/);
   assert.match(operations, /persisted: false/);
   assert.match(operations, /settlementCreated: false/);
+});
+
+test("la verificación del ledger es admin-only, de solo lectura y detecta manipulación", () => {
+  const contract = registry.sharedContracts.routes.find((item) =>
+    item.method === "GET" && item.path === "/api/v1/federation/domains/{code}/audit/verify");
+  assert.ok(contract);
+  assert.equal(contract.auth, "admin");
+  assert.deepEqual(contract.appliesTo, ["F1", "F2", "F3", "F4", "F5", "F6", "F7"]);
+  assert.match(verifyRoute, /requireFederationAdmin/);
+  assert.match(verifyRoute, /verifyFederationEventLedger/);
+  assert.match(eventLedger, /PAYLOAD_DIGEST_MISMATCH/);
+  assert.match(eventLedger, /EVENT_DIGEST_MISMATCH/);
+  assert.match(eventLedger, /LEDGER_HEAD_MISMATCH/);
 });
