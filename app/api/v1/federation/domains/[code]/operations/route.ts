@@ -19,7 +19,7 @@ export async function POST(request: Request, context: { params: Promise<{ code: 
   const input = await readFederationJson(request, 16 * 1024);
   if (input instanceof Response) return input;
   try {
-    const data = executeFederationDomainOperation(rawCode, input);
+    const data = executeFederationDomainOperation(rawCode, input, { actorRole: actor.role });
     return NextResponse.json({ success: true, data }, { status: 200, headers: FEDERATION_NO_STORE });
   } catch (error) {
     if (error instanceof DomainOperationError) {
