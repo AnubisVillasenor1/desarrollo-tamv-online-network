@@ -21,7 +21,7 @@ export type BookpiEvidenceRecord = z.output<typeof EvidenceInputSchema> & {
 
 export type EvidenceResult<T> =
   | { ok: true; value: T }
-  | { ok: false; code: "EVIDENCE_INVALID" | "EVIDENCE_NOT_FOUND" | "EVIDENCE_ID_CONFLICT" | "EVIDENCE_DIGEST_MISMATCH" };
+  | { ok: false; code: "EVIDENCE_INVALID" | "EVIDENCE_NOT_FOUND" | "EVIDENCE_ID_CONFLICT" | "EVIDENCE_DIGEST_MISMATCH" | "EVIDENCE_STORE_UNAVAILABLE" };
 
 export interface BookpiEvidenceStore {
   get(id: string): Promise<BookpiEvidenceRecord | null>;
@@ -69,16 +69,26 @@ export class BookpiEvidenceRegistry {
       ...unsignedRecord(parsed.data),
       digest: computeBookpiEvidenceDigest(unsignedRecord(parsed.data)),
     };
-    const result = await this.store.putIfAbsent(record);
-    const stored = await this.store.get(record.id);
-    if (!stored || !verifyBookpiEvidenceRecord(stored)) return { ok: false, code: "EVIDENCE_DIGEST_MISMATCH" };
-    if (result === "exists" && stored.digest !== record.digest) return { ok: false, code: "EVIDENCE_ID_CONFLICT" };
-    return { ok: true, value: stored };
+    try {
+      const result = await this.store.putIfAbsent(record);
+      const stored = await this.store.get(record.id);
+      if (!stored || !verifyBookpiEvidenceRecord(stored)) return { ok: false, code: "EVIDENCE_DIGEST_MISMATCH" };
+      if (result === "exists" && stored.digest !== record.digest) return { ok: false, code: "EVIDENCE_ID_CONFLICT" };
+      return { ok: true, value: stored };
+    } catch {
+      // Do not leak connection details or convert a persistence outage into success.
+      return { ok: false, code: "EVIDENCE_STORE_UNAVAILABLE" };
+    }
   }
 
   async resolve(id: string): Promise<EvidenceResult<BookpiEvidenceRecord>> {
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(id)) return { ok: false, code: "EVIDENCE_INVALID" };
-    const stored = await this.store.get(id);
+    let stored: BookpiEvidenceRecord | null;
+    try {
+      stored = await this.store.get(id);
+    } catch {
+      return { ok: false, code: "EVIDENCE_STORE_UNAVAILABLE" };
+    }
     if (!stored) return { ok: false, code: "EVIDENCE_NOT_FOUND" };
     if (!verifyBookpiEvidenceRecord(stored)) return { ok: false, code: "EVIDENCE_DIGEST_MISMATCH" };
     return { ok: true, value: stored };
