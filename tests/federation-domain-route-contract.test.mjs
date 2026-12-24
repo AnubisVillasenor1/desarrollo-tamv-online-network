@@ -10,6 +10,7 @@ const read = (path) => readFileSync(join(root, path), "utf8");
 const registry = parseFederationRegistry(JSON.parse(read("config/federations/registry.v2.json")));
 const route = read("app/api/v1/federation/domains/[code]/operations/route.ts");
 const operations = read("lib/federation/domain-operations.ts");
+const runtime = read("lib/federation/heptafederation-runtime.ts");
 
 test("el contrato operativo F1-F7 está registrado y limitado a sesión autenticada", () => {
   const contract = registry.sharedContracts.routes.find((item) =>
@@ -33,6 +34,9 @@ test("cada dominio tiene una operación explícita y F5 conserva la compuerta go
   assert.match(operations, /consentimiento y M\.U\.O\./);
   assert.match(operations, /failClosed: true/);
   assert.match(operations, /settlementCreated: false/);
+  assert.match(runtime, /domain\.operation\.completed/);
+  assert.match(runtime, /rawPayloadStored: false/);
+  assert.match(runtime, /appendFederationEvent/);
   assert.match(operations, /verified: false/);
 });
 
