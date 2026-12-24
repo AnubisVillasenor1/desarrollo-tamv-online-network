@@ -33,7 +33,8 @@ function unsignedRecord(input: z.output<typeof EvidenceInputSchema>) {
 }
 
 export function computeBookpiEvidenceDigest(record: Omit<BookpiEvidenceRecord, "digest"> | BookpiEvidenceRecord): string {
-  const { digest: _digest, ...unsigned } = record as BookpiEvidenceRecord;
+  const unsigned = { ...record } as Record<string, unknown>;
+  delete unsigned.digest;
   return createHash("sha256").update(canonicalJson(unsigned)).digest("hex");
 }
 
