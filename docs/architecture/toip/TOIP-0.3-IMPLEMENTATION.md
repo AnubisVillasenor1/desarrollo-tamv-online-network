@@ -2,6 +2,10 @@
 
 **Estado:** implementado en rama de trabajo; pendiente de CI y revisión antes de producción. Licencia específica: [TOIP-PROPRIETARY.txt](../../../LICENSES/TOIP-PROPRIETARY.txt).
 
+## Cierre técnico
+
+La matriz operativa de compuertas, criterios de aceptación y evidencia requerida está en [TOIP-0.3-CLOSURE-GATES.md](./TOIP-0.3-CLOSURE-GATES.md). La implementación sigue en borrador hasta que las pruebas, typecheck, build y pruebas de persistencia contra una base de datos desechable concluyan con resultados verificables.
+
 ## Capacidades incorporadas
 
 `lib/toip/v0_3.ts` ofrece registros canónicos versionados, hash SHA-256 del contenido y payload, firma Ed25519, huella de clave pública, relaciones con padres y digest, federaciones F1–F7, runtime lógico, política y madurez declarada, evaluación semántica separada, verificación de genealogía, raíz Merkle determinista, proyección BookPI y puente que verifica la firma/contenido antes de registrar en el adaptador BookPI. También incluye `POST /api/v1/toip/verify`, un verificador criptográfico sin persistencia.
