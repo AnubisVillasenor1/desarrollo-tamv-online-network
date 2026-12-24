@@ -66,3 +66,12 @@ test("does not conflate the global project baseline with inventory completion", 
     assert.equal(findings.some((item) => item.code === "global-progress"), false);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test("returns findings instead of crashing on a malformed or null registry", () => {
+  const root = fixture();
+  try {
+    const findings = auditFunctionalInventory({ root, registry: null, packageJson: { scripts: {} } });
+    assert.ok(findings.some((item) => item.code === "invalid-schema"));
+    assert.ok(findings.some((item) => item.code === "empty-inventory"));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
