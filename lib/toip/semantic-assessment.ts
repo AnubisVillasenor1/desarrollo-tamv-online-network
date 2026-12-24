@@ -12,6 +12,7 @@ export type ToipIndependentSemanticAssessment = {
   protocol: "TOIP-SEMANTIC-ASSESSMENT";
   version: "1.0.0";
   subjectRecordDigest: string;
+  sourceRecordDigest: string;
   sourceContentDigest: string;
   evaluatedContentDigest: string;
   status: Exclude<ToipSemanticStatus, "not_assessed">;
@@ -30,7 +31,7 @@ function validateUnsigned(value: unknown): value is AssessmentUnsigned {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const v = value as AssessmentUnsigned;
   return v.protocol === "TOIP-SEMANTIC-ASSESSMENT" && v.version === "1.0.0" &&
-    hex64.test(v.subjectRecordDigest) && hex64.test(v.sourceContentDigest) && hex64.test(v.evaluatedContentDigest) &&
+    hex64.test(v.subjectRecordDigest) && hex64.test(v.sourceRecordDigest) && hex64.test(v.sourceContentDigest) && hex64.test(v.evaluatedContentDigest) &&
     statuses.has(v.status) && typeof v.assessor === "string" && !!v.assessor.trim() && v.assessor.length <= 300 &&
     hex64.test(v.assessorKeyFingerprint) && typeof v.evaluatedAt === "string" &&
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(v.evaluatedAt) &&
@@ -43,6 +44,7 @@ function validateUnsigned(value: unknown): value is AssessmentUnsigned {
  * cryptographic key separation alone does not prove legal or institutional independence. */
 export function createIndependentSemanticAssessment(input: {
   record: ToipSignedRecord;
+  sourceRecord: ToipSignedRecord;
   sourceContent: string | Uint8Array;
   evaluatedContent: string | Uint8Array;
   status: Exclude<ToipSemanticStatus, "not_assessed">;
@@ -52,6 +54,10 @@ export function createIndependentSemanticAssessment(input: {
   publicKeyPem: string;
   evaluatedAt?: string;
 }): ToipIndependentSemanticAssessment {
+  const sourceVerification = verifyToipRecord(input.sourceRecord, input.sourceContent);
+  if (!sourceVerification.valid) throw new TypeError("Independent assessment requires a valid signed source record");
+  const linkedParent = input.record.payload.parents.some(parent => parent.recordId === input.sourceRecord.payload.recordId && parent.digest === input.sourceRecord.recordDigest && parent.relation === "derived_from");
+  if (!linkedParent) throw new TypeError("Subject record must name the signed source as a derived_from parent");
   const recordVerification = verifyToipRecord(input.record, input.evaluatedContent);
   if (!recordVerification.valid) throw new TypeError("Independent assessment requires a valid signed subject record");
   const publicKey = createPublicKey(input.publicKeyPem);
@@ -79,7 +85,7 @@ export function createIndependentSemanticAssessment(input: {
   }
   const unsigned: AssessmentUnsigned = {
     protocol: "TOIP-SEMANTIC-ASSESSMENT", version: "1.0.0",
-    subjectRecordDigest: input.record.recordDigest, sourceContentDigest, evaluatedContentDigest,
+    subjectRecordDigest: input.record.recordDigest, sourceRecordDigest: input.sourceRecord.recordDigest, sourceContentDigest, evaluatedContentDigest,
     status: input.status, assessor: input.assessor, assessorKeyFingerprint,
     evaluatedAt: input.evaluatedAt ?? new Date().toISOString(), evidenceRefs: [...input.evidenceRefs],
     signatureAlgorithm: "Ed25519", publicKey: publicKeyDer,
@@ -92,14 +98,18 @@ export function createIndependentSemanticAssessment(input: {
 export function verifyIndependentSemanticAssessment(
   assessment: unknown,
   record: ToipSignedRecord,
+  sourceRecord: ToipSignedRecord,
   sourceContent: string | Uint8Array,
   evaluatedContent: string | Uint8Array,
-): { valid: true; assessorKeyFingerprint: string } | { valid: false; code: "INVALID_ASSESSMENT" | "SUBJECT_MISMATCH" | "CONTENT_DIGEST_MISMATCH" | "ASSESSOR_NOT_INDEPENDENT" | "SIGNATURE_INVALID" } {
+): { valid: true; assessorKeyFingerprint: string } | { valid: false; code: "INVALID_ASSESSMENT" | "SUBJECT_MISMATCH" | "SOURCE_RECORD_MISMATCH" | "CONTENT_DIGEST_MISMATCH" | "ASSESSOR_NOT_INDEPENDENT" | "SIGNATURE_INVALID" } {
   if (!assessment || typeof assessment !== "object" || Array.isArray(assessment)) return { valid: false, code: "INVALID_ASSESSMENT" };
   const value = assessment as ToipIndependentSemanticAssessment;
   const { signature, ...unsigned } = value;
   if (!validateUnsigned(unsigned) || typeof signature !== "string" || !base64.test(signature)) return { valid: false, code: "INVALID_ASSESSMENT" };
   if (value.subjectRecordDigest !== record.recordDigest) return { valid: false, code: "SUBJECT_MISMATCH" };
+  if (value.sourceRecordDigest !== sourceRecord.recordDigest) return { valid: false, code: "SOURCE_RECORD_MISMATCH" };
+  if (!verifyToipRecord(sourceRecord, sourceContent).valid) return { valid: false, code: "SOURCE_RECORD_MISMATCH" };
+  if (!record.payload.parents.some(parent => parent.recordId === sourceRecord.payload.recordId && parent.digest === sourceRecord.recordDigest && parent.relation === "derived_from")) return { valid: false, code: "SOURCE_RECORD_MISMATCH" };
   if (!verifyToipRecord(record, evaluatedContent).valid) return { valid: false, code: "CONTENT_DIGEST_MISMATCH" };
   if (value.assessorKeyFingerprint === record.keyFingerprint || value.assessor === record.payload.issuer) return { valid: false, code: "ASSESSOR_NOT_INDEPENDENT" };
   if (digest(sourceContent) !== value.sourceContentDigest || digest(evaluatedContent) !== value.evaluatedContentDigest ||
