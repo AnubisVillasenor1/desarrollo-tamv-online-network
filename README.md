@@ -130,9 +130,18 @@ Corte documental 2026-12-24. **57 funciones registradas**: 43 construidas según
 
 Ejecuta `pnpm audit:functional` para validar el esquema del inventario, detectar funciones duplicadas, niveles inválidos, referencias a rutas inexistentes y evidencias demasiado genéricas. Usa `pnpm audit:functional -- --json` para obtener un informe procesable y `pnpm audit:functional -- --strict` para fallar cuando existan referencias de evidencia rotas. Complementa el análisis con `pnpm audit:gaps`, `pnpm typecheck`, `pnpm test` y `pnpm build`.
 
-El inventario vigente identifica como **no implementadas** capacidades como eliminación de cuenta por la persona usuaria, modelo de lenguaje propio entrenado, emisión de DOI, anclaje externo con sello de tiempo, notificaciones push, criptografía poscuántica y despliegue federado distribuido con consenso. Entre las capacidades **parciales** figuran Social Relay, el motor de evolución, Atlas Cognitivo, componentes MSR-F y el cableado de persistencia de BookPI. Consulta el registro JSON para la lista exacta y su evidencia; estos elementos no deben describirse como terminados hasta que exista código integrado y pruebas verificables.
+El inventario vigente identifica como **no implementadas** capacidades como eliminación de cuenta por la persona usuaria, modelo de lenguaje propio entrenado, emisión de DOI, anclaje externo con sello de tiempo, notificaciones push, criptografía poscuántica y despliegue federado distribuido con consenso. Entre las capacidades **parciales** figuran Social Relay, el motor de evolución, Atlas Cognitivo y componentes MSR-F. BookPI ya cuenta en esta rama con adaptador PostgreSQL, registro de evidencias cableado en las rutas cognitivas de Isabella/TINA y respuesta explícita del estado de persistencia; sigue pendiente confirmar CI, aplicar/verificar la migración `0065_bookpi_evidence_registry.sql` en cada base objetivo y validar el comportamiento en producción. Por eso no se declara completado el circuito. Consulta el registro JSON para la lista exacta y su evidencia; estos elementos no deben describirse como terminados hasta que exista código integrado y pruebas verificables.
 
 La auditoría estática identifica incoherencias y referencias rotas; no reemplaza pruebas de ejecución, revisión de seguridad, verificación de migraciones ni validación en producción.
+
+### BookPI: estado del cableado de persistencia
+
+- `lib/isabella/cognitive/bookpi-runtime.ts` carga el registro de forma diferida y solo cuando existe una URL PostgreSQL configurada.
+- `POST cognitive/decision` registra la evidencia derivada de la decisión cuando la base está disponible; si la evidencia es obligatoria y el registro no está disponible, responde con error en lugar de simular persistencia.
+- `POST cognitive/tina-plan` inyecta el registro en TINA para verificar referencias y registra la evidencia de decisión generada.
+- Las respuestas distinguen `stored` de `unavailable`; ninguna de estas etiquetas sustituye la comprobación de que la migración esté aplicada y las pruebas hayan pasado.
+- La migración `0065_bookpi_evidence_registry.sql` implementa inserción append-only en PostgreSQL. No se ha aplicado desde esta interacción a ninguna base de datos.
+
 
 
 <!-- /coderabbit-ai-generated:v1 -->
