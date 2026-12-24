@@ -31,7 +31,7 @@ This document describes the authenticated HTTP adapter at `POST /api/v1/federati
 
 Successful and rejected domain operations append privacy-minimized receipts to the existing federated event chain: actor, operation, request/result SHA-256 digests, outcome and chain receipt. Raw request/result bodies are not stored. If the ledger cannot commit, the route returns 503 rather than claiming an audited result.
 
-Administrators can verify the chain for any domain through `GET /api/v1/federation/domains/{code}/audit/verify`. It checks sequence continuity, payload digests, previous-digest links, event digests and the stored head. It returns `200` when valid and `409` when integrity verification detects a mismatch. The route is read-only, session-authenticated, admin-only and rate-limited. Verification is meaningful only against the database state and permissions actually used; it does not prove that a privileged database operator could never rewrite both the ledger and its head.
+Administrators can verify the chain for any domain through `GET /api/v1/federation/domains/{code}/audit/verify`. It checks sequence continuity, payload digests, previous-digest links, event digests and the stored head. It returns `200` when valid and `409` when integrity verification detects a mismatch. To avoid unbounded synchronous scans, the HTTP verifier caps itself at 50,000 events and returns `413` above that threshold; larger ledgers require an offline verification job. The route is read-only, session-authenticated, admin-only and rate-limited. Verification is meaningful only against the database state and permissions actually used; it does not prove that a privileged database operator could never rewrite both the ledger and its head.
 
 ## Request examples
 
