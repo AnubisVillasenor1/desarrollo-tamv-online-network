@@ -1,11 +1,34 @@
 import type { CognitiveDecisionRecord } from "./engine.ts";
 
-/**
- * Produce a BookPI registry-compatible evidence record from a deterministic
- * cognitive decision. The registry computes the canonical record digest;
- * contentSha256 binds the evidence to the decision's canonical hash.
- */
+/** Backward-compatible API projection used by existing Isabella clients. */
 export function cognitiveDecisionToBookpiEvidence(record: CognitiveDecisionRecord) {
+  return {
+    kind: "evidence" as const,
+    ref: record.requestId,
+    title: `Isabella cognitive decision ${record.errors.length ? "with-errors" : "ok"}`,
+    status: (record.errors.length ? "failed" : "declared") as "failed" | "declared",
+    actor: "isabella:cognitive-engine",
+    metadata: {
+      schema: record.schema,
+      intent: record.intent,
+      decisionHash: record.evidence.decisionHash,
+      imageHashes: record.evidence.imageHashes,
+      evidenceRefs: record.evidenceRefs,
+      provider: record.provider,
+      authorization: record.authorization,
+      hasChoice: !!record.choice,
+      hasNoul: !!record.noul,
+      hasScore: !!record.score,
+      errorCount: record.errors.length,
+    },
+  };
+}
+
+/**
+ * Persistence projection for the strict BookPI evidence registry.
+ * contentSha256 binds the record to the canonical cognitive decision hash.
+ */
+export function cognitiveDecisionToBookpiRegistryInput(record: CognitiveDecisionRecord) {
   return {
     id: `decision:${record.evidence.decisionHash}`,
     kind: "decision" as const,
