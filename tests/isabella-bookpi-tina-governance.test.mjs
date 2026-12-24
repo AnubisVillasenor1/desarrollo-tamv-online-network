@@ -6,6 +6,7 @@ import {
 } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
 import { evaluateTinaPolicy } from "../lib/isabella/cognitive/tina-policy.ts";
 import { classifyTinaRequest } from "../lib/isabella/cognitive/tina-router.ts";
+import { cognitiveDecisionToBookpiEvidence } from "../lib/isabella/cognitive/bookpi-adapter.ts";
 
 class MemoryEvidenceStore {
   records = new Map();
@@ -122,4 +123,32 @@ test("BookPI registry fails closed without exposing persistence errors", async (
   const registry = new BookpiEvidenceRegistry(unavailableStore);
   assert.deepEqual(await registry.register(evidence), { ok: false, code: "EVIDENCE_STORE_UNAVAILABLE" });
   assert.deepEqual(await registry.resolve(evidence.id), { ok: false, code: "EVIDENCE_STORE_UNAVAILABLE" });
+});
+
+test("cognitive adapter emits the exact BookPI registry input contract", () => {
+  const record = {
+    schema: "tamv.isabella.cognitive.decision.v1",
+    requestId: "req-adapter-test",
+    at: "2026-12-24T12:00:00.000Z",
+    intent: "summarize",
+    provider: null,
+    images: [],
+    choice: null,
+    noul: null,
+    score: null,
+    inferenceText: null,
+    evidenceRefs: [],
+    sources: { choice: null, noul: null, score: null },
+    authorization: { authorized: false, reason: "MODEL_OUTPUT_IS_NOT_AUTHORIZATION" },
+    evidence: { required: false, imageHashes: [], decisionHash: "a".repeat(64) },
+    errors: [],
+  };
+  const adapted = cognitiveDecisionToBookpiEvidence(record);
+  assert.equal(adapted.id, "decision:req-adapter-test");
+  assert.equal(adapted.kind, "decision");
+  assert.equal(adapted.contentSha256, record.evidence.decisionHash);
+  assert.equal(adapted.createdAt, record.at);
+  assert.equal(typeof adapted.source, "string");
+  assert.equal(typeof adapted.title, "string");
+  assert.equal(adapted.metadata.decisionHash, record.evidence.decisionHash);
 });
