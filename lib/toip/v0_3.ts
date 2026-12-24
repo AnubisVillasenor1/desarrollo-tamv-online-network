@@ -55,7 +55,7 @@ function validPayload(v: unknown): v is ToipPayload {
   if (p.parents.some(x => !isObj(x) || !idRe.test(x.recordId) || !hex64.test(x.digest) || !relations.has(x.relation))) return false;
   if (new Set(p.parents.map(x => x.recordId)).size !== p.parents.length) return false;
   if (p.kind === "primary" ? p.parents.length !== 0 : p.parents.length === 0) return false;
-  if (p.semanticAssessment.status !== "not_assessed" && !p.semanticAssessment.assessor) return false;
+  if (p.semanticAssessment.status !== "not_assessed" && (!p.semanticAssessment.assessor?.trim() || p.semanticAssessment.evidenceRefs.length === 0)) return false;
   return true;
 }
 const payloadDigest = (payload: ToipPayload) => hash(canonicalJson({ domain: "tamv.toip.record.v0.3", payload }));
@@ -88,13 +88,12 @@ export function createToipRecord(input: {
   const signature = signBytes(null, Buffer.from(canonicalJson({ domain: "tamv.toip.signature.v0.3", digest: recordDigest })), privateKey).toString("base64");
   return { payload, signatureAlgorithm: "Ed25519", signature, publicKey: publicKeyDer, keyFingerprint: keyFingerprint(publicKeyDer), recordDigest };
 }
-export function verifyToipRecord(record: unknown, content: string | Uint8Array): ToipVerification {
+function verifyToipEnvelope(record: unknown): ToipVerification {
   if (!isObj(record) || !validPayload(record.payload) || record.signatureAlgorithm !== "Ed25519" ||
       typeof record.signature !== "string" || !b64Re.test(record.signature) || typeof record.publicKey !== "string" ||
       !b64Re.test(record.publicKey) || typeof record.keyFingerprint !== "string" || !hex64.test(record.keyFingerprint) ||
       typeof record.recordDigest !== "string" || !hex64.test(record.recordDigest)) return { valid: false, code: "INVALID_SHAPE" };
   const r = record as ToipSignedRecord;
-  if (hash(content) !== r.payload.contentDigest.value) return { valid: false, code: "CONTENT_DIGEST_MISMATCH" };
   if (payloadDigest(r.payload) !== r.recordDigest) return { valid: false, code: "RECORD_DIGEST_MISMATCH" };
   if (keyFingerprint(r.publicKey) !== r.keyFingerprint) return { valid: false, code: "KEY_FINGERPRINT_MISMATCH" };
   try {
@@ -103,13 +102,31 @@ export function verifyToipRecord(record: unknown, content: string | Uint8Array):
     return valid ? { valid: true, recordDigest: r.recordDigest, keyFingerprint: r.keyFingerprint } : { valid: false, code: "SIGNATURE_INVALID" };
   } catch { return { valid: false, code: "SIGNATURE_INVALID" }; }
 }
+
+export function verifyToipRecord(record: unknown, content: string | Uint8Array): ToipVerification {
+  const envelope = verifyToipEnvelope(record);
+  if (!envelope.valid) return envelope;
+  const r = record as ToipSignedRecord;
+  if (hash(content) !== r.payload.contentDigest.value) return { valid: false, code: "CONTENT_DIGEST_MISMATCH" };
+  return envelope;
+}
+
 export function verifyToipGenealogy(records: readonly ToipSignedRecord[]) {
   const errors: string[] = [], byId = new Map<string, ToipSignedRecord>();
-  for (const r of records) { if (byId.has(r.payload.recordId)) errors.push(`duplicate_record_id:${r.payload.recordId}`); byId.set(r.payload.recordId, r); }
-  for (const r of records) for (const p of r.payload.parents) {
-    const parent = byId.get(p.recordId);
-    if (!parent) errors.push(`missing_parent:${r.payload.recordId}:${p.recordId}`);
-    else if (parent.recordDigest !== p.digest) errors.push(`parent_digest_mismatch:${r.payload.recordId}:${p.recordId}`);
+  for (const r of records) {
+    const checked = verifyToipEnvelope(r);
+    if (!checked.valid) errors.push(`invalid_record:${r?.payload?.recordId ?? "unknown"}:${checked.code}`);
+    const id = r?.payload?.recordId;
+    if (typeof id === "string" && byId.has(id)) errors.push(`duplicate_record_id:${id}`);
+    if (typeof id === "string") byId.set(id, r);
+  }
+  for (const r of records) {
+    if (!r?.payload || !Array.isArray(r.payload.parents)) continue;
+    for (const p of r.payload.parents) {
+      const parent = byId.get(p.recordId);
+      if (!parent) errors.push(`missing_parent:${r.payload.recordId}:${p.recordId}`);
+      else if (parent.recordDigest !== p.digest) errors.push(`parent_digest_mismatch:${r.payload.recordId}:${p.recordId}`);
+    }
   }
   const visiting = new Set<string>(), visited = new Set<string>();
   const visit = (id: string) => { if (visiting.has(id)) { errors.push(`cycle_detected:${id}`); return; } if (visited.has(id)) return; visiting.add(id); for (const p of byId.get(id)?.payload.parents ?? []) if (byId.has(p.recordId)) visit(p.recordId); visiting.delete(id); visited.add(id); };
