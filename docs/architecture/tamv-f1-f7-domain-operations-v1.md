@@ -12,7 +12,8 @@ This document describes the authenticated HTTP adapter at `POST /api/v1/federati
 - Returns `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
 - The route does not accept caller-supplied role authority. F2 evaluates the role supplied by the server-side authenticated session.
 - F5 inference is rejected here. It must use `POST /api/v1/federation/isabella/chat`, which applies consent and M.U.O. governance.
-- The endpoint does not claim persistence, actual compute execution, knowledge indexing, payment settlement, cryptographic identity verification or production readiness.
+- Successful operations append a privacy-minimized receipt to the existing federated event chain: actor, operation, request/result SHA-256 digests and chain receipt. Raw request/result bodies are not stored in that receipt. If the ledger cannot commit, the route does not return success.
+- The endpoint does not claim actual compute execution, knowledge indexing, payment settlement, cryptographic identity verification or production readiness.
 
 ## Operation matrix
 
@@ -24,7 +25,7 @@ This document describes the authenticated HTTP adapter at `POST /api/v1/federati
 | F4 | `knowledge.digest` | Calculates SHA-256 for supplied text and checks an optional declared digest. | Does not fetch the URL, verify source authenticity or write to an index. |
 | F5 | `inference.enqueue` | Always rejects this generic path with `F5_GOVERNED_ROUTE_REQUIRED`. | No bypass of consent or M.U.O. |
 | F6 | `economy.quote` | Calculates a fee and total in integer minor currency units, with upward rounding. | Quote only; no wallet, transfer, settlement or ledger mutation. |
-| F7 | `interaction.validate` | Validates an event envelope, checks a bounded time window and hashes its payload. | Does not persist analytics or claim user consent for tracking. |
+| F7 | `interaction.validate` | Validates an event envelope, checks a bounded time window and hashes its payload. | Does not persist the raw analytics event or claim user consent for tracking; only the operation receipt is persisted. |
 
 ## Request examples
 
@@ -73,5 +74,5 @@ These commands are prescribed checks, not claims that they have already passed. 
 3. Connect F3 plans to actual isolated execution pools and enforce quotas at the scheduler boundary.
 4. Add F4 provenance verification and durable index writes through a transactional outbox.
 5. Keep F5 exclusively behind consent/M.U.O. and add a PostgreSQL + live-node end-to-end test.
-6. Implement F6 idempotent quote records and settlement only after wallet, authorization, reconciliation and ledger invariants are specified.
+6. Implement F6 idempotent quote records and settlement only after wallet, authorization, reconciliation and ledger invariants are specified. The current audit receipt is not a financial ledger.
 7. Implement F7 consent-aware event retention, redaction and durable storage.
