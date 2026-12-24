@@ -6,3 +6,6 @@ minimumReleaseAgeExclude:
 
 overrides:
   "cross-spawn@<7.1.0": 7.1.2
+  # GHSA-rfgr-cjwv-66j6 — ReDoS en semver. El árbol solo resuelve la línea 6.x
+  # (6.3.1); 6.3.2 es el parche publicado para ese major.
+  "semver@>=6.0.0 <6.3.2": 6.3.2

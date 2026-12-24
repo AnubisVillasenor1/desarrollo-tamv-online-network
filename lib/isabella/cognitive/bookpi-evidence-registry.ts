@@ -60,7 +60,10 @@ export function verifyBookpiEvidenceRecord(value: unknown): value is BookpiEvide
  * map is an immutable production ledger.
  */
 export class BookpiEvidenceRegistry {
-  constructor(private readonly store: BookpiEvidenceStore) {}
+  private readonly store: BookpiEvidenceStore;
+  constructor(store: BookpiEvidenceStore) {
+    this.store = store;
+  }
 
   async register(raw: unknown): Promise<EvidenceResult<BookpiEvidenceRecord>> {
     const parsed = EvidenceInputSchema.safeParse(raw);

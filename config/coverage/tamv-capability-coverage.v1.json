@@ -102,7 +102,7 @@
         "lib/governance/agent-runtime/intent-router.ts",
         "tests/child-safety.test.mjs",
         "tests/agent-governance-runtime.test.mjs",
-        "docs/community/forum-tamv.md",
+        "docs/community/foro-tamv.md",
         "docs/architecture/community-forum-moderation.md"
       ],
       "acceptance": [

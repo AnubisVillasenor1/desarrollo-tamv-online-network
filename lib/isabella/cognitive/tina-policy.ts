@@ -50,7 +50,7 @@ export function evaluateTinaPolicy(input: TinaPolicyInput): TinaPolicyDecision {
     "EVIDENCE_REFERENCES_UNVERIFIED", "DUPLICATE_EVIDENCE_REFERENCE",
     "CRITICAL_SIDE_EFFECT_FORBIDDEN",
   ].includes(r));
-  const outcome = hardDeny ? "deny" : reasons.length ? "require_review" : "allow_analysis";
+  const outcome: TinaPolicyDecision["outcome"] = hardDeny ? "deny" : reasons.length ? "require_review" : "allow_analysis";
   const unsigned = {
     schema: "tamv.tina.policy-decision.v1" as const,
     policyVersion: "2026-12-23.1" as const,

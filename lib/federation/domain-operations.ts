@@ -25,9 +25,13 @@ export type DomainOperationInput = {
 }[FederationCode];
 
 export class DomainOperationError extends Error {
-  constructor(readonly code: string, message: string, readonly status = 422) {
+  readonly code: string;
+  readonly status: number;
+  constructor(code: string, message: string, status = 422) {
     super(message);
     this.name = "DomainOperationError";
+    this.code = code;
+    this.status = status;
   }
 }
 

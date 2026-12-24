@@ -102,8 +102,10 @@ function simulateModel(scenario: "A" | "B" | "C", shocks: Shock[], quarantined: 
     const previous = t ? frames[t - 1] : null
     const decay = params.decay * (random ? .95 + random() * .1 : 1)
     const gain = params.gain * (random ? .9 + random() * .2 : 1)
-    if (previous) for (let i = 0; i < count; i++) current[i] = previous[i] * decay
-    if (t > 0) {
+    if (previous) {
+      for (let i = 0; i < count; i++) current[i] = previous[i] * decay
+    }
+    if (t > 0 && previous) {
       for (const edge of edges) {
         const sourceFrame = frames[t - edge.lag]
         if (edge.lag > t || !sourceFrame) continue
@@ -288,7 +290,8 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
     const w=rect.width,h=rect.height,cx=w*(w<760?.5:.47),cy=h*.52
     const drag=dragRef.current,rad=Math.min(w*.36,h*.42,310)*drag.zoom
     let best: {id:string;distance:number}|null=null
-    atoms.forEach((atom,index)=>{
+    for (let index=0;index<atoms.length;index++) {
+      const atom=atoms[index]
       const theta=index*2.399963229728653,ring=25+(atom.domain+1)*7+(index%4)*4
       const px=Math.cos(theta)*ring,pz=Math.sin(theta)*ring,py=(atom.evidence-65)*.8+(atom.impact-85)*.25
       const x1=px*Math.cos(drag.yaw)-pz*Math.sin(drag.yaw),z1=px*Math.sin(drag.yaw)+pz*Math.cos(drag.yaw)
@@ -297,7 +300,7 @@ export function AtlasCognitivoClient({ locale }: { locale: Locale }) {
       const perspective=720/(720+z2),sx=cx+x1*rad/100*perspective,sy=cy+y1*rad/100*perspective
       const distance=Math.hypot(x-sx,y-sy)
       if(distance<24&&(!best||distance<best.distance))best={id:atom.id,distance}
-    })
+    }
     if(best)setSelected(best.id)
   }
 

@@ -21,7 +21,13 @@ export class LlamaDecisionProvider implements InferenceProvider {
   readonly modalities = ["text"] as const;
   private queue: Promise<unknown> = Promise.resolve();
   private poisoned = false;
-  constructor(private readonly context: LocalDecisionContext, private readonly model: string, private readonly timeoutMs = 60_000) {
+  private readonly context: LocalDecisionContext;
+  private readonly model: string;
+  private readonly timeoutMs: number;
+  constructor(context: LocalDecisionContext, model: string, timeoutMs = 60_000) {
+    this.context = context;
+    this.model = model;
+    this.timeoutMs = timeoutMs;
     if (!model.trim()) throw new Error("MODEL_ID_REQUIRED");
     if (!Number.isFinite(timeoutMs) || timeoutMs < 1 || timeoutMs > 300_000) throw new Error("INVALID_INFERENCE_TIMEOUT");
   }

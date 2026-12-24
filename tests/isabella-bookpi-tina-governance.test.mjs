@@ -3,24 +3,22 @@ import assert from "node:assert/strict";
 import {
   BookpiEvidenceRegistry,
   verifyBookpiEvidenceRecord,
-  type BookpiEvidenceRecord,
-  type BookpiEvidenceStore,
 } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
 import { evaluateTinaPolicy } from "../lib/isabella/cognitive/tina-policy.ts";
 import { classifyTinaRequest } from "../lib/isabella/cognitive/tina-router.ts";
 
-class MemoryEvidenceStore implements BookpiEvidenceStore {
-  records = new Map<string, BookpiEvidenceRecord>();
-  async get(id: string) { return this.records.get(id) ?? null; }
-  async putIfAbsent(record: BookpiEvidenceRecord) {
-    if (this.records.has(record.id)) return "exists" as const;
+class MemoryEvidenceStore {
+  records = new Map();
+  async get(id) { return this.records.get(id) ?? null; }
+  async putIfAbsent(record) {
+    if (this.records.has(record.id)) return "exists";
     this.records.set(record.id, structuredClone(record));
-    return "inserted" as const;
+    return "inserted";
   }
 }
 const evidence = {
   id: "doc:contract-1",
-  kind: "document" as const,
+  kind: "document",
   source: "https://example.invalid/contract",
   title: "Contract test fixture",
   contentSha256: "a".repeat(64),
@@ -54,19 +52,19 @@ test("BookPI detects tampering after persistence", async () => {
   const store = new MemoryEvidenceStore();
   const registry = new BookpiEvidenceRegistry(store);
   assert.equal((await registry.register(evidence)).ok, true);
-  const record = store.records.get(evidence.id)!;
+  const record = store.records.get(evidence.id);
   store.records.set(evidence.id, { ...record, title: "tampered" });
   assert.deepEqual(await registry.resolve(evidence.id), { ok: false, code: "EVIDENCE_DIGEST_MISMATCH" });
 });
 
 const policyBase = {
   requestId: "req-1",
-  missionStatus: "planned" as const,
-  risk: "medium" as const,
-  action: "analyze" as const,
-  decisionErrors: [] as string[],
+  missionStatus: "planned",
+  risk: "medium",
+  action: "analyze",
+  decisionErrors: [],
   evidenceRequired: false,
-  evidenceRefs: [] as string[],
+  evidenceRefs: [],
   evidenceRefsVerified: false,
   humanApproved: false,
   modelOutputRequestedAsAuthorization: false,

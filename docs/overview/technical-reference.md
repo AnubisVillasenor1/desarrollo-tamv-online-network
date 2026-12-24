@@ -42,7 +42,7 @@ La presencia de una superficie no demuestra que sus proveedores, secretos, migra
 
 | Capa | Implementación actual |
 |---|---|
-| Framework | Next.js 16.4.6, App Router y Turbopack |
+| Framework | Next.js 16.5.2, App Router y Turbopack |
 | UI | React y React DOM 19.3.1 |
 | Lenguaje | TypeScript 7.0.2 |
 | Paquetes | pnpm 12.16.1 y `pnpm-lock.yaml` |
@@ -259,7 +259,7 @@ El snapshot general se genera con `pnpm hf:snapshot`; el catálogo de gobernanza
 
 ### Requisitos
 
-- Node.js compatible con Next.js 16.4.6 y el lockfile.
+- Node.js compatible con Next.js 16.5.2 y el lockfile.
 - pnpm 12.16.1.
 - PostgreSQL de desarrollo para rutas que requieren persistencia.
 - Python ≥ 3.10 sólo para `govcard_unified/`.

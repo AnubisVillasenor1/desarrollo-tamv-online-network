@@ -480,12 +480,12 @@ export async function handleIsabellaRequest(
   try {
     if (method === "POST" && route === "model/chat") {
       const loaded = options.model ? null : loadModelConfig(env);
-      const configured = options.model ?? (loaded?.ok && loaded.config ? { config: loaded.config } : null);
+      const configured = options.model ?? (loaded?.ok ? { config: loaded.config } : null);
       if (!configured) {
         return error(
           503,
           "MODEL_INVALID_CONFIG",
-          loaded?.detail ?? "TAMV_ISABELLA_MODEL no tiene una configuraciÃ³n vÃ¡lida.",
+          loaded && !loaded.ok ? loaded.detail : "TAMV_ISABELLA_MODEL no tiene una configuraciÃ³n vÃ¡lida.",
         );
       }
       const body = await readBody(request);

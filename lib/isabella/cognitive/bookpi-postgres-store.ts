@@ -7,7 +7,10 @@ import type { BookpiEvidenceRecord, BookpiEvidenceStore } from "./bookpi-evidenc
  * Records are append-only at the database layer; the service still verifies SHA-256 digests.
  */
 export class PostgresBookpiEvidenceStore implements BookpiEvidenceStore {
-  constructor(private readonly pool: Pool) {}
+  private readonly pool: Pool;
+  constructor(pool: Pool) {
+    this.pool = pool;
+  }
 
   async get(id: string): Promise<BookpiEvidenceRecord | null> {
     const result = await this.pool.query<{ record: unknown }>(

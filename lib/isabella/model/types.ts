@@ -9,12 +9,9 @@ export interface ModelConfig {
   reasoning: ModelReasoning;
 }
 
-export interface ModelConfigResult {
-  ok: boolean;
-  config?: ModelConfig;
-  reason?: "invalid_config";
-  detail?: string;
-}
+export type ModelConfigResult =
+  | { ok: true; config: ModelConfig }
+  | { ok: false; reason: "invalid_config"; detail: string };
 
 export interface ModelContextItem {
   title: string;

@@ -36,9 +36,13 @@ const NONCE_TTL_MS = 10 * 60 * 1000;
 const MAX_SYNCHRONOUS_LEDGER_VERIFY_EVENTS = 50_000;
 
 export class FederationRuntimeError extends Error {
-  constructor(readonly code: string, message: string, readonly status = 409) {
+  readonly code: string;
+  readonly status: number;
+  constructor(code: string, message: string, status = 409) {
     super(message);
     this.name = "FederationRuntimeError";
+    this.code = code;
+    this.status = status;
   }
 }
 

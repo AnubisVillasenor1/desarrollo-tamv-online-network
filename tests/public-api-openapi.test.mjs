@@ -23,26 +23,7 @@ function hasOpenApiOperation(spec, path, method) {
   if (start < 0) return false;
   const nextPath = lines.findIndex((line, index) => index > start && (/^  \/.*:$/.test(line) || line === "components:"));
   const section = lines.slice(start + 1, nextPath < 0 ? lines.length : nextPath);
-  return section.some((line) => new RegExp(`^    ${method}:\\s*import test from "node:test";
-import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
-
-const read = (path) => readFileSync(resolve(process.cwd(), path), "utf8");
-
-function getRoutes(directory = resolve(process.cwd(), "app"), found = []) {
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const path = join(directory, entry.name);
-    if (entry.isDirectory()) getRoutes(path, found);
-    else if (entry.name === "route.ts" && /export (async )?function GET/.test(readFileSync(path, "utf8"))) {
-      found.push("/" + relative(resolve(process.cwd(), "app"), path)
-        .split(sep).join("/").replace(/\/route\.ts$/, ""));
-    }
-  }
-  return found;
-}
-
-).test(line));
+  return section.some((line) => new RegExp(`^    ${method}:\\s*`).test(line));
 }
 
 function documentedPaths(spec) {
@@ -220,6 +201,9 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/social-relay/publications/[id]/image",
     "/api/v2/msr/federation/status",
     "/api/v1/federation/status",
+    "/api/v1/federation/domains",
+    "/api/v1/federation/domains/[code]/audit/verify",
+    "/api/v1/federation/events",
     "/api/v1/federation/nodes",
     "/api/v1/federation/jobs/[jobId]",
     "/api/v1/citemesh/monitoring",

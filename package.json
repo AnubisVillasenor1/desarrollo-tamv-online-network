@@ -104,6 +104,8 @@
     "research:corpus:validate": "node scripts/validate-research-corpus.mjs",
     "coverage:check": "node scripts/validate-capability-coverage.mjs",
     "css:audit": "node scripts/check-css-hygiene.mjs",
+    "maestro:check": "node --experimental-strip-types scripts/check-maestro-controls.mjs --check",
+    "maestro:evidence": "node --experimental-strip-types scripts/check-maestro-controls.mjs --write --check",
     "isabella:activate:check": "node --experimental-strip-types scripts/isabella-activate-check.mjs"
   },
   "dependencies": {
