@@ -6,11 +6,11 @@
  * This bridge verifies the TOIP signature and content digest before calling the
  * strict BookPI registry. The registry's configured store determines durability.
  */
-import { BookpiEvidenceRegistry } from "../isabella/cognitive/bookpi-evidence-registry.ts";
+import { BookpiEvidenceRegistry, type BookpiEvidenceRecord } from "../isabella/cognitive/bookpi-evidence-registry.ts";
 import { toipRecordToBookpiInput, verifyToipRecord, type ToipSignedRecord } from "./v0_3.ts";
 
 export type ToipBookpiResult =
-  | { ok: true; record: Awaited<ReturnType<BookpiEvidenceRegistry["register"]>> extends { ok: true; value: infer T } ? T : never }
+  | { ok: true; record: BookpiEvidenceRecord }
   | { ok: false; code: "TOIP_VERIFICATION_FAILED" | "BOOKPI_REGISTRATION_FAILED"; detail?: string };
 
 export async function registerVerifiedToipRecordInBookpi(
