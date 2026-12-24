@@ -83,6 +83,10 @@ jobs:
         run: pnpm governance:ledger-check --self-test
       - name: Validate repository links, assets and API classification
         run: pnpm audit:gaps --strict
+      - name: Audit functional inventory integrity and evidence references
+        run: pnpm audit:functional
+      - name: Report account-erasure foreign-key blockers
+        run: pnpm audit:account-erasure
       - name: Validate production readiness scorecard
         run: pnpm readiness:scorecard:check
       - name: Validate environment template against code
