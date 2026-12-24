@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server.js"
 
+import { apiErrorEnvelope, contractHeaders } from "./api/contract.ts"
+
 export type RequestBodyErrorCode =
   | "payload_too_large"
   | "unsupported_media_type"
@@ -135,12 +137,32 @@ export async function readRawBody(request: Request, maxBytes = 32_768): Promise<
   return bytes
 }
 
-export function apiError(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } })
+export interface ApiResponseOptions {
+  requestId?: string
+  code?: string
+  durationMs?: number
 }
 
-export function apiJson<T>(data: T, status = 200) {
-  return NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } })
+/**
+ * Error histórico `{ error: message }`; con `requestId` emite el envelope
+ * común de Fase 2 (`success/code/message/requestId`) conservando `error`
+ * como string para no romper clientes existentes.
+ */
+export function apiError(message: string, status: number, options: ApiResponseOptions = {}) {
+  if (!options.requestId) {
+    return NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } })
+  }
+  return NextResponse.json(
+    apiErrorEnvelope({ status, message, code: options.code, requestId: options.requestId }),
+    { status, headers: contractHeaders(options.requestId, options.durationMs) },
+  )
+}
+
+export function apiJson<T>(data: T, status = 200, options: ApiResponseOptions = {}) {
+  const headers = options.requestId
+    ? contractHeaders(options.requestId, options.durationMs)
+    : { "Cache-Control": "no-store" }
+  return NextResponse.json(data, { status, headers })
 }
 
 /** A request may carry no body; when a Content-Type is sent, the body must be JSON. */

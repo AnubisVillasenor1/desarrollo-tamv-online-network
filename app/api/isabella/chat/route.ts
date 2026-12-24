@@ -13,6 +13,8 @@ import { handleIsabellaRequest } from "@/lib/isabella/api";
 import { isGatewayModelId } from "@/lib/isabella/model/config";
 import { apiError, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { elapsedMs, requestBodyErrorStatus, resolveRequestId, withContractHeaders } from "@/lib/api/contract";
+import { externalInferenceConfigured } from "@/lib/api/capabilities";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,12 +34,19 @@ const chatSchema = z.object({
 }).strict();
 
 export async function POST(request: Request) {
+  const started = performance.now();
+  const requestId = resolveRequestId(request);
+  const response = await postChat(request, requestId, started);
+  return withContractHeaders(response, requestId, elapsedMs(started));
+}
+
+async function postChat(request: Request, requestId: string, started: number) {
   // Gradual cutover: the authenticated console keeps the legacy path until all
   // seven domains, keys, Gateway credentials and node heartbeats are verified.
   if (process.env.TAMV_ISABELLA_FEDERATED_EXECUTION === "true") {
     return enqueueFederatedIsabellaChat(request);
   }
-  if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403);
+  if (!isSameOriginRequest(request)) return apiError("Origen no autorizado.", 403, { requestId, durationMs: elapsedMs(started) });
 
   const limited = await enforcePublicRateLimit(request, {
     scope: "isabella-chat",
@@ -50,24 +59,32 @@ export async function POST(request: Request) {
   try {
     session = await auth.api.getSession({ headers: request.headers });
   } catch {
-    return apiError("No fue posible comprobar la sesión.", 503);
+    return apiError("No fue posible comprobar la sesión.", 503, { requestId, durationMs: elapsedMs(started) });
   }
-  if (!session?.user) return apiError("Inicia sesión para usar Isabella.", 401);
+  if (!session?.user) return apiError("Inicia sesión para usar Isabella.", 401, { requestId, durationMs: elapsedMs(started) });
 
   const internalToken = process.env.TAMV_INTERNAL_API_TOKEN;
   if (typeof internalToken !== "string" || internalToken.length < 32) {
-    return apiError("La API interna de Isabella no está configurada.", 503);
+    return apiError("La API interna de Isabella no está configurada.", 503, { requestId, durationMs: elapsedMs(started) });
+  }
+
+  if (!externalInferenceConfigured(process.env)) {
+    return Response.json(
+      { success: false, error: "MODEL_NOT_CONFIGURED", code: "MODEL_NOT_CONFIGURED",
+        message: "La inferencia externa de Isabella no está configurada; no se simula una respuesta.", requestId },
+      { status: 503, headers: { "Cache-Control": "no-store, max-age=0", "X-Content-Type-Options": "nosniff" } },
+    );
   }
 
   let body: unknown;
   try {
     body = await readJsonBody(request, 32_768);
   } catch (error) {
-    return apiError(error instanceof RequestBodyError ? error.message : "Solicitud no válida.", 400);
+    return apiError(error instanceof RequestBodyError ? error.message : "Solicitud no válida.", error instanceof RequestBodyError ? requestBodyErrorStatus(error.code) : 400, { requestId, durationMs: elapsedMs(started) });
   }
   const parsed = chatSchema.safeParse(body);
   if (!parsed.success) {
-    return apiError("Solicitud inválida. Se requiere mensaje y consentimiento explícito.", 422);
+    return apiError("Solicitud inválida. Se requiere mensaje y consentimiento explícito.", 422, { requestId, durationMs: elapsedMs(started) });
   }
 
   // The user-facing Isabella path cannot bypass the same M.U.O. gate used by governance APIs.
@@ -80,7 +97,7 @@ export async function POST(request: Request) {
     (process.env.MUO_MEMBER_SCOPES ?? "").split(",").map((value) => value.trim()).filter(Boolean),
   );
   if (!policyVersion || acceptedLicenses.length === 0 || !memberScopes.has("draft")) {
-    return apiError("La compuerta M.U.O.-TAMV no está configurada.", 503);
+    return apiError("La compuerta M.U.O.-TAMV no está configurada.", 503, { requestId, durationMs: elapsedMs(started) });
   }
 
   let policyConsents: Array<{ id: string; policyKey: string }>;
@@ -95,12 +112,13 @@ export async function POST(request: Request) {
       ))
       .limit(1);
   } catch {
-    return apiError("No fue posible comprobar la aceptación de gobernanza.", 503);
+    return apiError("No fue posible comprobar la aceptación de gobernanza.", 503, { requestId, durationMs: elapsedMs(started) });
   }
   const consent = policyConsents[0];
   if (!consent) {
     return Response.json({
       success: false,
+      requestId,
       error: "MUO_POLICY_CONSENT_REQUIRED",
       policyVersion,
       acceptedLicenses,
@@ -136,7 +154,7 @@ export async function POST(request: Request) {
   try {
     gateResponse = await adjudicateMuoTamv(gateRequest);
   } catch {
-    return apiError("La compuerta M.U.O.-TAMV no está disponible.", 503);
+    return apiError("La compuerta M.U.O.-TAMV no está disponible.", 503, { requestId, durationMs: elapsedMs(started) });
   }
   const audit = await readIsabellaGate(gateResponse, intentByDomain[intentDomain]);
   if (audit instanceof Response) return audit;
@@ -179,7 +197,7 @@ export async function POST(request: Request) {
       ? (upstreamPayload as { error?: unknown }).error
       : undefined;
     const allowedCodes = new Set([
-      "ISABELLA_API_NOT_CONFIGURED", "UNAUTHORIZED", "MODEL_INVALID_CONFIG", "INVALID_MODEL_REQUEST", "GOVERNANCE_BLOCKED",
+      "ISABELLA_API_NOT_CONFIGURED", "MODEL_NOT_CONFIGURED", "UNAUTHORIZED", "MODEL_INVALID_CONFIG", "INVALID_MODEL_REQUEST", "GOVERNANCE_BLOCKED",
       "CONSENT_REQUIRED", "HUMAN_APPROVAL_REQUIRED", "SECRET_MATERIAL",
       "MODEL_TIMEOUT", "MODEL_AUTH_FAILED", "MODEL_RATE_LIMITED",
       "MODEL_UPSTREAM_ERROR", "MODEL_INVALID_RESPONSE", "AI_BUDGET_EXCEEDED",
@@ -192,7 +210,7 @@ export async function POST(request: Request) {
     const code = typeof rawCode === "string" && allowedCodes.has(rawCode)
       ? rawCode
       : "ISABELLA_REQUEST_FAILED";
-    return Response.json({ success: false, error: code }, {
+    return Response.json({ success: false, error: code, code, requestId }, {
       status: upstream.ok ? 502 : upstream.status,
       headers: noStoreHeaders,
     });
@@ -209,13 +227,14 @@ export async function POST(request: Request) {
     };
   };
   if (record.success !== true || typeof record.data?.content !== "string") {
-    return Response.json({ success: false, error: "ISABELLA_INVALID_UPSTREAM_RESPONSE" }, {
+    return Response.json({ success: false, error: "ISABELLA_INVALID_UPSTREAM_RESPONSE", code: "ISABELLA_INVALID_UPSTREAM_RESPONSE", requestId }, {
       status: 502,
       headers: noStoreHeaders,
     });
   }
   return Response.json({
     success: true,
+    requestId,
     ...(typeof record.traceId === "string" ? { traceId: record.traceId } : {}),
     data: {
       content: record.data.content,
