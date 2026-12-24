@@ -1,4 +1,5 @@
-﻿import { createHash } from "node:crypto";
+﻿import { createHash, randomUUID } from "node:crypto";
+import { canonicalJson } from "../../governance/canonical-json.ts";
 import { CognitiveRequestSchema, type CognitiveRequest } from "./contracts.ts";
 import { evaluateChoice, evaluateNoul, evaluateScore, type ChoiceDecision, type NoulDecision, type ScoreDecision } from "./decision-engine.ts";
 import { validateImage } from "./image-validator.ts";
@@ -22,6 +23,7 @@ export interface CognitiveDecisionRecord {
   noul: NoulDecision | null;
   score: ScoreDecision | null;
   inferenceText: string | null;
+  sources: { choice: "caller" | "model" | null; noul: "caller" | "model" | null; score: "caller" | "model" | null };
   authorization: {
     authorized: false;
     reason: "MODEL_OUTPUT_IS_NOT_AUTHORIZATION" | "POLICY_REQUIRED" | "VALIDATION_FAILED";
@@ -42,8 +44,17 @@ export interface CognitiveEngineOptions {
 }
 
 function requestIdOf(input: CognitiveRequest): string {
-  if (input.requestId && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(input.requestId)) return input.requestId;
-  return `cog-${createHash("sha256").update(JSON.stringify({ intent: input.intent, t: Date.now() })).digest("hex").slice(0, 24)}`;
+  return input.requestId ?? `cog-${randomUUID()}`;
+}
+
+/** Hash canónico verificable incluso si JSONB reordena las claves. No es una firma. */
+export function computeDecisionHash(record: CognitiveDecisionRecord): string {
+  const unsigned = { ...record, evidence: { ...record.evidence, decisionHash: "" } };
+  return createHash("sha256").update(canonicalJson(JSON.parse(JSON.stringify(unsigned)))).digest("hex");
+}
+
+export function verifyDecisionRecord(record: CognitiveDecisionRecord): boolean {
+  return computeDecisionHash(record) === record.evidence.decisionHash;
 }
 
 export async function runCognitiveDecision(
@@ -55,6 +66,9 @@ export async function runCognitiveDecision(
     return { ok: false, code: "INVALID_REQUEST", message: "Invalid cognitive request.", issues: parsed.error.issues };
   }
   const input = parsed.data;
+  if (!input.choice && !input.noul && !input.score && !input.images?.length && !options.allowInference) {
+    return { ok: false, code: "INVALID_REQUEST", message: "Nothing to evaluate: provide choice, noul, score or images." };
+  }
   const now = options.now ?? (() => new Date());
   const at = now().toISOString();
   const requestId = requestIdOf(input);
@@ -90,7 +104,8 @@ export async function runCognitiveDecision(
       inference = await provider.infer(input);
       providerMeta = { id: inference.provider, model: inference.model, modality: inference.modality };
     } catch (e) {
-      errors.push(e instanceof Error ? e.message : "INFERENCE_FAILED");
+      const code = e instanceof Error && /^[A-Z][A-Z0-9_]{2,63}$/.test(e.message) ? e.message : "INFERENCE_FAILED";
+      errors.push(code);
     }
   }
 
@@ -98,23 +113,31 @@ export async function runCognitiveDecision(
   let choice: ChoiceDecision | null = null;
   let noul: NoulDecision | null = null;
   let score: ScoreDecision | null = null;
+  const sources: CognitiveDecisionRecord["sources"] = { choice: null, noul: null, score: null };
 
   if (input.choice) {
-    const r = evaluateChoice(input.choice);
-    if (r.ok) choice = r.value; else errors.push(`choice:${r.code}`);
-  } else if (inference?.choiceProbabilities && input.text) {
-    // no implicit option set; ignore model choice without declared options
+    const model = input.choice.probabilities ? undefined : inference?.choiceProbabilities;
+    const r = evaluateChoice(model ? { ...input.choice, probabilities: model } : input.choice);
+    if (r.ok) { choice = r.value; sources.choice = model ? "model" : "caller"; } else errors.push(`choice:${r.code}`);
+  } else if (inference?.choiceProbabilities) {
     errors.push("choice:CHOICE_OPTIONS_REQUIRED");
   }
 
   if (input.noul) {
-    const r = evaluateNoul(input.noul);
-    if (r.ok) noul = r.value; else errors.push(`noul:${r.code}`);
+    const model = input.noul.supportProbability === undefined ? inference?.noulSupportProbability : undefined;
+    const r = evaluateNoul(model === undefined ? input.noul : { ...input.noul, supportProbability: model });
+    if (r.ok) { noul = r.value; sources.noul = model === undefined ? "caller" : "model"; } else errors.push(`noul:${r.code}`);
   }
 
   if (input.score) {
-    const r = evaluateScore(input.score);
-    if (r.ok) score = r.value; else errors.push(`score:${r.code}`);
+    const model = input.score.probabilities ? undefined : inference?.scoreProbabilities;
+    const probabilities = model ?? input.score.probabilities;
+    if (!probabilities) {
+      errors.push("score:SCORE_PROBABILITIES_REQUIRED");
+    } else {
+      const r = evaluateScore({ ...input.score, probabilities });
+      if (r.ok) { score = r.value; sources.score = model ? "model" : "caller"; } else errors.push(`score:${r.code}`);
+    }
   }
 
   const requireEvidence = input.requireEvidence === true;
@@ -132,6 +155,7 @@ export async function runCognitiveDecision(
     noul,
     score,
     inferenceText: inference?.text ?? null,
+    sources,
     authorization: {
       authorized: false as const,
       reason: (errors.length > 0 ? "VALIDATION_FAILED" : "MODEL_OUTPUT_IS_NOT_AUTHORIZATION") as "MODEL_OUTPUT_IS_NOT_AUTHORIZATION" | "POLICY_REQUIRED" | "VALIDATION_FAILED",
@@ -143,7 +167,7 @@ export async function runCognitiveDecision(
     },
     errors,
   };
-  const decisionHash = createHash("sha256").update(JSON.stringify(decisionBase)).digest("hex");
+  const decisionHash = computeDecisionHash(decisionBase);
   const record: CognitiveDecisionRecord = { ...decisionBase, evidence: { ...decisionBase.evidence, decisionHash } };
 
   return { ok: true, record };
