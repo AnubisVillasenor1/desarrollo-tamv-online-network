@@ -18,8 +18,11 @@ export function deleteActionFrom(text) {
 export function scanSqlUserReferences(sql, source = "<sql>") {
   const findings = [];
   for (const match of sql.matchAll(USER_REFERENCE)) {
-    const end = sql.indexOf(";", match.index);
-    const snippet = sql.slice(match.index, end < 0 ? match.index + 400 : end);
+    const comma = sql.indexOf(",", match.index);
+    const semicolon = sql.indexOf(";", match.index);
+    const boundaries = [comma, semicolon].filter((value) => value >= 0);
+    const end = boundaries.length ? Math.min(...boundaries) : match.index + 400;
+    const snippet = sql.slice(match.index, end);
     const line = sql.slice(0, match.index).split("\n").length;
     findings.push({ source, line, action: deleteActionFrom(snippet), reference: match[0].trim() });
   }
