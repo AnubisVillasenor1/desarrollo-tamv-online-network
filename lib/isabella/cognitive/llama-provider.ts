@@ -20,6 +20,7 @@ export class LlamaDecisionProvider implements InferenceProvider {
   readonly id = "tamv-native-llama";
   readonly modalities = ["text"] as const;
   private queue: Promise<unknown> = Promise.resolve();
+  private poisoned = false;
   constructor(private readonly context: LocalDecisionContext, private readonly model: string, private readonly timeoutMs = 60_000) {
     if (!model.trim()) throw new Error("MODEL_ID_REQUIRED");
     if (!Number.isFinite(timeoutMs) || timeoutMs < 1 || timeoutMs > 300_000) throw new Error("INVALID_INFERENCE_TIMEOUT");
@@ -61,19 +62,29 @@ export class LlamaDecisionProvider implements InferenceProvider {
     return output;
   }
 
-  /** Serializa el contexto compartido; timeout aborta la inferencia nativa. */
+  /** Serializa el contexto compartido; un timeout aborta y bloquea el contexto si no responde. */
   private enqueue<T>(task: (signal: AbortSignal) => Promise<T>): Promise<T> {
     const run = this.queue.then(async () => {
+      if (this.poisoned) throw new Error("INFERENCE_RUNTIME_UNRESPONSIVE");
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(new Error("INFERENCE_TIMEOUT")), this.timeoutMs);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let timedOut = false;
+      const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          timedOut = true;
+          this.poisoned = true;
+          controller.abort(new Error("INFERENCE_TIMEOUT"));
+          reject(new Error("INFERENCE_TIMEOUT"));
+        }, this.timeoutMs);
+      });
       try {
         controller.signal.throwIfAborted();
-        return await task(controller.signal);
+        return await Promise.race([task(controller.signal), timeout]);
       } catch (error) {
-        if (controller.signal.aborted) throw new Error("INFERENCE_TIMEOUT");
+        if (timedOut || controller.signal.aborted) throw new Error("INFERENCE_TIMEOUT");
         throw error;
       } finally {
-        clearTimeout(timer);
+        if (timer) clearTimeout(timer);
       }
     });
     this.queue = run.catch(() => undefined);
