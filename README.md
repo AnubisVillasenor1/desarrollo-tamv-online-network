@@ -126,6 +126,15 @@ Corte documental 2026-12-24. **57 funciones registradas**: 43 construidas según
 | Isabella | Motor cognitivo nativo: Choice/Noul/Score, proveedor GGUF local por CLI y hash de decisión verificable | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/engine.ts; lib/isabella/cognitive/llama-provider.ts; scripts/isabella-cognitive-decide.mjs; tests/isabella-cognitive-hardening.test.mjs` |
 <!-- functional-status:end -->
 
+## Auditoría de deuda técnica y capacidades incompletas
+
+Ejecuta `pnpm audit:functional` para validar el esquema del inventario, detectar funciones duplicadas, niveles inválidos, referencias a rutas inexistentes y evidencias demasiado genéricas. Usa `pnpm audit:functional -- --json` para obtener un informe procesable y `pnpm audit:functional -- --strict` para fallar cuando existan referencias de evidencia rotas. Complementa el análisis con `pnpm audit:gaps`, `pnpm typecheck`, `pnpm test` y `pnpm build`.
+
+El inventario vigente identifica como **no implementadas** capacidades como eliminación de cuenta por la persona usuaria, modelo de lenguaje propio entrenado, emisión de DOI, anclaje externo con sello de tiempo, notificaciones push, criptografía poscuántica y despliegue federado distribuido con consenso. Entre las capacidades **parciales** figuran Social Relay, el motor de evolución, Atlas Cognitivo, componentes MSR-F y el cableado de persistencia de BookPI. Consulta el registro JSON para la lista exacta y su evidencia; estos elementos no deben describirse como terminados hasta que exista código integrado y pruebas verificables.
+
+La auditoría estática identifica incoherencias y referencias rotas; no reemplaza pruebas de ejecución, revisión de seguridad, verificación de migraciones ni validación en producción.
+
+
 <!-- /coderabbit-ai-generated:v1 -->
 
 ## Atlas Cognitivo TAMV
