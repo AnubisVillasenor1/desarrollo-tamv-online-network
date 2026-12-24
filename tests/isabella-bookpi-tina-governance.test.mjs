@@ -94,4 +94,5 @@ test("TINA denies model-as-authority and blocks critical side effects", () => {
 test("TINA decision trace is deterministic and sensitive to policy input", () => {
   assert.equal(evaluateTinaPolicy(policyBase).traceHash, evaluateTinaPolicy({ ...policyBase }).traceHash);
   assert.notEqual(evaluateTinaPolicy(policyBase).traceHash, evaluateTinaPolicy({ ...policyBase, risk: "high" }).traceHash);
+  assert.notEqual(evaluateTinaPolicy(policyBase).inputDigest, evaluateTinaPolicy({ ...policyBase, requestId: "req-2" }).inputDigest);
 });
