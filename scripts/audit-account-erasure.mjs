@@ -8,7 +8,6 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = process.cwd();
-const DELETE_ACTIONS = new Set(["RESTRICT", "NO ACTION", "CASCADE", "SET NULL"]);
 const USER_REFERENCE = /\bREFERENCES\s+(?:(?:"?public"?|public)\s*\.\s*)?"?user"?\s*\(/giu;
 
 export function deleteActionFrom(text) {
@@ -40,7 +39,7 @@ export function scanDrizzleUserReferences(sourceText, source = "<schema>") {
   return findings;
 }
 
-export function buildAccountErasureReport({ schemaFiles, migrationFiles, endpointExists }) {
+export function buildAccountErasureReport({ schemaFiles, migrationFiles, endpointExists, retentionPolicyVerified = false }) {
   const schemaRefs = schemaFiles.flatMap(({ path, content }) => scanDrizzleUserReferences(content, path));
   const migrationRefs = migrationFiles.flatMap(({ path, content }) => scanSqlUserReferences(content, path));
   const all = [...schemaRefs, ...migrationRefs];
@@ -50,8 +49,9 @@ export function buildAccountErasureReport({ schemaFiles, migrationFiles, endpoin
   const blockers = all.filter((item) => item.action === "RESTRICT" || item.action === "NO ACTION");
   return {
     schema: "tamv.account-erasure-preflight.v1",
-    decision: blockers.length || !endpointExists ? "BLOCKED_PENDING_ERASURE_POLICY" : "REQUIRES_RUNTIME_AND_RETENTION_REVIEW",
+    decision: blockers.length || !endpointExists || retentionPolicyVerified !== true ? "BLOCKED_PENDING_ERASURE_POLICY" : "READY_FOR_MANUAL_VALIDATION",
     endpointExists,
+    retentionPolicyVerified: retentionPolicyVerified === true,
     references: { schema: schemaRefs.length, migrations: migrationRefs.length, total: all.length },
     deleteActionCounts: counts,
     blockers,
@@ -89,6 +89,6 @@ function main() {
     for (const item of report.blockers) process.stdout.write("[BLOCKER] " + item.source + ":" + item.line + " action=" + item.action + (item.table ? " table=" + item.table : "") + "\n");
     for (const caveat of report.caveats) process.stdout.write("NOTE: " + caveat + "\n");
   }
-  if (process.argv.includes("--strict") && report.decision === "BLOCKED_PENDING_ERASURE_POLICY") process.exitCode = 1;
+  if (process.argv.includes("--strict") && report.decision !== "READY_FOR_MANUAL_VALIDATION") process.exitCode = 1;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
