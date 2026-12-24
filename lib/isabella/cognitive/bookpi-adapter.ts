@@ -12,6 +12,7 @@ export function cognitiveDecisionToBookpiEvidence(record: CognitiveDecisionRecor
       intent: record.intent,
       decisionHash: record.evidence.decisionHash,
       imageHashes: record.evidence.imageHashes,
+      evidenceRefs: record.evidenceRefs,
       provider: record.provider,
       authorization: record.authorization,
       hasChoice: !!record.choice,
