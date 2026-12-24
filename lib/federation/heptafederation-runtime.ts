@@ -195,6 +195,92 @@ export async function recordFederationDomainOperation(input: {
   }
 }
 
+export async function verifyFederationEventLedger(federationCode: FederationCode) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN READ ONLY");
+    await setDomainScope(client, "*");
+    const headResult = await client.query(
+      "SELECT last_sequence, last_digest FROM public.tamv_federation_event_heads WHERE profile_id = $1 AND federation_code = $2",
+      [FEDERATION_PROFILE_ID, federationCode],
+    );
+    const head = headResult.rows[0] as { last_sequence: number | string; last_digest: string } | undefined;
+    if (!head) throw new FederationRuntimeError("FEDERATION_EVENT_HEAD_MISSING", "No existe cabeza de evidencia para la federación.", 404);
+    const result = await client.query(
+      "SELECT sequence, event_id::text AS event_id, event_type, actor_type, actor_id, payload, payload_sha256, previous_digest, event_digest FROM public.tamv_federation_events WHERE profile_id = $1 AND federation_code = $2 ORDER BY sequence ASC",
+      [FEDERATION_PROFILE_ID, federationCode],
+    );
+    const events = result.rows as Array<{
+      sequence: number | string;
+      event_id: string;
+      event_type: string;
+      actor_type: "system" | "user" | "node";
+      actor_id: string;
+      payload: Record<string, unknown>;
+      payload_sha256: string;
+      previous_digest: string;
+      event_digest: string;
+    }>;
+    let previousDigest = "0".repeat(64);
+    let failure: { sequence: number; reason: string } | null = null;
+    for (let index = 0; index < events.length; index += 1) {
+      const event = events[index];
+      const sequence = Number(event.sequence);
+      if (sequence !== index + 1) {
+        failure = { sequence, reason: "SEQUENCE_GAP" };
+        break;
+      }
+      if (event.previous_digest !== previousDigest) {
+        failure = { sequence, reason: "PREVIOUS_DIGEST_MISMATCH" };
+        break;
+      }
+      const payloadDigest = sha256Hex(canonicalJson(event.payload));
+      if (payloadDigest !== event.payload_sha256) {
+        failure = { sequence, reason: "PAYLOAD_DIGEST_MISMATCH" };
+        break;
+      }
+      const expectedDigest = sha256Hex([
+        "TAMV:FEDERATION-EVENT:V1",
+        FEDERATION_PROFILE_ID,
+        federationCode,
+        String(sequence),
+        previousDigest,
+        event.event_id,
+        event.event_type,
+        event.actor_type,
+        event.actor_id,
+        payloadDigest,
+      ].join("\n"));
+      if (expectedDigest !== event.event_digest) {
+        failure = { sequence, reason: "EVENT_DIGEST_MISMATCH" };
+        break;
+      }
+      previousDigest = event.event_digest;
+    }
+    const headSequence = Number(head.last_sequence);
+    if (!failure && (headSequence !== events.length || head.last_digest !== previousDigest)) {
+      failure = { sequence: events.length, reason: "LEDGER_HEAD_MISMATCH" };
+    }
+    await client.query("COMMIT");
+    return {
+      profileId: FEDERATION_PROFILE_ID,
+      federationCode,
+      valid: failure === null,
+      verifiedEvents: failure ? Math.max(0, failure.sequence - (failure.reason === "LEDGER_HEAD_MISMATCH" ? 0 : 1)) : events.length,
+      headSequence,
+      headDigest: head.last_digest,
+      failure,
+      checkedAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    try { await client.query("ROLLBACK"); } catch { /* preserve original */ }
+    if (error instanceof FederationRuntimeError) throw error;
+    throw new FederationRuntimeError("FEDERATION_LEDGER_VERIFY_FAILED", "No se pudo verificar el ledger federativo.", 503);
+  } finally {
+    client.release();
+  }
+}
+
 export async function authenticateFederationNode(request: Request): Promise<SignedNodeRequest> {
   const rawBody = await request.text();
   if (Buffer.byteLength(rawBody, "utf8") > MAX_SIGNED_BODY_BYTES) {
