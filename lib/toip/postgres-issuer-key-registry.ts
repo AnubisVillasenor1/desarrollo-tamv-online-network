@@ -1,5 +1,6 @@
 import { createHash, createPublicKey } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
+import { verifyToipRecord, type ToipSignedRecord } from "./v0_3.ts";
 
 const fingerprint = (derBase64: string) => createHash("sha256").update(Buffer.from(derBase64, "base64")).digest("hex");
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -117,6 +118,30 @@ export class PostgresToipIssuerKeyRegistry {
       [issuer,keyFingerprint],
     );
     if (result.rowCount !== 1) throw new Error("KEY_NOT_FOUND_OR_ALREADY_REVOKED");
+  }
+
+  async verifyRecord(record: unknown, content: string | Uint8Array): Promise<
+    | { valid: true; recordDigest: string; keyFingerprint: string }
+    | { valid: false; code: "CRYPTOGRAPHIC_VERIFICATION_FAILED" | "ISSUER_KEY_NOT_TRUSTED" | "TRUST_REGISTRY_UNAVAILABLE" }
+  > {
+    const cryptographic = verifyToipRecord(record, content);
+    if (!cryptographic.valid) return { valid: false, code: "CRYPTOGRAPHIC_VERIFICATION_FAILED" };
+    const signed = record as ToipSignedRecord;
+    try {
+      const trusted = await this.pool.query(
+        `SELECT 1 FROM public.toip_issuer_keys
+          WHERE issuer=$1 AND key_fingerprint=$2
+            AND status IN ('active','superseded')
+            AND valid_from <= $3
+            AND (valid_until IS NULL OR $3 <= valid_until)
+          LIMIT 1`,
+        [signed.payload.issuer, signed.keyFingerprint, signed.payload.createdAt],
+      );
+      if (trusted.rowCount !== 1) return { valid: false, code: "ISSUER_KEY_NOT_TRUSTED" };
+      return { valid: true, recordDigest: cryptographic.recordDigest, keyFingerprint: cryptographic.keyFingerprint };
+    } catch {
+      return { valid: false, code: "TRUST_REGISTRY_UNAVAILABLE" };
+    }
   }
 
   async resolveActiveKey(issuer: string): Promise<ToipIssuerKey | null> {
