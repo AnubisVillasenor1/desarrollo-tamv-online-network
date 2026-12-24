@@ -338,6 +338,12 @@
       "name": "F1–F7: contratos de operación de dominio con validación de entrada y límites explícitos",
       "level": "partial",
       "evidence": "lib/federation/domain-operations.ts; app/api/v1/federation/domains/[code]/operations/route.ts; tests/federation-domain-operations.test.mjs; tests/federation-domain-route-contract.test.mjs"
+    },
+    {
+      "area": "Federaciones",
+      "name": "F1–F7: verificación del ledger append-only y detección de manipulación",
+      "level": "partial",
+      "evidence": "lib/federation/event-ledger.ts; lib/federation/heptafederation-runtime.ts; app/api/v1/federation/domains/[code]/audit/verify/route.ts; tests/federation-event-ledger.test.mjs"
     }
   ]
 }
