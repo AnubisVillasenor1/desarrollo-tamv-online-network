@@ -27,6 +27,8 @@
     "governance:audit-check": "node scripts/check-audit-response.mjs",
     "governance:ledger-check": "node scripts/ledger-integrity-check.mjs",
     "security:secrets": "node scripts/check-secret-boundary.mjs",
+    "libreria:check": "node --experimental-strip-types scripts/libreria-check.mjs",
+    "libreria:test": "node --experimental-strip-types --test tests/libreria-*.test.mjs",
     "release:check-ci": "node scripts/check-candidate-ci.mjs",
     "security:history": "node scripts/scan-secret-history.mjs",
     "audit:gaps": "node scripts/audit-repository-gaps.mjs",

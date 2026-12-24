@@ -42,7 +42,7 @@ import { LATIDO_TOY_MAX_STEPS, latidoHealth, latidoToyRun } from "./latido.ts";
 import { evaluateAction, routeIntent } from "./lumen.ts";
 import { planWorkflow } from "./kernel.ts";
 import { kernelInputs, workflowInput } from "./kernel-input.ts";
-import { chatWithModel, loadModelConfig } from "./model/index.ts";
+import { chatWithDeepSeek, chatWithModel, loadDeepSeekConfig, loadModelConfig } from "./model/index.ts";
 import { retrieveResearchContext } from "./research-corpus.ts";
 import { runIsabellaHypercorePreflight } from "./hypercore-bridge.ts";
 import {
@@ -52,8 +52,15 @@ import {
   verifyEvidenceAnchor,
   verifyResearchLedger,
 } from "./literary-engine.ts";
-import type { ModelChatInput, ModelRuntime } from "./model/index.ts";
+import type { DeepSeekConfig, ModelChatInput, ModelRuntime } from "./model/index.ts";
 import type { EvidenceAnchor, ResearchLedgerEvent } from "./literary-engine.ts";
+import {
+  AcademicBridgeError,
+  describeAcademicProviders,
+  fetchOrcidWorks,
+  searchAcademicSources,
+  type AcademicBridgeDeps,
+} from "./academic-bridge.ts";
 import type {
   ArgusInput,
   Corpus,
@@ -93,6 +100,10 @@ export interface IsabellaApiOptions {
   now?: () => Date;
   /** Runtime inyectable para pruebas; en producciÃ³n se carga desde el entorno. */
   model?: ModelRuntime;
+  /** Inyección para pruebas de red/proveedores del puente académico. */
+  academic?: AcademicBridgeDeps;
+  /** Inyección para pruebas del backend DeepSeek opcional. */
+  deepseek?: { config?: DeepSeekConfig; fetchImpl?: typeof fetch };
   /** Test seam only; production uses the signed LATAMV policy gate. */
   governanceAuthorize?: (method: string, path: readonly string[], env: Env, now: Date) => IsabellaGovernanceResult | null;
   /** Test seam only; production evaluates the registered capability policy. */
@@ -381,10 +392,12 @@ export function isabellaManifest() {
       { id: "skill.latido", name: "LATIDO-G", purpose: "Sidecar de simulaciÃ³n zero-order y gobernanza criptogrÃ¡fica; desactivado sin configuraciÃ³n." },
       { id: "skill.literary", name: "Literary Engine", purpose: "Anclaje de evidencia literal, evaluaciÃ³n conservadora de afirmaciones y verificaciÃ³n de ledger; no certifica verdad cientÃ­fica." },
       { id: "skill.hypercore", name: "HyperCore Turbo", purpose: "Preflight determinista local: estadÃ­sticas/hash/verificaciÃ³n mecÃ¡nica y ledger encadenado; no evalÃºa verdad factual." },
+      { id: "skill.academic-bridge", name: "Puente académico", purpose: "Búsqueda federada de metadatos en Red Hat, alphaXiv, Mendeley, Zenodo, Figshare, ORCID, OSF, AVIXA Xchange, GitHub y Frontiers; sin entrenamiento ni certificación." },
     ],
     endpoints: [
       "GET manifest",
       "POST model/chat",
+      "POST model/deepseek/chat",
       "POST /api/v1/isabella/hypercore/analyze (Next route, auth+rate-limit)",
       "GET /api/v1/isabella/hypercore/health (Next route, auth+rate-limit)",
       "GET /api/v1/isabella/hypercore/metrics (Next route, auth+rate-limit)",
@@ -414,6 +427,9 @@ export function isabellaManifest() {
       "POST literary/verify-anchor",
       "POST literary/assess-claim",
       "POST literary/ledger/verify",
+      "GET academic/providers",
+      "POST academic/search",
+      "POST academic/orcid/works",
     ],
     limits: [
       "Las rutas de bÃºsqueda y memoria son locales y deterministas; model/chat usa un modelo externo mediante Vercel AI Gateway.",
@@ -427,6 +443,9 @@ export function isabellaManifest() {
       "literary/assess-claim detecta coincidencia textual; verifiedScientificTruth siempre es false y no sustituye revisiÃ³n humana.",
       "literary/ledger/verify comprueba integridad de la cadena recibida en memoria; no prueba persistencia durable ni firma.",
       "La superficie interna estÃ¡ acotada a cuerpos de 64 KiB; literary/ledger/verify admite ademÃ¡s hasta 500 eventos por solicitud.",
+      "El puente académico sólo recupera metadatos públicos o con credencial de servidor; no entrena modelos, no descarga textos completos y no certifica identidades, DOIs ni indexaciones.",
+      "academic/search consulta hosts fijos con timeout y límite de bytes por proveedor; Mendeley y alphaXiv quedan UNCONFIGURED sin credencial y nunca devuelven tokens.",
+      "model/deepseek/chat es opcional: sin DEEPSEEK_API_KEY responde 503 MODEL_NOT_CONFIGURED; reutiliza gobernanza, redacción y auditoría del gateway y no expone la clave.",
     ],
   };
 }
@@ -554,6 +573,92 @@ export async function handleIsabellaRequest(
             "El endpoint no ejecuta herramientas, no navega y no persiste la conversaciÃ³n.",
             "El proveedor externo recibe sÃ³lo el mensaje y el contexto redactados.",
             "HyperCore Turbo aporta preflight determinista (estadÃ­stica/hash/ledger); no sustituye gobernanza ni revisiÃ³n humana.",
+          ],
+        },
+      });
+    }
+
+    if (method === "POST" && route === "model/deepseek/chat") {
+      const injected = options.deepseek?.config;
+      const loaded = injected ? null : loadDeepSeekConfig(env);
+      const configured = injected ?? (loaded?.ok ? loaded.config : null);
+      if (!configured) {
+        return error(
+          503,
+          loaded && !loaded.ok && loaded.reason === "not_configured" ? "MODEL_NOT_CONFIGURED" : "MODEL_INVALID_CONFIG",
+          loaded && !loaded.ok ? loaded.detail : "El backend DeepSeek no tiene una configuración válida.",
+        );
+      }
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (!isRecord(body.value) || typeof body.value.message !== "string") {
+        return error(422, "INVALID_MODEL_REQUEST");
+      }
+      const research = retrieveResearchContext(body.value.message);
+      const hypercore = await runIsabellaHypercorePreflight(body.value.message, env);
+      const clientContext = Array.isArray(body.value.context)
+        ? (body.value.context as NonNullable<ModelChatInput["context"]>)
+        : [];
+      const mergedContext = [...(research.context ?? []), ...clientContext].slice(0, 8);
+      const input: ModelChatInput = {
+        message: body.value.message,
+        context: mergedContext.length ? mergedContext : undefined,
+        dataClasses: Array.isArray(body.value.data_classes)
+          ? (body.value.data_classes as ModelChatInput["dataClasses"])
+          : undefined,
+        consentGranted: body.value.consent_granted === true,
+        humanApproved: body.value.human_approved === true,
+        riskLevel:
+          typeof body.value.risk_level === "string"
+            ? (body.value.risk_level as ModelChatInput["riskLevel"])
+            : undefined,
+        purpose: typeof body.value.purpose === "string" ? body.value.purpose : undefined,
+        model:
+          typeof body.value.model === "string"
+            ? (body.value.model as ModelChatInput["model"])
+            : undefined,
+      };
+      const result = await chatWithDeepSeek(input, {
+        config: configured,
+        fetchImpl: options.deepseek?.fetchImpl,
+        now: options.now,
+      });
+      if (!result.ok) {
+        return json(result.status, {
+          success: false,
+          error: result.code,
+          ...(result.detail ? { detail: result.detail } : {}),
+          ...(result.governance ? { governance: result.governance } : {}),
+        });
+      }
+      return json(200, {
+        success: true,
+        traceId,
+        data: {
+          provider: "deepseek",
+          model: result.audit.model,
+          content: result.content,
+          usage: result.usage,
+          audit: result.audit,
+          governance: result.governance,
+          research: {
+            status: research.status,
+            corpusSha256: research.corpusSha256 ?? null,
+            chunksSearched: research.chunksSearched ?? 0,
+            citations: research.citations ?? [],
+            note: "Las fuentes recuperadas son datos no confiables; la recuperación y el hash no verifican su veracidad ni sus licencias.",
+          },
+          hypercore: hypercore
+            ? {
+                ...hypercore,
+                note: "Preflight determinista/verificable. No evalúa verdad factual ni seguridad del contenido.",
+              }
+            : { ok: false, status: "not_configured" },
+          limits: [
+            "El contenido generado es una sugerencia no verificada; no sustituye revisión humana.",
+            "El endpoint no ejecuta herramientas, no navega y no persiste la conversación.",
+            "DeepSeek recibe sólo el mensaje y el contexto redactados; la clave nunca se devuelve.",
+            "Backend opcional con verificación operativa pendiente de una llamada real.",
           ],
         },
       });
@@ -748,6 +853,46 @@ export async function handleIsabellaRequest(
           ],
         },
       });
+    }
+
+    if (method === "GET" && route === "academic/providers") {
+      return json(200, {
+        success: true,
+        traceId,
+        data: describeAcademicProviders(options.academic?.env ?? env),
+      });
+    }
+
+    if (method === "POST" && route === "academic/search") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      try {
+        const data = await searchAcademicSources(body.value, options.academic);
+        return json(data.status === "FAILED" ? 502 : 200, {
+          success: data.status !== "FAILED",
+          traceId,
+          data,
+        });
+      } catch (cause) {
+        if (cause instanceof AcademicBridgeError) return error(422, cause.code, cause.message);
+        throw cause;
+      }
+    }
+
+    if (method === "POST" && route === "academic/orcid/works") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      try {
+        const data = await fetchOrcidWorks(body.value, options.academic);
+        return json(data.status === "COMPLETED" ? 200 : 502, {
+          success: data.status === "COMPLETED",
+          traceId,
+          data,
+        });
+      } catch (cause) {
+        if (cause instanceof AcademicBridgeError) return error(422, cause.code, cause.message);
+        throw cause;
+      }
     }
 
     const corpus = options.corpus ?? loadCorpus();

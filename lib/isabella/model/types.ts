@@ -2,6 +2,8 @@ import type { DataClass, RiskLevel } from "../types.ts";
 
 export type ModelReasoning = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 
+export type ModelProvider = "vercel-ai-gateway" | "deepseek";
+
 export interface ModelConfig {
   model: string;
   maxOutputTokens: number;
@@ -64,7 +66,7 @@ export interface RedactionSummary {
 }
 
 export interface ModelAudit {
-  provider: "vercel-ai-gateway";
+  provider: ModelProvider;
   model: string;
   reasoning: ModelReasoning;
   max_tokens: number;

@@ -123,6 +123,9 @@ function capabilityForRoute(method: string, path: readonly string[], env: Env, c
   if (method === "POST" && route === "model/chat") {
     return { ...base, federation: "cognition", surface: "network", action: "invoke", resourceId: "provider:vercel-ai-gateway", riskScore: 55 };
   }
+  if (method === "POST" && route === "model/deepseek/chat") {
+    return { ...base, federation: "cognition", surface: "network", action: "invoke", resourceId: "provider:deepseek", riskScore: 55 };
+  }
   if (method === "GET" && route === "latido/status") {
     return { ...base, federation: "governance", surface: "network", action: "health", resourceId: "service:latido-g", riskScore: 10 };
   }

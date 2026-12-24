@@ -83,7 +83,9 @@ El resultado declara explícitamente `certifiesCompliance: false` y `requiresInd
 
 ## 4. Fuera de alcance en este cambio
 
-TAMVCrums/ECG Emocional, RHND neuro-difuso, EOCT/TINA/IKES como motores completos, catálogo visual de 24 activos, radio TAMV 92.5, UTAMV, Play & Go, Xclusive, tamv-pack, UN 2027, indexaciones ORCID/DOI y cualquier despliegue o integración externa. Quedan documentados como **especificados o declarados, no implementados aquí**.
+TAMVCrums/ECG Emocional, RHND neuro-difuso, EOCT/TINA/IKES como motores completos, catálogo visual de 24 activos, radio TAMV 92.5, UTAMV, Play & Go, Xclusive, tamv-pack, UN 2027, indexaciones ORCID/DOI y cualquier despliegue o integración externa quedaron **especificados o declarados, no implementados** en aquel cambio constitucional.
+
+Posteriormente se añadieron contratos deterministas y reconciliados para TAMVCrums/ECG, RHND, EOCT/TINA/IKES, `tamv-pack`, catálogo visual documental, UTAMV, Play & Go, Xclusive y ciencia abierta en `lib/libreria/`, con pruebas y gate local. Se documentan —incluidos sus límites `UNVERIFIED` y la reconciliación con los catálogos y la economía existentes— en [`libreria-maestra-tamv-runtime-v1.md`](./libreria-maestra-tamv-runtime-v1.md). No se modificaron `evaluateCrown`, `latamv-v2.ts`, el pipeline L01–L14 ni los catálogos existentes; siguen sin desplegarse integraciones externas ni certificarse cumplimiento legal.
 
 ## 5. Verificación local
 
