@@ -33,6 +33,7 @@ export const FEDERATION_DOMAINS = CANONICAL_FEDERATION_REGISTRY.federations.map(
 const MAX_SIGNED_BODY_BYTES = 64 * 1024;
 const MAX_CLOCK_SKEW_MS = 2 * 60 * 1000;
 const NONCE_TTL_MS = 10 * 60 * 1000;
+const MAX_SYNCHRONOUS_LEDGER_VERIFY_EVENTS = 50_000;
 
 export class FederationRuntimeError extends Error {
   constructor(readonly code: string, message: string, readonly status = 409) {
@@ -206,6 +207,14 @@ export async function verifyFederationEventLedger(federationCode: FederationCode
     );
     const head = headResult.rows[0] as { last_sequence: number | string; last_digest: string } | undefined;
     if (!head) throw new FederationRuntimeError("FEDERATION_EVENT_HEAD_MISSING", "No existe cabeza de evidencia para la federación.", 404);
+    const countResult = await client.query(
+      "SELECT count(*)::bigint AS event_count FROM public.tamv_federation_events WHERE profile_id = $1 AND federation_code = $2",
+      [FEDERATION_PROFILE_ID, federationCode],
+    );
+    const eventCount = Number(countResult.rows[0]?.event_count ?? 0);
+    if (!Number.isSafeInteger(eventCount) || eventCount > MAX_SYNCHRONOUS_LEDGER_VERIFY_EVENTS) {
+      throw new FederationRuntimeError("FEDERATION_LEDGER_TOO_LARGE", "El ledger supera el límite de verificación síncrona; se requiere una verificación fuera de línea.", 413);
+    }
     const result = await client.query(
       "SELECT sequence, event_id::text AS event_id, event_type, actor_type, actor_id, payload, payload_sha256, previous_digest, event_digest FROM public.tamv_federation_events WHERE profile_id = $1 AND federation_code = $2 ORDER BY sequence ASC",
       [FEDERATION_PROFILE_ID, federationCode],
