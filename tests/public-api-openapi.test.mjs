@@ -21,7 +21,7 @@ function hasOpenApiOperation(spec, path, method) {
   const lines = spec.split(/\r?\n/);
   const start = lines.indexOf(`  ${path}:`);
   if (start < 0) return false;
-  const nextPath = lines.findIndex((line, index) => index > start && (/^  \/.*:$/.test(line) || line === "components:"));
+  const nextPath = lines.findIndex((line, index) => index > start && (/^ {2}\/.*:$/.test(line) || line === "components:"));
   const section = lines.slice(start + 1, nextPath < 0 ? lines.length : nextPath);
   return section.some((line) => new RegExp(`^    ${method}:\\s*`).test(line));
 }
