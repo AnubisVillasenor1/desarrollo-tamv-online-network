@@ -45,6 +45,8 @@ test("F4 calcula SHA-256 y rechaza una huella declarada que no coincide", () => 
   const invalid = executeFederationDomainOperation("F4", { ...input, declaredSha256: "0".repeat(64) });
   assert.equal(invalid.acceptedForIndexing, false);
   assert.equal(invalid.indexUpdated, false);
+  assert.throws(() => executeFederationDomainOperation("F4", { ...input, sourceUri: "http://example.org/paper" }),
+    (error) => error instanceof DomainOperationError && error.code === "DOMAIN_INPUT_INVALID");
 });
 
 test("F5 impide saltar la ruta gobernada de Isabella", () => {
