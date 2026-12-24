@@ -73,6 +73,8 @@ export function createToipRecord(input: {
 }): ToipSignedRecord {
   const privateKey = createPrivateKey(input.privateKeyPem), publicKey = createPublicKey(input.publicKeyPem);
   if (privateKey.asymmetricKeyType !== "ed25519" || publicKey.asymmetricKeyType !== "ed25519") throw new TypeError("TOIP requires Ed25519 keys");
+  const keyPairProbe = Buffer.from("tamv.toip.key-pair-check.v0.3");
+  if (!verifyBytes(null, keyPairProbe, publicKey, signBytes(null, keyPairProbe, privateKey))) throw new TypeError("TOIP public and private keys do not match");
   const publicKeyDer = derBase64(publicKey, "spki");
   const payload: ToipPayload = {
     protocol: "TOIP", version: TOIP_VERSION, recordId: input.recordId, kind: input.kind, issuer: input.issuer,
