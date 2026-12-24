@@ -21,7 +21,7 @@ test("el contrato operativo F1-F7 está registrado y limitado a sesión autentic
   assert.match(route, /enforceReadOnlyRateLimit/);
   assert.match(route, /readFederationJson\(request, 16 \* 1024\)/);
   assert.match(route, /FEDERATION_NO_STORE/);
-  assert.match(route, /actorRole: actor\\.role/);
+  assert.match(route, /actorRole: actor\.role/);
 });
 
 test("cada dominio tiene una operación explícita y F5 conserva la compuerta gobernada", () => {
