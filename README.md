@@ -48,6 +48,10 @@ Este README describe el estado del código en este repositorio. **Código presen
 
 El software original se ofrece bajo Apache-2.0. La documentación propia usa CC BY 4.0. Los materiales de terceros conservan sus avisos y condiciones.
 
+## Avance global del proyecto
+
+**Línea base global comunicada por TAMV: 77 %.** Este indicador pertenece a la rúbrica global del proyecto y no debe sustituirse por el porcentaje del inventario de funciones ni por el marcador de preparación para producción. Los tres indicadores tienen alcance y denominadores distintos; cualquier actualización del 77 % exige aplicar la misma rúbrica global y conservar evidencia comparable.
+
 ## Estado funcional según el registro versionado
 
 <!-- functional-status:start -->
