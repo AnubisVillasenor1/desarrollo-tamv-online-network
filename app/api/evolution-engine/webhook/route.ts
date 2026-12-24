@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   }
 
   const master = process.env.EVOLUTION_MASTER_REPO ?? "desarrollo-tamv-online-network";
-  const validation = validatePushScan(payload, process.env.GITHUB_OWNER ?? "OsoPanda1", master);
+  const validation = validatePushScan(payload, process.env.GITHUB_OWNER ?? "AnubisVillasenor1", master);
   if (validation.kind === "invalid") {
     return apiError("La carga del webhook no contiene un push válido.", 400);
   }

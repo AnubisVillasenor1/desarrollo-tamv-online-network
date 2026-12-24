@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   try {
     const result = await runCycle({
       store: createPgEngineStore(pgQuery),
-      github: createGitHubReader({ token, owner: process.env.GITHUB_OWNER ?? "OsoPanda1" }),
+      github: createGitHubReader({ token, owner: process.env.GITHUB_OWNER ?? "AnubisVillasenor1" }),
       masterRepo: process.env.EVOLUTION_MASTER_REPO ?? "desarrollo-tamv-online-network",
       actor: "cron",
       cycleId: randomUUID(),
