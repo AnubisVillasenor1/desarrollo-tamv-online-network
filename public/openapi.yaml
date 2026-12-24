@@ -1597,6 +1597,40 @@ paths:
           description: Public rate limit exceeded.
         "503":
           description: The registry failed its evidence rules, so nothing is published.
+  /api/v1/community/nexus:
+    get:
+      operationId: getCommunityNexus
+      tags: [Community]
+      summary: Dreamspace Nexus fusion registry for the TAMV community
+      description: >-
+        Modules, seven federations and spaces adapted from
+        OsoPanda1/metaversotamv4 with declared partial/declared state and
+        explicit pending items. It does not prove deployment, multiuser
+        presence, payments or certification. The source social wall is
+        replaced by the persistent TAMV forum.
+      parameters:
+        - name: categoria
+          in: query
+          schema: { type: string, maxLength: 40 }
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 120 }
+      responses:
+        "200":
+          description: Nexus fusion registry with provenance and limitations.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [success, data]
+                properties:
+                  success: { type: boolean, const: true }
+                  data: { type: object }
+        "429":
+          description: Public rate limit exceeded.
+        "503":
+          description: The registry failed its honesty invariants, so nothing is published.
   /api/v1/community/members:
     get:
       operationId: getCommunityMembers
