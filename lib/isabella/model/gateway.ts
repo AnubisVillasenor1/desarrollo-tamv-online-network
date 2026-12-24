@@ -11,6 +11,7 @@ import { canonicalJson, sha256Hex } from "../mnemos.ts";
 import { evaluateAction } from "../lumen.ts";
 import { redactSecrets, scanForSecrets } from "../../skills/output-gate.ts";
 import type { DataClass, RiskLevel } from "../types.ts";
+import { isSupportedLanguage, type SupportedLanguage } from "../languages.ts";
 import { isGatewayModelId } from "./config.ts";
 import type {
   ModelAudit,
@@ -27,7 +28,8 @@ import type {
   RedactionSummary,
 } from "./types.ts";
 
-const SYSTEM_PROMPT_VERSION = "isabella-foundation-model-v2";
+const SYSTEM_PROMPT_VERSION = "isabella-foundation-model-v3";
+const LANGUAGE_INSTRUCTION_PATTERN = "Responde en español, con precisión y sin inflar madurez.";
 const MAX_MESSAGE_CHARS = 8_000;
 const MAX_PURPOSE_CHARS = 160;
 const MAX_CONTEXT_ITEMS = 8;
@@ -179,6 +181,19 @@ function parseRisk(value: unknown): RiskLevel | null {
   if (value === undefined) return "medium";
   if (typeof value !== "string" || !ALLOWED_RISKS.includes(value as RiskLevel)) return null;
   return value as RiskLevel;
+}
+
+function buildSystemPrompt(responseLanguage?: SupportedLanguage): string {
+  if (!responseLanguage) return SYSTEM_PROMPT;
+  return SYSTEM_PROMPT.replace(
+    LANGUAGE_INSTRUCTION_PATTERN,
+    `Responde obligatoriamente en el idioma "${responseLanguage}" (etiqueta BCP 47), aunque la consulta esté escrita en otro idioma, con precisión y sin inflar madurez.`,
+  );
+}
+
+function parseResponseLanguage(value: unknown): SupportedLanguage | undefined | null {
+  if (value === undefined) return undefined;
+  return isSupportedLanguage(value) ? value : null;
 }
 
 function parseModel(
@@ -379,6 +394,10 @@ export async function chatWithModel(
   if (!model) {
     return { ok: false, status: 422, code: "INVALID_MODEL_REQUEST", detail: "model no es válido." };
   }
+  const responseLanguage = parseResponseLanguage(input.responseLanguage);
+  if (responseLanguage === null) {
+    return { ok: false, status: 422, code: "INVALID_MODEL_REQUEST", detail: "response_language no es válido." };
+  }
   if (input.signal?.aborted) {
     return { ok: false, status: 499, code: "MODEL_UPSTREAM_ERROR", detail: "La solicitud se canceló antes de contactar al proveedor." };
   }
@@ -489,7 +508,7 @@ export async function chatWithModel(
   }
 
   const messages: Array<{ role: "system" | "user"; content: string }> = [
-    { role: "system", content: SYSTEM_PROMPT },
+    { role: "system", content: buildSystemPrompt(responseLanguage) },
     { role: "user", content: buildUserContent(sanitizedMessage.text, sanitizedContext, purpose) },
   ];
 
@@ -502,6 +521,7 @@ export async function chatWithModel(
       reasoning: options.config.reasoning,
       max_output_tokens: options.config.maxOutputTokens,
       purpose,
+      ...(responseLanguage ? { response_language: responseLanguage } : {}),
       messages,
       data_classes: dataClasses,
       human_approved: humanApproved,
@@ -642,6 +662,7 @@ export async function chatWithModel(
     reasoning: options.config.reasoning,
     max_tokens: options.config.maxOutputTokens,
     purpose,
+    ...(responseLanguage ? { response_language: responseLanguage } : {}),
     request_digest: requestDigest,
     response_digest: responseDigest,
     input_chars: message.length,

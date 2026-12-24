@@ -174,6 +174,17 @@
       ]
     },
     {
+      "path": "docs/architecture/isabella-public-ask.md",
+      "sha256": "bbeda2c815843544b5f78c9be4c0a3d6569e557e7cc8b93957ddf96a96b1a555",
+      "byteLength": 4973,
+      "tags": [
+        "isabella",
+        "consulta-publica",
+        "idiomas",
+        "api"
+      ]
+    },
+    {
       "path": "docs/architecture/isabella-svp-static-audit.md",
       "sha256": "5e52064f31c94ecbbb71e23dcd47f20d023dca1c0f38eef1344a4e31ef19c6de",
       "byteLength": 4219,
@@ -760,7 +771,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "df0d07b4849f93498054a067af05a46d7975b6d1bc279ca630516c0e6795282b",
+      "sha256": "c99e0bfd4846662ae33b544ca59d95a66fa929f5c811c482cbe0ae030f335da8",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -1324,7 +1335,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "939700f3ea46ab3584b13f1f89645c487b9711dd3f5d91c3f6c9e4e9fcc1c935",
+      "sha256": "df8f13a55c447a3af08dfef2b441d4e070add7243e479b4bc1563af847ea25f7",
       "byteLength": 34119,
       "tags": [
         "institucional",
@@ -4477,6 +4488,86 @@
         "privacidad"
       ],
       "sha256": "fda4b247d21c370048d70f7174131b6acd82e692da6ec78498f2b9ca73f8a307",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-isabella-public-ask-md:consulta-publica-multilingue-de-isabella-post-api-public-ask",
+      "title": "Consulta pública multilingüe de Isabella (`POST /api/public/ask`)",
+      "documentTitle": "Consulta pública multilingüe de Isabella (`POST /api/public/ask`)",
+      "path": "docs/architecture/isabella-public-ask.md",
+      "sectionLevel": 1,
+      "text": "# Consulta pública multilingüe de Isabella (`POST /api/public/ask`)\n\nEstado de esta nota: contrato y límites de la fusión mínima de la consulta pública\nmultilingüe (12 idiomas) sobre la infraestructura existente de Isabella/TAMV.\n\n- **Implementado en el repositorio:** validación determinista, endpoint, campo de\n  idioma en el gateway gobernado y componente mínimo en `/isabella`.\n- **Probado localmente:** pruebas unitarias y de contrato con `generate` inyectado\n  y solicitudes sintéticas; no se invocó un proveedor externo real.\n- **No verificado (`UNVERIFIED`):** despliegue, disponibilidad pública, rate limit\n  contra PostgreSQL real (requiere `DATABASE_URL`/`TEST_DATABASE_URL`), calidad\n  lingüística efectiva de cada proveedor y cumplimiento legal o certificación.",
+      "tags": [
+        "isabella",
+        "consulta-publica",
+        "idiomas",
+        "api"
+      ],
+      "sha256": "101f05467cb1e038bd810edc99e6af5e6cfc0acad8a677662c9d3a896e14b5b7",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-isabella-public-ask-md:limites-y-notas-de-seguridad",
+      "title": "Límites y notas de seguridad",
+      "documentTitle": "Consulta pública multilingüe de Isabella (`POST /api/public/ask`)",
+      "path": "docs/architecture/isabella-public-ask.md",
+      "sectionLevel": 2,
+      "text": "## Límites y notas de seguridad\n\n- El endpoint no requiere sesión, pero sí mismo origen y el limitador\n  compartido. Si el almacén del limitador no está disponible, falla cerrado\n  (503) antes de llegar al proveedor.\n- El proveedor recibe la pregunta (redactada por las salvaguardas existentes del\n  gateway) y la instrucción de idioma. La respuesta se sanea en el gateway antes\n  de devolverse.\n- El idioma es una instrucción obligatoria hacia el modelo, no una garantía\n  verificada de salida; no se ejecutó una evaluación multilingüe con proveedor\n  real en esta fase.\n- `scanForSecrets` en el navegador es una ayuda de UX y puede omitirse por un\n  cliente directo; el gateway mantiene sus propios bloqueos de secretos.\n- No se afirma certificación, producción, SSAC ni cumplimiento legal. Los\n  contratos deterministas de la Librería Maestra y el catálogo visual documental\n  quedan separados de esta consulta pública.",
+      "tags": [
+        "isabella",
+        "consulta-publica",
+        "idiomas",
+        "api"
+      ],
+      "sha256": "4151d465c6d25c86fb3ae746760f39f1895a0e018b03edb9e8c033455b294601",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-isabella-public-ask-md:pruebas-relacionadas",
+      "title": "Pruebas relacionadas",
+      "documentTitle": "Consulta pública multilingüe de Isabella (`POST /api/public/ask`)",
+      "path": "docs/architecture/isabella-public-ask.md",
+      "sectionLevel": 2,
+      "text": "## Pruebas relacionadas\n\n- `tests/isabella-public-ask.test.mjs`: validación de 12 idiomas, límites,\n  `readJsonBody` (8 KiB UTF-8, content-type, JSON, bytes inválidos), idioma\n  obligatorio y auditoría, contrato de la ruta, respuestas de error sin invocar\n  al modelo y contrato mínimo de la UI.\n- `tests/public-rate-limit-routes.test.mjs`: incluye la política 10/min de\n  `public-ask` junto al resto de rutas públicas.\n- `tests/isabella-model.test.mjs` y `tests/isabella-deepseek.test.mjs`:\n  comportamiento previo del gateway y DeepSeek; siguen pasando sin cambios.",
+      "tags": [
+        "isabella",
+        "consulta-publica",
+        "idiomas",
+        "api"
+      ],
+      "sha256": "1aa46cf32a51c5a620e7f1914ec71869139cf4691a506c4c04efd41108880c4a",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-isabella-public-ask-md:que-se-descarto-del-clon",
+      "title": "Qué se descartó del clon",
+      "documentTitle": "Consulta pública multilingüe de Isabella (`POST /api/public/ask`)",
+      "path": "docs/architecture/isabella-public-ask.md",
+      "sectionLevel": 2,
+      "text": "## Qué se descartó del clon\n\n- Rate limit Upstash y despliegue TanStack Start/Vite: TAMV reutiliza su\n  limitador compartido con PostgreSQL.\n- Supabase, Lovable, OpenAI directo (`OPENAI_API_KEY`) y variables\n  `ISABELLA_PUBLIC_MODEL`/`LOVABLE_API_KEY`: el endpoint usa la configuración\n  existente `TAMV_ISABELLA_MODEL` de Vercel AI Gateway.\n- Landing duplicada, `content/isabella.md`, widget de Google Translate e\n  historial conversacional.\n- Streaming SSE del original: el gateway gobernado de TAMV es no-streaming; la\n  respuesta llega como texto único y el cliente la lee con `response.text()`.",
+      "tags": [
+        "isabella",
+        "consulta-publica",
+        "idiomas",
+        "api"
+      ],
+      "sha256": "affe648e9949126570a8b4a57ac8f30ab7d561096df9cb4b2e2550e2dec76be8",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-isabella-public-ask-md:que-se-porto",
+      "title": "Qué se portó",
+      "documentTitle": "Consulta pública multilingüe de Isabella (`POST /api/public/ask`)",
+      "path": "docs/architecture/isabella-public-ask.md",
+      "sectionLevel": 2,
+      "text": "## Qué se portó\n\n1. `lib/isabella/languages.ts`: allowlist exacta de 12 idiomas\n   (`es, en, pt, fr, de, it, zh-CN, ja, ko, hi, ar, ru`) y etiquetas nativas.\n2. `lib/isabella/public-ask.ts`: límites (pregunta 1–600 caracteres tras recortar,\n   cuerpo 8 192 bytes UTF-8, idioma por defecto `es`), política compartida de\n   rate limit (`scope: \"public-ask\"`, 10 solicitudes por 60 s) y validador del\n   payload. Propiedades adicionales no se interpretan.\n3. `lib/isabella/model/{types,gateway}.ts`: campo opcional `responseLanguage`\n   validado contra la allowlist y transmitido al gateway como\n   `response_language`; el system prompt exige responder en ese idioma y se\n   versiona como `isabella-foundation-model-v3`. La auditoría sólo incluye\n   `response_language` cuando se solicitó. Sin el campo, el comportamiento y el\n   prompt en español permanecen iguales.\n4. `app/api/public/ask/route.ts`: orden de puertas\n   - `isSameOriginRequest(request)` (403 si falla);\n   - `enforcePublicRateLimit(request, PUBLIC_ASK_RATE_LIMIT)` compartido y\n     fail-closed (429/503); se ejecuta antes de leer el cuerpo;\n   - `readJsonBody(request, 8_192)` con mapeo de `RequestBodyError` a\n     415/413/400;\n   - `validatePublicAskPayload` (400/413);\n   - `loadModelConfig(process.env)` (503 si la configuración no es válida);\n   - `chatWithModel` con `dataClasses: [\"public\"]`, sin consentimiento ni\n     aprobación humana, `riskLevel: \"medium\"`, `purpose: \"public_ask\"` e\n     `responseLanguage` del payload.\n   - Respuesta `text/plain; charset=utf-8` con `Cache-Control: no-store,\n     no-transform` y `X-Content-Type-Options: nosniff`; errores acotados sin\n     detalles del proveedor.\n5. `components/isabella/isabella-public-ask.tsx`: formulario mínimo de un turno\n   integrado en `/isabella`, con selector de los 12 idiomas, aviso de\n   procesamiento externo (Vercel AI Gateway), advertencia de no enviar secretos\n   ni datos personales sensibles, `scanForSecrets` en cliente y lectura de texto\n   plano. No guarda historial ni usa almacenamiento local.",
+      "tags": [
+        "isabella",
+        "consulta-publica",
+        "idiomas",
+        "api"
+      ],
+      "sha256": "381ba22166973ea4bb359db0f86a9fb48f602ae4afdf6545c76bfb03d61d8949",
       "verified": true
     },
     {
@@ -18593,12 +18684,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 312 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 313 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "3853888bfdd89cebe25c0d45aea85a718f9e232dde80eec800123706fbc8cd1b",
+      "sha256": "2a082c181a662f015ffeda00c132bd537f8b122cbaa3509680df845c818f6d03",
       "verified": true
     },
     {
@@ -28744,13 +28835,13 @@
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Estado técnico y límites\n\n| Señal | Valor observado |\n|---|---|\n| Framework | Next.js 16 (App Router) + React 19 + TypeScript |\n| Runtime / gestor | Node.js 24.x (`package.json` `engines` y acción de CI) · pnpm (`pnpm@12.16.1`) |\n| Superficie web | 91 páginas (`app/**/page.tsx`) |\n| Superficie API | 200 rutas (`app/**/route.ts`) bajo `app/api/` |\n| Base de datos | PostgreSQL (`pg`) + esquema Drizzle (`lib/db/schema*`) |\n| Migraciones SQL | 65 archivos en `migrations/` (con colisiones/gaps históricos documentados en contrato) |\n| Isabella | Política/capability gate, SVP, auditoría estática, AIBOM, drift, motor literario, BiblioGraph, MLOps (registro/evaluación/predicción/drift/jobs), heartbeat federado |\n| Gobernanza/evidencia | Contratos MSR/BookPI, ledger, verificaciones y utilidades en `lib/msr/`, `lib/governance/`, `scripts/` |\n| Seguridad observable | Workflows CI/security en `.github/workflows/` (CodeQL, secret scan, SBOM, migraciones). Dependabot alerts abiertas: 0 (consulta API). CodeQL: sujeto a reescaneo tras commits de hardening |\n\nNo se afirma despliegue productivo, migraciones aplicadas en producción, auditoría externa cerrada ni “cero deuda”.",
+      "text": "## Estado técnico y límites\n\n| Señal | Valor observado |\n|---|---|\n| Framework | Next.js 16 (App Router) + React 19 + TypeScript |\n| Runtime / gestor | Node.js 24.x (`package.json` `engines` y acción de CI) · pnpm (`pnpm@12.16.1`) |\n| Superficie web | 95 páginas (`app/**/page.tsx`) |\n| Superficie API | 220 rutas (`app/**/route.ts`) bajo `app/api/` |\n| Base de datos | PostgreSQL (`pg`) + esquema Drizzle (`lib/db/schema*`) |\n| Migraciones SQL | 69 archivos en `migrations/` (con colisiones/gaps históricos documentados en contrato) |\n| Isabella | Política/capability gate, SVP, auditoría estática, AIBOM, drift, motor literario, BiblioGraph, MLOps (registro/evaluación/predicción/drift/jobs), heartbeat federado |\n| Gobernanza/evidencia | Contratos MSR/BookPI, ledger, verificaciones y utilidades en `lib/msr/`, `lib/governance/`, `scripts/` |\n| Seguridad observable | Workflows CI/security en `.github/workflows/` (CodeQL, secret scan, SBOM, migraciones). Dependabot alerts abiertas: 0 (consulta API). CodeQL: sujeto a reescaneo tras commits de hardening |\n\nNo se afirma despliegue productivo, migraciones aplicadas en producción, auditoría externa cerrada ni “cero deuda”.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "8ac7dc5bdc3f0d3a82d7b7c09b65ea999338bcc424d781ead65cf1399364a382",
+      "sha256": "7a5ed25897bd90d61d6b0c9d1a6ea56717a99e7194e96bcd0f7b578c39f0f1c7",
       "verified": true
     },
     {

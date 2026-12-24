@@ -38,6 +38,7 @@ const SOURCES = [
   { path: "docs/architecture/isabella-native-ml-runtime.md", tags: ["isabella", "ml", "privacidad"] },
   { path: "docs/architecture/isabella-unified-model.md", tags: ["isabella", "runtime", "arquitectura"] },
   { path: "docs/architecture/tamv-isabella-integration-contract.md", tags: ["isabella", "integracion", "api"] },
+  { path: "docs/architecture/isabella-public-ask.md", tags: ["isabella", "consulta-publica", "idiomas", "api"] },
   { path: "docs/architecture/tamv-production-integration-v1.md", tags: ["integracion", "produccion", "contratos"] },
   { path: "docs/architecture/tamv-unified-stack-functional-roadmap-2026-11-28.md", tags: ["roadmap", "integracion", "arquitectura"] },
   { path: "docs/encyclopedia/00-prefacio-metodologia.md", tags: ["enciclopedia", "metodologia", "evidencia"] },

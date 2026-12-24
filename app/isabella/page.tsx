@@ -4,6 +4,7 @@ import { ArrowUpRight, ShieldAlert } from "lucide-react"
 import { TamvAppShell } from "@/components/tamv-app-shell"
 import { TamvSectionMedia } from "@/components/tamv-section-media"
 import { IsabellaConversationalChat } from "@/components/isabella/isabella-chat"
+import { IsabellaPublicAsk } from "@/components/isabella/isabella-public-ask"
 import { IsabellaCeroWorkbench } from "@/components/isabella/isabella-cero-workbench"
 import { IsabellaSearch } from "@/components/isabella/isabella-search"
 import { LanguageSwitch } from "@/components/shared/language-switch"
@@ -181,6 +182,10 @@ export default async function IsabellaPage({ searchParams }: { searchParams: Sea
 
       <div className="not-prose mt-6">
         <IsabellaConversationalChat locale={locale} />
+      </div>
+
+      <div className="not-prose mt-6">
+        <IsabellaPublicAsk locale={locale} />
       </div>
 
       <div className="not-prose mt-6">

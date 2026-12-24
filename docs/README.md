@@ -24,6 +24,7 @@ This index organizes repository sources. Documentation describes contracts, deci
 - [Isabella unified model v1](architecture/isabella-unified-model.md): one runtime (ISA-API), LATIDO-G as internal sidecar, Terminus kept as reference, and what remains unverified.
 - [Docker operations v1](operations/docker.md): app and sidecar images, compose stack, secrets, local start and limits.
 - [TAMV heptafederation runtime v2](architecture/tamv-heptafederation-runtime-v2.md): PostgreSQL control plane, Ed25519 node identities, job leases, F5 Isabella Gateway integration, seven-node Compose overlay, deployment and verification steps.
+- [Consulta pública multilingüe de Isabella](architecture/isabella-public-ask.md): `POST /api/public/ask` (12 idiomas, 8 KiB, rate limit compartido), qué se portó y qué se descartó del clon, y límites `UNVERIFIED`.
 - [Canonical federation registry v2](architecture/federation-canonical-registry-v2.md): versioned F1–F7 operational profile, strict parity check, and explicit adapters for divergent taxonomies that default to `UNMAPPED`.
 - [Production runbooks and checklist v1](operations/production-runbooks-v1.md): incident, audit, canary/rollback, and a script index that separates existing scripts from missing ones.
 - [MSR Blockchain whitepaper v1 (draft)](institutional/msr-whitepaper-v1.md): vision draft, not approved, with open placeholders and guarantees pending evidence.

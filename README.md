@@ -175,10 +175,10 @@ Monorepo con web pública (Next.js), APIs v1/v2, módulos Isabella/MLOps, gobern
 |---|---|
 | Framework | Next.js 16 (App Router) + React 19 + TypeScript |
 | Runtime / gestor | Node.js 24.x (`package.json` `engines` y acción de CI) · pnpm (`pnpm@12.16.1`) |
-| Superficie web | 91 páginas (`app/**/page.tsx`) |
-| Superficie API | 200 rutas (`app/**/route.ts`) bajo `app/api/` |
+| Superficie web | 95 páginas (`app/**/page.tsx`) |
+| Superficie API | 220 rutas (`app/**/route.ts`) bajo `app/api/` |
 | Base de datos | PostgreSQL (`pg`) + esquema Drizzle (`lib/db/schema*`) |
-| Migraciones SQL | 65 archivos en `migrations/` (con colisiones/gaps históricos documentados en contrato) |
+| Migraciones SQL | 69 archivos en `migrations/` (con colisiones/gaps históricos documentados en contrato) |
 | Isabella | Política/capability gate, SVP, auditoría estática, AIBOM, drift, motor literario, BiblioGraph, MLOps (registro/evaluación/predicción/drift/jobs), heartbeat federado |
 | Gobernanza/evidencia | Contratos MSR/BookPI, ledger, verificaciones y utilidades en `lib/msr/`, `lib/governance/`, `scripts/` |
 | Seguridad observable | Workflows CI/security en `.github/workflows/` (CodeQL, secret scan, SBOM, migraciones). Dependabot alerts abiertas: 0 (consulta API). CodeQL: sujeto a reescaneo tras commits de hardening |

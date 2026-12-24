@@ -25,6 +25,15 @@ test("all abusable public endpoints use the shared distributed limiter", () => {
   }
 });
 
+test("consulta pública usa el limitador compartido 10/min antes de leer el cuerpo", () => {
+  const source = read("app/api/public/ask/route.ts");
+  assert.match(source, /PUBLIC_ASK_RATE_LIMIT/);
+  const policy = read("lib/isabella/public-ask.ts");
+  assert.match(policy, /scope: "public-ask"/);
+  assert.match(policy, /limit: 10/);
+  assert.match(policy, /windowMs: 60_000/);
+});
+
 test("MSR pilot proxy uses the shared distributed limiter before authentication", () => {
   const proxy = read("lib/msr/msr-proxy.ts");
   assert.match(proxy, /enforcePublicRateLimit/);
