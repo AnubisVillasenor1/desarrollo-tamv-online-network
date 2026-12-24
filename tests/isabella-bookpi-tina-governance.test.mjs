@@ -151,6 +151,9 @@ test("cognitive adapter emits the exact BookPI registry input contract", () => {
   assert.equal(typeof adapted.source, "string");
   assert.equal(typeof adapted.title, "string");
   assert.equal(adapted.metadata.decisionHash, record.evidence.decisionHash);
+  const registry = new BookpiEvidenceRegistry(new MemoryEvidenceStore());
+  const registered = await registry.register(adapted);
+  assert.equal(registered.ok, true);
 });
 
 test("BookPI runtime does not initialize PostgreSQL when no database URL is configured", async () => {
