@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 import { executeFederationDomainOperation, isFederationCode, DomainOperationError } from "@/lib/federation/domain-operations";
+import { recordFederationDomainOperation } from "@/lib/federation/heptafederation-runtime";
 import { FEDERATION_NO_STORE, federationProblem, readFederationJson, requireFederationSession } from "@/lib/federation/http";
 
 export const runtime = "nodejs";
@@ -20,7 +21,28 @@ export async function POST(request: Request, context: { params: Promise<{ code: 
   if (input instanceof Response) return input;
   try {
     const data = executeFederationDomainOperation(rawCode, input, { actorRole: actor.role });
-    return NextResponse.json({ success: true, data }, { status: 200, headers: FEDERATION_NO_STORE });
+    const requestObject = Object.assign({}, input);
+    const resultObject = Object.assign({}, data);
+    const receipt = await recordFederationDomainOperation({
+      federationCode: rawCode,
+      actorUserId: actor.userId,
+      operation: String((input as { operation?: unknown }).operation),
+      request: requestObject,
+      result: resultObject,
+    });
+    return NextResponse.json({
+      success: true,
+      data: {
+        ...resultObject,
+        auditReceipt: {
+          eventId: receipt.eventId,
+          sequence: receipt.sequence,
+          digest: receipt.digest,
+          requestSha256: receipt.requestSha256,
+          resultSha256: receipt.resultSha256,
+        },
+      },
+    }, { status: 200, headers: FEDERATION_NO_STORE });
   } catch (error) {
     if (error instanceof DomainOperationError) {
       return federationProblem(error.status, error.code, error.message);
