@@ -30,3 +30,14 @@ test("blocks physical deletion when restrictive references or missing endpoint r
   assert.equal(report.blockers.length, 2);
   assert.equal(report.endpointExists, false);
 });
+
+test("strict readiness remains blocked until retention policy is explicitly verified", () => {
+  const report = buildAccountErasureReport({
+    schemaFiles: [],
+    migrationFiles: [],
+    endpointExists: true,
+    retentionPolicyVerified: false,
+  });
+  assert.equal(report.decision, "BLOCKED_PENDING_ERASURE_POLICY");
+  assert.equal(report.retentionPolicyVerified, false);
+});
