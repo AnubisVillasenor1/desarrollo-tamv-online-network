@@ -14,7 +14,7 @@ const ask = {
   intent: "clasificar el ticket",
   text: "El pago se cobró dos veces.",
   choice: { options: ["cobros", "soporte"] },
-  noul: { hypothesis: "Hay un cobro duplicado" },
+  noul: { hypothesis: "Hay un cobro duplicado", supportProbability: null },
   score: { labels: ["baja", "media", "alta"] },
 };
 
