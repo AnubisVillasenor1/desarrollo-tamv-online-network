@@ -229,7 +229,7 @@
         "gaps": [
           "Sin propietario funcional nominado en el repositorio",
           "Migración 0047/0049 aplicada, claves registradas y heartbeats reales no verificados en este entorno",
-          "El contrato F1–F7 es parcial y sin persistencia propia; no acredita servicios externos ni operación en producción."
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -243,10 +243,7 @@
         "tests/heptafederation-runtime-contract.test.mjs",
         "tests/heptafederation-node-capabilities.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts",
-        "tests/federation-domain-operations.test.mjs",
-        "tests/federation-domain-route-contract.test.mjs",
-        "docs/architecture/tamv-f1-f7-domain-operations-v1.md"
+        "app/api/v1/federation/domains/[code]/operations/route.ts"
       ]
     },
     {
@@ -295,7 +292,7 @@
           "Sin ruta HTTP dedicada de políticas en el perfil operativo v2",
           "El gateway de ejecución gobernada no forma parte de este registro ni está verificado en este entorno",
           "Migración aplicada y nodos vivos no verificados en este entorno",
-          "El contrato F1–F7 es parcial y sin persistencia propia; no acredita servicios externos ni operación en producción."
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -308,10 +305,7 @@
         "app/api/v1/federation/isabella/chat/route.ts",
         "tests/heptafederation-runtime-contract.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts",
-        "tests/federation-domain-operations.test.mjs",
-        "tests/federation-domain-route-contract.test.mjs",
-        "docs/architecture/tamv-f1-f7-domain-operations-v1.md"
+        "app/api/v1/federation/domains/[code]/operations/route.ts"
       ]
     },
     {
@@ -358,7 +352,7 @@
         "gaps": [
           "Sin ejecutor de cómputo dedicado ni ruta de cuotas en el perfil operativo v2",
           "Migración aplicada y nodos vivos no verificados en este entorno",
-          "El contrato F1–F7 es parcial y sin persistencia propia; no acredita servicios externos ni operación en producción."
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -370,10 +364,7 @@
         "docker-compose.federation.yml",
         "tests/heptafederation-runtime-contract.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts",
-        "tests/federation-domain-operations.test.mjs",
-        "tests/federation-domain-route-contract.test.mjs",
-        "docs/architecture/tamv-f1-f7-domain-operations-v1.md"
+        "app/api/v1/federation/domains/[code]/operations/route.ts"
       ]
     },
     {
@@ -422,7 +413,7 @@
         "gaps": [
           "Sin ruta HTTP dedicada de knowledge.lookup en el perfil v2; depende del ejecutor del nodo",
           "Migración aplicada y nodos vivos no verificados en este entorno",
-          "El contrato F1–F7 es parcial y sin persistencia propia; no acredita servicios externos ni operación en producción."
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -435,10 +426,7 @@
         "tests/heptafederation-node-capabilities.test.mjs",
         "lib/isabella/corpus-provenance.ts",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts",
-        "tests/federation-domain-operations.test.mjs",
-        "tests/federation-domain-route-contract.test.mjs",
-        "docs/architecture/tamv-f1-f7-domain-operations-v1.md"
+        "app/api/v1/federation/domains/[code]/operations/route.ts"
       ]
     },
     {
@@ -495,7 +483,7 @@
         "gaps": [
           "Sin prueba E2E contra PostgreSQL vivo, Vercel AI Gateway y nodo F5 real en este entorno",
           "Migración aplicada, claves registradas y heartbeats reales no verificados en este entorno",
-          "El contrato F1–F7 es parcial y sin persistencia propia; no acredita servicios externos ni operación en producción."
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -511,10 +499,7 @@
         "tests/heptafederation-runtime-contract.test.mjs",
         "tests/heptafederation-node-capabilities.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts",
-        "tests/federation-domain-operations.test.mjs",
-        "tests/federation-domain-route-contract.test.mjs",
-        "docs/architecture/tamv-f1-f7-domain-operations-v1.md"
+        "app/api/v1/federation/domains/[code]/operations/route.ts"
       ]
     },
     {
@@ -561,7 +546,7 @@
         "gaps": [
           "Sin módulo de mensajería federada, medición económica ni liquidación en el perfil operativo v2",
           "Migración aplicada y nodos vivos no verificados en este entorno",
-          "El contrato F1–F7 es parcial y sin persistencia propia; no acredita servicios externos ni operación en producción."
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -573,10 +558,7 @@
         "tests/heptafederation-runtime-contract.test.mjs",
         "tests/heptafederation-node-capabilities.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts",
-        "tests/federation-domain-operations.test.mjs",
-        "tests/federation-domain-route-contract.test.mjs",
-        "docs/architecture/tamv-f1-f7-domain-operations-v1.md"
+        "app/api/v1/federation/domains/[code]/operations/route.ts"
       ]
     },
     {
@@ -623,7 +605,7 @@
         "gaps": [
           "Sin rutas dedicadas de interacción, CLI o voz en el perfil operativo v2",
           "Migración aplicada y nodos vivos no verificados en este entorno",
-          "El contrato F1–F7 es parcial y sin persistencia propia; no acredita servicios externos ni operación en producción."
+          "Operación F1–F7 stateless/parcial; sin persistencia propia ni prueba de producción."
         ]
       },
       "migrations": [
@@ -635,10 +617,7 @@
         "docker-compose.federation.yml",
         "tests/heptafederation-runtime-contract.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts",
-        "tests/federation-domain-operations.test.mjs",
-        "tests/federation-domain-route-contract.test.mjs",
-        "docs/architecture/tamv-f1-f7-domain-operations-v1.md"
+        "app/api/v1/federation/domains/[code]/operations/route.ts"
       ]
     }
   ]
