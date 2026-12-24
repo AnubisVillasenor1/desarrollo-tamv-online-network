@@ -125,7 +125,7 @@ test("BookPI registry fails closed without exposing persistence errors", async (
   assert.deepEqual(await registry.resolve(evidence.id), { ok: false, code: "EVIDENCE_STORE_UNAVAILABLE" });
 });
 
-test("cognitive adapter emits the exact BookPI registry input contract", () => {
+test("cognitive adapter emits the exact BookPI registry input contract", async () => {
   const record = {
     schema: "tamv.isabella.cognitive.decision.v1",
     requestId: "req-adapter-test",
