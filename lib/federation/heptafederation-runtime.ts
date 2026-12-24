@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import registryJson from "../../config/federations/registry.v2.json" with { type: "json" };
 import { pool } from "@/lib/db";
 import { canonicalJson, sha256Hex } from "@/lib/msr/v2/canonical";
+import { federationEventDigest, verifyFederationEventRows, type FederationEventRow } from "./event-ledger.ts";
 import { verifyFederationNodeRequest } from "@/services/federation-node/src/protocol.mjs";
 import {
   isFederationTaskAllowed,
@@ -104,18 +105,17 @@ async function appendFederationEvent(
   if (!head) throw new FederationRuntimeError("FEDERATION_EVENT_HEAD_MISSING", "Falta la cabeza de evidencia federativa.", 503);
   const sequence = Number(head.last_sequence) + 1;
   const previousDigest = head.last_digest;
-  const digest = sha256Hex([
-    "TAMV:FEDERATION-EVENT:V1",
-    FEDERATION_PROFILE_ID,
+  const digest = federationEventDigest({
+    profileId: FEDERATION_PROFILE_ID,
     federationCode,
-    String(sequence),
+    sequence,
     previousDigest,
     eventId,
     eventType,
     actorType,
     actorId,
-    payloadHash,
-  ].join("\n"));
+    payloadSha256: payloadHash,
+  });
   await client.query(
     `INSERT INTO public.tamv_federation_events
       (profile_id, federation_code, sequence, event_id, event_type, actor_type,
@@ -210,66 +210,18 @@ export async function verifyFederationEventLedger(federationCode: FederationCode
       "SELECT sequence, event_id::text AS event_id, event_type, actor_type, actor_id, payload, payload_sha256, previous_digest, event_digest FROM public.tamv_federation_events WHERE profile_id = $1 AND federation_code = $2 ORDER BY sequence ASC",
       [FEDERATION_PROFILE_ID, federationCode],
     );
-    const events = result.rows as Array<{
-      sequence: number | string;
-      event_id: string;
-      event_type: string;
-      actor_type: "system" | "user" | "node";
-      actor_id: string;
-      payload: Record<string, unknown>;
-      payload_sha256: string;
-      previous_digest: string;
-      event_digest: string;
-    }>;
-    let previousDigest = "0".repeat(64);
-    let failure: { sequence: number; reason: string } | null = null;
-    for (let index = 0; index < events.length; index += 1) {
-      const event = events[index];
-      const sequence = Number(event.sequence);
-      if (sequence !== index + 1) {
-        failure = { sequence, reason: "SEQUENCE_GAP" };
-        break;
-      }
-      if (event.previous_digest !== previousDigest) {
-        failure = { sequence, reason: "PREVIOUS_DIGEST_MISMATCH" };
-        break;
-      }
-      const payloadDigest = sha256Hex(canonicalJson(event.payload));
-      if (payloadDigest !== event.payload_sha256) {
-        failure = { sequence, reason: "PAYLOAD_DIGEST_MISMATCH" };
-        break;
-      }
-      const expectedDigest = sha256Hex([
-        "TAMV:FEDERATION-EVENT:V1",
-        FEDERATION_PROFILE_ID,
-        federationCode,
-        String(sequence),
-        previousDigest,
-        event.event_id,
-        event.event_type,
-        event.actor_type,
-        event.actor_id,
-        payloadDigest,
-      ].join("\n"));
-      if (expectedDigest !== event.event_digest) {
-        failure = { sequence, reason: "EVENT_DIGEST_MISMATCH" };
-        break;
-      }
-      previousDigest = event.event_digest;
-    }
-    const headSequence = Number(head.last_sequence);
-    if (!failure && (headSequence !== events.length || head.last_digest !== previousDigest)) {
-      failure = { sequence: events.length, reason: "LEDGER_HEAD_MISMATCH" };
-    }
+    const events = result.rows as FederationEventRow[];
+    const verification = verifyFederationEventRows({
+      profileId: FEDERATION_PROFILE_ID,
+      federationCode,
+      events,
+      head,
+    });
     await client.query("COMMIT");
     return {
       profileId: FEDERATION_PROFILE_ID,
       federationCode,
-      valid: failure === null,
-      verifiedEvents: failure ? Math.max(0, failure.sequence - (failure.reason === "LEDGER_HEAD_MISMATCH" ? 0 : 1)) : events.length,
-      headSequence,
-      headDigest: head.last_digest,
-      failure,
+      ...verification,
       checkedAt: new Date().toISOString(),
     };
   } catch (error) {
