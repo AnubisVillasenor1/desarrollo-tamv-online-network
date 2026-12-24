@@ -180,6 +180,21 @@
           "F7"
         ],
         "note": "Contratos tipados por dominio: inspección estructural F1, evaluación base fail-closed F2, planificación de recursos F3, digest de evidencia F4, F5 sólo por ruta de Isabella con consentimiento y M.U.O., cotización sin liquidación F6 y validación de evento F7. No afirma persistencia ni ejecución externa."
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/federation/domains/{code}/audit/verify",
+        "auth": "admin",
+        "appliesTo": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5",
+          "F6",
+          "F7"
+        ],
+        "note": "Verifica secuencia, payload SHA-256, digest encadenado y cabeza del ledger federativo; sólo lectura y rol admin."
       }
     ]
   },
@@ -224,7 +239,8 @@
         "inRepoImplementation": [
           "Registro y revocación de nodos Ed25519 con rol admin en /api/v1/federation/nodes",
           "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases",
-          "Contrato HTTP de operación de dominio: credential.inspect: valida estructura y huella de claims; no verifica firma, emisor ni revocación."
+          "Contrato HTTP de operación de dominio: credential.inspect: valida estructura y huella de claims; no verifica firma, emisor ni revocación.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin propietario funcional nominado en el repositorio",
@@ -243,7 +259,9 @@
         "tests/heptafederation-runtime-contract.test.mjs",
         "tests/heptafederation-node-capabilities.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts"
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -286,7 +304,8 @@
         "inRepoImplementation": [
           "Tareas base runtime.health y federation.echo en cola PostgreSQL",
           "Gobernanza M.U.O. aplicada en el plano de control antes de encolar la ruta de chat de Isabella (F5)",
-          "Contrato HTTP de operación de dominio: policy.evaluate: evalúa política base usando el rol de sesión confiable; no reemplaza el motor institucional completo."
+          "Contrato HTTP de operación de dominio: policy.evaluate: evalúa política base usando el rol de sesión confiable; no reemplaza el motor institucional completo.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin ruta HTTP dedicada de políticas en el perfil operativo v2",
@@ -305,7 +324,9 @@
         "app/api/v1/federation/isabella/chat/route.ts",
         "tests/heptafederation-runtime-contract.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts"
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -347,7 +368,8 @@
         "status": "UNVERIFIED",
         "inRepoImplementation": [
           "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases",
-          "Contrato HTTP de operación de dominio: compute.plan: valida límites de recursos y crea un plan; no ejecuta cargas ni aplica cuotas de infraestructura."
+          "Contrato HTTP de operación de dominio: compute.plan: valida límites de recursos y crea un plan; no ejecuta cargas ni aplica cuotas de infraestructura.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin ejecutor de cómputo dedicado ni ruta de cuotas en el perfil operativo v2",
@@ -364,7 +386,9 @@
         "docker-compose.federation.yml",
         "tests/heptafederation-runtime-contract.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts"
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -408,7 +432,8 @@
         "inRepoImplementation": [
           "ORION local: procedencia IKES E0/E1, sin autoridad de ejecución ni prueba de nodo vivo",
           "Tarea knowledge.lookup restringida a F4 por el runtime y por CHECK de la migración 0049",
-          "Contrato HTTP de operación de dominio: knowledge.digest: calcula SHA-256 del texto suministrado; no verifica procedencia ni escribe en el índice."
+          "Contrato HTTP de operación de dominio: knowledge.digest: calcula SHA-256 del texto suministrado; no verifica procedencia ni escribe en el índice.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin ruta HTTP dedicada de knowledge.lookup en el perfil v2; depende del ejecutor del nodo",
@@ -426,7 +451,9 @@
         "tests/heptafederation-node-capabilities.test.mjs",
         "lib/isabella/corpus-provenance.ts",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts"
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -478,7 +505,8 @@
           "Tarea isabella.inference restringida a F5 por el runtime y por CHECK de la migración 0049",
           "Guardian local: recomendaciones sobre telemetría, sin ejecución ni autoridad sobre nodos",
           "Agente F5 con Gateway fijo y modelo explícito en services/federation-node/src/agent.mjs",
-          "Contrato HTTP de operación de dominio: inference.enqueue: rechaza la ruta genérica y obliga a utilizar el endpoint de Isabella con consentimiento y M.U.O."
+          "Contrato HTTP de operación de dominio: inference.enqueue: rechaza la ruta genérica y obliga a utilizar el endpoint de Isabella con consentimiento y M.U.O.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin prueba E2E contra PostgreSQL vivo, Vercel AI Gateway y nodo F5 real en este entorno",
@@ -499,7 +527,9 @@
         "tests/heptafederation-runtime-contract.test.mjs",
         "tests/heptafederation-node-capabilities.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts"
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -541,7 +571,8 @@
         "status": "UNVERIFIED",
         "inRepoImplementation": [
           "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases",
-          "Contrato HTTP de operación de dominio: economy.quote: calcula una cotización en unidades menores; no crea transferencias ni liquidaciones."
+          "Contrato HTTP de operación de dominio: economy.quote: calcula una cotización en unidades menores; no crea transferencias ni liquidaciones.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin módulo de mensajería federada, medición económica ni liquidación en el perfil operativo v2",
@@ -558,7 +589,9 @@
         "tests/heptafederation-runtime-contract.test.mjs",
         "tests/heptafederation-node-capabilities.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts"
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     },
     {
@@ -600,7 +633,8 @@
         "status": "UNVERIFIED",
         "inRepoImplementation": [
           "Tareas base runtime.health y federation.echo en cola PostgreSQL con leases",
-          "Contrato HTTP de operación de dominio: interaction.validate: valida y resume un evento; no persiste analítica ni atribuye consentimiento."
+          "Contrato HTTP de operación de dominio: interaction.validate: valida y resume un evento; no persiste analítica ni atribuye consentimiento.",
+          "Endpoint admin de verificación de integridad del ledger federativo (secuencia, payload, digest y cabeza)."
         ],
         "gaps": [
           "Sin rutas dedicadas de interacción, CLI o voz en el perfil operativo v2",
@@ -617,7 +651,9 @@
         "docker-compose.federation.yml",
         "tests/heptafederation-runtime-contract.test.mjs",
         "lib/federation/domain-operations.ts",
-        "app/api/v1/federation/domains/[code]/operations/route.ts"
+        "app/api/v1/federation/domains/[code]/operations/route.ts",
+        "lib/federation/event-ledger.ts",
+        "app/api/v1/federation/domains/[code]/audit/verify/route.ts"
       ]
     }
   ]
