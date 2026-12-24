@@ -160,3 +160,8 @@ test("BookPI runtime does not initialize PostgreSQL when no database URL is conf
   const { getBookpiEvidenceRegistry } = await import("../lib/isabella/cognitive/bookpi-runtime.ts");
   assert.equal(await getBookpiEvidenceRegistry({}), null);
 });
+
+test("BookPI runtime rejects a database URL that differs from the canonical process pool", async () => {
+  const { getBookpiEvidenceRegistry } = await import("../lib/isabella/cognitive/bookpi-runtime.ts");
+  assert.equal(await getBookpiEvidenceRegistry({ DATABASE_URL: "postgres://mismatch.invalid/database" }), null);
+});
