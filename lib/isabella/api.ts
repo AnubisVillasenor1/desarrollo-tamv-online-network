@@ -1070,7 +1070,7 @@ export async function handleIsabellaRequest(
           operational: false,
           note: "Estado declarativo por configuraciÃ³n detectada. No prueba conexiÃ³n real a DB, despliegue, ni modelo externo.",
           components: {
-            cognitive: { implemented: true, failClosed: true, modelConfigValid: modelConfig.ok, modelId: modelConfig.ok ? modelConfig.config.model : null, inferenceVerified: false },
+            cognitive: { implemented: true, failClosed: true, modelConfigValid: modelConfig.ok, modelId: modelConfig.ok && modelConfig.config ? modelConfig.config.model : null, inferenceVerified: false },
             missionHarness: { implemented: true, storeMode: (env.ISABELLA_MISSION_STORE_MODE ?? 'file').trim().toLowerCase(), storeFile: missionFile, dbConfigured: hasDb },
             haal: { implemented: true, configured: haalKey, journalFile: haalJournalFile, policyIssueEnabled: env.HAAL_ALLOW_POLICY_ISSUE === "true", journalSyncEnabled: env.HAAL_ALLOW_JOURNAL_SYNC === "true" },
             hypercore: { implemented: true, configured: hypercoreKey },

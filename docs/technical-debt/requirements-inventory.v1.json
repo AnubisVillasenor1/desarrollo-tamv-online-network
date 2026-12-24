@@ -1,0 +1,36 @@
+{
+  "schema": "tamv.requirements-inventory.v1",
+  "inventoryVersion": "1.0.0",
+  "status": "blocked_source_catalog",
+  "expectedRequirementCount": 120,
+  "importedRequirementCount": 0,
+  "requirements": [],
+  "sourceCatalog": {
+    "status": "not_located",
+    "sha256": null,
+    "document": null
+  },
+  "statusDimensions": {
+    "implementation": [
+      "not_implemented",
+      "partial",
+      "implemented"
+    ],
+    "verification": [
+      "not_tested",
+      "passed",
+      "failed",
+      "blocked"
+    ],
+    "production": [
+      "not_verified",
+      "verified"
+    ]
+  },
+  "policy": {
+    "inventedRequirementsAllowed": false,
+    "implementationClaimWithoutCodeReference": false,
+    "passedClaimWithoutRunEvidence": false,
+    "productionClaimWithoutRuntimeEvidence": false
+  }
+}

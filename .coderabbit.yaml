@@ -3,7 +3,7 @@
 # This file configures reviews; it does NOT install the GitHub App.
 # Install/enable CodeRabbit GitHub App on the repository to activate.
 
-language: es-MX
+language: es
 tone_instructions: "Sé técnico, directo y honesto. No afirmes producción/certificación sin evidencia. Prioriza seguridad, regresiones y causa raíz."
 
 early_access: false
