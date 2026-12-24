@@ -12,6 +12,12 @@ Se añadió `migrations/0066_toip_issuer_key_lifecycle.sql` y `lib/toip/postgres
 
 **No equivale a integración F1 completa.** El repositorio no debe conectar un callback permisivo ni aceptar una afirmación autodeclarada. Antes de activar este registro hay que cablear el verificador autoritativo F1 real, aplicar la migración en una DB de pruebas y validar concurrencia, recuperación, rotación, revocación y validez histórica. No existe endpoint público para mutar claves en esta fase.
 
+## Evaluación semántica firmada — implementación parcial
+
+Se añadió `lib/toip/semantic-assessment.ts` con una declaración de evaluación separada y firmada por Ed25519, vinculada al digest del registro TOIP y a los digests del contenido fuente y evaluado. La verificación exige que el sujeto TOIP sea criptográficamente válido, que la firma de la evaluación valide y que la clave/identidad declarada del evaluador no coincida con la del emisor. El estado `preserved` exige igualdad exacta de digests y se requieren referencias de evidencia.
+
+Esto prueba separación criptográfica de claves y vinculación de contenido, **no independencia institucional ni identidad confiable del evaluador**. La identidad del evaluador necesita validación F1/PKI y la evidencia referenciada debe poder resolverse y revisarse de forma independiente.
+
 ## Capacidades incorporadas
 
 `lib/toip/v0_3.ts` ofrece registros canónicos versionados, hash SHA-256 del contenido y payload, firma Ed25519, huella de clave pública, relaciones con padres y digest, federaciones F1–F7, runtime lógico, política y madurez declarada, evaluación semántica separada, verificación de genealogía, raíz Merkle determinista, proyección BookPI y puente que verifica la firma/contenido antes de registrar en el adaptador BookPI. También incluye `POST /api/v1/toip/verify`, un verificador criptográfico sin persistencia.
@@ -33,4 +39,4 @@ F1 identidad y política; F2 cognición y contradicciones; F3 percepción multim
 
 ## Pendiente de implementación o validación
 
-No se declara integrado el anclaje MSR, la autoridad F1 real ni evaluación semántica independiente. El registro de ciclo de vida de claves está implementado como módulo fail-closed y esquema, pero su conexión al verificador F1 y su validación contra PostgreSQL siguen pendientes. Tampoco se declaran almacenamiento TOIP dedicado, sincronización federada, pruebas de inclusión Merkle ni despliegue productivo. Ejecutar `pnpm test` y `pnpm typecheck`; registrar resultados reales antes de elevar madurez.
+No se declara integrado el anclaje MSR ni la autoridad F1 real. Existe un formato de evaluación semántica independiente firmado, pero su independencia institucional, identidad del evaluador y evidencia externa aún no están acreditadas. El registro de ciclo de vida de claves está implementado como módulo fail-closed y esquema, pero su conexión al verificador F1 y su validación contra PostgreSQL siguen pendientes. Tampoco se declaran almacenamiento TOIP dedicado, sincronización federada, pruebas de inclusión Merkle ni despliegue productivo. Ejecutar `pnpm test` y `pnpm typecheck`; registrar resultados reales antes de elevar madurez.
