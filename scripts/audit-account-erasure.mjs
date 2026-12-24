@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Static preflight for account erasure. It does not delete data or certify legal retention.
- * Usage: pnpm audit:account-erasure [-- --json|--strict]
+ * Usage: pnpm audit:account-erasure [-- --json|--strict|--retention-policy-verified]
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -77,7 +77,9 @@ function main() {
   const migrationPaths = existsSync(migrationDir)
     ? readdirSync(migrationDir).filter((name) => /^\d{4}_[a-z0-9_-]+\.sql$/iu.test(name)).map((name) => join(migrationDir, name))
     : [];
+  const retentionPolicyVerified = process.argv.includes("--retention-policy-verified");
   const report = buildAccountErasureReport({
+    retentionPolicyVerified,
     schemaFiles: schemaPaths.filter(existsSync).map((path) => ({ path: path.slice(ROOT.length + 1), content: readFileSync(path, "utf8") })),
     migrationFiles: migrationPaths.map((path) => ({ path: path.slice(ROOT.length + 1), content: readFileSync(path, "utf8") })),
     endpointExists: existsSync(join(ROOT, "app/api/account/delete/route.ts")),
@@ -89,6 +91,7 @@ function main() {
     process.stdout.write("User FK references: " + JSON.stringify(report.references) + "\n");
     process.stdout.write("Delete actions: " + JSON.stringify(report.deleteActionCounts) + "\n");
     process.stdout.write("Deletion endpoint: " + (report.endpointExists ? "present" : "absent") + "\n");
+    process.stdout.write("Retention policy explicitly verified: " + (report.retentionPolicyVerified ? "yes" : "no") + "\n");
     for (const item of report.blockers) process.stdout.write("[BLOCKER] " + item.source + ":" + item.line + " action=" + item.action + (item.table ? " table=" + item.table : "") + "\n");
     for (const caveat of report.caveats) process.stdout.write("NOTE: " + caveat + "\n");
   }
