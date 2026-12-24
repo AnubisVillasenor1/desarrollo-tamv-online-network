@@ -15,7 +15,7 @@ export const NATIVE_COGNITIVE_CAPABILITIES: CognitiveCapability[] = [
     status: "implemented",
     inputs: ["options[]", "probabilities[]", "evidenceIds?"],
     outputs: ["selected", "probabilities(normalized)", "confidence", "evidenceAbsent"],
-    errors: ["CHOICE_PROBABILITIES_REQUIRED", "CHOICE_PROBABILITIES_LENGTH_MISMATCH", "CHOICE_PROBABILITIES_INVALID"],
+    errors: ["CHOICE_PROBABILITIES_REQUIRED", "CHOICE_PROBABILITIES_LENGTH_MISMATCH", "CHOICE_PROBABILITIES_INVALID", "CHOICE_TIE"],
     notes: "No uniform fallback. Probabilidades explícitas requeridas.",
   },
   {
@@ -51,8 +51,8 @@ export const NATIVE_COGNITIVE_CAPABILITIES: CognitiveCapability[] = [
     status: "partial",
     inputs: ["intent", "text?", "images?"],
     outputs: ["provider", "model", "text?", "probabilities?"],
-    errors: ["INFERENCE_PROVIDER_NOT_CONFIGURED", "INFERENCE_FAILED"],
-    notes: "Fail-closed por defecto. Sin runtime multimodal conectado.",
+    errors: ["INFERENCE_PROVIDER_NOT_CONFIGURED", "INFERENCE_FAILED", "INFERENCE_TIMEOUT", "VISION_NOT_SUPPORTED", "INFERENCE_INCOMPLETE"],
+    notes: "Fail-closed por defecto. Proveedor local de texto GGUF disponible solo por script; API web sin inferencia conectada. Sin visión.",
   },
   {
     id: "tina.cognitive_plan",
