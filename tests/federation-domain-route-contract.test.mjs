@@ -64,4 +64,6 @@ test("la verificación del ledger es admin-only, de solo lectura y detecta manip
   assert.match(eventLedger, /PAYLOAD_DIGEST_MISMATCH/);
   assert.match(eventLedger, /EVENT_DIGEST_MISMATCH/);
   assert.match(eventLedger, /LEDGER_HEAD_MISMATCH/);
+  assert.match(runtime, /MAX_SYNCHRONOUS_LEDGER_VERIFY_EVENTS = 50_000/);
+  assert.match(runtime, /FEDERATION_LEDGER_TOO_LARGE/);
 });
