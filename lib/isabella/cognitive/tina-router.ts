@@ -2,6 +2,7 @@ import { runCognitiveDecision, type CognitiveEngineOptions, type CognitiveDecisi
 import { runNativeMission, type NativeMissionRecord } from "../native-mission.ts";
 import { cognitiveDecisionToBookpiEvidence } from "./bookpi-adapter.ts";
 import { evaluateTinaPolicy, type TinaPolicyDecision, type TinaRisk } from "./tina-policy.ts";
+import type { BookpiEvidenceRegistry } from "./bookpi-evidence-registry.ts";
 
 export interface TinaCognitivePlan {
   schema: "tamv.tina.cognitive-plan.v1";
@@ -28,11 +29,15 @@ function collectEvidenceRefs(body: Record<string, unknown>): string[] {
 
 export async function tinaRouteCognitive(
   rawInput: unknown,
-  options: CognitiveEngineOptions & { now?: () => Date; env?: Readonly<Record<string, string | undefined>> } = {},
+  options: CognitiveEngineOptions & { now?: () => Date; env?: Readonly<Record<string, string | undefined>>; evidenceRegistry?: BookpiEvidenceRegistry } = {},
 ): Promise<TinaCognitivePlan> {
   const body = (rawInput && typeof rawInput === "object" && !Array.isArray(rawInput)) ? (rawInput as Record<string, unknown>) : {};
   const requestId = typeof body.requestId === "string" ? body.requestId : "missing-request-id";
   const evidenceRefs = collectEvidenceRefs(body);
+  const evidenceVerification = options.evidenceRegistry && evidenceRefs.length
+    ? await options.evidenceRegistry.verifyReferences(evidenceRefs)
+    : null;
+  const evidenceRefsVerified = evidenceRefs.length > 0 && evidenceVerification?.ok === true;
   const risk = "medium" as TinaRisk;
 
   const mission = await runNativeMission({
@@ -68,8 +73,8 @@ export async function tinaRouteCognitive(
     decisionErrors: mission.ok ? [] : ["MISSION_INVALID"],
     evidenceRequired: body.requireEvidence === true,
     evidenceRefs,
-    // Fail closed until references are resolved against the persistent BookPI registry.
-    evidenceRefsVerified: false,
+    // Fail closed unless an injected durable BookPI store verifies every reference.
+    evidenceRefsVerified,
     humanApproved: false,
     modelOutputRequestedAsAuthorization: body.authorize === true || body.executeAction === true,
   };
