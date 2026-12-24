@@ -35,7 +35,7 @@ export class LlamaDecisionProvider implements InferenceProvider {
       type: "choice", instruction: request.intent,
       criteria: Object.fromEntries(request.choice.options.map((option, i) => [`o${i}`, option])),
     };
-    if (request.noul && request.noul.supportProbability === undefined) questions.noul = { type: "noul", instruction: request.noul.hypothesis };
+    if (request.noul && request.noul.supportProbability == null) questions.noul = { type: "noul", instruction: request.noul.hypothesis };
     if (request.score && !request.score.probabilities) {
       if (request.score.labels.length > MAX_SCORE_LEVELS) throw new Error("SCORE_TOO_MANY_LEVELS");
       questions.score = { type: "score", instruction: request.score.rubric ?? request.intent, criteria: request.score.labels };
