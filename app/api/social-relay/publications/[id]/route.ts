@@ -3,6 +3,7 @@ import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest } from "@/lib/http";
 import { canonicalPublicationHash, generateRelayContent, sha256, SOCIAL_NETWORKS, type PublicationType, type SocialNetwork } from "@/lib/social-relay";
+import { dispatchToFacebook, unsupportedNetworkDispatch } from "@/lib/social-relay-dispatch";
 
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic";
@@ -145,6 +146,47 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       await client.query("ROLLBACK").catch(() => undefined);
       return apiError("No se pudo actualizar el estado del repetidor.", 500);
     } finally { client.release(); }
+  }
+
+  if (input.action === "dispatch") {
+    const network = input.network as SocialNetwork;
+    if (!SOCIAL_NETWORKS.includes(network)) return apiError("Red no válida.", 400);
+    const owned = await pool.query(
+      `SELECT v.id, v.content, v.delivery_status AS status FROM public.social_relay_versions v
+       JOIN public.social_relay_publications p ON p.id = v.publication_id
+       WHERE p.id=$1 AND p.user_id=$2 AND v.revision=p.revision AND v.network=$3`,
+      [id, session.user.id, network],
+    );
+    if (!owned.rowCount) return apiError("Adaptación no encontrada.", 404);
+    const version = owned.rows[0];
+    if (version.status === "published") return apiError("Esta adaptación ya está publicada en la plataforma.", 409);
+    const content = version.content as { text?: unknown; sourceUrl?: unknown };
+    const result = network === "facebook"
+      ? await dispatchToFacebook({
+          text: typeof content.text === "string" ? content.text : "",
+          link: typeof content.sourceUrl === "string" ? content.sourceUrl : null,
+          config: {
+            pageId: process.env.TAMV_SOCIAL_FACEBOOK_PAGE_ID,
+            pageAccessToken: process.env.TAMV_SOCIAL_FACEBOOK_PAGE_ACCESS_TOKEN,
+          },
+        })
+      : unsupportedNetworkDispatch(network);
+    if (!result.ok) {
+      await pool.query(
+        "INSERT INTO public.social_relay_events (id, publication_id, version_id, user_id, action, detail) VALUES ($1,$2,$3,$4,'status_changed',$5::jsonb)",
+        [randomUUID(), id, version.id, session.user.id, JSON.stringify({ network, dispatch: "blocked", code: result.code, blockedBy: result.blockedBy, verifiedByPlatform: false })],
+      ).catch(() => undefined);
+      return apiJson({ ok: false, status: version.status, code: result.code, blockedBy: result.blockedBy, verifiedByPlatform: false }, 409);
+    }
+    await pool.query(
+      "UPDATE public.social_relay_versions SET delivery_status='published', external_url=$1, external_post_id=$2, failure_reason=NULL, updated_at=now() WHERE id=$3",
+      [result.externalUrl, result.externalPostId, version.id],
+    );
+    await pool.query(
+      "INSERT INTO public.social_relay_events (id, publication_id, version_id, user_id, action, detail) VALUES ($1,$2,$3,$4,'status_changed',$5::jsonb)",
+      [randomUUID(), id, version.id, session.user.id, JSON.stringify({ network, dispatch: "published", externalPostId: result.externalPostId, verifiedByPlatform: true })],
+    );
+    return apiJson({ ok: true, status: "published", externalUrl: result.externalUrl, externalPostId: result.externalPostId, verifiedByPlatform: true });
   }
 
   if (input.action === "record-manual-outcome") {
