@@ -22,7 +22,7 @@ test("TOIP verified record persists and resolves through PostgreSQL BookPI", { s
     content: body,
     createdAt: new Date().toISOString(),
     policyVersion: "TOIP-0.3-integration",
-    maturity: "TESTED",
+    maturity: "IMPLEMENTED",
     federationId: "F7",
     privateKeyPem: keys.privateKeyPem,
     publicKeyPem: keys.publicKeyPem,
