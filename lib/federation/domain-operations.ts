@@ -12,7 +12,7 @@ const digest = (value: string) => createHash("sha256").update(value, "utf8").dig
 
 const operations = {
   F1: z.object({ operation: z.literal("credential.inspect"), credentialId: identifier, subjectRef: identifier, issuerRef: identifier, claims: z.array(z.string().trim().min(1).max(80)).max(32) }).strict(),
-  F2: z.object({ operation: z.literal("policy.evaluate"), actorRole: z.enum(["anonymous", "member", "researcher", "moderator", "admin"]), action: z.enum(["read.public", "read.private", "publish.content", "moderate.content", "manage.federation"]), resourceVisibility: z.enum(["public", "member", "restricted"]) }).strict(),
+  F2: z.object({ operation: z.literal("policy.evaluate"), action: z.enum(["read.public", "read.private", "publish.content", "moderate.content", "manage.federation"]), resourceVisibility: z.enum(["public", "member", "restricted"]) }).strict(),
   F3: z.object({ operation: z.literal("compute.plan"), cpu: z.number().int().min(1).max(64), memoryMiB: z.number().int().min(128).max(131072), timeoutSeconds: z.number().int().min(1).max(900), network: z.enum(["disabled", "allowlisted"]) }).strict(),
   F4: z.object({ operation: z.literal("knowledge.digest"), documentId: identifier, sourceUri: z.string().url().max(2048), mediaType: z.string().trim().min(3).max(120), content: z.string().min(1).max(12000), declaredSha256: z.string().regex(/^[a-f0-9]{64}$/u).optional() }).strict(),
   F5: z.object({ operation: z.literal("inference.enqueue") }).strict(),
@@ -35,7 +35,7 @@ function recordHash(value: unknown): string {
   return digest(JSON.stringify(value));
 }
 
-export function executeFederationDomainOperation(code: FederationCode, rawInput: unknown) {
+export function executeFederationDomainOperation(code: FederationCode, rawInput: unknown, context: { actorRole?: string } = {}) {
   if (!(FEDERATION_CODES as readonly string[]).includes(code)) {
     throw new DomainOperationError("FEDERATION_CODE_INVALID", "Código de federación desconocido.");
   }
@@ -63,11 +63,12 @@ export function executeFederationDomainOperation(code: FederationCode, rawInput:
     case "F2": {
       const value = input as z.infer<typeof operations.F2>;
       const roleRank = { anonymous: 0, member: 1, researcher: 2, moderator: 3, admin: 4 } as const;
+      const trustedRole = Object.hasOwn(roleRank, context.actorRole ?? "") ? context.actorRole as keyof typeof roleRank : "anonymous";
       const minimumRole = { "read.public": 0, "read.private": 1, "publish.content": 1, "moderate.content": 3, "manage.federation": 4 } as const;
-      const permitted = roleRank[value.actorRole] >= minimumRole[value.action]
-        && (value.action !== "read.private" || value.resourceVisibility !== "restricted" || roleRank[value.actorRole] >= 2)
+      const permitted = roleRank[trustedRole] >= minimumRole[value.action]
+        && (value.action !== "read.private" || value.resourceVisibility !== "restricted" || roleRank[trustedRole] >= 2)
         && (value.action !== "publish.content" || value.resourceVisibility !== "restricted");
-      return { contract: DOMAIN_OPERATION_CONTRACT, federationCode: code, operation: value.operation, decision: permitted ? "allow" : "deny", permitted, policyVersion: "tamv-f2-baseline-1", failClosed: true, inputDigest: recordHash(value), note: "Evaluación de política base; las políticas institucionales adicionales deben aplicarse antes de autorizar acciones con efectos." };
+      return { contract: DOMAIN_OPERATION_CONTRACT, federationCode: code, operation: value.operation, decision: permitted ? "allow" : "deny", permitted, policyVersion: "tamv-f2-baseline-1", actorRole: trustedRole, failClosed: true, inputDigest: recordHash(value), note: "Evaluación de política base; las políticas institucionales adicionales deben aplicarse antes de autorizar acciones con efectos." };
     }
     case "F3": {
       const value = input as z.infer<typeof operations.F3>;
