@@ -144,11 +144,16 @@ test("cognitive adapter emits the exact BookPI registry input contract", () => {
     errors: [],
   };
   const adapted = cognitiveDecisionToBookpiEvidence(record);
-  assert.equal(adapted.id, "decision:req-adapter-test");
+  assert.equal(adapted.id, `decision:${record.evidence.decisionHash}`);
   assert.equal(adapted.kind, "decision");
   assert.equal(adapted.contentSha256, record.evidence.decisionHash);
   assert.equal(adapted.createdAt, record.at);
   assert.equal(typeof adapted.source, "string");
   assert.equal(typeof adapted.title, "string");
   assert.equal(adapted.metadata.decisionHash, record.evidence.decisionHash);
+});
+
+test("BookPI runtime does not initialize PostgreSQL when no database URL is configured", async () => {
+  const { getBookpiEvidenceRegistry } = await import("../lib/isabella/cognitive/bookpi-runtime.ts");
+  assert.equal(await getBookpiEvidenceRegistry({}), null);
 });
