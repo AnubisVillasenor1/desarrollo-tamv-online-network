@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.toip_issuer_keys (
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (issuer, key_fingerprint),
   CONSTRAINT toip_key_validity_order CHECK (valid_until IS NULL OR valid_until >= valid_from),
-  CONSTRAINT toip_key_replacement_shape CHECK ((status = 'superseded' AND replaced_by IS NOT NULL) OR (status <> 'superseded' AND replaced_by IS NULL)),
+  CONSTRAINT toip_key_replacement_shape CHECK (status <> 'superseded' OR replaced_by IS NOT NULL),
   CONSTRAINT toip_key_revocation_shape CHECK ((status = 'revoked' AND revoked_at IS NOT NULL) OR (status <> 'revoked' AND revoked_at IS NULL))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS toip_one_active_key_per_issuer
