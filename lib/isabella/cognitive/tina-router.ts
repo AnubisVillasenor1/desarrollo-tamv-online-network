@@ -1,7 +1,7 @@
 import { runCognitiveDecision, type CognitiveEngineOptions, type CognitiveDecisionRecord } from "./engine.ts";
 import { runNativeMission, type NativeMissionRecord } from "../native-mission.ts";
 import { cognitiveDecisionToBookpiEvidence } from "./bookpi-adapter.ts";
-import { evaluateTinaPolicy, type TinaPolicyDecision, type TinaRisk } from "./tina-policy.ts";
+import { evaluateTinaPolicy, type TinaPolicyDecision, type TinaRisk, type TinaPolicyInput } from "./tina-policy.ts";
 import type { BookpiEvidenceRegistry } from "./bookpi-evidence-registry.ts";
 
 export interface TinaCognitivePlan {
@@ -13,6 +13,39 @@ export interface TinaCognitivePlan {
   mission: NativeMissionRecord | null;
   decision: CognitiveDecisionRecord | null;
   bookpiEvidence: ReturnType<typeof cognitiveDecisionToBookpiEvidence> | null;
+}
+
+const ACTIONS = new Set<TinaPolicyInput["action"]>([
+  "analyze", "read", "write", "publish", "transfer", "delete", "execute",
+]);
+const RISK_ORDER: Record<TinaRisk, number> = { low: 0, medium: 1, high: 2, critical: 3 };
+
+/**
+ * Classify the requested operation before policy evaluation. Client-supplied risk
+ * can raise the risk, but cannot lower the minimum risk assigned to a side effect.
+ * Unknown explicit actions fail closed as execute.
+ */
+export function classifyTinaRequest(body: Record<string, unknown>): {
+  action: TinaPolicyInput["action"];
+  risk: TinaRisk;
+} {
+  const rawAction = body.requestedAction ?? body.action;
+  const action: TinaPolicyInput["action"] = rawAction === undefined
+    ? "analyze"
+    : (typeof rawAction === "string" && ACTIONS.has(rawAction as TinaPolicyInput["action"])
+      ? rawAction as TinaPolicyInput["action"]
+      : "execute");
+
+  const minimumRisk: TinaRisk =
+    action === "delete" || action === "transfer" || action === "execute" ? "critical"
+      : action === "write" || action === "publish" ? "high"
+        : "low";
+  const requestedRisk = body.risk;
+  const risk: TinaRisk = requestedRisk === "low" || requestedRisk === "medium"
+    || requestedRisk === "high" || requestedRisk === "critical"
+    ? (RISK_ORDER[requestedRisk] > RISK_ORDER[minimumRisk] ? requestedRisk : minimumRisk)
+    : minimumRisk === "low" ? "medium" : minimumRisk;
+  return { action, risk };
 }
 
 function collectEvidenceRefs(body: Record<string, unknown>): string[] {
@@ -44,7 +77,7 @@ export async function tinaRouteCognitive(
       evidenceRefsVerified = false;
     }
   }
-  const risk = "medium" as TinaRisk;
+  const { action, risk } = classifyTinaRequest(body);
 
   const mission = await runNativeMission({
     requestId: typeof body.requestId === "string" ? body.requestId : undefined,
@@ -75,7 +108,7 @@ export async function tinaRouteCognitive(
     requestId,
     missionStatus: (mission.ok ? mission.record.status : "blocked") as "planned" | "blocked" | "review_required",
     risk,
-    action: "analyze" as const,
+    action,
     decisionErrors: mission.ok ? [] : ["MISSION_INVALID"],
     evidenceRequired: body.requireEvidence === true,
     evidenceRefs,
