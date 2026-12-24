@@ -5,7 +5,7 @@
  * No recalcula el avance global del proyecto.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = process.cwd();
@@ -13,7 +13,7 @@ const VALID_LEVELS = new Set(["e2e", "tested", "external", "partial", "missing"]
 const GENERIC_EVIDENCE = new Set(["tests/", "docs/", "app/api/", "lib/", "scripts/"]);
 
 function normalizeRef(value) {
-  return value.trim().replace(/^["'\x60]|["'\x60]$/gu, "").replace(/[.,]$/u, "");
+  return String(value ?? "").trim().replace(/^["'\x60]|["'\x60]$/u, "").replace(/[.,]$/u, "");
 }
 function isCommandOrExternalRef(ref) {
   return /^(?:pnpm|npm|npx|node|PR\s+#?\d+|https?:\/\/)/iu.test(ref);
@@ -21,11 +21,16 @@ function isCommandOrExternalRef(ref) {
 function targetExists(root, ref) {
   const clean = normalizeRef(ref);
   if (!clean || isCommandOrExternalRef(clean)) return true;
+  const rootPath = resolve(root);
+  const withinRoot = (candidate) => {
+    const rel = relative(rootPath, resolve(rootPath, candidate));
+    return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
+  };
   if (clean.includes("*")) {
     const prefix = clean.slice(0, clean.indexOf("*")).replace(/[^/]+$/u, "");
-    return Boolean(prefix) && existsSync(resolve(root, prefix));
+    return Boolean(prefix) && withinRoot(prefix) && existsSync(resolve(rootPath, prefix));
   }
-  return existsSync(resolve(root, clean));
+  return withinRoot(clean) && existsSync(resolve(rootPath, clean));
 }
 
 export function auditFunctionalInventory({ root = ROOT, registry }) {
@@ -40,13 +45,17 @@ export function auditFunctionalInventory({ root = ROOT, registry }) {
   const identities = new Set();
   for (const [index, item] of functions.entries()) {
     const label = typeof item?.name === "string" && item.name.trim() ? item.name.trim() : "registro[" + index + "]";
-    if (!item || typeof item !== "object") {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
       add("error", "invalid-record", "Registro " + index + " no es un objeto.");
       continue;
     }
-    if (!item.area?.trim() || !item.name?.trim() || !item.evidence?.trim()) add("error", "incomplete-record", label + ": requiere área, nombre y evidencia.");
+    if (typeof item.area !== "string" || !item.area.trim() ||
+        typeof item.name !== "string" || !item.name.trim() ||
+        typeof item.evidence !== "string" || !item.evidence.trim()) {
+      add("error", "incomplete-record", label + ": requiere área, nombre y evidencia textual.");
+    }
     if (!VALID_LEVELS.has(item.level)) add("error", "unknown-level", label + ': nivel desconocido "' + item.level + '".');
-    const identity = (String(item.area) + "\u0000" + String(item.name)).toLocaleLowerCase("es");
+    const identity = (String(item.area ?? "") + "\u0000" + String(item.name ?? "")).toLocaleLowerCase("es");
     if (identities.has(identity)) add("error", "duplicate-function", label + ": duplicada dentro del área " + item.area + ".");
     identities.add(identity);
 
@@ -54,9 +63,9 @@ export function auditFunctionalInventory({ root = ROOT, registry }) {
     if (refs.length === 0) add("error", "missing-evidence", label + ": no tiene referencias de evidencia.");
     for (const ref of refs) {
       if (GENERIC_EVIDENCE.has(ref)) add("warning", "generic-evidence", label + ': "' + ref + '" no identifica un archivo o prueba concreto.');
-      else if (!targetExists(root, ref)) add("high", "missing-evidence-target", label + ': la referencia "' + ref + '" no existe en el repositorio.');
+      else if (!targetExists(root, ref)) add("high", "missing-evidence-target", label + ': la referencia "' + ref + '" no existe dentro del repositorio.');
     }
-    if (item.level === "e2e" && !/\b(?:pnpm|npm|node)\b|\.test\.|\.spec\./iu.test(item.evidence)) {
+    if (item.level === "e2e" && !/\b(?:pnpm|npm|node)\b|\.test\.|\.spec\./iu.test(String(item.evidence ?? ""))) {
       add("warning", "e2e-without-executable-evidence", label + ": está marcada E2E sin comando o prueba identificable.");
     }
     if (item.level === "missing") add("info", "known-unimplemented", label + ": capacidad declarada como no implementada.");
