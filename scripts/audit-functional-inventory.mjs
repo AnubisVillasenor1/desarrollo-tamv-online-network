@@ -11,29 +11,55 @@ import { fileURLToPath } from "node:url";
 const ROOT = process.cwd();
 const VALID_LEVELS = new Set(["e2e", "tested", "external", "partial", "missing"]);
 const GENERIC_EVIDENCE = new Set(["tests/", "docs/", "app/api/", "lib/", "scripts/"]);
+const ROUTE_FILES = ["route.ts", "route.tsx", "route.js", "route.jsx", "route.mjs"];
 
 function normalizeRef(value) {
   return String(value ?? "").trim().replace(/^["'\x60]|["'\x60]$/u, "").replace(/[.,]$/u, "");
 }
-function isCommandOrExternalRef(ref) {
-  return /^(?:pnpm|npm|npx|node|PR\s+#?\d+|https?:\/\/)/iu.test(ref);
+function withinRoot(root, candidate) {
+  const rootPath = resolve(root);
+  const rel = relative(rootPath, resolve(rootPath, candidate));
+  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
 }
 function targetExists(root, ref) {
   const clean = normalizeRef(ref);
-  if (!clean || isCommandOrExternalRef(clean)) return true;
-  const rootPath = resolve(root);
-  const withinRoot = (candidate) => {
-    const rel = relative(rootPath, resolve(rootPath, candidate));
-    return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
-  };
-  if (clean.includes("*")) {
+  if (!clean || /^(?:https?:\/\/|PR\s+#?\d+)/iu.test(clean)) return true;
+  const wildcard = clean.includes("*");
+  if (wildcard) {
     const prefix = clean.slice(0, clean.indexOf("*")).replace(/[^/]+$/u, "");
-    return Boolean(prefix) && withinRoot(prefix) && existsSync(resolve(rootPath, prefix));
+    return Boolean(prefix) && withinRoot(root, prefix) && existsSync(resolve(root, prefix));
   }
-  return withinRoot(clean) && existsSync(resolve(rootPath, clean));
+  if (!withinRoot(root, clean)) return false;
+  const absolute = resolve(root, clean);
+  if (!existsSync(absolute)) return false;
+  // An API route directory is not evidence of a route by itself.
+  if (/(?:^|\/)app\/api(?:\/|$)/u.test(clean) && existsSync(absolute)) {
+    try {
+      const { readdirSync, statSync } = requireFs();
+      if (statSync(absolute).isDirectory()) {
+        const names = readdirSync(absolute);
+        return names.some((name) => ROUTE_FILES.includes(name));
+      }
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+function requireFs() {
+  // Kept behind a function so tests can exercise the path validator without extra setup.
+  return { readdirSync: fsReaddirSync, statSync: fsStatSync };
+}
+import { readdirSync as fsReaddirSync, statSync as fsStatSync } from "node:fs";
+
+function commandEvidenceExists(root, ref, packageJson) {
+  const clean = normalizeRef(ref);
+  const match = /^(?:pnpm|npm run|yarn)\s+([A-Za-z0-9:_-]+)/u.exec(clean);
+  if (!match) return null;
+  return Boolean(packageJson?.scripts && Object.hasOwn(packageJson.scripts, match[1]));
 }
 
-export function auditFunctionalInventory({ root = ROOT, registry }) {
+export function auditFunctionalInventory({ root = ROOT, registry, packageJson }) {
   const findings = [];
   const add = (severity, code, message) => findings.push({ severity, code, message });
   const functions = registry?.functions;
@@ -62,8 +88,13 @@ export function auditFunctionalInventory({ root = ROOT, registry }) {
     const refs = String(item.evidence ?? "").split(/[;,]/u).map(normalizeRef).filter(Boolean);
     if (refs.length === 0) add("error", "missing-evidence", label + ": no tiene referencias de evidencia.");
     for (const ref of refs) {
-      if (GENERIC_EVIDENCE.has(ref)) add("warning", "generic-evidence", label + ': "' + ref + '" no identifica un archivo o prueba concreto.');
-      else if (!targetExists(root, ref)) add("high", "missing-evidence-target", label + ': la referencia "' + ref + '" no existe dentro del repositorio.');
+      if (GENERIC_EVIDENCE.has(ref)) {
+        add("warning", "generic-evidence", label + ': "' + ref + '" no identifica un archivo o prueba concreto.');
+        continue;
+      }
+      const commandExists = commandEvidenceExists(root, ref, packageJson);
+      if (commandExists === false) add("high", "missing-package-script", label + ': el comando "' + ref + '" no existe en package.json.');
+      else if (commandExists === null && !targetExists(root, ref)) add("high", "missing-evidence-target", label + ': la referencia "' + ref + '" no existe o no identifica una ruta válida dentro del repositorio.');
     }
     if (item.level === "e2e" && !/\b(?:pnpm|npm|node)\b|\.test\.|\.spec\./iu.test(String(item.evidence ?? ""))) {
       add("warning", "e2e-without-executable-evidence", label + ": está marcada E2E sin comando o prueba identificable.");
@@ -76,7 +107,8 @@ export function auditFunctionalInventory({ root = ROOT, registry }) {
 
 function main() {
   const registry = JSON.parse(readFileSync(resolve(ROOT, "data/production/functional-status.json"), "utf8"));
-  const findings = auditFunctionalInventory({ root: ROOT, registry });
+  const packageJson = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8"));
+  const findings = auditFunctionalInventory({ root: ROOT, registry, packageJson });
   const summary = {
     schema: registry.schema,
     reviewedAt: registry.reviewedAt,
