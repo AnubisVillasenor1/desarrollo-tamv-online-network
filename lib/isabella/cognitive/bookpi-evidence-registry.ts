@@ -88,7 +88,7 @@ export class BookpiEvidenceRegistry {
     const records: BookpiEvidenceRecord[] = [];
     for (const id of ids) {
       const result = await this.resolve(id);
-      if (!result.ok) return result;
+      if (!result.ok) return { ok: false, code: result.code };
       records.push(result.value);
     }
     return { ok: true, value: records };
