@@ -8,7 +8,7 @@ La matriz operativa de compuertas, criterios de aceptación y evidencia requerid
 
 ## Ciclo de vida de claves — implementación parcial
 
-Se añadió `migrations/0066_toip_issuer_key_lifecycle.sql` y `lib/toip/postgres-issuer-key-registry.ts` para almacenar claves de emisor en PostgreSQL, limitar a una clave activa por emisor y registrar alta, rotación, revocación y sustitución. La API del registro exige un verificador `VerifyF1Authorization` inyectado y falla cerrada si la autorización no se valida o el verificador falla. Las pruebas unitarias cubren esos rechazos previos a persistencia.
+Se añadió `migrations/0066_toip_issuer_key_lifecycle.sql` y `lib/toip/postgres-issuer-key-registry.ts` para almacenar claves de emisor en PostgreSQL, limitar a una clave activa por emisor y registrar alta, rotación, revocación y sustitución. El método `verifyRecord` exige que el registro criptográfico también exista en el historial confiable del emisor y que su fecha de creación caiga dentro de la ventana de validez registrada. La API del registro exige un verificador `VerifyF1Authorization` inyectado y falla cerrada si la autorización no se valida o el verificador falla. Las pruebas unitarias cubren esos rechazos previos a persistencia.
 
 **No equivale a integración F1 completa.** El repositorio no debe conectar un callback permisivo ni aceptar una afirmación autodeclarada. Antes de activar este registro hay que cablear el verificador autoritativo F1 real, aplicar la migración en una DB de pruebas y validar concurrencia, recuperación, rotación, revocación y validez histórica. No existe endpoint público para mutar claves en esta fase.
 
