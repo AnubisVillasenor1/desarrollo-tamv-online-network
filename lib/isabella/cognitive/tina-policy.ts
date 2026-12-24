@@ -22,6 +22,7 @@ export type TinaPolicyDecision = {
   outcome: "allow_analysis" | "require_review" | "deny";
   reasons: string[];
   actionAuthorized: false;
+  inputDigest: string;
   traceHash: string;
 };
 
@@ -58,6 +59,7 @@ export function evaluateTinaPolicy(input: TinaPolicyInput): TinaPolicyDecision {
     reasons,
     actionAuthorized: false as const,
   };
-  const traceHash = createHash("sha256").update(canonicalJson(unsigned)).digest("hex");
-  return { ...unsigned, traceHash };
+  const inputDigest = createHash("sha256").update(canonicalJson(input)).digest("hex");
+  const traceHash = createHash("sha256").update(canonicalJson({ ...unsigned, inputDigest })).digest("hex");
+  return { ...unsigned, inputDigest, traceHash };
 }
