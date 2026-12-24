@@ -64,6 +64,8 @@ const publicPaths = [
   "/apoyar",
   "/cuenta",
   "/unete",
+  "/co-creacion",
+  "/marketplace",
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
