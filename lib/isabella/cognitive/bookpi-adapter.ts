@@ -7,7 +7,7 @@ import type { CognitiveDecisionRecord } from "./engine.ts";
  */
 export function cognitiveDecisionToBookpiEvidence(record: CognitiveDecisionRecord) {
   return {
-    id: `decision:${record.requestId}`,
+    id: `decision:${record.evidence.decisionHash}`,
     kind: "decision" as const,
     source: "tamv:isabella:cognitive-engine",
     title: `Isabella cognitive decision ${record.errors.length ? "with-errors" : "ok"}`,
