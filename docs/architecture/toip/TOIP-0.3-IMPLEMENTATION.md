@@ -6,6 +6,12 @@
 
 La matriz operativa de compuertas, criterios de aceptación y evidencia requerida está en [TOIP-0.3-CLOSURE-GATES.md](./TOIP-0.3-CLOSURE-GATES.md). La implementación sigue en borrador hasta que las pruebas, typecheck, build y pruebas de persistencia contra una base de datos desechable concluyan con resultados verificables.
 
+## Ciclo de vida de claves — implementación parcial
+
+Se añadió `migrations/0066_toip_issuer_key_lifecycle.sql` y `lib/toip/postgres-issuer-key-registry.ts` para almacenar claves de emisor en PostgreSQL, limitar a una clave activa por emisor y registrar alta, rotación, revocación y sustitución. La API del registro exige un verificador `VerifyF1Authorization` inyectado y falla cerrada si la autorización no se valida o el verificador falla. Las pruebas unitarias cubren esos rechazos previos a persistencia.
+
+**No equivale a integración F1 completa.** El repositorio no debe conectar un callback permisivo ni aceptar una afirmación autodeclarada. Antes de activar este registro hay que cablear el verificador autoritativo F1 real, aplicar la migración en una DB de pruebas y validar concurrencia, recuperación, rotación, revocación y validez histórica. No existe endpoint público para mutar claves en esta fase.
+
 ## Capacidades incorporadas
 
 `lib/toip/v0_3.ts` ofrece registros canónicos versionados, hash SHA-256 del contenido y payload, firma Ed25519, huella de clave pública, relaciones con padres y digest, federaciones F1–F7, runtime lógico, política y madurez declarada, evaluación semántica separada, verificación de genealogía, raíz Merkle determinista, proyección BookPI y puente que verifica la firma/contenido antes de registrar en el adaptador BookPI. También incluye `POST /api/v1/toip/verify`, un verificador criptográfico sin persistencia.
@@ -27,4 +33,4 @@ F1 identidad y política; F2 cognición y contradicciones; F3 percepción multim
 
 ## Pendiente de implementación o validación
 
-No se declara integrado el anclaje MSR, identidad institucional, revocación/rotación de claves, almacenamiento TOIP dedicado, sincronización federada, evaluación semántica automatizada, pruebas de inclusión Merkle ni despliegue productivo. Ejecutar `pnpm test` y `pnpm typecheck`; registrar resultados reales antes de elevar madurez.
+No se declara integrado el anclaje MSR, la autoridad F1 real ni evaluación semántica independiente. El registro de ciclo de vida de claves está implementado como módulo fail-closed y esquema, pero su conexión al verificador F1 y su validación contra PostgreSQL siguen pendientes. Tampoco se declaran almacenamiento TOIP dedicado, sincronización federada, pruebas de inclusión Merkle ni despliegue productivo. Ejecutar `pnpm test` y `pnpm typecheck`; registrar resultados reales antes de elevar madurez.
