@@ -109,11 +109,12 @@ function main() {
   const registry = JSON.parse(readFileSync(resolve(ROOT, "data/production/functional-status.json"), "utf8"));
   const packageJson = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8"));
   const findings = auditFunctionalInventory({ root: ROOT, registry, packageJson });
+  const functions = Array.isArray(registry?.functions) ? registry.functions : [];
   const summary = {
-    schema: registry.schema,
-    reviewedAt: registry.reviewedAt,
-    total: registry.functions.length,
-    counts: Object.fromEntries([...VALID_LEVELS].map((level) => [level, registry.functions.filter((item) => item.level === level).length])),
+    schema: registry && typeof registry === "object" ? registry.schema ?? null : null,
+    reviewedAt: registry && typeof registry === "object" ? registry.reviewedAt ?? null : null,
+    total: functions.length,
+    counts: Object.fromEntries([...VALID_LEVELS].map((level) => [level, functions.filter((item) => item?.level === level).length])),
     findingCounts: Object.fromEntries(["error", "high", "warning", "info"].map((severity) => [severity, findings.filter((item) => item.severity === severity).length])),
     findings,
     note: "Audita consistencia y referencias. No determina el porcentaje global de TAMV ni demuestra ejecución en producción."
