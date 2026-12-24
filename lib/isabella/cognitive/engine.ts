@@ -66,7 +66,7 @@ export async function runCognitiveDecision(
     return { ok: false, code: "INVALID_REQUEST", message: "Invalid cognitive request.", issues: parsed.error.issues };
   }
   const input = parsed.data;
-  if (!input.choice && !input.noul && !input.score && !input.images?.length && !options.allowInference) {
+  if (!input.choice && !input.noul && !input.score && !input.images?.length) {
     return { ok: false, code: "INVALID_REQUEST", message: "Nothing to evaluate: provide choice, noul, score or images." };
   }
   const now = options.now ?? (() => new Date());
