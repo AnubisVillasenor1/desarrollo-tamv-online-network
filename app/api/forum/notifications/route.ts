@@ -1,6 +1,7 @@
 import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
+import { buildNotificationDigest, classifyAdaptiveNotification } from "@/lib/notifications/adaptive-policy";
 
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
@@ -28,9 +29,16 @@ export async function GET(request: Request) {
         LIMIT 50`,
       [session.user.id],
     );
+    const notifications = result.rows.map((row) => ({
+      ...row,
+      unreadCount: Number(row.unreadCount ?? 0),
+      adaptive: classifyAdaptiveNotification(row),
+    }));
     return apiJson({
-      notifications: result.rows.map((row) => ({ ...row, unreadCount: Number(row.unreadCount ?? 0) })),
+      notifications,
       unreadCount: Number(result.rows[0]?.unreadCount ?? 0),
+      digest: buildNotificationDigest(result.rows),
+      policy: { name: "tamv-adaptive-notifications", version: "1.0.0", inference: "classical-deterministic" },
     });
   } catch (error) {
     console.error("Forum notifications read failed", error instanceof Error ? error.message : "unknown error");
