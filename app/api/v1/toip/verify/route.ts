@@ -1,5 +1,6 @@
 import { verifyToipRecord, type ToipSignedRecord } from "@/lib/toip/v0_3";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { readLimitedText } from "@/lib/http/read-limited-text";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const MAX_BYTES = 256 * 1024;
