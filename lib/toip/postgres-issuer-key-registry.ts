@@ -1,9 +1,7 @@
-import { createHash, createPublicKey } from "node:crypto";
+import { createPublicKey } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
-import { verifyToipRecord, type ToipSignedRecord } from "./v0_3.ts";
+import { toipKeyFingerprint, toipSha256, verifyToipRecord, type ToipSignedRecord } from "./v0_3.ts";
 
-const fingerprint = (derBase64: string) => createHash("sha256").update(Buffer.from(derBase64, "base64")).digest("hex");
-const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 const issuerPattern = /^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,299}$/;
 const fingerprintPattern = /^[a-f0-9]{64}$/;
 
@@ -35,7 +33,7 @@ export type ToipIssuerKey = {
 };
 
 function validatePublicKey(derBase64: string, expectedFingerprint: string) {
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(derBase64) || !fingerprintPattern.test(expectedFingerprint) || fingerprint(derBase64) !== expectedFingerprint) {
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(derBase64) || !fingerprintPattern.test(expectedFingerprint) || toipKeyFingerprint(derBase64) !== expectedFingerprint) {
     throw new TypeError("TOIP key fingerprint mismatch");
   }
   const key = createPublicKey({ key: Buffer.from(derBase64, "base64"), format: "der", type: "spki" });
@@ -71,7 +69,7 @@ export class PostgresToipIssuerKeyRegistry {
       const inserted = await client.query(
         `INSERT INTO public.toip_issuer_keys (issuer,key_fingerprint,public_key_der_base64,status,authorization_digest)
          VALUES ($1,$2,$3,'active',$4) RETURNING issuer,key_fingerprint,public_key_der_base64,status,authorization_digest,valid_from,valid_until,replaced_by,revoked_at`,
-        [issuer,keyFingerprint,publicKeyDerBase64,sha256(f1Authorization)],
+        [issuer,keyFingerprint,publicKeyDerBase64,toipSha256(f1Authorization)],
       );
       await client.query("COMMIT");
       return this.mapRow(inserted.rows[0]);
@@ -100,7 +98,7 @@ export class PostgresToipIssuerKeyRegistry {
       const inserted = await client.query(
         `INSERT INTO public.toip_issuer_keys (issuer,key_fingerprint,public_key_der_base64,status,authorization_digest)
          VALUES ($1,$2,$3,'active',$4) RETURNING issuer,key_fingerprint,public_key_der_base64,status,authorization_digest,valid_from,valid_until,replaced_by,revoked_at`,
-        [issuer,keyFingerprint,publicKeyDerBase64,sha256(f1Authorization)],
+        [issuer,keyFingerprint,publicKeyDerBase64,toipSha256(f1Authorization)],
       );
       await client.query("COMMIT");
       return this.mapRow(inserted.rows[0]);
