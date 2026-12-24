@@ -19,6 +19,7 @@ const publicPaths = [
   "/comunidad",
   "/comunidad/estado",
   "/comunidad/modulos",
+  "/comunidad/nexus",
   "/formacion",
   "/hcu",
   "/fuentes",
