@@ -49,7 +49,8 @@ test("TOIP-to-BookPI bridge verifies signed bytes before durable-registry adapte
 });
 
 test("genealogy verification rejects malformed untrusted entries without throwing", () => {
- const malformedParent = { ...root(), payload: { ...root().payload, parents: [null] } };
+ const source = root();
+ const malformedParent = { ...source, payload: { ...source.payload, parents: [null] } };
  assert.doesNotThrow(() => verifyToipGenealogy([null, malformedParent]));
  const result = verifyToipGenealogy([null, malformedParent]);
  assert.equal(result.valid, false);
