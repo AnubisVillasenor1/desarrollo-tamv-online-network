@@ -47,3 +47,12 @@ test("TOIP-to-BookPI bridge verifies signed bytes before durable-registry adapte
  assert.deepEqual(rejected,{ok:false,code:"TOIP_VERIFICATION_FAILED",detail:"CONTENT_DIGEST_MISMATCH"});
  assert.equal(store.records.size,1,"invalid content must never reach the evidence store");
 });
+test("genealogy verification rejects malformed untrusted entries without throwing", () => {
+ const source = root();
+ const malformedParent = { ...source, payload: { ...source.payload, parents: [null] } };
+ assert.doesNotThrow(() => verifyToipGenealogy([null, malformedParent]));
+ const result = verifyToipGenealogy([null, malformedParent]);
+ assert.equal(result.valid, false);
+ assert.ok(result.errors.some(error => error.startsWith("invalid_record:unknown:INVALID_SHAPE")));
+ assert.ok(result.errors.some(error => error.startsWith("invalid_record:doc:origin-1:INVALID_SHAPE")));
+});
