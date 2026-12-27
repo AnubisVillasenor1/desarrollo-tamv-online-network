@@ -112,7 +112,9 @@
     "maestro:evidence": "node --experimental-strip-types scripts/check-maestro-controls.mjs --write --check",
     "isabella:activate:check": "node --experimental-strip-types scripts/isabella-activate-check.mjs",
     "audit:functional": "node scripts/audit-functional-inventory.mjs",
-    "audit:account-erasure": "node scripts/audit-account-erasure.mjs"
+    "audit:account-erasure": "node scripts/audit-account-erasure.mjs",
+    "isabella:lm:build": "node --experimental-strip-types scripts/train-isabella-lm.mjs",
+    "isabella:lm:check": "node --experimental-strip-types scripts/train-isabella-lm.mjs --check"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.203",

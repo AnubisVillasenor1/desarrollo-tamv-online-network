@@ -49,6 +49,8 @@ export interface CycleOptions {
   discover: boolean;
   scanLimit: number;
   now?: number;
+  /** Ejecutor real de absorción (PR en borrador). Sin él, no se escribe en GitHub. */
+  absorb?: (decision: Decision, verdict: { slot: string; readyForHumanReview: boolean; autoOpenPr: false }) => Promise<{ ok: boolean; code: string }>;
 }
 
 export type ScanOutcome = "scanned" | "unchanged";
@@ -136,12 +138,26 @@ export async function runCycle(opts: CycleOptions): Promise<Record<string, unkno
       plan: absorbPlan,
     });
     if (!flags.dry_run) {
-      // Fase 4: no se abren PRs automáticamente. Se genera plan auditable para revisión humana.
-      await store.audit(opts.actor, "absorb_not_implemented", {
-        cycleId: opts.cycleId,
-        slots: pendingWrites.map((d) => d.slot),
-        reason: "auto_pr_disabled_requires_human_review",
-      });
+      const gate = evaluateAbsorbPlan(absorbPlan);
+      if (opts.absorb) {
+        // Fase 4: abre PR en borrador solo para entradas que la compuerta declara listas.
+        for (const decision of pendingWrites) {
+          const verdict = gate.verdicts.find((v) => v.slot === decision.slot);
+          if (!verdict?.readyForHumanReview) continue;
+          try {
+            const result = await opts.absorb(decision, { slot: verdict.slot, readyForHumanReview: true, autoOpenPr: false });
+            await store.audit(opts.actor, "absorb_result", { cycleId: opts.cycleId, slot: decision.slot, ...result });
+          } catch (e) {
+            await store.audit(opts.actor, "absorb_result", { cycleId: opts.cycleId, slot: decision.slot, ok: false, code: String(e) });
+          }
+        }
+      } else {
+        await store.audit(opts.actor, "absorb_not_implemented", {
+          cycleId: opts.cycleId,
+          slots: pendingWrites.map((d) => d.slot),
+          reason: "auto_pr_disabled_requires_human_review",
+        });
+      }
     }
   }
 

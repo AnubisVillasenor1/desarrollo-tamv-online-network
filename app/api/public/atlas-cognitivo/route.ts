@@ -1,4 +1,5 @@
 import { ATLAS_COGNITIVO_GRAPH, hypergraphSummary, reachableFrom } from "@/lib/atlas/hypergraph";
+import { simulateAtlas } from "@/lib/atlas/simulation";
 import { enforceReadOnlyRateLimit } from "@/lib/rate-limit/read-only";
 export const runtime = "nodejs";
 export const revalidate = 300;
@@ -13,8 +14,9 @@ export async function GET(request: Request) {
   }
   const from = new URL(request.url).searchParams.get("from");
   const known = from !== null && ATLAS_COGNITIVO_GRAPH.nodes.some((n) => n.id === from);
+  const simulation = new URL(request.url).searchParams.get("simulation") === "0" ? null : simulateAtlas(ATLAS_COGNITIVO_GRAPH);
   return Response.json(
-    { ok: true, summary, graph: ATLAS_COGNITIVO_GRAPH, reachable: known ? reachableFrom(ATLAS_COGNITIVO_GRAPH, from) : null },
+    { ok: true, summary, graph: ATLAS_COGNITIVO_GRAPH, reachable: known ? reachableFrom(ATLAS_COGNITIVO_GRAPH, from) : null, simulation },
     { headers: { "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } },
   );
 }
