@@ -16,8 +16,9 @@ marketplace procesadas por TAMV.
 
 **Estado: piloto.** Por defecto, un solo secuenciador con réplicas verificadoras y testigos. Desde
 0.3.0 existe además un **modo BFT** (`msr init --validators 4`): el protocolo de consenso está
-implementado y probado, pero **solo sobre una red simulada en un proceso**. Aún no hay transporte
-de red entre máquinas. No ha tenido auditoría externa.
+implementado y probado, con **transporte HTTP entre validadores** (`msr validator`), probado con 4
+procesos reales en una sola máquina. No se ha probado en máquinas distintas, con latencia real ni
+bajo carga sostenida, y no ha tenido auditoría externa.
 
 ## Qué hace y qué no
 
@@ -37,7 +38,7 @@ de red entre máquinas. No ha tenido auditoría externa.
 | Épocas Merkle por federación, pruebas de inclusión, auditoría independiente con punto de control | Sí |
 | **Rotación de claves** (`rotate_key`): mismo DID y roles, clave nueva con prueba de posesión, la anterior deja de firmar | Sí |
 | **Recuperación** (`council_rekey`, Consejo 2 de 3) y **revocación** (`revoke_identity`, propia o del Consejo), sin borrar historial | Sí |
-| **Consenso BFT** (propuesta, prevoto, precommit, bloqueo, cambio de ronda): n = 3f+1, tolera f bizantinos; la entrada es final con certificado de >2/3 de validadores | **Núcleo sí; red simulada.** No hay transporte entre máquinas ni cambio de conjunto de validadores |
+| **Consenso BFT** (propuesta, prevoto, precommit, bloqueo, cambio de ronda): n = 3f+1, tolera f bizantinos; la entrada es final con certificado de >2/3 de validadores | **Sí, con transporte HTTP** (`netbft.py`): temporizadores reales, retransmisión, transferencia de estado verificada. **No** hay cambio de conjunto de validadores ni TLS propio |
 | Evidencia de equivocación (doble voto o doble propuesta) verificable por cualquiera | Sí, se detecta y guarda en el validador; **no** se registra todavía en el ledger |
 | Lotes (`submit_many`): un solo fsync por grupo, validación por transacción | Sí |
 | Divulgación selectiva con compromisos salados (`msr/disclosure.py`) | Sí. **No es conocimiento cero**: lo abierto se ve completo |
@@ -63,7 +64,27 @@ certificados (3 de 4 firmas por entrada), así que su coste de reproducción es 
 ```bash
 python -m msr init --data data --validators 4 --insecure-plaintext-keys
 pytest tests/test_bft.py     # caída, proponente mudo, equivocación, pérdida de mensajes, certificados falsos
+pytest tests/test_netbft.py  # 4 nodos con servidores HTTP reales: caída, reinicio, proponente mudo, mensajes falsos
 ```
+
+### Red BFT real (una máquina por validador)
+
+```bash
+# En una máquina: crea la red. Copia genesis.json a las demás y la clave de CADA validador solo a su máquina.
+python -m msr init --data data --validators 4
+# En cada máquina i (peers.json = {"<did de cada OTRO validador>": "https://host:puerto", ...}):
+python -m msr validator --data data --key keys/validator-i.key --peers @peers.json --port 8787
+# Clientes: POST /v3/tx (firmada) a cualquier validador. Estado: GET /bft/status
+```
+
+- Un validador acepta mensajes de cualquiera, pero solo cuentan los firmados por validadores del
+  génesis; el resto se descarta. Cuerpo máximo 512 KB y límite de ritmo por IP.
+- El transporte **no cifra**: pon cada validador detrás de TLS (proxy inverso) y limita por firewall
+  quién puede escribir en `/bft/msg`. Las transacciones son públicas en el ledger de todos modos.
+- Si un validador cae, el resto sigue con ≥ 2f+1; al volver se pone al día solo y cada entrada
+  que recibe se re-verifica con su certificado.
+- Un validador no puede salir de su propio génesis: cambiar el conjunto de validadores exige una
+  red nueva (no implementado).
 
 Las pruebas cubren: confirmación con todos honestos, un validador caído, proponente caído (cambio de
 ronda), 2 de 4 caídos (no avanza **y no bifurca**), proponente que equivoca, doble voto, votos
