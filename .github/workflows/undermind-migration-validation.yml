@@ -22,10 +22,15 @@ on:
       - "docs/research/bibliography/guide-seed-supplement.bib"
       - "docs/research/bibliography/import-manifest.json"
       - "docs/research/bibliography/README.md"
+      - "README.md"
+      - "security/pqc-bridge/**"
+      - "app/api/v1/security/pqc/status/route.ts"
+      - "tests/pqc-bridge-integration.test.mjs"
       - ".github/workflows/undermind-migration-validation.yml"
   push:
     branches:
       - "feat/undermind-full-knowledge-migration-2026-12-17"
+      - "feat/pqc-bridge-operational-2026-12-27"
     paths:
       - "scripts/import-undermind-knowledge.mjs"
       - "scripts/hash-undermind-source-corpus.mjs"

@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   quarantine:
@@ -23,19 +24,57 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Evaluate change quarantine policy
+      - name: Verify repository-owner approval for the exact PR head
+        id: owner-review
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: \${{ github.token }}
+          PR_NUMBER: \${{ github.event.pull_request.number }}
+          OWNER_LOGIN: \${{ github.repository_owner }}
+          PR_HEAD_SHA: \${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE="${{ github.event.pull_request.base.sha }}"
-            HEAD="${{ github.event.pull_request.head.sha }}"
-            node scripts/quarantine-check.mjs --base "$BASE" --head "$HEAD"
+          gh api --paginate --slurp "repos/\${GITHUB_REPOSITORY}/pulls/\${PR_NUMBER}/reviews" > "$RUNNER_TEMP/tamv-pr-reviews.json"
+          if node - "$RUNNER_TEMP/tamv-pr-reviews.json" <<'NODE'
+          const fs = require("node:fs");
+          const payload = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const pages = Array.isArray(payload) ? payload.flat(Infinity) : [];
+          const allowed = pages.some((review) =>
+            review?.user?.login === process.env.OWNER_LOGIN &&
+            review?.state === "APPROVED" &&
+            review?.commit_id === process.env.PR_HEAD_SHA
+          );
+          process.exit(allowed ? 0 : 1);
+          NODE
+          then
+            echo "approved=true" >> "$GITHUB_OUTPUT"
+            echo "Repository owner approved the exact current PR head."
           else
-            BEFORE="${{ github.event.before }}"
-            AFTER="${{ github.sha }}"
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sensitive-path changes remain blocked until the owner approves this exact PR head."
+          fi
+
+      - name: Evaluate change quarantine policy
+        shell: bash
+        env:
+          OWNER_APPROVED: \${{ steps.owner-review.outputs.approved || 'false' }}
+          EVENT_NAME: \${{ github.event_name }}
+          PR_BASE_SHA: \${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: \${{ github.event.pull_request.head.sha }}
+          EVENT_BEFORE: \${{ github.event.before }}
+          EVENT_SHA: \${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            args=(--base "$PR_BASE_SHA" --head "$PR_HEAD_SHA")
+            if [ "$OWNER_APPROVED" = "true" ]; then args+=(--owner-approved); fi
+            node scripts/quarantine-check.mjs "\${args[@]}"
+          else
+            BEFORE="$EVENT_BEFORE"
+            AFTER="$EVENT_SHA"
             if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-              node scripts/quarantine-check.mjs --range "${AFTER}~1..${AFTER}"
+              node scripts/quarantine-check.mjs --range "\${AFTER}~1..\${AFTER}"
             else
               node scripts/quarantine-check.mjs --base "$BEFORE" --head "$AFTER"
             fi
