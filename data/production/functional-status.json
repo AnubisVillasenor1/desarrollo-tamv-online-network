@@ -34,6 +34,30 @@
       "evidence": "tests/"
     },
     {
+      "area": "Comunidad",
+      "name": "Grupos comunitarios: crear, listar, membresía abierta o por solicitud",
+      "level": "tested",
+      "evidence": "lib/community/groups.ts; lib/community/groups-policy.ts; app/api/community/groups/route.ts; app/api/community/groups/[id]/membership/route.ts; app/comunidad/grupos/page.tsx; tests/community-groups-chats-policy.test.mjs"
+    },
+    {
+      "area": "Comunidad",
+      "name": "Chats comunitarios: canales de grupo y plaza, mensajes persistentes, límites y moderación",
+      "level": "tested",
+      "evidence": "lib/community/chats.ts; app/api/community/chats/[id]/messages/route.ts; app/api/community/chats/[id]/messages/[messageId]/route.ts; app/comunidad/chats/page.tsx; tests/community-groups-chats-policy.test.mjs"
+    },
+    {
+      "area": "Comunidad",
+      "name": "Sector Comunidad del HCU: 12 algoritmos de participación, interacción, confianza y salud comunitaria",
+      "level": "tested",
+      "evidence": "lib/hcu/community-sector.ts; lib/hcu/community-queries.ts; app/api/v1/hcu/community/route.ts; components/hcu/hcu-community-sector.tsx; tests/hcu-community-sector.test.mjs"
+    },
+    {
+      "area": "Evidencia",
+      "name": "TOIP 0.2: verificación pública de procedencia, pruebas de inclusión y estado del registro",
+      "level": "tested",
+      "evidence": "lib/toip/service.ts; app/toip/page.tsx; app/api/v1/toip/verify/route.ts; migrations/0066_toip_provenance_log.sql; tests/toip-core.test.mjs; tests/toip-http-contract.test.mjs"
+    },
+    {
       "area": "Cuentas",
       "name": "Registro, inicio de sesión y sesión por rol",
       "level": "e2e",

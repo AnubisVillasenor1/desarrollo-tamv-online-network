@@ -55,15 +55,15 @@ El software original se ofrece bajo Apache-2.0. La documentación propia usa CC 
 ## Estado funcional según el registro versionado
 
 <!-- functional-status:start -->
-Corte documental 2026-12-24. **57 funciones registradas**: 43 construidas según el inventario (**75 %**), de ellas 8 comprobadas en un servidor local (**14 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
+Corte documental 2026-12-24. **61 funciones registradas**: 47 construidas según el inventario (**77 %**), de ellas 8 comprobadas en un servidor local (**13 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
 
 | Estado | Funciones | % del inventario |
 |---|---:|---:|
-| Comprobada en un servidor local | 8 | 14 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 18 | 32 % |
-| Implementada, requiere configurar un servicio externo | 17 | 30 % |
-| Parcial | 7 | 12 % |
-| No implementada | 7 | 12 % |
+| Comprobada en un servidor local | 8 | 13 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 22 | 36 % |
+| Implementada, requiere configurar un servicio externo | 17 | 28 % |
+| Parcial | 7 | 11 % |
+| No implementada | 7 | 11 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -71,6 +71,10 @@ Corte documental 2026-12-24. **57 funciones registradas**: 43 construidas según
 | Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Comunidad | Grupos comunitarios: crear, listar, membresía abierta o por solicitud | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/community/groups.ts; lib/community/groups-policy.ts; app/api/community/groups/route.ts; app/api/community/groups/[id]/membership/route.ts; app/comunidad/grupos/page.tsx; tests/community-groups-chats-policy.test.mjs` |
+| Comunidad | Chats comunitarios: canales de grupo y plaza, mensajes persistentes, límites y moderación | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/community/chats.ts; app/api/community/chats/[id]/messages/route.ts; app/api/community/chats/[id]/messages/[messageId]/route.ts; app/comunidad/chats/page.tsx; tests/community-groups-chats-policy.test.mjs` |
+| Comunidad | Sector Comunidad del HCU: 12 algoritmos de participación, interacción, confianza y salud comunitaria | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/hcu/community-sector.ts; lib/hcu/community-queries.ts; app/api/v1/hcu/community/route.ts; components/hcu/hcu-community-sector.tsx; tests/hcu-community-sector.test.mjs` |
+| Evidencia | TOIP 0.2: verificación pública de procedencia, pruebas de inclusión y estado del registro | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/toip/service.ts; app/toip/page.tsx; app/api/v1/toip/verify/route.ts; migrations/0066_toip_provenance_log.sql; tests/toip-core.test.mjs; tests/toip-http-contract.test.mjs` |
 | Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Cuentas | Recuperación de contraseña y verificación de correo | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/account-settings-recovery-contract.test.mjs; tests/auth-runtime-config.test.mjs; tests/auth-mail.test.mjs` |
 | Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
@@ -125,6 +129,13 @@ Corte documental 2026-12-24. **57 funciones registradas**: 43 construidas según
 | Gobernanza | TINA: política determinista fail-closed, clasificación de acciones y traza hash | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/tina-policy.ts; lib/isabella/cognitive/tina-router.ts; tests/isabella-bookpi-tina-governance.test.mjs` |
 | Isabella | Motor cognitivo nativo: Choice/Noul/Score, proveedor GGUF local por CLI y hash de decisión verificable | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/engine.ts; lib/isabella/cognitive/llama-provider.ts; scripts/isabella-cognitive-decide.mjs; tests/isabella-cognitive-hardening.test.mjs` |
 <!-- functional-status:end -->
+
+### Sector comunitario en el HCU, grupos y chats (2026-12-24)
+
+- **HCU · Sector Comunidad (`/hcu#comunidad`):** doce algoritmos puros y deterministas (`lib/hcu/community-sector.ts`) calculan índice de participación, involucramiento a 30 días, latencia de primera respuesta, resolución de preguntas, escalamiento de preguntas sin respuesta, concentración de Gini, momento a 7 días, retorno de participantes, mapa de calor UTC, niveles de confianza del foro, flujo de chats e índice compuesto de salud comunitaria. La API pública es `GET /api/v1/hcu/community`; sin base de datos responde `available: false` con métricas en `null`, no con cifras estimadas. La visualización está integrada en el observatorio HCU y permite refrescar la lectura.
+- **Grupos y chats comunitarios:** migración aditiva `0067_community_groups_chats.sql` (`community_groups`, `community_group_members`, `community_chat_channels`, `community_chat_messages`); lógica de servidor en `lib/community/groups.ts` y `lib/community/chats.ts`; política pura y probada en `lib/community/groups-policy.ts`; interfaz en `/comunidad/grupos` y `/comunidad/chats`; API en `/api/community/groups`, `/api/community/groups/[id]/membership`, `/api/community/chats` y `/api/community/chats/[id]/messages`. Cada grupo abre su canal `general`; los grupos privados solo son visibles para miembros activos; publicar exige sesión, origen permitido, standing del foro sin silencio y límite de mensajes por hora; moderación conserva el mensaje marcado como retirado.
+- **Página pública TOIP (`/toip`):** añade estado en vivo del registro (entradas, persistencia, clave del operador y tipo de anclaje), flujo de procedencia en seis pasos, puente hacia la comunidad y hoja de ruta con límites; si el runtime no está disponible lo declara en lugar de mostrar conteos.
+- **Pruebas:** `tests/hcu-community-sector.test.mjs` y `tests/community-groups-chats-policy.test.mjs`; el inventario suma cuatro funciones y pasa a **61 funciones registradas**, **47 construidas (77 %)**, **8 comprobadas en servidor local (13 %)** y **22 con pruebas automatizadas (36 %)**. Este porcentaje del inventario no es el avance global del 77 % ni una declaración de producción: falta aplicar la migración `0067` en la base objetivo y recorrer el flujo completo contra PostgreSQL.
 
 ## Auditoría de deuda técnica y capacidades incompletas
 
