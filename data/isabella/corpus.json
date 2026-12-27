@@ -771,7 +771,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "190d1a23b412cdabe873ae4e68fc283c47606770f7f0a784086deb44fb7c2eea",
+      "sha256": "7219e1c43397452908a345d513827764990090944b4ad70d9e05c6562d6551d4",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -1335,8 +1335,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "2b41293aba416862ac6a8036aba8fe393fa1e5e8271f031646718d25ac87212a",
-      "byteLength": 41668,
+      "sha256": "5a719278126437c68b0f9093c27395e1001061258f2b505db74e5ee518cbffec",
+      "byteLength": 11777,
       "tags": [
         "institucional",
         "vision",
@@ -1350,6 +1350,50 @@
       "tags": [
         "seguridad",
         "divulgacion"
+      ]
+    },
+    {
+      "path": "security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md",
+      "sha256": "67203c96402b7a900609a342a2b44e00ac1f4641cd31c5cd7a12ae395a21aa22",
+      "byteLength": 3302,
+      "tags": [
+        "pqc",
+        "operacion",
+        "runbook",
+        "incidentes"
+      ]
+    },
+    {
+      "path": "security/pqc-bridge/docs/TAMV-PQC-BRIDGE-INTEGRATION.md",
+      "sha256": "b82f8f14b29e5fce21977227bcd9cf5126ed93aa061b939256c2d879bbc84ce1",
+      "byteLength": 6794,
+      "tags": [
+        "pqc",
+        "integracion",
+        "api",
+        "gobernanza"
+      ]
+    },
+    {
+      "path": "security/pqc-bridge/docs/THREAT-MODEL.md",
+      "sha256": "8849029af2536f484b418e6f26faf76767e12ae2047c9811e1b375022868ddc7",
+      "byteLength": 3254,
+      "tags": [
+        "pqc",
+        "seguridad",
+        "amenazas",
+        "riesgo"
+      ]
+    },
+    {
+      "path": "security/pqc-bridge/README.md",
+      "sha256": "91f9648b5da6be437696803b13dbb5cbdbc2ee79e28d4adf1ee30279e9204984",
+      "byteLength": 3133,
+      "tags": [
+        "pqc",
+        "seguridad",
+        "ingesta",
+        "laboratorio"
       ]
     }
   ],
@@ -18684,12 +18728,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 327 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 336 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "66ac5982675971ca0b3764888c0173a9ea4b3e136a99eb6f20db5ca4bdfc64fe",
+      "sha256": "81aa38a81bef295b40bcb79daaf8374fc9f2d956d8cadf6a3cafdc15fb8f5daf",
       "verified": true
     },
     {
@@ -28725,408 +28769,318 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:actualizacion-total-2026-12-22-evidencia-local-repo",
-      "title": "Actualización total (2026-12-22, evidencia local / repo)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:api-local",
+      "title": "API local",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Actualización total (2026-12-22, evidencia local / repo)\n\n- **Isabella (integrada en código):** `GET /api/v1/isabella/status` (activación declarativa), HAAL (`/api/v1/isabella/haal/*`, policy/admission/journal/budget/replay), mission store `file|db` (`ISABELLA_MISSION_STORE_MODE`) + migración `0064_isabella_mission_store.sql`, sync journal HAAL a DB (guarded), contrato unificado ISA (`/api/v1/isabella/contract|catalog`).\n- **Observabilidad nativa TAMV:** `GET/POST /api/v1/observability/metrics` + `GET /api/v1/observability/insights` (integridad misión/HAAL/DB; complementa Vercel Observability, no la sustituye).\n- **TRKI (contrato de consolidación):** `lib/trki/contract.ts` + `GET /api/v1/trki/contract` (24 subsistemas, F1–F7, mapeo honesto) + doc `docs/architecture/TRKI-HYPERCORE-FUSION-2026-12-22.md`.\n- **IHDR/SSAC (arquitectura de referencia):** `lib/isabella/ihdr-contract.ts` + `GET /api/v1/isabella/ihdr/contract` + doc `docs/architecture/ISABELLA-IHDR-SSAC-2026-12-22.md` (especificado; no SSAC demostrado).\n- **Ingesta documental (staging):** `scripts/ingest-ris-manifest.mjs`, `data/ingest/export-3-4.*`, `docs/ingest/INGESTA-RIS-EXPORT-3-4-2026-12-22.md` (normalizado/dedup/redacción sensibles; no indexado a RAG productivo).\n- **ISRK/SSAC (base ejecutable + evidencia local):** `lib/isabella/isrk.ts` + APIs `status/evaluate/issue`, selftest y evidencias `evidence/isrk/phase1d..phase4-ssac-simulation-matrix.json` (PASS local/simulación; **SSAC real 1/14 no demostrado**).\n- **Evidencia local:** `tsc --noEmit` OK (estado de trabajo). Deploy Vercel previo completado para SHA `2ec7d557` (log compartido); hay commits posteriores en `main`.\n- **Pendiente para producción operativa (no reclamado):** aplicar migraciones 0061–0064 en DB real, configurar secretos/env en Vercel (team `tamv-online-network`), smoke test en URL desplegada, CI verde del SHA final, backup/restore, alertas/runbooks y verificación de reglas GitHub/Vercel.\n\n**Rúbrica de madurez operativa (100 puntos, ponderación fija):**\n\n| Dimensión | Peso máximo | Puntuación registrada | Evidencia / condición para puntuar |\n|---|---:|---:|---|\n| Código e integración | 30 | 26 | Implementación localizada en el repositorio; no implica recorrido completo de usuario. |\n| CI y pruebas del SHA candidato | 15 | 9 | Solo se puntúa evidencia de checks identificados; un check pendiente/cancelado no cuenta como aprobado. |\n| Seguridad y gobernanza activas | 15 | 8 | Controles presentes en código; configuración y operación externa requieren verificación independiente. |\n| Base de datos, migraciones y recuperación | 15 | 4 | Contratos y scripts presentes; faltan pruebas verificadas de migración y restauración en el entorno real. |\n| Despliegue, smoke test y rollback | 15 | 5 | Evidencia histórica de despliegue no sustituye una comprobación del SHA candidato actual. |\n| Observabilidad, cumplimiento y operación | 10 | 2 | Instrumentación parcial; faltan evidencias operativas completas y runbooks validados. |\n| **Total ponderado registrado** | **100** | **54/100** | Suma aritmética: 26 + 9 + 8 + 4 + 5 + 2 = 54. |\n\n**Interpretación:** 54/100 es una puntuación documental de preparación operativa, no un porcentaje de funciones terminadas, disponibilidad, seguridad garantizada ni aprobación para producción. Se conserva el desglose anterior para trazabilidad; debe recalcularse cuando se adjunte evidencia nueva del mismo SHA y entorno.\n\n**Porcentaje de integración de código:** el valor histórico de **81/100** queda retirado como indicador vigente porque no tenía un desglose reproducible por componente y evidencia. No se reemplaza por una cifra inventada: se publicará de nuevo cuando exista un inventario de módulos con criterios de aceptación, pruebas y estado por SHA.\n\n**Regla de actualización:** cada cifra debe incluir fecha de corte, commit SHA, entorno, comando o fuente de evidencia y resultado. Los estados *especificado*, *presente en código*, *integrado*, *probado localmente*, *probado end-to-end* y *verificado en producción* no son intercambiables.",
+      "text": "### API local\n\nDesde la raíz del repositorio, copia la plantilla a un archivo local ignorado y edita el token y las rutas. El lanzador lee únicamente asignaciones KEY=VALUE; no ejecuta shell ni expande comandos:\n\n~~~bash\ncp security/pqc-bridge/.env.example security/pqc-bridge/.env\nchmod 600 security/pqc-bridge/.env",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "6b7ffe2eaef77d41244f7a5093f4d9ec5097692d6770a70c3f3aaabdaaa957e3",
+      "sha256": "af3190681838fd0c0cc6df8509967aae6f99476c2fd74629cfbc074bbab2b661",
       "verified": true
     },
     {
-      "id": "doc:readme-md:atlas-cognitivo-tamv",
-      "title": "Atlas Cognitivo TAMV",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Atlas Cognitivo TAMV\n\n**Ruta:** [`/atlas-cognitivo`](https://desarrollo-tamv-online-network.vercel.app/atlas-cognitivo) (la disponibilidad de la URL debe verificarse por separado). La interfaz React incorporada en la rama `feature/atlas-cognitivo-hcu-2026-12-23` presenta una visualización interactiva del grafo de conocimiento, filtros por dominio, búsqueda de nodos, selección de escenarios y horizonte temporal 2026–2050.\n\n- **Estado:** implementación en rama de trabajo y PR; no debe describirse como fusionada ni desplegada en producción hasta comprobar esos estados.\n- **Modelo:** los valores de impacto, riesgo, evidencia y propagación son hipótesis declaradas del modelo. No constituyen predicciones validadas ni evidencia empírica independiente.\n- **Alcance actual:** visualización de átomos y relaciones, exploración de escenarios, impulsos y cuarentena de nodos.\n- **Monte Carlo implementado en esta rama:** 128 réplicas con semilla determinista y percentiles P10/P50/P90; los pesos de arista varían ±20 % y ganancia/decadencia ±10 %. Es una banda de sensibilidad del modelo, no un intervalo de confianza empírico.\n- **Pendiente de portabilidad respecto del HTML fuente:** sello SHA3-512 y ledger encadenado verificable; validación/certificación de identidades y niveles de evidencia; persistencia de cambios.\n- **Seguridad de evidencia:** un ledger calculado únicamente en el navegador no sería inmutable ni prueba independiente. Cualquier sello final requerirá verificación reproducible y, para anclaje fuerte, custodia externa.\n- **Criterio de aceptación:** typecheck, lint, pruebas pertinentes y build verdes sobre el SHA candidato; revisión del diff; comprobación de accesibilidad y errores de consola; solo después se considera la fusión y el despliegue.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "baf223f518ddafff7153270cd0b7e01a5c7abfaa4180bbc78b204a203fc50c02",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:auditoria-de-deuda-tecnica-y-capacidades-incompletas",
-      "title": "Auditoría de deuda técnica y capacidades incompletas",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Auditoría de deuda técnica y capacidades incompletas\n\nEjecuta `pnpm audit:functional` para validar el esquema del inventario, detectar funciones duplicadas, niveles inválidos, referencias a rutas inexistentes y evidencias demasiado genéricas. Ejecuta también `pnpm audit:account-erasure` para inventariar las referencias de clave foránea hacia `user` y detectar bloqueos de borrado físico; `pnpm audit:account-erasure -- --json` genera el informe procesable y `pnpm audit:account-erasure -- --strict` falla mientras no exista una política de borrado compatible con las restricciones detectadas. Solo después de revisar y aprobar explícitamente la política puede pasarse `--retention-policy-verified`; aun así, el resultado máximo es `READY_FOR_MANUAL_VALIDATION`, no autorización automática para borrar cuentas. Este preflight no borra datos ni sustituye una consulta al catálogo de la base de datos de producción. Usa `pnpm audit:functional -- --json` para obtener un informe procesable y `pnpm audit:functional -- --strict` para fallar cuando existan referencias de evidencia rotas. Complementa el análisis con `pnpm audit:gaps`, `pnpm typecheck`, `pnpm test` y `pnpm build`.\n\nEl inventario vigente identifica como **no implementadas** capacidades como eliminación de cuenta por la persona usuaria, modelo de lenguaje propio entrenado, emisión de DOI, anclaje externo con sello de tiempo, notificaciones push, criptografía poscuántica y despliegue federado distribuido con consenso. Entre las capacidades **parciales** figuran Social Relay, el motor de evolución, Atlas Cognitivo y componentes MSR-F. BookPI ya cuenta en esta rama con adaptador PostgreSQL, registro de evidencias cableado en las rutas cognitivas de Isabella/TINA y respuesta explícita del estado de persistencia; sigue pendiente confirmar CI, aplicar/verificar la migración `0065_bookpi_evidence_registry.sql` en cada base objetivo y validar el comportamiento en producción. Por eso no se declara completado el circuito. Consulta el registro JSON para la lista exacta y su evidencia; estos elementos no deben describirse como terminados hasta que exista código integrado y pruebas verificables.\n\nLa auditoría estática identifica incoherencias y referencias rotas; no reemplaza pruebas de ejecución, revisión de seguridad, verificación de migraciones ni validación en producción.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "b86916c3901f5450dcb28d31d1d4a14b0347d6f353b1c86b15b1ff210366704f",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:avance-global-del-proyecto",
-      "title": "Avance global del proyecto",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Avance global del proyecto\n\n**Línea base global comunicada por TAMV: 77 %.** Este indicador pertenece a la rúbrica global del proyecto y no debe sustituirse por el porcentaje del inventario de funciones ni por el marcador de preparación para producción. Los tres indicadores tienen alcance y denominadores distintos; cualquier actualización del 77 % exige aplicar la misma rúbrica global y conservar evidencia comparable.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "2ee9f63c7882f34d3263c6c44ef112de0130d2ca088f33aa245ce5e6a14ecdb5",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:base-de-datos-y-migraciones-flujo-canonico",
-      "title": "Base de datos y migraciones (flujo canónico)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Base de datos y migraciones (flujo canónico)\n\n```bash\npnpm db:migrate           # plan / dry-run\npnpm db:bootstrap         # inicializa una base vacía (flujo canónico)\npnpm db:migrate:apply     # aplica solo con digest revisado\npnpm db:preflight         # validación post-migración\n```\n\nReglas operativas:\n- No aplicar migraciones en base compartida sin respaldo restaurable y plan revisado.\n- No editar migraciones históricas inmutables; colisiones/gaps documentados se tratan según `scripts/db-migration-contract.mjs`.\n- No marcar migración como aplicada en producción sin evidencia en la base objetivo.\n- La brecha histórica `0054` está documentada: no se fabrica un no-op.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "b326755aa71bdef5233a0e4258288ce28020d1a5ad405a73b8267156a960f62e",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:bookpi-estado-del-cableado-de-persistencia",
-      "title": "BookPI: estado del cableado de persistencia",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:aplicacion-web",
+      "title": "Aplicación web",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### BookPI: estado del cableado de persistencia\n\n- `lib/isabella/cognitive/bookpi-runtime.ts` carga el registro de forma diferida y solo cuando existe una URL PostgreSQL configurada.\n- `POST cognitive/decision` registra la evidencia derivada de la decisión cuando la base está disponible; si la evidencia es obligatoria y el registro no está disponible, responde con error en lugar de simular persistencia.\n- `POST cognitive/tina-plan` inyecta el registro en TINA para verificar referencias y registra la evidencia de decisión generada.\n- Las respuestas distinguen `stored` de `unavailable`; ninguna de estas etiquetas sustituye la comprobación de que la migración esté aplicada y las pruebas hayan pasado.\n- La migración `0065_bookpi_evidence_registry.sql` implementa inserción append-only en PostgreSQL. No se ha aplicado desde esta interacción a ninguna base de datos.\n\n\n\n<!-- /coderabbit-ai-generated:v1 -->",
+      "text": "### Aplicación web\n\n~~~bash\npnpm install --frozen-lockfile\ncp .env.example .env.local\npnpm env:check\npnpm typecheck\npnpm test\npnpm dev\n~~~\n\nConfigura los valores reales en un gestor de secretos. No copies los placeholders de **.env.example** a producción. Para construir el proyecto:\n\n~~~bash\npnpm build\n~~~\n\nNo se debe informar de un build exitoso hasta ejecutar el comando y conservar el resultado.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "da395d873a4924e55cf9acb22b2d8cfb51d4f0215341197dfddae50cbe511b2e",
+      "sha256": "233955aab2e1afde827808b1d0c48a3b7f13dccee401497e07cd87c8ae4cbaf4",
       "verified": true
     },
     {
-      "id": "doc:readme-md:configura-valores-locales-no-commits-con-secretos",
-      "title": "Configura valores locales. No commits con secretos.",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:base-de-datos",
+      "title": "Base de datos",
+      "documentTitle": "TAMV ONLINE NETWORK",
+      "path": "README.md",
+      "sectionLevel": 3,
+      "text": "### Base de datos\n\n~~~bash\npnpm db:migrate          # plan / dry-run\npnpm db:bootstrap        # inicialización de base vacía cuando proceda\npnpm db:migrate:apply    # aplica cambios solo con digest y objetivo revisados\npnpm db:preflight\n~~~\n\nAntes de modificar una base compartida, exige respaldo restaurable, plan revisado y validación posterior. No se editan migraciones históricas inmutables ni se fabrican no-ops para cubrir huecos históricos.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "c21d25bc600076956ba60707664200231d8020a0ad668d1bdd3a869b05bb04a8",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:comandos-de-calidad",
+      "title": "Comandos de calidad",
+      "documentTitle": "TAMV ONLINE NETWORK",
+      "path": "README.md",
+      "sectionLevel": 2,
+      "text": "## Comandos de calidad\n\n~~~bash\npnpm typecheck\npnpm test\npnpm env:check\npnpm audit:gaps\npnpm release:gates\npnpm readiness:scorecard:check\npnpm pqc:bridge:test\npnpm pqc:bridge:preflight\npnpm pqc:bridge:inventory\n~~~\n\nLos scripts de reporte y auditoría pueden generar salidas derivadas. No las presentes como evidencia de producción sin revisar el SHA, la fecha, el entorno y las salidas exactas.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "cac35954b57f18b1fbe3faa9d7bd1cff89d87ed582133950a069123d14b425fd",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:componentes",
+      "title": "Componentes",
+      "documentTitle": "TAMV ONLINE NETWORK",
+      "path": "README.md",
+      "sectionLevel": 3,
+      "text": "### Componentes\n\n- **Ingesta de investigación:** acepta repositorios GitHub/GitLab mediante HTTPS, SHA completo de commit fijado, sin submódulos ni hooks; impone límites, rechaza symlinks, escanea secretos/instrucciones potencialmente maliciosas, pone el contenido problemático en cuarentena, crea una bóveda de solo lectura y genera manifiesto SHA-256.\n- **API local:** GET **/healthz**, GET **/readyz**, GET **/v1/status**, POST **/v1/ingest** y POST **/v1/proposals/scan**. La API tiene autenticación bearer para rutas protegidas y se encuentra deshabilitada por defecto. La ingesta requiere un alias con URL y commit revisados en **security/pqc-bridge/config/repositories.json**; no acepta una URL arbitraria enviada por el cliente.\n- **Detector de propuestas:** inspección estática de Markdown/JSON, reglas heurísticas, detección de secretos, análisis de URLs, límites y hashes. No ejecuta, firma, aprueba ni publica el contenido.\n- **Anti-replay local:** **SQLiteReplayStore** guarda un high-water mark atómico y persistente en un solo host. No es un registro distribuido entre federaciones.\n- **Sobre experimental:** X25519 + ML-KEM-768, HKDF-SHA384 con contexto, AES-256-GCM y firmas duales Ed25519 + ML-DSA-65 a través de la CLI de OpenSSL. La referencia usa claves efímeras y archivos temporales: solo se admite en laboratorio/pruebas.\n- **Inventario criptográfico:** escanea candidatos de uso de RSA, ECDSA, X25519, Ed25519, SHA-1, ML-KEM, ML-DSA, SLH-DSA y firmas hash con estado. Es un inventario heurístico, no prueba cobertura completa.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "717b125587cd2a98dcddc94931ce2f4c5b6cff6e42b69faf99935ac3f0e0fed1",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:documentacion-de-referencia",
+      "title": "Documentación de referencia",
+      "documentTitle": "TAMV ONLINE NETWORK",
+      "path": "README.md",
+      "sectionLevel": 2,
+      "text": "## Documentación de referencia\n\n- Índice técnico: **docs/README.md**.\n- Arquitectura: **docs/architecture/**.\n- APIs: **docs/api/** y **public/openapi.yaml**.\n- Base de datos: **docs/database/migrations.md**.\n- Seguridad: **SECURITY.md**, **docs/security/**.\n- Runbooks: **docs/operations/**, **docs/runbooks/**.\n- Puente PQC: **security/pqc-bridge/README.md**.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "e4d3ff21e102e7b3e1834f85f026babaa0f360ff76a290d9ba27784d989f0bb9",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:editar-env-generar-un-token-real-y-mantener-tamv-pqc-api-enabled-false-hasta-probarlo",
+      "title": "Editar .env: generar un token real y mantener TAMV_PQC_API_ENABLED=false hasta probarlo.",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 1,
-      "text": "# Configura valores locales. No commits con secretos.\npnpm env:check\n```",
+      "text": "# Editar .env: generar un token real y mantener TAMV_PQC_API_ENABLED=false hasta probarlo.\npnpm pqc:bridge:api\n~~~\n\n**TAMV_PQC_API_ENABLED=false** es el valor seguro inicial. Para probar llamadas protegidas, habilita expresamente el modo de investigación, configura un token aleatorio de 32 caracteres o más y usa únicamente fuentes públicas autorizadas con un SHA revisado. No configures datos sensibles ni claves de producción en este servicio.\n\nCon Docker:\n\n~~~bash\ndocker compose -f security/pqc-bridge/docker-compose.yml --profile test run --build --rm pqc-bridge-tests\n~~~\n\nEl perfil **test** usa **network_mode: none**, filesystem de solo lectura, usuario sin privilegios, sin capabilities y límites de recursos. El perfil **api** debe ejecutarse únicamente en una máquina de laboratorio o red interna controlada. La ingesta requiere conectividad saliente a los hosts Git permitidos; eso debe reforzarse con firewall/proxy de salida, porque Docker Compose no implementa por sí solo una lista de dominios egress.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "46e042bf023fcf057fdd683837488b91873e53b691dba6c076410ae152cf1731",
+      "sha256": "30c0fdf985d6c3b9480c854b50da7a40aad45ce6a5dc309ea3bb6f15bad60d8a",
       "verified": true
     },
     {
-      "id": "doc:readme-md:desarrollo",
-      "title": "Desarrollo",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:ejecutar-las-pruebas-del-puente",
+      "title": "Ejecutar las pruebas del puente",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Desarrollo\n```bash\npnpm dev\n```",
+      "text": "### Ejecutar las pruebas del puente\n\n~~~bash\ncd security/pqc-bridge\npython -m venv .venv",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "5edbf1047edef942255ebd4367498dde4efdd69a85c98b2cb31d4d3846b9c193",
+      "sha256": "f2462c5dbfd7e7acc7860f075c1e05f9e040d7397d67936f19e24a788ea0d03e",
       "verified": true
     },
     {
-      "id": "doc:readme-md:documentacion-canonica",
-      "title": "Documentación canónica",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:estado-del-proyecto",
+      "title": "Estado del proyecto",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Documentación canónica\n\n- Índice: `docs/README.md`\n- Arquitectura: `docs/architecture/`\n- Base de datos/migraciones: `docs/database/migrations.md`\n- Gobernanza/compliance: `docs/governance/`, `docs/compliance/`\n- Operación/runbooks: `docs/operations/`, `docs/runbooks/`\n- ADRs: `docs/adr/`\n- Seguridad: `SECURITY.md`",
+      "text": "## Estado del proyecto\n\nEste repositorio contiene la aplicación web, runtimes, APIs, persistencia, scripts de operación, contratos y pruebas de TAMV Online Network. **La presencia de código no equivale a una capacidad desplegada, verificada externamente o lista para producción.** Los estados deben distinguirse explícitamente:\n\n- **SPECIFIED:** existe una especificación.\n- **IMPLEMENTED:** el código correspondiente existe.\n- **TESTED:** una prueba se ejecutó en un SHA y entorno identificados.\n- **DEPLOYED:** existe una implementación en un entorno identificado.\n- **VERIFIED:** hay evidencia reproducible de que el comportamiento esperado se cumple en ese entorno.\n\nNo se publica un porcentaje global de avance si no puede derivarse de una rúbrica reproducible y de evidencias del SHA actual.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "2d0c3b521716338d9453c3247be35c70c0bd4e4494197fc65e0035ce294c7acf",
+      "sha256": "f93ee8ab53c3bf6638fa339d4ef5721a2266011a95572717300262eda4851d4b",
       "verified": true
     },
     {
-      "id": "doc:readme-md:estado-funcional-segun-el-registro-versionado",
-      "title": "Estado funcional según el registro versionado",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:inicio-rapido",
+      "title": "Inicio rápido",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Estado funcional según el registro versionado\n\n<!-- functional-status:start -->\nCorte documental 2026-12-24. **61 funciones registradas**: 47 construidas según el inventario (**77 %**), de ellas 8 comprobadas en un servidor local (**13 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.\n\n| Estado | Funciones | % del inventario |\n|---|---:|---:|\n| Comprobada en un servidor local | 8 | 13 % |\n| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 22 | 36 % |\n| Implementada, requiere configurar un servicio externo | 17 | 28 % |\n| Parcial | 7 | 11 % |\n| No implementada | 7 | 11 % |\n\n| Área | Función | Estado | Evidencia |\n|---|---|---|---|\n| Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Comunidad | Grupos comunitarios: crear, listar, membresía abierta o por solicitud | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/community/groups.ts; lib/community/groups-policy.ts; app/api/community/groups/route.ts; app/api/community/groups/[id]/membership/route.ts; app/comunidad/grupos/page.tsx; tests/community-groups-chats-policy.test.mjs` |\n| Comunidad | Chats comunitarios: canales de grupo y plaza, mensajes persistentes, límites y moderación | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/community/chats.ts; app/api/community/chats/[id]/messages/route.ts; app/api/community/chats/[id]/messages/[messageId]/route.ts; app/comunidad/chats/page.tsx; tests/community-groups-chats-policy.test.mjs` |\n| Comunidad | Sector Comunidad del HCU: 12 algoritmos de participación, interacción, confianza y salud comunitaria | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/hcu/community-sector.ts; lib/hcu/community-queries.ts; app/api/v1/hcu/community/route.ts; components/hcu/hcu-community-sector.tsx; tests/hcu-community-sector.test.mjs` |\n| Evidencia | TOIP 0.2: verificación pública de procedencia, pruebas de inclusión y estado del registro | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/toip/service.ts; app/toip/page.tsx; app/api/v1/toip/verify/route.ts; migrations/0066_toip_provenance_log.sql; tests/toip-core.test.mjs; tests/toip-http-contract.test.mjs` |\n| Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |\n| Cuentas | Recuperación de contraseña y verificación de correo | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/account-settings-recovery-contract.test.mjs; tests/auth-runtime-config.test.mjs; tests/auth-mail.test.mjs` |\n| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |\n| Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |\n| Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |\n| Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |\n| Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |\n| Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |\n| Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |\n| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |\n| Isabella ML | ML nativo: entrenamiento supervisado con consentimiento verificado | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/train; tests/isabella-native-ml.test.mjs; tests/isabella-native-ml-api-contract.test.mjs` |\n| Isabella ML | ML nativo: aprobación humana y registro de artefactos | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/models/[id]/approve; tests/isabella-native-ml.test.mjs` |\n| Isabella ML | MLOps: registro gobernado con AIBOM SPDX 3.0 firmado Ed25519 | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/registry; lib/isabella/aibom-generator.ts; tests/isabella-aibom.test.mjs; tests/isabella-mlops-governance.test.mjs` |\n| Isabella ML | MLOps: promoción con quórum heptafederado F1–F7 | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/models/[id]/promote; scripts/isabella-hepta-vote.mjs; tests/isabella-hepta-vote.test.mjs` |\n| Isabella ML | MLOps: detección de drift KS/PSI/MMD y cuarentena automática | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/drift; lib/isabella/drift-detector.ts; tests/isabella-mlops-governance.test.mjs; tests/isabella-mlops-runtime.test.mjs` |\n| Isabella ML | MLOps: cola durable con leases, fencing y dead-letter | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/jobs; lib/isabella/mlops-worker.ts; tests/isabella-ml-worker.test.mjs` |\n| Isabella ML | MLOps: inferencia gobernada con ecuación ALLOW y recibos encadenados | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/predict; lib/isabella/policy-evaluator.ts; tests/isabella-mlops-runtime.test.mjs` |\n| Isabella ML | MLOps: worker durable de trabajos ML | Implementada, requiere configurar un servicio externo | `scripts/isabella-ml-worker.mjs; tests/isabella-ml-worker.test.mjs` |\n| Isabella ML | MLOps: compuerta SVP de ejecución y auditoría AST | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/svp-execution-gate.ts; tests/isabella-svp-gate.test.mjs; tests/isabella-static-audit.test.mjs` |\n| Isabella ML | ILWP: marca de agua criptográfica de documentos y verificación | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/watermark.ts; scripts/isabella-watermark.mjs; tests/isabella-mlops-runtime.test.mjs` |\n| Isabella ML | MSR v2: inferencia gobernada de Isabella | Implementada, requiere configurar un servicio externo | `app/api/v2/msr/isabella; tests/isabella-mlops-runtime.test.mjs` |\n| Isabella ML | MSR v2: verificación de documentos con marca de agua ILWP | Implementada, requiere configurar un servicio externo | `app/api/v2/msr/verify-document; tests/isabella-mlops-runtime.test.mjs` |\n| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |\n| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |\n| Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |\n| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |\n| Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |\n| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |\n| Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |\n| Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |\n| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |\n| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |\n| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |\n| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |\n| Plataforma | Social Relay | Parcial | `app/api/social-relay` |\n| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |\n| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |\n| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |\n| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |\n| Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Parcial | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates` |\n| Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Parcial | `migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks` |\n| Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |\n| Conocimiento | Archivo documental consultable (índice, búsqueda, duplicados y candidatos canónicos) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `app/archivo/page.tsx; app/api/public/document-archive; tests/document-archive.test.mjs` |\n| Conocimiento | Atlas vivo: clasificación de repositorios, relaciones y deuda canónica | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/atlas/*; app/api/public/atlas-live; app/atlas; tests/live-atlas.test.mjs` |\n| Infraestructura | Instantánea del orquestador (configuración IA, evidencia federada, economía) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/operations/orchestrator-snapshot.ts; app/api/v1/observability/orchestrator; tests/orchestrator-snapshot.test.mjs` |\n| Conocimiento | Atlas Cognitivo: hipergrafo interactivo y simulación de escenarios 2026–2050 | Parcial | `app/atlas-cognitivo/page.tsx; components/knowledge/atlas-cognitivo-client.tsx; PR #85` |\n| Evidencia | BookPI: registro de evidencias con digest SHA-256 y adaptador PostgreSQL append-only (runtime pendiente) | Parcial | `lib/isabella/cognitive/bookpi-evidence-registry.ts; lib/isabella/cognitive/bookpi-postgres-store.ts; migrations/0065_bookpi_evidence_registry.sql; tests/isabella-bookpi-tina-governance.test.mjs` |\n| Gobernanza | TINA: política determinista fail-closed, clasificación de acciones y traza hash | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/tina-policy.ts; lib/isabella/cognitive/tina-router.ts; tests/isabella-bookpi-tina-governance.test.mjs` |\n| Isabella | Motor cognitivo nativo: Choice/Noul/Score, proveedor GGUF local por CLI y hash de decisión verificable | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/engine.ts; lib/isabella/cognitive/llama-provider.ts; scripts/isabella-cognitive-decide.mjs; tests/isabella-cognitive-hardening.test.mjs` |\n<!-- functional-status:end -->",
+      "text": "## Inicio rápido",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "9572dc8f131ee0703dba04bbaa6bd138a9af5c9ccd48b8e6785d5207ac1f74ee",
+      "sha256": "8b7950bb427097b8061bbd93f2723c6738f11cf348bf6a15a3f912cbdbd2382d",
       "verified": true
     },
     {
-      "id": "doc:readme-md:estado-tecnico-y-limites",
-      "title": "Estado técnico y límites",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Estado técnico y límites\n\n| Señal | Valor observado |\n|---|---|\n| Framework | Next.js 16 (App Router) + React 19 + TypeScript |\n| Runtime / gestor | Node.js 24.x (`package.json` `engines` y acción de CI) · pnpm (`pnpm@12.16.1`) |\n| Superficie web | 95 páginas (`app/**/page.tsx`) |\n| Superficie API | 220 rutas (`app/**/route.ts`) bajo `app/api/` |\n| Base de datos | PostgreSQL (`pg`) + esquema Drizzle (`lib/db/schema*`) |\n| Migraciones SQL | 69 archivos en `migrations/` (con colisiones/gaps históricos documentados en contrato) |\n| Isabella | Política/capability gate, SVP, auditoría estática, AIBOM, drift, motor literario, BiblioGraph, MLOps (registro/evaluación/predicción/drift/jobs), heartbeat federado |\n| Gobernanza/evidencia | Contratos MSR/BookPI, ledger, verificaciones y utilidades en `lib/msr/`, `lib/governance/`, `scripts/` |\n| Seguridad observable | Workflows CI/security en `.github/workflows/` (CodeQL, secret scan, SBOM, migraciones). Dependabot alerts abiertas: 0 (consulta API). CodeQL: sujeto a reescaneo tras commits de hardening |\n\nNo se afirma despliegue productivo, migraciones aplicadas en producción, auditoría externa cerrada ni “cero deuda”.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "7a5ed25897bd90d61d6b0c9d1a6ea56717a99e7194e96bcd0f7b578c39f0f1c7",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:inicio-rapido-local",
-      "title": "Inicio rápido (local)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Inicio rápido (local)",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "ac534485c38276484b42f6d2e24b02f7448de4e77d6d66ff49ae241e5c93a02a",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:instalacion",
-      "title": "Instalación",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:integracion-de-estado-desde-tamv",
+      "title": "Integración de estado desde TAMV",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Instalación\n```bash\npnpm install --frozen-lockfile\n```",
+      "text": "### Integración de estado desde TAMV\n\nEl endpoint GET **/api/v1/security/pqc/status** es una sonda de solo lectura del puente configurado. No envía prompts, no cifra/descifra payloads y no publica propuestas. En producción exige HTTPS y host explícitamente permitido mediante **TAMV_PQC_BRIDGE_ALLOWED_HOSTS**. No devuelve tokens, URLs internas ni cuerpos sin validar.\n\nVariables:\n- **TAMV_PQC_BRIDGE_URL**\n- **TAMV_PQC_BRIDGE_API_TOKEN**\n- **TAMV_PQC_BRIDGE_ALLOWED_HOSTS**\n\nEl endpoint siempre informa **productionReady: false** y **productionOperationsEnabled: false** hasta que existan y se verifiquen los controles faltantes.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "3d82516d18dc22ea7906f4eda6c6be32aef8c1dcdf03b3227e7e693ccc44c06f",
+      "sha256": "5689f8ae704ecd61b095a76a3ea6b2b396940591f2e9a510208435a3c71c63ce",
       "verified": true
     },
     {
       "id": "doc:readme-md:introduccion",
-      "title": "Configura valores locales. No commits con secretos.",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "title": "TAMV ONLINE NETWORK",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 0,
-      "text": "<div align=\"center\">\n\n<img src=\"./public/tamv-official.jpg\" alt=\"Logotipo de TAMV Online Network\" width=\"240\" />\n\n<h1>TAMV ONLINE NETWORK</h1>\n\n<p><strong>Tecnología Avanzada Mexicana Versátil · Infraestructura Digital Soberana y Ciencia Abierta</strong></p>\n\n<p><code>Arquitectura de 7 Federaciones (F1-F7; modelo documentado)</code> · <code>Gobernanza Isabella con políticas fail-closed</code> · <code>Trazabilidad criptográfica MSR / BookPI</code></p>\n\n</div>\n\n| Identidad científica y persistencia | Repositorios e indexación abierta | Ecosistema, herramientas y licencias |\n| :--- | :--- | :--- |\n| [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5050--1539-0B0D11?style=flat-square&logo=orcid&logoColor=38B7A6)](https://orcid.org/0009-0008-5050-1539) <br> [![ISNI](https://img.shields.io/badge/ISNI-0000000531699229-0B0D11?style=flat-square&logoColor=D6A54A)](https://isni.org/isni/0000000531699229) <br> [![Frontiers Loop](https://img.shields.io/badge/Frontiers_Loop_ID-3117809-0B0D11?style=flat-square&logoColor=38B7A6)](https://loop.frontiersin.org/people/3117809) <br> [![DataCite](https://img.shields.io/badge/DataCite-DOI_Metadata_Registry-161B22?style=flat-square&logoColor=D6A54A)](https://datacite.org) | [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.19411506-0B0D11?style=flat-square&logo=zenodo&logoColor=38B7A6)](https://doi.org/10.5281/zenodo.19411506) <br> [![Zenodo DOI](https://img.shields.io/badge/Zenodo_DOI-10.5281%2Fzenodo.23034325-161B22?style=flat-square&logo=zenodo&logoColor=D6A54A)](https://doi.org/10.5281/zenodo.23034325) <br> [![OpenAIRE link](https://img.shields.io/badge/DOI_referenciado-10.5281%2Fzenodo.19564367-161B22?style=flat-square&logoColor=38B7A6)](https://doi.org/10.5281/zenodo.19564367) <br> [![OSF](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2FT3WMY-0B0D11?style=flat-square&logo=osf&logoColor=D6A54A)](https://doi.org/10.17605/OSF.IO/T3WMY) <br> [![OSF](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2FP68BC-161B22?style=flat-square&logo=osf&logoColor=38B7A6)](https://doi.org/10.17605/OSF.IO/P68BC) <br> [![Figshare](https://img.shields.io/badge/Figshare-32098846-0B0D11?style=flat-square&logo=figshare&logoColor=38B7A6)](https://doi.org/10.6084/m9.figshare.32098846) <br> [![Figshare](https://img.shields.io/badge/Figshare-33029609-161B22?style=flat-square&logo=figshare&logoColor=D6A54A)](https://doi.org/10.6084/m9.figshare.33029609) <br> [![alphaXiv](https://img.shields.io/badge/alphaXiv-Research_Corpus-0B0D11?style=flat-square&logoColor=D6A54A)](https://alphaxiv.org) | [![Portal TAMV](https://img.shields.io/badge/Portal-TAMV_Online_Network-0B0D11?style=flat-square&logo=vercel&logoColor=38B7A6)](https://desarrollo-tamv-online-network.vercel.app) <br> [![AI Lounge](https://img.shields.io/badge/AI_Lounge-TAMV_Profile-161B22?style=flat-square&logoColor=D6A54A)](https://lounge.ai/@tamvonline) <br> [![AI Lounge Invite](https://img.shields.io/badge/AI_Lounge-Invite_TAMVONLINE-0B0D11?style=flat-square&logoColor=38B7A6)](https://lounge.ai/join/TAMVONLINE) <br> [![Red Hat](https://img.shields.io/badge/Red_Hat-Developer_Sandbox_Reference-0B0D11?style=flat-square&logo=redhat&logoColor=EE0000)](https://developers.redhat.com) <br> [![Skills.sh](https://img.shields.io/badge/TAMV_Creator_Intelligence-41_skills_declared-161B22?style=flat-square&logoColor=38B7A6)](https://skills.sh) <br> [![Licensing](https://img.shields.io/badge/Licensing-Apache_2.0_%7C_CC_BY_4.0_%7C_scoped_data-0B0D11?style=flat-square&logoColor=D6A54A)](./LICENSES.md) |\n\n**TAMV ONLINE NETWORK Tecnologia Avanzada Mexicana Versatil Orgullosamente Realmontenses**  \n*A huevo que somos Latinoamericanos*\n\n> **Límite de estado y afiliación.** Los perfiles, DOI, enlaces de catálogo, insignias y referencias de plataformas facilitan la consulta; no constituyen por sí solos revisión por pares, certificación, acreditación, respaldo institucional, alianza comercial ni prueba de despliegue activo. Los DOI y registros que se enumeran son referencias declaradas por el proyecto y sus metadatos deben comprobarse en sus páginas de destino antes de atribuirles un alcance específico; no se interpretan como certificación de OpenAIRE ni de ningún indexador. La disponibilidad del portal se debe verificar por separado. La integración no implica respaldo oficial de Frontiers, OpenAIRE, CERN, Red Hat, AI Lounge, Vercel, Supabase ni alphaXiv.\n\n---",
+      "text": "<div align=\"center\">\n\n<img src=\"./public/tamv-official.jpg\" alt=\"Logotipo de TAMV Online Network\" width=\"220\" />",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "c83672a82a87c4deabcbd8e34d3f316dc17ab2ee73b7915139290213612a06f6",
+      "sha256": "f5a32818d6cfd27186d75ed97e6b7720df79a5db5707e631896991a03cc1013a",
       "verified": true
     },
     {
-      "id": "doc:readme-md:isabella-estado-tecnico-honesto",
-      "title": "Isabella (estado técnico honesto)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:licencias-y-contribucion",
+      "title": "Licencias y contribución",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Isabella (estado técnico honesto)\n\nIsabella está implementada como conjunto de módulos y rutas en este repositorio (no como sistema autónomo declarado operativo en producción por defecto).",
+      "text": "## Licencias y contribución\n\nConsulta **CONTRIBUTING.md**, **CODE_OF_CONDUCT.md**, **SECURITY.md**, **LICENSES.md**, **LICENSE** y **LICENSE-DOCS**. La reutilización de repositorios externos, datasets, modelos, vectores criptográficos o artefactos de investigación debe evaluarse por licencia y procedencia individual; la presencia pública no concede automáticamente permiso de redistribución.\n\n---\n\n**Invariante de entrega:** SPECIFIED ≠ IMPLEMENTED ≠ TESTED ≠ DEPLOYED ≠ VERIFIED. Este README describe la estructura y los límites conocidos del código; no certifica el deployment de TAMV ni la operación de los servicios externos.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "b4084e0ff4dde8e12a65b2dedafada97972f13b923a0bf47808756a4804fb0cf",
+      "sha256": "cd133aef40c2059a28fa66721258808790753b56a6dfe2b13cb2567b0b642181",
       "verified": true
     },
     {
-      "id": "doc:readme-md:licencias-uso-y-contribucion",
-      "title": "Licencias, uso y contribución",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:linux-macos",
+      "title": "Linux/macOS",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Licencias, uso y contribución\n\n- [Contribución](CONTRIBUTING.md)\n- [Código de conducta](CODE_OF_CONDUCT.md)\n- [Política de seguridad](SECURITY.md)\n- [Licencias y atribución](LICENSES.md) (licenciamiento híbrido): `LICENSE` (Apache-2.0, código original) y `LICENSE-DOCS` (CC BY 4.0, documentación propia).\n- ODbL-1.0 solo aplica a datasets identificados expresamente.",
+      "sectionLevel": 1,
+      "text": "# Linux/macOS\n. .venv/bin/activate",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "4057664a2b23e918f0d9eefe22e0a4b947562e764dd3a0d3f1367088cb64b8a4",
+      "sha256": "24c3c00c6b1e92011045d61d4846e974d10355c56c99d3fe89b1907ade9b06da",
       "verified": true
     },
     {
-      "id": "doc:readme-md:mapa-del-proyecto",
-      "title": "Mapa del proyecto",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Mapa del proyecto\n\n| Área | Contenido | Ruta |\n|---|---|---|\n| Web pública | Páginas institucionales, atlas, archivo, enciclopedia, investigación, membresías, transparencia, proyectos | `app/` |\n| API | Endpoints v1/v2: auth, billing, citemesh, encyclopedia, forum, governance, isabella, msr, observability, research, verify-document | `app/api/` |\n| Isabella (core) | Política, kernel, runtime, evaluación, static audit, SVP, watermark, research corpus, literary engine | `lib/isabella/` |\n| Isabella (MLOps) | Store, crypto, métricas, policy, worker, AIBOM, drift detector, modelo nativo | `lib/isabella/*mlops*`, `lib/isabella/model/`, `lib/isabella/drift-detector.ts` |\n| Datos | Esquema Drizzle, clientes DB, migraciones SQL | `lib/db/`, `migrations/` |\n| Gobernanza | Policy evaluator, consentimiento, ledger, evidencia, derechos soberanos | `lib/governance/`, `lib/msr/` |\n| Scripts | DB migrate/bootstrap/preflight, checks (env/corpus/media/derived/coverage), auditorías, sync, verificación | `scripts/` |\n| Pruebas | Contratos y regresión (`node --test`) | `tests/` |\n| Documentación | Arquitectura, DB, compliance, runbooks, ADRs, evidence, strategy | `docs/` |",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "f41d8e553ab866ae08123387192f170f986d66d8cc54c895753a6613213444b8",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:motor-cognitivo-nativo-tina-y-bookpi",
-      "title": "Motor cognitivo nativo, TINA y BookPI",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:lo-que-todavia-bloquea-produccion-criptografica",
+      "title": "Lo que todavía bloquea producción criptográfica",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Motor cognitivo nativo, TINA y BookPI\n\n- **Motor de decisión:** `lib/isabella/cognitive/engine.ts` valida Choice/Noul/Score, conserva el origen de las probabilidades y genera un hash canónico verificable del registro. El hash detecta cambios; no es una firma digital ni demuestra que el contenido de origen sea verdadero.\n- **Inferencia local:** `lib/isabella/cognitive/llama-provider.ts` y `pnpm isabella:decide` ofrecen un adaptador GGUF invocable desde CLI. No implica que la API web tenga un modelo conectado ni que haya visión multimodal.\n- **TINA:** `lib/isabella/cognitive/tina-router.ts` clasifica la acción solicitada antes de evaluar la política. Riesgo mínimo: `write/publish → high`; `transfer/delete/execute` y acciones desconocidas explícitas → `critical`. El cliente puede elevar el riesgo, nunca reducir el mínimo. El gate es fail-closed y nunca concede autorización de efectos secundarios.\n- **BookPI:** `lib/isabella/cognitive/bookpi-evidence-registry.ts` valida registros y digest SHA-256; `bookpi-postgres-store.ts` implementa el adaptador PostgreSQL y `migrations/0065_bookpi_evidence_registry.sql` define almacenamiento append-only frente a UPDATE/DELETE ordinarios. Los errores del adaptador devuelven `EVIDENCE_STORE_UNAVAILABLE` sin filtrar detalles de conexión.\n- **Límite de integración:** el adaptador PostgreSQL requiere aplicar la migración y conectarse al runtime. No se declara la persistencia operativa verificada, la protección contra un administrador de base de datos ni un ledger WORM.\n- **Pruebas focalizadas:** `tests/isabella-bookpi-tina-governance.test.mjs` y `tests/isabella-cognitive-hardening.test.mjs`. Ejecutar en entorno local/CI; la presencia de archivos de prueba no equivale a resultado PASS del SHA actual.\n- **Comandos de verificación:** `pnpm typecheck`; `node --experimental-strip-types --test tests/isabella-bookpi-tina-governance.test.mjs tests/isabella-cognitive-hardening.test.mjs`; `node scripts/functional-status.mjs --check`; `pnpm build`. Ejecutarlos contra el SHA candidato antes de afirmar que CI o producción están validados.\n\n- **Control y gobernanza:** `policy-evaluator.ts`, `agent-capability-policy.ts`, `governance.ts`, `svp-gate.ts`, `svp-execution-gate.ts`, `static-audit.ts`.\n- **Runtime y conocimiento:** `api.ts`, `research-corpus.ts`, `literary-engine.ts`, `biblio-graph/`, `orion.ts`, `lumen.ts`, `mnemos.ts`, `latido.ts`.\n- **MLOps:** `mlops-store.ts`, `mlops-policy.ts`, `mlops-crypto.ts`, `mlops-metrics.ts`, `mlops-worker.ts`, `aibom-generator.ts`, `drift-detector.ts`.\n- **HyperCore Turbo (preflight determinista):** `lib/hypercore/` + `lib/isabella/hypercore-bridge.ts` + rutas `app/api/v1/isabella/hypercore/*` (analyze/health/metrics). Aporta caché/verificación mecánica y ledger encadenado antes de rutas más costosas; no evalúa verdad factual ni sustituye gobernanza.\n- **Ingesta de perfil/ecosistema (OsoPanda1):** `data/ecosystem/osopanda1-profile.json`, `docs/ecosystem/osopanda1-profile-ingest.md`, plantilla `docs/decisions/BPI-TEMPLATE.md` y sección visible en `/ecosistema`. Fuente: perfil público GitHub; etiquetas declaradas ≠ certificación/producción.\n- **API:** `app/api/isabella/` y `app/api/v1/isabella/` (chat, predict, train, evaluate, drift, registry, jobs, heartbeat, literary, hypercore, etc.).\n- **Persistencia:** migraciones Isabella/MLOps/runtime en `migrations/` (incluye `0055`, `0060` y relacionadas). Las colisiones/gaps históricos se manejan por contrato; no se fabrican migraciones faltantes.\n\nLímite: la presencia de código/rutas no equivale a modelo entrenado en producción, aprobación criptográfica externa ni operación productiva verificada.",
+      "text": "### Lo que todavía bloquea producción criptográfica\n\n1. Backend criptográfico revisado que no escriba llaves privadas en el filesystem temporal.\n2. Custodia de claves con HSM/KMS/servicio gestionado, autenticación de identidades federativas, rotación y revocación.\n3. Replay store transaccional distribuido o por federación, con pruebas de concurrencia y recuperación.\n4. Serialización canónica interoperable auditada y vectores de prueba cruzados entre implementaciones.\n5. Pruebas ACVP aplicables, fuzzing, pruebas negativas extendidas, medición en edge/Island Mode y revisión criptográfica independiente.\n6. Configuración TLS/PQC comprobada en los endpoints que efectivamente se migran.\n7. Integración real, autorizada y evaluada por separado con F1–F7, CROWN y BookPI.\n\nLa existencia del sobre de referencia, un resultado de preflight o una firma válida en una prueba no satisface esos gates. No debe proteger datos sensibles, credenciales, tesorería ni tráfico de producción.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "9f56e5bb31e34c9c138260453257d7758c7e2f1e7d52149bc30f2d321d2c2049",
+      "sha256": "f8bdfcfb68f1def9c62e329a6875a511ef057e0840c4db997523a1e5bedd6c02",
       "verified": true
     },
     {
-      "id": "doc:readme-md:navegacion-rapida",
-      "title": "Navegación rápida",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:puente-poscuantico-pqc-bridge",
+      "title": "Puente poscuántico (PQC Bridge)",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Navegación rápida\n\n- [Inicio rápido](#inicio-rápido-local)\n- [Estado técnico y límites](#estado-técnico-y-límites)\n- [Documentación canónica](#documentación-canónica)\n- [Comunidad y foro](docs/community/foro-tamv.md)\n- [Contribución](CONTRIBUTING.md)\n- [Política de seguridad](SECURITY.md)\n- [Licencias y atribución](LICENSES.md)\n<!-- coderabbit-ai-generated:v1 -->\n\n<!-- coderabbit-ai-generated-section:v1:a3e8551a22c5b8c0373d7d9afd90fa8c04d70ac9d8c79275975a55d8159155f7 -->\n\n- [Servidor MCP de investigación alphaXiv](docs/mcp/alphaxiv-mcp-bridge.md)\n- [Enciclopedia técnica](docs/encyclopedia/README.md)\n- [Observatorio HCU](docs/architecture/hcu-observatory-v2.md): la aplicación combina datos públicos de PostgreSQL y un perfil de simulación. El mapa institucional usa el corpus independiente de `graph.js`.\n\nEl software original se ofrece bajo Apache-2.0. La documentación propia usa CC BY 4.0. Los materiales de terceros conservan sus avisos y condiciones.",
+      "text": "## Puente poscuántico (PQC Bridge)\n\nEl módulo **security/pqc-bridge/** consolida las referencias de **tamv_pqc_bridge_bundle.zip** y la propuesta operativa, con separación entre ingesta de fuentes, revisión de propuestas, APIs auxiliares y el sobre criptográfico experimental.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "bbb6acfca7c8def396d3f1cdd7c116f07cfd4bed25bcc3277461615c3ca63c2b",
+      "sha256": "7f6a6a7ed0b385fcc879e223945bed2a3490b66d3244ce6473895156aca31cef",
       "verified": true
     },
     {
-      "id": "doc:readme-md:nota-de-integridad",
-      "title": "Nota de integridad",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:que-contiene",
+      "title": "Qué contiene",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Nota de integridad\n\nTAMV prioriza evidencia verificable. Cuando una capacidad no está probada en entorno real, se declara como pendiente. Este repositorio contiene implementación y contratos reales; la operación productiva requiere validación independiente por entorno, datos, secretos y despliegue.",
+      "text": "## Qué contiene\n\n| Área | Código y documentación principal | Límite que debe conservarse |\n|---|---|---|\n| Aplicación web | **app/**, **components/**, **public/** | Build correcto no demuestra por sí solo el comportamiento del sistema desplegado. |\n| APIs | **app/api/**, **docs/api/**, **public/openapi.yaml** | Las rutas dependen de configuración, autenticación, almacenamiento y límites del entorno. |\n| Isabella AI | **lib/isabella/**, **services/isabella/** | Orquestación y adaptadores no prueban que exista un modelo propio entrenado o inferencia disponible en cada despliegue. |\n| Cognición y gobernanza | **lib/governance/**, **lib/hypercore/**, **services/isabella/src/crown/** | CROWN debe autorizar; la salida de un modelo no constituye autorización. |\n| Evidencia BookPI / MSR | **lib/isabella/cognitive/**, **lib/msr/**, **migrations/** | Un hash detecta cambios bajo sus supuestos; no demuestra la verdad del evento ni reemplaza una firma o anclaje independiente. |\n| Persistencia | **lib/db/**, **migrations/**, **scripts/db-*** | Una migración solo se considera aplicada cuando la base objetivo devuelve evidencia. |\n| Federaciones F1–F7 | **services/federation-node/**, **docs/architecture/** | Un perfil o manifiesto de federación no prueba que todos los nodos estén conectados y operativos. |\n| Seguridad y operación | **security/**, **scripts/**, **.github/workflows/**, **.depot/workflows/** | La verificación debe realizarse en el SHA y entorno candidatos a release. |\n| Puente PQC | **security/pqc-bridge/** | **Laboratorio de investigación. No es un backend criptográfico productivo ni está conectado al tráfico de producción.** |",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "90afe4f631c1fbed30c6698c8a2ee320829f4f7cfa6507f0ae9637c29ae12a59",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:que-contiene-el-repositorio",
-      "title": "Qué contiene el repositorio",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Qué contiene el repositorio\n\nMonorepo con web pública (Next.js), APIs v1/v2, módulos Isabella/MLOps, gobernanza MSR/BookPI, migraciones PostgreSQL, scripts operativos, pruebas y documentación técnica/compliance.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "39d66281f8d031d3186f09afec16373283d0d217074b827429a47fc54ad67353",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:que-es-tamv",
-      "title": "Qué es TAMV",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Qué es TAMV\n\n**TAMV (Tecnología Avanzada Mexicana Versátil) Online Network** es el monorepo web y de gobernanza del ecosistema **METAVERSO TAMV**. Reúne superficie pública, APIs, contratos de datos, módulos de Isabella (IA gobernada), evidencia criptográfica, migraciones de base de datos y utilidades operativas.\n\n**UTAMV** se presenta como academia y red de ciencia abierta dentro del ecosistema. No se presenta como institución escolarizada con RVOE ni como entidad que emita títulos o cédulas profesionales estatales.\n\nEste README describe el estado del código en este repositorio. **Código presente ≠ integrado ≠ probado end-to-end ≠ desplegado en producción.** La disponibilidad pública, la aplicación de migraciones, la configuración de secretos y la operación real deben verificarse por separado.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "7a198c46832ec5e59a82da0262a9d57403c2947566c7e9c990409dd0b51e1212",
+      "sha256": "73d29022ce261de0614302e7d4fc10c87d889990ce4e76e85a9c9d049054f29c",
       "verified": true
     },
     {
       "id": "doc:readme-md:requisitos",
       "title": "Requisitos",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Requisitos\n- Node.js 24.x (alineado con `package.json` y CI)\n- pnpm 12.16.1\n- PostgreSQL (solo para ejecutar rutas/funciones que usan DB)",
+      "text": "### Requisitos\n\n- Node.js **24.x**.\n- pnpm **12.16.1**.\n- Python 3.12 o superior para herramientas del puente PQC.\n- PostgreSQL solo para los módulos que realmente lo necesitan.\n- Docker Compose opcional para ejecutar el conjunto de pruebas aislado del puente.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "d9889cd1878f6789d3360a112ef1660d4b6bb3f491c2fdf23e71a570cae693c6",
+      "sha256": "f2381bb7d107a8ae1a2a69ab2230e594c6e8cfe6af626639ba5da09f1bc65c56",
       "verified": true
     },
     {
-      "id": "doc:readme-md:sector-comunitario-en-el-hcu-grupos-y-chats-2026-12-24",
-      "title": "Sector comunitario en el HCU, grupos y chats (2026-12-24)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Sector comunitario en el HCU, grupos y chats (2026-12-24)\n\n- **HCU · Sector Comunidad (`/hcu#comunidad`):** doce algoritmos puros y deterministas (`lib/hcu/community-sector.ts`) calculan índice de participación, involucramiento a 30 días, latencia de primera respuesta, resolución de preguntas, escalamiento de preguntas sin respuesta, concentración de Gini, momento a 7 días, retorno de participantes, mapa de calor UTC, niveles de confianza del foro, flujo de chats e índice compuesto de salud comunitaria. La API pública es `GET /api/v1/hcu/community`; sin base de datos responde `available: false` con métricas en `null`, no con cifras estimadas. La visualización está integrada en el observatorio HCU y permite refrescar la lectura.\n- **Grupos y chats comunitarios:** migración aditiva `0067_community_groups_chats.sql` (`community_groups`, `community_group_members`, `community_chat_channels`, `community_chat_messages`); lógica de servidor en `lib/community/groups.ts` y `lib/community/chats.ts`; política pura y probada en `lib/community/groups-policy.ts`; interfaz en `/comunidad/grupos` y `/comunidad/chats`; API en `/api/community/groups`, `/api/community/groups/[id]/membership`, `/api/community/chats` y `/api/community/chats/[id]/messages`. Cada grupo abre su canal `general`; los grupos privados solo son visibles para miembros activos; publicar exige sesión, origen permitido, standing del foro sin silencio y límite de mensajes por hora; moderación conserva el mensaje marcado como retirado.\n- **Página pública TOIP (`/toip`):** añade estado en vivo del registro (entradas, persistencia, clave del operador y tipo de anclaje), flujo de procedencia en seis pasos, puente hacia la comunidad y hoja de ruta con límites; si el runtime no está disponible lo declara en lugar de mostrar conteos.\n- **Pruebas:** `tests/hcu-community-sector.test.mjs` y `tests/community-groups-chats-policy.test.mjs`; el inventario suma cuatro funciones y pasa a **61 funciones registradas**, **47 construidas (77 %)**, **8 comprobadas en servidor local (13 %)** y **22 con pruebas automatizadas (36 %)**. Este porcentaje del inventario no es el avance global del 77 % ni una declaración de producción: falta aplicar la migración `0067` en la base objetivo y recorrer el flujo completo contra PostgreSQL.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "d38ddbc7382f6fcfdd98b1995df99b3709b9fa1210a6bdc5dcecf01e68a33470",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:seguridad-y-calidad-evidencia-no-promesa",
-      "title": "Seguridad y calidad (evidencia, no promesa)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:seguridad-gobernanza-y-evidencia",
+      "title": "Seguridad, gobernanza y evidencia",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Seguridad y calidad (evidencia, no promesa)\n\n- Validación de entrada en rutas (Zod/schemas donde aplica) + validación de cuerpo/origen/tamaño/UTF-8 (`lib/http.ts`).\n- Rate-limit en rutas propias (193/202; 9 exclusiones intencionales documentadas: health, cron, webhooks firmados, OAuth callbacks).\n- Comparaciones timing-safe para secretos/tokens/firmas en rutas sensibles (webhooks, cron, billing, CITEMESH, hypercore, ML).\n- Hardening aplicado en código propio: sanitización, lecturas fd-safe (TOCTOU), escrituras atómicas, contención de rutas, bloqueo de esquemas URL inseguros, mitigación de ReDoS.\n- Headers de seguridad en `next.config.mjs` (nosniff, HSTS includeSubDomains, COOP same-origin-allow-popups, CORP same-site, XFO SAMEORIGIN, CSP report-only, Permissions-Policy, etc.).\n- Sobre híbrido de integridad/confidencialidad (building block): SHA-256 + Ed25519 + AES-256-GCM/HKDF-SHA256 (`lib/security/`, tests). No despliega llaves; no equivale a cifrado total del sistema.\n- Guardia de cuarentena de cambios: `scripts/quarantine-check.mjs`, `data/security/quarantine-policy.json`, workflow `.github/workflows/quarantine-guard.yml` (autor/ruta/patrón; fail-closed review/quarantine).\n- Baseline de seguridad: `SECURITY.md`, `docs/security/SEGURIDAD-OPERATIVA.md`, `docs/security/SECURITY-BASELINE-CHECKLIST.md`, `public/.well-known/security.txt`.\n- CodeRabbit (plan gratuito): `.coderabbit.yaml` + `docs/governance/coderabbit-free.md` (config lista; requiere instalar GitHub App).\n- Gobernanza de agentes: `docs/governance/tamv-genesis-protocol-v3.md`, `docs/governance/INVARIANTS.md`, `.github/agents/tamv-genesis.agent.md`, `.github/copilot-instructions.md`, `AGENTS.md`.\n- Auditoría estática Isabella SVP: `docs/audits/isabella-svp-static-audit.md` (`pnpm isabella:static-audit`).\n\nLímites:\n- Los hallazgos CodeQL pueden permanecer abiertos hasta reescaneo; CodeQL cancelado no equivale a fix.\n- `services/isabella/` es código vendoreado con reglas de drift; no se modifica sin decisión explícita (incluye alerta Dependabot `rsa` en `ige-omega/Cargo.lock` pendiente upstream/sync).\n- No se declara \"seguridad completa\", \"cero deuda\", \"doble cifrado total del sistema\" ni \"cumplimiento certificado\".\n- Controles de GitHub/infra (MFA, secret scanning/push protection, private vuln reporting, rulesets, backups restaurados, TLS/prod verificado) requieren activación/verificación fuera del repo.",
+      "text": "## Seguridad, gobernanza y evidencia\n\n- Denegación por defecto para acciones que requieran autoridad no demostrada.\n- Mantener identidad, autorización, ejecución, evidencia, aprendizaje y producción como estados separados.\n- Tratar páginas, repositorios, corpus, documentos y salidas de modelos como contenido no confiable.\n- No almacenar secretos en logs, manifiestos ni reportes; usar códigos de hallazgo y hashes cuando sean suficientes.\n- No ejecutar el código de una fuente ingerida para “validar si parece segura”.\n- Las alertas heurísticas pueden tener falsos positivos y falsos negativos. Una inspección limpia no equivale a certificación.\n- La aprobación humana de propuestas criptográficas debe ser independiente del agente que las generó; Isabella no recibe credenciales de escritura en repositorios de producción.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "2a627cf10bfeebcc68a660314a94c4d36ea5a1b36974fc6ffeefccb7721f2d48",
+      "sha256": "2b54af3b9955d0a8eeb585df6e3b8093c7a4684357a02af50483a013a8cf8de4",
       "verified": true
     },
     {
-      "id": "doc:readme-md:variables-de-entorno",
-      "title": "Variables de entorno",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:tamv-online-network",
+      "title": "TAMV ONLINE NETWORK",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Variables de entorno\n```bash\ncp .env.example .env.local",
+      "sectionLevel": 1,
+      "text": "# TAMV ONLINE NETWORK\n\n**Tecnología Avanzada Mexicana Versátil · Infraestructura digital, ciencia abierta y gobernanza verificable**\n\n*Isabella AI · CROWN · Hyper Core Turbo · BookPI · MSR · Arquitectura federada F1–F7*\n\n</div>",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "e9f1c8c376a0a5ca8f4977f7e8c51baea60977f6588935e39e15505a0a4b1c3a",
+      "sha256": "cde2b5ef5befefbc6f1c84ab6a9de6caedef8717d5c1304237294e4fb0ac23b9",
       "verified": true
     },
     {
-      "id": "doc:readme-md:verificaciones-utiles",
-      "title": "Verificaciones útiles",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "id": "doc:readme-md:windows-powershell-venv-scripts-activate-ps1",
+      "title": "Windows PowerShell: .venv\\Scripts\\Activate.ps1",
+      "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Verificaciones útiles\n```bash\npnpm typecheck\npnpm test\npnpm audit:gaps --strict\npnpm media:check\npnpm derived:check\n```",
+      "sectionLevel": 1,
+      "text": "# Windows PowerShell: .venv\\Scripts\\Activate.ps1\npython -m pip install -r requirements.txt\npython src/preflight.py --mode lab --json\npython -m pytest tests -q\n~~~\n\nEl preflight de laboratorio comprueba OpenSSL 3.5+ y ML-KEM-768/ML-DSA-65, además de las dependencias Python. Para demostrar que producción permanece bloqueada:\n\n~~~bash\npython src/preflight.py --mode production --json\n~~~\n\nEse comando debe terminar con código distinto de cero y una decisión **DENY**. No es un fallo que deba ocultarse: verifica que no se anuncie un backend productivo inexistente.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "cdfe6439a5390ed8a7107260e92ee4a79247cdafcde86724926bf1ed42890c4e",
+      "sha256": "f57f9ef9c05789251d34e8a4d6ffffa8dccb5d03104d19c13ad918368c543400",
       "verified": true
     },
     {
@@ -29253,6 +29207,422 @@
         "divulgacion"
       ],
       "sha256": "dc0f9af2a0197b0ba32825887950dbc70277affb81b78b704dca40f9199847e8",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-operations-runbook-md:0-frontera-de-seguridad",
+      "title": "0. Frontera de seguridad",
+      "documentTitle": "Runbook — operación local del puente PQC",
+      "path": "security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md",
+      "sectionLevel": 2,
+      "text": "## 0. Frontera de seguridad\n\nEste servicio es laboratorio. No se debe exponer a Internet ni usar datos reales, llaves privadas reales, credenciales, tesorería, sesiones de Isabella, tráfico federativo o información sensible. La API está deshabilitada por defecto.",
+      "tags": [
+        "pqc",
+        "operacion",
+        "runbook",
+        "incidentes"
+      ],
+      "sha256": "4a8394c59474a9dd5620608e45fef62175f5386122228571b7f1907ce73b3e6c",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-operations-runbook-md:1-preparar-entorno",
+      "title": "1. Preparar entorno",
+      "documentTitle": "Runbook — operación local del puente PQC",
+      "path": "security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md",
+      "sectionLevel": 2,
+      "text": "## 1. Preparar entorno\n\n~~~bash\ncd security/pqc-bridge\npython3 -m venv .venv\n. .venv/bin/activate\npython -m pip install -r requirements.txt\npython src/preflight.py --mode lab --json\npython -m pytest tests -q\n~~~\n\nEl preflight debe reconocer OpenSSL 3.5 o superior y ML-KEM-768/ML-DSA-65. Si no, no fuerces algoritmos ni elimines el preflight: usa el runner Debian trixie definido por CI o detén el gate.",
+      "tags": [
+        "pqc",
+        "operacion",
+        "runbook",
+        "incidentes"
+      ],
+      "sha256": "22eeaab2fa9e5e2f3367112913aa0e00f532e96f0ed80e59067003ac5bd16363",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-operations-runbook-md:2-ejecutar-el-api",
+      "title": "2. Ejecutar el API",
+      "documentTitle": "Runbook — operación local del puente PQC",
+      "path": "security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md",
+      "sectionLevel": 2,
+      "text": "## 2. Ejecutar el API\n\nGenera un token local de prueba fuera del repositorio. No lo guardes en una imagen ni en el historial del shell si ese historial se comparte.\n\n~~~bash\npython -c \"import secrets; print(secrets.token_urlsafe(48))\"\n~~~\n\nCopia .env.example a un archivo local ignorado por Git; configura TAMV_PQC_API_ENABLED=true solo en el laboratorio y coloca la misma clave en TAMV_PQC_API_TOKEN. La lista config/repositories.json inicia vacía. Añade un alias solo después de revisar la licencia, URL oficial y commit SHA completo.\n\n~~~bash\nuvicorn api:app --app-dir src --host 127.0.0.1 --port 8765\n~~~\n\nComprueba GET /healthz, GET /readyz y luego GET /v1/status con un encabezado bearer. La API no habilita criptografía productiva. Una readiness positiva no certifica los contenedores, el firewall ni las dependencias externas.",
+      "tags": [
+        "pqc",
+        "operacion",
+        "runbook",
+        "incidentes"
+      ],
+      "sha256": "3ec0f8c1af55ad5f1d04216d9245bcbe7a311007fd989d3a1820b1f7f3b95bf1",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-operations-runbook-md:3-ingesta",
+      "title": "3. Ingesta",
+      "documentTitle": "Runbook — operación local del puente PQC",
+      "path": "security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md",
+      "sectionLevel": 2,
+      "text": "## 3. Ingesta\n\nSolo POST /v1/ingest con repo_id del allowlist. No se pasa URL libre. El servicio verifica el commit exacto, rechaza el nombre de destino existente y genera manifiesto y cuarentena. Guarda el SHA del manifiesto fuera de la consola y revisa cada finding antes de indexar datos. La bóveda queda de solo lectura; no cambies permisos para resolver errores sin entenderlos.",
+      "tags": [
+        "pqc",
+        "operacion",
+        "runbook",
+        "incidentes"
+      ],
+      "sha256": "7f4ba1c94410edbc32b30c8fc070a2279bfee501054293c1870c819e5c903769",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-operations-runbook-md:4-propuestas-de-isabella",
+      "title": "4. Propuestas de Isabella",
+      "documentTitle": "Runbook — operación local del puente PQC",
+      "path": "security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md",
+      "sectionLevel": 2,
+      "text": "## 4. Propuestas de Isabella\n\nPOST /v1/proposals/scan recibe únicamente Markdown/JSON con límites de tamaño y lista de dominios configurada en el servidor. Las URLs no autorizadas producen REVIEW_REQUIRED; secretos, código remoto sospechoso o inyección reconocida bloquean el archivo. Un STATIC_CHECKS_PASSED no es un permiso para mergear.\n\nNo se firman, publican ni aplican propuestas por esta API. Requieren review independiente, pruebas, aprobación CROWN externa y los procesos GitHub/CI normales.",
+      "tags": [
+        "pqc",
+        "operacion",
+        "runbook",
+        "incidentes"
+      ],
+      "sha256": "b985a09016955f9658c54d19fae1b93e959f185e6ddecce90bf7a302defda7cf",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-operations-runbook-md:5-inspeccion-anti-replay",
+      "title": "5. Inspección anti-replay",
+      "documentTitle": "Runbook — operación local del puente PQC",
+      "path": "security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md",
+      "sectionLevel": 2,
+      "text": "## 5. Inspección anti-replay\n\nEl prototipo admite SQLiteReplayStore mediante open_env(..., replay_store=store). Es local a un host; perder/restaurar una copia antigua de la base puede reducir el high-water mark. Para federación real se necesita almacenamiento transaccional con HA, aislamiento por tenant/origen/destino, protección contra rollback y pruebas de recuperación.",
+      "tags": [
+        "pqc",
+        "operacion",
+        "runbook",
+        "incidentes"
+      ],
+      "sha256": "5999446c356a6c1d93d03b241c595316cb1182162e91f6cbf016f7c7a51f075a",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-operations-runbook-md:6-parada-y-respuesta-a-incidentes",
+      "title": "6. Parada y respuesta a incidentes",
+      "documentTitle": "Runbook — operación local del puente PQC",
+      "path": "security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md",
+      "sectionLevel": 2,
+      "text": "## 6. Parada y respuesta a incidentes\n\n1. Deshabilita TAMV_PQC_API_ENABLED.\n2. Revoca/rota el bearer token y conserva el log de eventos sin exportar prompts ni secretos.\n3. No borres manifiestos ni la bóveda antes de preservar la evidencia que necesite revisión.\n4. No sigas usando una clave o base que pueda haber sido copiada/revertida.\n5. Marca el incidente como laboratorio y eleva a revisión humana. No intentes arreglarlo con operaciones sobre producción.",
+      "tags": [
+        "pqc",
+        "operacion",
+        "runbook",
+        "incidentes"
+      ],
+      "sha256": "d962aa81f719966b694444ae3f33b1c101b7dfcfdbe406a0929f6730e8669ba2",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-operations-runbook-md:runbook-operacion-local-del-puente-pqc",
+      "title": "Runbook — operación local del puente PQC",
+      "documentTitle": "Runbook — operación local del puente PQC",
+      "path": "security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md",
+      "sectionLevel": 1,
+      "text": "# Runbook — operación local del puente PQC",
+      "tags": [
+        "pqc",
+        "operacion",
+        "runbook",
+        "incidentes"
+      ],
+      "sha256": "e9e8fbd59591374c0409323029d90880a12114e429a771b13a491111e2550c2b",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-tamv-pqc-bridge-integration-md:allowlist-de-ingesta",
+      "title": "Allowlist de ingesta",
+      "documentTitle": "TAMV PQC Bridge — contrato de integración y estado operacional",
+      "path": "security/pqc-bridge/docs/TAMV-PQC-BRIDGE-INTEGRATION.md",
+      "sectionLevel": 2,
+      "text": "## Allowlist de ingesta\n\nconfig/repositories.json inicia deliberadamente vacío. No se ingiere ningún repositorio hasta que un operador revise el origen y fije un commit inmutable:\n\n~~~json\n{\n  \"schema\": \"tamv.pqc.repositories.v1\",\n  \"policy\": \"explicit-pinned-allowlist\",\n  \"repositories\": [\n    {\n      \"id\": \"alias-revisado\",\n      \"url\": \"https://github.com/ORG/REPO.git\",\n      \"commit\": \"REEMPLAZAR_POR_SHA_COMPLETO_DE_40_HEX_REVISADO\"\n    }\n  ]\n}\n~~~\n\nEl ejemplo no es directamente ejecutable: se debe sustituir por valores revisados. La API rechaza un commit que no sea SHA completo de 40 hex, una URL que no sea HTTPS de github.com o gitlab.com, credenciales en URL, puertos no estándar, consultas, fragmentos y rutas fuera de owner/repository.\n\nCada ingesta crea una carpeta exclusiva alias-SHA12 y un manifiesto con el commit real, lista de archivos aceptados, SHA-256 de cada archivo, findings de cuarentena, digest del manifiesto y la marca UNTRUSTED_RESEARCH_INPUT. Una detección heurística es un motivo de revisión, no prueba de que el repositorio sea malicioso o seguro.",
+      "tags": [
+        "pqc",
+        "integracion",
+        "api",
+        "gobernanza"
+      ],
+      "sha256": "e35a7a7c501345e1be25abb7a8450ee3be4cc8cf3b0645adb8d27cb650e6d5f8",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-tamv-pqc-bridge-integration-md:api-y-configuracion-local",
+      "title": "API y configuración local",
+      "documentTitle": "TAMV PQC Bridge — contrato de integración y estado operacional",
+      "path": "security/pqc-bridge/docs/TAMV-PQC-BRIDGE-INTEGRATION.md",
+      "sectionLevel": 2,
+      "text": "## API y configuración local\n\n1. Instalar dependencias fijadas: python -m pip install -r security/pqc-bridge/requirements.txt.\n2. Configurar un token aleatorio con al menos 32 caracteres. La API está apagada por defecto.\n3. Copiar security/pqc-bridge/.env.example a un archivo local ignorado por Git y completar los valores.\n4. Añadir repositorios solo tras revisar la licencia, URL y SHA. El allowlist por defecto está vacío.\n5. Ejecutar pnpm pqc:bridge:preflight y pnpm pqc:bridge:test.\n6. Ejecutar API solo en localhost/red de laboratorio. El contenedor publica el puerto en 127.0.0.1; cualquier exposición más amplia requiere proxy autenticado, TLS y firewall de salida explícito.\n\nEl estado de BookPI no se simula: los logs JSONL y manifests del bridge son evidencia local de operación, no una conexión a un libro de evidencia de producción.",
+      "tags": [
+        "pqc",
+        "integracion",
+        "api",
+        "gobernanza"
+      ],
+      "sha256": "3e3cf65d6fe2e83c93d291d46c87512054586c53b6ca850cc2136f27beccd3ce",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-tamv-pqc-bridge-integration-md:estado-de-promocion",
+      "title": "Estado de promoción",
+      "documentTitle": "TAMV PQC Bridge — contrato de integración y estado operacional",
+      "path": "security/pqc-bridge/docs/TAMV-PQC-BRIDGE-INTEGRATION.md",
+      "sectionLevel": 2,
+      "text": "## Estado de promoción\n\n| Gate | Evidencia exigida | Estado |\n|---|---|---|\n| P0 Inventario | Reporte pqc_inventory.py, SHA y revisión de hallazgos | Script disponible; salida específica de release pendiente |\n| P1 Ingesta | Pruebas para commit pin, allowlist, symlinks, límites y cuarentena | Código y pruebas en CI; resultado del SHA candidato se debe consultar |\n| P2 API | Pruebas de bearer, default-deny, allowlist vacía y límites | Código y pruebas en CI; integración de servicio todavía no desplegada |\n| P3 Anti-replay local | Pruebas de atomicidad y persistencia de SQLite | Implementación local; no distribuida |\n| P4 Crypto backend | OpenSSL 3.5+ y tests negativos del sobre experimental | Referencia de laboratorio; almacenamiento temporal de claves |\n| P5 Interoperabilidad | Serialización auditada, vectores cruzados, fuzzing y ACVP aplicable | Pendiente |\n| P6 Identidad y claves | PKI/registro confiable, rotación, revocación, custodia y recuperación | Pendiente |\n| P7 Federaciones | Integración autorizada con F1–F7, CROWN y BookPI | Perfiles documentados; integración real pendiente |\n| P8 Release | Revisión criptográfica independiente, pruebas en edge y verificación por entorno | Pendiente |\n\nNingún estado de build/preflight sustituye la revisión independiente ni habilita cifrado de información sensible. El puente no debe tener credenciales de escritura de producción y las propuestas de Isabella requieren revisión humana independiente.",
+      "tags": [
+        "pqc",
+        "integracion",
+        "api",
+        "gobernanza"
+      ],
+      "sha256": "c85a2a2da739af2b550adde850159ca6b116e2e21d976d002e38538e0dcf811c",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-tamv-pqc-bridge-integration-md:rutas-de-api",
+      "title": "Rutas de API",
+      "documentTitle": "TAMV PQC Bridge — contrato de integración y estado operacional",
+      "path": "security/pqc-bridge/docs/TAMV-PQC-BRIDGE-INTEGRATION.md",
+      "sectionLevel": 2,
+      "text": "## Rutas de API\n\nLa FastAPI vive en security/pqc-bridge/src/api.py. Swagger/OpenAPI interactivo está deshabilitado para reducir superficie.\n\n- GET /healthz: liveness sin datos sensibles.\n- GET /readyz: readiness de la API; 503 cuando la API esté apagada o el token no esté configurado.\n- GET /v1/status: requiere Authorization: Bearer <TAMV_PQC_API_TOKEN>, devuelve capacidades observadas y bloqueos conocidos.\n- POST /v1/ingest: requiere token y TAMV_PQC_API_ENABLED=true; solo toma repo_id y opcionalmente expected_commit, nunca URL o SHA arbitrarios enviados como autoridad por el cliente.\n- POST /v1/proposals/scan: requiere token y modo lab/test; inspecciona Markdown/JSON y devuelve códigos de reglas, hashes y estado; no retorna el contenido detectado.\n- GET /v1/production-readiness: requiere token y siempre deniega producción, enumerando los bloqueos todavía abiertos.\n\nLa API rechaza solicitudes de ingesta/escaneo mutativo cuando NODE_ENV=production, TAMV_RUNTIME_ENV=staging|production, o TAMV_PQC_MODE no es lab/test. La sonda de lectura de TAMV también exige un endpoint HTTPS y una lista exacta de hosts en producción.",
+      "tags": [
+        "pqc",
+        "integracion",
+        "api",
+        "gobernanza"
+      ],
+      "sha256": "2c3ec7bb5c93034f0cd50c1ec9623f820ef05e1f672499073c24c15971953c48",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-tamv-pqc-bridge-integration-md:sobre-experimental-tamv-pqc-v1",
+      "title": "Sobre experimental TAMV-PQC-v1",
+      "documentTitle": "TAMV PQC Bridge — contrato de integración y estado operacional",
+      "path": "security/pqc-bridge/docs/TAMV-PQC-BRIDGE-INTEGRATION.md",
+      "sectionLevel": 2,
+      "text": "## Sobre experimental TAMV-PQC-v1\n\nEl formato de referencia usa:\n\n- X25519 efímero + ML-KEM-768 mediante OpenSSL CLI.\n- HKDF-SHA384 con un transcript y los identificadores de origen/destino.\n- AES-256-GCM con nonce de 96 bits.\n- Firma dual Ed25519 + ML-DSA-65.\n- Validación de esquema y límites, binding de ruta y contador anti-replay.\n- SQLiteReplayStore con transacción BEGIN IMMEDIATE para el high-water mark de un par origen/destino dentro de un único host.\n\nLa serialización canonical_json es determinista para el sobre acotado; no afirma implementar RFC 8785 de forma general. La clave PQC privada y material auxiliar pasan por el filesystem temporal. Por eso _assert_lab_mode() bloquea la ejecución cuando detecta indicadores de staging/producción, incluso si se intenta sobrescribir TAMV_PQC_MODE.\n\nSQLiteReplayStore debe pasarse explícitamente a open_env(..., replay_store=store). Si se usa el parámetro last_counter, la comprobación depende del llamador y no es persistente. No se utiliza como anti-replay federativo de producción.",
+      "tags": [
+        "pqc",
+        "integracion",
+        "api",
+        "gobernanza"
+      ],
+      "sha256": "f48f5e3a40f88895a591e7c4fbc1ccf9cbf33a3ad6cad2b23b367855bec5753e",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-tamv-pqc-bridge-integration-md:tamv-pqc-bridge-contrato-de-integracion-y-estado-operacional",
+      "title": "TAMV PQC Bridge — contrato de integración y estado operacional",
+      "documentTitle": "TAMV PQC Bridge — contrato de integración y estado operacional",
+      "path": "security/pqc-bridge/docs/TAMV-PQC-BRIDGE-INTEGRATION.md",
+      "sectionLevel": 1,
+      "text": "# TAMV PQC Bridge — contrato de integración y estado operacional\n\n**Estado de esta rama:** implementación de laboratorio e integración de estado. No es un servicio criptográfico productivo ni una certificación. Las rutas, scripts y pruebas solo acreditan el comportamiento que efectivamente se ejecute en el SHA candidato.",
+      "tags": [
+        "pqc",
+        "integracion",
+        "api",
+        "gobernanza"
+      ],
+      "sha256": "6134859d61548484b02a8499d3ad23f526a0de1c0548b92d3c455ecf68185ce4",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-tamv-pqc-bridge-integration-md:zonas",
+      "title": "Zonas",
+      "documentTitle": "TAMV PQC Bridge — contrato de integración y estado operacional",
+      "path": "security/pqc-bridge/docs/TAMV-PQC-BRIDGE-INTEGRATION.md",
+      "sectionLevel": 2,
+      "text": "## Zonas\n\n| Zona | Contenido | Acciones permitidas | Bloqueos |\n|---|---|---|---|\n| Roja — ingesta | tamv_bridge.py, alias de repositorios y manifiestos | Fetch de un commit completo, escaneo estático, cuarentena, hash y copia de solo lectura | No ejecuta código ingerido; no acepta URL del cliente; no sigue symlinks |\n| Ámbar — laboratorio | tamv_pqc_ref.py, SQLiteReplayStore, scanner y API local | Pruebas con datos sintéticos, comparación de referencia, lectura de estado | Claves de prueba en archivos temporales; replay solo en un host; sin custodia de claves |\n| Verde — sistemas TAMV | APIs de producción, Isabella, CROWN, BookPI y F1–F7 | Solo consume estado del bridge mediante un endpoint de solo lectura cuando se configura | No ofrece cifrado/descifrado productivo ni autopublica propuestas |",
+      "tags": [
+        "pqc",
+        "integracion",
+        "api",
+        "gobernanza"
+      ],
+      "sha256": "78ed64b4b33a1219de1f0d73f6caff97169dc27c4dafe4befb5b2e25295f9ee0",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-threat-model-md:abusos-y-contramedidas",
+      "title": "Abusos y contramedidas",
+      "documentTitle": "Modelo de amenazas — TAMV PQC Bridge",
+      "path": "security/pqc-bridge/docs/THREAT-MODEL.md",
+      "sectionLevel": 2,
+      "text": "## Abusos y contramedidas\n\n| Amenaza | Contramedida | Riesgo residual |\n|---|---|---|\n| Commit móvil o rama cambiante | SHA completo de 40 hex y comparación con HEAD | La revisión humana del origen sigue siendo necesaria |\n| URL SSRF o protocolo Git local | Host HTTPS allowlisted; rechazo de credenciales, puerto/query/fragment; protocolo file deshabilitado | Requiere firewall egress en infraestructura |\n| Git hook/submódulo malicioso | Hooks deshabilitados, sin submódulos ni ejecución de código importado | Defectos del cliente Git/OS siguen siendo posibles |\n| Path traversal/symlink/archivo enorme | O_NOFOLLOW cuando exista, contención de destino, límites de archivos y bytes, staging exclusivo | Carreras de filesystem y sistemas no POSIX necesitan pruebas por plataforma |\n| Instrucciones inyectadas/secreto | Scanner heurístico y cuarentena; propuesta se entrega como no confiable | Falsos negativos/positivos |\n| Acceso API no autorizado | Token bearer largo, comparación constant-time, denegación por defecto, rate limit por token | Token compartido requiere rotación y gestor de secretos; limitación por proceso |\n| Repetición de sobre | High-water mark SQLite transaccional después de autenticar el mensaje | Solo un host; no reemplaza registro federativo |\n| Reencaminado | Firma del sobre, binding src_fed/dst_fed, destino esperado | Identidades de laboratorio son efímeras/no registradas |\n| Uso en producción de claves temporales | Bloqueo explícito por variables de entorno de producción/staging | Los operadores deben proteger configuración y no alterar el gate |\n| Falsa afirmación de readiness | Preflight de producción siempre DENY; dashboard de TAMV fuerza productionReady=false | No equivale a un control de despliegue del plano de infraestructura |",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "amenazas",
+        "riesgo"
+      ],
+      "sha256": "2c76e08a8892b3f722528cad20e3e577ea81107e632be9299ad15a55cd6c23c2",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-threat-model-md:activos",
+      "title": "Activos",
+      "documentTitle": "Modelo de amenazas — TAMV PQC Bridge",
+      "path": "security/pqc-bridge/docs/THREAT-MODEL.md",
+      "sectionLevel": 2,
+      "text": "## Activos\n- Claves de prueba y secretos temporales del prototipo.\n- Lista de orígenes/commits autorizados.\n- Bóveda de fuentes ingeridas y manifiestos SHA-256.\n- Registro local de eventos y high-water marks anti-replay.\n- Tokens de API y configuración operativa.\n- Personas que revisan propuestas del agente y repositorios de producción.",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "amenazas",
+        "riesgo"
+      ],
+      "sha256": "8b525860ab759dafcfcc22d3f91172854184848b20ef197fddd736f0311b5448",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-threat-model-md:limites-de-confianza",
+      "title": "Límites de confianza",
+      "documentTitle": "Modelo de amenazas — TAMV PQC Bridge",
+      "path": "security/pqc-bridge/docs/THREAT-MODEL.md",
+      "sectionLevel": 2,
+      "text": "## Límites de confianza\n1. El cliente HTTP no controla identidad de repositorio, URL ni commit; solo elige un alias previamente revisado.\n2. Fuentes externas, sus documentos y scripts se consideran contenido no confiable. No se ejecutan durante ingesta.\n3. La detección de secretos/inyección es heurística y puede omitir patrones nuevos. Los hallazgos llevan código, no valor secreto ni extracto.\n4. La API no expone claves ni operaciones criptográficas. El sobre con CLI de OpenSSL solo vive en pruebas/laboratorio.\n5. El estado en SQLite tiene atomicidad local, no consistencia distribuida entre nodos.\n6. El endpoint Next de TAMV solo consulta estado, verifica HTTPS/host permitido y no entrega tokens al cliente.",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "amenazas",
+        "riesgo"
+      ],
+      "sha256": "e6944d5cb4fb42a43d33ea529ffa23c834b74a36deb06cc638c41e7569d396ec",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-threat-model-md:modelo-de-amenazas-tamv-pqc-bridge",
+      "title": "Modelo de amenazas — TAMV PQC Bridge",
+      "documentTitle": "Modelo de amenazas — TAMV PQC Bridge",
+      "path": "security/pqc-bridge/docs/THREAT-MODEL.md",
+      "sectionLevel": 1,
+      "text": "# Modelo de amenazas — TAMV PQC Bridge",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "amenazas",
+        "riesgo"
+      ],
+      "sha256": "eab96b7e78203d338e78d99f3dac8dec1ce036638446f5aa83b5e5f6e14d2dd4",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-docs-threat-model-md:que-no-cubre",
+      "title": "Qué no cubre",
+      "documentTitle": "Modelo de amenazas — TAMV PQC Bridge",
+      "path": "security/pqc-bridge/docs/THREAT-MODEL.md",
+      "sectionLevel": 2,
+      "text": "## Qué no cubre\nEste modelo no demuestra resistencia a ataques de canal lateral, protección frente a un host comprometido, seguridad de la cadena de suministro del sistema operativo, seguridad de los administradores de almacenamiento, auditoría criptográfica independiente, ACVP, cumplimiento normativo ni operación de siete federaciones.",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "amenazas",
+        "riesgo"
+      ],
+      "sha256": "653e35ed3c6ec19c377006169c49912d2a8c439e8a1a0ebe02ece0481cde9d6e",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-readme-md:capacidades-disponibles-en-el-codigo",
+      "title": "Capacidades disponibles en el código",
+      "documentTitle": "TAMV PQC Bridge — Laboratorio de investigación gobernado",
+      "path": "security/pqc-bridge/README.md",
+      "sectionLevel": 2,
+      "text": "## Capacidades disponibles en el código\n\n- Ingesta desde origen allowlisted y commit fijado, sin hooks ni submódulos.\n- Cuarentena de hallazgos heurísticos, manifiestos SHA-256 y bóveda de solo lectura.\n- API local FastAPI con bearer token, deshabilitada por defecto, allowlist explícita y rutas acotadas.\n- Scan estático de propuestas Markdown/JSON; no ejecuta ni publica los archivos.\n- Inventario regex de sitios de uso criptográfico clásicos/PQC.\n- Preflight de capacidades; la modalidad production siempre devuelve DENY.\n- Sobre de referencia X25519 + ML-KEM-768, HKDF-SHA384, AES-256-GCM, Ed25519 + ML-DSA-65 con OpenSSL CLI y claves efímeras.\n- Almacén SQLite anti-replay para un solo host; debe pasarse explícitamente a open_env.",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "ingesta",
+        "laboratorio"
+      ],
+      "sha256": "4d71e00eb00589badf95ff6b51c8cab0ee3d695df6dcfc4cd66077fa7bcb8f5a",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-readme-md:documentacion",
+      "title": "Documentación",
+      "documentTitle": "TAMV PQC Bridge — Laboratorio de investigación gobernado",
+      "path": "security/pqc-bridge/README.md",
+      "sectionLevel": 2,
+      "text": "## Documentación\n\n- Integración: docs/TAMV-PQC-BRIDGE-INTEGRATION.md\n- Modelo de amenazas: docs/THREAT-MODEL.md\n- Runbook: docs/OPERATIONS-RUNBOOK.md\n- Integridad de fuentes subidas: evidence/source-integrity.json\n- Perfiles federativos propuestos (no cableados): config/federation-profiles.json",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "ingesta",
+        "laboratorio"
+      ],
+      "sha256": "9cd4d6790046cbf9f62955bad7c01ef7441adf134bbec4fef794c9c4412c4fc4",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-readme-md:ejecutar-api-local",
+      "title": "Ejecutar API local",
+      "documentTitle": "TAMV PQC Bridge — Laboratorio de investigación gobernado",
+      "path": "security/pqc-bridge/README.md",
+      "sectionLevel": 2,
+      "text": "## Ejecutar API local\n\nDesde la raíz del repositorio:\n\n~~~bash\ncp security/pqc-bridge/.env.example security/pqc-bridge/.env\npython -m uvicorn api:app --app-dir security/pqc-bridge/src --host 127.0.0.1 --port 8765\n~~~\n\nLa API sigue deshabilitada hasta que se configuren expresamente TAMV_PQC_API_ENABLED=true y un TAMV_PQC_API_TOKEN de al menos 32 caracteres. La lista de repositorios comienza vacía. Consulta docs/OPERATIONS-RUNBOOK.md antes de añadir un origen.",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "ingesta",
+        "laboratorio"
+      ],
+      "sha256": "6726ba09b5a2c30a1ed61858ec7f368ffb5c1e3b90e0aa9d8daef23bf40fcc52",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-readme-md:requisitos-y-pruebas",
+      "title": "Requisitos y pruebas",
+      "documentTitle": "TAMV PQC Bridge — Laboratorio de investigación gobernado",
+      "path": "security/pqc-bridge/README.md",
+      "sectionLevel": 2,
+      "text": "## Requisitos y pruebas\n\n- Python 3.12+.\n- OpenSSL 3.5+ con ML-KEM-768 y ML-DSA-65.\n- Versiones fijadas en requirements.txt.\n\nDesde este directorio:\n\n~~~bash\npython -m venv .venv\n. .venv/bin/activate\npython -m pip install -r requirements.txt\npython src/preflight.py --mode lab --json\npython -m pytest tests -q\n~~~\n\nLa comprobación production:\n\n~~~bash\npython src/preflight.py --mode production --json\n~~~\n\ndebe devolver una decisión DENY y un código de salida distinto de cero. No se debe intentar que el comando salga exitosamente eliminando los bloqueos.",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "ingesta",
+        "laboratorio"
+      ],
+      "sha256": "c6c1c7f1ec3a3d7bef1f073df0c52becc8c35a28bdffe7b62ed60670ed34d06d",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-readme-md:seguridad-y-limites",
+      "title": "Seguridad y límites",
+      "documentTitle": "TAMV PQC Bridge — Laboratorio de investigación gobernado",
+      "path": "security/pqc-bridge/README.md",
+      "sectionLevel": 2,
+      "text": "## Seguridad y límites\n\n- El sobre escribe llaves privadas y secretos auxiliares en archivos temporales de laboratorio. No utilizar con datos sensibles.\n- canonical_json es determinista para el contrato limitado, no una implementación completa de RFC 8785.\n- El replay store SQLite no se replica y no protege frente a rollback de almacenamiento.\n- Los escáneres estáticos son heurísticos; ausencia de findings no demuestra seguridad.\n- No existe registro de claves federativas autenticado, rotación/revocación, HSM/KMS, cifrado/descifrado productivo vía API, ACVP, revisión independiente ni integración operativa F1–F7.\n- El Dockerfile usa una etiqueta de base aún no fijada por digest; la revisión de release debe fijar la imagen y revisar dependencias antes de cualquier promoción.",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "ingesta",
+        "laboratorio"
+      ],
+      "sha256": "51cba9fb59db7b0821af7d9830175d6b72ae2ca78235fd485d80a0f6ee364874",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-readme-md:tamv-pqc-bridge-laboratorio-de-investigacion-gobernado",
+      "title": "TAMV PQC Bridge — Laboratorio de investigación gobernado",
+      "documentTitle": "TAMV PQC Bridge — Laboratorio de investigación gobernado",
+      "path": "security/pqc-bridge/README.md",
+      "sectionLevel": 1,
+      "text": "# TAMV PQC Bridge — Laboratorio de investigación gobernado\n\n**Estado: LAB / RESEARCH ONLY.** El código de este paquete no protege tráfico de producción, no certifica seguridad criptográfica y no se conecta automáticamente a las siete federaciones.",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "ingesta",
+        "laboratorio"
+      ],
+      "sha256": "c5e86463fd080c33385922ce9b96075d522e46867fd7cfdd9dfe8743b05b7d4c",
       "verified": true
     }
   ]
