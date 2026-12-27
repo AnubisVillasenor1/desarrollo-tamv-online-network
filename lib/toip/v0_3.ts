@@ -112,25 +112,34 @@ export function verifyToipRecord(record: unknown, content: string | Uint8Array):
   return envelope;
 }
 
-export function verifyToipGenealogy(records: readonly ToipSignedRecord[]) {
-  const errors: string[] = [], byId = new Map<string, ToipSignedRecord>();
-  for (const r of records) {
-    const checked = verifyToipEnvelope(r);
-    if (!checked.valid) errors.push(`invalid_record:${r?.payload?.recordId ?? "unknown"}:${checked.code}`);
-    const id = r?.payload?.recordId;
-    if (typeof id === "string" && byId.has(id)) errors.push(`duplicate_record_id:${id}`);
-    if (typeof id === "string") byId.set(id, r);
+export function verifyToipGenealogy(records: readonly unknown[]) {
+  const errors: string[] = [], byId = new Map<string, ToipSignedRecord>(), seenIds = new Set<string>();
+  for (const candidate of records) {
+    const checked = verifyToipEnvelope(candidate);
+    const record = isObj(candidate) ? candidate as unknown as ToipSignedRecord : null;
+    const id = record && isObj(record.payload) && typeof record.payload.recordId === "string" ? record.payload.recordId : "unknown";
+    if (!checked.valid) errors.push(`invalid_record:${id}:${checked.code}`);
+    if (id !== "unknown" && seenIds.has(id)) errors.push(`duplicate_record_id:${id}`);
+    if (id !== "unknown") seenIds.add(id);
+    // Only authenticated, schema-valid records may participate in parent resolution or cycle checks.
+    if (checked.valid && record && id !== "unknown" && !byId.has(id)) byId.set(id, record);
   }
-  for (const r of records) {
-    if (!r?.payload || !Array.isArray(r.payload.parents)) continue;
-    for (const p of r.payload.parents) {
-      const parent = byId.get(p.recordId);
-      if (!parent) errors.push(`missing_parent:${r.payload.recordId}:${p.recordId}`);
-      else if (parent.recordDigest !== p.digest) errors.push(`parent_digest_mismatch:${r.payload.recordId}:${p.recordId}`);
+  for (const record of byId.values()) {
+    for (const parentRef of record.payload.parents) {
+      const parent = byId.get(parentRef.recordId);
+      if (!parent) errors.push(`missing_parent:${record.payload.recordId}:${parentRef.recordId}`);
+      else if (parent.recordDigest !== parentRef.digest) errors.push(`parent_digest_mismatch:${record.payload.recordId}:${parentRef.recordId}`);
     }
   }
   const visiting = new Set<string>(), visited = new Set<string>();
-  const visit = (id: string) => { if (visiting.has(id)) { errors.push(`cycle_detected:${id}`); return; } if (visited.has(id)) return; visiting.add(id); for (const p of byId.get(id)?.payload.parents ?? []) if (byId.has(p.recordId)) visit(p.recordId); visiting.delete(id); visited.add(id); };
+  const visit = (id: string) => {
+    if (visiting.has(id)) { errors.push(`cycle_detected:${id}`); return; }
+    if (visited.has(id)) return;
+    visiting.add(id);
+    for (const parent of byId.get(id)?.payload.parents ?? []) if (byId.has(parent.recordId)) visit(parent.recordId);
+    visiting.delete(id);
+    visited.add(id);
+  };
   for (const id of byId.keys()) visit(id);
   return { valid: errors.length === 0, errors: [...new Set(errors)] };
 }
