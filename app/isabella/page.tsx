@@ -7,6 +7,7 @@ import { IsabellaConversationalChat } from "@/components/isabella/isabella-chat"
 import { IsabellaPublicAsk } from "@/components/isabella/isabella-public-ask"
 import { IsabellaCeroWorkbench } from "@/components/isabella/isabella-cero-workbench"
 import { IsabellaSearch } from "@/components/isabella/isabella-search"
+import { IsabellaWiringStatus } from "@/components/isabella/isabella-wiring-status"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { PageIntro } from "@/components/shared/page-intro"
 import { resolveLocale } from "@/lib/i18n"
@@ -186,6 +187,10 @@ export default async function IsabellaPage({ searchParams }: { searchParams: Sea
 
       <div className="not-prose mt-6">
         <IsabellaPublicAsk locale={locale} />
+      </div>
+
+      <div className="not-prose mt-6">
+        <IsabellaWiringStatus />
       </div>
 
       <div className="not-prose mt-6">

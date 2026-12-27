@@ -93,12 +93,13 @@ export function IsabellaConsole() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [muoConsentRequired, setMuoConsentRequired] = useState<{ policyVersion: string; acceptedLicenses: string[] } | null>(null);
   const [muoLicense, setMuoLicense] = useState("");
+  const [mode, setMode] = useState<"federated" | "local">("federated");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = message.trim();
     if (!text || pending) return;
-    if (!consent) {
+    if (mode === "federated" && !consent) {
       setError("Confirma el consentimiento informado para usar el proveedor externo.");
       return;
     }
@@ -108,6 +109,32 @@ export function IsabellaConsole() {
     setMessages((current) => [...current, { role: "user", content: text }]);
     setMessage("");
     try {
+      if (mode === "local") {
+        const response = await fetch("/api/isabella/orchestrate", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ message: text, purpose: "console_local_orchestration" }),
+        });
+        const payload = await response.json().catch(() => null) as {
+          success?: unknown; error?: unknown;
+          data?: { status?: unknown; answer?: { text?: unknown; confidence?: unknown; sources?: Array<{ path?: unknown; section?: unknown }>; gaps?: unknown }; intent?: { routedSkill?: unknown }; governance?: { decision?: unknown }; mission?: { missionId?: unknown; stored?: unknown }; limits?: unknown };
+        } | null;
+        if (!response.ok || payload?.success !== true || typeof payload?.data?.answer?.text !== "string") {
+          setMessages((current) => [...current, { role: "assistant", content: "La orquestación local no pudo completarse. No se ejecutó ninguna acción externa." }]);
+          return;
+        }
+        const d = payload.data;
+        const answerText = d?.answer?.text ?? "Sin respuesta.";
+        const sources = Array.isArray(d?.answer?.sources) ? d.answer.sources.filter((s) => typeof s?.path === "string") : [];
+        const sourceLines = sources.length > 0
+          ? "\n\nFuentes:\n" + sources.slice(0, 4).map((s) => `- ${String(s.path)}${typeof s.section === "string" && s.section ? ` (${s.section})` : ""}`).join("\n")
+          : "";
+        const meta = `\n\nModo: local gobernado | Ruta: ${typeof d?.intent?.routedSkill === "string" ? d.intent.routedSkill : "n/d"} | Gobernanza: ${typeof d?.governance?.decision === "string" ? d.governance.decision : "n/d"}`;
+        setMessages((current) => [...current, { role: "assistant", content: answerText + sourceLines + meta }]);
+        return;
+      }
+
       const response = await fetch("/api/isabella/chat", {
         method: "POST",
         credentials: "same-origin",
@@ -278,15 +305,23 @@ export function IsabellaConsole() {
             placeholder="Escribe una consulta concreta para Isabella…"
             className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:border-sky-600 focus:ring-2 focus:ring-sky-100 disabled:opacity-60"
           />
-          <label className="flex items-start gap-3 text-sm leading-5 text-slate-700">
-            <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 size-4 accent-sky-700" />
-            <span>Consiento que esta consulta se procese mediante el proveedor de IA externo configurado, cuando esté habilitado. Entiendo que la política LATAMV puede bloquearla.</span>
-          </label>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <button type="button" onClick={() => setMode("federated")} className={`rounded-full px-3 py-1.5 font-semibold ring-1 ${mode === "federated" ? "bg-sky-700 text-white ring-sky-700" : "bg-white text-slate-700 ring-slate-300"}`}>Modo federado/gateway</button>
+            <button type="button" onClick={() => setMode("local")} className={`rounded-full px-3 py-1.5 font-semibold ring-1 ${mode === "local" ? "bg-emerald-700 text-white ring-emerald-700" : "bg-white text-slate-700 ring-slate-300"}`}>Modo local gobernado</button>
+          </div>
+          {mode === "federated" ? (
+            <label className="flex items-start gap-3 text-sm leading-5 text-slate-700">
+              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 size-4 accent-sky-700" />
+              <span>Consiento que esta consulta se procese mediante el proveedor de IA externo configurado, cuando esté habilitado. Entiendo que la política LATAMV puede bloquearla.</span>
+            </label>
+          ) : (
+            <p className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">Modo local: usa corpus, LUMEN, ruteo y registro de misión sin llamar a proveedor externo. No requiere consentimiento de modelo externo.</p>
+          )}
           {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-slate-500">Máximo 8.000 caracteres · Sin herramientas ni ejecución automática</p>
-            <button type="submit" disabled={pending || !message.trim() || !consent} className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
-              {pending ? "Procesando…" : "Enviar consulta"} <Send aria-hidden="true" size={16} />
+            <button type="submit" disabled={pending || !message.trim() || (mode === "federated" && !consent)} className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
+              {pending ? "Procesando…" : mode === "local" ? "Ejecutar local" : "Enviar consulta"} <Send aria-hidden="true" size={16} />
             </button>
           </div>
         </form>
