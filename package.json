@@ -120,7 +120,9 @@
     "pqc:bridge:inventory": "python security/pqc-bridge/src/pqc_inventory.py --root .",
     "pqc:bridge:proposal-scan": "python security/pqc-bridge/src/proposal_scan.py",
     "pqc:bridge:api": "python security/pqc-bridge/src/run_api.py",
-    "pqc:bridge:docker-test": "docker compose -f security/pqc-bridge/docker-compose.yml --profile test run --build --rm pqc-bridge-tests"
+    "pqc:bridge:docker-test": "docker compose -f security/pqc-bridge/docker-compose.yml --profile test run --build --rm pqc-bridge-tests",
+    "isabella:bytes:manifest": "node --experimental-strip-types services/isabella/scripts/verify-byte-model-snapshot.mjs",
+    "isabella:bytes:serve": "node --experimental-strip-types services/isabella/scripts/start-byte-runtime.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.203",
