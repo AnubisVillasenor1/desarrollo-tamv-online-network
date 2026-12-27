@@ -55,15 +55,15 @@ El software original se ofrece bajo Apache-2.0. La documentación propia usa CC 
 ## Estado funcional según el registro versionado
 
 <!-- functional-status:start -->
-Corte documental 2026-12-24. **61 funciones registradas**: 47 construidas según el inventario (**77 %**), de ellas 8 comprobadas en un servidor local (**13 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
+Corte documental 2026-12-27. **61 funciones registradas**: 52 construidas según el inventario (**85 %**), de ellas 8 comprobadas en un servidor local (**13 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
 
 | Estado | Funciones | % del inventario |
 |---|---:|---:|
 | Comprobada en un servidor local | 8 | 13 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 22 | 36 % |
-| Implementada, requiere configurar un servicio externo | 17 | 28 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 25 | 41 % |
+| Implementada, requiere configurar un servicio externo | 19 | 31 % |
 | Parcial | 7 | 11 % |
-| No implementada | 7 | 11 % |
+| No implementada | 2 | 3 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
@@ -77,7 +77,7 @@ Corte documental 2026-12-24. **61 funciones registradas**: 47 construidas según
 | Evidencia | TOIP 0.2: verificación pública de procedencia, pruebas de inclusión y estado del registro | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/toip/service.ts; app/toip/page.tsx; app/api/v1/toip/verify/route.ts; migrations/0068_toip_provenance_log.sql; tests/toip-core.test.mjs; tests/toip-http-contract.test.mjs` |
 | Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Cuentas | Recuperación de contraseña y verificación de correo | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/account-settings-recovery-contract.test.mjs; tests/auth-runtime-config.test.mjs; tests/auth-mail.test.mjs` |
-| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
+| Cuentas | Eliminación de la cuenta por la propia persona | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/account-erasure.ts; migrations/0070_account_erasure.sql; app/api/account/delete; tests/account-erasure-real.test.mjs (baja desactivada por defecto hasta TAMV_ACCOUNT_ERASURE_ENABLED=true)` |
 | Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
 | Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
 | Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |
@@ -102,10 +102,10 @@ Corte documental 2026-12-24. **61 funciones registradas**: 47 construidas según
 | Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |
 | Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |
 | Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |
-| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |
+| Investigación | Emisión de DOI | Implementada, requiere configurar un servicio externo | `lib/research/doi-datacite.ts; app/api/v1/research/doi; tests/doi-datacite.test.mjs (requiere DATACITE_REPOSITORY_ID, DATACITE_PASSWORD y TAMV_DOI_PREFIX)` |
 | Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |
 | Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |
+| Evidencia | Anclaje externo con sello de tiempo | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/evidence/rfc3161.ts; app/api/v1/evidence/timestamp; tests/rfc3161-timestamp.test.mjs (sello RFC 3161 real contra FreeTSA con verificación CMS)` |
 | Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |
 | Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |
 | Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
@@ -115,8 +115,8 @@ Corte documental 2026-12-24. **61 funciones registradas**: 47 construidas según
 | Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |
 | Plataforma | Social Relay | Parcial | `app/api/social-relay` |
 | Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |
-| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |
-| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |
+| Plataforma | Correo y notificaciones push | Implementada, requiere configurar un servicio externo | `lib/push/web-push.ts; lib/push/dispatch.ts; app/api/push/subscribe; app/api/cron/notifications; tests/web-push-real.test.mjs (correo requiere RESEND_API_KEY; push requiere TAMV_VAPID_PUBLIC_KEY/PRIVATE_KEY/SUBJECT)` |
+| Infraestructura | Criptografía poscuántica | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/crypto/pqc-hybrid.ts (X25519+ML-KEM-768, Ed25519+ML-DSA-65); tests/pqc-hybrid-real.test.mjs` |
 | Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |
 | Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Parcial | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates` |
 | Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Parcial | `migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks` |

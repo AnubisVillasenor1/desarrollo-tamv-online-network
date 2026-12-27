@@ -125,6 +125,8 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/public/atlas-cognitivo",
     "/api/public/document-archive",
     "/api/push/status",
+    "/api/v1/evidence/timestamp",
+    "/api/v1/research/doi",
     "/api/v1/observability/orchestrator",
     "/api/tamv-pass/metadata",
     "/api/community/chats",

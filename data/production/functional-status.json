@@ -1,6 +1,6 @@
 {
   "schema": "tamv-functional-status/v1",
-  "reviewedAt": "2026-12-24",
+  "reviewedAt": "2026-12-27",
   "levels": {
     "e2e": "Comprobada en un servidor local",
     "tested": "Implementada con pruebas automatizadas, sin recorrido de extremo a extremo",
@@ -72,8 +72,8 @@
     {
       "area": "Cuentas",
       "name": "Eliminación de la cuenta por la propia persona",
-      "level": "missing",
-      "evidence": "app/api/account"
+      "level": "tested",
+      "evidence": "lib/account-erasure.ts; migrations/0070_account_erasure.sql; app/api/account/delete; tests/account-erasure-real.test.mjs (baja desactivada por defecto hasta TAMV_ACCOUNT_ERASURE_ENABLED=true)"
     },
     {
       "area": "Isabella",
@@ -222,8 +222,8 @@
     {
       "area": "Investigación",
       "name": "Emisión de DOI",
-      "level": "missing",
-      "evidence": "docs/community/foro-tamv.md"
+      "level": "external",
+      "evidence": "lib/research/doi-datacite.ts; app/api/v1/research/doi; tests/doi-datacite.test.mjs (requiere DATACITE_REPOSITORY_ID, DATACITE_PASSWORD y TAMV_DOI_PREFIX)"
     },
     {
       "area": "Evidencia",
@@ -240,8 +240,8 @@
     {
       "area": "Evidencia",
       "name": "Anclaje externo con sello de tiempo",
-      "level": "missing",
-      "evidence": "docs/"
+      "level": "tested",
+      "evidence": "lib/evidence/rfc3161.ts; app/api/v1/evidence/timestamp; tests/rfc3161-timestamp.test.mjs (sello RFC 3161 real contra FreeTSA con verificación CMS)"
     },
     {
       "area": "Plataforma",
@@ -300,14 +300,14 @@
     {
       "area": "Plataforma",
       "name": "Correo y notificaciones push",
-      "level": "missing",
-      "evidence": "docs/community/foro-tamv.md"
+      "level": "external",
+      "evidence": "lib/push/web-push.ts; lib/push/dispatch.ts; app/api/push/subscribe; app/api/cron/notifications; tests/web-push-real.test.mjs (correo requiere RESEND_API_KEY; push requiere TAMV_VAPID_PUBLIC_KEY/PRIVATE_KEY/SUBJECT)"
     },
     {
       "area": "Infraestructura",
       "name": "Criptografía poscuántica",
-      "level": "missing",
-      "evidence": "docs/isabella/heptafederacion.md"
+      "level": "tested",
+      "evidence": "lib/crypto/pqc-hybrid.ts (X25519+ML-KEM-768, Ed25519+ML-DSA-65); tests/pqc-hybrid-real.test.mjs"
     },
     {
       "area": "Infraestructura",

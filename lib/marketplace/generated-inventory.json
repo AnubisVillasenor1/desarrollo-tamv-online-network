@@ -764,9 +764,11 @@
     },
     {
       "group": "push",
-      "routeCount": 1,
+      "routeCount": 3,
       "routes": [
-        "/api/push/status"
+        "/api/push/status",
+        "/api/push/subscribe",
+        "/api/push/unsubscribe"
       ]
     },
     {
@@ -884,9 +886,10 @@
     },
     {
       "group": "v1/evidence",
-      "routeCount": 1,
+      "routeCount": 2,
       "routes": [
-        "/api/v1/evidence/receipts/verify"
+        "/api/v1/evidence/receipts/verify",
+        "/api/v1/evidence/timestamp"
       ]
     },
     {
@@ -1051,8 +1054,9 @@
     },
     {
       "group": "v1/research",
-      "routeCount": 10,
+      "routeCount": 11,
       "routes": [
+        "/api/v1/research/doi",
         "/api/v1/research/federated",
         "/api/v1/research/interests",
         "/api/v1/research/projects",
