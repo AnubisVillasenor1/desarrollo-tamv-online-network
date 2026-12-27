@@ -58,6 +58,7 @@ const publicPaths = [
   "/estandar",
   "/ecosistema",
   "/membresias",
+  "/toip",
   "/institucionalizacion",
   "/membresias/condiciones",
   "/privacidad",

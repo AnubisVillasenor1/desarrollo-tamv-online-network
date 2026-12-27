@@ -78,6 +78,33 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
+  # Servicio de referencia TOIP 0.2 (Python + SQLite). Opcional y solo interno:
+  # no tiene capa de autenticación propia, así que no se publica ni se enlaza
+  # desde web. La API TOIP de producción es la del proyecto Next.js
+  # (/api/v1/toip/*) sobre la misma base PostgreSQL. Arranque explícito:
+  #   docker compose --profile toip-reference up -d toip-reference
+  toip-reference:
+    profiles: ["toip-reference"]
+    build:
+      context: ./services/toip
+      target: runtime
+    image: tamv/toip-reference:local
+    restart: unless-stopped
+    environment:
+      TOIP_DB: /var/lib/toip/toip.db
+      TOIP_HOST: 0.0.0.0
+      TOIP_PORT: "8080"
+    volumes:
+      - toip_data:/var/lib/toip
+    expose:
+      - "8080"
+    networks: [sidecar]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp
+
 networks:
   sidecar:
     internal: true
@@ -85,3 +112,4 @@ networks:
 volumes:
   postgres_data:
   latido_g_data:
+  toip_data:

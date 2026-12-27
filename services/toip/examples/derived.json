@@ -1,0 +1,36 @@
+{
+  "payload": {
+    "toip": "0.2",
+    "type": "DOCUMENT",
+    "record_id": "00000000-0000-4000-8000-000000000002",
+    "issuer": {
+      "id": "TAMV Online Network",
+      "key_id": "8eff04b2c468a8e5b7a10dc011abedb4"
+    },
+    "classification": "DERIVED",
+    "authority": "NONE",
+    "derivation": {
+      "type": "SUMMARY",
+      "parents": [
+        {
+          "record_id": "00000000-0000-4000-8000-000000000001",
+          "record_hash": "84486b8d408c59fe532eed43c2eca17388731cddeeb2bb9960a1c91d92ed369a"
+        }
+      ],
+      "tool": {}
+    },
+    "created_at": "2026-12-24T00:01:00+00:00",
+    "content": {
+      "media_type": "text/plain; charset=utf-8",
+      "length": 31,
+      "sha256": "58a40a5e6b00bcd8c76b0c83fc6f684cc5763480c5522b5692f07ea9b3e0594a",
+      "sha512": "cbd6ffb88bd878560b9e0bb0c2382bb4ec95d3aaff8545512411af9cc513a85845e4778172badad5107e5d0c4dcee8d1f5b280dd861cef235b1ceb4732867d14"
+    },
+    "metadata": {}
+  },
+  "signature": {
+    "alg": "Ed25519",
+    "key_id": "8eff04b2c468a8e5b7a10dc011abedb4",
+    "value": "VRjTiQTMj7gIyvXUySQ7wcbo7Bzt3xITtsvjaRCU7eyJoNwfgW8v1DSp6j7DmSYfhDaQZ6sGSQVd3ayoBxYbAw=="
+  }
+}

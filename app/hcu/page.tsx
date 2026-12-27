@@ -10,6 +10,7 @@ import { resolveLocale } from "@/lib/i18n"
 import { getPublicHcuGraph } from "@/lib/research/queries"
 import { getHcuFederationModel } from "@/lib/hcu/federation-model"
 import { getPublicHcuActivity, getUserHcuActivity } from "@/lib/hcu/activity-queries"
+import { getCommunitySectorReport } from "@/lib/hcu/community-queries"
 
 export const dynamic = "force-dynamic"
 type SearchParams = Promise<{ lang?: string }>
@@ -31,9 +32,10 @@ export default async function HcuPage({ searchParams }: { searchParams: SearchPa
     getServerSession().catch(() => null),
   ])
   // El pulso también es opcional: sin base de datos el mapa funciona y declara que no hay eventos.
-  const [publicActivity, userActivity] = await Promise.all([
+  const [publicActivity, userActivity, communityReport] = await Promise.all([
     getPublicHcuActivity().catch(() => []),
     session?.user ? getUserHcuActivity(session.user.id).catch(() => ({ projects: [], events: [] })) : Promise.resolve({ projects: [], events: [] }),
+    getCommunitySectorReport().catch(() => null),
   ])
   const activity = { events: [...publicActivity, ...userActivity.events], projects: userActivity.projects, nowMs: Date.now() }
   const federationSource = getHcuFederationModel()
@@ -71,6 +73,7 @@ export default async function HcuPage({ searchParams }: { searchParams: SearchPa
           <a href="#campo-hcu">{english ? "3D field" : "Campo 3D"}</a>
           <a href="#federaciones">{english ? "Federations" : "Federaciones"}</a>
           <a href="#flujo">{english ? "Flow" : "Flujo"}</a>
+          <a href="#comunidad">{english ? "Community sector" : "Sector Comunidad"}</a>
           <a href="#simulador">{english ? "Simulator" : "Simulador"}</a>
           <a href="#referencia">{english ? "Method reference" : "Referencia metodológica"}</a>
         </div>
@@ -98,7 +101,7 @@ export default async function HcuPage({ searchParams }: { searchParams: SearchPa
       </div>
     </div>
 
-    <HcuExperience graph={graph} federationGraph={federationGraph} loggedIn={Boolean(session?.user)} locale={locale} publicGraphAvailable={hasPublicGraph} activity={activity} simulationAtoms={hasPublicGraph ? undefined : []} />
+    <HcuExperience graph={graph} federationGraph={federationGraph} loggedIn={Boolean(session?.user)} locale={locale} publicGraphAvailable={hasPublicGraph} activity={activity} simulationAtoms={hasPublicGraph ? undefined : []} communityReport={communityReport} />
 
     <section className="section hcu-spec-section" id="referencia">
       <div className="container hcu-spec-card">
