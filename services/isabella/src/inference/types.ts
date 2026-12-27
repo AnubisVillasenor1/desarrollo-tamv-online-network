@@ -8,6 +8,10 @@ export interface ModelDescriptor {
   contextWindow: number;
   maxOutputTokens: number;
   latencyClass: 'FAST' | 'BALANCED' | 'DEEP';
+  generationUnit?: 'token' | 'byte';
+  modelFamily?: 'BOLMO' | 'BLT' | 'SUBWORD';
+  modelRevision?: string;
+  modelManifestSha256?: string;
 }
 
 export interface GenerationRequest {
@@ -25,6 +29,11 @@ export interface GenerationResult {
   outputTokens: number;
   latencyMs: number;
   finishReason: 'stop' | 'length' | 'error';
+  inputBytes?: number;
+  outputBytes?: number;
+  auditEvidenceId?: string;
+  modelRevision?: string;
+  modelManifestSha256?: string;
 }
 
 export interface InferenceAdapter {

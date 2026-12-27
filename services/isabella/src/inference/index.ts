@@ -9,3 +9,4 @@ export * from './free-providers';
 export * from './local-engine';
 export * from './multimodal';
 export * from './speech';
+export * from './byte-level-runtime';
