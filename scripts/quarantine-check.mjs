@@ -33,7 +33,8 @@ function arg(name) {
 function has(name) { return process.argv.includes(name); }
 
 function git(args) {
-  return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  // Diffs de archivos de evidencia (JSONL de archivo) superan el maxBuffer por defecto de 1 MB.
+  return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
 }
 
 function normalizeIdentity(v) { return (v ?? "").trim(); }

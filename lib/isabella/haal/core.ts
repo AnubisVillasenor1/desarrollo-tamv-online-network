@@ -129,6 +129,33 @@ export function validateRequest(r: unknown): HAALRequest {
   };
 }
 
+export const MATURITY = Object.freeze(["IDENTIFIED", "PROPOSED", "VERIFIED", "VALIDATED"] as const);
+export type HAALMaturity = (typeof MATURITY)[number];
+
+export interface HAALModelManifest {
+  id: string;
+  sha256: string;
+  format: "DETERMINISTIC" | "GGUF" | "ONNX";
+  license: string;
+}
+
+export function checkModel(m: unknown): HAALModelManifest {
+  const manifest = m as Partial<HAALModelManifest> | null | undefined;
+  if (
+    !manifest ||
+    typeof manifest.id !== "string" ||
+    manifest.id.length === 0 ||
+    typeof manifest.sha256 !== "string" ||
+    !/^[a-f0-9]{64}$/i.test(manifest.sha256) ||
+    !["DETERMINISTIC", "GGUF", "ONNX"].includes(String(manifest.format)) ||
+    typeof manifest.license !== "string" ||
+    manifest.license.length === 0
+  ) {
+    fail("MODEL_MANIFEST_INVALID", "Manifiesto de modelo incompleto");
+  }
+  return { id: manifest.id, sha256: manifest.sha256, format: manifest.format as HAALModelManifest["format"], license: manifest.license };
+}
+
 export interface PolicyToken {
   tenantId: string;
   federation: FederationId;

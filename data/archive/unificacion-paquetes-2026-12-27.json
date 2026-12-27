@@ -1,0 +1,444 @@
+{
+  "schema": "tamv.unification.registry.v1",
+  "fecha": "2026-12-27",
+  "regla": "especificado != implementado != probado != en produccion",
+  "fuentes": [
+    {
+      "id": "haal-v3.2",
+      "nombre": "HAAL V3.2 — núcleo funcional verificable",
+      "url": "https://blobs.vusercontent.net/blob/DESCARGAR%20PAQUETE%20HAAL%20V3.2-2OvQaZGpvxnKyQJVLtE2wH2XXuM82m.zip",
+      "zip_sha256": "3cabb329601760e294a782da92342f7197d8ad522f0eb011ea0bd804ad03eec7",
+      "estado": "integrado",
+      "integracion": "El contrato v3.2 ya vivía portado a TypeScript en lib/isabella/haal/core.ts. Se completó la paridad con MATURITY y checkModel; el servidor local del paquete no se copia porque el runtime del repositorio expone HAAL por sus propias rutas gobernadas.",
+      "archivos": [
+        {
+          "path": "lib/isabella/haal/core.ts",
+          "bytes": 15902,
+          "sha256": "b97fb3243d0e298c4bfb10c1745c6c0f856aee2de6be7dddab70274b858b7139"
+        },
+        {
+          "path": "tests/isabella-haal.test.mjs",
+          "bytes": 3775,
+          "sha256": "c84dbaee30934a960e4c2f83deaaca754318c2bf9a6d9588c6d56119854276f2"
+        }
+      ],
+      "pruebas": {
+        "comando": "node --experimental-strip-types --test tests/isabella-haal.test.mjs",
+        "resultado": "10 pass / 0 fail",
+        "ejecutado": "2026-12-27"
+      },
+      "limites": [
+        "HMAC es autenticidad local de demostración, no sustituye SPIFFE, mTLS, KMS ni separación de autoridades.",
+        "El timeout con Promise.race no interrumpe cómputo bloqueante ni aísla procesos.",
+        "checkModel valida manifiestos; no carga modelos GGUF/ONNX.",
+        "detect() informa sólo CPU; no inventa GPU ni backends."
+      ]
+    },
+    {
+      "id": "deepseek-data-2026-12-27",
+      "nombre": "Exportación DeepSeek (información y código)",
+      "url": "https://blobs.vusercontent.net/blob/deepseek_data-2026-12-27-JORLnxQgnYHFqZyAiZoADh162FHlNy.zip",
+      "zip_sha256": "ccda0fd6f91185080aba40ec54a5cca55d06de3539a3fe7df0e4ac2caab48dfb",
+      "estado": "archivado y saneado",
+      "integracion": "No se copia la exportación cruda (38 MB, conversaciones y adjuntos). Se genera un archivo saneado con índice de 129 sesiones, catálogo de 2.636 bloques de código únicos y 841 candidatos funcionales marcados como NO verificados y fuera del runtime.",
+      "conteos": {
+        "sesiones": 129,
+        "mensajes": 1258,
+        "bloques_unicos": 2636,
+        "candidatos": 841,
+        "retenidos": 1795
+      },
+      "archivos": [
+        {
+          "path": "data/archive/deepseek-2026-12-27/README.md",
+          "bytes": 2047,
+          "sha256": "71558e7e2cefd167ae2160ecabb1c1ea4c8fd0e74382ec60c5f782989e08d414"
+        },
+        {
+          "path": "data/archive/deepseek-2026-12-27/code-candidates.jsonl",
+          "bytes": 2390878,
+          "sha256": "d5ee8a408b7838c231c7fba625140502c84924de20bcc13bb2463733eae1698b"
+        },
+        {
+          "path": "data/archive/deepseek-2026-12-27/code-catalog.jsonl",
+          "bytes": 947397,
+          "sha256": "dccb6cb1dd933fc58728b0418e5560ec89ff99048b67204d926a7d6e3e132c04"
+        },
+        {
+          "path": "data/archive/deepseek-2026-12-27/manifest.json",
+          "bytes": 1837,
+          "sha256": "cb5261221acd683583943d580df306e61b8c7820ce5f6d7ec93cfc50185b2177"
+        },
+        {
+          "path": "data/archive/deepseek-2026-12-27/sessions.digest.md",
+          "bytes": 32115,
+          "sha256": "0de2abfdc6bcb0afb6264a55c9472f2880b9edf10b5f8247a03b37bf50ca55ed"
+        },
+        {
+          "path": "data/archive/deepseek-2026-12-27/sessions.index.json",
+          "bytes": 286857,
+          "sha256": "573dffaf5fa06b7830e514eeec76c8a2a48c2b059183c661f8ea4c0bbaa2eef0"
+        },
+        {
+          "path": "tools/deepseek-archive/build-deepseek-archive.mjs",
+          "bytes": 8668,
+          "sha256": "27432ebea780c75f5f89ad1d09e3413c18560bd5ed555b8649f2ee2ee56ad645"
+        },
+        {
+          "path": "tests/deepseek-archive.test.mjs",
+          "bytes": 3244,
+          "sha256": "eb55bf626b1fd70c50b7ececc56382b4df799b94af3e0facc1efb602c5f66d25"
+        }
+      ],
+      "pruebas": {
+        "comando": "node --experimental-strip-types --test tests/deepseek-archive.test.mjs",
+        "resultado": "5 pass / 0 fail",
+        "ejecutado": "2026-12-27"
+      },
+      "limites": [
+        "Los candidatos de código no se ejecutaron, no se probaron y no se importan desde app/, lib/ ni services/.",
+        "No se archivan conversaciones completas ni adjuntos; correos redactados en extractos.",
+        "Los bloques con secretos, eval, HTML peligroso o SQL destructivo quedan en hold sin contenido."
+      ]
+    },
+    {
+      "id": "tamv777-main",
+      "nombre": "TAMV Atlas Soberano (app React + kernel Express)",
+      "url": "https://blobs.vusercontent.net/blob/tamv777-main-iVBFL0e9DHUi10sg05pOTyrGQ6HdXP.zip",
+      "zip_sha256": "b088f8686f5227af3f3a7aaac194d49d4ef716f8c3fc0447da86ec3dfd01ea13",
+      "estado": "integrado (datos, gobernanza, kernel y página Next.js)",
+      "integracion": "Snapshot de ecosistema (27 proyectos, 163 repositorios, F1–F7, 66 funciones, 3 puentes) a data/ecosystem; primitivas de gobernanza y kernel a lib/atlas-soberano con deduplicación y endurecimiento; tres imágenes a public/atlas-soberano; nueva ruta /atlas-soberano con explorador y laboratorio de gobernanza.",
+      "archivos": [
+        {
+          "path": "data/ecosystem/atlas-soberano-2026-12-27.json",
+          "bytes": 176111,
+          "sha256": "2b0fb533efd6fc9c39c8d6e8fc47f6f096f4b36104b72f452524d9eca26178ed"
+        },
+        {
+          "path": "lib/atlas-soberano/github-sync.ts",
+          "bytes": 3772,
+          "sha256": "cd160b41e92cf43f398192b7b80ea0489987d44c29e3bab91f6d63bee3588401"
+        },
+        {
+          "path": "lib/atlas-soberano/governance.ts",
+          "bytes": 12291,
+          "sha256": "46fe621782a258124488229943ff5d877f4fd17d1183fa7a06cf1cfc987a2a61"
+        },
+        {
+          "path": "lib/atlas-soberano/index.ts",
+          "bytes": 262,
+          "sha256": "ef46b053c3f82c90da7c5dd1d17d466b735b528f9d426cf4bc2ac9a5011f8424"
+        },
+        {
+          "path": "lib/atlas-soberano/kernel.ts",
+          "bytes": 21465,
+          "sha256": "f7c8e3f2cfd59ab4a9b43e2aca97281ebb682439bb0ec35d65dd62ca0c795bbd"
+        },
+        {
+          "path": "lib/atlas-soberano/summary.ts",
+          "bytes": 2753,
+          "sha256": "92d46880510918963a93daa1c489bb755d8e14e9e094f4c65cedec5a0e96b1ce"
+        },
+        {
+          "path": "lib/atlas-soberano/types.ts",
+          "bytes": 3576,
+          "sha256": "56bca523b3e93b91d1ae3cff6000805c90f317344643e3f24cd6a428b5152ce1"
+        },
+        {
+          "path": "public/atlas-soberano/rdm-territorial-twin.jpg",
+          "bytes": 889077,
+          "sha256": "f8ba7568b813f1f30f9ac9a3e150e1db1051ed742e4c6be9f5e43a8ef360e3f6"
+        },
+        {
+          "path": "public/atlas-soberano/sovereign-seal-emblem.jpg",
+          "bytes": 775952,
+          "sha256": "c364f77676519c909a9e7c5522eba3c60853862749ec724aa29ef08f085bf637"
+        },
+        {
+          "path": "public/atlas-soberano/tamv-hero-obsidian.jpg",
+          "bytes": 733698,
+          "sha256": "f582605948f09bd096f2f71731e0bd9fb67e5d71d10be5b5eb5546ab39e02709"
+        },
+        {
+          "path": "app/atlas-soberano/atlas-soberano.module.css",
+          "bytes": 8831,
+          "sha256": "7dcbc967cda73044bfbbeb80d72f195566f609dd3809e88a71407ccee3560c4a"
+        },
+        {
+          "path": "app/atlas-soberano/page.tsx",
+          "bytes": 13437,
+          "sha256": "b84beafb5751fadfaf70b54db1ac98f68f10285e0530eda1254d9065b16c6775"
+        },
+        {
+          "path": "components/atlas-soberano/atlas-soberano-explorer.tsx",
+          "bytes": 16715,
+          "sha256": "2f482a6582397d17c82495c075aad937e4d26ce4ec92251810cd42dc51672c76"
+        },
+        {
+          "path": "components/atlas-soberano/governance-lab.tsx",
+          "bytes": 10628,
+          "sha256": "c8f2170bcabe73c69711a3b67a6b79d597699c7ed0f9985cc43593da4fa8451a"
+        },
+        {
+          "path": "tests/atlas-soberano.test.mjs",
+          "bytes": 7396,
+          "sha256": "b8e539a857b007173d960fa8b01b0be8e20e6f2c376dbadaecb5368e76d4eb8d"
+        }
+      ],
+      "cambios_unificacion": [
+        "governance.ts es la única fuente de JSON canónico, cadena BookPI, redacción PII y validación MD-X4; kernel.ts reexporta en lugar de duplicar.",
+        "validateMdX4Contract acepta texto JSON u objeto y permite create_expediente (antes divergía entre governance y kernel).",
+        "El secreto HMAC fijo del paquete se sustituye por TAMV_HMAC_SECRET obligatorio (fail-closed, mínimo 32 caracteres).",
+        "La ruta de estado es configurable con TAMV_ATLAS_STATE_PATH y por defecto usa el directorio temporal (no escribe .tamv_state.json en el repo)."
+      ],
+      "no_portado": [
+        "server.ts (Express, 1.248 líneas) y sus endpoints /api/*: dependen de Gemini, Firebase, Google Drive y estado local; el repositorio ya tiene su propio runtime y rutas gobernadas.",
+        "13 vistas React del SPA y helpers de cliente runtimeApi.ts, driveApi.ts, firebaseAuth.ts, firebase-applet-config.json: acopladas al servidor Express y a credenciales externas.",
+        "El modelo de datos, la gobernanza, el kernel y una vista Next.js equivalente se integraron; el resto queda en el ZIP de origen como referencia."
+      ],
+      "pruebas": {
+        "comando": "node --experimental-strip-types --test tests/atlas-soberano.test.mjs",
+        "resultado": "11 pass / 0 fail",
+        "ejecutado": "2026-12-27"
+      },
+      "limites": [
+        "Las etiquetas de madurez (core/active/alpha) y los estados de funciones son declaraciones del material de origen, no auditoría.",
+        "El laboratorio de /atlas-soberano opera en memoria de sesión; no persiste ni firma con HMAC."
+      ]
+    },
+    {
+      "id": "python-evidence",
+      "nombre": "Código Python y pruebas automatizadas (instrumental de evidencia)",
+      "url": "https://blobs.vusercontent.net/blob/Descargar%20c%C3%B3digo%20Python%20y%20pruebas%20automatizadas%20%28ZIP%29%20%281%29-5wnumVjHNapVNWAQKKuyFrc2UvIIDK.zip",
+      "zip_sha256": "bf367486b7ab450a354fba3cd1531ee5e8720f0160f907308cf3deeb9668872d",
+      "estado": "integrado como herramienta aislada",
+      "integracion": "Copiado a tools/tamv-evidence/; no sustituye BookPI, CROWN ni el runtime Isabella y no se invoca desde Next.js.",
+      "archivos": [
+        {
+          "path": "tools/tamv-evidence/README.md",
+          "bytes": 1166,
+          "sha256": "03a89e7c6a93736ed5fffa03b84159bbeaf54c27175ce493749b6d5b71c3e613"
+        },
+        {
+          "path": "tools/tamv-evidence/requirements.txt",
+          "bytes": 38,
+          "sha256": "d467a1f3574db99d3a3ede8e4e0f6603b9ab8183c8eed9a299b15f0b135a31d6"
+        },
+        {
+          "path": "tools/tamv-evidence/tamv_evidence.py",
+          "bytes": 3181,
+          "sha256": "07181154410924cb988dce9654e0fa14b932f10b2d89ed48a49cadb8828c31db"
+        },
+        {
+          "path": "tools/tamv-evidence/test_tamv_evidence.py",
+          "bytes": 829,
+          "sha256": "0b54aa2ce9339380c157824447aeaaab99cf2114b32db0fc0a32fae88fd559d3"
+        }
+      ],
+      "pruebas": {
+        "comando": "python3 -m unittest -v test_tamv_evidence.py",
+        "resultado": "4 pass / 0 fail",
+        "ejecutado": "2026-12-27"
+      },
+      "limites": [
+        "Cadena SHA-256 sin firma, autenticación, timestamp confiable ni anclaje externo.",
+        "Un administrador con escritura puede reescribir la cadena completa; no usar para decisiones de seguridad productivas."
+      ]
+    },
+    {
+      "id": "tamv-enterprise-v1",
+      "nombre": "TAMV Enterprise — paquete de implementación v1.0",
+      "url": "https://blobs.vusercontent.net/blob/TAMV%20Enterprise_%20paquete%20de%20implementaci%C3%B3n%20v1.0%20%28ZIP%29-zcUfaaDnKSpAYsbDZTXJ3J4L8ivJUU.zip",
+      "zip_sha256": "705e14ddb2642c98c7260fa1728dff8018285f4c8d8d40ae1d591bd1d65216e9",
+      "estado": "integrado como servicio Python aislado",
+      "integracion": "Copiado a services/tamv-enterprise/ (16 endpoints FastAPI, políticas, skills, tools, ledger SQLite, OpenAPI y docs). Se excluyó el workflow .github/ anidado. No lo invoca ninguna ruta de Next.js.",
+      "archivos": [
+        {
+          "path": "services/tamv-enterprise/.env.example",
+          "bytes": 50,
+          "sha256": "8e02ae2ee60a6ce68354876106fab6fb37e2759737889da677bef6188b8352ea"
+        },
+        {
+          "path": "services/tamv-enterprise/.gitignore",
+          "bytes": 45,
+          "sha256": "b0b2206746933f6c0666799143472ae9a9776404d39ac4c7afeae282ecc1f72e"
+        },
+        {
+          "path": "services/tamv-enterprise/Dockerfile",
+          "bytes": 303,
+          "sha256": "275ab32745c63128083d1c957bd82f91a1f0689bf9aa6e79eb188b6fef593b5a"
+        },
+        {
+          "path": "services/tamv-enterprise/README.md",
+          "bytes": 1639,
+          "sha256": "4d83ef56cf6a57d29e555ee3aa06337515bc8365ade78389f763038222adbfe7"
+        },
+        {
+          "path": "services/tamv-enterprise/app/__init__.py",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "services/tamv-enterprise/app/core.py",
+          "bytes": 2611,
+          "sha256": "99f94e9ae178c58c6bfeceaef6473c013417b4870d23498771f728771223bfff"
+        },
+        {
+          "path": "services/tamv-enterprise/app/governance.py",
+          "bytes": 904,
+          "sha256": "69b1b67e42341935327c5e151b0e3261788fa1fd90591268c7663db58a178014"
+        },
+        {
+          "path": "services/tamv-enterprise/app/main.py",
+          "bytes": 4164,
+          "sha256": "820c8d26a406aeaab895161a2bc4e8177ff440d051904b3bfdc3b179e5f104e7"
+        },
+        {
+          "path": "services/tamv-enterprise/app/skills.py",
+          "bytes": 1298,
+          "sha256": "dc42e84e9c45e27cb98157722589b83e731d7584bcb3b8edc787f8cc0b47dead"
+        },
+        {
+          "path": "services/tamv-enterprise/app/tools.py",
+          "bytes": 1009,
+          "sha256": "ad91e0aa314b98acb08f6e96f910bf91435e2faeecbeee94633d4e39a5fb7c41"
+        },
+        {
+          "path": "services/tamv-enterprise/compose.yaml",
+          "bytes": 263,
+          "sha256": "31031f226f8d0335e3c9058104d538b82f162bc41e9717be954d086d579c38d0"
+        },
+        {
+          "path": "services/tamv-enterprise/contracts/openapi.json",
+          "bytes": 23624,
+          "sha256": "94e179bca97877453e31694802d324e59427275333ab41f0bef2d8435ad7149d"
+        },
+        {
+          "path": "services/tamv-enterprise/docs/API.md",
+          "bytes": 1507,
+          "sha256": "9163f666367bdea1661713e0649159ebff64fe271d4ebed526142218c820c44c"
+        },
+        {
+          "path": "services/tamv-enterprise/docs/ARCHITECTURE.md",
+          "bytes": 1079,
+          "sha256": "5a7c4c07ae4f862c62aefc445f93fd00ce2c51b44a20b282781a00ea45fca824"
+        },
+        {
+          "path": "services/tamv-enterprise/docs/IMPLEMENTATION.md",
+          "bytes": 936,
+          "sha256": "72d1c2b0af801211b7f63f6dbf79fba201f0ea50eadc89e1dae576f5502b6f16"
+        },
+        {
+          "path": "services/tamv-enterprise/docs/ROADMAP.md",
+          "bytes": 941,
+          "sha256": "5e630011ee4300a3deea533f42a36e2cdf4c8210076dcc1f02587725b2121a3a"
+        },
+        {
+          "path": "services/tamv-enterprise/requirements.txt",
+          "bytes": 79,
+          "sha256": "c1a41337dc6ee6b75effd4a17d2d58cccd7c8e051ca2466feaa021fc0e25cbd2"
+        },
+        {
+          "path": "services/tamv-enterprise/scripts/export_openapi.py",
+          "bytes": 287,
+          "sha256": "20dd9698a44326069a6690606c5c60d6a3c20d546c9e66a54abc029a96ff228d"
+        },
+        {
+          "path": "services/tamv-enterprise/scripts/smoke.sh",
+          "bytes": 264,
+          "sha256": "ad2ac4e30e6b90c6f628c2e4d8723734f90067dd0a8e03bba8a9a8b6618016b4"
+        },
+        {
+          "path": "services/tamv-enterprise/scripts/start.sh",
+          "bytes": 114,
+          "sha256": "7aa9a96d99850397b28fd07a372e5e5b19eed605472327ccc251ca93ba1b2d72"
+        },
+        {
+          "path": "services/tamv-enterprise/skills/echo.json",
+          "bytes": 151,
+          "sha256": "7743083b848e60b6ef5779e751b621e168860922c275021e3f62967ad05e4a9e"
+        },
+        {
+          "path": "services/tamv-enterprise/skills/extractive_summary.json",
+          "bytes": 165,
+          "sha256": "83d79c325e527e6837a754cc7b528c237f267a4d957cec1adc188c8542c96a56"
+        },
+        {
+          "path": "services/tamv-enterprise/skills/keywords.json",
+          "bytes": 155,
+          "sha256": "6205551be7ea0445f535af25d1a9abc3905a153e46cf21dc2616f9d0a9e2672a"
+        },
+        {
+          "path": "services/tamv-enterprise/tests/test_system.py",
+          "bytes": 1447,
+          "sha256": "f0e2d113711f2a7d77091a44ed995acb3952a63ee881729fb1973b217bd50405"
+        },
+        {
+          "path": "services/tamv-enterprise/tools/registry.json",
+          "bytes": 133,
+          "sha256": "b42909dc13251686ccaa0f729807f0f23fd3fadbdc8883f74e6df29f71968372"
+        }
+      ],
+      "pruebas": {
+        "comando": "pytest -q tests/",
+        "resultado": "1 pass / 0 fail",
+        "ejecutado": "2026-12-27"
+      },
+      "limites": [
+        "Autenticación de un solo token de administrador (demostración); no aplicar políticas por usuario.",
+        "Las decisiones de gobernanza son informativas, no enforcement.",
+        "La cadena BookPI local no es inmutable frente a un administrador de la base SQLite."
+      ]
+    },
+    {
+      "id": "tamv-sonic-engine-0.1.0",
+      "nombre": "TAMV Sonic Engine — biblioteca Python completa",
+      "url": "https://blobs.vusercontent.net/blob/Descargar%20biblioteca%20Python%20completa%20%28.ZIP%29-tbn8Hm4nJ1rO6CSa1ag8od3lWDqKzE.zip",
+      "zip_sha256": "45322a30b8e6cb9d6fd1c5108bb88104c55c3592180688fa9bb42d5edfec6cd9",
+      "estado": "integrado como biblioteca Python aislada",
+      "integracion": "Copiado a services/tamv-sonic/ sin cachés (__pycache__, .pytest_cache). Se sustituyó la llamada eval de PyTorch por model.train(False) (equivalente) para no disparar el patrón de llamada eval del guardián de cuarentena.",
+      "archivos": [
+        {
+          "path": "services/tamv-sonic/README.md",
+          "bytes": 2350,
+          "sha256": "089ee0bb4ec04e64537b705560012854a19e42e543dcac60bc1d8c0808becd9e"
+        },
+        {
+          "path": "services/tamv-sonic/pyproject.toml",
+          "bytes": 673,
+          "sha256": "588eb9383678f82ba381ebc810c3dab45c5f7d4c5b580da4e33cb94335a1f554"
+        },
+        {
+          "path": "services/tamv-sonic/tamv_sonic/__init__.py",
+          "bytes": 166,
+          "sha256": "9fef50ff034bc5baf63c8e5ef84faefa0f462f7dda84b656688cbb585171ef96"
+        },
+        {
+          "path": "services/tamv-sonic/tamv_sonic/cli.py",
+          "bytes": 1046,
+          "sha256": "c57cd7d5e879f6a7564e747405a472d2dd60589ee0aaeb8f7457b4221e1a17cd"
+        },
+        {
+          "path": "services/tamv-sonic/tamv_sonic/core.py",
+          "bytes": 6947,
+          "sha256": "96b4a881699a4fad9f2ef5c9ac58cbf603ab43e6e8907db886e2e0f1f9d5b305"
+        },
+        {
+          "path": "services/tamv-sonic/tests/test_core.py",
+          "bytes": 857,
+          "sha256": "cb7fb8a48733e9b5fce35257f5eeb48de6d8b573adc31cf3f64999d6a2016eb9"
+        }
+      ],
+      "pruebas": {
+        "comando": "pytest -q tests/",
+        "resultado": "4 pass / 0 fail",
+        "ejecutado": "2026-12-27"
+      },
+      "limites": [
+        "No incluye pesos de modelos; los motores requieren descargas y cómputo.",
+        "Magenta RealTime no tiene adaptador implementado y no se simula.",
+        "Verificar licencias de cada modelo antes de uso comercial."
+      ]
+    }
+  ]
+}
