@@ -29,4 +29,7 @@ def test_manifest_stable_and_commit_pinned():
     a=build_manifest("r","https://github.com/o/r.git","a"*40,{"b":digest_b,"a":digest_a})
     b=build_manifest("r","https://github.com/o/r.git","a"*40,{"a":digest_a,"b":digest_b})
     assert a==b
-    with pytest.raises(ValueError): build_manifest("r","url","main",{})
+    with pytest.raises(PermissionError):
+        build_manifest("r","url","a"*40,{})
+    with pytest.raises(ValueError, match="COMMIT_NOT_PINNED"):
+        build_manifest("r","https://github.com/o/r.git","main",{})
