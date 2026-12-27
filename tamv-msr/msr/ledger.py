@@ -6,7 +6,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import crypto, rules
+from . import commit, crypto, rules
 from .codec import Rejected, canonical, hobj, loads
 
 SCHEMA = """
@@ -31,6 +31,7 @@ class Replayer:
     def __init__(self, genesis: dict):
         self.state = rules.State(genesis)
         self.node_public = genesis["node_public"]
+        self.validators = commit.validators_of(genesis)
         self.seq, self.head, self.ts = 0, self.state.chain, genesis["created"]
         self.history: dict[str, list[int]] = {}  # célula -> seq que la tocaron
         self.sealed: dict[str, tuple[str, str]] = {}  # entry_hash -> (época, federación)
@@ -57,15 +58,20 @@ class Replayer:
         self.seq, self.head, self.ts = entry["seq"], entry["entry_hash"], entry["ts"]
 
     def replay(self, entry: dict):
+        bft = bool(self.validators)
         rules.fields(entry, {"seq": int, "ts": int, "prev": str, "tx": dict, "tx_hash": str,
-                             "delta_hash": str, "entry_hash": str, "node_signature": dict})
+                             "delta_hash": str, "entry_hash": str,
+                             **({"commit": dict} if bft else {"node_signature": dict})})
         rules.need(entry["seq"] == self.seq + 1, "CHAIN_GAP", f"seq {entry['seq']}")
         rules.need(entry["prev"] == self.head, "CHAIN_BROKEN", f"seq {entry['seq']}")
         rules.need(entry["ts"] >= self.ts, "CHAIN_TIME", f"seq {entry['seq']}")
         expected, changes, federation = self.prepare(entry["tx"], entry["ts"])
         for key in ("tx_hash", "delta_hash", "entry_hash"):
             rules.need(expected[key] == entry[key], "CHAIN_TAMPERED", f"{key} seq {entry['seq']}")
-        crypto.verify(self.node_public, "entry", entry["entry_hash"], entry["node_signature"])
+        if bft:  # red BFT: la finalidad la da el certificado de >2/3 de validadores
+            commit.verify_commit(self.state.genesis, self.state.chain, entry)
+        else:
+            crypto.verify(self.node_public, "entry", entry["entry_hash"], entry["node_signature"])
         self.advance(entry, changes, federation)
 
 
@@ -121,6 +127,8 @@ class Ledger:
 
     def submit(self, tx: dict) -> dict:
         rules.need(not self.replica, "READ_ONLY_REPLICA", "envía las transacciones al líder")
+        rules.need(not self.core.validators, "USE_CONSENSUS",
+                   "esta red es BFT: las entradas las confirman los validadores")
         with self.lock:
             canonical(tx)
             entry, changes, federation = self.core.prepare(tx, self._now())
@@ -130,6 +138,44 @@ class Ledger:
             self.core.advance(entry, changes, federation)
             return {"seq": entry["seq"], "tx_hash": entry["tx_hash"],
                     "entry_hash": entry["entry_hash"], "status": "APPROVED"}
+
+    def _reload(self):
+        self.core = Replayer(self.genesis)
+        for (data,) in self.db.execute("SELECT data FROM entries ORDER BY seq"):
+            self.core.replay(loads(data))
+
+    def submit_many(self, txs: list) -> list:
+        """Lote: una sola escritura durable (un fsync) para todo el grupo. Cada
+        transacción se valida por separado; las inválidas se informan y no afectan al resto."""
+        rules.need(not self.replica, "READ_ONLY_REPLICA", "envía las transacciones al líder")
+        rules.need(not self.core.validators, "USE_CONSENSUS",
+                   "esta red es BFT: las entradas las confirman los validadores")
+        rules.need(1 <= len(txs) <= 1000, "BAD_SCHEMA", "1 a 1000 transacciones por lote")
+        results = []
+        with self.lock:
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                ts = self._now()
+                for tx in txs:
+                    try:
+                        canonical(tx)
+                        entry, changes, federation = self.core.prepare(tx, ts)
+                    except Rejected as error:
+                        results.append({"status": "REJECTED", "code": error.code,
+                                        "detail": error.detail})
+                        continue
+                    entry["node_signature"] = self.key.sign("entry", entry["entry_hash"])
+                    self.db.execute("INSERT INTO entries VALUES(?,?,?)",
+                                    (entry["seq"], entry["entry_hash"], canonical(entry).decode()))
+                    self.core.advance(entry, changes, federation)
+                    results.append({"seq": entry["seq"], "tx_hash": entry["tx_hash"],
+                                    "entry_hash": entry["entry_hash"], "status": "APPROVED"})
+                self.db.execute("COMMIT")
+            except BaseException:
+                self.db.execute("ROLLBACK")
+                self._reload()  # la memoria vuelve a coincidir con lo que quedó en disco
+                raise
+        return results
 
     def simulate(self, tx: dict) -> dict:
         with self.lock:

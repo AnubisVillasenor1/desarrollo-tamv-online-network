@@ -27,7 +27,7 @@ def load_key(path):
     return Keypair.load(path, passphrase())
 
 
-def init_network(data_dir, network="tamv-msr-pilot", plaintext=False):
+def init_network(data_dir, network="tamv-msr-pilot", plaintext=False, validators=0):
     data, keys_dir = Path(data_dir), Path(data_dir) / "keys"
     if (data / "genesis.json").exists():
         raise Rejected("ALREADY_INITIALIZED", str(data))
@@ -39,6 +39,12 @@ def init_network(data_dir, network="tamv-msr-pilot", plaintext=False):
     for name, key in keys.items():
         key.save(keys_dir / f"{name}.key", secret)
     dids = {name: key.did for name, key in keys.items()}
+    if validators:  # red BFT: n = 3f + 1 validadores (mínimo 4)
+        if validators < 4:
+            raise Rejected("BAD_VALIDATORS", "se necesitan al menos 4 validadores (3f+1, f>=1)")
+        vkeys = {f"validator-{i}": Keypair.generate() for i in range(1, validators + 1)}
+        for name, key in vkeys.items():
+            key.save(keys_dir / f"{name}.key", secret)
 
     def group(prefix, threshold):
         return {"members": [d for n, d in dids.items() if n.startswith(prefix)],
@@ -50,6 +56,7 @@ def init_network(data_dir, network="tamv-msr-pilot", plaintext=False):
                    "currencies": ["MXN", "USD", "EUR"]},
         "fenix_cell": "cell-fondo-fenix", "infra_cell": "cell-infraestructura",
         "node_public": keys["node"].public,
+        **({"validators": [k.public for k in vkeys.values()]} if validators else {}),
         "identities": [k.public for n, k in keys.items() if n != "node"],
         "roles": {"council": group("council", 2), "guardians": group("guardian", 1),
                   "witnesses": group("witness", 2), "evaluators": group("evaluator", 1),
@@ -147,6 +154,11 @@ def build_parser():
     p.add_argument("--data", default="data")
     p.add_argument("--network", default="tamv-msr-pilot")
     p.add_argument("--insecure-plaintext-keys", action="store_true")
+    p.add_argument("--validators", type=int, default=0,
+                   help="red BFT con N validadores (mínimo 4); 0 = un solo secuenciador")
+    p = cmd("anchor", "exportar la declaración de ancla de una época para publicarla")
+    p.add_argument("--data", default="data")
+    p.add_argument("--epoch", type=int, required=True)
     p = cmd("serve", "arrancar el nodo")
     p.add_argument("--data", default="data")
     p.add_argument("--host", default="127.0.0.1")
@@ -240,7 +252,7 @@ def sha3_512_file(path):
 
 def run(args):
     if args.cmd == "init":
-        chain = init_network(args.data, args.network, args.insecure_plaintext_keys)
+        chain = init_network(args.data, args.network, args.insecure_plaintext_keys, args.validators)
         return {"initialized": args.data, "chain": chain,
                 "next": "saca las claves de gobierno del servidor (todo salvo keys/node.key)"}
     if args.cmd == "keygen":
@@ -262,6 +274,14 @@ def run(args):
         print(f"MSR chain={ledger.state.chain} seq={ledger.core.seq}", flush=True)
         uvicorn.run(create_app(ledger), host=args.host, port=args.port, log_level="warning")
         return None
+    if args.cmd == "anchor":
+        from .anchor import export_anchor
+        from .ledger import Ledger
+        ledger = Ledger(args.data, None)  # solo lectura: no hace falta la clave del nodo
+        try:
+            return export_anchor(ledger, args.epoch)
+        finally:
+            ledger.close()
     if args.cmd == "verify":
         genesis = loads((Path(args.data) / "genesis.json").read_bytes())
         return audit(genesis, local_entries(args.data))
