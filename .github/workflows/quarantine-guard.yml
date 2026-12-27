@@ -28,14 +28,14 @@ jobs:
         id: owner-review
         if: github.event_name == 'pull_request'
         env:
-          GH_TOKEN: \${{ github.token }}
-          PR_NUMBER: \${{ github.event.pull_request.number }}
-          OWNER_LOGIN: \${{ github.repository_owner }}
-          PR_HEAD_SHA: \${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          OWNER_LOGIN: ${{ github.repository_owner }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
           set -euo pipefail
-          gh api --paginate --slurp "repos/\${GITHUB_REPOSITORY}/pulls/\${PR_NUMBER}/reviews" > "$RUNNER_TEMP/tamv-pr-reviews.json"
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews" > "$RUNNER_TEMP/tamv-pr-reviews.json"
           if node - "$RUNNER_TEMP/tamv-pr-reviews.json" <<'NODE'
           const fs = require("node:fs");
           const payload = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
@@ -58,23 +58,23 @@ jobs:
       - name: Evaluate change quarantine policy
         shell: bash
         env:
-          OWNER_APPROVED: \${{ steps.owner-review.outputs.approved || 'false' }}
-          EVENT_NAME: \${{ github.event_name }}
-          PR_BASE_SHA: \${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: \${{ github.event.pull_request.head.sha }}
-          EVENT_BEFORE: \${{ github.event.before }}
-          EVENT_SHA: \${{ github.sha }}
+          OWNER_APPROVED: ${{ steps.owner-review.outputs.approved || 'false' }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          EVENT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "pull_request" ]; then
             args=(--base "$PR_BASE_SHA" --head "$PR_HEAD_SHA")
             if [ "$OWNER_APPROVED" = "true" ]; then args+=(--owner-approved); fi
-            node scripts/quarantine-check.mjs "\${args[@]}"
+            node scripts/quarantine-check.mjs "${args[@]}"
           else
             BEFORE="$EVENT_BEFORE"
             AFTER="$EVENT_SHA"
             if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-              node scripts/quarantine-check.mjs --range "\${AFTER}~1..\${AFTER}"
+              node scripts/quarantine-check.mjs --range "${AFTER}~1..${AFTER}"
             else
               node scripts/quarantine-check.mjs --base "$BEFORE" --head "$AFTER"
             fi
