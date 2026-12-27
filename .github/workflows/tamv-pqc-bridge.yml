@@ -26,11 +26,33 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --no-cache-dir -r requirements.txt
-      - name: Run unit and integration contract tests
+      - name: Compile bridge Python modules
         working-directory: security/pqc-bridge
-        run: |
-          .venv/bin/python -m compileall -q src tests
-          .venv/bin/python -m pytest tests -q
+        run: .venv/bin/python -m compileall -q src tests
+      - name: Test ingestion, quarantine and manifest validation
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_bridge.py -q
+      - name: Test hybrid envelope and fail-closed behavior
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_envelope.py -q
+      - name: Test protected research API
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_api.py -q
+      - name: Test preflight and production denial
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_preflight.py -q
+      - name: Test proposal scanning and redaction
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_proposal_scan.py -q
+      - name: Test durable local replay store
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_replay_store.py -q
+      - name: Test safe local API launcher
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_run_api.py -q
+      - name: Run complete bridge regression suite
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests -q
       - name: Verify laboratory preflight and enforced production denial
         working-directory: security/pqc-bridge
         run: |
