@@ -154,6 +154,11 @@ jobs:
         run: python -m pip install --disable-pip-version-check "pytest>=8,<9"
       - name: Run GovCard tests
         run: python -m pytest govcard_unified -q
+      - name: FIND SKILLS Ω static audit and governance tests
+        run: |
+          python -m unittest discover -s tools/find-skills-omega/tests -v
+          python tools/find-skills-omega/scripts/audit_skill.py tools/find-skills-omega --json /tmp/find-skills-audit.json
+          python -c "import json; r=json.load(open('/tmp/find-skills-audit.json')); assert r['status'] != 'BLOCKED', r['findings']; print(r['status'], r['summary']['filesHashed'], r['summary']['findingsBySeverity'])"
       - name: Run Isabella foundation-core and TPG/Native ML governance tests
         env:
           PYTHONPATH: isabella-foundation-core

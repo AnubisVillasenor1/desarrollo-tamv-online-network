@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "policyId": "TAMV-CROWN-FIND-SKILLS-OMEGA",
+  "mode": "default-deny",
+  "executeCandidateCodeDuringAudit": false,
+  "followSymlinks": false,
+  "requireSkillManifest": true,
+  "requireSourceInventorySha256": true,
+  "maxFiles": 5000,
+  "maxFileBytes": 2097152,
+  "maxTotalBytes": 52428800,
+  "rejectRiskLevels": ["HIGH", "CRITICAL"],
+  "requireHumanReviewFor": ["MODERATE"],
+  "requireSignedApprovalFor": ["install", "update"],
+  "approval": {
+    "algorithm": "HMAC-SHA256",
+    "secretEnvironmentVariable": "TAMV_CROWN_SKILL_APPROVAL_SECRET",
+    "maxLifetimeSeconds": 86400,
+    "bindTo": ["action", "targetPath", "sourceInventorySha256", "approvedBy", "expiresAt", "nonce"]
+  },
+  "sourcePolicy": {
+    "installationInput": "local-audited-directory-only",
+    "remoteFetchDuringInstall": false,
+    "automaticNpx": false,
+    "shellExecution": false
+  },
+  "audit": {
+    "emitSecretValues": false,
+    "recordFileSha256": true,
+    "recordInventoryDigest": true,
+    "reportStaticScanLimitations": true
+  }
+}
