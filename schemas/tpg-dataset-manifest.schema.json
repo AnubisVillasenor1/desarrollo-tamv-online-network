@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tamv.online/schemas/tpg-dataset-manifest-v1.json",
+  "title": "TAMV Provenance Genome Dataset Manifest",
+  "description": "Structural validation for a TAMV dataset manifest. Consent, digest, signature, license and external evidence must also be verified by application code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset_id", "created_at_utc", "source_uri", "source_system", "license", "federation_scope", "record_count", "content_digest", "validation_state"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "dataset_id": {"type": "string", "minLength": 1, "maxLength": 180, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+    "created_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "source_uri": {"type": "string", "format": "uri", "minLength": 1},
+    "source_system": {"type": "string", "minLength": 1, "maxLength": 180},
+    "source_record_id": {"type": ["string", "null"], "maxLength": 512},
+    "source_version": {"type": ["string", "null"], "maxLength": 256},
+    "license": {"type": "string", "minLength": 1, "maxLength": 128, "description": "SPDX identifier or an explicitly documented TAMV license statement; do not treat TAMV-SOVEREIGN-OWNED as an SPDX identifier."},
+    "federation_scope": {"type": "string", "enum": ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "SHARED"]},
+    "record_count": {"type": "integer", "minimum": 0},
+    "content_digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "value"],
+      "properties": {
+        "algorithm": {"type": "string", "enum": ["sha-256", "sha3-512"]},
+        "value": {"type": "string", "pattern": "^(?:[a-fA-F0-9]{64}|[a-fA-F0-9]{128})$"}
+      },
+      "allOf": [
+        {"if": {"properties": {"algorithm": {"const": "sha-256"}}, "required": ["algorithm"]}, "then": {"properties": {"value": {"pattern": "^[a-fA-F0-9]{64}$"}}},
+        {"if": {"properties": {"algorithm": {"const": "sha3-512"}}, "required": ["algorithm"]}, "then": {"properties": {"value": {"pattern": "^[a-fA-F0-9]{128}$"}}}
+      ]
+    },
+    "consent": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["status", "purpose", "consent_ref"],
+      "properties": {
+        "status": {"type": "string", "enum": ["verified", "not_required", "unknown", "revoked"]},
+        "purpose": {"type": "string", "minLength": 1, "maxLength": 256},
+        "consent_ref": {"type": ["string", "null"], "maxLength": 512},
+        "verified_by": {"type": ["string", "null"], "maxLength": 256},
+        "evidence_digest": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"}
+      }
+    },
+    "signature": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["algorithm", "key_id", "value"],
+      "properties": {
+        "algorithm": {"type": "string", "enum": ["Ed25519"]},
+        "key_id": {"type": "string", "minLength": 1, "maxLength": 256},
+        "value": {"type": "string", "minLength": 1},
+        "signed_digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+      }
+    },
+    "validation_state": {"type": "string", "enum": ["unreviewed", "schema_valid", "source_verified", "approved", "rejected"]},
+    "validation_evidence_uri": {"type": ["string", "null"], "format": "uri"},
+    "notes": {"type": ["string", "null"], "maxLength": 2000}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"consent": {"type": "object"}}, "required": ["consent"]},
+      "then": {"properties": {"consent": {"properties": {"status": {"const": "verified"}, "consent_ref": {"type": "string", "minLength": 1}, "verified_by": {"type": "string", "minLength": 1}, "evidence_digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}}, "required": ["status", "consent_ref", "verified_by", "evidence_digest"]}}}
+    }
+  ]
+}
