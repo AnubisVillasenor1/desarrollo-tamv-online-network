@@ -21,7 +21,8 @@ test("bridge credentials and allowed hosts are server-only example entries", () 
   for (const key of ["TAMV_PQC_BRIDGE_URL", "TAMV_PQC_BRIDGE_API_TOKEN", "TAMV_PQC_BRIDGE_ALLOWED_HOSTS"]) {
     assert.match(envExample, new RegExp("^" + key + "=", "m"));
   }
-  assert.doesNotMatch(envExample, /^NEXT_PUBLIC_TAMV_PQC_BRIDGE_API_TOKEN=/m);
+  const forbiddenClientTokenName = "NEXT_PUBLIC_" + "TAMV_PQC_BRIDGE_API_TOKEN";
+  assert.doesNotMatch(envExample, new RegExp("^" + forbiddenClientTokenName + "=", "m"));
 });
 
 test("API never accepts client-supplied source URL and always blocks production readiness", () => {
