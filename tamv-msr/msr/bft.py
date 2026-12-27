@@ -83,11 +83,25 @@ class Validator:
         return self.drain()
 
     # --- mensajes ------------------------------------------------------------------
+    MAX_MEMPOOL = 5000
+
     def _on_tx(self, msg):
         tx = msg["tx"]
         tx_hash = hobj("tx", tx["body"])
-        if tx_hash not in self.mempool:
-            self.mempool[tx_hash] = tx
+        if tx_hash in self.mempool:
+            return
+        commit.need(len(self.mempool) < self.MAX_MEMPOOL, "MEMPOOL_FULL")
+        with self.ledger.lock:  # solo entra lo que hoy sería válido: firmas, nonce y reglas
+            self.ledger.core.prepare(tx, max(int(self.clock()), self.ledger.core.ts))
+        self.mempool[tx_hash] = tx
+
+    def gossip_state(self):
+        """Mis propuestas y votos de esta altura, para reenviarlos: sin esto, un mensaje
+        perdido (par caído, red cortada) dejaría a un nodo sin enterarse de la ronda."""
+        mine = [m for m in self.proposals.values() if m["from"] == self.key.did]
+        for slot in self.votes.values():
+            mine += [v for did, v in slot.items() if did == self.key.did]
+        return mine
 
     def _sign_vote(self, kind, round_, value):
         body = commit.vote_body(self.chain, self.height, round_, kind, value)

@@ -156,6 +156,13 @@ def build_parser():
     p.add_argument("--insecure-plaintext-keys", action="store_true")
     p.add_argument("--validators", type=int, default=0,
                    help="red BFT con N validadores (mínimo 4); 0 = un solo secuenciador")
+    p = cmd("validator", "arrancar un validador de una red BFT (HTTP entre validadores)")
+    p.add_argument("--data", default="data")
+    p.add_argument("--key", required=True, help="archivo .key del validador")
+    p.add_argument("--peers", required=True,
+                   help='JSON {"<did validador>": "https://host:puerto", ...} o @archivo.json')
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8787)
     p = cmd("anchor", "exportar la declaración de ancla de una época para publicarla")
     p.add_argument("--data", default="data")
     p.add_argument("--epoch", type=int, required=True)
@@ -273,6 +280,23 @@ def run(args):
         ledger = Ledger(args.data, key)
         print(f"MSR chain={ledger.state.chain} seq={ledger.core.seq}", flush=True)
         uvicorn.run(create_app(ledger), host=args.host, port=args.port, log_level="warning")
+        return None
+    if args.cmd == "validator":
+        import uvicorn
+
+        from .ledger import Ledger
+        from .netbft import BftNode, create_app
+        raw = args.peers
+        peers = loads(Path(raw[1:]).read_bytes() if raw.startswith("@") else raw.encode())
+        ledger = Ledger(args.data, None)
+        node = BftNode(ledger, load_key(args.key), peers)
+        node.start()
+        print(f"VALIDATOR chain={ledger.state.chain} seq={ledger.core.seq} "
+              f"n={node.v.n} quorum={node.v.q}", flush=True)
+        try:
+            uvicorn.run(create_app(node), host=args.host, port=args.port, log_level="warning")
+        finally:
+            node.close()
         return None
     if args.cmd == "anchor":
         from .anchor import export_anchor
