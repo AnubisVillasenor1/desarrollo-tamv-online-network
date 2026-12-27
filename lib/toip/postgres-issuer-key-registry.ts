@@ -51,8 +51,13 @@ async function authorized(verify: VerifyF1Authorization, input: ToipF1Authorizat
  * the security model; this module deliberately does not invent F1 credentials.
  */
 export class PostgresToipIssuerKeyRegistry {
-  constructor(private readonly pool: Pool, private readonly verifyF1Authorization: VerifyF1Authorization) {
+  private readonly pool: Pool;
+  private readonly verifyF1Authorization: VerifyF1Authorization;
+
+  constructor(pool: Pool, verifyF1Authorization: VerifyF1Authorization) {
     if (typeof verifyF1Authorization !== "function") throw new TypeError("A trusted F1 authorization verifier is required");
+    this.pool = pool;
+    this.verifyF1Authorization = verifyF1Authorization;
   }
 
   async bindInitialKey(input: { issuer: string; publicKeyDerBase64: string; keyFingerprint: string; f1Authorization: string }): Promise<ToipIssuerKey> {

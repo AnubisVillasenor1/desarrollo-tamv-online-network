@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, diffieHellman, generateKeyPairSync, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createPrivateKey, createPublicKey, diffieHellman, generateKeyPairSync, randomBytes } from "node:crypto";
 
 /**
  * Sobre híbrido con ranura poscuántica honesta.
@@ -31,7 +31,7 @@ export function hybridSeal(recipientPublicKeyPem: string, plaintext: string, opt
     throw new Error(`PQC_REQUIRED_BUT_GATED: ${availability.blockedBy.join("; ")}`);
   }
   const ephemeral = generateKeyPairSync("x25519");
-  const shared = diffieHellman({ privateKey: ephemeral.privateKey, publicKey: recipientPublicKeyPem as never });
+  const shared = diffieHellman({ privateKey: ephemeral.privateKey, publicKey: createPublicKey(recipientPublicKeyPem) });
   const key = createHash("sha256").update(shared).digest();
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -45,7 +45,7 @@ export function hybridSeal(recipientPublicKeyPem: string, plaintext: string, opt
 }
 export function hybridOpen(recipientPrivateKeyPem: string, envelope: HybridEnvelope): string {
   if (envelope.version !== 1 || envelope.kem !== "x25519") throw new Error("sobre no soportado");
-  const shared = diffieHellman({ privateKey: recipientPrivateKeyPem as never, publicKey: envelope.ephemeralPublicKey as never });
+  const shared = diffieHellman({ privateKey: createPrivateKey(recipientPrivateKeyPem), publicKey: createPublicKey(envelope.ephemeralPublicKey) });
   const key = createHash("sha256").update(shared).digest();
   const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(envelope.iv, "base64url"));
   decipher.setAuthTag(Buffer.from(envelope.authTag, "base64url"));

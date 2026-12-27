@@ -1501,6 +1501,46 @@ paths:
               schema: {type: string}
         "404":
           description: Attachment not found, malformed identifier, or its content is not visible.
+  /api/public/atlas-cognitivo:
+    get:
+      operationId: getPublicAtlasCognitivo
+      summary: Validated hypergraph of the TAMV Cognitive Atlas with bounded reachability
+      description: >-
+        Returns the validated Cognitive Atlas hypergraph, its structural summary
+        and the set of nodes reachable from the optional `from` node. Fails closed
+        with 503 when the hypergraph does not pass its own validation.
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+      responses:
+        "200":
+          description: Atlas hypergraph, summary and optional reachability set.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "503":
+          description: The hypergraph did not pass validation (fail-closed).
+  /api/push/status:
+    get:
+      operationId: getPushGateStatus
+      summary: Fail-closed web push readiness status without reading secrets
+      description: >-
+        Reports whether web push (VAPID) is configured and enabled. Absent
+        configuration keeps the gate closed; no secret values are returned.
+      responses:
+        "200":
+          description: Push gate status.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
   /api/public/knowledge-cells:
     get:
       operationId: getPublicKnowledgeCells
