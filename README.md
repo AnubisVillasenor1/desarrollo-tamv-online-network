@@ -112,12 +112,12 @@ Ese comando debe terminar con código distinto de cero y una decisión **DENY**.
 
 ### API local
 
-Desde la raíz del repositorio:
+Desde la raíz del repositorio, copia la plantilla a un archivo local ignorado y edita el token y las rutas. El lanzador lee únicamente asignaciones KEY=VALUE; no ejecuta shell ni expande comandos:
 
 ~~~bash
-python -m pip install -r security/pqc-bridge/requirements.txt
-export TAMV_PQC_API_ENABLED=false
-export TAMV_PQC_API_TOKEN=replace-with-at-least-32-random-characters
+cp security/pqc-bridge/.env.example security/pqc-bridge/.env
+chmod 600 security/pqc-bridge/.env
+# Editar .env: generar un token real y mantener TAMV_PQC_API_ENABLED=false hasta probarlo.
 pnpm pqc:bridge:api
 ~~~
 

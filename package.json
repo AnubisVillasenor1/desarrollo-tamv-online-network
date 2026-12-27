@@ -119,7 +119,7 @@
     "pqc:bridge:preflight:production": "python security/pqc-bridge/src/preflight.py --mode production",
     "pqc:bridge:inventory": "python security/pqc-bridge/src/pqc_inventory.py --root .",
     "pqc:bridge:proposal-scan": "python security/pqc-bridge/src/proposal_scan.py",
-    "pqc:bridge:api": "python -m uvicorn api:app --app-dir security/pqc-bridge/src --host 127.0.0.1 --port 8765",
+    "pqc:bridge:api": "python security/pqc-bridge/src/run_api.py",
     "pqc:bridge:docker-test": "docker compose -f security/pqc-bridge/docker-compose.yml --profile test run --build --rm pqc-bridge-tests"
   },
   "dependencies": {

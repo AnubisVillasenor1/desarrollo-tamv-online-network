@@ -10,7 +10,6 @@ import hmac
 import json
 import os
 import re
-import secrets
 import threading
 import time
 import uuid
@@ -90,7 +89,7 @@ def _rate_limit(key: str, limit: int = 30, window: float = 60.0) -> None:
         _rate[key] = active
 
 def _audit(event: dict[str, Any]) -> None:
-    path = _safe_path_env("TAMV_PQC_AUDIT_FILE", "/data/audit/events.jsonl")
+    path = _safe_path_env("TAMV_PQC_AUDIT_FILE", str(_base_dir() / "var" / "audit" / "events.jsonl"))
     absolute = Path(os.path.abspath(str(path)))
     for candidate in (absolute, *absolute.parents):
         if candidate.exists() and candidate.is_symlink():
@@ -184,8 +183,8 @@ def status(_principal: str = Depends(_authorize)):
     except HTTPException:
         allowlist_count, allowlist_ok = 0, False
     try:
-        vault = _safe_path_env("TAMV_PQC_VAULT_DIR", "/data/vault")
-        manifests = _safe_path_env("TAMV_PQC_MANIFEST_DIR", "/data/manifests")
+        vault = _safe_path_env("TAMV_PQC_VAULT_DIR", str(_base_dir() / "var" / "vault"))
+        manifests = _safe_path_env("TAMV_PQC_MANIFEST_DIR", str(_base_dir() / "var" / "manifests"))
         storage_ok = vault.is_dir() and manifests.is_dir()
     except HTTPException:
         storage_ok = False
@@ -247,8 +246,8 @@ def ingest_allowlisted(request: IngestRequest, principal: str = Depends(_authori
         _audit({"operation": "ingest", "decision": "DENY", "reason": "EXPECTED_COMMIT_MISMATCH", "repoId": request.repo_id})
         raise HTTPException(status_code=409, detail={"code": "EXPECTED_COMMIT_MISMATCH"})
     _audit({"operation": "ingest", "decision": "STARTED", "repoId": request.repo_id, "commitSha": source["commit"], "principalFingerprint": principal})
-    vault = _safe_path_env("TAMV_PQC_VAULT_DIR", "/data/vault")
-    manifests_dir = _safe_path_env("TAMV_PQC_MANIFEST_DIR", "/data/manifests")
+    vault = _safe_path_env("TAMV_PQC_VAULT_DIR", str(_base_dir() / "var" / "vault"))
+    manifests_dir = _safe_path_env("TAMV_PQC_MANIFEST_DIR", str(_base_dir() / "var" / "manifests"))
     vault.mkdir(parents=True, exist_ok=True, mode=0o700)
     manifests_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     dirname = f"{request.repo_id}-{source['commit'][:12]}"

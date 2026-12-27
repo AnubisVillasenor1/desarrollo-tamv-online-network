@@ -76,3 +76,6 @@ data/security/haal-journal.jsonl
 
 # ISRK runtime local audit
 data/isrk/
+
+# Local research bridge state; vault/manifests/audit must never be committed
+/security/pqc-bridge/var/
