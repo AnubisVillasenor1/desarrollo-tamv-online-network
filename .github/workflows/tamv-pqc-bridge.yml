@@ -26,6 +26,24 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --no-cache-dir -r requirements.txt
-      - name: Run tests
+      - name: Run unit and integration contract tests
         working-directory: security/pqc-bridge
-        run: .venv/bin/python -m pytest tests -q
+        run: |
+          .venv/bin/python -m compileall -q src tests
+          .venv/bin/python -m pytest tests -q
+      - name: Verify laboratory preflight and enforced production denial
+        working-directory: security/pqc-bridge
+        run: |
+          .venv/bin/python src/preflight.py --mode lab --json > /tmp/tamv-pqc-lab-preflight.json
+          .venv/bin/python -c "import json; d=json.load(open('/tmp/tamv-pqc-lab-preflight.json')); assert d['status']=='LAB_READY', d; assert d['productionReady'] is False"
+          set +e
+          .venv/bin/python src/preflight.py --mode production --json > /tmp/tamv-pqc-production-preflight.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          .venv/bin/python -c "import json; d=json.load(open('/tmp/tamv-pqc-production-preflight.json')); assert d['status']=='DENY', d; assert d['productionOperationsEnabled'] is False; assert 'PRODUCTION_BACKEND_NOT_IMPLEMENTED' in d['blockers']"
+      - name: Produce bounded crypto migration candidate inventory
+        working-directory: .
+        run: |
+          python3 security/pqc-bridge/src/pqc_inventory.py --root security/pqc-bridge --output /tmp/tamv-pqc-candidate-inventory.json
+          python3 -c "import json; d=json.load(open('/tmp/tamv-pqc-candidate-inventory.json')); assert d['status']=='CANDIDATE_INVENTORY_REQUIRES_REVIEW'; print(d['summary'])"
