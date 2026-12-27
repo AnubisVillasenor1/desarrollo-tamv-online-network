@@ -491,3 +491,25 @@ def test_client_refuses_to_sign_for_another_chain(world):
     client = Client("http://127.0.0.1:1", "a" * 64)
     client.call = lambda path, data=None: {"chain": "b" * 64}
     rejects("WRONG_CHAIN", client.build, "evidence", {}, [world.k["issuer-1"]])
+
+
+def test_submit_many_is_equivalent_to_sequential_and_isolates_failures(world):
+    # los nonces avanzan con cada entrada, así que se firman a medida
+    ledger = world.ledger
+    batch = []
+    nonce = ledger.state.tables["identities"][world.k["alice"].did]["nonce"]
+    for i in range(4):
+        body = {"chain": ledger.state.chain, "type": "create_cell", "actor": world.k["alice"].did,
+                "nonce": nonce + i, "expires": world.now + 600,
+                "payload": {"cell_id": f"lote-{i}", "federation": "F5-Operacional"}}
+        batch.append({"body": body, "signatures": [world.k["alice"].sign("tx", body)]})
+    bad = {"body": {**batch[0]["body"], "nonce": 999}, "signatures": batch[0]["signatures"]}
+    batch.insert(2, bad)  # una inválida en medio
+    results = ledger.submit_many(batch)
+    assert [r["status"] for r in results] == ["APPROVED", "APPROVED", "REJECTED", "APPROVED",
+                                              "APPROVED"]
+    head = ledger.core.head
+    world.ledger.close()
+    world.open()  # recarga desde disco: debe coincidir
+    assert world.ledger.core.head == head
+    assert all(f"lote-{i}" in world.ledger.state.tables["cells"] for i in range(4))

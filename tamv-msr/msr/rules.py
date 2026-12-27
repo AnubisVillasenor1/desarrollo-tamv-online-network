@@ -383,9 +383,64 @@ def witness_anchor(state, ctx, p):
     return [["anchors", str(p["epoch"]), anchor]], "F2-Gobierno"
 
 
+# --- ciclo de vida de claves (0.3.0) ------------------------------------------
+def rotation_body(chain: str, did: str, new_public: dict, key_version: int) -> dict:
+    """Lo que firma la CLAVE NUEVA para demostrar que la posee (prueba de posesión)."""
+    return {"chain": chain, "did": did, "new_public": new_public, "key_version": key_version}
+
+
+def _check_new_key(state, did, p):
+    identity = state.get("identities", ident(did), "UNKNOWN_IDENTITY")
+    need(not identity.get("revoked"), "IDENTITY_REVOKED", did)
+    public = fields(p["new_public"], {"ed25519": str, "mldsa65": str})
+    fields(p["possession"], {"signer": str, "ed25519": str, "mldsa65": str})
+    new_did = crypto.did_of_safe(public)
+    need(p["possession"]["signer"] == new_did, "BAD_SIGNATURE", "la posesión la firma la clave nueva")
+    used = [identity["public"], *identity.get("key_history", [])]
+    need(public not in used, "KEY_REUSED", "esa clave ya se usó para esta identidad")
+    need(new_did not in state.tables["identities"], "KEY_IN_USE", "otra identidad usa esa clave")
+    version = identity.get("key_version", 0)
+    crypto.verify(public, "rotate", rotation_body(state.chain, did, public, version),
+                  p["possession"])
+    return {**identity, "public": public, "key_version": version + 1,
+            "key_history": [*identity.get("key_history", []), identity["public"]]}
+
+
+def rotate_key(state, ctx, p):
+    """La identidad (mismo DID, mismos roles) cambia a una clave nueva. Firma la clave
+    vigente y la nueva demuestra posesión. Las firmas de la clave anterior dejan de valer."""
+    fields(p, {"new_public": dict, "possession": dict})
+    return [["identities", ctx["actor"], _check_new_key(state, ctx["actor"], p)]], "F3-Seguridad"
+
+
+def council_rekey(state, ctx, p):
+    """Recuperación: el Consejo (2 de 3) reasigna la clave de una identidad perdida o
+    comprometida, y la identidad conserva DID, roles y nonce."""
+    fields(p, {"did": str, "new_public": dict, "possession": dict, "reason": str})
+    _role(state, ctx["signers"], "council")
+    text(p["reason"])
+    return [["identities", p["did"], _check_new_key(state, p["did"], p)]], "F2-Gobierno"
+
+
+def revoke_identity(state, ctx, p):
+    """Revocación sin borrado: la identidad queda en el registro, marcada, y ya no puede
+    firmar. La pide ella misma o el Consejo (2 de 3)."""
+    fields(p, {"did": str, "reason": str})
+    identity = state.get("identities", ident(p["did"]), "UNKNOWN_IDENTITY")
+    need(not identity.get("revoked"), "NO_CHANGE", "ya estaba revocada")
+    if ctx["actor"] != p["did"]:
+        _role(state, ctx["signers"], "council")
+    text(p["reason"])
+    record = {**identity, "revoked": True, "revoked_at": ctx["ts"], "revoked_tx": ctx["tx_hash"],
+              "revoked_reason": p["reason"]}
+    changes = [["identities", p["did"], record]]
+    return changes, "F2-Gobierno"
+
+
 HANDLERS = {f.__name__: f for f in (
     register_identity, create_cell, settlement, freeze, unfreeze, reparation, evidence,
-    attest_artifact, register_edge_node, edge_sync, seal_epoch, witness_anchor)}
+    attest_artifact, register_edge_node, edge_sync, seal_epoch, witness_anchor,
+    rotate_key, council_rekey, revoke_identity)}
 
 
 def evaluate(state: State, tx: dict, ts: int, domain: str = "tx"):
@@ -408,7 +463,9 @@ def evaluate(state: State, tx: dict, ts: int, domain: str = "tx"):
             public = fields(body["payload"].get("public"), {"ed25519": str, "mldsa65": str})
             need(crypto.did_of_safe(public) == did, "DID_MISMATCH")
         else:
-            public = state.get("identities", did, "UNKNOWN_IDENTITY")["public"]
+            record = state.get("identities", did, "UNKNOWN_IDENTITY")
+            need(not record.get("revoked"), "IDENTITY_REVOKED", did)
+            public = record["public"]
         crypto.verify(public, domain, body, sig)
         signers.append(did)
     need(body["actor"] in signers, "BAD_SIGNATURE", "falta la firma del actor")

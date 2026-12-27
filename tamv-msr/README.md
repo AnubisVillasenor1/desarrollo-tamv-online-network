@@ -1,4 +1,4 @@
-# TAMV MSR · nodo 0.2.0 (registro de evidencia sin criptomonedas)
+# TAMV MSR · nodo 0.3.0 (registro de evidencia sin criptomonedas)
 
 Registro append-only, firmado y re-ejecutable. Evoluciona `MSR-HYPER-DEF-1.0` con el Manifiesto
 Oficial (evidencia antes que narrativa), la Enciclopedia TAMV (federaciones F1–F7, ID-NVIDA,
@@ -14,13 +14,14 @@ reutilización de documentación CC BY 4.0. El modelo aplicable a ventas reales 
 [`docs/legal/MONETIZATION-MODEL.md`](../docs/legal/MONETIZATION-MODEL.md) y solo cubre ventas del
 marketplace procesadas por TAMV.
 
-**Estado: piloto, un solo secuenciador.** Cualquiera puede ejecutar réplicas que re-verifican cada
-entrada y testigos que cofirman las raíces. No es consenso tolerante a fallos bizantinos y no ha
-tenido auditoría externa.
+**Estado: piloto.** Por defecto, un solo secuenciador con réplicas verificadoras y testigos. Desde
+0.3.0 existe además un **modo BFT** (`msr init --validators 4`): el protocolo de consenso está
+implementado y probado, pero **solo sobre una red simulada en un proceso**. Aún no hay transporte
+de red entre máquinas. No ha tenido auditoría externa.
 
 ## Qué hace y qué no
 
-| Capacidad | En 0.2.0 |
+| Capacidad | En 0.3.0 |
 |---|---|
 | Identidad ID-NVIDA con `kind` (person, agent, process, tool, dataset, org) | Sí: DID derivado de las claves públicas |
 | Firma híbrida Ed25519 + ML-DSA-65 (FIPS 204), ambas obligatorias | Sí |
@@ -34,8 +35,41 @@ tenido auditoría externa.
 | **Testigos**: cofirma de la raíz maestra de cada época (sustituye al anclaje público) | Sí. Umbral 2 de 3 |
 | **Réplicas verificadoras**: `msr follow` copia y re-ejecuta todo; el líder no puede colar entradas inválidas | Sí |
 | Épocas Merkle por federación, pruebas de inclusión, auditoría independiente con punto de control | Sí |
-| Consenso BFT, multi-secuenciador, ZK, PoST, AEGIS, WebSocket, OpenTelemetry | **No** |
-| Cifrado en reposo, HSM, rotación y revocación de claves | **No** (claves cifradas con AES-GCM si hay contraseña) |
+| **Rotación de claves** (`rotate_key`): mismo DID y roles, clave nueva con prueba de posesión, la anterior deja de firmar | Sí |
+| **Recuperación** (`council_rekey`, Consejo 2 de 3) y **revocación** (`revoke_identity`, propia o del Consejo), sin borrar historial | Sí |
+| **Consenso BFT** (propuesta, prevoto, precommit, bloqueo, cambio de ronda): n = 3f+1, tolera f bizantinos; la entrada es final con certificado de >2/3 de validadores | **Núcleo sí; red simulada.** No hay transporte entre máquinas ni cambio de conjunto de validadores |
+| Evidencia de equivocación (doble voto o doble propuesta) verificable por cualquiera | Sí, se detecta y guarda en el validador; **no** se registra todavía en el ledger |
+| Lotes (`submit_many`): un solo fsync por grupo, validación por transacción | Sí |
+| Divulgación selectiva con compromisos salados (`msr/disclosure.py`) | Sí. **No es conocimiento cero**: lo abierto se ve completo |
+| Declaración de ancla exportable (`msr anchor --epoch N`) para publicarla donde quieras | Sí. La publicación y el sello de tiempo externo los haces tú |
+| ZK-STARK, PoST, AEGIS, WebSocket, OpenTelemetry | **No** |
+| Cifrado en reposo, HSM, rotación de la clave del nodo y de los validadores | **No** (claves cifradas con AES-GCM si hay contraseña) |
+
+### Rendimiento medido (`python bench.py 200`, una CPU, firma híbrida, SQLite `synchronous=FULL`)
+
+| Operación | Resultado |
+|---|---|
+| Firmar transacciones (cliente) | ≈ 1 000 /s |
+| Enviar una a una | ≈ 500 /s |
+| Enviar en lote | ≈ 660 /s |
+| Re-ejecutar y verificar el ledger al arrancar | ≈ 1 020 entradas /s |
+
+El coste lo domina la verificación ML-DSA-65, no el disco: el lote mejora ≈ 30 %, no un orden de
+magnitud. Cifras de una máquina de pruebas; mídelas en la tuya. El modo BFT verifica además los
+certificados (3 de 4 firmas por entrada), así que su coste de reproducción es mayor.
+
+### Modo BFT
+
+```bash
+python -m msr init --data data --validators 4 --insecure-plaintext-keys
+pytest tests/test_bft.py     # caída, proponente mudo, equivocación, pérdida de mensajes, certificados falsos
+```
+
+Las pruebas cubren: confirmación con todos honestos, un validador caído, proponente caído (cambio de
+ronda), 2 de 4 caídos (no avanza **y no bifurca**), proponente que equivoca, doble voto, votos
+corruptos, rezagado que se pone al día con transferencia de estado verificada, certificados
+falsificados y 12 semillas aleatorias de pérdida de mensajes con la propiedad de seguridad
+«nunca dos entradas distintas en la misma altura».
 
 ### Niveles de evidencia (principio «Lo que no afirmamos»)
 
