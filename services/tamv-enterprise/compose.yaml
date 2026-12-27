@@ -1,0 +1,11 @@
+services:
+  tamv-api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      TAMV_DB: /data/tamv.db
+      TAMV_ADMIN_TOKEN: ${TAMV_ADMIN_TOKEN:?Set a secure token}
+    volumes: ["tamv-data:/data"]
+    restart: unless-stopped
+volumes:
+  tamv-data:

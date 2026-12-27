@@ -1,0 +1,88 @@
+{
+  "schema": "tamv.deepseek-archive.manifest.v1",
+  "generated_at": "2026-12-27T10:27:39.167Z",
+  "source_export": "deepseek_data-2026-12-27",
+  "counts": {
+    "sessions": 129,
+    "messages": 1258,
+    "unique_code_blocks": 2636,
+    "candidate_code_blocks": 841,
+    "held_code_blocks": 1795
+  },
+  "languages": {
+    "mermaid": 325,
+    "sql": 55,
+    "javascript": 69,
+    "text": 287,
+    "cypher": 1,
+    "json": 72,
+    "python": 818,
+    "protobuf": 1,
+    "graphql": 1,
+    "yaml": 195,
+    "bash": 211,
+    "solidity": 39,
+    "typescript": 216,
+    "jsx": 13,
+    "rust": 33,
+    "go": 9,
+    "markdown": 118,
+    "csv": 2,
+    "gantt": 10,
+    "nginx": 2,
+    "legal": 2,
+    "quantum": 1,
+    "diff": 3,
+    "csharp": 17,
+    "hcl": 3,
+    "plaintext": 13,
+    "cpp": 6,
+    "java": 2,
+    "terraform": 3,
+    "network": 1,
+    "unity": 1,
+    "http": 10,
+    "txt": 9,
+    "log": 2,
+    "semantic": 1,
+    "ini": 3,
+    "clojure": 1,
+    "html": 19,
+    "css": 8,
+    "rest": 5,
+    "dockerfile": 10,
+    "c": 2,
+    "c++": 1,
+    "env": 8,
+    "glsl": 1,
+    "signature": 1,
+    "groovy": 1,
+    "svelte": 3,
+    "tsx": 17,
+    "latex": 1,
+    "toml": 1,
+    "plantuml": 3
+  },
+  "files": [
+    {
+      "name": "sessions.index.json",
+      "bytes": 286857,
+      "sha256": "573dffaf5fa06b7830e514eeec76c8a2a48c2b059183c661f8ea4c0bbaa2eef0"
+    },
+    {
+      "name": "code-catalog.jsonl",
+      "bytes": 947397,
+      "sha256": "dccb6cb1dd933fc58728b0418e5560ec89ff99048b67204d926a7d6e3e132c04"
+    },
+    {
+      "name": "code-candidates.jsonl",
+      "bytes": 2390878,
+      "sha256": "d5ee8a408b7838c231c7fba625140502c84924de20bcc13bb2463733eae1698b"
+    },
+    {
+      "name": "sessions.digest.md",
+      "bytes": 32115,
+      "sha256": "0de2abfdc6bcb0afb6264a55c9472f2880b9edf10b5f8247a03b37bf50ca55ed"
+    }
+  ]
+}

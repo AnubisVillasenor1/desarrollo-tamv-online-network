@@ -71,6 +71,7 @@
     "deploy:verify:write": "node scripts/verify-deployment.mjs --write",
     "deploy:verify:check": "node scripts/verify-deployment.mjs --check-evidence",
     "env:check": "node scripts/check-env-example.mjs",
+    "production:secrets:check": "node --experimental-strip-types scripts/check-production-secrets.mjs",
     "presentation:build": "node --experimental-strip-types scripts/build-presentation.mjs",
     "presentation:check": "node --experimental-strip-types scripts/build-presentation.mjs --check",
     "docs:encyclopedia:check": "node --test tests/encyclopedia-native.test.mjs",
