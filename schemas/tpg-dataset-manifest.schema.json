@@ -26,41 +26,29 @@
         "value": {"type": "string", "pattern": "^(?:[a-fA-F0-9]{64}|[a-fA-F0-9]{128})$"}
       },
       "allOf": [
-        {"if": {"properties": {"algorithm": {"const": "sha-256"}}, "required": ["algorithm"]}, "then": {"properties": {"value": {"pattern": "^[a-fA-F0-9]{64}$"}}},
-        {"if": {"properties": {"algorithm": {"const": "sha3-512"}}, "required": ["algorithm"]}, "then": {"properties": {"value": {"pattern": "^[a-fA-F0-9]{128}$"}}}
-      ]
-    },
-    "consent": {
-      "type": ["object", "null"],
-      "additionalProperties": false,
-      "required": ["status", "purpose", "consent_ref"],
-      "properties": {
-        "status": {"type": "string", "enum": ["verified", "not_required", "unknown", "revoked"]},
-        "purpose": {"type": "string", "minLength": 1, "maxLength": 256},
-        "consent_ref": {"type": ["string", "null"], "maxLength": 512},
-        "verified_by": {"type": ["string", "null"], "maxLength": 256},
-        "evidence_digest": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"}
-      }
-    },
-    "signature": {
-      "type": ["object", "null"],
-      "additionalProperties": false,
-      "required": ["algorithm", "key_id", "value"],
-      "properties": {
-        "algorithm": {"type": "string", "enum": ["Ed25519"]},
-        "key_id": {"type": "string", "minLength": 1, "maxLength": 256},
-        "value": {"type": "string", "minLength": 1},
-        "signed_digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
-      }
-    },
-    "validation_state": {"type": "string", "enum": ["unreviewed", "schema_valid", "source_verified", "approved", "rejected"]},
-    "validation_evidence_uri": {"type": ["string", "null"], "format": "uri"},
-    "notes": {"type": ["string", "null"], "maxLength": 2000}
-  },
-  "allOf": [
     {
-      "if": {"properties": {"consent": {"type": "object"}}, "required": ["consent"]},
-      "then": {"properties": {"consent": {"properties": {"status": {"const": "verified"}, "consent_ref": {"type": "string", "minLength": 1}, "verified_by": {"type": "string", "minLength": 1}, "evidence_digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}}, "required": ["status", "consent_ref", "verified_by", "evidence_digest"]}}}
+      "if": {
+        "properties": {
+          "consent": {
+            "type": "object",
+            "properties": {"status": {"const": "verified"}},
+            "required": ["status"]
+          }
+        },
+        "required": ["consent"]
+      },
+      "then": {
+        "properties": {
+          "consent": {
+            "properties": {
+              "consent_ref": {"type": "string", "minLength": 1},
+              "verified_by": {"type": "string", "minLength": 1},
+              "evidence_digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+            },
+            "required": ["status", "consent_ref", "verified_by", "evidence_digest"]
+          }
+        }
+      }
     }
   ]
 }
