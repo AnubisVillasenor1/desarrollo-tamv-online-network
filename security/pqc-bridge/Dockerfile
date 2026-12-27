@@ -13,6 +13,7 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir --disable-pip-version-check -r /app/requirements.txt
 COPY src/ /app/src/
 COPY config/ /app/config/
+COPY tests/ /app/tests/
 RUN useradd --uid 10001 --create-home tamv && mkdir -p /data/vault /data/manifests /data/audit /data/replay \
  && chown -R 10001:10001 /data /app
 USER 10001:10001

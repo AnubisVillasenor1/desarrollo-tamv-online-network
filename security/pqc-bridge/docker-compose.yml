@@ -14,14 +14,12 @@ services:
       TAMV_PQC_VAULT_DIR: /data/vault
       TAMV_PQC_MANIFEST_DIR: /data/manifests
       TAMV_PQC_AUDIT_FILE: /data/audit/events.jsonl
-      TAMV_PQC_REPLAY_DB: /data/replay/replay.sqlite3
       TAMV_PQC_PROPOSAL_ALLOWED_DOMAINS: ${TAMV_PQC_PROPOSAL_ALLOWED_DOMAINS:-}
     volumes:
       - ./config/repositories.json:/app/config/repositories.json:ro
       - pqc-vault:/data/vault
       - pqc-manifests:/data/manifests
       - pqc-audit:/data/audit
-      - pqc-replay:/data/replay
     read_only: true
     tmpfs:
       - /tmp:size=256m,noexec,nosuid,nodev
@@ -53,4 +51,3 @@ volumes:
   pqc-vault:
   pqc-manifests:
   pqc-audit:
-  pqc-replay:

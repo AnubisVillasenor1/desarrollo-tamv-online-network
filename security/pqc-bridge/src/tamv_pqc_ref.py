@@ -37,12 +37,14 @@ class CounterStore(Protocol):
     def advance(self, src_federation: str, dst_federation: str, counter: int) -> None: ...
 
 def _assert_lab_mode() -> None:
-    mode = os.environ.get("TAMV_PQC_MODE")
-    if mode is None:
-        mode = "production" if (
-            os.environ.get("NODE_ENV", "").lower() == "production"
-            or os.environ.get("TAMV_RUNTIME_ENV", "").lower() in {"production", "staging"}
-        ) else "lab"
+    # Production indicators override the explicit lab/test flag; setting TAMV_PQC_MODE
+    # must never be sufficient to enable ephemeral private keys in production.
+    if (
+        os.environ.get("NODE_ENV", "").strip().lower() == "production"
+        or os.environ.get("TAMV_RUNTIME_ENV", "").strip().lower() in {"production", "staging"}
+    ):
+        raise RuntimeError("PQC_PRODUCTION_BACKEND_UNAVAILABLE")
+    mode = os.environ.get("TAMV_PQC_MODE", "lab").strip().lower()
     if mode not in {"lab", "test"}:
         raise RuntimeError("PQC_PRODUCTION_BACKEND_UNAVAILABLE")
 
