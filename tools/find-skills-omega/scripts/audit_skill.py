@@ -23,7 +23,7 @@ SKIP_DIRS = {
 }
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 FRONTMATTER_PATTERN = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|\Z)", re.DOTALL)
-REMOTE_PIPE = re.compile(r"\b(?:cu" + "rl|wge" + "t)\b[^\n]{0,300}\|\s*(?:ba" + "sh|sh)\b", re.IGNORECASE)
+REMOTE_PIPE = re.compile(r"\b(?:cu" + "rl|wge" + "t)\b[^\n]{0,300}\\|\\s*(?:ba" + "sh|sh)\b", re.IGNORECASE)
 DESTRUCTIVE = re.compile(r"\b(?:" + r"rm\s+-rf(?:\s|$)" + "|" + r"mkfs(?:\.[A-Za-z0-9]+)?" + "|" + r"dd\s+if=" + r")", re.IGNORECASE)
 PRIVILEGE = re.compile(r"\b(?:sudo\s+|runas\s+|chmod\s+777\b|setcap\s+)", re.IGNORECASE)
 UNSAFE_INSTALL = re.compile(r"\b(?:npm\s+install\s+-g|pip\s+install\s+--break-system-packages|npx\s+skills\s+add[^\n]{0,120}(?:\s-g\b|\s-y\b))", re.IGNORECASE)
