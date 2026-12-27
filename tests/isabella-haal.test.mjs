@@ -1,7 +1,7 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
 
-import { PolicyAuthority, HAAL, EvidenceJournal, FEDERATIONS, runDeterministicDecision } from "../lib/isabella/haal/core.ts";
+import { PolicyAuthority, HAAL, EvidenceJournal, FEDERATIONS, MATURITY, checkModel, runDeterministicDecision } from "../lib/isabella/haal/core.ts";
 
 const authority = new PolicyAuthority("0123456789abcdef0123456789abcdef");
 const request = { traceId: "trace-12345", tenantId: "tenant1", federation: "F2", runtime: "F2-B", operation: "score", budget: { maxMemoryBytes: 1024, maxDurationMs: 1000 } };
@@ -65,4 +65,13 @@ test("HAAL: journal persiste en disco y verifica cadena", async () => {
   const j2 = new EvidenceJournal({ filePath: file });
   assert.equal(j2.verify(), true);
   assert.equal(j2.export().length, 1);
+});
+
+test("HAAL: madurez v3.2 y manifiesto de modelo", () => {
+  assert.deepEqual([...MATURITY], ["IDENTIFIED", "PROPOSED", "VERIFIED", "VALIDATED"]);
+  const manifest = { id: "cpu-detect", sha256: "a".repeat(64), format: "DETERMINISTIC", license: "Apache-2.0" };
+  assert.deepEqual(checkModel(manifest), manifest);
+  assert.throws(() => checkModel({ ...manifest, sha256: "no-es-sha256" }), (e) => e.code === "MODEL_MANIFEST_INVALID");
+  assert.throws(() => checkModel({ ...manifest, license: "" }), (e) => e.code === "MODEL_MANIFEST_INVALID");
+  assert.throws(() => checkModel(null), (e) => e.code === "MODEL_MANIFEST_INVALID");
 });
