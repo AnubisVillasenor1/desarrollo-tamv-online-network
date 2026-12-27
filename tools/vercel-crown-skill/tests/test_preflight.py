@@ -1,0 +1,119 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+import sys
+
+SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPT_DIR))
+import preflight
+
+
+class VercelCrownPreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="vercel-crown-test-")
+        self.root = Path(self.temp.name)
+        (self.root / "package.json").write_text(json.dumps({"name": "test-project", "scripts": {"build": "next build"}}), encoding="utf-8")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def link_project(self, project_id="prj_test123"):
+        link = self.root / ".vercel"
+        link.mkdir(exist_ok=True)
+        (link / "project.json").write_text(json.dumps({"projectId": project_id, "orgId": "team_test"}), encoding="utf-8")
+
+    def test_nonexistent_path_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "PROJECT_PATH_NOT_FOUND"):
+            preflight.inspect_project(self.root / "missing")
+
+    def test_empty_project_without_package_manifest_is_denied(self):
+        (self.root / "package.json").unlink()
+        report = preflight.inspect_project(self.root)
+        self.assertEqual(report["decision"], "DENY")
+        self.assertIn("PACKAGE_MANIFEST_MISSING_OR_INVALID", report["blockers"])
+
+    def test_env_file_is_flagged_without_reading_value_to_report(self):
+        secret = "ghp_" + "A" * 36
+        (self.root / ".env.local").write_text("TOKEN=" + secret, encoding="utf-8")
+        report = preflight.inspect_project(self.root, mode="deploy", authorize_push=True, authorize_production=True)
+        self.assertIn("SECRET_OR_SENSITIVE_FILE_FINDINGS", report["blockers"])
+        self.assertNotIn(secret, json.dumps(report))
+        self.assertFalse(report["secret_values_emitted"])
+
+    def test_github_token_pattern_is_fingerprinted_not_returned(self):
+        token = "github_pat_" + "AbCd1234_" * 4
+        (self.root / "config.txt").write_text("api_token=" + token, encoding="utf-8")
+        findings = preflight.scan_for_secrets(self.root)
+        self.assertTrue(any(item.rule == "github_token" for item in findings))
+        self.assertNotIn(token, json.dumps([item.__dict__ for item in findings]))
+        self.assertTrue(all(item.fingerprint is None or len(item.fingerprint) == 64 for item in findings))
+
+    def test_env_example_placeholder_is_allowed(self):
+        (self.root / ".env.example").write_text("API_KEY=YOUR_TOKEN\nSECRET=replace_with_value\n", encoding="utf-8")
+        self.assertEqual(preflight.scan_for_secrets(self.root), [])
+
+    def test_invalid_vercel_link_is_not_trusted(self):
+        link = self.root / ".vercel"
+        link.mkdir()
+        (link / "project.json").write_text("{not valid json", encoding="utf-8")
+        report = preflight.inspect_project(self.root, mode="deploy", expected_project="prj_test123", authorize_push=True, authorize_production=True)
+        self.assertFalse(report["vercel_project_linked"])
+        self.assertIn("VERCEL_PROJECT_NOT_LINKED", report["blockers"])
+
+    def test_expected_project_mismatch_blocks(self):
+        self.link_project("prj_other")
+        report = preflight.inspect_project(self.root, mode="deploy", expected_project="prj_expected", authorize_push=True, authorize_production=True)
+        self.assertIn("VERCEL_PROJECT_ID_MISMATCH", report["blockers"])
+
+    def test_missing_production_approval_blocks(self):
+        self.link_project()
+        report = preflight.inspect_project(self.root, mode="deploy", expected_project="prj_test123", authorize_push=True)
+        self.assertIn("PRODUCTION_AUTHORIZATION_REQUIRED", report["blockers"])
+        self.assertFalse(report["deployment_performed"])
+
+    def test_missing_push_approval_blocks(self):
+        self.link_project()
+        report = preflight.inspect_project(self.root, mode="deploy", expected_project="prj_test123", authorize_production=True)
+        self.assertIn("PUSH_AUTHORIZATION_REQUIRED", report["blockers"])
+
+    def test_secret_finding_blocks_even_if_operator_flags_are_present(self):
+        self.link_project()
+        (self.root / ".env").write_text("SECRET=some_real_credential_123456789", encoding="utf-8")
+        report = preflight.inspect_project(self.root, mode="deploy", expected_project="prj_test123", authorize_push=True, authorize_production=True)
+        self.assertEqual(report["decision"], "DENY")
+        self.assertIn("SECRET_OR_SENSITIVE_FILE_FINDINGS", report["blockers"])
+
+    def test_linked_clean_project_only_passes_preflight_not_deploy(self):
+        self.link_project()
+        report = preflight.inspect_project(self.root, mode="deploy", expected_project="prj_test123", authorize_push=True, authorize_production=True)
+        self.assertEqual(report["decision"], "ALLOW_PREFLIGHT_ONLY")
+        self.assertFalse(report["deployment_performed"])
+        self.assertFalse(report["push_performed"])
+
+    def test_symlinked_secret_file_is_not_followed(self):
+        target = self.root / "private.txt"
+        target.write_text("safe text", encoding="utf-8")
+        (self.root / ".env.local").symlink_to(target)
+        findings = preflight.scan_for_secrets(self.root)
+        self.assertFalse(any(item.path == ".env.local" for item in findings))
+
+    def test_large_file_marks_scan_incomplete(self):
+        (self.root / "huge.txt").write_text("x" * (preflight.MAX_FILE_BYTES + 1), encoding="utf-8")
+        findings = preflight.scan_for_secrets(self.root)
+        self.assertTrue(any(item.rule == "file_size_limit" for item in findings))
+
+    def test_invalid_mode_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "INVALID_MODE"):
+            preflight.inspect_project(self.root, mode="auto-deploy")
+
+    def test_credentials_in_private_key_file_are_not_read_or_emitted(self):
+        key_file = self.root / "id_rsa"
+        key_file.write_text("-----BEGIN PRIVATE KEY-----\nFAKE\n-----END PRIVATE KEY-----", encoding="utf-8")
+        findings = preflight.scan_for_secrets(self.root)
+        self.assertTrue(any(item.rule == "sensitive_file_present" and item.path == "id_rsa" for item in findings))
+        self.assertNotIn("FAKE", json.dumps([item.__dict__ for item in findings]))
+
+
+if __name__ == "__main__":
+    unittest.main()
