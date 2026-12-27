@@ -5,7 +5,7 @@
 ## Qué hace
 - Evalúa autor/committer (allowlist de perfiles autorizados), rutas sensibles y patrones riesgosos en el diff.
 - Veredictos: `allow` (0), `review` (2), `quarantine` (3).
-- Fail-closed para autor desconocido o patrón de alto riesgo.
+- Fail-closed para autor desconocido o patrón de alto riesgo. Los cambios sensibles requieren una revisión APPROVED de un colaborador distinto del autor, ligada al SHA actual del PR.
 
 ## Perfiles autorizados (política actual)
 - OsoPanda1 (noreply + email configurado en política)
