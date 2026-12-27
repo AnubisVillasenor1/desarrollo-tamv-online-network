@@ -43,7 +43,7 @@ export function MermaidDiagram({ locale = "es" }: { locale?: Locale }) {
             startOnLoad: false,
             securityLevel: "strict",
             theme: "base",
-            flowchart: { htmlLabels: false, curve: "basis", useMaxWidth: true },
+            flowchart: { curve: "basis", useMaxWidth: true },
             themeVariables: {
               background: "#0e2234",
               primaryColor: "#17324a",
