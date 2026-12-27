@@ -113,7 +113,9 @@
     "maestro:evidence": "node --experimental-strip-types scripts/check-maestro-controls.mjs --write --check",
     "isabella:activate:check": "node --experimental-strip-types scripts/isabella-activate-check.mjs",
     "audit:functional": "node scripts/audit-functional-inventory.mjs",
-    "audit:account-erasure": "node scripts/audit-account-erasure.mjs"
+    "audit:account-erasure": "node scripts/audit-account-erasure.mjs",
+    "test:agent-browser-omega": "node --experimental-strip-types --test tests/agent-browser-omega.test.mjs",
+    "test:governed-skills": "pnpm test:agent-browser-omega && python -m unittest discover -s tools/airunway-crown-evolved/tests -v && python -m unittest discover -s tools/airunway-dual-aks-crown/tests -v && python -m unittest discover -s tools/vercel-crown-skill/tests -v"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.203",
