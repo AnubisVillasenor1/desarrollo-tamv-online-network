@@ -113,7 +113,14 @@
     "maestro:evidence": "node --experimental-strip-types scripts/check-maestro-controls.mjs --write --check",
     "isabella:activate:check": "node --experimental-strip-types scripts/isabella-activate-check.mjs",
     "audit:functional": "node scripts/audit-functional-inventory.mjs",
-    "audit:account-erasure": "node scripts/audit-account-erasure.mjs"
+    "audit:account-erasure": "node scripts/audit-account-erasure.mjs",
+    "pqc:bridge:test": "python -m pytest security/pqc-bridge/tests -q",
+    "pqc:bridge:preflight": "python security/pqc-bridge/src/preflight.py --mode lab",
+    "pqc:bridge:preflight:production": "python security/pqc-bridge/src/preflight.py --mode production",
+    "pqc:bridge:inventory": "python security/pqc-bridge/src/pqc_inventory.py --root .",
+    "pqc:bridge:proposal-scan": "python security/pqc-bridge/src/proposal_scan.py",
+    "pqc:bridge:api": "python -m uvicorn api:app --app-dir security/pqc-bridge/src --host 127.0.0.1 --port 8765",
+    "pqc:bridge:docker-test": "docker compose -f security/pqc-bridge/docker-compose.yml --profile test run --build --rm pqc-bridge-tests"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.203",
