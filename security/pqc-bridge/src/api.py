@@ -44,11 +44,21 @@ def _base_dir() -> Path:
     return Path(__file__).resolve().parents[1]
 
 def _safe_path_env(name: str, default: str) -> Path:
-    raw = os.environ.get(name, default)
-    path = Path(raw).expanduser()
-    if path.is_symlink():
-        raise HTTPException(status_code=503, detail={"code": "UNSAFE_PATH"})
-    return path
+    path = Path(os.environ.get(name, default)).expanduser()
+    absolute = Path(os.path.abspath(str(path)))
+    for candidate in (absolute, *absolute.parents):
+        if candidate.exists() and candidate.is_symlink():
+            raise HTTPException(status_code=503, detail={"code": "UNSAFE_PATH"})
+    return absolute
+
+def _require_research_mode() -> None:
+    mode = os.environ.get("TAMV_PQC_MODE", "").strip().lower()
+    runtime_mode = os.environ.get("TAMV_RUNTIME_ENV", "").strip().lower()
+    node_env = os.environ.get("NODE_ENV", "").strip().lower()
+    if not mode:
+        mode = "production" if runtime_mode in {"production", "staging"} or node_env == "production" else "lab"
+    if mode not in {"lab", "test"} or runtime_mode in {"production", "staging"} or node_env == "production":
+        raise HTTPException(status_code=503, detail={"code": "PQC_RESEARCH_ONLY_MODE_REQUIRED"})
 
 def _api_enabled() -> bool:
     return _bool_env("TAMV_PQC_API_ENABLED", False)
@@ -81,9 +91,12 @@ def _rate_limit(key: str, limit: int = 30, window: float = 60.0) -> None:
 
 def _audit(event: dict[str, Any]) -> None:
     path = _safe_path_env("TAMV_PQC_AUDIT_FILE", "/data/audit/events.jsonl")
+    absolute = Path(os.path.abspath(str(path)))
+    for candidate in (absolute, *absolute.parents):
+        if candidate.exists() and candidate.is_symlink():
+            raise OSError("AUDIT_PATH_SYMLINK")
+    path = absolute
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    if path.is_symlink():
-        raise OSError("AUDIT_PATH_SYMLINK")
     record = {
         "schema": "tamv.pqc.audit-event.v1",
         "eventId": str(uuid.uuid4()),
@@ -93,7 +106,12 @@ def _audit(event: dict[str, Any]) -> None:
     raw = (json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
     fd = os.open(path, os.O_CREAT | os.O_APPEND | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0), 0o600)
     try:
-        os.write(fd, raw)
+        offset = 0
+        while offset < len(raw):
+            written = os.write(fd, raw[offset:])
+            if written <= 0:
+                raise OSError("AUDIT_WRITE_FAILED")
+            offset += written
         os.fsync(fd)
     finally:
         os.close(fd)
@@ -108,7 +126,7 @@ def _read_allowlist() -> dict[str, dict[str, str]]:
     except (OSError, json.JSONDecodeError) as exc:
         raise HTTPException(status_code=503, detail={"code": "REPOSITORY_ALLOWLIST_INVALID"}) from exc
     rows = document.get("repositories") if isinstance(document, dict) else None
-    if document.get("schema") != "tamv.pqc.repositories.v1" or not isinstance(rows, list):
+    if not isinstance(document, dict) or document.get("schema") != "tamv.pqc.repositories.v1" or not isinstance(rows, list):
         raise HTTPException(status_code=503, detail={"code": "REPOSITORY_ALLOWLIST_INVALID"})
     result: dict[str, dict[str, str]] = {}
     for row in rows:
@@ -203,10 +221,22 @@ class ProposalFile(BaseModel):
 class ProposalScanRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     files: list[ProposalFile] = Field(min_length=1, max_length=100)
-    allowed_domains: list[str] = Field(default_factory=list, max_length=100)
+
+def _trusted_proposal_domains() -> set[str]:
+    raw = os.environ.get("TAMV_PQC_PROPOSAL_ALLOWED_DOMAINS", "")
+    domains: set[str] = set()
+    for entry in raw.split(","):
+        host = entry.strip().lower().rstrip(".")
+        if not host:
+            continue
+        if len(host) > 253 or not re.fullmatch(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*", host):
+            raise HTTPException(status_code=503, detail={"code": "PROPOSAL_DOMAIN_ALLOWLIST_INVALID"})
+        domains.add(host)
+    return domains
 
 @app.post("/v1/ingest")
-def ingest_allowlisted(request: IngestRequest, request_id: str | None = None, principal: str = Depends(_authorize)):
+def ingest_allowlisted(request: IngestRequest, principal: str = Depends(_authorize)):
+    _require_research_mode()
     _rate_limit(principal, limit=5, window=60)
     rows = _read_allowlist()
     source = rows.get(request.repo_id)
@@ -247,14 +277,15 @@ def ingest_allowlisted(request: IngestRequest, request_id: str | None = None, pr
         raise HTTPException(status_code=409, detail={"code": "SOURCE_COMMIT_ALREADY_INGESTED"}) from exc
     except Exception as exc:
         _audit({"operation": "ingest", "decision": "ERROR", "repoId": request.repo_id, "commitSha": source["commit"], "errorCode": type(exc).__name__})
-        raise HTTPException(status_code=503, detail={"code": "INGEST_FAILED", "requestId": request_id or str(uuid.uuid4())}) from exc
+        raise HTTPException(status_code=503, detail={"code": "INGEST_FAILED", "requestId": str(uuid.uuid4())}) from exc
 
 @app.post("/v1/proposals/scan")
 def scan_proposals(request: ProposalScanRequest, principal: str = Depends(_authorize)):
+    _require_research_mode()
     _rate_limit(principal, limit=30, window=60)
     report = scan_payload_files(
         [{"name": item.name, "content": item.content} for item in request.files],
-        set(request.allowed_domains),
+        _trusted_proposal_domains(),
     )
     _audit({
         "operation": "proposal_scan", "decision": report["status"],
