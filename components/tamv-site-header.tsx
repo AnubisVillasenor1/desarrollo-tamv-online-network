@@ -112,6 +112,7 @@ export function TamvSiteHeader({ locale = "es", verticalSwitch }: { locale?: Loc
                 <div className="nav-secondary">
                   <TamvDonationCTA locale={locale} variant="compact" />
                   <Link className="nav-help" href={localizedPath("/guia", locale)} onClick={closeDiscovery}><Compass aria-hidden="true" />{english ? "Guided tour" : "Recorrido guiado"}</Link>
+                  <Link className="nav-help" href={localizedPath("/co-creacion", locale)} aria-current={isNavigationPathActive(pathname, "/co-creacion") ? "page" : undefined} onClick={closeDiscovery}>{english ? "Co-create" : "Co-crear"}</Link>
                   <Link className="nav-contact" href={contactHash} onClick={closeDiscovery}>{english ? "Contact" : "Contacto"} <ArrowUpRight aria-hidden="true" /></Link>
                   {!account ? <Link className="nav-signup" href={signUpHref} onClick={closeDiscovery}>{english ? "Create account" : "Crear cuenta"}</Link> : null}
                 </div>

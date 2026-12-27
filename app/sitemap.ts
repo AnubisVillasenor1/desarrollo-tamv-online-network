@@ -58,12 +58,15 @@ const publicPaths = [
   "/estandar",
   "/ecosistema",
   "/membresias",
+  "/toip",
   "/institucionalizacion",
   "/membresias/condiciones",
   "/privacidad",
   "/apoyar",
   "/cuenta",
   "/unete",
+  "/co-creacion",
+  "/marketplace",
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

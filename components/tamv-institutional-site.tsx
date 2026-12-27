@@ -13,6 +13,7 @@ import { TamvPrinciplesBridge } from "./tamv-principles-bridge"
 import { TamvMcpSpotlight } from "./tamv-mcp-spotlight"
 import { TamvTerritorialSandbox } from "./tamv-territorial-sandbox"
 import { TamvWelcomeJourney } from "@/components/tamv-welcome-journey"
+import { CoCreationPaths } from "@/components/co-creation-paths"
 
 export function TamvInstitutionalSite({ locale = "es" }: { locale?: Locale }) {
   const english = locale === "en"
@@ -21,6 +22,7 @@ export function TamvInstitutionalSite({ locale = "es" }: { locale?: Locale }) {
       <TamvNavigationChrome locale={locale} />
       <main id="contenido" lang={locale}>
         <TamvWelcomeJourney locale={locale} />
+        <CoCreationPaths locale={locale} variant="compact" />
         <details id="recorrido-avanzado" className="tamv-deep-dive">
           <summary>{english ? "Explore the full atlas, research tools and technical foundations" : "Explorar el atlas completo, las herramientas de investigación y sus fundamentos técnicos"}</summary>
         <section className="tamv-hero-banner" aria-label={english ? "TAMV Online Network institutional banner" : "Banner institucional de TAMV Online Network"}>
@@ -157,6 +159,8 @@ export function TamvInstitutionalSite({ locale = "es" }: { locale?: Locale }) {
             <a href={localizedPath("/estandar", locale)}>{english ? "Open integrity standard" : "Estándar de integridad abierta"}</a>
             <a href={localizedPath("/soberania-digital", locale)}>{english ? "Digital sovereignty and AI" : "Soberanía digital e IA"}</a>
             <a href={localizedPath("/comunidad", locale)}>{english ? "Open source community" : "Comunidad Open Source"}</a>
+            <a href={localizedPath("/co-creacion", locale)}>{english ? "Co-create with credit and receipt" : "Co-crear con crédito y recibo"}</a>
+            <a href={localizedPath("/marketplace", locale)}>Marketplace</a>
             <a href="https://orcid.org/0009-0008-5050-1539" target="_blank" rel="noopener noreferrer">ORCID <ArrowUpRight aria-hidden="true" /></a>
             <a href="https://isni.org/isni/0000000531699229" target="_blank" rel="noopener noreferrer">ISNI <ArrowUpRight aria-hidden="true" /></a>
           </nav>

@@ -1,7 +1,8 @@
 import { pool } from "@/lib/db";
 import { approveNativeMLModel, type NativeMLModel } from "@/lib/isabella/native-ml";
-import { authorizeMLRequest, mlJson, readMLJson } from "@/lib/isabella/ml-http";
+import { authorizeMLRequest, mlJson as mlJsonBase, readMLJson } from "@/lib/isabella/ml-http";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
+import { elapsedMs, resolveRequestId, withContractHeaders } from "@/lib/api/contract";
 import { z } from "zod";
 import type { PoolClient } from "pg";
 
@@ -12,12 +13,16 @@ const schema = z.object({
 });
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const started = performance.now();
+  const requestId = resolveRequestId(request);
+  const mlJson = (status: number, body: Record<string, unknown>) =>
+    mlJsonBase(status, body, requestId, elapsedMs(started));
   const rateLimitResponse = await enforcePublicRateLimit(request, {
     scope: "isabella-ml-review",
     limit: 12,
     windowMs: 60_000,
   });
-  if (rateLimitResponse) return rateLimitResponse;
+  if (rateLimitResponse) return withContractHeaders(rateLimitResponse, requestId, elapsedMs(started));
   const auth = authorizeMLRequest(request, "ISABELLA_ML_REVIEW_TOKEN");
   if (auth === "not_configured") return mlJson(503, { error: "ML_REVIEW_NOT_CONFIGURED" });
   if (auth !== "ok") return mlJson(401, { error: "UNAUTHORIZED" });

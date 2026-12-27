@@ -155,6 +155,13 @@ const routeGuides: RouteGuide[] = [
     nextLabel: { es: "Encontrar comunidad", en: "Find the community" },
   },
   {
+    prefix: "/co-creacion",
+    section: { es: "Co-creación", en: "Co-creation" },
+    summary: { es: "Ruta trazable: explora, regístrate, propón, contribuye y conserva crédito y recibo.", en: "Traceable path: explore, register, propose, contribute and keep credit and receipt." },
+    nextHref: "/comunidad",
+    nextLabel: { es: "Entrar a Community Devs", en: "Enter Community Devs" },
+  },
+  {
     prefix: "/marketplace",
     section: { es: "Marketplace", en: "Marketplace" },
     summary: { es: "Explora herramientas y propuestas; revisa cada ficha antes de tomar decisiones.", en: "Explore tools and proposals; review each entry before making decisions." },

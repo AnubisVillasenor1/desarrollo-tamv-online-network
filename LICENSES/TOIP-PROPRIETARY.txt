@@ -1,0 +1,11 @@
+# TOIP — aviso específico de derechos reservados TAMV
+
+**Estado:** aviso de alcance del proyecto; la titularidad y la capacidad de licenciar cada contribución deben verificarse antes de explotación comercial o acciones legales.
+
+Salvo componentes de terceros identificados y derechos que no puedan restringirse por ley, los archivos originales de `lib/toip/**`, `app/api/v1/toip/**`, `tests/toip-v03.test.mjs`, la documentación específica de `docs/architecture/toip/**`, los contratos TOIP 0.3 y materiales de implementación asociados se reservan para licenciamiento escrito. La publicación del código no concede por sí sola licencia para copiar, modificar, redistribuir, ofrecer como servicio, sublicenciar, entrenar modelos con el material o crear productos derivados. Toda autorización debe identificar activos y usos.
+
+Este aviso no revoca derechos previamente concedidos bajo Apache-2.0, MIT, CC BY u otras licencias válidas, ni modifica licencias de terceros. No puede convertir retroactivamente material ya licenciado de forma abierta en material exclusivo. Ante conflicto de licencias, derechos de colaboradores o contribuciones de terceros, se requiere revisión jurídica.
+
+No se afirma propiedad exclusiva sobre ideas abstractas, hechos, algoritmos conocidos, SHA-256, Ed25519, árboles de Merkle ni técnicas estándar de procedencia. La aportación que TAMV busca proteger es la expresión, selección, contratos, implementación, gobernanza PNSAO y la integración concreta original, sujeto a comprobación de titularidad y evaluación legal.
+
+Este aviso no sustituye asesoría de abogado en México, registro de marca, acuerdos firmados ni un depósito probatorio; tampoco es prueba única de propiedad.

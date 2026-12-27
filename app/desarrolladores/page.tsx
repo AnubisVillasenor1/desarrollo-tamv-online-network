@@ -409,6 +409,7 @@ curl -fsS 'http://localhost:3000/api/v1/exports/research?format=csv' \
           <div className="developer-action-bar">
             <a className="button button-copper" href={issuesUrl} target="_blank" rel="noopener noreferrer">{english ? "Choose an issue" : "Elegir una incidencia"} <ArrowUpRight aria-hidden="true" /></a>
             <a className="button button-outline-dark" href={`${repoUrl}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer">{english ? "Read contribution rules" : "Leer las reglas de contribución"} <ArrowUpRight aria-hidden="true" /></a>
+            <Link className="button button-outline-dark" href={english ? "/co-creacion?lang=en" : "/co-creacion"}>{english ? "Co-creation path: credit and receipt" : "Ruta de co-creación: crédito y recibo"} <ArrowUpRight aria-hidden="true" /></Link>
           </div>
         </div>
 

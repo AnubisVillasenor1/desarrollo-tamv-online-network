@@ -5,6 +5,8 @@ import { isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
 import { TAMV_LEARNING_PATHS } from "@/lib/tamv-learning-curriculum"
 import { scanForSecrets } from "@/lib/skills/output-gate"
 import { enforcePublicRateLimit } from "../../../lib/rate-limit/server.ts"
+import { externalInferenceConfigured } from "@/lib/api/capabilities"
+import { apiContractError, resolveRequestId } from "@/lib/api/contract"
 
 export const maxDuration = 30
 
@@ -40,6 +42,15 @@ export async function POST(request: Request) {
 
   if (!isSameOriginRequest(request)) {
     return Response.json({ error: "Forbidden" }, { status: 403, headers: { "Cache-Control": "no-store" } })
+  }
+
+  if (!externalInferenceConfigured(process.env)) {
+    return apiContractError({
+      status: 503,
+      code: "MODEL_NOT_CONFIGURED",
+      message: "La inferencia externa de Isabella no está configurada; no se simula una respuesta.",
+      requestId: resolveRequestId(request),
+    })
   }
 
   let body: unknown

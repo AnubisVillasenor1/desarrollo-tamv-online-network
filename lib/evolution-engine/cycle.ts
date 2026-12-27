@@ -4,6 +4,7 @@
 import { extractSignals, scoreSignals, type Scores, type Signals, type SlotId } from "./signals.ts";
 import { candidatesForSlot, planSelection, type Decision, type RepoScan, type SlotDefinition } from "./select.ts";
 import type { GitHubReader, RepoMeta } from "./github.ts";
+import { evaluateAbsorbPlan } from "./absorb-gate.ts";
 
 export const MAX_ATTEMPTS = 4;
 
@@ -149,6 +150,7 @@ export async function runCycle(opts: CycleOptions): Promise<Record<string, unkno
     dryRun: flags.dry_run,
     decisions: decisions.length,
     absorbPlanCount: absorbPlan.length,
+    absorbGate: evaluateAbsorbPlan(absorbPlan),
   });
 
   return {

@@ -13,6 +13,7 @@ import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { join } from "node:path";
 
 import { authorizeEvolutionApi } from "../governance/evolution-api-auth.ts";
+import { externalInferenceConfigured } from "../api/capabilities.ts";
 import { evaluateCapability, resolveCapabilityEnvironment } from "./agent-capability-policy.ts";
 import { authorizeIsabellaCapability, type IsabellaGovernanceContext, type IsabellaGovernanceResult } from "../governance/isabella-policy-gate.ts";
 import {
@@ -432,6 +433,8 @@ export function isabellaManifest() {
       "POST kernel/aesthetic",
       "POST kernel/mesh",
       "GET latido/status",
+      "GET /api/isabella/status (público, readiness local)",
+      "GET /api/v1/capabilities (público, descubrimiento)",
       "POST latido/toy-run",
       "GET federation/map",
       "POST federation/assess",
@@ -518,6 +521,15 @@ export async function handleIsabellaRequest(
           503,
           "MODEL_INVALID_CONFIG",
           loaded && !loaded.ok ? loaded.detail : "TAMV_ISABELLA_MODEL no tiene una configuraciÃ³n vÃ¡lida.",
+        );
+      }
+      // Fail-closed exacto: sin credencial de gateway (y sin runtime
+      // inyectado en pruebas) no se llama al proveedor ni se simula texto.
+      if (!options.model && !externalInferenceConfigured(env)) {
+        return error(
+          503,
+          "MODEL_NOT_CONFIGURED",
+          "La inferencia externa no está configurada (AI_GATEWAY_API_KEY o VERCEL_OIDC_TOKEN ausentes).",
         );
       }
       const body = await readBody(request);

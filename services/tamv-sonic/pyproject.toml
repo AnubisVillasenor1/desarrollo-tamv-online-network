@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "tamv-sonic-engine"
+version = "0.1.0"
+description = "Extensible local music generation orchestration library"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "soundfile>=0.12"]
+[project.optional-dependencies]
+transformers = ["torch", "transformers", "scipy"]
+diffusers = ["torch", "diffusers", "transformers", "accelerate"]
+audiocraft = ["audiocraft"]
+stabletools = ["stable-audio-tools", "torch"]
+magenta = ["magenta-rt"]
+test = ["pytest"]
+[project.scripts]
+tamv-sonic = "tamv_sonic.cli:main"
+[tool.setuptools.packages.find]
+include = ["tamv_sonic*"]

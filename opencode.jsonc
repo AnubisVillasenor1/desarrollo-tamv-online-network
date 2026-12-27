@@ -1,0 +1,100 @@
+{
+  // METAVERSO TAMV — OpenCode gobernado por Isabella (Fase 2, 2026-12-18).
+  // Formato nativo V2 verificado en https://opencode.ai/docs/config y
+  // https://opencode.ai/docs/permissions (consulta 2026-12-18).
+  // ADVERTENCIA: la config de proyecto NO es un sandbox. La config global y
+  // las policies de sistema/Console pueden prevalecer; el adaptador TAMV
+  // (lib/opencode) impone su propia allowlist y arbitraje CROWN antes de
+  // cualquier llamada. Nunca ejecutes instaladores remotos canalizados a shell.
+  "$schema": "https://opencode.ai/config.json",
+  "share": "disabled",
+  "default_agent": "tamv-plan",
+  // Modelo gratuito verificado en el catálogo oficial el 2026-12-18 con
+  // precio 0 y política declarada de retención cero sin entrenamiento
+  // (docs/console/models). Es de tiempo limitado: si el catálogo oficial
+  // deja de listarlo a precio 0, el adaptador TAMV falla cerrado y este
+  // valor debe revisarse; no se sustituye en silencio por un modelo de pago.
+  "model": "opencode/deepseek-v4.1-flash-free",
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "deny" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "question", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "subagent", "resource": "tamv-explore", "effect": "allow" },
+    { "action": "subagent", "resource": "tamv-review", "effect": "allow" },
+    // Denegaciones sensibles al final: la última regla que coincide gana.
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.pem", "effect": "deny" },
+    { "action": "read", "resource": "*.key", "effect": "deny" },
+    { "action": "read", "resource": "secrets/*", "effect": "deny" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
+    { "action": "shell", "resource": "rm *", "effect": "deny" },
+    { "action": "shell", "resource": "curl *", "effect": "deny" },
+    { "action": "shell", "resource": "wget *", "effect": "deny" },
+    { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "skill", "resource": "*", "effect": "deny" },
+    { "action": "generate_image", "resource": "*", "effect": "deny" }
+  ],
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "opencode", "effect": "allow" },
+    { "action": "tool.use", "resource": "shell:git push *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sudo *", "effect": "deny" }
+  ],
+  "agents": {
+    "tamv-plan": {
+      "description": "Planificación y análisis TAMV sin edición; modelo gratuito verificado.",
+      "mode": "primary",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "system": "Eres un agente gobernado por Isabella para METAVERSO TAMV. No envíes datos personales ni confidenciales a modelos gratuitos. No ejecutes instaladores ni comandos de red. Propón cambios; la edición y el shell requieren aprobación humana.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "ask" }
+      ]
+    },
+    "tamv-build": {
+      "description": "Implementación TAMV con aprobación humana para editar y ejecutar.",
+      "mode": "primary",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "system": "Eres un agente gobernado por Isabella para METAVERSO TAMV. Privilegio mínimo, evidencia antes que claim, fail-closed. Sin datos personales ni confidenciales en modelos gratuitos.",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "ask" },
+        { "action": "shell", "resource": "*", "effect": "ask" }
+      ]
+    },
+    "tamv-explore": {
+      "description": "Exploración de solo lectura del repositorio.",
+      "mode": "subagent",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "tamv-review": {
+      "description": "Revisión de código sin edición.",
+      "mode": "subagent",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
+    }
+  },
+  // Sin MCP ni plugins por defecto: cada servidor/plugin nuevo exige
+  // revisión de Isabella y entrada explícita en la allowlist TAMV.
+  "mcp": { "servers": {} },
+  "plugins": []
+}

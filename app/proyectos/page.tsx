@@ -33,6 +33,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
       <TamvProjectExplorer projects={projects} locale={locale} />
       <p className="editorial-caveat">{english ? "Maturity terms are descriptive labels from project documentation, not a standardized readiness score." : "Las etiquetas de madurez describen el material del proyecto; no constituyen una escala estandarizada de preparación."}</p>
       <p><Link className="text-link" href={`/isabella?lang=${locale}`}>{english ? "Isabella — ask her about TAMV: local answers with sources, not certified for production" : "Isabella — pregúntale sobre TAMV: respuestas locales con fuentes, no certificada para producción"} <ArrowUpRight aria-hidden="true" /></Link></p>
+      <p><Link className="text-link" href={`/co-creacion?lang=${locale}`}>{english ? "Co-create on a project: registry, credit and receipt" : "Co-crear en un proyecto: registro, crédito y recibo"} <ArrowUpRight aria-hidden="true" /></Link>{" · "}<Link className="text-link" href={`/marketplace?lang=${locale}`}>{english ? "Full catalog with verified statuses" : "Catálogo completo con estados verificados"} <ArrowUpRight aria-hidden="true" /></Link></p>
     </div></section>
   <TamvSectionMedia area="projects" locale={locale} />
       </TamvAppShell>

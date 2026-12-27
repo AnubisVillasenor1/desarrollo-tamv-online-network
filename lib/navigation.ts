@@ -32,6 +32,7 @@ export const discoveryNavigation: NavigationLink[] = [
   { href: "/ecosistema", labelEs: "Ecosistema", labelEn: "Ecosystem" },
   { href: "/desarrolladores", labelEs: "Desarrolladores", labelEn: "Developers" },
   { href: "/estandar", labelEs: "Estándar", labelEn: "Standard" },
+  { href: "/toip", labelEs: "TOIP · procedencia", labelEn: "TOIP · provenance" },
   { href: "/membresias", labelEs: "Membresías", labelEn: "Memberships" },
   { href: "/institucionalizacion", labelEs: "Institucionalización", labelEn: "Institutional pathway" },
   { href: "/gobernanza", labelEs: "Gobernanza", labelEn: "Governance" },
@@ -65,6 +66,8 @@ export const userNavigation: NavigationGroup[] = [
   {
     id: "user-create", labelEs: "Crear y publicar", labelEn: "Create and publish",
     links: [
+      { href: "/co-creacion", labelEs: "Co-crear con crédito y recibo", labelEn: "Co-create with credit and receipt" },
+      { href: "/marketplace", labelEs: "Marketplace", labelEn: "Marketplace" },
       { href: "/portal/propuestas/nueva", labelEs: "Nueva propuesta", labelEn: "New proposal" },
       { href: "/portal/propuestas", labelEs: "Mis propuestas", labelEn: "My proposals" },
       { href: "/hcu", labelEs: "Mapa HCU", labelEn: "HCU map" },
