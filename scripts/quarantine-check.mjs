@@ -55,18 +55,18 @@ function evaluate({ author, changedFiles, diffText, subject, sha }) {
   }
   // Scan executable/config diffs only. Generated retrieval JSON is corpus data, not code;
   // test files intentionally include adversarial fixtures. The secret-boundary gate scans all tracked text.
-  const diffChunks = diffText.split("\\ndiff --git ").map((chunk, index) => index === 0 ? chunk : "diff --git " + chunk);
+  const diffChunks = diffText.split("\ndiff --git ").map((chunk, index) => index === 0 ? chunk : "diff --git " + chunk);
   const codeDiff = diffChunks.filter((chunk) => {
-    const pathMatch = chunk.match(/^diff --git a\\/(.+?) b\\//m);
+    const pathMatch = chunk.match(/^diff --git a\/(.+?) b\//m);
     if (!pathMatch) return false;
-    const file = pathMatch[1].replaceAll("\\\\", "/");
+    const file = pathMatch[1].replaceAll("\\", "/");
     if (file === "data/isabella/corpus.json") return false;
-    if (/(?:^|\\/)(?:tests?|__tests__)\\//iu.test(file) || /\\.(?:test|spec)\\.[^.]+$/iu.test(file)) return false;
-    if (/\\.(?:md|mdx|txt)$/iu.test(file) || file.startsWith("docs/")) return false;
-    return /\\.(?:[cm]?[jt]sx?|py|c|h|cc|cpp|sql|sh|ps1|ya?ml|jsonc?|toml)$/iu.test(file)
+    if (/(?:^|\/)(?:tests?|__tests__)\//iu.test(file) || /\.(?:test|spec)\.[^.]+$/iu.test(file)) return false;
+    if (/\.(?:md|mdx|txt)$/iu.test(file) || file.startsWith("docs/")) return false;
+    return /\.(?:[cm]?[jt]sx?|py|c|h|cc|cpp|sql|sh|ps1|ya?ml|jsonc?|toml)$/iu.test(file)
       || file.startsWith(".github/workflows/")
       || file.startsWith(".depot/workflows/");
-  }).join("\\n");
+  }).join("\n");
   for (const rule of policy.riskyPatterns) {
     const re = new RegExp(rule.regex, "m");
     const m = re.exec(codeDiff);
