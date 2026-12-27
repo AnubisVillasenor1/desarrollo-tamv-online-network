@@ -149,6 +149,6 @@
     "postcss": "^8.5",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
