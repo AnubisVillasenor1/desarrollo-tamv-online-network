@@ -24,7 +24,9 @@ def test_ingest_hash_quarantine_and_readonly(tmp_path):
     with pytest.raises(FileExistsError): ingest(repo,vault,"test")
 
 def test_manifest_stable_and_commit_pinned():
-    a=build_manifest("r","https://github.com/o/r.git","a"*40,{"b":"2","a":"1"})
-    b=build_manifest("r","https://github.com/o/r.git","a"*40,{"a":"1","b":"2"})
+    digest_a=hashlib.sha256(b"a").hexdigest()
+    digest_b=hashlib.sha256(b"b").hexdigest()
+    a=build_manifest("r","https://github.com/o/r.git","a"*40,{"b":digest_b,"a":digest_a})
+    b=build_manifest("r","https://github.com/o/r.git","a"*40,{"a":digest_a,"b":digest_b})
     assert a==b
     with pytest.raises(ValueError): build_manifest("r","url","main",{})

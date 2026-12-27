@@ -27,7 +27,8 @@ test("bridge credentials and allowed hosts are server-only example entries", () 
 test("API never accepts client-supplied source URL and always blocks production readiness", () => {
   assert.match(api, /SOURCE_NOT_ALLOWLISTED/);
   assert.match(api, /PQC_RESEARCH_ONLY_MODE_REQUIRED/);
-  assert.match(api, /productionReady.: False|productionReady.: False/);
+  assert.match(api, /"productionReady": False/);
+  assert.match(api, /"productionOperationsEnabled": False/);
 });
 
 test("reference crypto has an explicit environment fail-closed gate", () => {
