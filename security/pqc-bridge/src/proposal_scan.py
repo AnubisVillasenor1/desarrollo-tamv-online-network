@@ -21,7 +21,7 @@ def _json_depth_exceeds(value: str, limit: int = MAX_JSON_DEPTH) -> bool:
         if in_string:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif char == '"':
                 in_string = False
