@@ -1,10 +1,10 @@
 """Static scan for untrusted proposal files. Never executes, signs, or publishes them."""
 from __future__ import annotations
-import argparse, hashlib, json, os, re, stat, sys
+import argparse, hashlib, json, os, re, sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
-from tamv_bridge import scan_text
+from tamv_bridge import _read_regular_file, scan_text, write_json_atomic
 
 ALLOWED_EXTENSIONS = {".md", ".json"}
 MAX_FILE_BYTES = 512 * 1024
@@ -50,7 +50,7 @@ def scan_payload_files(files: list[dict[str, str]], allowed_domains: set[str] | 
         if suffix == ".json":
             try:
                 json.loads(content)
-            except json.JSONDecodeError:
+            except (ValueError, RecursionError):
                 findings.append({"rule": "INVALID_JSON", "severity": "HIGH", "file": name})
         for match in URL_RE.finditer(content):
             try:
@@ -90,7 +90,10 @@ def scan_directory(root: Path, allowed_domains: set[str] | None = None) -> dict[
         raise ValueError("PROPOSAL_ROOT_NOT_DIRECTORY")
     records: list[dict[str, str]] = []
     file_count, total = 0, 0
-    for current, dirs, filenames in os.walk(directory, topdown=True, followlinks=False):
+    def fail_on_walk_error(error: OSError) -> None:
+        raise error
+
+    for current, dirs, filenames in os.walk(directory, topdown=True, followlinks=False, onerror=fail_on_walk_error):
         base = Path(current)
         for child in list(dirs):
             if (base / child).is_symlink():
@@ -108,11 +111,14 @@ def scan_directory(root: Path, allowed_domains: set[str] | None = None) -> dict[
             if file_count > MAX_FILES:
                 raise ValueError("PROPOSAL_FILE_COUNT_LIMIT")
             try:
-                info = path.stat(follow_symlinks=False)
-                if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_FILE_BYTES:
+                raw = _read_regular_file(path)
+                if len(raw) > MAX_FILE_BYTES:
                     records.append({"name": filename + ".oversize", "content": "FILE_SIZE_OR_TYPE_BLOCKED"})
                     continue
-                raw = path.read_bytes()
+            except ValueError as exc:
+                reason = "FILE_SIZE_OR_TYPE_BLOCKED" if str(exc) == "FILE_SIZE_LIMIT" else "FILE_READ_FAILED"
+                records.append({"name": filename + ".unreadable", "content": reason})
+                continue
             except OSError:
                 records.append({"name": filename + ".unreadable", "content": "FILE_READ_FAILED"})
                 continue
@@ -138,12 +144,14 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, PermissionError, OSError) as exc:
         print(json.dumps({"schema": "tamv.pqc.proposal-scan.v1", "status": "BLOCKED", "errorCode": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 2
-    encoded = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
     if args.json_path:
-        args.json_path.parent.mkdir(parents=True, exist_ok=True)
-        args.json_path.write_text(encoded, encoding="utf-8")
+        try:
+            write_json_atomic(args.json_path, report)
+        except (OSError, ValueError) as exc:
+            print(json.dumps({"schema": "tamv.pqc.proposal-scan.v1", "status": "BLOCKED", "errorCode": str(exc)}, ensure_ascii=False), file=sys.stderr)
+            return 2
     else:
-        print(encoded, end="")
+        print(json.dumps(report, indent=2, ensure_ascii=False) + "\n", end="")
     return 1 if report["status"] == "BLOCKED" else 0
 
 if __name__ == "__main__":
