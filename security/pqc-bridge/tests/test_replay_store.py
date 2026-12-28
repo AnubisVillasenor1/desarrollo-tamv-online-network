@@ -42,3 +42,12 @@ def test_symlink_database_is_rejected(tmp_path):
     alias.symlink_to(target)
     with pytest.raises(PermissionError,match="REPLAY_DB_SYMLINK"):
         SQLiteReplayStore(alias)
+
+def test_counter_overflow_and_invalid_read_inputs_fail_closed(tmp_path):
+    store=SQLiteReplayStore(tmp_path/"replay.sqlite3")
+    for counter in ((1 << 63), 10**100):
+        with pytest.raises(ValueError,match="REPLAY_INPUT_INVALID"):
+            store.advance("F1","F2",counter)
+    for source in (None, 1, True):
+        with pytest.raises(ValueError,match="REPLAY_INPUT_INVALID"):
+            store.read(source,"F2")
