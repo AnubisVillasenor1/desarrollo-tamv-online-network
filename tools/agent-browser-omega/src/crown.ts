@@ -40,8 +40,10 @@ const READ_ONLY = new Set(["snapshot", "get_url", "screenshot"]);
 const SENSITIVE_TEXT = /(?:-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----|\b(?:ghp_|gho_|github_pat_|xox[baprs]-|sk_live_|vercel_)[A-Za-z0-9_-]{8,}|\bAKIA[0-9A-Z]{16}\b)/u;
 const PRIVATE_KEY_BLOCK = /-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----[\s\S]*?-----END \1-----/gu;
 
-export function fingerprintAction(action: BrowserAction): string {
-  return createHash("sha256").update(JSON.stringify(action)).digest("hex");
+export function fingerprintAction(rawAction: unknown): string {
+  const parsed = BrowserActionSchema.safeParse(rawAction);
+  if (!parsed.success) throw new Error("INVALID_ACTION_FOR_FINGERPRINT");
+  return createHash("sha256").update(JSON.stringify(parsed.data)).digest("hex");
 }
 
 export function isPrivateOrReservedHost(hostname: string): boolean {
@@ -141,8 +143,8 @@ export async function authorizeBrowserAction(
 export function classifyBrowserFailure(value: unknown): string {
   const message = value instanceof Error ? value.message : String(value ?? "");
   if (/ARTIFACT_PATH|ARTIFACT_ROOT|ARTIFACT_TARGET|UPLOAD_PATH|UPLOAD_SOURCE/iu.test(message)) return "ARTIFACT_PATH_REJECTED";
-  if (/ENOENT|not found|not installed|unknown command/iu.test(message)) return "CLI_UNAVAILABLE";
   if (/stale ref|no longer loaded|ref not found|element not found/iu.test(message)) return "ELEMENT_STALE";
+  if (/ENOENT|not found|not installed|unknown command/iu.test(message)) return "CLI_UNAVAILABLE";
   if (/not visible|not interactable|disabled element|not enabled/iu.test(message)) return "ELEMENT_NOT_INTERACTIVE";
   if (/session expired|session closed|daemon.*closed|target closed/iu.test(message)) return "SESSION_EXPIRED";
   if (/unauthorized|forbidden|permission denied|\b401\b|\b403\b/iu.test(message)) return "PERMISSION_DENIED";
