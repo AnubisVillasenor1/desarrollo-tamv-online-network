@@ -23,7 +23,7 @@ SKIP_DIRS = {
 }
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 FRONTMATTER_PATTERN = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|\Z)", re.DOTALL)
-REMOTE_PIPE = re.compile(r"\b(?:cu" + "rl|wge" + "t)\b[^\n]{0,300}\\|\\s*(?:ba" + "sh|sh)\b", re.IGNORECASE)
+REMOTE_PIPE = re.compile(r"\b(?:cu" + r"rl|wge" + r"t)\b[^\n]{0,300}\|\s*(?:ba" + r"sh|sh)\b", re.IGNORECASE)
 DESTRUCTIVE = re.compile(r"\b(?:" + r"rm\s+-rf(?:\s|$)" + "|" + r"mkfs(?:\.[A-Za-z0-9]+)?" + "|" + r"dd\s+if=" + r")", re.IGNORECASE)
 PRIVILEGE = re.compile(r"\b(?:sudo\s+|runas\s+|chmod\s+777\b|setcap\s+)", re.IGNORECASE)
 UNSAFE_INSTALL = re.compile(r"\b(?:npm\s+install\s+-g|pip\s+install\s+--break-system-packages|npx\s+skills\s+add[^\n]{0,120}(?:\s-g\b|\s-y\b))", re.IGNORECASE)
@@ -74,12 +74,14 @@ def _read_manifest(content: str, root_name: str) -> tuple[dict[str, str], list[F
     if not NAME_PATTERN.fullmatch(name):
         findings.append(Finding("SKILL_NAME_INVALID", "HIGH", "SKILL.md", None, "Required name must use lowercase letters, digits and single hyphens."))
     if not description:
-        # Folded YAML descriptions span multiple lines; accept the presence of a description key even when its first line is blank.
-        if re.search(r"^description:\s*[|>]\s*$", match.group(1), re.MULTILINE):
-            if not re.search(r"\S", match.group(1).split("description:", 1)[1].splitlines()[1:] and "\n".join(match.group(1).split("description:", 1)[1].splitlines()[1:]) or ""):
-                findings.append(Finding("SKILL_DESCRIPTION_MISSING", "HIGH", "SKILL.md", None, "Description must contain non-empty text."))
-        else:
-            findings.append(Finding("SKILL_DESCRIPTION_MISSING", "HIGH", "SKILL.md", None, "Description metadata is required."))
+        # Only inspect indented continuation lines belonging to description;
+        # later top-level metadata must not satisfy an empty folded description.
+        folded = re.search(
+            r"(?ms)^description:\s*[|>]\s*\n((?:^[ \t]+.*(?:\n|$))*)",
+            match.group(1),
+        )
+        if folded is None or not any(line.strip() for line in folded.group(1).splitlines()):
+            findings.append(Finding("SKILL_DESCRIPTION_MISSING", "HIGH", "SKILL.md", None, "Description metadata must contain non-empty text."))
     if name and NAME_PATTERN.fullmatch(name) and name != root_name:
         findings.append(Finding("SKILL_DIRECTORY_NAME_MISMATCH", "MODERATE", "SKILL.md", None, "Skill name differs from its directory name; review intended install name."))
     return values, findings
@@ -116,8 +118,13 @@ def audit_skill(root: Path, exclude_path: Path | None = None) -> dict[str, Any]:
     root = root.expanduser().resolve(strict=True)
     if not root.is_dir():
         raise ValueError("SKILL_ROOT_NOT_DIRECTORY")
-    excluded = exclude_path.expanduser().resolve() if exclude_path is not None else None
     findings: list[Finding] = []
+    excluded = None
+    if exclude_path is not None:
+        candidate_exclusion = exclude_path.expanduser()
+        # Never resolve a symlink (especially a loop) merely to exclude it.
+        if not candidate_exclusion.is_symlink():
+            excluded = candidate_exclusion.resolve()
     inventory: list[dict[str, Any]] = []
     total_bytes = 0
     visited = 0
@@ -190,9 +197,13 @@ def audit_skill(root: Path, exclude_path: Path | None = None) -> dict[str, Any]:
         findings.append(Finding("SKILL_MD_MISSING", "HIGH", "SKILL.md", None, "Skill directory must contain a regular SKILL.md file."))
     else:
         try:
-            manifest_text = skill_file.read_text(encoding="utf-8")
-            _manifest, manifest_findings = _read_manifest(manifest_text, root.name)
-            findings.extend(manifest_findings)
+            if skill_file.stat().st_size > MAX_FILE_BYTES:
+                if not any(item.rule == "FILE_SIZE_LIMIT" and item.path == "SKILL.md" for item in findings):
+                    findings.append(Finding("FILE_SIZE_LIMIT", "HIGH", "SKILL.md", None, "SKILL.md exceeds the configured size limit; manifest parsing was skipped."))
+            else:
+                manifest_text = skill_file.read_text(encoding="utf-8")
+                _manifest, manifest_findings = _read_manifest(manifest_text, root.name)
+                findings.extend(manifest_findings)
         except (OSError, UnicodeDecodeError):
             findings.append(Finding("SKILL_MD_UNREADABLE", "HIGH", "SKILL.md", None, "SKILL.md could not be parsed as UTF-8."))
 
