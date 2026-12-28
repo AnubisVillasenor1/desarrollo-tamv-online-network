@@ -1,5 +1,7 @@
 # Template only. Replace the image with a reviewed digest and adapt ports,
 # resources, probes and provider-specific fields after verifying the installed CRDs.
+# The namespace quota permits one GPU; Recreate avoids a rolling-update surge that
+# would require a second GPU. This trades availability for predictable quota behavior.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -10,6 +12,8 @@ metadata:
     app.kubernetes.io/name: tamv-inference
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: tamv-inference
@@ -32,6 +36,7 @@ spec:
             - name: http
               containerPort: 8080
           securityContext:
+            runAsNonRoot: true
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
