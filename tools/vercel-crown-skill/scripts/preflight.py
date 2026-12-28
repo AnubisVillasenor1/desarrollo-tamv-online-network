@@ -80,6 +80,10 @@ def _iter_files(root: Path):
         parent_relative = current_path.relative_to(root).as_posix()
         symlink_dirs = [item for item in dirs if (current_path / item).is_symlink()]
         for item in symlink_dirs:
+            count += 1
+            if count > MAX_FILES:
+                yield None, None
+                return
             yield current_path / item, (current_path / item).relative_to(root).as_posix()
         dirs[:] = [
             item for item in dirs
