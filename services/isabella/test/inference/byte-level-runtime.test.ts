@@ -80,3 +80,11 @@ describe('byte-level model snapshot verification', () => {
       .rejects.toMatchObject({ code: 'BYTE_MODEL_FILE_DIGEST_MISMATCH' });
   });
 });
+
+  it('rejects files added after manifest generation', async () => {
+    const { root, manifest } = await createSnapshot();
+    await writeFile(path.join(root, 'unexpected.py'), 'unmanifested code', { mode: 0o600 });
+    await makeReadOnly(root);
+    await expect(verifyByteLevelModelSnapshot(root, manifest))
+      .rejects.toMatchObject({ code: 'BYTE_MODEL_FILE_SET_MISMATCH' });
+  });
