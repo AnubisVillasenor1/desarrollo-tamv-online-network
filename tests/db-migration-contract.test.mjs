@@ -24,6 +24,22 @@ test("migration collision lookup is derived from the canonical registry", () => 
   assert.equal(LEGACY_SEQUENCE_COLLISIONS.size, DOCUMENTED_LEGACY_COLLISIONS.length);
 });
 
+test("known TOIP 0066 migration collision remains explicit and both migrations are planned", () => {
+  const toipMigrations = [
+    { name: "0066_toip_issuer_key_lifecycle.sql", sha256: "a".repeat(64), sql: "SELECT 1;" },
+    { name: "0066_toip_provenance_log.sql", sha256: "b".repeat(64), sql: "SELECT 2;" },
+  ];
+  const plan = createMigrationPlan({
+    migrations: toipMigrations,
+    appliedRows: [],
+    trackingTableExists: true,
+    databaseIdentity: identity,
+  });
+
+  assert.equal(LEGACY_SEQUENCE_COLLISIONS.get("0066").size, 2);
+  assert.deepEqual(plan.pending.map(({ name }) => name), toipMigrations.map(({ name }) => name));
+});
+
 test("migration plans sort files, mark applied state, and remain deterministic", () => {
   const first = createMigrationPlan({
     migrations,
