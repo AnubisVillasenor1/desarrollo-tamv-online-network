@@ -1,0 +1,57 @@
+name: tamv-obs
+services:
+  loki:
+    image: grafana/loki:3.0.0
+    command: ['-config.file=/etc/loki/config.yaml']
+    volumes: ['./config/loki.yaml:/etc/loki/config.yaml:ro','loki_data:/loki']
+    networks: [obs]
+    restart: unless-stopped
+  tempo:
+    image: grafana/tempo:2.5.0
+    command: ['-config.file=/etc/tempo/config.yaml']
+    volumes: ['./config/tempo.yaml:/etc/tempo/config.yaml:ro','tempo_data:/var/tempo']
+    networks: [obs]
+    restart: unless-stopped
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.104.0
+    command: ['--config=/etc/otelcol-contrib/config.yaml']
+    volumes: ['./config/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro']
+    ports: ['127.0.0.1:4317:4317','127.0.0.1:4318:4318']
+    depends_on: [loki,tempo]
+    networks: [obs]
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    command: ['--config.file=/etc/prometheus/prometheus.yml','--storage.tsdb.path=/prometheus','--storage.tsdb.retention.time=15d','--web.enable-lifecycle']
+    volumes: ['./config/prometheus.yaml:/etc/prometheus/prometheus.yml:ro','./config/alerts.yaml:/etc/prometheus/alerts.yaml:ro','prometheus_data:/prometheus']
+    ports: ['127.0.0.1:9090:9090']
+    networks: [obs]
+    depends_on: [collector]
+    restart: unless-stopped
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    command: ['--config.file=/etc/alertmanager/alertmanager.yml']
+    volumes: ['./config/alertmanager.yaml:/etc/alertmanager/alertmanager.yml:ro']
+    ports: ['127.0.0.1:9093:9093']
+    networks: [obs]
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:11.1.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${TAMV_GRAFANA_PASSWORD:?Set TAMV_GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+    volumes: ['grafana_data:/var/lib/grafana','./grafana/provisioning:/etc/grafana/provisioning:ro']
+    ports: ['127.0.0.1:3000:3000']
+    networks: [obs]
+    depends_on: [prometheus,loki,tempo]
+    restart: unless-stopped
+networks:
+  obs:
+    internal: false
+volumes:
+  loki_data:
+  tempo_data:
+  prometheus_data:
+  grafana_data:

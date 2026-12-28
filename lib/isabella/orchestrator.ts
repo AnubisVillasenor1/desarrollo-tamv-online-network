@@ -13,6 +13,7 @@ import { evaluateAction, routeIntent } from "./lumen.ts";
 import { sha256Hex, canonicalJson } from "./mnemos.ts";
 import { loadModelConfig } from "./model/config.ts";
 import { SUPPORTED_LANGUAGES } from "./languages.ts";
+import { createFoundationalLLM } from "./foundational-omega.ts";
 import type { Corpus, DataClass, RiskLevel } from "./types.ts";
 import registry from "../../data/isabella/capabilities.json" with { type: "json" };
 
@@ -67,6 +68,12 @@ export interface OrchestrateResult {
     confidence: string;
     sources: Array<{ path: string; section: string | null }>;
     gaps: string[];
+  };
+  composition?: {
+    engine: "foundational" | "sovereign-fallback";
+    modelId?: string;
+    text: string;
+    attempts: Array<{ stage: string; ok: boolean; reason?: string; durationMs: number }>;
   };
   wiring: {
     corpusConnected: boolean;
@@ -160,6 +167,43 @@ export async function orchestrateIsabella(
   const status: OrchestrateResult["status"] = blocked ? "blocked" : (answer.sources.length > 0 ? "answered" : "no_evidence");
   const model = loadModelConfig(env);
 
+  // Composici?n local determinista (sin red, sin modelo externo). UNVERIFIED como asistencia productiva.
+  const localComposer = createFoundationalLLM({
+    local: {
+      async generate({ prompt }) {
+        const sourceLine = answer.sources.length > 0
+          ? `Fuentes: ${answer.sources.slice(0, 3).map((s) => s.path).join(", ")}.`
+          : "Fuentes: no hay evidencia en corpus local.";
+        const gapLine = answer.gaps.length > 0 ? `Brechas: ${answer.gaps.join(", ")}.` : "Brechas: ninguna detectada por el recuperador local.";
+        void prompt;
+        return [
+          `Gobernanza: ${governance.decision} (${routed.skillId}).`,
+          `Respuesta local (extractiva): ${answer.answer}`,
+          sourceLine,
+          gapLine,
+        ].join("\n");
+      },
+    },
+  });
+  let composition: OrchestrateResult["composition"] | undefined;
+  try {
+    const composed = await localComposer.generate({
+      input: input.message,
+      systemPrompt: "Componer respuesta operativa local a partir de evidencia ya recuperada. No inventar.",
+      allowExternal: false,
+      tenantId: "tamv-local",
+      sessionId: traceId,
+    });
+    composition = {
+      engine: composed.engine,
+      modelId: composed.modelId,
+      text: composed.text,
+      attempts: composed.attempts.map((a) => ({ stage: a.stage, ok: a.ok, reason: a.reason, durationMs: a.durationMs })),
+    };
+  } catch {
+    composition = undefined;
+  }
+
   return {
     schema: "tamv.isabella.orchestration.v1",
     status,
@@ -176,20 +220,21 @@ export async function orchestrateIsabella(
       requiresHumanReview: governance.requiresHumanReview,
     },
     answer: {
-      text: answer.answer,
+      text: composition?.text ?? answer.answer,
       confidence: answer.confidence,
       sources: answer.sources.map((source) => ({ path: source.path, section: source.section })),
       gaps: answer.gaps,
     },
+    composition,
     wiring: {
       corpusConnected: Boolean(corpus),
       modelConfigured: model.ok,
       federationSummary: federationMap().summary,
     },
     limits: [
-      "Orquestación determinista local: no ejecuta agentes externos ni llamadas de red.",
-      "La respuesta usa corpus local extractivo; el modelo externo no se invoca en este endpoint.",
-      "El registro de misión es trazabilidad operativa local/DB según configuración; no es auditoría legal.",
+      "Orquestaci?n determinista local: no ejecuta agentes externos ni llamadas de red.",
+      "La respuesta usa corpus local extractivo; la composici?n local no invoca modelo externo.",
+      "El registro de misi?n es trazabilidad operativa local/DB seg?n configuraci?n; no es auditor?a legal.",
     ],
   };
 }
