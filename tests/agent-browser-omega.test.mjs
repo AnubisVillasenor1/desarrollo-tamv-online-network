@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { authorizeBrowserAction, classifyBrowserFailure, parseSafeHttpsUrl, redactSensitiveText, fingerprintAction } from "../tools/agent-browser-omega/src/crown.ts";
@@ -61,6 +61,14 @@ test("sensitive form values are blocked and never returned by the redactor", asy
   assert.equal(redactSensitiveText("Bearer abcdefghijklmnopqrstuvwxyz").includes("abcdefghijklmnopqrstuvwxyz"), false);
 });
 
+test("private-key redaction covers RSA, EC, OpenSSH and Ed25519 PEM labels", () => {
+  for (const label of ["RSA PRIVATE KEY", "EC PRIVATE KEY", "OPENSSH PRIVATE KEY", "ED25519 PRIVATE KEY", "PRIVATE KEY"]) {
+    const block = \`-----BEGIN \${label}-----\nprivate-material-must-not-leak\n-----END \${label}-----\`;
+    assert.equal(redactSensitiveText(block), "[REDACTED_PRIVATE_KEY]", label);
+    assert.equal((redactSensitiveText(block)).includes("private-material-must-not-leak"), false, label);
+  }
+});
+
 test("failure classification has explicit safe categories", () => {
   assert.equal(classifyBrowserFailure(new Error("Ref @e4 is from a document that is no longer loaded")), "ELEMENT_STALE");
   assert.equal(classifyBrowserFailure(new Error("timed out waiting for navigation")), "NAVIGATION_INCOMPLETE");
@@ -113,6 +121,50 @@ test("runtime verifies post-action URL and closes a session that escapes the all
   assert.equal(result.reasonCode, "POST_ACTION_DOMAIN_VIOLATION");
   assert.equal(calls.some((x) => x[0] === "close"), true);
   assert.equal(runtime.getSessionState("task-test-001")?.closed, true);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("runtime reports execution as unverified when post-action verification is disabled", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "tamv-browser-no-verify-"));
+  const calls = [];
+  const runtime = new BrowserRuntime({
+    cli: { run: async (args) => { calls.push(args); return { stdout: "opened", stderr: "", exitCode: 0 }; } },
+    audit: new JsonlAuditLedger(join(dir, "audit.jsonl")),
+  });
+  const result = await runtime.execute(task({ verifyAfterAction: false }), { kind: "navigate", url: "https://example.com/" });
+  assert.equal(result.ok, true);
+  assert.equal(result.status, "unverified");
+  assert.equal(result.verified, false);
+  assert.equal(result.reasonCode, "POST_ACTION_VERIFICATION_DISABLED");
+  assert.equal(calls.length, 1);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("runtime rejects artifact output paths that traverse a symlink", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "tamv-browser-symlink-"));
+  const artifactRoot = join(dir, "artifacts");
+  const outsideRoot = join(dir, "outside");
+  await mkdir(artifactRoot);
+  await mkdir(outsideRoot);
+  await symlink(outsideRoot, join(artifactRoot, "escape"));
+  const calls = [];
+  const cli = { run: async (args) => {
+    calls.push(args);
+    if (args[0] === "open") return { stdout: "opened", stderr: "", exitCode: 0 };
+    if (args[0] === "get") return { stdout: JSON.stringify({ url: "https://example.com/" }), stderr: "", exitCode: 0 };
+    return { stdout: "", stderr: "", exitCode: 0 };
+  } };
+  const runtime = new BrowserRuntime({
+    cli,
+    audit: new JsonlAuditLedger(join(dir, "audit.jsonl")),
+    artifactRoot,
+  });
+  const opened = await runtime.execute(task(), { kind: "navigate", url: "https://example.com/" });
+  assert.equal(opened.verified, true);
+  const result = await runtime.execute(task(), { kind: "screenshot", path: "escape/owned.png" });
+  assert.equal(result.ok, false);
+  assert.equal(result.reasonCode, "ARTIFACT_PATH_REJECTED");
+  assert.equal(calls.some((args) => args[0] === "screenshot"), false);
   await rm(dir, { recursive: true, force: true });
 });
 
