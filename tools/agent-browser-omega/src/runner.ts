@@ -92,7 +92,7 @@ async function rootedOutput(root: string, relativePath: string): Promise<string>
     throw new Error("ARTIFACT_PATH_MUST_BE_RELATIVE");
   }
   const configuredRoot = resolve(root);
-  let rootStat;
+  let rootStat: Awaited<ReturnType<typeof lstat>>;
   try { rootStat = await lstat(configuredRoot); } catch { throw new Error("ARTIFACT_ROOT_NOT_TRUSTED_DIRECTORY"); }
   if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) throw new Error("ARTIFACT_ROOT_NOT_TRUSTED_DIRECTORY");
   const base = await realpath(configuredRoot);
@@ -108,7 +108,7 @@ async function rootedOutput(root: string, relativePath: string): Promise<string>
   let cursor = base;
   for (const segment of segments.slice(0, -1)) {
     cursor = resolve(cursor, segment);
-    let parentStat;
+    let parentStat: Awaited<ReturnType<typeof lstat>>;
     try { parentStat = await lstat(cursor); } catch { throw new Error("ARTIFACT_PATH_PARENT_NOT_TRUSTED"); }
     if (parentStat.isSymbolicLink() || !parentStat.isDirectory()) {
       throw new Error("ARTIFACT_PATH_PARENT_NOT_TRUSTED");
