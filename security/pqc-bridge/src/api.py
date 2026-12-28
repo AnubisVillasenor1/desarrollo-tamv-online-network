@@ -55,8 +55,8 @@ def _require_research_mode() -> None:
     runtime_mode = os.environ.get("TAMV_RUNTIME_ENV", "").strip().lower()
     node_env = os.environ.get("NODE_ENV", "").strip().lower()
     if not mode:
-        mode = "production" if runtime_mode in {"production", "staging"} or node_env == "production" else "lab"
-    if mode not in {"lab", "test"} or runtime_mode in {"production", "staging"} or node_env == "production":
+        mode = "lab" if runtime_mode in {"development", "test"} and node_env in {"development", "test"} else "production"
+    if mode not in {"lab", "test"} or runtime_mode not in {"development", "test"} or node_env not in {"development", "test"}:
         raise HTTPException(status_code=503, detail={"code": "PQC_RESEARCH_ONLY_MODE_REQUIRED"})
 
 def _api_enabled() -> bool:
@@ -65,11 +65,14 @@ def _api_enabled() -> bool:
 def _token() -> str:
     return os.environ.get("TAMV_PQC_API_TOKEN", "").strip()
 
+def _token_is_configured(token: str) -> bool:
+    return len(token) >= 32 and _TOKEN_PLACEHOLDER_RE.match(token) is None and not token.isspace()
+
 def _authorize(authorization: str | None = Header(default=None)) -> str:
     if not _api_enabled():
         raise HTTPException(status_code=503, detail={"code": "PQC_API_DISABLED"})
     expected = _token()
-    if len(expected) < 32:
+    if not _token_is_configured(expected):
         raise HTTPException(status_code=503, detail={"code": "PQC_API_TOKEN_NOT_CONFIGURED"})
     if not isinstance(authorization, str) or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail={"code": "AUTHENTICATION_REQUIRED"})
@@ -149,7 +152,7 @@ def _read_allowlist() -> dict[str, dict[str, str]]:
 def _ensure_enabled_or_raise() -> None:
     if not _api_enabled():
         raise HTTPException(status_code=503, detail={"code": "PQC_API_DISABLED"})
-    if len(_token()) < 32:
+    if not _token_is_configured(_token()):
         raise HTTPException(status_code=503, detail={"code": "PQC_API_TOKEN_NOT_CONFIGURED"})
 
 @app.middleware("http")
@@ -165,7 +168,7 @@ async def request_limits(request: Request, call_next):
 
 @app.get("/healthz")
 def healthz():
-    return {"ok": True, "service": "tamv-pqc-bridge", "mode": os.environ.get("TAMV_PQC_MODE", "lab")}
+    return {"ok": True, "service": "tamv-pqc-bridge", "mode": os.environ.get("TAMV_PQC_MODE", "production")}
 
 @app.get("/readyz")
 def readyz():
@@ -179,7 +182,7 @@ def readyz():
 @app.get("/v1/status")
 def status(_principal: str = Depends(_authorize)):
     _rate_limit(f"{_principal}:status")
-    preflight = check_preflight("lab")
+    preflight = check_preflight(os.environ.get("TAMV_PQC_MODE", "production"))
     try:
         allowlist_count = len(_read_allowlist())
         allowlist_ok = True
