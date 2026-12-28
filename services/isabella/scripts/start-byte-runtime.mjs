@@ -12,7 +12,13 @@ async function main() {
   if (!['127.0.0.1', '::1', 'localhost'].includes(host)) throw new Error('BIND_HOST_MUST_BE_LOOPBACK');
   const manifest = await loadByteLevelModelManifest(manifestPath), verified = await verifyByteLevelModelSnapshot(dir, manifest);
   console.log(JSON.stringify({ event: 'BYTE_MODEL_SNAPSHOT_VERIFIED', modelId: manifest.modelId, revision: manifest.revision, manifestSha256: manifest.manifestSha256, checkedFiles: verified.checkedFiles, totalBytes: verified.totalBytes, productionApproved: false }));
-  const child = spawn(bin, ['serve', path.resolve(dir), '--served-model-name', manifest.modelId, '--host', host, '--port', String(port), '--trust-remote-code'], { stdio: 'inherit', shell: false, env: process.env });
+  const trustRemoteCode = process.env.ISABELLA_BYTE_RUNTIME_TRUST_REMOTE_CODE === 'true';
+  if (trustRemoteCode && process.env.ISABELLA_BYTE_RUNTIME_TRUST_REMOTE_CODE_ACK !== manifest.manifestSha256) {
+    throw new Error('BYTE_REMOTE_CODE_ACK_REQUIRED');
+  }
+  const args = ['serve', path.resolve(dir), '--served-model-name', manifest.modelId, '--host', host, '--port', String(port)];
+  if (trustRemoteCode) args.push('--trust-remote-code');
+  const child = spawn(bin, args, { stdio: 'inherit', shell: false, env: process.env });
   const forward = (signal) => { if (!child.killed) child.kill(signal); };
   process.on('SIGINT', () => forward('SIGINT')); process.on('SIGTERM', () => forward('SIGTERM'));
   child.on('error', () => { process.exitCode = 1; });
