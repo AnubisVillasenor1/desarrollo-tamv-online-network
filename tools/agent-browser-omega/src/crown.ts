@@ -38,7 +38,6 @@ export interface AuthorizationContext {
 const APPROVAL_REQUIRED = new Set(["click", "fill", "type", "select", "auth_login", "upload", "download"]);
 const READ_ONLY = new Set(["snapshot", "get_url", "screenshot"]);
 const SENSITIVE_TEXT = /(?:-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----|\b(?:ghp_|gho_|github_pat_|xox[baprs]-|sk_live_|vercel_)[A-Za-z0-9_-]{8,}|\bAKIA[0-9A-Z]{16}\b)/u;
-const PRIVATE_KEY_BLOCK = /-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----[\s\S]*?-----END \1-----/gu;
 
 export function fingerprintAction(rawAction: unknown): string {
   const parsed = BrowserActionSchema.safeParse(rawAction);
@@ -158,13 +157,38 @@ export function isReadOnlyAction(action: BrowserAction): boolean {
   return READ_ONLY.has(action.kind);
 }
 
+function redactPrivateKeyBlocks(value: string): string {
+  const beginMarker = "-----BEGIN ";
+  let cursor = 0;
+  let output = "";
+  while (cursor < value.length) {
+    const begin = value.indexOf(beginMarker, cursor);
+    if (begin < 0) return output + value.slice(cursor);
+    const labelStart = begin + beginMarker.length;
+    const labelEnd = value.indexOf("-----", labelStart);
+    if (labelEnd < 0) return output + value.slice(cursor);
+    const label = value.slice(labelStart, labelEnd);
+    if (!/^[A-Z0-9 ]*PRIVATE KEY$/u.test(label)) {
+      output += value.slice(cursor, labelEnd + 5);
+      cursor = labelEnd + 5;
+      continue;
+    }
+    const endMarker = `-----END ${label}-----`;
+    const end = value.indexOf(endMarker, labelEnd + 5);
+    output += value.slice(cursor, begin) + "[REDACTED_PRIVATE_KEY]";
+    if (end < 0) return output;
+    cursor = end + endMarker.length;
+  }
+  return output;
+}
+
 export function redactSensitiveText(value: string, exactSensitiveValues: string[] = []): string {
   let output = value;
   for (const sensitive of exactSensitiveValues) {
     if (sensitive.length > 0) output = output.split(sensitive).join("[REDACTED_INPUT]");
   }
-  return output
+  const withoutTokenValues = output
     .replace(/(Bearer\s+)[A-Za-z0-9._~+\/-]{12,}/giu, "$1[REDACTED]")
-    .replace(/\b(?:ghp_|gho_|github_pat_|xox[baprs]-|sk_live_|vercel_)[A-Za-z0-9_-]{8,}\b/gu, "[REDACTED_TOKEN]")
-    .replace(PRIVATE_KEY_BLOCK, "[REDACTED_PRIVATE_KEY]");
+    .replace(/\b(?:ghp_|gho_|github_pat_|xox[baprs]-|sk_live_|vercel_)[A-Za-z0-9_-]{8,}\b/gu, "[REDACTED_TOKEN]");
+  return redactPrivateKeyBlocks(withoutTokenValues);
 }
