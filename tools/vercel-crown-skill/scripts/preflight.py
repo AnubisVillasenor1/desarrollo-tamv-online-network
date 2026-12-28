@@ -89,17 +89,17 @@ def _iter_files(root: Path):
                 relative_path = path.relative_to(root).as_posix()
             except ValueError:
                 continue
+            count += 1
+            if count > MAX_FILES:
+                yield None, None
+                return
             # Yield symlink metadata without following the target so sensitive
-            # names such as .env.local are still reported.
+            # names such as .env.local are still reported and count toward limits.
             if path.is_symlink():
                 yield path, relative_path
                 continue
             if not path.is_file():
                 continue
-            count += 1
-            if count > MAX_FILES:
-                yield None, None
-                return
             yield path, relative_path
 
 
