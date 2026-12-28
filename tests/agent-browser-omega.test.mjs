@@ -61,11 +61,13 @@ test("sensitive form values are blocked and never returned by the redactor", asy
   assert.equal(redactSensitiveText("Bearer abcdefghijklmnopqrstuvwxyz").includes("abcdefghijklmnopqrstuvwxyz"), false);
 });
 
-test("private-key redaction covers RSA, EC, OpenSSH and Ed25519 PEM labels", () => {
+test("private-key redaction covers RSA, EC, OpenSSH and Ed25519 PEM labels", async () => {
   for (const label of ["RSA PRIVATE KEY", "EC PRIVATE KEY", "OPENSSH PRIVATE KEY", "ED25519 PRIVATE KEY", "PRIVATE KEY"]) {
     const block = "-----BEGIN " + label + "-----\nprivate-material-must-not-leak\n-----END " + label + "-----";
     assert.equal(redactSensitiveText(block), "[REDACTED_PRIVATE_KEY]", label);
     assert.equal((redactSensitiveText(block)).includes("private-material-must-not-leak"), false, label);
+    const decision = await authorizeBrowserAction(task(), { kind: "fill", ref: "@e1", value: block, sensitivity: "public" }, { currentUrl: "https://example.com/login" });
+    assert.equal(decision.reason, "SECRET_INPUT_CHANNEL_UNSAFE", label);
   }
 });
 
