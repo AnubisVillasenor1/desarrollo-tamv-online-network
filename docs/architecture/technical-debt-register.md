@@ -91,17 +91,21 @@ por Node 24. Se incorporó un job de CI (`msr-node`) que antes no existía para 
 Rendimiento medido (una CPU, no es promesa): ≈ 500 tx/s una a una y ≈ 660 tx/s en lote; la
 verificación ML-DSA domina el coste.
 
-### Fallos preexistentes detectados al integrar (2026-12-27)
+### Fallos preexistentes detectados al integrar (2026-12-27) — cerrados
 
-Verificados contra `main` limpio, antes de estos cambios:
+Verificados contra `main` limpio y corregidos; la suite completa corre bajo Node 24 (el que exige el repositorio):
 
-| Hallazgo | Estado |
+| Hallazgo | Resolución |
 |---|---|
-| `lib/marketplace/generated-inventory.json` desactualizado (rutas y grupos nuevos) | **Corregido**: regenerado con `pnpm marketplace:inventory` |
-| `lib/toip/v0_3.ts`: error de tipos con `Buffer` (TS2322) | **Corregido** |
-| `public-api-openapi`: la ruta `/api/public/atlas-cognitivo` no está en la lista de permitidas del contrato público | **Abierto**: decidir si es pública y documentarla en OpenAPI, o retirarla |
-| `toip-key-registry` y `cableados-completitud` (sobre híbrido X25519+PQC) fallan en Node 22 | **Abierto**: el repositorio exige Node 24; verificar en CI con Node 24 antes de tocar código |
-| `components/visuals/mermaid-diagram.tsx`: `htmlLabels` no existe en el tipo `FlowchartDiagramConfig` | **Abierto**: ajustar a la versión de mermaid instalada |
+| `lib/marketplace/generated-inventory.json` desactualizado | Regenerado con `pnpm marketplace:inventory` |
+| `lib/toip/v0_3.ts`: tipo de `Buffer` (TS2322) | Corregido |
+| `PostgresToipIssuerKeyRegistry` usaba propiedades de parámetro, no admitidas por Node 24 en modo strip-only: el módulo no cargaba y `toip-key-registry` fallaba | Campos explícitos; el módulo carga |
+| `/api/public/atlas-cognitivo` y `/api/push/status` eran rutas GET públicas sin clasificar ni documentar | Documentadas en `public/openapi.yaml` y clasificadas como públicas en el contrato |
+| `mermaid-diagram.tsx`: `htmlLabels` no existe en mermaid 13 | Opción retirada (v13 ya no la admite) |
+| `cableados-completitud` (sobre híbrido PQC) fallaba en Node 22 | Pasa en Node 24; no era un defecto de código |
+
+Estado tras la corrección: `tsc --noEmit` sin errores; 2 110 pruebas JS (Node 24) sin fallos; 123 pruebas Python del nodo MSR.
+`next build` de producción **no** se ejecutó en esta revisión.
 
 ## Plan de reducción priorizado
 

@@ -278,8 +278,8 @@
     },
     {
       "path": "docs/architecture/technical-debt-register.md",
-      "sha256": "8a8acc14d85a259a4cc6a3e9685de5758cfaf6ffd574f2b623be65d090c25222",
-      "byteLength": 24366,
+      "sha256": "bb77fc9b9b55273451a8dee8b7f5255089958b28ed8a456e86247ccfc5c16742",
+      "byteLength": 24649,
       "tags": [
         "arquitectura",
         "brechas",
@@ -6298,18 +6298,18 @@
       "verified": true
     },
     {
-      "id": "doc:docs-architecture-technical-debt-register-md:fallos-preexistentes-detectados-al-integrar-2026-12-27",
-      "title": "Fallos preexistentes detectados al integrar (2026-12-27)",
+      "id": "doc:docs-architecture-technical-debt-register-md:fallos-preexistentes-detectados-al-integrar-2026-12-27-cerrados",
+      "title": "Fallos preexistentes detectados al integrar (2026-12-27) — cerrados",
       "documentTitle": "Registro de deuda técnica — TAMV Online Network",
       "path": "docs/architecture/technical-debt-register.md",
       "sectionLevel": 3,
-      "text": "### Fallos preexistentes detectados al integrar (2026-12-27)\n\nVerificados contra `main` limpio, antes de estos cambios:\n\n| Hallazgo | Estado |\n|---|---|\n| `lib/marketplace/generated-inventory.json` desactualizado (rutas y grupos nuevos) | **Corregido**: regenerado con `pnpm marketplace:inventory` |\n| `lib/toip/v0_3.ts`: error de tipos con `Buffer` (TS2322) | **Corregido** |\n| `public-api-openapi`: la ruta `/api/public/atlas-cognitivo` no está en la lista de permitidas del contrato público | **Abierto**: decidir si es pública y documentarla en OpenAPI, o retirarla |\n| `toip-key-registry` y `cableados-completitud` (sobre híbrido X25519+PQC) fallan en Node 22 | **Abierto**: el repositorio exige Node 24; verificar en CI con Node 24 antes de tocar código |\n| `components/visuals/mermaid-diagram.tsx`: `htmlLabels` no existe en el tipo `FlowchartDiagramConfig` | **Abierto**: ajustar a la versión de mermaid instalada |",
+      "text": "### Fallos preexistentes detectados al integrar (2026-12-27) — cerrados\n\nVerificados contra `main` limpio y corregidos; la suite completa corre bajo Node 24 (el que exige el repositorio):\n\n| Hallazgo | Resolución |\n|---|---|\n| `lib/marketplace/generated-inventory.json` desactualizado | Regenerado con `pnpm marketplace:inventory` |\n| `lib/toip/v0_3.ts`: tipo de `Buffer` (TS2322) | Corregido |\n| `PostgresToipIssuerKeyRegistry` usaba propiedades de parámetro, no admitidas por Node 24 en modo strip-only: el módulo no cargaba y `toip-key-registry` fallaba | Campos explícitos; el módulo carga |\n| `/api/public/atlas-cognitivo` y `/api/push/status` eran rutas GET públicas sin clasificar ni documentar | Documentadas en `public/openapi.yaml` y clasificadas como públicas en el contrato |\n| `mermaid-diagram.tsx`: `htmlLabels` no existe en mermaid 13 | Opción retirada (v13 ya no la admite) |\n| `cableados-completitud` (sobre híbrido PQC) fallaba en Node 22 | Pasa en Node 24; no era un defecto de código |\n\nEstado tras la corrección: `tsc --noEmit` sin errores; 2 110 pruebas JS (Node 24) sin fallos; 123 pruebas Python del nodo MSR.\n`next build` de producción **no** se ejecutó en esta revisión.",
       "tags": [
         "arquitectura",
         "brechas",
         "priorizacion"
       ],
-      "sha256": "0fef97812073cba4fc9a595ec1055dd60cbc51454d485001290da588cea046dd",
+      "sha256": "c3946247fae909807b37eedcc305f4cb068bf00f356f32682dcd93289fa0588f",
       "verified": true
     },
     {
