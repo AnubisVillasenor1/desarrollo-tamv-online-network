@@ -4,10 +4,10 @@ import { JsonlAuditLedger, hashAuditOutput, type BrowserAuditEvent } from "./aud
 import type { BrowserCli, CliResult } from "./cli.ts";
 import { AgentBrowserCli } from "./cli.ts";
 import {
-  authorizeBrowserAction, classifyBrowserFailure, domainIsAllowed, isReadOnlyAction,
+  authorizeBrowserAction, classifyBrowserFailure, domainIsAllowed,
   parseSafeHttpsUrl, redactSensitiveText, type AuthorizationContext, type PolicyDecision,
 } from "./crown.ts";
-import { ApprovalGrantSchema, BrowserActionSchema, BrowserTaskSchema, type ApprovalGrant, type BrowserAction, type BrowserTask } from "./contracts.ts";
+import { BrowserActionSchema, BrowserTaskSchema, type ApprovalGrant, type BrowserAction, type BrowserTask } from "./contracts.ts";
 
 export interface BrowserRunOptions {
   approval?: unknown;
