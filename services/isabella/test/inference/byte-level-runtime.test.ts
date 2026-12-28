@@ -79,7 +79,6 @@ describe('byte-level model snapshot verification', () => {
     await expect(verifyByteLevelModelSnapshot(root, manifest))
       .rejects.toMatchObject({ code: 'BYTE_MODEL_FILE_DIGEST_MISMATCH' });
   });
-});
 
   it('rejects files added after manifest generation', async () => {
     const { root, manifest } = await createSnapshot();
@@ -88,3 +87,4 @@ describe('byte-level model snapshot verification', () => {
     await expect(verifyByteLevelModelSnapshot(root, manifest))
       .rejects.toMatchObject({ code: 'BYTE_MODEL_FILE_SET_MISMATCH' });
   });
+});
