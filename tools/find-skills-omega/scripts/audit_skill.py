@@ -35,7 +35,7 @@ CREDENTIAL_ASSIGNMENT = re.compile(r"\b(?:api[_-]?key|access[_-]?token|client[_-
 AWS_KEY = re.compile(r"\bAKIA[0-9A-Z]{16}\b")
 GITHUB_TOKEN = re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b")
 SLACK_TOKEN = re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{20,}\b")
-PRIVATE_KEY = re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")
+PRIVATE_KEY = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
 ENV_ACCESS = re.compile(r"\b(?:process\.env|os\.environ|getenv\s*\()", re.IGNORECASE)
 EXTERNAL_FETCH = re.compile(r"\b(?:https?\.get|requests\.(?:get|post|put)|urllib\.request|fetch\s*\(|curl\s|wget\s)", re.IGNORECASE)
 
