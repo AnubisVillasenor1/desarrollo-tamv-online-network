@@ -15,6 +15,9 @@ export const DOCUMENTED_LEGACY_COLLISIONS = Object.freeze([
   Object.freeze({ sequence: "0017", names: Object.freeze(["0017_encyclopedia_private_content.sql", "0017_forum_moderation_audit.sql"]) }),
   Object.freeze({ sequence: "0031", names: Object.freeze(["0031_forum_community_features.sql", "0031_isabella_ml_training_consents.sql"]) }),
   Object.freeze({ sequence: "0048", names: Object.freeze(["0048_citemesh_native_media_mesh.sql", "0048_notification_preferences_email_outbox.sql"]) }),
+  // Existing mainline collision. Keep both filenames immutable; the migration ledger
+  // still verifies each file by its full name and SHA-256 before any pending SQL runs.
+  Object.freeze({ sequence: "0066", names: Object.freeze(["0066_toip_issuer_key_lifecycle.sql", "0066_toip_provenance_log.sql"]) }),
 ]);
 
 export const LEGACY_SEQUENCE_COLLISIONS = new Map(
