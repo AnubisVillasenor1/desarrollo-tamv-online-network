@@ -105,6 +105,28 @@ test("audit chain is append-only, linked, and detects tampering", async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
+test("separate ledger instances serialize concurrent appends in one process", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "tamv-browser-shared-ledger-"));
+  const path = join(dir, "audit.jsonl");
+  const first = new JsonlAuditLedger(path);
+  const second = new JsonlAuditLedger(path);
+  const event = {
+    at: new Date().toISOString(), taskId: "task-shared", sessionId: "session-shared",
+    step: 1, action: "snapshot", outcome: "executed", reasonCode: "OK",
+    domain: "example.com", actionDigest: "a".repeat(64), outputDigest: null,
+  };
+  await Promise.all([
+    first.append({ ...event, step: 1 }),
+    second.append({ ...event, step: 2 }),
+  ]);
+  await first.append({ ...event, step: 3 });
+  const records = (await readFile(path, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+  assert.equal(records.length, 3);
+  assert.equal(records[1].previousHash, records[0].recordHash);
+  assert.equal(records[2].previousHash, records[1].recordHash);
+  await rm(dir, { recursive: true, force: true });
+});
+
 test("runtime refuses to execute if audit persistence fails", async () => {
   let called = false;
   const runtime = new BrowserRuntime({
