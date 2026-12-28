@@ -121,7 +121,16 @@
     "test:governed-skills": "pnpm test:agent-browser-omega && python -m unittest discover -s tools/airunway-crown-evolved/tests -v && python -m unittest discover -s tools/airunway-dual-aks-crown/tests -v && python -m unittest discover -s tools/vercel-crown-skill/tests -v && python -m unittest discover -s tools/find-skills-omega/tests -v",
     "skills:audit": "python tools/find-skills-omega/scripts/audit_skill.py",
     "skills:discover": "python tools/find-skills-omega/scripts/discover_skills.py",
-    "skills:install": "python tools/find-skills-omega/scripts/install_skill.py"
+    "skills:install": "python tools/find-skills-omega/scripts/install_skill.py",
+    "pqc:bridge:test": "python -m pytest security/pqc-bridge/tests -q",
+    "pqc:bridge:preflight": "python security/pqc-bridge/src/preflight.py --mode lab",
+    "pqc:bridge:preflight:production": "python security/pqc-bridge/src/preflight.py --mode production",
+    "pqc:bridge:inventory": "python security/pqc-bridge/src/pqc_inventory.py --root .",
+    "pqc:bridge:proposal-scan": "python security/pqc-bridge/src/proposal_scan.py",
+    "pqc:bridge:api": "python security/pqc-bridge/src/run_api.py",
+    "pqc:bridge:docker-test": "docker compose -f security/pqc-bridge/docker-compose.yml --profile test run --build --rm pqc-bridge-tests",
+    "isabella:bytes:manifest": "node --experimental-strip-types services/isabella/scripts/verify-byte-model-snapshot.mjs",
+    "isabella:bytes:serve": "node --experimental-strip-types services/isabella/scripts/start-byte-runtime.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.214",

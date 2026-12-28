@@ -194,3 +194,27 @@ Propietaria, todos los derechos reservados. Ver [`LICENSE`](LICENSE) y [`NOTICE.
 ---
 
 *Estado actualizado: 11 de noviembre de 2026. `engine-generated` — revisión humana pendiente.*
+
+
+## Byte-level inference — investigación local, no producción
+
+El endpoint `/api/v1/isabella/byte-runtime` es un adaptador experimental para un servidor local compatible con la API de vLLM. **No es un modelo fundacional entrenado por TAMV ni hay evidencia de que reduzca por sí mismo el costo de inferencia o funcione mejor en hardware modesto.** La capacidad está deshabilitada por defecto y `productionApproved` permanece en `false`.
+
+### Controles obligatorios
+
+- La autorización por solicitud usa el evaluador **CROWN V2 (seis factores)** y persiste primero la evidencia y después el veredicto en HAAL/PostgreSQL. Si falta evidencia, el veredicto no permite inferencia.
+- Configura explícitamente `ISABELLA_BYTE_RUNTIME_TENANT_ID` y fija `ISABELLA_BYTE_RUNTIME_EXPECTED_MANIFEST_SHA256` al digest del manifiesto verificado. Sin tenant o sin pin, el endpoint rechaza la solicitud.
+- Mantén `ISABELLA_BYTE_RUNTIME_ALLOWED_HOSTS` vacío. Esta ruta solo admite un servidor en loopback; no es un proxy de inferencia remota.
+- La carpeta del modelo y todos sus archivos deben ser de solo lectura antes de iniciar el servidor. Genera y revisa el manifiesto primero; después elimina los permisos de escritura del snapshot. El runtime rechaza snapshots modificables para reducir el riesgo de sustitución entre verificación y carga.
+- `--trust-remote-code` está desactivado por defecto. Si el modelo realmente lo necesita, revisa primero el código descargado y habilítalo solo con `ISABELLA_BYTE_RUNTIME_TRUST_REMOTE_CODE=true` y `ISABELLA_BYTE_RUNTIME_TRUST_REMOTE_CODE_ACK` igual al SHA-256 del manifiesto. Esto ejecuta código del repositorio del modelo y no convierte el runtime en producción.
+- Usa un token aleatorio de al menos 32 caracteres; los valores de ejemplo o placeholders se rechazan. No guardes prompts sin procesar en HAAL.
+
+### Activación aislada
+
+1. Descarga el modelo desde una revisión exacta y genera el manifiesto desde ese snapshot.
+2. Revisa el manifiesto, conserva su SHA-256 y vuelve el snapshot inmutable.
+3. Configura el tenant, el pin del manifiesto, el token, `ISABELLA_BYTE_RUNTIME_POLICY_ACK=I_APPROVE_LOCAL_BYTE_INFERENCE` y la base de datos HAAL.
+4. Solo en un entorno local aislado, configura `ISABELLA_BYTE_RUNTIME_ENABLED=true`; inicia el servidor con `services/isabella/scripts/start-byte-runtime.mjs`.
+5. Ejecuta las pruebas de `services/isabella/test/inference/byte-level-runtime.test.ts`, typecheck, suite completa y pruebas de integración antes de considerar cualquier despliegue.
+
+No hay todavía integración remota de este adaptador con BookPI/TOIP ni una certificación de producción. Esas ausencias no se infieren como implementadas por tener un registro HAAL o una decisión CROWN.

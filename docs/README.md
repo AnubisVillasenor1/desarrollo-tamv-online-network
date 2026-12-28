@@ -37,6 +37,7 @@ This index organizes repository sources. Documentation describes contracts, deci
 - [TAMV Agent Session Continuity](architecture/tamv-agent-session-continuity.md): host-authoritative agent sessions inspired by AHP (not AHP-compatible): channels, ordered actions, reducers, idempotent replay, reconnect cursor and immutable intent, with explicit limits.
 - [Repository README and quick start](../README.md).
 - [Technical reference](overview/technical-reference.md).
+- [TAMV PQC Bridge — laboratorio poscuántico, ingesta en cuarentena, API local y gates de promoción](../security/pqc-bridge/README.md).
 - [Auditoría operativa y deuda técnica — 2026-12-15](audits/repository-audit-2026-12-15.md).
 - [Research-to-engineering implementation guide](research/RESEARCH-TO-ENGINEERING-IMPLEMENTATION-GUIDE-v0.2.md), [implementation matrix](research/implementation-matrix-v0.1.md), [evidence method](research/evidence-method.md), and [bibliography catalog](research/bibliography/README.md).
 - [Historical hub unification report](history/unificacion-hub-2026-11-23.md): historical, not current deployment proof.

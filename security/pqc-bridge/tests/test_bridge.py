@@ -1,6 +1,6 @@
 from pathlib import Path
-import hashlib, pytest
-from tamv_bridge import validate_url,scan_text,ingest,build_manifest
+import hashlib, json, os, pytest
+from tamv_bridge import validate_url,scan_text,ingest,build_manifest,write_json_atomic,rollback_ingested_vault,_read_regular_file
 
 def test_url_allowlist():
     validate_url("https://github.com/org/repo.git")
@@ -24,7 +24,41 @@ def test_ingest_hash_quarantine_and_readonly(tmp_path):
     with pytest.raises(FileExistsError): ingest(repo,vault,"test")
 
 def test_manifest_stable_and_commit_pinned():
-    a=build_manifest("r","https://github.com/o/r.git","a"*40,{"b":"2","a":"1"})
-    b=build_manifest("r","https://github.com/o/r.git","a"*40,{"a":"1","b":"2"})
+    digest_a=hashlib.sha256(b"a").hexdigest()
+    digest_b=hashlib.sha256(b"b").hexdigest()
+    a=build_manifest("r","https://github.com/o/r.git","a"*40,{"b":digest_b,"a":digest_a})
+    b=build_manifest("r","https://github.com/o/r.git","a"*40,{"a":digest_a,"b":digest_b})
     assert a==b
-    with pytest.raises(ValueError): build_manifest("r","url","main",{})
+    with pytest.raises(PermissionError):
+        build_manifest("r","url","a"*40,{})
+    with pytest.raises(ValueError, match="COMMIT_NOT_PINNED"):
+        build_manifest("r","https://github.com/o/r.git","main",{})
+
+def test_manifest_json_uses_real_newline_and_never_overwrites(tmp_path):
+    path=tmp_path/"manifest.json"
+    write_json_atomic(path,{"status":"ok"})
+    raw=path.read_bytes()
+    assert raw.endswith(b"\n")
+    assert not raw.endswith(b"\\n")
+    assert json.loads(raw)=={"status":"ok"}
+    with pytest.raises(FileExistsError,match="REPORT_DESTINATION_EXISTS"):
+        write_json_atomic(path,{"status":"changed"})
+    assert json.loads(path.read_text(encoding="utf-8"))=={"status":"ok"}
+
+def test_fifo_is_rejected_without_blocking(tmp_path):
+    if not hasattr(os,"mkfifo"):
+        pytest.skip("FIFO is not supported on this platform")
+    fifo=tmp_path/"input.fifo"
+    os.mkfifo(fifo)
+    with pytest.raises(ValueError,match="NON_REGULAR_FILE"):
+        _read_regular_file(fifo)
+
+def test_failed_manifest_commit_can_roll_back_published_vault(tmp_path):
+    vault=tmp_path/"vault"
+    target=vault/"repo"
+    target.mkdir(parents=True)
+    (target/"source.md").write_text("safe",encoding="utf-8")
+    (target/"source.md").chmod(0o444)
+    target.chmod(0o555)
+    rollback_ingested_vault(vault,"repo")
+    assert not target.exists()

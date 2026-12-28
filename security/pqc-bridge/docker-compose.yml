@@ -1,0 +1,56 @@
+services:
+  pqc-bridge-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["api"]
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      # Fail closed unless the operator explicitly selects isolated lab/test mode.
+      TAMV_PQC_MODE: ${TAMV_PQC_MODE:-production}
+      TAMV_RUNTIME_ENV: ${TAMV_RUNTIME_ENV:-production}
+      NODE_ENV: ${NODE_ENV:-production}
+      TAMV_PQC_API_ENABLED: ${TAMV_PQC_API_ENABLED:-false}
+      TAMV_PQC_API_TOKEN: ${TAMV_PQC_API_TOKEN:-}
+      TAMV_PQC_REPOSITORIES_FILE: /app/config/repositories.json
+      TAMV_PQC_VAULT_DIR: /data/vault
+      TAMV_PQC_MANIFEST_DIR: /data/manifests
+      TAMV_PQC_AUDIT_FILE: /data/audit/events.jsonl
+      TAMV_PQC_PROPOSAL_ALLOWED_DOMAINS: ${TAMV_PQC_PROPOSAL_ALLOWED_DOMAINS:-}
+    volumes:
+      - ./config/repositories.json:/app/config/repositories.json:ro
+      - pqc-vault:/data/vault
+      - pqc-manifests:/data/manifests
+      - pqc-audit:/data/audit
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,noexec,nosuid,nodev
+    user: "10001:10001"
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 128
+    restart: unless-stopped
+
+  pqc-bridge-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["test"]
+    entrypoint: ["/opt/venv/bin/python","-m","pytest","/app/tests","-q","-p","no:cacheprovider"]
+    network_mode: "none"
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,noexec,nosuid,nodev
+    user: "10001:10001"
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 128
+volumes:
+  pqc-vault:
+  pqc-manifests:
+  pqc-audit:

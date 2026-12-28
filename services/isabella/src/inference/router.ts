@@ -64,7 +64,7 @@ export class GovernedInferenceRouter implements InferenceRouter {
         validationError ??= new Error('INFERENCE: token budget rejected');
         continue;
       }
-      const estimatedInputTokens = Math.ceil(request.prompt.length / 4);
+      const estimatedInputTokens = descriptor.generationUnit === 'byte' ? Buffer.byteLength(request.prompt, 'utf8') : Math.ceil(request.prompt.length / 4);
       if (estimatedInputTokens + request.maxTokens > descriptor.contextWindow) {
         validationError ??= new Error('INFERENCE: context window exceeded');
         continue;

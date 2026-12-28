@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 jobs:
   test-lab-reference:
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     container: debian:trixie-slim
     timeout-minutes: 15
     steps:
@@ -26,6 +26,46 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --no-cache-dir -r requirements.txt
-      - name: Run tests
+      - name: Compile bridge Python modules
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m compileall -q src tests
+      - name: Test ingestion, quarantine and manifest validation
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_bridge.py -q
+      - name: Test hybrid envelope and fail-closed behavior
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_envelope.py -q
+      - name: Test protected research API
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_api.py -q
+      - name: Test preflight and production denial
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_preflight.py -q
+      - name: Test proposal scanning and redaction
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_proposal_scan.py -q
+      - name: Test durable local replay store
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_replay_store.py -q
+      - name: Test safe local API launcher
+        working-directory: security/pqc-bridge
+        run: .venv/bin/python -m pytest tests/test_run_api.py -q
+      - name: Run complete bridge regression suite
         working-directory: security/pqc-bridge
         run: .venv/bin/python -m pytest tests -q
+      - name: Verify laboratory preflight and enforced production denial
+        working-directory: security/pqc-bridge
+        run: |
+          .venv/bin/python src/preflight.py --mode lab --json > /tmp/tamv-pqc-lab-preflight.json
+          .venv/bin/python -c "import json; d=json.load(open('/tmp/tamv-pqc-lab-preflight.json')); assert d['status']=='LAB_READY', d; assert d['productionReady'] is False"
+          set +e
+          .venv/bin/python src/preflight.py --mode production --json > /tmp/tamv-pqc-production-preflight.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          .venv/bin/python -c "import json; d=json.load(open('/tmp/tamv-pqc-production-preflight.json')); assert d['status']=='DENY', d; assert d['productionOperationsEnabled'] is False; assert 'PRODUCTION_BACKEND_NOT_IMPLEMENTED' in d['blockers']"
+      - name: Produce bounded crypto migration candidate inventory
+        working-directory: .
+        run: |
+          python3 security/pqc-bridge/src/pqc_inventory.py --root security/pqc-bridge --output /tmp/tamv-pqc-candidate-inventory.json
+          python3 -c "import json; d=json.load(open('/tmp/tamv-pqc-candidate-inventory.json')); assert d['status']=='CANDIDATE_INVENTORY_REQUIRES_REVIEW'; print(d['summary'])"

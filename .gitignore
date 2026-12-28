@@ -81,3 +81,5 @@ data/isrk/
 tamv-sbom.spdx.json
 tamv-sbom.cdx.json
 tamv-license-audit.json
+# Local research bridge state; vault/manifests/audit must never be committed
+/security/pqc-bridge/var/

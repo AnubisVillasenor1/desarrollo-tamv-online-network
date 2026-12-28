@@ -1,11 +1,77 @@
-# TAMV PQC Bridge — integración de investigación aislada
+# TAMV PQC Bridge — Laboratorio de investigación gobernado
 
-Incluye un puente de ingesta de fuentes fijadas por commit y una referencia experimental de sobre híbrido X25519 + ML-KEM-768, HKDF-SHA384, AES-256-GCM, Ed25519 + ML-DSA-65.
+**Estado: LAB / RESEARCH ONLY.** El código de este paquete no protege tráfico de producción, no certifica seguridad criptográfica y no se conecta automáticamente a las siete federaciones.
 
-**Estado: LAB/RESEARCH ONLY. No se conecta al tráfico de producción ni certifica seguridad.** La referencia criptográfica utiliza OpenSSL CLI y material temporal en disco; no implementa registro de claves de confianza ni protección anti-replay durable distribuida. La serialización es determinista para este sobre limitado, pero no es una implementación completa de RFC 8785 JCS.
+## Capacidades disponibles en el código
 
-Requisitos: Python 3.12+, OpenSSL 3.5+ con ML-KEM-768 y ML-DSA-65. Ejecutar: `python -m pytest tests -q`.
+- Ingesta desde origen allowlisted y commit fijado, sin hooks ni submódulos.
+- Cuarentena de hallazgos heurísticos, manifiestos SHA-256 y bóveda de solo lectura.
+- API local FastAPI con bearer token, deshabilitada por defecto, allowlist explícita y rutas acotadas.
+- Scan estático de propuestas Markdown/JSON; no ejecuta ni publica los archivos.
+- Inventario regex de sitios de uso criptográfico clásicos/PQC.
+- Preflight de capacidades; la modalidad production siempre devuelve DENY.
+- Sobre de referencia X25519 + ML-KEM-768, HKDF-SHA384, AES-256-GCM, Ed25519 + ML-DSA-65 con OpenSSL CLI y claves efímeras.
+- Almacén SQLite anti-replay para un solo host; debe pasarse explícitamente a open_env.
 
-El ingestor solo acepta HTTPS de GitHub/GitLab, requiere SHA completo de 40 caracteres, desactiva hooks y submódulos, no ejecuta el contenido importado, rechaza enlaces simbólicos, limita tamaño y número de archivos, pone hallazgos en cuarentena y genera manifiesto SHA-256. Los detectores heurísticos no son una garantía.
+## Requisitos y pruebas
 
-Antes de promover: registro de claves autenticado, contadores anti-replay atómicos persistentes, bindings revisados o HSM/KMS, canonicalización auditada, vectores interoperables, fuzzing, benchmark de edge y revisión criptográfica independiente.
+- Python 3.12+.
+- OpenSSL 3.5+ con ML-KEM-768 y ML-DSA-65.
+- Versiones fijadas en requirements.txt.
+
+Desde este directorio:
+
+~~~bash
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python src/preflight.py --mode lab --json
+python -m pytest tests -q
+~~~
+
+La comprobación production:
+
+~~~bash
+python src/preflight.py --mode production --json
+~~~
+
+debe devolver una decisión DENY y un código de salida distinto de cero. No se debe intentar que el comando salga exitosamente eliminando los bloqueos.
+
+## Ejecutar API local
+
+Desde la raíz del repositorio, el archivo de entorno debe cargarse explícitamente cuando se ejecuta Uvicorn fuera de Docker:
+
+~~~bash
+cp security/pqc-bridge/.env.example security/pqc-bridge/.env
+set -a
+. security/pqc-bridge/.env
+set +a
+python -m uvicorn api:app --app-dir security/pqc-bridge/src --host 127.0.0.1 --port 8765
+~~~
+
+La API permanece deshabilitada por defecto. Para una sesión de laboratorio aislada, cambia expresamente `TAMV_PQC_API_ENABLED=true` y configura un `TAMV_PQC_API_TOKEN` aleatorio de al menos 32 caracteres. El modo local debe conservar `TAMV_RUNTIME_ENV=development`, `NODE_ENV=development` y `TAMV_PQC_MODE=lab`; staging y producción se rechazan.
+
+Para Docker Compose, carga el mismo archivo en la interpolación de variables:
+
+~~~bash
+docker compose --env-file security/pqc-bridge/.env -f security/pqc-bridge/docker-compose.yml --profile api up --build
+~~~
+
+Sin esos valores explícitos, Compose usa modo production y la API no permite mutaciones de laboratorio. La lista de repositorios comienza vacía. Consulta `security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md` antes de añadir un origen.
+
+## Seguridad y límites
+
+- El sobre escribe llaves privadas y secretos auxiliares en archivos temporales de laboratorio. No utilizar con datos sensibles.
+- canonical_json es determinista para el contrato limitado, no una implementación completa de RFC 8785.
+- El replay store SQLite no se replica y no protege frente a rollback de almacenamiento.
+- Los escáneres estáticos son heurísticos; ausencia de findings no demuestra seguridad.
+- No existe registro de claves federativas autenticado, rotación/revocación, HSM/KMS, cifrado/descifrado productivo vía API, ACVP, revisión independiente ni integración operativa F1–F7.
+- El Dockerfile usa una etiqueta de base aún no fijada por digest; la revisión de release debe fijar la imagen y revisar dependencias antes de cualquier promoción.
+
+## Documentación
+
+- Integración: docs/TAMV-PQC-BRIDGE-INTEGRATION.md
+- Modelo de amenazas: docs/THREAT-MODEL.md
+- Runbook: docs/OPERATIONS-RUNBOOK.md
+- Integridad de fuentes subidas: evidence/source-integrity.json
+- Perfiles federativos propuestos (no cableados): config/federation-profiles.json
