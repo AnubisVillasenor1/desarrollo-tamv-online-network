@@ -104,6 +104,9 @@ async function readFileNoFollow(file: string, maxBytes: number): Promise<Buffer>
 
 export async function loadByteLevelModelManifest(filePath: string): Promise<ByteLevelModelManifest> {
   const resolved = path.resolve(filePath);
+  let info;
+  try { info = await lstat(resolved); } catch { throw new ByteLevelRuntimeError('BYTE_MANIFEST_NOT_FOUND'); }
+  if (!info.isFile() || info.isSymbolicLink() || info.size > 1_000_000) throw new ByteLevelRuntimeError('BYTE_MANIFEST_FILE_INVALID');
   try {
     const bytes = await readFileNoFollow(resolved, 1_000_000);
     return validateByteLevelModelManifest(JSON.parse(bytes.toString('utf8')) as unknown);
@@ -158,8 +161,12 @@ async function modelRoot(dir: string): Promise<string> {
   if (!before.isDirectory() || before.isSymbolicLink()) throw new ByteLevelRuntimeError('BYTE_MODEL_DIR_INVALID', 400);
   const resolved = await realpath(requested);
   const after = await lstat(requested);
+  const parentInfo = await lstat(path.dirname(resolved));
   if (!after.isDirectory() || after.isSymbolicLink() || before.dev !== after.dev || before.ino !== after.ino) {
     throw new ByteLevelRuntimeError('BYTE_MODEL_DIR_CHANGED', 409);
+  }
+  if (!parentInfo.isDirectory() || parentInfo.isSymbolicLink() || (parentInfo.mode & 0o022) !== 0) {
+    throw new ByteLevelRuntimeError('BYTE_MODEL_PARENT_MUTABLE', 503);
   }
   return resolved;
 }
