@@ -129,7 +129,7 @@ export function evaluateSboms(spdxBom, cyclonedxBom, policy) {
     review: packages.filter((item) => item.status === "review").length,
     denied: packages.filter((item) => item.status === "denied").length,
   };
-  const decision = counts.denied ? "BLOCKED" : counts.review ? "REVIEW_REQUIRED" : "PASS";
+  const decision = counts.denied ? "BLOCKED" : (counts.review || counts.total === 0) ? "REVIEW_REQUIRED" : "PASS";
   return {
     schema: "tamv.license-sbom-audit.v1",
     decision,
@@ -138,6 +138,7 @@ export function evaluateSboms(spdxBom, cyclonedxBom, policy) {
     summary: {
       ...counts,
       rootPackagesExcluded: Math.max(spdx.rootPackagesExcluded, cyclonedx.rootPackagesExcluded),
+      inventoryEmpty: counts.total === 0,
     },
     packages,
     limitations: [
