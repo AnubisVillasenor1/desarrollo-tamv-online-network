@@ -150,6 +150,19 @@ class VercelCrownPreflightTests(unittest.TestCase):
         self.assertTrue(any(item.rule == "sensitive_file_present" and item.path == ".env.local" for item in findings))
         self.assertFalse(any(item.path == "private.txt" and item.rule == "sensitive_file_present" for item in findings))
 
+    def test_symlinked_vercel_directory_is_reported_without_following_target(self):
+        external = self.root.parent / (self.root.name + "-external-vercel")
+        external.mkdir()
+        (external / "auth.json").write_text('{"token":"not-for-report"}', encoding="utf-8")
+        (self.root / ".vercel").symlink_to(external, target_is_directory=True)
+        try:
+            findings = preflight.scan_for_secrets(self.root)
+            self.assertTrue(any(item.rule == "sensitive_file_present" and item.path == ".vercel" for item in findings))
+            self.assertNotIn("not-for-report", json.dumps([item.__dict__ for item in findings]))
+        finally:
+            import shutil
+            shutil.rmtree(external, ignore_errors=True)
+
     def test_large_file_marks_scan_incomplete(self):
         (self.root / "huge.txt").write_text("x" * (preflight.MAX_FILE_BYTES + 1), encoding="utf-8")
         findings = preflight.scan_for_secrets(self.root)
