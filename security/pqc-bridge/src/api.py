@@ -24,7 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from preflight import check as check_preflight
 from proposal_scan import scan_payload_files
-from tamv_bridge import build_manifest, ingest, safe_clone, write_json_atomic, validate_url
+from tamv_bridge import _read_regular_file, build_manifest, ingest, rollback_ingested_vault, safe_clone, write_json_atomic, validate_url
 
 app = FastAPI(title="TAMV PQC Bridge API", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None)
 _lock = threading.Lock()
@@ -121,8 +121,11 @@ def _read_allowlist() -> dict[str, dict[str, str]]:
     if path.is_symlink() or not path.is_file():
         raise HTTPException(status_code=503, detail={"code": "REPOSITORY_ALLOWLIST_UNAVAILABLE"})
     try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        raw = _read_regular_file(path)
+        if len(raw) > 1_000_000:
+            raise ValueError("REPOSITORY_ALLOWLIST_SIZE_LIMIT")
+        document = json.loads(raw.decode("utf-8", errors="strict"))
+    except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
         raise HTTPException(status_code=503, detail={"code": "REPOSITORY_ALLOWLIST_INVALID"}) from exc
     rows = document.get("repositories") if isinstance(document, dict) else None
     if not isinstance(document, dict) or document.get("schema") != "tamv.pqc.repositories.v1" or not isinstance(rows, list):
@@ -175,7 +178,7 @@ def readyz():
 
 @app.get("/v1/status")
 def status(_principal: str = Depends(_authorize)):
-    _rate_limit(_principal)
+    _rate_limit(f"{_principal}:status")
     preflight = check_preflight("lab")
     try:
         allowlist_count = len(_read_allowlist())
@@ -236,7 +239,7 @@ def _trusted_proposal_domains() -> set[str]:
 @app.post("/v1/ingest")
 def ingest_allowlisted(request: IngestRequest, principal: str = Depends(_authorize)):
     _require_research_mode()
-    _rate_limit(principal, limit=5, window=60)
+    _rate_limit(f"{principal}:ingest", limit=5, window=60)
     rows = _read_allowlist()
     source = rows.get(request.repo_id)
     if source is None:
@@ -259,8 +262,15 @@ def ingest_allowlisted(request: IngestRequest, principal: str = Depends(_authori
             clone_path = Path(temporary) / "source"
             head = safe_clone(source["url"], clone_path, source["commit"])
             accepted_files, quarantine = ingest(clone_path, vault, dirname)
-        manifest = build_manifest(request.repo_id, source["url"], head, accepted_files, quarantine)
-        write_json_atomic(manifest_path, {"manifest": manifest})
+        try:
+            manifest = build_manifest(request.repo_id, source["url"], head, accepted_files, quarantine)
+            write_json_atomic(manifest_path, {"manifest": manifest})
+        except Exception as commit_error:
+            try:
+                rollback_ingested_vault(vault, dirname)
+            except Exception as rollback_error:
+                raise RuntimeError("INGEST_ROLLBACK_FAILED") from rollback_error
+            raise commit_error
         _audit({
             "operation": "ingest", "decision": "INGESTED_FOR_REVIEW", "repoId": request.repo_id,
             "commitSha": head, "manifestSha256": manifest["manifestSha256"],
@@ -281,7 +291,7 @@ def ingest_allowlisted(request: IngestRequest, principal: str = Depends(_authori
 @app.post("/v1/proposals/scan")
 def scan_proposals(request: ProposalScanRequest, principal: str = Depends(_authorize)):
     _require_research_mode()
-    _rate_limit(principal, limit=30, window=60)
+    _rate_limit(f"{principal}:proposal_scan", limit=30, window=60)
     report = scan_payload_files(
         [{"name": item.name, "content": item.content} for item in request.files],
         _trusted_proposal_domains(),
@@ -296,7 +306,7 @@ def scan_proposals(request: ProposalScanRequest, principal: str = Depends(_autho
 
 @app.get("/v1/production-readiness")
 def production_readiness(_principal: str = Depends(_authorize)):
-    _rate_limit(_principal)
+    _rate_limit(f"{_principal}:production_readiness")
     return {
         "ok": True, "status": "DENY",
         "productionReady": False, "productionOperationsEnabled": False,
