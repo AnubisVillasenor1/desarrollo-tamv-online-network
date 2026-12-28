@@ -40,7 +40,7 @@ Clicks, form submission, saved-auth login, uploads and downloads are approval-ga
 
 ## Runtime limits
 
-Task: at most 100 actions, 3 retries per action, 5 replans, and 120 seconds per CLI command. The adapter only retries read-only inspection actions; interactions are never retried automatically.
+Task contracts cap actions at 100 and each CLI command at 120 seconds. `maxRetries` and `maxReplans` are accepted metadata but are not currently executed by the runtime; no automatic retry or replanning is implemented. After a failure, stop and revalidate before a new request. Side-effecting interactions must never be retried blindly.
 
 ## Upstream CLI
 
