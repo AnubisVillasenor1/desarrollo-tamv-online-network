@@ -20,6 +20,8 @@ export interface ChainedAuditRecord extends BrowserAuditEvent {
   recordHash: string;
 }
 
+const processAppendQueues = new Map<string, Promise<void>>();
+
 function digest(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
@@ -38,25 +40,30 @@ export class AuditIntegrityError extends Error {
 
 /**
  * Local hash-chain audit. This detects accidental/tamper changes when re-read;
- * it is not a signed or remotely immutable ledger. Append failures must block actions.
+ * it is not a signed or remotely immutable ledger. Appends are serialized across
+ * instances in this Node process; multi-process writers must use a single writer or DB ledger.
  */
 export class JsonlAuditLedger {
   private readonly filePath: string;
-  private queue: Promise<void> = Promise.resolve();
 
   constructor(filePath: string) {
     this.filePath = resolve(filePath);
   }
 
   async append(event: BrowserAuditEvent): Promise<ChainedAuditRecord> {
-    let result: ChainedAuditRecord | undefined;
-    const operation = this.queue.then(async () => {
-      result = await this.appendSerial(event);
-    });
-    this.queue = operation.catch(() => undefined);
-    await operation;
-    if (!result) throw new Error("BROWSER_AUDIT_APPEND_FAILED");
-    return result;
+    const previous = processAppendQueues.get(this.filePath) ?? Promise.resolve();
+    let release!: () => void;
+    const gate = new Promise<void>((resolveGate) => { release = resolveGate; });
+    const tail = previous.catch(() => undefined).then(() => gate);
+    processAppendQueues.set(this.filePath, tail);
+
+    await previous.catch(() => undefined);
+    try {
+      return await this.appendSerial(event);
+    } finally {
+      release();
+      if (processAppendQueues.get(this.filePath) === tail) processAppendQueues.delete(this.filePath);
+    }
   }
 
   private async appendSerial(event: BrowserAuditEvent): Promise<ChainedAuditRecord> {
