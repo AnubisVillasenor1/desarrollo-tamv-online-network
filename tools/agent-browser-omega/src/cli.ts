@@ -28,7 +28,13 @@ function restrictedEnvironment(): NodeJS.ProcessEnv {
 
 /** Invokes only the installed CLI. No shell, eval, profile restore or arbitrary global flags. */
 export class AgentBrowserCli implements BrowserCli {
-  constructor(private readonly binary = "agent-browser", private readonly spawnProcess = spawn) {}
+  private readonly binary: string;
+  private readonly spawnProcess: typeof spawn;
+
+  constructor(binary = "agent-browser", spawnProcess: typeof spawn = spawn) {
+    this.binary = binary;
+    this.spawnProcess = spawnProcess;
+  }
 
   async run(command: string[], options: CliRunOptions): Promise<CliResult> {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u.test(options.sessionId)) {
