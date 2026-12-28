@@ -15,6 +15,11 @@ test("permissive SPDX IDs are allowed", () => {
   assert.equal(classifyLicenseValues(["MIT", "Apache-2.0"], policy).status, "allowed");
 });
 
+test("explicitly allowed SPDX exceptions do not become fake license IDs", () => {
+  assert.equal(classifyLicenseValues(["MIT WITH Classpath-exception-2.0"], policy).status, "allowed");
+  assert.equal(classifyLicenseValues(["MIT WITH Unapproved-exception"], policy).status, "review");
+});
+
 test("missing and unknown license metadata require review", () => {
   assert.equal(classifyLicenseValues([], policy).status, "review");
   assert.equal(classifyLicenseValues(["NOASSERTION"], policy).status, "review");
