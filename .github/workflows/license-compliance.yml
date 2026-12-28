@@ -101,6 +101,13 @@ jobs:
           output-file: tamv-sbom.cdx.json
           upload-artifact: false
           artifact-name: tamv-sbom-cyclonedx
+      - name: Audit dependency license metadata
+        run: >-
+          node scripts/check-license-sbom.mjs
+          --spdx tamv-sbom.spdx.json
+          --cyclonedx tamv-sbom.cdx.json
+          --policy LICENSES/DEPENDENCY-LICENSE-POLICY.json
+          --json tamv-license-audit.json
       - name: Upload SBOMs and lockfile as audit evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -110,6 +117,8 @@ jobs:
           path: |
             tamv-sbom.spdx.json
             tamv-sbom.cdx.json
+            tamv-license-audit.json
+            LICENSES/DEPENDENCY-LICENSE-POLICY.json
             pnpm-lock.yaml
             LICENSE
             LICENSE-DOCS
@@ -125,6 +134,7 @@ jobs:
             echo "- Commit: ${{ github.sha }}"
             echo "- Ref: ${{ github.ref }}"
             echo "- SBOM formats: SPDX JSON, CycloneDX JSON"
+            node -e 'const r=require("./tamv-license-audit.json"); console.log("- Dependency license decision: " + r.decision + " (allowed=" + r.summary.allowed + ", review=" + r.summary.review + ", denied=" + r.summary.denied + ")")'
             echo "- Dependency install: frozen lockfile"
             echo "- Limitation: SBOM generation is inventory evidence, not a legal compatibility verdict."
           } >> "$GITHUB_STEP_SUMMARY"
