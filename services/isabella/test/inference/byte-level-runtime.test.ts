@@ -74,7 +74,7 @@ describe('byte-level model snapshot verification', () => {
     const { root, manifest } = await createSnapshot();
     await makeReadOnly(root);
     await chmod(path.join(root, 'model.safetensors'), 0o600);
-    await writeFile(path.join(root, 'model.safetensors'), Buffer.from('tampered-weights'));
+    await writeFile(path.join(root, 'model.safetensors'), Buffer.from('fixture-weightx'));
     await chmod(path.join(root, 'model.safetensors'), 0o444);
     await expect(verifyByteLevelModelSnapshot(root, manifest))
       .rejects.toMatchObject({ code: 'BYTE_MODEL_FILE_DIGEST_MISMATCH' });

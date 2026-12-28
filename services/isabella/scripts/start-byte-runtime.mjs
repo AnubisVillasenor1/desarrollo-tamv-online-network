@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { loadByteLevelModelManifest, verifyByteLevelModelSnapshot } from '../src/inference/byte-level-runtime.ts';
 async function main() {
+  if (process.env.ISABELLA_BYTE_RUNTIME_ENABLED !== 'true') throw new Error('BYTE_RUNTIME_DISABLED');
   const dir = process.env.ISABELLA_BYTE_RUNTIME_MODEL_DIR?.trim(), manifestPath = process.env.ISABELLA_BYTE_RUNTIME_MANIFEST_FILE?.trim();
   const port = Number(process.env.ISABELLA_BYTE_RUNTIME_PORT || 8089), bin = process.env.ISABELLA_VLLM_BIN?.trim() || 'vllm';
   if (!dir || !manifestPath) throw new Error('MODEL_DIR_AND_MANIFEST_REQUIRED');

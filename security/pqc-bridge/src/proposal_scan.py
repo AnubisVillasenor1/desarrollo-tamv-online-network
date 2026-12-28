@@ -10,7 +10,33 @@ ALLOWED_EXTENSIONS = {".md", ".json"}
 MAX_FILE_BYTES = 512 * 1024
 MAX_TOTAL_BYTES = 4 * 1024 * 1024
 MAX_FILES = 100
+MAX_JSON_DEPTH = 64
 URL_RE = re.compile(r"""https?://[^\s)\]}>\"']+""", re.I)
+
+def _json_depth_exceeds(value: str, limit: int = MAX_JSON_DEPTH) -> bool:
+    depth = 0
+    in_string = False
+    escaped = False
+    for char in value:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            if depth > limit:
+                return True
+        elif char in "]}":
+            depth -= 1
+            if depth < 0:
+                return False
+    return False
 
 def scan_payload_files(files: list[dict[str, str]], allowed_domains: set[str] | None = None) -> dict[str, Any]:
     findings: list[dict[str, Any]] = []
@@ -48,10 +74,13 @@ def scan_payload_files(files: list[dict[str, str]], allowed_domains: set[str] | 
             severity = "CRITICAL" if rule in {"PRIVATE_KEY_MARKER", "AWS_ACCESS_KEY", "GITHUB_TOKEN", "SLACK_TOKEN", "REMOTE_SHELL_PIPE"} else "HIGH"
             findings.append({"rule": rule, "severity": severity, "file": name})
         if suffix == ".json":
-            try:
-                json.loads(content)
-            except (ValueError, RecursionError):
-                findings.append({"rule": "INVALID_JSON", "severity": "HIGH", "file": name})
+            if _json_depth_exceeds(content):
+                findings.append({"rule": "JSON_DEPTH_LIMIT", "severity": "HIGH", "file": name})
+            else:
+                try:
+                    json.loads(content)
+                except (ValueError, RecursionError):
+                    findings.append({"rule": "INVALID_JSON", "severity": "HIGH", "file": name})
         for match in URL_RE.finditer(content):
             try:
                 hostname = (urlsplit(match.group(0)).hostname or "").lower().rstrip(".")
