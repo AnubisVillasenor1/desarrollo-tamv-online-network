@@ -54,7 +54,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -62,6 +62,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+          cache: pnpm
+      - name: Install locked workspace dependencies
+        run: |
+          corepack enable
+          corepack pnpm install --frozen-lockfile
       - name: Syntax-check tools
         run: |
           node --check scripts/import-undermind-knowledge.mjs
