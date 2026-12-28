@@ -1,0 +1,9 @@
+{
+  "requestId": "ejemplo-1",
+  "state": "El pago duplicado requiere revisión inmediata en el nodo de cobros. El cliente pide que le devuelvan el dinero.",
+  "questions": {
+    "reembolso": { "type": "noul", "instructions": "¿El usuario solicita un reembolso?" },
+    "area": { "type": "choice", "instructions": "¿Qué área debe atenderlo?", "criteria": { "cobros": "Pagos y cobros", "soporte": "Soporte técnico", "otro": "Otra área" } },
+    "urgencia": { "type": "score", "instructions": "¿Qué tan urgente es?", "criteria": ["Sin prisa", "Pronto", "Inmediato"] }
+  }
+}

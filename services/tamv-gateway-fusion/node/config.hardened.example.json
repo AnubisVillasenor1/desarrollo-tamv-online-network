@@ -1,0 +1,57 @@
+{
+  "_nota": "Claves NUEVAS propuestas (gateway.mjs v1.0 aun no las soporta): tier, maxDataClass, control{}. Los modelos son ejemplos; verificar catalogo vigente.",
+  "listen": {
+    "host": "127.0.0.1",
+    "port": 8787
+  },
+  "allowedHosts": [
+    "gw.tamv.example"
+  ],
+  "allowedOrigins": [],
+  "logDb": "/data/tamv-gateway.db",
+  "failClosedLimits": true,
+  "control": {
+    "audience": "tamv-gateway-control",
+    "trustedIssuers": [
+      {
+        "iss": "<IDP_TAMV>",
+        "kid": "<KID>",
+        "jwk": "<CLAVE_PUBLICA_Ed25519>"
+      }
+    ]
+  },
+  "providers": {
+    "local": {
+      "type": "openai",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "noAuth": true,
+      "tier": "local",
+      "rpm": 600
+    },
+    "anthropic": {
+      "type": "anthropic",
+      "baseUrl": "https://api.anthropic.com",
+      "apiKeyEnv": "ANTHROPIC_API_KEY",
+      "tier": "paid_zdr",
+      "rpm": 50
+    }
+  },
+  "federations": {
+    "F4": {
+      "maxDataClass": "internal",
+      "rpm": 40,
+      "maxConcurrent": 8,
+      "timeoutMs": 120000,
+      "chain": [
+        {
+          "provider": "anthropic",
+          "model": "<modelo-vigente>"
+        },
+        {
+          "provider": "local",
+          "model": "<modelo-local>"
+        }
+      ]
+    }
+  }
+}
