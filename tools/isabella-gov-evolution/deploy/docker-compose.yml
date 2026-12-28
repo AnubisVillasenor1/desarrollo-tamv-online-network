@@ -1,0 +1,7 @@
+version: "3.9"
+services:
+  gov-api:
+    build: .
+    ports: ["3003:3003"]
+    environment:
+      DATABASE_URL: sqlite:///tamv_gov.db
