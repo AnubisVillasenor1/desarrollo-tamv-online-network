@@ -79,7 +79,8 @@ export function classifyLicenseValues(values, policy) {
         continue;
       }
     }
-    const tokens = expression.match(/[A-Za-z0-9][A-Za-z0-9.+-]*/gu) ?? [];
+    const baseExpression = expression.split(/\\bWITH\\b/u)[0];
+    const tokens = baseExpression.match(/[A-Za-z0-9][A-Za-z0-9.+-]*/gu) ?? [];
     const ids = tokens.filter((token) => !OPERATORS.has(token.toUpperCase()));
     if (!ids.length) {
       status = status === "denied" ? status : "review";
