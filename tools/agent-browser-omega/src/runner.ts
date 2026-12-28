@@ -1,5 +1,5 @@
 import { lstat, realpath } from "node:fs/promises";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { JsonlAuditLedger, hashAuditOutput, type BrowserAuditEvent } from "./audit.ts";
 import type { BrowserCli, CliResult } from "./cli.ts";
 import { AgentBrowserCli } from "./cli.ts";
@@ -65,12 +65,12 @@ function urlFromCli(result: CliResult): string | null {
   return match?.[0]?.replace(/[),.;]+$/u, "") ?? null;
 }
 
-function commandFor(action: BrowserAction, artifactRoot: string, uploadRoot: string): Promise<string[]> | string[] {
+async function commandFor(action: BrowserAction, artifactRoot: string, uploadRoot: string): Promise<string[]> {
   switch (action.kind) {
     case "navigate": return ["open", action.url];
     case "snapshot": return ["snapshot"];
     case "get_url": return ["get", "url"];
-    case "screenshot": return ["screenshot", action.path ? rootedOutput(artifactRoot, action.path) : ""]; 
+    case "screenshot": return ["screenshot", action.path ? await rootedOutput(artifactRoot, action.path) : ""];
     case "back": return ["back"];
     case "forward": return ["forward"];
     case "reload": return ["reload"];
@@ -81,18 +81,49 @@ function commandFor(action: BrowserAction, artifactRoot: string, uploadRoot: str
     case "type": return ["type", action.ref, action.value, "--observe"];
     case "select": return ["select", action.ref, action.value, "--observe"];
     case "auth_login": return ["auth", "login", action.profile];
-    case "upload": return ["upload", action.ref, rootedInput(uploadRoot, action.filePath)];
-    case "download": return ["download", action.ref, rootedOutput(artifactRoot, action.fileName)];
+    case "upload": return ["upload", action.ref, await rootedInput(uploadRoot, action.filePath)];
+    case "download": return ["download", action.ref, await rootedOutput(artifactRoot, action.fileName)];
     case "close": return ["close"];
   }
 }
 
-function rootedOutput(root: string, relativePath: string): string {
-  if (isAbsolute(relativePath)) throw new Error("ARTIFACT_PATH_MUST_BE_RELATIVE");
-  const base = resolve(root);
+async function rootedOutput(root: string, relativePath: string): Promise<string> {
+  if (isAbsolute(relativePath) || relativePath.includes("\0") || relativePath.split(/[\\/]/u).some((part) => part === "..")) {
+    throw new Error("ARTIFACT_PATH_MUST_BE_RELATIVE");
+  }
+  const configuredRoot = resolve(root);
+  const rootStat = await lstat(configuredRoot);
+  if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) throw new Error("ARTIFACT_ROOT_NOT_TRUSTED_DIRECTORY");
+  const base = await realpath(configuredRoot);
   const candidate = resolve(base, relativePath);
   const rel = relative(base, candidate);
-  if (rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) throw new Error("ARTIFACT_PATH_OUTSIDE_ROOT");
+  if (!rel || rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) {
+    throw new Error("ARTIFACT_PATH_OUTSIDE_ROOT");
+  }
+
+  // Existing parent directories must be real directories, not symlinks.
+  // The protected artifact root must not be writable by untrusted principals.
+  const segments = rel.split(sep);
+  let cursor = base;
+  for (const segment of segments.slice(0, -1)) {
+    cursor = resolve(cursor, segment);
+    const parentStat = await lstat(cursor);
+    if (parentStat.isSymbolicLink() || !parentStat.isDirectory()) {
+      throw new Error("ARTIFACT_PATH_PARENT_NOT_TRUSTED");
+    }
+    const resolvedParent = await realpath(cursor);
+    const parentRel = relative(base, resolvedParent);
+    if (parentRel === ".." || parentRel.startsWith(".." + sep) || isAbsolute(parentRel)) {
+      throw new Error("ARTIFACT_PATH_OUTSIDE_ROOT");
+    }
+  }
+
+  try {
+    const targetStat = await lstat(candidate);
+    if (targetStat.isSymbolicLink() || !targetStat.isFile()) throw new Error("ARTIFACT_TARGET_NOT_REGULAR_FILE");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
   return candidate;
 }
 
@@ -247,6 +278,12 @@ export class BrowserRuntime {
         return { ok: false, status: "unverified", taskId: task.taskId, step, action: action.kind, reasonCode: "POST_ACTION_DOMAIN_VIOLATION", verified: false, output, decision, auditHash: audit.recordHash };
       }
       state.currentUrl = currentUrl;
+    }
+
+    if (!task.verifyAfterAction) {
+      const reasonCode = "POST_ACTION_VERIFICATION_DISABLED";
+      const audit = await this.audit.append(eventFor(task, step, action, "unverified", reasonCode, decision.domain, output, this.now().toISOString()));
+      return { ok: true, status: "unverified", taskId: task.taskId, step, action: action.kind, reasonCode, verified: false, output, decision, auditHash: audit.recordHash };
     }
 
     const audit = await this.audit.append(eventFor(task, step, action, "executed", "ACTION_EXECUTED_RESULT_VERIFIED", decision.domain, output, this.now().toISOString()));
