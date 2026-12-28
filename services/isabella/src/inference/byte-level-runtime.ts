@@ -89,7 +89,7 @@ async function readFileNoFollow(file: string, maxBytes: number): Promise<Buffer>
     const pathInfo = await lstat(file);
     if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.mode !== after.mode
       || !pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.dev !== before.dev || pathInfo.ino !== before.ino || pathInfo.mode !== before.mode
-      || (requireReadOnly && ((after.mode & 0o222) !== 0 || (pathInfo.mode & 0o222) !== 0))) {
+      ) {
       throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_CHANGED_DURING_READ', 409);
     }
     return bytes;
@@ -141,8 +141,9 @@ async function hashFile(file: string, maxBytes = MAX_BYTES, expectedBytes?: numb
     }
     const after = await handle.stat();
     const pathInfo = await lstat(file);
-    if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size || before.mtimeMs !== after.mtimeMs
-      || !pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.dev !== before.dev || pathInfo.ino !== before.ino) {
+    if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.mode !== after.mode
+      || !pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.dev !== before.dev || pathInfo.ino !== before.ino || pathInfo.mode !== before.mode
+      || (requireReadOnly && ((after.mode & 0o222) !== 0 || (pathInfo.mode & 0o222) !== 0))) {
       throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_CHANGED_DURING_READ', 409);
     }
     return { bytes, sha256: hash.digest('hex') };
