@@ -125,7 +125,7 @@ def _read_allowlist() -> dict[str, dict[str, str]]:
         if len(raw) > 1_000_000:
             raise ValueError("REPOSITORY_ALLOWLIST_SIZE_LIMIT")
         document = json.loads(raw.decode("utf-8", errors="strict"))
-    except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise HTTPException(status_code=503, detail={"code": "REPOSITORY_ALLOWLIST_INVALID"}) from exc
     rows = document.get("repositories") if isinstance(document, dict) else None
     if not isinstance(document, dict) or document.get("schema") != "tamv.pqc.repositories.v1" or not isinstance(rows, list):
@@ -270,7 +270,7 @@ def ingest_allowlisted(request: IngestRequest, principal: str = Depends(_authori
                 rollback_ingested_vault(vault, dirname)
             except Exception as rollback_error:
                 raise RuntimeError("INGEST_ROLLBACK_FAILED") from rollback_error
-            raise commit_error
+            raise
         _audit({
             "operation": "ingest", "decision": "INGESTED_FOR_REVIEW", "repoId": request.repo_id,
             "commitSha": head, "manifestSha256": manifest["manifestSha256"],
