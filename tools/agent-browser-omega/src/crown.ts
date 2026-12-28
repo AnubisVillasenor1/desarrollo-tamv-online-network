@@ -140,6 +140,7 @@ export async function authorizeBrowserAction(
 
 export function classifyBrowserFailure(value: unknown): string {
   const message = value instanceof Error ? value.message : String(value ?? "");
+  if (/ARTIFACT_PATH|ARTIFACT_ROOT|ARTIFACT_TARGET|UPLOAD_PATH|UPLOAD_SOURCE/iu.test(message)) return "ARTIFACT_PATH_REJECTED";
   if (/ENOENT|not found|not installed|unknown command/iu.test(message)) return "CLI_UNAVAILABLE";
   if (/stale ref|no longer loaded|ref not found|element not found/iu.test(message)) return "ELEMENT_STALE";
   if (/not visible|not interactable|disabled element|not enabled/iu.test(message)) return "ELEMENT_NOT_INTERACTIVE";
