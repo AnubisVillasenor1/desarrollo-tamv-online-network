@@ -1387,8 +1387,8 @@
     },
     {
       "path": "security/pqc-bridge/README.md",
-      "sha256": "261c986e4529491194a5058c5ed6d6879b22f35c661733154c17986f5455dbc0",
-      "byteLength": 3815,
+      "sha256": "53ed9f8ae49d0e4f0afc6ba62954b3cb18b137c9e2d748dbcfbf9667c2eb9fbf",
+      "byteLength": 4337,
       "tags": [
         "pqc",
         "seguridad",
@@ -29740,6 +29740,22 @@
         "laboratorio"
       ],
       "sha256": "9cf629c219ffe7a0c61d1ae692ebc9a55f612fb315a42847dd6bd0c08736d37d",
+      "verified": true
+    },
+    {
+      "id": "doc:security-pqc-bridge-readme-md:persistencia-y-recuperacion",
+      "title": "Persistencia y recuperación",
+      "documentTitle": "TAMV PQC Bridge — Laboratorio de investigación gobernado",
+      "path": "security/pqc-bridge/README.md",
+      "sectionLevel": 3,
+      "text": "### Persistencia y recuperación\n\nLos manifiestos se crean con escritura atómica y semántica **create-if-absent**: un reporte existente nunca se sobrescribe. Si falla la confirmación del manifiesto después de publicar un vault nuevo, el flujo intenta revertir ese vault y registra el fallo. El escáner rechaza archivos no regulares, límites excedidos y directorios que no puede leer; los errores de recorrido no se omiten silenciosamente. Los contadores de replay deben caber en el rango entero firmado de SQLite.",
+      "tags": [
+        "pqc",
+        "seguridad",
+        "ingesta",
+        "laboratorio"
+      ],
+      "sha256": "15c6b3df51d19b6075dfdb9acbd30885533f5ffb3adcf56bc3a5d20de4dde29e",
       "verified": true
     },
     {
