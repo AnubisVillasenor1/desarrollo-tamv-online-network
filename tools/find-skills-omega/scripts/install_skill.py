@@ -19,7 +19,7 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
-from audit_skill import audit_skill
+from audit_skill import SKIP_DIRS, audit_skill
 
 APPROVAL_SCHEMA = "tamv.crown.skill-approval.v1"
 DESTINATION_PREFIXES = (".agents/skills/", ".claude/skills/")
@@ -101,6 +101,58 @@ def verify_approval(
     return payload
 
 
+def _validate_install_artifacts(source: Path) -> None:
+    """Refuse packages whose declared runtime entrypoints are omitted by the audited copy."""
+    manifest_path = source / "package.json"
+    if not manifest_path.is_file():
+        return
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("PACKAGE_JSON_INVALID") from exc
+    if not isinstance(manifest, dict):
+        raise ValueError("PACKAGE_JSON_INVALID")
+
+    dependencies = manifest.get("dependencies")
+    if isinstance(dependencies, dict) and dependencies:
+        raise ValueError("INSTALL_RUNTIME_DEPENDENCIES_NOT_BUNDLED")
+
+    entrypoints: list[str] = []
+    for key in ("main", "module", "types", "typings"):
+        value = manifest.get(key)
+        if isinstance(value, str) and value.strip():
+            entrypoints.append(value.strip())
+    bin_value = manifest.get("bin")
+    if isinstance(bin_value, str):
+        entrypoints.append(bin_value)
+    elif isinstance(bin_value, dict):
+        entrypoints.extend(value for value in bin_value.values() if isinstance(value, str))
+    def collect_exports(value: object) -> None:
+        if isinstance(value, str):
+            entrypoints.append(value)
+        elif isinstance(value, dict):
+            for child in value.values():
+                collect_exports(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect_exports(child)
+    collect_exports(manifest.get("exports"))
+
+    source_root = source.resolve(strict=True)
+    for entrypoint in entrypoints:
+        if not entrypoint or entrypoint.startswith(("#", "http:", "https:", "node:")):
+            continue
+        normalized = entrypoint.removeprefix("./")
+        candidate = (source_root / normalized).resolve(strict=False)
+        try:
+            candidate.relative_to(source_root)
+        except ValueError as exc:
+            raise ValueError("INSTALL_ENTRYPOINT_OUTSIDE_SOURCE") from exc
+        first_part = Path(normalized).parts[0] if Path(normalized).parts else ""
+        if first_part in SKIP_DIRS or not candidate.is_file():
+            raise ValueError("INSTALL_REQUIRED_ARTIFACT_MISSING_OR_EXCLUDED")
+
+
 def _copy_audited_tree(source: Path, stage: Path, file_records: list[dict]) -> None:
     stage.mkdir(mode=0o700)
     for record in file_records:
@@ -137,6 +189,7 @@ def execute_install(
     initial = audit_skill(source)
     if initial["status"] == "BLOCKED" or initial["summary"]["maximumRisk"] in {"HIGH", "CRITICAL"}:
         raise ValueError("SOURCE_AUDIT_BLOCKED")
+    _validate_install_artifacts(source)
     action = "update" if target.exists() else "install"
     approval = verify_approval(approval_path, secret, action, normalized_target, initial["summary"]["inventorySha256"], now)
 
@@ -147,6 +200,7 @@ def execute_install(
     stage.rmdir()
     backup = target.parent / (".crown-skill-backup-" + uuid.uuid4().hex)
     moved_existing = False
+    backup_cleanup_pending = False
     try:
         _copy_audited_tree(source, stage, initial["files"])
         staged_audit = audit_skill(stage)
@@ -173,8 +227,13 @@ def execute_install(
                 moved_existing = False
             raise
         if moved_existing:
-            shutil.rmtree(backup)
-            moved_existing = False
+            try:
+                shutil.rmtree(backup)
+                moved_existing = False
+            except OSError:
+                # The new target is already installed; report the orphaned backup
+                # instead of misreporting the successful replacement as failed.
+                backup_cleanup_pending = True
         return {
             "schema": "tamv.find-skills.install-result.v1",
             "status": "INSTALLED" if action == "install" else "UPDATED",
@@ -184,6 +243,7 @@ def execute_install(
             "approvalId": approval["nonce"],
             "approvedBy": approval["approvedBy"],
             "installedFiles": len(initial["files"]),
+            "backupCleanupPending": backup_cleanup_pending,
             "candidateCodeExecuted": False,
         }
     finally:
