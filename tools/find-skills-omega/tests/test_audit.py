@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import sys
@@ -157,6 +158,24 @@ class InstallationGovernanceTests(unittest.TestCase):
         self.assertTrue((installed / "SKILL.md").is_file())
         self.assertTrue((installed / "tool.py").is_file())
         self.assertFalse(result["candidateCodeExecuted"])
+
+    def test_target_state_change_after_approval_is_rejected(self):
+        approval = self.write_approval()
+        original_audit = install_skill.audit_skill
+        target_dir = self.repo / self.target
+
+        def race_audit(path, exclude_path=None):
+            report = original_audit(path, exclude_path)
+            if Path(path).resolve() != self.source.resolve():
+                target_dir.mkdir(parents=True, exist_ok=True)
+            return report
+
+        with patch.object(install_skill, "audit_skill", side_effect=race_audit):
+            with self.assertRaisesRegex(ValueError, "TARGET_STATE_CHANGED_AFTER_APPROVAL"):
+                install_skill.execute_install(self.source, self.repo, self.target, approval, self.secret)
+
+        self.assertTrue(target_dir.is_dir())
+        self.assertFalse((target_dir / "SKILL.md").exists())
 
     def test_tampered_signature_is_rejected(self):
         approval = self.write_approval()
