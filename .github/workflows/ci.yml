@@ -123,7 +123,12 @@ jobs:
         run: pnpm test
       - name: Isabella byte-runtime snapshot integrity tests
         if: steps.tamv-governance.outputs.allowed == 'true'
-        run: pnpm --dir services/isabella exec vitest run test/inference/byte-level-runtime.test.ts
+        working-directory: services/isabella
+        run: |
+          # services/isabella is an independent pnpm project pinned to its own pnpm
+          # version and lockfile, so it installs itself before running vitest.
+          corepack pnpm install --frozen-lockfile
+          corepack pnpm exec vitest run test/inference/byte-level-runtime.test.ts
       - name: PAT retrieval and integrity regression tests
         run: |
           pnpm pat:check
