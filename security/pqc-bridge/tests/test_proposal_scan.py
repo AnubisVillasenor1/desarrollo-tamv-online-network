@@ -38,4 +38,10 @@ def test_deeply_nested_json_is_blocked_without_crashing_scanner():
     nested="["*2000+"0"+"]"*2000
     report=scan_payload_files([{"name":"proposal.json","content":nested}])
     assert report["status"]=="BLOCKED"
-    assert any(x["rule"]=="INVALID_JSON" for x in report["findings"])
+    assert any(x["rule"]=="JSON_DEPTH_LIMIT" for x in report["findings"])
+
+def test_braces_inside_json_strings_do_not_count_as_nesting():
+    content=json.dumps({"text":"["*1000+"{"*1000})
+    report=scan_payload_files([{"name":"proposal.json","content":content}])
+    assert report["status"]=="STATIC_CHECKS_PASSED"
+    assert not any(x["rule"]=="JSON_DEPTH_LIMIT" for x in report["findings"])

@@ -2,8 +2,9 @@ name: TAMV PQC bridge (research only)
 on:
   pull_request:
     paths: ['security/pqc-bridge/**', '.github/workflows/tamv-pqc-bridge.yml']
+  # Run on feature branches too, so the research bridge is tested before any merge.
   push:
-    branches: [main]
+    branches: ['**']
     paths: ['security/pqc-bridge/**', '.github/workflows/tamv-pqc-bridge.yml']
   workflow_dispatch:
 jobs:

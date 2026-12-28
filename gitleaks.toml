@@ -4,6 +4,12 @@ title = "TAMV Gitleaks configuration"
 useDefault = true
 
 [[allowlists]]
+description = "Allow the documented placeholder in the Hypercore MVP README; it is an instruction to replace the key, not a credential."
+regexTarget = "secret"
+regexes = ['''^REEMPLAZAR-POR-UN-SECRETO-ALEATORIO-DE-AL-MENOS-24-CARACTERES$''']
+paths = ['''^tools/hypercore-mvp/README\.md$''']
+
+[[allowlists]]
 description = "Allow the Ed25519PrivateKey Python type annotation in the preserved ISA-X protocol source; this is a type name, not key material."
 regexTarget = "secret"
 regexes = ['''^Ed25519PrivateKey$''']
