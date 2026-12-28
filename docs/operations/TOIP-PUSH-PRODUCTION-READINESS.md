@@ -21,7 +21,7 @@ The preflight checks encoding and shape, not cryptographic key-pair corresponden
 
 ## 2. TOIP persistence migration
 
-The production report identifies `migrations/0068_toip_provenance_log.sql` as the intended migration, but this file must be present in the exact release branch and reviewed against the existing migration ledger before applying it. Do not renumber or overwrite `0066_toip_issuer_key_lifecycle.sql`.
+The TOIP provenance tables live in `migrations/0066_toip_provenance_log.sql`. It shares sequence `0066` with `0066_toip_issuer_key_lifecycle.sql`; this legacy pair is documented in `scripts/db-migration-contract.mjs` and `docs/operations/migrations-0066-collision.md`. Keep both filenames immutable and verify each checksum against the existing migration ledger before applying. Do not renumber, duplicate (no second `0068_*` copy) or overwrite either file.
 
 Before production:
 1. Verify the migration's checksum and SQL against the release commit.
