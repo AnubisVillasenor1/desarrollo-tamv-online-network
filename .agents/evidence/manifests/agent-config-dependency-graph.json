@@ -1,0 +1,651 @@
+{
+  "schema_version": "tamv-genesis-evidence/v1",
+  "kind": "dependency_graph",
+  "generated_by": "scripts/agents/dependency-graph.mjs",
+  "constitution_version": "4.0.0",
+  "authority": [
+    "genesis/constitution/genesis-protocol-v4.md",
+    "genesis/constitution/authority-boundaries.yaml"
+  ],
+  "result": "pass",
+  "payload": {
+    "nodes": [
+      {
+        "id": ".agents/adapters/claude",
+        "kind": "adapter",
+        "exists": true
+      },
+      {
+        "id": ".agents/adapters/codex",
+        "kind": "adapter",
+        "exists": true
+      },
+      {
+        "id": ".agents/adapters/copilot",
+        "kind": "adapter",
+        "exists": true
+      },
+      {
+        "id": ".agents/adapters/cursor",
+        "kind": "adapter",
+        "exists": true
+      },
+      {
+        "id": ".agents/adapters/custom",
+        "kind": "adapter",
+        "exists": true
+      },
+      {
+        "id": ".agents/adapters/opencode",
+        "kind": "adapter",
+        "exists": true
+      },
+      {
+        "id": ".agents/compatibility/exceptions.yaml",
+        "kind": "registry",
+        "exists": true
+      },
+      {
+        "id": ".agents/registry/agents.yaml",
+        "kind": "registry",
+        "exists": true
+      },
+      {
+        "id": ".agents/registry/providers.yaml",
+        "kind": "registry",
+        "exists": true
+      },
+      {
+        "id": ".agents/registry/skills.yaml",
+        "kind": "registry",
+        "exists": true
+      },
+      {
+        "id": ".agents/registry/tools.yaml",
+        "kind": "registry",
+        "exists": true
+      },
+      {
+        "id": ".agents/skills",
+        "kind": "skills",
+        "exists": true
+      },
+      {
+        "id": ".captain/config.yml",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".claude/settings.json",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".claude/skills",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".coderabbit.yaml",
+        "kind": "shared_config",
+        "exists": true
+      },
+      {
+        "id": ".codex/hooks.json",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".cursor/hooks.json",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".cursor/mcp.json",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".depot/actions",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".depot/workflows",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".entire/settings.json",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".github/agents",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".github/agents/tamv-genesis.agent.md",
+        "kind": "shared_config",
+        "exists": true
+      },
+      {
+        "id": ".github/copilot-instructions.md",
+        "kind": "shared_config",
+        "exists": true
+      },
+      {
+        "id": ".github/hooks",
+        "kind": "shared_config",
+        "exists": true
+      },
+      {
+        "id": ".mcp.json",
+        "kind": "shared_config",
+        "exists": true
+      },
+      {
+        "id": ".octopus/desarrollo-tamv-online-network",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".opencode/plugin",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": ".rwx/ci.yml",
+        "kind": "provider_config",
+        "exists": true
+      },
+      {
+        "id": "AGENTS.md",
+        "kind": "instructions",
+        "exists": true
+      },
+      {
+        "id": "genesis/constitution/architectural-invariants.yaml",
+        "kind": "constitution",
+        "exists": true
+      },
+      {
+        "id": "genesis/constitution/authority-boundaries.yaml",
+        "kind": "constitution",
+        "exists": true
+      },
+      {
+        "id": "genesis/constitution/federation-model.yaml",
+        "kind": "constitution",
+        "exists": true
+      },
+      {
+        "id": "genesis/policies/crown-policy.yaml",
+        "kind": "policy",
+        "exists": true
+      },
+      {
+        "id": "genesis/policies/data-governance.yaml",
+        "kind": "policy",
+        "exists": true
+      },
+      {
+        "id": "genesis/policies/deployment-policy.yaml",
+        "kind": "policy",
+        "exists": true
+      },
+      {
+        "id": "genesis/policies/execution-policy.yaml",
+        "kind": "policy",
+        "exists": true
+      },
+      {
+        "id": "genesis/policies/installation-policy.yaml",
+        "kind": "policy",
+        "exists": true
+      },
+      {
+        "id": "services/isabella/RUNBOOK.md",
+        "kind": "instructions",
+        "exists": true
+      },
+      {
+        "id": "skills-lock.json",
+        "kind": "shared_config",
+        "exists": true
+      }
+    ],
+    "edges": [
+      {
+        "from": ".agents/compatibility/exceptions.yaml",
+        "to": ".captain/config.yml",
+        "relation": "exception_subject"
+      },
+      {
+        "from": ".agents/compatibility/exceptions.yaml",
+        "to": ".claude/settings.json",
+        "relation": "exception_subject"
+      },
+      {
+        "from": ".agents/compatibility/exceptions.yaml",
+        "to": ".claude/skills",
+        "relation": "exception_subject"
+      },
+      {
+        "from": ".agents/compatibility/exceptions.yaml",
+        "to": ".codex/hooks.json",
+        "relation": "exception_subject"
+      },
+      {
+        "from": ".agents/compatibility/exceptions.yaml",
+        "to": ".cursor/mcp.json",
+        "relation": "exception_subject"
+      },
+      {
+        "from": ".agents/compatibility/exceptions.yaml",
+        "to": ".depot/workflows",
+        "relation": "exception_subject"
+      },
+      {
+        "from": ".agents/compatibility/exceptions.yaml",
+        "to": ".entire/settings.json",
+        "relation": "exception_subject"
+      },
+      {
+        "from": ".agents/compatibility/exceptions.yaml",
+        "to": ".octopus/desarrollo-tamv-online-network",
+        "relation": "exception_subject"
+      },
+      {
+        "from": ".agents/compatibility/exceptions.yaml",
+        "to": ".opencode/plugin",
+        "relation": "exception_subject"
+      },
+      {
+        "from": ".agents/compatibility/exceptions.yaml",
+        "to": ".rwx/ci.yml",
+        "relation": "exception_subject"
+      },
+      {
+        "from": ".agents/registry/agents.yaml",
+        "to": ".github/agents/tamv-genesis.agent.md",
+        "relation": "profile"
+      },
+      {
+        "from": ".agents/registry/agents.yaml",
+        "to": "genesis/policies/crown-policy.yaml",
+        "relation": "governance_policy"
+      },
+      {
+        "from": ".agents/registry/agents.yaml",
+        "to": "services/isabella/RUNBOOK.md",
+        "relation": "profile"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".agents/adapters/claude",
+        "relation": "declares_adapter"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".agents/adapters/codex",
+        "relation": "declares_adapter"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".agents/adapters/copilot",
+        "relation": "declares_adapter"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".agents/adapters/cursor",
+        "relation": "declares_adapter"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".agents/adapters/custom",
+        "relation": "declares_adapter"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".agents/adapters/opencode",
+        "relation": "declares_adapter"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".captain/config.yml",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".claude/settings.json",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".claude/skills",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".codex/hooks.json",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".cursor/hooks.json",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".cursor/mcp.json",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".depot/actions",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".depot/workflows",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".entire/settings.json",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".github/agents",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".github/copilot-instructions.md",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".octopus/desarrollo-tamv-online-network",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".opencode/plugin",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/providers.yaml",
+        "to": ".rwx/ci.yml",
+        "relation": "declares_config"
+      },
+      {
+        "from": ".agents/registry/tools.yaml",
+        "to": ".agents/skills/agent-browser/SKILL.md",
+        "relation": "tool_entry"
+      },
+      {
+        "from": ".agents/registry/tools.yaml",
+        "to": "scripts/agents/dependency-graph.mjs",
+        "relation": "tool_entry"
+      },
+      {
+        "from": ".agents/registry/tools.yaml",
+        "to": "scripts/agents/detect-duplicates.mjs",
+        "relation": "tool_entry"
+      },
+      {
+        "from": ".agents/registry/tools.yaml",
+        "to": "scripts/agents/generate-adapters.mjs",
+        "relation": "tool_entry"
+      },
+      {
+        "from": ".agents/registry/tools.yaml",
+        "to": "scripts/agents/inventory.mjs",
+        "relation": "tool_entry"
+      },
+      {
+        "from": ".agents/registry/tools.yaml",
+        "to": "scripts/agents/migration-report.mjs",
+        "relation": "tool_entry"
+      },
+      {
+        "from": ".agents/registry/tools.yaml",
+        "to": "scripts/agents/validate-config.mjs",
+        "relation": "tool_entry"
+      },
+      {
+        "from": ".agents/registry/tools.yaml",
+        "to": "scripts/agents/verify-integrity.mjs",
+        "relation": "tool_entry"
+      },
+      {
+        "from": ".agents/registry/tools.yaml",
+        "to": "scripts/quarantine-check.mjs",
+        "relation": "tool_entry"
+      },
+      {
+        "from": ".depot/actions/tamv-governance-gate/README.md",
+        "to": ".depot/actions",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/ci.yml",
+        "to": ".depot/actions",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/citemesh-sfu-ci.yml",
+        "to": ".depot/workflows",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/isabella-ci.yml",
+        "to": ".depot/actions",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/isabella-ci.yml",
+        "to": ".depot/workflows",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/isabella-drift.yml",
+        "to": ".depot/workflows",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/issue-audit.yml",
+        "to": ".depot/actions",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/issue-audit.yml",
+        "to": ".depot/workflows",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/issue-audit.yml",
+        "to": ".github/agents/tamv-genesis.agent.md",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/issue-audit.yml",
+        "to": ".github/agents",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/issue-audit.yml",
+        "to": "AGENTS.md",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/license-compliance.yml",
+        "to": ".depot/actions",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/license-compliance.yml",
+        "to": ".depot/workflows",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/research-review-contract.yml",
+        "to": ".depot/workflows",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/tamv-governance-gate-test.yml",
+        "to": ".depot/actions",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/tamv-governance-gate-test.yml",
+        "to": ".depot/workflows",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/tamv-pqc-bridge.yml",
+        "to": ".depot/workflows",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/undermind-live-sync.yml",
+        "to": ".depot/workflows",
+        "relation": "references"
+      },
+      {
+        "from": ".depot/workflows/undermind-migration-validation.yml",
+        "to": ".depot/workflows",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/agent-governance.yml",
+        "to": "AGENTS.md",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/architecture-drift.yml",
+        "to": ".github/agents",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/architecture-drift.yml",
+        "to": ".github/copilot-instructions.md",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/architecture-drift.yml",
+        "to": ".github/hooks",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/architecture-drift.yml",
+        "to": ".mcp.json",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/architecture-drift.yml",
+        "to": "AGENTS.md",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/architecture-drift.yml",
+        "to": "skills-lock.json",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/issue-audit.yml",
+        "to": ".github/agents/tamv-genesis.agent.md",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/issue-audit.yml",
+        "to": ".github/agents",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/issue-audit.yml",
+        "to": "AGENTS.md",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/skill-integrity.yml",
+        "to": ".agents/skills",
+        "relation": "references"
+      },
+      {
+        "from": ".github/workflows/skill-integrity.yml",
+        "to": "skills-lock.json",
+        "relation": "references"
+      },
+      {
+        "from": "genesis/constitution/federation-model.yaml",
+        "to": "config/federations/registry.v2.json",
+        "relation": "federation_source"
+      }
+    ],
+    "inbound_reference_counts": {
+      ".agents/adapters/claude": 1,
+      ".agents/adapters/codex": 1,
+      ".agents/adapters/copilot": 1,
+      ".agents/adapters/cursor": 1,
+      ".agents/adapters/custom": 1,
+      ".agents/adapters/opencode": 1,
+      ".agents/skills": 1,
+      ".agents/skills/agent-browser/SKILL.md": 1,
+      ".captain/config.yml": 2,
+      ".claude/settings.json": 2,
+      ".claude/skills": 2,
+      ".codex/hooks.json": 2,
+      ".cursor/hooks.json": 1,
+      ".cursor/mcp.json": 2,
+      ".depot/actions": 7,
+      ".depot/workflows": 12,
+      ".entire/settings.json": 2,
+      ".github/agents": 4,
+      ".github/agents/tamv-genesis.agent.md": 3,
+      ".github/copilot-instructions.md": 2,
+      ".github/hooks": 1,
+      ".mcp.json": 1,
+      ".octopus/desarrollo-tamv-online-network": 2,
+      ".opencode/plugin": 2,
+      ".rwx/ci.yml": 2,
+      "AGENTS.md": 4,
+      "config/federations/registry.v2.json": 1,
+      "genesis/policies/crown-policy.yaml": 1,
+      "scripts/agents/dependency-graph.mjs": 1,
+      "scripts/agents/detect-duplicates.mjs": 1,
+      "scripts/agents/generate-adapters.mjs": 1,
+      "scripts/agents/inventory.mjs": 1,
+      "scripts/agents/migration-report.mjs": 1,
+      "scripts/agents/validate-config.mjs": 1,
+      "scripts/agents/verify-integrity.mjs": 1,
+      "scripts/quarantine-check.mjs": 1,
+      "services/isabella/RUNBOOK.md": 1,
+      "skills-lock.json": 2
+    },
+    "totals": {
+      "nodes": 41,
+      "edges": 74
+    },
+    "consumers": {
+      "files_scanned": 59,
+      "by_kind": {
+        "workflows": 21,
+        "actions": 6,
+        "depot": 24,
+        "captain": 1,
+        "rwx": 1,
+        "octopus": 4,
+        "package": 1,
+        "framework": 1
+      }
+    }
+  },
+  "findings": [],
+  "digest": "3b638b0613aa7a6c9ecb23d6fbe3486babc737335632b57a11cbdc1d47046b9b"
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tamvonline.net/genesis/contracts/skill.schema.json",
+  "title": "TAMV Genesis Skill Registry Entry",
+  "description": "Contrato CROWN-AGENT-002 para una entrada de .agents/registry/skills.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "provenance", "content_hash", "required_permissions", "dependencies", "validation_status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$" },
+    "version": { "type": "string", "pattern": "^(unversioned|[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?)$" },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "source_type"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "source_type": { "type": "string", "enum": ["well-known", "in-repo", "registry"] },
+        "source_url": { "type": "string", "pattern": "^https://", "maxLength": 400 }
+      }
+    },
+    "content_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "file_count": { "type": "integer", "minimum": 1 },
+    "entry_file": { "type": ["string", "null"] },
+    "hidden": { "type": "boolean" },
+    "required_permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(bash|tool):[a-z0-9][a-z0-9._-]*$" }
+    },
+    "dependencies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$" }
+    },
+    "validation_status": { "type": "string", "enum": ["declared", "hash_verified", "validated", "quarantined", "unverified"] }
+  }
+}

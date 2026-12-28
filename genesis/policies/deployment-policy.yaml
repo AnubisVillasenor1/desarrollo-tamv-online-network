@@ -1,0 +1,19 @@
+schema_version: "1.0.0"
+policy_id: deployment-policy
+version: "1.0.0"
+authority: genesis/constitution/genesis-protocol-v4.md
+status: spec
+deployment:
+  production:
+    approval_required: true
+    actor: human
+    requires_evidence: true
+  preview:
+    approval_required: false
+    actor: agent
+    requires_evidence: false
+  adapter_switch:
+    approval_required: true
+    actor: human
+    requires_evidence: true
+  auto_deploy: false

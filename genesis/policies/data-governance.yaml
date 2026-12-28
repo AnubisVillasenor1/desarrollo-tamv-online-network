@@ -1,0 +1,21 @@
+schema_version: "1.0.0"
+policy_id: data-governance
+version: "1.0.0"
+authority: genesis/constitution/genesis-protocol-v4.md
+status: spec
+classification:
+  - public
+  - internal
+  - confidential
+  - personal
+personal_data:
+  requires_legal_basis: true
+  requires_consent_record: true
+  export_requires_approval: true
+  deletion_requires_approval: true
+secrets:
+  committed_to_repo: deny
+  in_evidence: deny
+  in_logs: deny
+retention:
+  policy_reference: docs/governance/POLITICA-RETENCION-ELIMINACION-CUENTAS.md

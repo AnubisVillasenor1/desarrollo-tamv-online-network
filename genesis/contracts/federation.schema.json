@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tamvonline.net/genesis/contracts/federation.schema.json",
+  "title": "TAMV Genesis Federation Model",
+  "description": "Contrato de genesis/constitution/federation-model.yaml. No duplica F1-F7: referencia config/federations/registry.v2.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "constitution", "status", "canonical_source", "source_policy", "source_note", "rules"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "constitution": { "const": "genesis/constitution/genesis-protocol-v4.md" },
+    "status": { "type": "string", "enum": ["spec"] },
+    "canonical_source": { "const": "config/federations/registry.v2.json" },
+    "source_policy": { "type": "string", "enum": ["read_only"] },
+    "source_note": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_federation_must_exist_in_canonical_registry",
+        "agent_may_declare_single_federation",
+        "cross_federation_execution_requires_authorization",
+        "cross_federation_default",
+        "authority_federations"
+      ],
+      "properties": {
+        "agent_federation_must_exist_in_canonical_registry": { "const": true },
+        "agent_may_declare_single_federation": { "const": true },
+        "cross_federation_execution_requires_authorization": { "const": true },
+        "cross_federation_default": { "type": "string", "enum": ["deny"] },
+        "authority_federations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["identity", "policy", "runtime", "knowledge", "cognitive", "network_economy", "applications"],
+          "properties": {
+            "identity": { "type": "string", "pattern": "^F[1-7]$" },
+            "policy": { "type": "string", "pattern": "^F[1-7]$" },
+            "runtime": { "type": "string", "pattern": "^F[1-7]$" },
+            "knowledge": { "type": "string", "pattern": "^F[1-7]$" },
+            "cognitive": { "type": "string", "pattern": "^F[1-7]$" },
+            "network_economy": { "type": "string", "pattern": "^F[1-7]$" },
+            "applications": { "type": "string", "pattern": "^F[1-7]$" }
+          }
+        }
+      }
+    }
+  }
+}

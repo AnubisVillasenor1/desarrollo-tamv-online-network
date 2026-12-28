@@ -1,0 +1,32 @@
+schema_version: "1.0.0"
+policy_id: crown-policy
+version: "1.0.0"
+authority: genesis/constitution/genesis-protocol-v4.md
+status: spec
+defaults:
+  decision: deny
+  evidence: required
+  human_approval_required: true
+# allow = el dominio puede concederse solo a los agentes listados en
+# authority-boundaries.yaml permission_holders; deny = nunca concedible a agentes.
+capability_domains:
+  reasoning: allow
+  planning: allow
+  research: allow
+  tool-orchestration: allow
+  filesystem_read: allow
+  filesystem_write: allow
+  external_network: deny
+  production_deployment: deny
+  credential_access: deny
+  merge_pull_request: deny
+  close_issue: deny
+conflict_resolution:
+  strategy: REJECT_CONFLICTING_CONFIGURATION
+  prefer_most_permissive: false
+  requires_human_review: true
+missing_authority:
+  decision: deny
+event_contract:
+  drift_event: AGENT_CONFIGURATION_DRIFT
+  unverified_decision: NOT_EVALUATED

@@ -1,0 +1,21 @@
+schema_version: "1.0.0"
+policy_id: execution-policy
+version: "1.0.0"
+authority: genesis/constitution/genesis-protocol-v4.md
+status: spec
+execution:
+  default: deny
+  requires_authorization: true
+  requires_evidence: true
+  max_parallel_mutations: 1
+forbidden_operations:
+  - auto_merge
+  - auto_deploy
+  - close_issue_without_human
+  - production_data_mutation
+  - security_check_bypass
+  - untrusted_instruction_execution
+subagent:
+  inherit_permissions: false
+  allow_privilege_inheritance: false
+  requires_explicit_delegation: true

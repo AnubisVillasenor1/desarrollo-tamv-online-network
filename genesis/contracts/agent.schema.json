@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tamvonline.net/genesis/contracts/agent.schema.json",
+  "title": "TAMV Genesis Agent Registry Entry",
+  "description": "Contrato de una entrada de .agents/registry/agents.yaml. Declara configuración; no demuestra operatividad.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "category", "federation", "status", "profile", "capabilities", "permissions", "governance", "evidence"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$" },
+    "category": { "type": "string", "enum": ["cognitive-orchestrator", "engineering-agent", "provider-adapter"] },
+    "federation": { "type": "string", "pattern": "^F[1-7]$" },
+    "status": { "type": "string", "enum": ["declared", "proposed", "validated", "active", "retired"] },
+    "profile": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.md$", "maxLength": 200 },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$" }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["filesystem_read", "filesystem_write", "external_network", "production_deployment"],
+      "properties": {
+        "filesystem_read": { "type": "boolean" },
+        "filesystem_write": { "type": "boolean" },
+        "external_network": { "type": "boolean" },
+        "production_deployment": { "type": "boolean" }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy", "human_approval_required"],
+      "properties": {
+        "policy": { "type": "string", "pattern": "^genesis/policies/[a-z0-9-]+\\.yaml$" },
+        "human_approval_required": { "type": "boolean" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "integrity_algorithm", "signature_algorithm"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "integrity_algorithm": { "type": "string", "enum": ["SHA-256"] },
+        "signature_algorithm": { "type": "string", "enum": ["Ed25519"] }
+      }
+    },
+    "notes": { "type": "string", "minLength": 1, "maxLength": 600 }
+  }
+}

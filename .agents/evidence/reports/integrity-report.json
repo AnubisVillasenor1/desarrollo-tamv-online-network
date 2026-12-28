@@ -1,0 +1,63 @@
+{
+  "schema_version": "tamv-genesis-evidence/v1",
+  "kind": "integrity_report",
+  "generated_by": "scripts/agents/verify-integrity.mjs",
+  "constitution_version": "4.0.0",
+  "authority": [
+    "genesis/constitution/architectural-invariants.yaml",
+    "genesis/policies/installation-policy.yaml"
+  ],
+  "result": "pass",
+  "payload": {
+    "skills": {
+      "registry": 49,
+      "on_disk": 49,
+      "verified": 49,
+      "mismatched": 0,
+      "missing": 0,
+      "unregistered": 0
+    },
+    "evidence": {
+      "verified": [
+        {
+          "path": ".agents/evidence/manifests/agent-config-dependency-graph.json",
+          "kind": "dependency_graph",
+          "result": "pass",
+          "digest": "3b638b0613aa7a6c9ecb23d6fbe3486babc737335632b57a11cbdc1d47046b9b"
+        },
+        {
+          "path": ".agents/evidence/manifests/agent-config-inventory.json",
+          "kind": "inventory",
+          "result": "findings",
+          "digest": "6aa713145aad6dbce9fe3f987fda8eafbab7bb6f857ae7a095bbea543f9a4676"
+        },
+        {
+          "path": ".agents/evidence/reports/constitutional-validation.json",
+          "kind": "constitutional_validation",
+          "result": "findings",
+          "digest": "26a4901846c94593f427b8656bfc94234d01031bedaf2b7b2cfae385d549f721"
+        },
+        {
+          "path": ".agents/evidence/reports/duplicate-report.json",
+          "kind": "duplicate_report",
+          "result": "findings",
+          "digest": "6cdd0036cff167d1f386108fea60b9e2779aef8fcfb774fc82739c8718e08cc5"
+        },
+        {
+          "path": ".agents/evidence/reports/migration-report.json",
+          "kind": "migration_report",
+          "result": "pass",
+          "digest": "145fe470b490f407c86cf24dd8e38805381daf247132e60f2774eb6a173d14b9"
+        }
+      ],
+      "expected": 5,
+      "self_report": ".agents/evidence/reports/integrity-report.json"
+    },
+    "algorithms": {
+      "skill_tree_hash": "sha256 de líneas ordenadas '<ruta-relativa-al-skill>\\0<sha256(archivo)>\\n'",
+      "evidence_digest": "sha256 del JSON canónico (claves ordenadas) del sobre sin el campo digest"
+    }
+  },
+  "findings": [],
+  "digest": "8c48216a9a33c590e9e0a7dd867afec7f9e49579b9c3aeb1ba8b84856917606e"
+}

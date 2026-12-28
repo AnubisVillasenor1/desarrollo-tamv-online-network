@@ -1,0 +1,84 @@
+schema_version: "1.0.0"
+constitution: genesis/constitution/genesis-protocol-v4.md
+status: spec
+exceptions:
+  - id: EXC-ENTIRE-HOOKS
+    subject: .claude/settings.json
+    provider: claude
+    scope: hooks
+    reason: "Hooks de checkpoint gestionados por Entire; el adaptador los describe pero no los reescribe."
+    grants: []
+    review: human_required
+    reversible: true
+  - id: EXC-CLAUDE-SKILL-MIRROR
+    subject: .claude/skills
+    provider: claude
+    scope: skills_mirror
+    reason: "Espejo de skills para Claude Code; CROWN-MIGRATION-001 impide eliminarlo sin evidencia de consumidor migrado."
+    grants: []
+    review: human_required
+    reversible: true
+  - id: EXC-CODEX-HOOKS
+    subject: .codex/hooks.json
+    provider: codex
+    scope: hooks
+    reason: "Hooks multiplataforma gestionados por Entire; se conservan intactos."
+    grants: []
+    review: human_required
+    reversible: true
+  - id: EXC-CURSOR-MCP
+    subject: .cursor/mcp.json
+    provider: cursor
+    scope: mcp
+    reason: "Declaración MCP del proveedor; cualquier consolidación con .mcp.json exige revisión humana."
+    grants: []
+    review: human_required
+    reversible: true
+  - id: EXC-OPENCODE-PLUGIN
+    subject: .opencode/plugin
+    provider: opencode
+    scope: plugin
+    reason: "Plugin ejecutable gestionado por Entire; no se reescribe desde genesis."
+    grants: []
+    review: human_required
+    reversible: true
+  - id: EXC-ENTIRE-DEPENDENCIES
+    subject: .entire/settings.json
+    provider: entire
+    scope: checkpoints
+    reason: "Determinar dependencias (checkpoints git-refs, telemetría, integración Vercel) antes de cualquier migración."
+    grants: []
+    review: human_required
+    reversible: true
+  - id: EXC-CAPTAIN-TESTS
+    subject: .captain/config.yml
+    provider: captain
+    scope: test_suites
+    reason: "Integración de pruebas del repositorio; no se elimina ni se reescribe."
+    grants: []
+    review: human_required
+    reversible: true
+  - id: EXC-RWX-CI
+    subject: .rwx/ci.yml
+    provider: rwx
+    scope: ci
+    reason: "Pipeline de CI externo; referencias preservadas y auditadas."
+    grants: []
+    review: human_required
+    reversible: true
+  - id: EXC-DEPOT-AUTOMATION
+    subject: .depot/workflows
+    provider: depot
+    scope: workflows
+    reason: "Automatización con posibles espejos de .github; no se elimina sin verificar consumidores."
+    grants: []
+    review: human_required
+    reversible: true
+  - id: EXC-OCTOPUS-DEPLOY
+    subject: .octopus/desarrollo-tamv-online-network
+    provider: octopus
+    scope: deployment
+    reason: "Configuración de despliegue externa; cambios sujetos a aprobación humana."
+    grants: []
+    review: human_required
+    reversible: true

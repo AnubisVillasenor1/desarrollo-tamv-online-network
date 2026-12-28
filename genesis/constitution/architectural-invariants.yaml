@@ -1,0 +1,53 @@
+schema_version: "1.0.0"
+constitution: genesis/constitution/genesis-protocol-v4.md
+status: spec
+invariants:
+  - id: CROWN-AGENT-001
+    name: explicit_authority
+    severity: CRITICAL
+    statement: "Ningún agente adquiere permisos por instalar un skill."
+    violation_code: PERMISSION_ESCALATION
+    enforcement:
+      - scripts/agents/validate-config.mjs
+      - scripts/agents/lib/policy-engine.mjs
+      - tests/agent-governance-permissions.test.mjs
+  - id: CROWN-AGENT-002
+    name: capability_integrity
+    severity: HIGH
+    statement: "Todo skill declara identificador, versión, procedencia, hash de integridad, permisos requeridos, dependencias y estado de validación."
+    violation_code: SKILL_INTEGRITY_INCOMPLETE
+    enforcement:
+      - scripts/agents/verify-integrity.mjs
+      - tests/agent-governance-constitutional.test.mjs
+  - id: CROWN-AGENT-003
+    name: separation_of_responsibilities
+    severity: HIGH
+    statement: "Un agente puede proponer una modificación sin disponer de autoridad para ejecutarla."
+    violation_code: UNAUTHORIZED_EXECUTION
+    enforcement:
+      - scripts/agents/validate-config.mjs
+      - tests/agent-governance-permissions.test.mjs
+  - id: CROWN-AGENT-004
+    name: verifiable_compatibility
+    severity: HIGH
+    statement: "Una migración debe preservar las capacidades necesarias de los consumidores activos."
+    violation_code: CAPABILITY_REGRESSION
+    enforcement:
+      - scripts/agents/migration-report.mjs
+      - tests/agent-governance-compatibility.test.mjs
+  - id: CROWN-AGENT-005
+    name: reversibility
+    severity: HIGH
+    statement: "Toda migración dispone de una ruta de recuperación documentada y comprobable."
+    violation_code: IRREVERSIBLE_MIGRATION
+    enforcement:
+      - scripts/agents/migration-report.mjs
+      - tests/agent-governance-migration.test.mjs
+  - id: CROWN-MIGRATION-001
+    name: no_unsupported_removal
+    severity: CRITICAL
+    statement: "Ninguna configuración puede eliminarse únicamente porque exista información aparentemente duplicada."
+    violation_code: UNSUPPORTED_REMOVAL
+    enforcement:
+      - scripts/agents/detect-duplicates.mjs
+      - tests/agent-governance-migration.test.mjs
