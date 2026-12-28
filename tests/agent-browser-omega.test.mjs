@@ -24,6 +24,14 @@ const fakeGrant = (action, overrides = {}) => ({
   ...overrides,
 });
 
+test("action fingerprints normalize valid action objects before hashing", () => {
+  assert.equal(
+    fingerprintAction({ kind: "click", ref: "@e2" }),
+    fingerprintAction({ ref: "@e2", kind: "click" }),
+  );
+  assert.throws(() => fingerprintAction({ kind: "click", ref: "@e2", untrustedExtra: true }), /INVALID_ACTION_FOR_FINGERPRINT/u);
+});
+
 test("CROWN allows only HTTPS URLs on the explicit domain allowlist", async () => {
   assert.equal((await authorizeBrowserAction(task(), { kind: "navigate", url: "https://example.com/docs" })).allowed, true);
   assert.equal((await authorizeBrowserAction(task(), { kind: "navigate", url: "https://example.com.evil.test/" })).reason, "DOMAIN_NOT_ALLOWED");
@@ -73,6 +81,7 @@ test("private-key redaction covers RSA, EC, OpenSSH and Ed25519 PEM labels", asy
 
 test("failure classification has explicit safe categories", () => {
   assert.equal(classifyBrowserFailure(new Error("Ref @e4 is from a document that is no longer loaded")), "ELEMENT_STALE");
+  assert.equal(classifyBrowserFailure(new Error("ref not found")), "ELEMENT_STALE");
   assert.equal(classifyBrowserFailure(new Error("timed out waiting for navigation")), "NAVIGATION_INCOMPLETE");
   assert.equal(classifyBrowserFailure(new Error("permission denied")), "PERMISSION_DENIED");
   assert.equal(classifyBrowserFailure(new Error("anything else")), "RESULT_UNVERIFIABLE");
@@ -167,6 +176,45 @@ test("runtime rejects artifact output paths that traverse a symlink", async () =
   assert.equal(result.ok, false);
   assert.equal(result.reasonCode, "ARTIFACT_PATH_REJECTED");
   assert.equal(calls.some((args) => args[0] === "screenshot"), false);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("runtime permits session close after the action budget is exhausted", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "tamv-browser-close-budget-"));
+  const calls = [];
+  const cli = { run: async (args) => {
+    calls.push(args);
+    if (args[0] === "get") return { stdout: JSON.stringify({ url: "https://example.com/" }), stderr: "", exitCode: 0 };
+    return { stdout: "opened", stderr: "", exitCode: 0 };
+  } };
+  const runtime = new BrowserRuntime({ cli, audit: new JsonlAuditLedger(join(dir, "audit.jsonl")) });
+  const opened = await runtime.execute(task({ maxActions: 1 }), { kind: "navigate", url: "https://example.com/" });
+  assert.equal(opened.verified, true);
+  const closed = await runtime.execute(task({ maxActions: 1 }), { kind: "close" });
+  assert.equal(closed.status, "closed");
+  assert.equal(calls.some((args) => args[0] === "close"), true);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("runtime returns unverified instead of throwing when final audit persistence fails", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "tamv-browser-final-audit-"));
+  let writes = 0;
+  const cli = { run: async (args) => args[0] === "get"
+    ? { stdout: JSON.stringify({ url: "https://example.com/" }), stderr: "", exitCode: 0 }
+    : { stdout: "opened", stderr: "", exitCode: 0 } };
+  const runtime = new BrowserRuntime({
+    cli,
+    audit: { append: async () => {
+      writes += 1;
+      if (writes === 2) throw new Error("simulated final audit write failure");
+      return { recordHash: "a".repeat(64) };
+    } },
+  });
+  const result = await runtime.execute(task(), { kind: "navigate", url: "https://example.com/" });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, "unverified");
+  assert.equal(result.verified, false);
+  assert.equal(result.reasonCode, "AUDIT_FINALIZATION_FAILED");
   await rm(dir, { recursive: true, force: true });
 });
 
