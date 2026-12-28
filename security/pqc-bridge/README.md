@@ -75,3 +75,8 @@ Sin esos valores explícitos, Compose usa modo production y la API no permite mu
 - Runbook: docs/OPERATIONS-RUNBOOK.md
 - Integridad de fuentes subidas: evidence/source-integrity.json
 - Perfiles federativos propuestos (no cableados): config/federation-profiles.json
+
+
+### Persistencia y recuperación
+
+Los manifiestos se crean con escritura atómica y semántica **create-if-absent**: un reporte existente nunca se sobrescribe. Si falla la confirmación del manifiesto después de publicar un vault nuevo, el flujo intenta revertir ese vault y registra el fallo. El escáner rechaza archivos no regulares, límites excedidos y directorios que no puede leer; los errores de recorrido no se omiten silenciosamente. Los contadores de replay deben caber en el rango entero firmado de SQLite.
