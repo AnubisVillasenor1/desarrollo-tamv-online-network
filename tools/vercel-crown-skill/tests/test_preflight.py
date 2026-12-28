@@ -1,4 +1,5 @@
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +15,11 @@ class VercelCrownPreflightTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix="vercel-crown-test-")
         self.root = Path(self.temp.name)
         (self.root / "package.json").write_text(json.dumps({"name": "test-project", "scripts": {"build": "next build"}}), encoding="utf-8")
+        subprocess.run(["git", "init", str(self.root)], check=True, capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(self.root), "config", "user.name", "TAMV Test"], check=True, capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(self.root), "config", "user.email", "tamv-test@example.invalid"], check=True, capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(self.root), "add", "package.json"], check=True, capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "test baseline"], check=True, capture_output=True, text=True)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -22,6 +28,8 @@ class VercelCrownPreflightTests(unittest.TestCase):
         link = self.root / ".vercel"
         link.mkdir(exist_ok=True)
         (link / "project.json").write_text(json.dumps({"projectId": project_id, "orgId": "team_test"}), encoding="utf-8")
+        subprocess.run(["git", "-C", str(self.root), "add", ".vercel/project.json"], check=True, capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-m", "add test Vercel link"], check=True, capture_output=True, text=True)
 
     def test_nonexistent_path_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "PROJECT_PATH_NOT_FOUND"):
@@ -108,6 +116,24 @@ class VercelCrownPreflightTests(unittest.TestCase):
         report = preflight.inspect_project(self.root, mode="deploy", expected_project="prj_test123", authorize_push=True, authorize_production=True)
         self.assertEqual(report["decision"], "DENY")
         self.assertIn("SECRET_OR_SENSITIVE_FILE_FINDINGS", report["blockers"])
+
+    def test_dirty_worktree_blocks_deploy_without_reviewed_diff_intent(self):
+        self.link_project()
+        (self.root / "changed.ts").write_text("const value = 1;\\n", encoding="utf-8")
+        report = preflight.inspect_project(self.root, mode="deploy", expected_project="prj_test123", authorize_push=True, authorize_production=True)
+        self.assertIn("WORKING_TREE_DIFF_NOT_REVIEWED", report["blockers"])
+        self.assertFalse(report["reviewed_diff_authorized"])
+
+    def test_dirty_worktree_requires_explicit_reviewed_diff_intent(self):
+        self.link_project()
+        (self.root / "changed.ts").write_text("const value = 1;\\n", encoding="utf-8")
+        report = preflight.inspect_project(
+            self.root, mode="deploy", expected_project="prj_test123",
+            authorize_push=True, authorize_production=True, authorize_reviewed_diff=True,
+        )
+        self.assertNotIn("WORKING_TREE_DIFF_NOT_REVIEWED", report["blockers"])
+        self.assertTrue(report["reviewed_diff_authorized"])
+        self.assertEqual(report["decision"], "ALLOW_PREFLIGHT_ONLY")
 
     def test_linked_clean_project_only_passes_preflight_not_deploy(self):
         self.link_project()
