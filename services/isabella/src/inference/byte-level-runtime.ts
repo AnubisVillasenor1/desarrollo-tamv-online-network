@@ -87,8 +87,9 @@ async function readFileNoFollow(file: string, maxBytes: number): Promise<Buffer>
     const bytes = await handle.readFile();
     const after = await handle.stat();
     const pathInfo = await lstat(file);
-    if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size || before.mtimeMs !== after.mtimeMs
-      || !pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.dev !== before.dev || pathInfo.ino !== before.ino) {
+    if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.mode !== after.mode
+      || !pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.dev !== before.dev || pathInfo.ino !== before.ino || pathInfo.mode !== before.mode
+      || (requireReadOnly && ((after.mode & 0o222) !== 0 || (pathInfo.mode & 0o222) !== 0))) {
       throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_CHANGED_DURING_READ', 409);
     }
     return bytes;
@@ -120,12 +121,13 @@ export async function loadByteLevelModelManifest(filePath: string): Promise<Byte
   }
 }
 
-async function hashFile(file: string, maxBytes = MAX_BYTES, expectedBytes?: number): Promise<{bytes:number;sha256:string}> {
+async function hashFile(file: string, maxBytes = MAX_BYTES, expectedBytes?: number, requireReadOnly = false): Promise<{bytes:number;sha256:string}> {
   let handle: Awaited<ReturnType<typeof open>> | undefined;
   try {
     handle = await open(file, SAFE_READ_FLAGS);
     const before = await handle.stat();
     if (!before.isFile()) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_INVALID', 400);
+    if (requireReadOnly && (before.mode & 0o222) !== 0) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_MUTABLE', 503);
     if (before.size > maxBytes || (expectedBytes !== undefined && before.size !== expectedBytes)) {
       throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_SIZE_MISMATCH', 400);
     }
@@ -222,7 +224,7 @@ export async function verifyByteLevelModelSnapshot(dir:string, manifest:ByteLeve
     const info=await lstat(abs); if(!info.isFile()||info.isSymbolicLink()) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_INVALID',400);
     const real=await realpath(abs); if(!real.startsWith(root+path.sep)) throw new ByteLevelRuntimeError('BYTE_MODEL_PATH_ESCAPE',400);
     await assertReadOnlyModelTree(root, f.path);
-    const actual=await hashFile(abs, Math.min(MAX_BYTES-total, f.bytes), f.bytes); if(actual.bytes!==f.bytes||actual.sha256!==f.sha256) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_DIGEST_MISMATCH');
+    const actual=await hashFile(abs, Math.min(MAX_BYTES-total, f.bytes), f.bytes, true); if(actual.bytes!==f.bytes||actual.sha256!==f.sha256) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_DIGEST_MISMATCH');
     total+=actual.bytes;
   }
   return {ok:true,checkedFiles:m.files.length,totalBytes:total};
