@@ -32,7 +32,7 @@ The Skills CLI must already be installed and resolvable as the local executable 
 
 ## Governed install/update
 
-The installer copies only a local skill directory. It refuses remote URLs, paths outside the repository's skills folders, symlinks, HIGH/CRITICAL findings, mismatched action/target, expired approvals, invalid HMACs and staged digest changes. It never calls npx or a package manager.
+The installer copies only a local skill directory. It refuses remote URLs, paths outside the repository's skills folders, symlinks, HIGH/CRITICAL findings, mismatched action/target, expired approvals, invalid HMACs and staged digest changes. It rechecks the install/update state after staging and refuses package manifests whose declared entrypoints are missing or excluded from the audited copy; runtime `dependencies` are rejected because this installer does not install packages. It never calls npx or a package manager. Backup cleanup failures are returned explicitly as `backupCleanupPending` after a successful replacement.
 
 Create the approval envelope out of band using the CROWN approval service. Its HMAC-SHA256 signature covers the canonical JSON payload excluding the signature field. Set TAMV_CROWN_SKILL_APPROVAL_SECRET in the protected process environment. A user-supplied JSON approval without a valid HMAC is not authorization.
 
