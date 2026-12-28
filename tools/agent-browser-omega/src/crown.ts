@@ -37,7 +37,8 @@ export interface AuthorizationContext {
 
 const APPROVAL_REQUIRED = new Set(["click", "fill", "type", "select", "auth_login", "upload", "download"]);
 const READ_ONLY = new Set(["snapshot", "get_url", "screenshot"]);
-const SENSITIVE_TEXT = /(?:-----BEGIN (?:RSA|EC|OPENSSH|PRIVATE) KEY-----|\b(?:ghp_|gho_|github_pat_|xox[baprs]-|sk_live_|vercel_)[A-Za-z0-9_-]{8,}|\bAKIA[0-9A-Z]{16}\b)/u;
+const SENSITIVE_TEXT = /(?:-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----|\b(?:ghp_|gho_|github_pat_|xox[baprs]-|sk_live_|vercel_)[A-Za-z0-9_-]{8,}|\bAKIA[0-9A-Z]{16}\b)/u;
+const PRIVATE_KEY_BLOCK = /-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----[\s\S]*?-----END \1-----/gu;
 
 export function fingerprintAction(action: BrowserAction): string {
   return createHash("sha256").update(JSON.stringify(action)).digest("hex");
@@ -162,5 +163,5 @@ export function redactSensitiveText(value: string, exactSensitiveValues: string[
   return output
     .replace(/(Bearer\s+)[A-Za-z0-9._~+\/-]{12,}/giu, "$1[REDACTED]")
     .replace(/\b(?:ghp_|gho_|github_pat_|xox[baprs]-|sk_live_|vercel_)[A-Za-z0-9_-]{8,}\b/gu, "[REDACTED_TOKEN]")
-    .replace(/-----BEGIN (?:RSA|EC|OPENSSH|PRIVATE) KEY-----[\s\S]*?-----END (?:RSA|EC|OPENSSH|PRIVATE) KEY-----/gu, "[REDACTED_PRIVATE_KEY]");
+    .replace(PRIVATE_KEY_BLOCK, "[REDACTED_PRIVATE_KEY]");
 }
