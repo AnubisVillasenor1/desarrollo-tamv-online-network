@@ -78,10 +78,13 @@ def _iter_files(root: Path):
     for current, dirs, names in os.walk(root, followlinks=False):
         current_path = Path(current)
         parent_relative = current_path.relative_to(root).as_posix()
+        symlink_dirs = [item for item in dirs if (current_path / item).is_symlink()]
+        for item in symlink_dirs:
+            yield current_path / item, (current_path / item).relative_to(root).as_posix()
         dirs[:] = [
             item for item in dirs
             if item not in SKIP_DIRS
-            and not (current_path / item).is_symlink()
+            and item not in symlink_dirs
             and not (parent_relative == ".vercel" and item == "output")
         ]
         for name in names:
@@ -111,7 +114,7 @@ def scan_for_secrets(root: Path) -> list[Finding]:
             findings.append(Finding("file_count_limit", "high", ".", None, None, "Scan incomplete: maximum file count exceeded."))
             break
         if path.is_symlink():
-            if _is_sensitive_name(path, relative_path):
+            if _is_sensitive_name(path, relative_path) or path.name.lower() == ".vercel":
                 findings.append(Finding(
                     "sensitive_file_present", "high", relative_path, None, None,
                     "Sensitive credential/config symlink present; target was not followed.",
