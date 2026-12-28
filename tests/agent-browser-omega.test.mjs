@@ -40,9 +40,11 @@ test("CROWN allows only HTTPS URLs on the explicit domain allowlist", async () =
 });
 
 test("CROWN rejects loopback, private IP, reserved hosts and malformed URLs", async () => {
-  for (const url of ["https://localhost/", "https://127.0.0.1/", "https://192.168.1.10/", "https://service.internal/", "not a url"]) {
-    assert.equal((await authorizeBrowserAction(task({ allowedDomains: ["localhost", "service.internal", "127.0.0.1", "192.168.1.10"] }), { kind: "navigate", url })).allowed, false, url);
+  for (const url of ["https://localhost/", "https://127.0.0.1/", "https://192.168.1.10/", "https://service.internal/"]) {
+    const decision = await authorizeBrowserAction(task(), { kind: "navigate", url });
+    assert.equal(decision.reason, "URL_NOT_PUBLIC", url);
   }
+  assert.equal((await authorizeBrowserAction(task(), { kind: "navigate", url: "not a url" })).allowed, false);
   assert.equal(parseSafeHttpsUrl("https://8.8.8.8/"), null);
 });
 
