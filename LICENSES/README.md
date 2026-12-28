@@ -56,7 +56,13 @@ El reparto del **75 % al creador** sólo aplica al **neto de una venta concreta 
 
 ## Base técnica para el inventario automatizado
 
-La herramienta de SBOM se limita deliberadamente a identificar metadatos de licencias y priorizar casos para revisión. La literatura distingue identificación de licencias, evaluación de riesgo y mitigación como problemas separados; por eso el resultado automatizado no se presenta como dictamen de compatibilidad jurídica [Li25]. Las herramientas de software composition analysis ayudan a escalar el inventario de componentes y licencias, pero requieren una gobernanza de procedencia y revisión de resultados [Omb20].
+La herramienta de SBOM se limita deliberadamente a identificar metadatos de licencias y priorizar casos para revisión. La literatura distingue identificación de licencias, evaluación de riesgo y mitigación como problemas separados; por eso el resultado automatizado no se presenta como dictamen de compatibilidad jurídica [1]. Las herramientas de software composition analysis ayudan a escalar el inventario de componentes y licencias, pero requieren una gobernanza de procedencia y revisión de resultados [2].
+
+## Referencias técnicas
+
+[1] B.-Y. Li, C.-W. Liu, L.-L. Fan, S. Chen, Z.-L. Zhang, and Z.-L. Liu, “Open Source, Hidden Costs: A Systematic Literature Review on OSS License Management,” *IEEE Transactions on Software Engineering*, pp. 2432–2454, 2025, doi: 10.1109/TSE.2025.3586411.
+
+[2] P. Ombredanne, “Free and Open Source Software License Compliance: Tools for Software Composition Analysis,” *Computer*, pp. 105–109, 2020, doi: 10.1109/MC.2020.3011082.
 
 ## Fuentes normativas primarias
 
