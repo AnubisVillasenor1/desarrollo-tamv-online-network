@@ -7,7 +7,10 @@ services:
     ports:
       - "127.0.0.1:8765:8765"
     environment:
-      TAMV_PQC_MODE: ${TAMV_PQC_MODE:-lab}
+      # Fail closed unless the operator explicitly selects isolated lab/test mode.
+      TAMV_PQC_MODE: ${TAMV_PQC_MODE:-production}
+      TAMV_RUNTIME_ENV: ${TAMV_RUNTIME_ENV:-production}
+      NODE_ENV: ${NODE_ENV:-production}
       TAMV_PQC_API_ENABLED: ${TAMV_PQC_API_ENABLED:-false}
       TAMV_PQC_API_TOKEN: ${TAMV_PQC_API_TOKEN:-}
       TAMV_PQC_REPOSITORIES_FILE: /app/config/repositories.json
