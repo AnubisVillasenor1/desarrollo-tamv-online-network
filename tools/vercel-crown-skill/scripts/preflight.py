@@ -30,12 +30,12 @@ MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_FILES = 50_000
 
 PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("private_key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")),
+    ("private_key", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")),
     ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("github_token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b")),
     ("slack_token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{16,}\b")),
     ("generic_credential_assignment", re.compile(
-        r"""(?i)\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret|vercel[_-]?token)\b\s*[:=]\s*["']?([A-Za-z0-9_./+=-]{12,})"""
+        r"""(?i)["']?\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret|vercel[_-]?token)\b["']?\s*[:=]\s*["']?([A-Za-z0-9_./+=-]{12,})"""
     )),
 )
 
@@ -85,16 +85,21 @@ def _iter_files(root: Path):
         ]
         for name in names:
             path = current_path / name
-            if path.is_symlink() or not path.is_file():
+            try:
+                relative_path = path.relative_to(root).as_posix()
+            except ValueError:
+                continue
+            # Yield symlink metadata without following the target so sensitive
+            # names such as .env.local are still reported.
+            if path.is_symlink():
+                yield path, relative_path
+                continue
+            if not path.is_file():
                 continue
             count += 1
             if count > MAX_FILES:
                 yield None, None
                 return
-            try:
-                relative_path = path.relative_to(root).as_posix()
-            except ValueError:
-                continue
             yield path, relative_path
 
 
@@ -104,6 +109,13 @@ def scan_for_secrets(root: Path) -> list[Finding]:
         if path is None or relative_path is None:
             findings.append(Finding("file_count_limit", "high", ".", None, None, "Scan incomplete: maximum file count exceeded."))
             break
+        if path.is_symlink():
+            if _is_sensitive_name(path, relative_path):
+                findings.append(Finding(
+                    "sensitive_file_present", "high", relative_path, None, None,
+                    "Sensitive credential/config symlink present; target was not followed.",
+                ))
+            continue
         if _is_sensitive_name(path, relative_path):
             findings.append(Finding(
                 "sensitive_file_present", "high", relative_path, None, None,
@@ -117,26 +129,24 @@ def scan_for_secrets(root: Path) -> list[Finding]:
             if path.stat().st_size > MAX_FILE_BYTES:
                 findings.append(Finding("file_size_limit", "high", relative_path, None, None, "Scan incomplete for this file: size limit exceeded."))
                 continue
-            text = path.read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError):
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            findings.append(Finding("file_read_error", "high", relative_path, None, None, "Scan incomplete: file could not be read."))
             continue
         for line_number, line in enumerate(text.splitlines(), start=1):
             for rule, pattern in PATTERNS:
-                match = pattern.search(line)
-                if not match:
-                    continue
-                candidate = match.group(1) if rule == "generic_credential_assignment" and match.lastindex else match.group(0)
-                if _placeholder(candidate):
-                    continue
-                findings.append(Finding(
-                    rule,
-                    "critical" if rule in {"private_key", "aws_access_key", "github_token", "slack_token"} else "high",
-                    relative_path,
-                    line_number,
-                    _fingerprint(candidate),
-                    "Credential-like value detected; value redacted.",
-                ))
-                break
+                for match in pattern.finditer(line):
+                    candidate = match.group(1) if rule == "generic_credential_assignment" and match.lastindex else match.group(0)
+                    if _placeholder(candidate):
+                        continue
+                    findings.append(Finding(
+                        rule,
+                        "critical" if rule in {"private_key", "aws_access_key", "github_token", "slack_token"} else "high",
+                        relative_path,
+                        line_number,
+                        _fingerprint(candidate),
+                        "Credential-like value detected; value redacted.",
+                    ))
     return findings
 
 
@@ -155,12 +165,10 @@ def inspect_project(
 
     manifest_path = root / "package.json"
     package_ok = False
-    package_name = None
     if manifest_path.is_file() and not manifest_path.is_symlink():
         try:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             package_ok = isinstance(manifest, dict)
-            package_name = manifest.get("name") if package_ok else None
         except (OSError, json.JSONDecodeError):
             package_ok = False
 
@@ -199,7 +207,6 @@ def inspect_project(
         "mode": mode,
         "project_root": str(root),
         "package_manifest_valid": package_ok,
-        "package_name": package_name,
         "vercel_project_linked": linked,
         "expected_project_matches": project_matches,
         "findings": [asdict(finding) for finding in findings],
