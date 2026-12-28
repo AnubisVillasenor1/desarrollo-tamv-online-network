@@ -54,6 +54,10 @@ El reparto del **75 % al creador** sólo aplica al **neto de una venta concreta 
 - Revisar los documentos privados con abogado mexicano de propiedad intelectual, privacidad y contratos antes de aceptación por terceros.
 - Versionar el esquema de licencias. Los cambios futuros se aplican prospectivamente y con control de derechos; no se presume que el titular pueda relicenciar contribuciones ajenas.
 
+## Base técnica para el inventario automatizado
+
+La herramienta de SBOM se limita deliberadamente a identificar metadatos de licencias y priorizar casos para revisión. La literatura distingue identificación de licencias, evaluación de riesgo y mitigación como problemas separados; por eso el resultado automatizado no se presenta como dictamen de compatibilidad jurídica [Li25]. Las herramientas de software composition analysis ayudan a escalar el inventario de componentes y licencias, pero requieren una gobernanza de procedencia y revisión de resultados [Omb20].
+
 ## Fuentes normativas primarias
 
 - Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
