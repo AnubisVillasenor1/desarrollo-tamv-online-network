@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -85,3 +86,39 @@ def test_unconfigured_token_denies_even_if_flag_enabled(client,monkeypatch):
     response=client.get("/v1/status",headers={"Authorization":"Bearer short"})
     assert response.status_code==503
     assert response.json()["detail"]["code"]=="PQC_API_TOKEN_NOT_CONFIGURED"
+
+def test_status_and_proposal_scan_have_separate_rate_limit_buckets(client,monkeypatch):
+    monkeypatch.setenv("TAMV_PQC_API_ENABLED","true")
+    observed=[]
+    original=api._rate_limit
+    def capture(key,limit=30,window=60.0):
+        observed.append((key,limit,window))
+        return original(key,limit,window)
+    monkeypatch.setattr(api,"_rate_limit",capture)
+    assert client.get("/v1/status",headers=auth()).status_code==200
+    assert client.post("/v1/proposals/scan",headers=auth(),json={"files":[{"name":"proposal.md","content":"safe"}]}).status_code==200
+    keys=[item[0] for item in observed]
+    assert any(key.endswith(":status") for key in keys)
+    assert any(key.endswith(":proposal_scan") for key in keys)
+    assert len(set(keys))==len(keys)
+
+def test_ingest_rolls_back_published_vault_when_manifest_commit_fails(client,monkeypatch,tmp_path):
+    monkeypatch.setenv("TAMV_PQC_API_ENABLED","true")
+    allowlist=tmp_path/"repositories.json"
+    allowlist.write_text(json.dumps({
+        "schema":"tamv.pqc.repositories.v1",
+        "repositories":[{"id":"demo","url":"https://github.com/acme/demo","commit":"a"*40}],
+    }),encoding="utf-8")
+    monkeypatch.setenv("TAMV_PQC_REPOSITORIES_FILE",str(allowlist))
+    def fake_safe_clone(url,destination,commit):
+        destination.mkdir(parents=True,exist_ok=True)
+        (destination/"README.md").write_text("# safe proposal\n",encoding="utf-8")
+        return commit
+    monkeypatch.setattr(api,"safe_clone",fake_safe_clone)
+    def fail_manifest(*args,**kwargs):
+        raise OSError("simulated manifest commit failure")
+    monkeypatch.setattr(api,"write_json_atomic",fail_manifest)
+    response=client.post("/v1/ingest",headers=auth(),json={"repo_id":"demo"})
+    assert response.status_code==503
+    assert not (tmp_path/"vault"/"demo").exists()
+    assert not (tmp_path/"manifests"/"demo.json").exists()
