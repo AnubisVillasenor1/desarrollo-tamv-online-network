@@ -28,7 +28,8 @@ class VercelCrownPreflightTests(unittest.TestCase):
         link = self.root / ".vercel"
         link.mkdir(exist_ok=True)
         (link / "project.json").write_text(json.dumps({"projectId": project_id, "orgId": "team_test"}), encoding="utf-8")
-        subprocess.run(["git", "-C", str(self.root), "add", ".vercel/project.json"], check=True, capture_output=True, text=True)
+        # Force-add: developer machines and the Vercel CLI often ignore .vercel/ globally.
+        subprocess.run(["git", "-C", str(self.root), "add", "-f", ".vercel/project.json"], check=True, capture_output=True, text=True)
         subprocess.run(["git", "-C", str(self.root), "commit", "-m", "add test Vercel link"], check=True, capture_output=True, text=True)
 
     def test_nonexistent_path_fails_closed(self):
