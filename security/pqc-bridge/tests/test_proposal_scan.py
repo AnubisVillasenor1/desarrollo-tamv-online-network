@@ -33,3 +33,9 @@ def test_invalid_json_is_blocking():
     report=scan_payload_files([{"name":"proposal.json","content":"{nope"}])
     assert report["status"]=="BLOCKED"
     assert any(x["rule"]=="INVALID_JSON" for x in report["findings"])
+
+def test_deeply_nested_json_is_blocked_without_crashing_scanner():
+    nested="["*2000+"0"+"]"*2000
+    report=scan_payload_files([{"name":"proposal.json","content":nested}])
+    assert report["status"]=="BLOCKED"
+    assert any(x["rule"]=="INVALID_JSON" for x in report["findings"])
