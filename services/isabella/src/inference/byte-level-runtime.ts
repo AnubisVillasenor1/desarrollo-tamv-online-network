@@ -88,8 +88,7 @@ async function readFileNoFollow(file: string, maxBytes: number): Promise<Buffer>
     const after = await handle.stat();
     const pathInfo = await lstat(file);
     if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.mode !== after.mode
-      || !pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.dev !== before.dev || pathInfo.ino !== before.ino || pathInfo.mode !== before.mode
-      ) {
+      || !pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.dev !== before.dev || pathInfo.ino !== before.ino || pathInfo.mode !== before.mode) {
       throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_CHANGED_DURING_READ', 409);
     }
     return bytes;
