@@ -173,61 +173,80 @@ async function modelRoot(dir: string): Promise<string> {
   return resolved;
 }
 
-async function assertReadOnlyModelTree(root: string, relativeFile: string): Promise<void> {
-  const rootInfo = await lstat(root);
-  if (!rootInfo.isDirectory() || rootInfo.isSymbolicLink() || (rootInfo.mode & 0o222) !== 0) {
-    throw new ByteLevelRuntimeError('BYTE_MODEL_TREE_MUTABLE', 503);
-  }
-  let current = root;
-  const parts = relativeFile.split('/');
-  for (const part of parts.slice(0, -1)) {
-    current = path.join(current, part);
-    const info = await lstat(current);
-    if (!info.isDirectory() || info.isSymbolicLink() || (info.mode & 0o222) !== 0) {
-      throw new ByteLevelRuntimeError('BYTE_MODEL_TREE_MUTABLE', 503);
-    }
-  }
-  const file = path.join(root, relativeFile);
-  const info = await lstat(file);
-  if (!info.isFile() || info.isSymbolicLink() || (info.mode & 0o222) !== 0) {
-    throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_MUTABLE', 503);
-  }
-}
-export async function buildByteLevelModelManifest(input: {modelDir:string;modelId:string;revision:string;now?:()=>Date}): Promise<ByteLevelModelManifest> {
-  if (input.modelId !== MODEL_ID || !REVISION.test(input.revision)) throw new ByteLevelRuntimeError('BYTE_MODEL_ID_OR_REVISION_INVALID',400);
-  const root=await modelRoot(input.modelDir), paths:string[]=[];
-  async function walk(dir:string):Promise<void> {
-    const entries=await readdir(dir,{withFileTypes:true}); entries.sort((a,b)=>a.name.localeCompare(b.name,'en'));
-    for (const e of entries) {
-      if (e.name === '.git' || e.name === '.cache' || e.name === '__pycache__') continue;
-      const abs=path.join(dir,e.name);
-      if (e.isSymbolicLink()) throw new ByteLevelRuntimeError('BYTE_MODEL_SYMLINK_REJECTED',400);
-      if (e.isDirectory()) await walk(abs);
-      else if (e.isFile()) { const rel=path.relative(root,abs).split(path.sep).join('/'); if(!safePath(rel)) throw new ByteLevelRuntimeError('BYTE_MODEL_PATH_INVALID',400); paths.push(rel); if(paths.length>MAX_FILES) throw new ByteLevelRuntimeError('BYTE_MODEL_TOO_MANY_FILES',400); }
+async function collectModelPaths(root: string, requireReadOnly = false): Promise<string[]> {
+  const paths: string[] = [];
+  async function walk(directory: string): Promise<void> {
+    const directoryInfo = await lstat(directory);
+    if (!directoryInfo.isDirectory() || directoryInfo.isSymbolicLink()) throw new ByteLevelRuntimeError('BYTE_MODEL_DIR_INVALID', 400);
+    if (requireReadOnly && (directoryInfo.mode & 0o222) !== 0) throw new ByteLevelRuntimeError('BYTE_MODEL_TREE_MUTABLE', 503);
+    const entries = await readdir(directory, { withFileTypes: true });
+    entries.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    for (const entry of entries) {
+      const absolute = path.join(directory, entry.name);
+      if (entry.isSymbolicLink()) throw new ByteLevelRuntimeError('BYTE_MODEL_SYMLINK_REJECTED', 400);
+      if (['.git', '.cache', '__pycache__'].includes(entry.name)) {
+        throw new ByteLevelRuntimeError('BYTE_MODEL_METADATA_DIR_REJECTED', 400);
+      }
+      if (entry.isDirectory()) {
+        await walk(absolute);
+        continue;
+      }
+      if (!entry.isFile()) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_TYPE_INVALID', 400);
+      const info = await lstat(absolute);
+      if (!info.isFile() || info.isSymbolicLink()) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_INVALID', 400);
+      if (requireReadOnly && (info.mode & 0o222) !== 0) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_MUTABLE', 503);
+      const relative = path.relative(root, absolute).split(path.sep).join('/');
+      if (!safePath(relative)) throw new ByteLevelRuntimeError('BYTE_MODEL_PATH_INVALID', 400);
+      paths.push(relative);
+      if (paths.length > MAX_FILES) throw new ByteLevelRuntimeError('BYTE_MODEL_TOO_MANY_FILES', 400);
     }
   }
   await walk(root);
-  if (!paths.includes('config.json') || !paths.some((p)=>p.endsWith('.safetensors'))) throw new ByteLevelRuntimeError('BYTE_MODEL_SNAPSHOT_INCOMPLETE',400);
-  let config:unknown;
-  try { config=JSON.parse((await readFileNoFollow(path.join(root,'config.json'),1_000_000)).toString('utf8')) as unknown; }
-  catch { throw new ByteLevelRuntimeError('BYTE_MODEL_CONFIG_INVALID',400); }
-  if (!config || typeof config !== 'object' || (config as Record<string,unknown>).model_type !== 'bolmo') throw new ByteLevelRuntimeError('BYTE_MODEL_ARCHITECTURE_MISMATCH',400);
-  const files:ByteModelFile[]=[]; let total=0;
-  for(const rel of paths) { const item=await hashFile(path.join(root,rel), MAX_BYTES-total); total+=item.bytes; if(total>MAX_BYTES) throw new ByteLevelRuntimeError('BYTE_MODEL_TOO_LARGE',400); files.push({path:rel,...item}); }
+  return paths.sort((a, b) => a.localeCompare(b, 'en'));
+}
+export async function buildByteLevelModelManifest(input: {modelDir:string;modelId:string;revision:string;now?:()=>Date}): Promise<ByteLevelModelManifest> {
+  if (input.modelId !== MODEL_ID || !REVISION.test(input.revision)) throw new ByteLevelRuntimeError('BYTE_MODEL_ID_OR_REVISION_INVALID',400);
+  const root = await modelRoot(input.modelDir);
+  const paths = await collectModelPaths(root);
+  if (!paths.includes('config.json') || !paths.some((p) => p.endsWith('.safetensors'))) throw new ByteLevelRuntimeError('BYTE_MODEL_SNAPSHOT_INCOMPLETE', 400);
+  let config: unknown, configSha256: string;
+  try {
+    const configBytes = await readFileNoFollow(path.join(root, 'config.json'), 1_000_000);
+    config = JSON.parse(configBytes.toString('utf8')) as unknown;
+    configSha256 = digest(configBytes);
+  } catch { throw new ByteLevelRuntimeError('BYTE_MODEL_CONFIG_INVALID', 400); }
+  if (!config || typeof config !== 'object' || (config as Record<string, unknown>).model_type !== 'bolmo') throw new ByteLevelRuntimeError('BYTE_MODEL_ARCHITECTURE_MISMATCH', 400);
+  const files: ByteModelFile[] = [];
+  let total = 0;
+  for (const rel of paths) {
+    const item = await hashFile(path.join(root, rel), MAX_BYTES - total);
+    if (rel === 'config.json' && item.sha256 !== configSha256) throw new ByteLevelRuntimeError('BYTE_MODEL_CONFIG_CHANGED_DURING_MANIFEST_BUILD', 409);
+    total += item.bytes;
+    if (total > MAX_BYTES) throw new ByteLevelRuntimeError('BYTE_MODEL_TOO_LARGE', 400);
+    files.push({ path: rel, ...item });
+  }
   const unsigned:Omit<ByteLevelModelManifest,'manifestSha256'>={schemaVersion:1,modelFamily:'BOLMO',architecture:'byte-level',modelType:'bolmo',modelId:MODEL_ID,revision:input.revision,license:'Apache-2.0',retrievedAt:(input.now??(()=>new Date()))().toISOString(),files:sortFiles(files)};
   return validateByteLevelModelManifest({...unsigned,manifestSha256:computeByteLevelManifestSha256(unsigned)});
 }
-export async function verifyByteLevelModelSnapshot(dir:string, manifest:ByteLevelModelManifest):Promise<{ok:true;checkedFiles:number;totalBytes:number}> {
-  const m=validateByteLevelModelManifest(manifest),root=await modelRoot(dir); let total=0;
-  for(const f of m.files) {
-    const abs=path.resolve(root,f.path); if(!abs.startsWith(root+path.sep)) throw new ByteLevelRuntimeError('BYTE_MODEL_PATH_ESCAPE',400);
-    const info=await lstat(abs); if(!info.isFile()||info.isSymbolicLink()) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_INVALID',400);
-    const real=await realpath(abs); if(!real.startsWith(root+path.sep)) throw new ByteLevelRuntimeError('BYTE_MODEL_PATH_ESCAPE',400);
-    await assertReadOnlyModelTree(root, f.path);
-    const actual=await hashFile(abs, Math.min(MAX_BYTES-total, f.bytes), f.bytes, true); if(actual.bytes!==f.bytes||actual.sha256!==f.sha256) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_DIGEST_MISMATCH');
-    total+=actual.bytes;
+export async function verifyByteLevelModelSnapshot(dir: string, manifest: ByteLevelModelManifest): Promise<{ok:true;checkedFiles:number;totalBytes:number}> {
+  const m = validateByteLevelModelManifest(manifest);
+  const root = await modelRoot(dir);
+  const currentPaths = await collectModelPaths(root, true);
+  const expectedPaths = m.files.map((file) => file.path).sort((a, b) => a.localeCompare(b, 'en'));
+  if (currentPaths.length !== expectedPaths.length || currentPaths.some((file, index) => file !== expectedPaths[index])) {
+    throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_SET_MISMATCH', 409);
   }
-  return {ok:true,checkedFiles:m.files.length,totalBytes:total};
+  let total = 0;
+  for (const file of m.files) {
+    const absolute = path.resolve(root, file.path);
+    if (!absolute.startsWith(root + path.sep)) throw new ByteLevelRuntimeError('BYTE_MODEL_PATH_ESCAPE', 400);
+    const real = await realpath(absolute);
+    if (!real.startsWith(root + path.sep)) throw new ByteLevelRuntimeError('BYTE_MODEL_PATH_ESCAPE', 400);
+    const actual = await hashFile(absolute, Math.min(MAX_BYTES - total, file.bytes), file.bytes, true);
+    if (actual.bytes !== file.bytes || actual.sha256 !== file.sha256) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_DIGEST_MISMATCH');
+    total += actual.bytes;
+  }
+  return { ok: true, checkedFiles: m.files.length, totalBytes: total };
 }
 function inferenceEndpoint(raw:string, allowRemote:boolean, allowHosts:readonly string[], hasKey:boolean):string {
   let u:URL; try{u=new URL(raw);}catch{throw new ByteLevelRuntimeError('BYTE_RUNTIME_URL_INVALID');}
