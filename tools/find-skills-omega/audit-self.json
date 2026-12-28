@@ -1,0 +1,9 @@
+{
+  "schema": "tamv.find-skills.audit.v1",
+  "auditorVersion": "8.0.0-tamv",
+  "status": "REGENERATE_BEFORE_RELEASE",
+  "executedCandidateCode": false,
+  "reportEvidenceValid": false,
+  "reason": "The repository write created source files through the GitHub API; the auditor has not yet run in a filesystem checkout in this session.",
+  "regenerationCommand": "python tools/find-skills-omega/scripts/audit_skill.py tools/find-skills-omega --json tools/find-skills-omega/audit-self.json"
+}

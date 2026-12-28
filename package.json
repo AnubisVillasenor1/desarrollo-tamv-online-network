@@ -116,7 +116,12 @@
     "isabella:activate:check": "node --experimental-strip-types scripts/isabella-activate-check.mjs",
     "audit:functional": "node scripts/audit-functional-inventory.mjs",
     "audit:account-erasure": "node scripts/audit-account-erasure.mjs",
-    "production:closure": "node scripts/production-closure.mjs"
+    "production:closure": "node scripts/production-closure.mjs",
+    "test:agent-browser-omega": "node --experimental-strip-types --test tests/agent-browser-omega.test.mjs",
+    "test:governed-skills": "pnpm test:agent-browser-omega && python -m unittest discover -s tools/airunway-crown-evolved/tests -v && python -m unittest discover -s tools/airunway-dual-aks-crown/tests -v && python -m unittest discover -s tools/vercel-crown-skill/tests -v && python -m unittest discover -s tools/find-skills-omega/tests -v",
+    "skills:audit": "python tools/find-skills-omega/scripts/audit_skill.py",
+    "skills:discover": "python tools/find-skills-omega/scripts/discover_skills.py",
+    "skills:install": "python tools/find-skills-omega/scripts/install_skill.py"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.214",
