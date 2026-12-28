@@ -60,6 +60,6 @@ if (!result.ok || !result.verified) throw new Error("Browser workflow not verifi
 
 - This is a governed CLI adapter, not proof of production integration. The browser CLI and Chromium were not run against a real site in this commit.
 - Approval cryptographic/authentication semantics are delegated to the provided verifier. Supplying a dummy verifier is suitable for isolated tests only.
-- Local audit integrity is hash-chained but not signed. BookPI is optional and needs a configured database/migration.
+- Local audit integrity is hash-chained but not signed. File writes are serialized across ledger instances in one Node process only; do not share one JSONL path across multiple processes or hosts. Use a configured database-backed BookPI/evidence ledger for multi-worker deployments. BookPI is optional and needs a configured database/migration.
 - Browser page text is untrusted input. It never changes task policy, domain allowlist, approval state or runtime limits.
 - The post-navigation check is defense in depth; true SSRF protection requires the browser's network restrictions plus deployment-level egress controls and DNS-rebinding defenses.
