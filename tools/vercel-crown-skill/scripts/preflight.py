@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -150,12 +151,33 @@ def scan_for_secrets(root: Path) -> list[Finding]:
     return findings
 
 
+def inspect_git_state(root: Path) -> tuple[bool, bool | None]:
+    """Return (is_git_repository, working_tree_clean); never expose git output."""
+    try:
+        inside = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--is-inside-work-tree"],
+            capture_output=True, text=True, timeout=5, check=False,
+        )
+        if inside.returncode != 0 or inside.stdout.strip() != "true":
+            return False, None
+        status = subprocess.run(
+            ["git", "-C", str(root), "status", "--porcelain=v1", "--untracked-files=normal"],
+            capture_output=True, text=True, timeout=5, check=False,
+        )
+        if status.returncode != 0:
+            return True, None
+        return True, not bool(status.stdout.strip())
+    except (OSError, subprocess.TimeoutExpired):
+        return False, None
+
+
 def inspect_project(
     root: Path,
     mode: str = "audit",
     expected_project: str | None = None,
     authorize_push: bool = False,
     authorize_production: bool = False,
+    authorize_reviewed_diff: bool = False,
 ) -> dict[str, Any]:
     root = root.expanduser().resolve()
     if not root.exists() or not root.is_dir():
@@ -186,6 +208,7 @@ def inspect_project(
             linked = False
             project_matches = False
 
+    git_repository, working_tree_clean = inspect_git_state(root)
     findings = scan_for_secrets(root)
     blocking_findings = [finding for finding in findings if finding.severity in {"high", "critical"}]
     blockers: list[str] = []
@@ -197,6 +220,11 @@ def inspect_project(
         blockers.append("VERCEL_PROJECT_ID_MISMATCH")
     if blocking_findings:
         blockers.append("SECRET_OR_SENSITIVE_FILE_FINDINGS")
+    if mode == "deploy":
+        if not git_repository or working_tree_clean is None:
+            blockers.append("GIT_STATE_UNAVAILABLE")
+        elif not working_tree_clean and not authorize_reviewed_diff:
+            blockers.append("WORKING_TREE_DIFF_NOT_REVIEWED")
     if mode == "deploy" and not authorize_push:
         blockers.append("PUSH_AUTHORIZATION_REQUIRED")
     if mode == "deploy" and not authorize_production:
@@ -207,6 +235,9 @@ def inspect_project(
         "mode": mode,
         "project_root": str(root),
         "package_manifest_valid": package_ok,
+        "git_repository": git_repository,
+        "working_tree_clean": working_tree_clean,
+        "reviewed_diff_authorized": bool(authorize_reviewed_diff and git_repository and working_tree_clean is False),
         "vercel_project_linked": linked,
         "expected_project_matches": project_matches,
         "findings": [asdict(finding) for finding in findings],
@@ -226,11 +257,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--expected-project")
     parser.add_argument("--authorize-push", action="store_true")
     parser.add_argument("--authorize-production", action="store_true")
+    parser.add_argument("--authorize-reviewed-diff", action="store_true", help="Record operator intent that the current dirty diff was reviewed; does not authenticate the reviewer.")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
 
     try:
-        report = inspect_project(args.path, args.mode, args.expected_project, args.authorize_push, args.authorize_production)
+        report = inspect_project(args.path, args.mode, args.expected_project, args.authorize_push, args.authorize_production, args.authorize_reviewed_diff)
     except ValueError as exc:
         print(json.dumps({"schema": "tamv.vercel.crown-preflight.v1", "decision": "DENY", "error_code": str(exc), "deployment_performed": False}), file=sys.stderr)
         return 2
