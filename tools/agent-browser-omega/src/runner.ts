@@ -1,5 +1,5 @@
 import { lstat, realpath } from "node:fs/promises";
-import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { JsonlAuditLedger, hashAuditOutput, type BrowserAuditEvent } from "./audit.ts";
 import type { BrowserCli, CliResult } from "./cli.ts";
 import { AgentBrowserCli } from "./cli.ts";
