@@ -275,7 +275,8 @@ export class ByteLevelInferenceAdapter implements InferenceAdapter {
     const input=Buffer.from(req.prompt,'utf8'); if(input.toString('utf8')!==req.prompt) throw new ByteLevelRuntimeError('BYTE_INPUT_INVALID_UTF8',400);
     if(input.length>this.maxInput) throw new ByteLevelRuntimeError('BYTE_INPUT_TOO_LARGE',413);
     if(!Number.isSafeInteger(req.maxTokens)||req.maxTokens<1||req.maxTokens>this.maxOutput) throw new ByteLevelRuntimeError('BYTE_OUTPUT_LIMIT_INVALID',400);
-    const traceId=getMetadata(req,'traceId',randomUUID()),tenantId=getMetadata(req,'tenantId','internal:isabella'),inputSha256=digest(input);
+    const traceId=getMetadata(req,'traceId',randomUUID()),tenantId=getMetadata(req,'tenantId',''),inputSha256=digest(input);
+    if (!tenantId) throw new ByteLevelRuntimeError('BYTE_TENANT_ID_REQUIRED',403);
     const context:BytePolicyContext={traceId,tenantId,action:'isabella.byte_inference',modelId:this.manifest.modelId,modelRevision:this.manifest.revision,modelManifestSha256:this.manifest.manifestSha256,inputSha256,inputBytes:input.length,maxOutputBytes:req.maxTokens};
     let decision:BytePolicyDecision; try{decision=await this.options.authorize(context);}catch{throw new ByteLevelRuntimeError('BYTE_POLICY_UNAVAILABLE');}
     if(!decision||typeof decision.decisionId!=='string'||!decision.decisionId||typeof decision.policyVersion!=='string') throw new ByteLevelRuntimeError('BYTE_POLICY_DECISION_INVALID');
@@ -296,7 +297,7 @@ export class ByteLevelInferenceAdapter implements InferenceAdapter {
       let data:unknown; try{data=JSON.parse(raw) as unknown;}catch{throw new ByteLevelRuntimeError('BYTE_RUNTIME_RESPONSE_INVALID_JSON',502);}
       if(!data||typeof data!=='object') throw new ByteLevelRuntimeError('BYTE_RUNTIME_RESPONSE_INVALID',502);
       const payload=data as {model?:unknown;choices?:Array<{text?:unknown;finish_reason?:unknown}>;usage?:{prompt_tokens?:unknown;completion_tokens?:unknown}};
-      if(payload.model!==undefined&&payload.model!==this.manifest.modelId) throw new ByteLevelRuntimeError('BYTE_RUNTIME_MODEL_MISMATCH',502);
+      if(payload.model!==this.manifest.modelId) throw new ByteLevelRuntimeError('BYTE_RUNTIME_MODEL_MISMATCH',502);
       const choice=payload.choices?.[0]; if(typeof choice?.text!=='string'||!choice.text.trim()) throw new ByteLevelRuntimeError('BYTE_RUNTIME_EMPTY_OUTPUT',502);
       const output=Buffer.from(choice.text,'utf8'); if(output.length>this.maxOutput) throw new ByteLevelRuntimeError('BYTE_RUNTIME_OUTPUT_TOO_LARGE',502);
       const latencyMs=Math.max(0,this.now()-began);
