@@ -66,6 +66,43 @@ Hasta aprobar y probar esa política, la deuda se considera abierta y no se afir
 
 Las colisiones conocidas de prefijo (0016, 0017, 0031 y 0048) se mantienen sin renombrar. Para nuevas migraciones, el proceso debe rechazar colisiones y registrar digest del archivo. La corrección futura debe introducir una identidad de migración no ambigua sin reescribir el historial ya aplicado; se requiere compatibilidad explícita con public.tamv_schema_migrations, preflight y ensayo en una copia restaurable.
 
+## MSR 0.3.0 — estado y deuda abierta (2026-12-27)
+
+**Entregado y probado** (`tamv-msr`, 123 pruebas Python del nodo; cliente ligero TS con 6 pruebas):
+rotación, recuperación y revocación de claves; consenso BFT con certificados de confirmación;
+transporte HTTP entre validadores (`msr validator`); lotes; divulgación selectiva; declaración
+de ancla; verificación de certificados en TypeScript (`lib/msr/bft-light-client.ts`,
+`scripts/msr-bft-verify.mjs`) contra validadores Python reales, con firmas ML-DSA-65 verificadas
+por Node 24. Se incorporó un job de CI (`msr-node`) que antes no existía para este código.
+
+| Deuda | Estado | Para cerrarla |
+|---|---|---|
+| Red BFT en máquinas distintas | **Abierta.** Probada con 4 procesos locales, latencia simulada y caídas | Seguir `docs/operations/msr-bft-4-nodes.md` y adjuntar la evidencia |
+| Conjunto de validadores fijo | Abierta | Protocolo de cambio de conjunto (votado por el Consejo y activado a una altura) |
+| Evidencia de doble voto fuera del ledger | Abierta | Transacción que registre la evidencia verificable |
+| Rotación de la clave del nodo y de validadores | Abierta | Reusar `rotate_key` con certificados y activación diferida |
+| Transporte sin cifrado propio | Abierta | TLS en proxy inverso (runbook) o TLS mutuo entre validadores |
+| Cliente ligero TS no re-ejecuta reglas | Límite declarado | Réplica verificadora (`msr follow`) para estado; el cliente solo prueba finalidad |
+| Cliente ligero exige Node ≥ 24.7 | Límite declarado | Falla cerrada sin ML-DSA; no hay verificación parcial |
+| MSR v2 TypeScript sigue siendo Ed25519 y de un solo secuenciador | Abierta | Decidir el MSR oficial (Python 0.3 vs TS v2); hoy conviven |
+| ZK-STARK / pruebas de conocimiento cero | No implementado | La divulgación selectiva **no** es conocimiento cero |
+| Sin auditoría criptográfica externa | Abierta | Auditoría independiente antes de custodiar valor o producción |
+
+Rendimiento medido (una CPU, no es promesa): ≈ 500 tx/s una a una y ≈ 660 tx/s en lote; la
+verificación ML-DSA domina el coste.
+
+### Fallos preexistentes detectados al integrar (2026-12-27)
+
+Verificados contra `main` limpio, antes de estos cambios:
+
+| Hallazgo | Estado |
+|---|---|
+| `lib/marketplace/generated-inventory.json` desactualizado (rutas y grupos nuevos) | **Corregido**: regenerado con `pnpm marketplace:inventory` |
+| `lib/toip/v0_3.ts`: error de tipos con `Buffer` (TS2322) | **Corregido** |
+| `public-api-openapi`: la ruta `/api/public/atlas-cognitivo` no está en la lista de permitidas del contrato público | **Abierto**: decidir si es pública y documentarla en OpenAPI, o retirarla |
+| `toip-key-registry` y `cableados-completitud` (sobre híbrido X25519+PQC) fallan en Node 22 | **Abierto**: el repositorio exige Node 24; verificar en CI con Node 24 antes de tocar código |
+| `components/visuals/mermaid-diagram.tsx`: `htmlLabels` no existe en el tipo `FlowchartDiagramConfig` | **Abierto**: ajustar a la versión de mermaid instalada |
+
 ## Plan de reducción priorizado
 
 - **P0 — Autenticación:** configurar Resend y pasar pruebas E2E de verificación/recuperación antes de activar el cambio en producción.
@@ -73,6 +110,7 @@ Las colisiones conocidas de prefijo (0016, 0017, 0031 y 0048) se mantienen sin r
 - **P1 — Cuenta:** aprobar política de borrado/anonimización, retención y confirmación; después implementar solicitud durable.
 - **P1 — Migraciones:** diseñar identidad estable para nuevas migraciones y pruebas del contrato del migrador.
 - **P1 — OpenAPI:** generar inventario de métodos y rutas, comparar con contratos y añadir un gate que impida nuevas rutas sin documentación o excepción justificada.
+- **P1 — MSR:** ejecutar el runbook de 4 máquinas y registrar la evidencia; decidir el MSR oficial.
 - **P2 — Isabella:** mantener el servicio independiente hasta completar mapa de dependencias y un plan de integración/rollback aprobado.
 - **P2 — Búsqueda léxica:** añadir smoke de corpus empaquetado al build/deploy para detectar archivos ausentes sin convertir la búsqueda en dependiente de PostgreSQL.
 

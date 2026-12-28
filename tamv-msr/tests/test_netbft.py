@@ -198,3 +198,21 @@ def test_peers_must_be_other_genesis_validators(tmp_path):
                            {Keypair.generate().did: "http://127.0.0.1:1"})
     finally:
         n.close()
+
+
+def test_consensus_survives_network_latency_and_jitter(network, monkeypatch):
+    """Latencia de 40-160 ms en cada mensaje entre validadores (no sustituye una prueba
+    entre máquinas distintas, pero ejercita temporizadores y retransmisión con retraso)."""
+    import random
+    real = urllib.request.urlopen
+    rng = random.Random(7)
+
+    def slow(req, *a, **kw):
+        if "/bft/msg" in getattr(req, "full_url", ""):
+            time.sleep(rng.uniform(0.04, 0.16))
+        return real(req, *a, **kw)
+    monkeypatch.setattr(netbft.urllib.request, "urlopen", slow)
+    for nonce in range(3):
+        assert post(network.members[nonce].url + "/v3/tx", cell(network, f"lat{nonce}", nonce))[0] == 202
+        assert network.wait_height(nonce + 1, seconds=60)
+    assert len(heads(network)) == 1

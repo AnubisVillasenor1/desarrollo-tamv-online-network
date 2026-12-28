@@ -278,8 +278,8 @@
     },
     {
       "path": "docs/architecture/technical-debt-register.md",
-      "sha256": "435da0ecd915686846035eba068d9aba84c465e0303fc49f73bf452f45d604d8",
-      "byteLength": 21237,
+      "sha256": "8a8acc14d85a259a4cc6a3e9685de5758cfaf6ffd574f2b623be65d090c25222",
+      "byteLength": 24366,
       "tags": [
         "arquitectura",
         "brechas",
@@ -771,7 +771,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "e7322e210eca6b724b1cabcc1e3f528ffb9e4c687cfbeee0eaa9ec3aa643c621",
+      "sha256": "18bc0d601939940c0ba4b997289367495b2fd4bd81f518b9a5a0e69db5750c3d",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -6298,6 +6298,21 @@
       "verified": true
     },
     {
+      "id": "doc:docs-architecture-technical-debt-register-md:fallos-preexistentes-detectados-al-integrar-2026-12-27",
+      "title": "Fallos preexistentes detectados al integrar (2026-12-27)",
+      "documentTitle": "Registro de deuda técnica — TAMV Online Network",
+      "path": "docs/architecture/technical-debt-register.md",
+      "sectionLevel": 3,
+      "text": "### Fallos preexistentes detectados al integrar (2026-12-27)\n\nVerificados contra `main` limpio, antes de estos cambios:\n\n| Hallazgo | Estado |\n|---|---|\n| `lib/marketplace/generated-inventory.json` desactualizado (rutas y grupos nuevos) | **Corregido**: regenerado con `pnpm marketplace:inventory` |\n| `lib/toip/v0_3.ts`: error de tipos con `Buffer` (TS2322) | **Corregido** |\n| `public-api-openapi`: la ruta `/api/public/atlas-cognitivo` no está en la lista de permitidas del contrato público | **Abierto**: decidir si es pública y documentarla en OpenAPI, o retirarla |\n| `toip-key-registry` y `cableados-completitud` (sobre híbrido X25519+PQC) fallan en Node 22 | **Abierto**: el repositorio exige Node 24; verificar en CI con Node 24 antes de tocar código |\n| `components/visuals/mermaid-diagram.tsx`: `htmlLabels` no existe en el tipo `FlowchartDiagramConfig` | **Abierto**: ajustar a la versión de mermaid instalada |",
+      "tags": [
+        "arquitectura",
+        "brechas",
+        "priorizacion"
+      ],
+      "sha256": "0fef97812073cba4fc9a595ec1055dd60cbc51454d485001290da588cea046dd",
+      "verified": true
+    },
+    {
       "id": "doc:docs-architecture-technical-debt-register-md:hallazgo-p0-corpus-isabella-no-reproducible-en-el-commit-base",
       "title": "Hallazgo P0: corpus Isabella no reproducible en el commit base",
       "documentTitle": "Registro de deuda técnica — TAMV Online Network",
@@ -6343,18 +6358,33 @@
       "verified": true
     },
     {
-      "id": "doc:docs-architecture-technical-debt-register-md:plan-de-reduccion-priorizado",
-      "title": "Plan de reducción priorizado",
+      "id": "doc:docs-architecture-technical-debt-register-md:msr-0-3-0-estado-y-deuda-abierta-2026-12-27",
+      "title": "MSR 0.3.0 — estado y deuda abierta (2026-12-27)",
       "documentTitle": "Registro de deuda técnica — TAMV Online Network",
       "path": "docs/architecture/technical-debt-register.md",
       "sectionLevel": 2,
-      "text": "## Plan de reducción priorizado\n\n- **P0 — Autenticación:** configurar Resend y pasar pruebas E2E de verificación/recuperación antes de activar el cambio en producción.\n- **P0 — CI:** obtener logs y resolver permisos/facturación del proveedor; no aceptar merges con checks requeridos fallidos.\n- **P1 — Cuenta:** aprobar política de borrado/anonimización, retención y confirmación; después implementar solicitud durable.\n- **P1 — Migraciones:** diseñar identidad estable para nuevas migraciones y pruebas del contrato del migrador.\n- **P1 — OpenAPI:** generar inventario de métodos y rutas, comparar con contratos y añadir un gate que impida nuevas rutas sin documentación o excepción justificada.\n- **P2 — Isabella:** mantener el servicio independiente hasta completar mapa de dependencias y un plan de integración/rollback aprobado.\n- **P2 — Búsqueda léxica:** añadir smoke de corpus empaquetado al build/deploy para detectar archivos ausentes sin convertir la búsqueda en dependiente de PostgreSQL.",
+      "text": "## MSR 0.3.0 — estado y deuda abierta (2026-12-27)\n\n**Entregado y probado** (`tamv-msr`, 123 pruebas Python del nodo; cliente ligero TS con 6 pruebas):\nrotación, recuperación y revocación de claves; consenso BFT con certificados de confirmación;\ntransporte HTTP entre validadores (`msr validator`); lotes; divulgación selectiva; declaración\nde ancla; verificación de certificados en TypeScript (`lib/msr/bft-light-client.ts`,\n`scripts/msr-bft-verify.mjs`) contra validadores Python reales, con firmas ML-DSA-65 verificadas\npor Node 24. Se incorporó un job de CI (`msr-node`) que antes no existía para este código.\n\n| Deuda | Estado | Para cerrarla |\n|---|---|---|\n| Red BFT en máquinas distintas | **Abierta.** Probada con 4 procesos locales, latencia simulada y caídas | Seguir `docs/operations/msr-bft-4-nodes.md` y adjuntar la evidencia |\n| Conjunto de validadores fijo | Abierta | Protocolo de cambio de conjunto (votado por el Consejo y activado a una altura) |\n| Evidencia de doble voto fuera del ledger | Abierta | Transacción que registre la evidencia verificable |\n| Rotación de la clave del nodo y de validadores | Abierta | Reusar `rotate_key` con certificados y activación diferida |\n| Transporte sin cifrado propio | Abierta | TLS en proxy inverso (runbook) o TLS mutuo entre validadores |\n| Cliente ligero TS no re-ejecuta reglas | Límite declarado | Réplica verificadora (`msr follow`) para estado; el cliente solo prueba finalidad |\n| Cliente ligero exige Node ≥ 24.7 | Límite declarado | Falla cerrada sin ML-DSA; no hay verificación parcial |\n| MSR v2 TypeScript sigue siendo Ed25519 y de un solo secuenciador | Abierta | Decidir el MSR oficial (Python 0.3 vs TS v2); hoy conviven |\n| ZK-STARK / pruebas de conocimiento cero | No implementado | La divulgación selectiva **no** es conocimiento cero |\n| Sin auditoría criptográfica externa | Abierta | Auditoría independiente antes de custodiar valor o producción |\n\nRendimiento medido (una CPU, no es promesa): ≈ 500 tx/s una a una y ≈ 660 tx/s en lote; la\nverificación ML-DSA domina el coste.",
       "tags": [
         "arquitectura",
         "brechas",
         "priorizacion"
       ],
-      "sha256": "6a5548c643317f194b452962fce0195eab46667d67e264e8ccd310dae231bf64",
+      "sha256": "c3d2757b86856b8949f568e7b6391d0e5e616febc6d57defccb6f34a287ce8ea",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-technical-debt-register-md:plan-de-reduccion-priorizado",
+      "title": "Plan de reducción priorizado",
+      "documentTitle": "Registro de deuda técnica — TAMV Online Network",
+      "path": "docs/architecture/technical-debt-register.md",
+      "sectionLevel": 2,
+      "text": "## Plan de reducción priorizado\n\n- **P0 — Autenticación:** configurar Resend y pasar pruebas E2E de verificación/recuperación antes de activar el cambio en producción.\n- **P0 — CI:** obtener logs y resolver permisos/facturación del proveedor; no aceptar merges con checks requeridos fallidos.\n- **P1 — Cuenta:** aprobar política de borrado/anonimización, retención y confirmación; después implementar solicitud durable.\n- **P1 — Migraciones:** diseñar identidad estable para nuevas migraciones y pruebas del contrato del migrador.\n- **P1 — OpenAPI:** generar inventario de métodos y rutas, comparar con contratos y añadir un gate que impida nuevas rutas sin documentación o excepción justificada.\n- **P1 — MSR:** ejecutar el runbook de 4 máquinas y registrar la evidencia; decidir el MSR oficial.\n- **P2 — Isabella:** mantener el servicio independiente hasta completar mapa de dependencias y un plan de integración/rollback aprobado.\n- **P2 — Búsqueda léxica:** añadir smoke de corpus empaquetado al build/deploy para detectar archivos ausentes sin convertir la búsqueda en dependiente de PostgreSQL.",
+      "tags": [
+        "arquitectura",
+        "brechas",
+        "priorizacion"
+      ],
+      "sha256": "da703cd6350f0acbcd09086756a116d242973c1233e49e5f568efbc1704d25a3",
       "verified": true
     },
     {
@@ -18684,12 +18714,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 322 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 328 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "0e14641ff8d7955600f0d52bdecf642147b4e69dbd71bf659d5f153c6e0e40da",
+      "sha256": "9d12bcd04e2cedad0cf073006a31372d19bf2bee61dceb80aa89c3d7e0b77b14",
       "verified": true
     },
     {

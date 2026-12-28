@@ -136,7 +136,7 @@ export function verifyToipGenealogy(records: readonly ToipSignedRecord[]) {
 }
 export function toipMerkleRoot(digests: readonly string[]): string {
   if (!digests.length || digests.some(d => !hex64.test(d))) throw new TypeError("Merkle root requires one or more SHA-256 digests");
-  let level = digests.map(d => createHash("sha256").update(Buffer.concat([Buffer.from([0]), Buffer.from(d, "hex")])).digest());
+  let level: Buffer[] = digests.map(d => createHash("sha256").update(Buffer.concat([Buffer.from([0]), Buffer.from(d, "hex")])).digest());
   while (level.length > 1) { const next: Buffer[] = []; for (let i=0;i<level.length;i+=2) next.push(i+1===level.length ? level[i] : createHash("sha256").update(Buffer.concat([Buffer.from([1]),level[i],level[i+1]])).digest()); level=next; }
   return level[0].toString("hex");
 }

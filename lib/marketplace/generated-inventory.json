@@ -740,13 +740,21 @@
     },
     {
       "group": "public",
-      "routeCount": 5,
+      "routeCount": 6,
       "routes": [
         "/api/public/ask",
+        "/api/public/atlas-cognitivo",
         "/api/public/atlas-live",
         "/api/public/document-archive",
         "/api/public/knowledge-cells",
         "/api/public/knowledge-graph"
+      ]
+    },
+    {
+      "group": "push",
+      "routeCount": 1,
+      "routes": [
+        "/api/push/status"
       ]
     },
     {
@@ -1073,6 +1081,13 @@
       "routeCount": 1,
       "routes": [
         "/api/v1/tamv-pass/verify"
+      ]
+    },
+    {
+      "group": "v1/toip",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/toip/verify"
       ]
     },
     {
