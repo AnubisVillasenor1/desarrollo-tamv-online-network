@@ -47,6 +47,7 @@ El reparto del **75 % al creador** sólo aplica al **neto de una venta concreta 
 
 - Completar `docs/legal/asset-register.csv` con cada componente/dataset/documento, titular, origen, licencia entrante, licencia saliente, dependencias y evidencia.
 - Inventariar dependencias directas y transitivas, licencias SPDX y avisos; generar SBOM para releases.
+- Ejecutar `scripts/check-license-sbom.mjs` sobre SPDX y CycloneDX: la salida `REVIEW_REQUIRED` conserva paquetes sin metadatos o con licencias no aprobadas para revisión humana; `BLOCKED` aplica sólo a IDs incluidos expresamente en `deny`. La política inicial deja `deny` vacío hasta aprobación del titular y no constituye un dictamen jurídico.
 - Confirmar cadena de titularidad de código y contenidos de fundadores, colaboradores, contratistas y entidades.
 - Añadir encabezados por directorio, archivos de licencia completos y NOTICE donde proceda.
 - Crear política de marca y reglas de afiliación/membresía; mantenerlas separadas del licenciamiento de código.
