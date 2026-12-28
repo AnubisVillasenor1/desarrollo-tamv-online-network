@@ -381,7 +381,7 @@ def main(argv: list[str] | None = None) -> int:
                 rollback_ingested_vault(args.vault, args.name)
             except Exception as rollback_error:
                 raise RuntimeError("INGEST_ROLLBACK_FAILED") from rollback_error
-            raise commit_error
+            raise
         print(json.dumps({
             "status": "INGESTED_FOR_REVIEW", "commitSha": head,
             "acceptedFiles": len(accepted), "quarantinedItems": len(quarantine),
