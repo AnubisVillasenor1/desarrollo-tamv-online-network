@@ -39,14 +39,25 @@ debe devolver una decisión DENY y un código de salida distinto de cero. No se 
 
 ## Ejecutar API local
 
-Desde la raíz del repositorio:
+Desde la raíz del repositorio, el archivo de entorno debe cargarse explícitamente cuando se ejecuta Uvicorn fuera de Docker:
 
 ~~~bash
 cp security/pqc-bridge/.env.example security/pqc-bridge/.env
+set -a
+. security/pqc-bridge/.env
+set +a
 python -m uvicorn api:app --app-dir security/pqc-bridge/src --host 127.0.0.1 --port 8765
 ~~~
 
-La API sigue deshabilitada hasta que se configuren expresamente TAMV_PQC_API_ENABLED=true y un TAMV_PQC_API_TOKEN de al menos 32 caracteres. La lista de repositorios comienza vacía. Consulta docs/OPERATIONS-RUNBOOK.md antes de añadir un origen.
+La API permanece deshabilitada por defecto. Para una sesión de laboratorio aislada, cambia expresamente `TAMV_PQC_API_ENABLED=true` y configura un `TAMV_PQC_API_TOKEN` aleatorio de al menos 32 caracteres. El modo local debe conservar `TAMV_RUNTIME_ENV=development`, `NODE_ENV=development` y `TAMV_PQC_MODE=lab`; staging y producción se rechazan.
+
+Para Docker Compose, carga el mismo archivo en la interpolación de variables:
+
+~~~bash
+docker compose --env-file security/pqc-bridge/.env -f security/pqc-bridge/docker-compose.yml --profile api up --build
+~~~
+
+Sin esos valores explícitos, Compose usa modo production y la API no permite mutaciones de laboratorio. La lista de repositorios comienza vacía. Consulta `security/pqc-bridge/docs/OPERATIONS-RUNBOOK.md` antes de añadir un origen.
 
 ## Seguridad y límites
 
