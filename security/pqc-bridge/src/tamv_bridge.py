@@ -298,12 +298,12 @@ def write_json_atomic(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if path.exists() or path.is_symlink():
         raise FileExistsError("REPORT_DESTINATION_EXISTS")
-    encoded = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+    encoded = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     temporary = path.parent / (".write-" + uuid.uuid4().hex)
     published = False
     try:
         fd = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as handle:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(encoded)
             handle.flush()
             os.fsync(handle.fileno())
