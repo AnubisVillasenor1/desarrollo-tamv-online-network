@@ -201,7 +201,7 @@ export class BrowserRuntime {
     if (state.closed && action.kind !== "close") {
       return { ok: false, status: "denied", taskId: task.taskId, step: state.steps, action: action.kind, reasonCode: "SESSION_CLOSED", verified: false, output: "" };
     }
-    if (state.steps >= task.maxActions) {
+    if (state.steps >= task.maxActions && action.kind !== "close") {
       return { ok: false, status: "denied", taskId: task.taskId, step: state.steps, action: action.kind, reasonCode: "TASK_ACTION_LIMIT_REACHED", verified: false, output: "" };
     }
     state.steps += 1;
@@ -252,8 +252,12 @@ export class BrowserRuntime {
     if (action.kind === "close") {
       state.closed = true;
       state.currentUrl = null;
-      const audit = await this.audit.append(eventFor(task, step, action, "executed", "SESSION_CLOSED", null, "", this.now().toISOString()));
-      return { ok: true, status: "closed", taskId: task.taskId, step, action: action.kind, reasonCode: "SESSION_CLOSED", verified: true, output: "", decision, auditHash: audit.recordHash };
+      try {
+        const audit = await this.audit.append(eventFor(task, step, action, "executed", "SESSION_CLOSED", null, "", this.now().toISOString()));
+        return { ok: true, status: "closed", taskId: task.taskId, step, action: action.kind, reasonCode: "SESSION_CLOSED", verified: true, output: "", decision, auditHash: audit.recordHash };
+      } catch {
+        return { ok: false, status: "unverified", taskId: task.taskId, step, action: action.kind, reasonCode: "AUDIT_FINALIZATION_FAILED", verified: false, output: "", decision };
+      }
     }
 
     const output = redactSensitiveText(cliResult.stdout, action.kind === "fill" || action.kind === "type" || action.kind === "select" ? [action.value] : []);
@@ -288,8 +292,12 @@ export class BrowserRuntime {
       return { ok: true, status: "unverified", taskId: task.taskId, step, action: action.kind, reasonCode, verified: false, output, decision, auditHash: audit.recordHash };
     }
 
-    const audit = await this.audit.append(eventFor(task, step, action, "executed", "ACTION_EXECUTED_RESULT_VERIFIED", decision.domain, output, this.now().toISOString()));
-    return { ok: true, status: "completed", taskId: task.taskId, step, action: action.kind, reasonCode: "ACTION_EXECUTED_RESULT_VERIFIED", verified: true, output, decision, auditHash: audit.recordHash };
+    try {
+      const audit = await this.audit.append(eventFor(task, step, action, "executed", "ACTION_EXECUTED_RESULT_VERIFIED", decision.domain, output, this.now().toISOString()));
+      return { ok: true, status: "completed", taskId: task.taskId, step, action: action.kind, reasonCode: "ACTION_EXECUTED_RESULT_VERIFIED", verified: true, output, decision, auditHash: audit.recordHash };
+    } catch {
+      return { ok: false, status: "unverified", taskId: task.taskId, step, action: action.kind, reasonCode: "AUDIT_FINALIZATION_FAILED", verified: false, output, decision };
+    }
   }
 
   private async appendFailure(task: BrowserTask, step: number, action: BrowserAction, domain: string | null, code: string): Promise<void> {
