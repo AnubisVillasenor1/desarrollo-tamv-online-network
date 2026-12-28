@@ -11,7 +11,14 @@ const MAX_FILES = 512;
 const MAX_BYTES = 80 * 1024 * 1024 * 1024;
 
 export class ByteLevelRuntimeError extends Error {
-  constructor(readonly code: string, readonly status = 503) { super(code); this.name = 'ByteLevelRuntimeError'; }
+  readonly code: string;
+  readonly status: number;
+  constructor(code: string, status = 503) {
+    super(code);
+    this.name = 'ByteLevelRuntimeError';
+    this.code = code;
+    this.status = status;
+  }
 }
 export interface ByteModelFile { readonly path: string; readonly bytes: number; readonly sha256: string }
 export interface ByteLevelModelManifest {
