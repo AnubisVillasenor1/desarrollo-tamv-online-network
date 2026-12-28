@@ -44,6 +44,7 @@
     "readiness:scorecard:check": "node scripts/production-readiness-report.mjs --check",
     "readiness:scorecard:json": "node scripts/production-readiness-report.mjs --json",
     "smoke:forum": "node scripts/smoke-forum.mjs",
+    "smoke:local": "node --experimental-strip-types scripts/local-smoke.mjs",
     "smoke:pages": "node scripts/smoke-pages.mjs",
     "status:functions": "node scripts/functional-status.mjs --write",
     "nanolize": "node scripts/nanolize.mjs",
