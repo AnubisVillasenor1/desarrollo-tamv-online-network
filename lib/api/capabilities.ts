@@ -66,9 +66,27 @@ function configured(env: Env, name: string, minLength = 1): boolean {
   return typeof value === "string" && value.trim().length >= minLength;
 }
 
-/** Presencia de credencial de inferencia externa; jamás expone el valor. */
+function isPlaceholderSecret(value: string): boolean {
+  return /^(?:replace[-_ ]with|your[-_ ]|change[-_ ]me|changeme|example|placeholder|<[^>]+>)/iu.test(value.trim());
+}
+
+/**
+ * Detects explicit Gateway credentials, not deployment identity alone.
+ * Vercel OIDC can be used only with an explicit opt-in, Vercel runtime marker,
+ * a sufficiently long token and an explicit model. This reports configuration
+ * intent, not upstream reachability or successful inference.
+ */
 export function externalInferenceConfigured(env: Env): boolean {
-  return configured(env, "AI_GATEWAY_API_KEY") || configured(env, "VERCEL_OIDC_TOKEN");
+  const apiKey = env.AI_GATEWAY_API_KEY?.trim() ?? "";
+  if (apiKey.length >= 32 && !isPlaceholderSecret(apiKey)) return true;
+
+  const oidcToken = env.VERCEL_OIDC_TOKEN?.trim() ?? "";
+  const oidcOptIn = env.TAMV_ISABELLA_ALLOW_VERCEL_OIDC === "true";
+  const runningOnVercel = env.VERCEL === "1";
+  const explicitModel = typeof env.TAMV_ISABELLA_MODEL === "string"
+    && env.TAMV_ISABELLA_MODEL.trim().length > 0;
+  return oidcOptIn && runningOnVercel && explicitModel
+    && oidcToken.length >= 64 && !isPlaceholderSecret(oidcToken);
 }
 
 export function buildCapabilities(env: Env, corpusAvailable: boolean) {
