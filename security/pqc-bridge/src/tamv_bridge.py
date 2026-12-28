@@ -100,7 +100,7 @@ def _assert_no_symlink_components(path: Path) -> Path:
     return absolute
 
 def _read_regular_file(path: Path) -> bytes:
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
         fd = os.open(path, flags)
     except OSError as exc:
@@ -284,21 +284,82 @@ def build_manifest(name: str, url: str, commit: str, files: dict[str, str], quar
     canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
     return {**body, "manifestSha256": hashlib.sha256(canonical).hexdigest()}
 
+def _fsync_directory(directory: Path) -> None:
+    fd = os.open(directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def write_json_atomic(path: Path, payload: Any) -> None:
+    """Create a JSON report atomically without overwriting an existing destination."""
     path = _assert_no_symlink_components(Path(path))
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if path.exists() or path.is_symlink():
+        raise FileExistsError("REPORT_DESTINATION_EXISTS")
     encoded = json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
     temporary = path.parent / (".write-" + uuid.uuid4().hex)
+    published = False
     try:
         fd = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(encoded); handle.flush(); os.fsync(handle.fileno())
-        if path.exists() or path.is_symlink():
-            raise FileExistsError("REPORT_DESTINATION_EXISTS")
-        os.replace(temporary, path)
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\\n") as handle:
+            handle.write(encoded)
+            handle.flush()
+            os.fsync(handle.fileno())
+        # link() is atomic and fails if the destination appeared after the pre-check.
+        try:
+            os.link(temporary, path, follow_symlinks=False)
+        except FileExistsError as exc:
+            raise FileExistsError("REPORT_DESTINATION_EXISTS") from exc
+        published = True
+        try:
+            temporary.unlink()
+        except OSError:
+            pass
+        try:
+            _fsync_directory(path.parent)
+        except OSError:
+            try:
+                path.unlink()
+                _fsync_directory(path.parent)
+            except OSError:
+                pass
+            raise
+    except Exception:
+        if published and path.exists() and not path.is_symlink():
+            try:
+                path.unlink()
+                _fsync_directory(path.parent)
+            except OSError:
+                pass
+        raise
     finally:
-        try: temporary.unlink()
-        except OSError: pass
+        try:
+            temporary.unlink()
+        except OSError:
+            pass
+
+
+def rollback_ingested_vault(vault: Path, name: str) -> None:
+    """Remove only a newly published vault directory after manifest commit failure."""
+    if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+        raise ValueError("INVALID_SOURCE_NAME")
+    root = _assert_no_symlink_components(Path(vault))
+    if not root.exists():
+        return
+    root = root.resolve(strict=True)
+    target = root / name
+    if target.is_symlink():
+        raise PermissionError("VAULT_ROLLBACK_SYMLINK_REFUSED")
+    if not target.exists():
+        return
+    resolved = target.resolve(strict=True)
+    if resolved.parent != root or not resolved.is_dir():
+        raise PermissionError("VAULT_ROLLBACK_PATH_INVALID")
+    _make_tree_removable(resolved)
+    shutil.rmtree(resolved)
+    _fsync_directory(root)
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
