@@ -21,9 +21,9 @@ function restrictedEnvironment(): NodeJS.ProcessEnv {
     "PATH", "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "TMPDIR", "TEMP", "TMP",
     "SYSTEMROOT", "ComSpec", "LANG", "LC_ALL", "TZ",
   ];
-  const env: NodeJS.ProcessEnv = {};
+  const env: Record<string, string | undefined> = {};
   for (const key of allowed) if (process.env[key] !== undefined) env[key] = process.env[key];
-  return env;
+  return env as NodeJS.ProcessEnv;
 }
 
 /** Invokes only the installed CLI. No shell, eval, profile restore or arbitrary global flags. */
