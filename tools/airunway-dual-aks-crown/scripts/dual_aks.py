@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
+SCRIPT_DIR = Path(__file__).resolve().parents[2] / "airunway-crown-evolved" / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 import preflight
 
