@@ -31,7 +31,7 @@
       "area": "Comunidad",
       "name": "Solicitud de incorporación de miembros con decisión humana",
       "level": "tested",
-      "evidence": "tests/"
+      "evidence": "tests/community-membership.test.mjs; tests/forum-community.test.mjs"
     },
     {
       "area": "Comunidad",
@@ -55,7 +55,7 @@
       "area": "Evidencia",
       "name": "TOIP 0.2: verificación pública de procedencia, pruebas de inclusión y estado del registro",
       "level": "tested",
-      "evidence": "lib/toip/service.ts; app/toip/page.tsx; app/api/v1/toip/verify/route.ts; migrations/0068_toip_provenance_log.sql; tests/toip-core.test.mjs; tests/toip-http-contract.test.mjs"
+      "evidence": "lib/toip/service.ts; app/toip/page.tsx; app/api/v1/toip/verify/route.ts; migrations/0066_toip_provenance_log.sql; tests/toip-core.test.mjs; tests/toip-http-contract.test.mjs"
     },
     {
       "area": "Cuentas",
@@ -73,7 +73,7 @@
       "area": "Cuentas",
       "name": "Eliminación de la cuenta por la propia persona",
       "level": "tested",
-      "evidence": "lib/account-erasure.ts; migrations/0070_account_erasure.sql; app/api/account/delete; tests/account-erasure-real.test.mjs (baja desactivada por defecto hasta TAMV_ACCOUNT_ERASURE_ENABLED=true)"
+      "evidence": "lib/account-erasure.ts; migrations/0070_account_erasure.sql; app/api/account/delete/route.ts; tests/account-erasure-real.test.mjs"
     },
     {
       "area": "Isabella",
@@ -193,13 +193,13 @@
       "area": "Investigación",
       "name": "Propuestas, revisión editorial, apelación y publicaciones",
       "level": "tested",
-      "evidence": "tests/"
+      "evidence": "app/api/v1/research/proposals/route.ts; tests/research-appeal-workflow.test.mjs"
     },
     {
       "area": "Investigación",
       "name": "Perfiles de investigación y catálogo de proyectos",
       "level": "tested",
-      "evidence": "tests/"
+      "evidence": "app/api/v1/researcher-profile/route.ts; tests/orcid-profile-import.test.mjs"
     },
     {
       "area": "Investigación",
@@ -211,7 +211,7 @@
       "area": "Investigación",
       "name": "Vinculación ORCID",
       "level": "external",
-      "evidence": "app/api/v1/orcid"
+      "evidence": "app/api/v1/orcid/connection/route.ts; app/api/v1/orcid/oauth/callback/route.ts"
     },
     {
       "area": "Investigación",
@@ -223,7 +223,7 @@
       "area": "Investigación",
       "name": "Emisión de DOI",
       "level": "external",
-      "evidence": "lib/research/doi-datacite.ts; app/api/v1/research/doi; tests/doi-datacite.test.mjs (requiere DATACITE_REPOSITORY_ID, DATACITE_PASSWORD y TAMV_DOI_PREFIX)"
+      "evidence": "lib/research/doi-datacite.ts; app/api/v1/research/doi/route.ts; tests/doi-datacite.test.mjs"
     },
     {
       "area": "Evidencia",
@@ -235,13 +235,13 @@
       "area": "Evidencia",
       "name": "TAMV PAT (anclas multimodales)",
       "level": "tested",
-      "evidence": "tests/"
+      "evidence": "lib/pat; tests/pat-vectors.test.mjs; tests/pat-compliance.test.mjs"
     },
     {
       "area": "Evidencia",
       "name": "Anclaje externo con sello de tiempo",
       "level": "tested",
-      "evidence": "lib/evidence/rfc3161.ts; app/api/v1/evidence/timestamp; tests/rfc3161-timestamp.test.mjs (sello RFC 3161 real contra FreeTSA con verificación CMS)"
+      "evidence": "lib/evidence/rfc3161.ts; app/api/v1/evidence/timestamp/route.ts; tests/rfc3161-timestamp.test.mjs"
     },
     {
       "area": "Plataforma",
@@ -259,37 +259,37 @@
       "area": "Plataforma",
       "name": "Logros e insignias",
       "level": "tested",
-      "evidence": "tests/"
+      "evidence": "lib/achievements/catalog.ts; lib/achievements/view.ts; tests/billing-ordering-entitlement.test.mjs"
     },
     {
       "area": "Plataforma",
       "name": "Mapa territorial HCU",
       "level": "tested",
-      "evidence": "tests/"
+      "evidence": "tests/hcu-map-navigation.test.mjs"
     },
     {
       "area": "Plataforma",
       "name": "Colaboración gobernada sobre GitHub",
       "level": "external",
-      "evidence": "app/api/v1/collaboration"
+      "evidence": "app/api/v1/collaboration/contributions/route.ts; app/api/v1/collaboration/events/route.ts"
     },
     {
       "area": "Plataforma",
       "name": "TAMV Pass (identidad firmada)",
       "level": "external",
-      "evidence": "app/api/tamv-pass"
+      "evidence": "app/api/tamv-pass/metadata/route.ts; app/api/tamv-pass/token/route.ts"
     },
     {
       "area": "Plataforma",
       "name": "Membresías y cobro con Stripe (desactivado)",
       "level": "external",
-      "evidence": "app/api/billing"
+      "evidence": "app/api/billing/checkout/route.ts; app/api/billing/portal/route.ts"
     },
     {
       "area": "Plataforma",
       "name": "Social Relay",
       "level": "external",
-      "evidence": "lib/social-relay-dispatchers.ts; app/api/social-relay; tests/social-relay-dispatchers.test.mjs"
+      "evidence": "lib/social-relay-dispatchers.ts; app/api/social-relay/publications/route.ts; tests/social-relay-dispatchers.test.mjs"
     },
     {
       "area": "Plataforma",
@@ -301,13 +301,13 @@
       "area": "Plataforma",
       "name": "Correo y notificaciones push",
       "level": "external",
-      "evidence": "lib/push/web-push.ts; lib/push/dispatch.ts; app/api/push/subscribe; app/api/cron/notifications; tests/web-push-real.test.mjs (correo requiere RESEND_API_KEY; push requiere TAMV_VAPID_PUBLIC_KEY/PRIVATE_KEY/SUBJECT)"
+      "evidence": "lib/push/web-push.ts; lib/push/dispatch.ts; app/api/push/subscribe/route.ts; app/api/cron/notifications/route.ts; tests/web-push-real.test.mjs"
     },
     {
       "area": "Infraestructura",
       "name": "Criptografía poscuántica",
       "level": "tested",
-      "evidence": "lib/crypto/pqc-hybrid.ts (X25519+ML-KEM-768, Ed25519+ML-DSA-65); tests/pqc-hybrid-real.test.mjs"
+      "evidence": "lib/crypto/pqc-hybrid.ts; tests/pqc-hybrid-real.test.mjs"
     },
     {
       "area": "Infraestructura",
