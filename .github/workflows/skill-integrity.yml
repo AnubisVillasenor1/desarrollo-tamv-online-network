@@ -1,0 +1,49 @@
+name: Skill Integrity (Genesis v4)
+
+on:
+  pull_request:
+    paths:
+      - ".agents/skills/**"
+      - ".agents/registry/**"
+      - ".agents/evidence/**"
+      - "genesis/**"
+      - "skills-lock.json"
+      - "scripts/agents/**"
+      - "tests/agent-governance*"
+      - ".github/workflows/skill-integrity.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".agents/skills/**"
+      - ".agents/registry/**"
+      - ".agents/evidence/**"
+      - "genesis/**"
+      - "skills-lock.json"
+      - "scripts/agents/**"
+      - "tests/agent-governance*"
+      - ".github/workflows/skill-integrity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-integrity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integrity:
+    name: Verify skill hashes and evidence digests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Verify CROWN-AGENT-002 integrity
+        run: node scripts/agents/verify-integrity.mjs --check

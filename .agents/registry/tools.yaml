@@ -1,0 +1,66 @@
+schema_version: "1.0.0"
+registry:
+  name: tamv-genesis-tool-registry
+  governance: CROWN
+  evidence: BookPI
+tools:
+  - id: agent-inventory
+    kind: script
+    entry: scripts/agents/inventory.mjs
+    purpose: "Inventario de configuración de agentes con hashes SHA-256."
+    approval_required: false
+    requires_network: false
+  - id: agent-dependency-graph
+    kind: script
+    entry: scripts/agents/dependency-graph.mjs
+    purpose: "Grafo de dependencias entre registros, proveedores y consumidores."
+    approval_required: false
+    requires_network: false
+  - id: agent-detect-duplicates
+    kind: script
+    entry: scripts/agents/detect-duplicates.mjs
+    purpose: "Clasificación de configuraciones duplicadas sin eliminar ninguna."
+    approval_required: false
+    requires_network: false
+  - id: agent-validate-config
+    kind: script
+    entry: scripts/agents/validate-config.mjs
+    purpose: "Validación de contratos, políticas, permisos y conflictos."
+    approval_required: false
+    requires_network: false
+  - id: agent-generate-adapters
+    kind: script
+    entry: scripts/agents/generate-adapters.mjs
+    purpose: "Generación de adaptadores bajo .agents/adapters/."
+    approval_required: false
+    requires_network: false
+  - id: agent-verify-integrity
+    kind: script
+    entry: scripts/agents/verify-integrity.mjs
+    purpose: "Verificación de hashes de skills y digest de evidencias."
+    approval_required: false
+    requires_network: false
+  - id: agent-migration-report
+    kind: script
+    entry: scripts/agents/migration-report.mjs
+    purpose: "Informe de migración en cinco fases con criterios de aceptación."
+    approval_required: false
+    requires_network: false
+  - id: quarantine-check
+    kind: script
+    entry: scripts/quarantine-check.mjs
+    purpose: "Control de cambios en rutas sensibles del repositorio."
+    approval_required: true
+    requires_network: false
+  - id: agent-browser-skill
+    kind: skill
+    entry: .agents/skills/agent-browser/SKILL.md
+    purpose: "Automatización de navegador gobernada por TAMV Agent Browser Omega."
+    approval_required: false
+    requires_network: false
+  - id: vercel-cli
+    kind: external
+    entry: vercel
+    purpose: "Diagnóstico y despliegue en Vercel; el despliegue a producción exige aprobación humana."
+    approval_required: true
+    requires_network: true

@@ -1,0 +1,355 @@
+{
+  "schema_version": "tamv-genesis-evidence/v1",
+  "kind": "migration_report",
+  "generated_by": "scripts/agents/migration-report.mjs",
+  "constitution_version": "4.0.0",
+  "authority": [
+    "genesis/constitution/genesis-protocol-v4.md",
+    "genesis/constitution/architectural-invariants.yaml"
+  ],
+  "result": "pass",
+  "payload": {
+    "phases": [
+      {
+        "phase": "I",
+        "name": "Descubrimiento",
+        "status": "complete",
+        "artifacts": [
+          ".agents/evidence/manifests/agent-config-inventory.json",
+          ".agents/evidence/manifests/agent-config-dependency-graph.json",
+          ".agents/evidence/reports/duplicate-report.json"
+        ],
+        "detail": "Inventario de 221 archivos, grafo de 41 nodos/74 aristas y 23 duplicados clasificados."
+      },
+      {
+        "phase": "II",
+        "name": "Consolidación",
+        "status": "complete",
+        "artifacts": [
+          "genesis/constitution/genesis-protocol-v4.md",
+          "genesis/constitution/architectural-invariants.yaml",
+          "genesis/constitution/authority-boundaries.yaml",
+          "genesis/constitution/federation-model.yaml",
+          "genesis/policies/crown-policy.yaml",
+          "genesis/policies/execution-policy.yaml",
+          "genesis/policies/installation-policy.yaml",
+          "genesis/policies/deployment-policy.yaml",
+          "genesis/policies/data-governance.yaml",
+          "genesis/contracts/agent.schema.json",
+          "genesis/contracts/skill.schema.json",
+          "genesis/contracts/capability.schema.json",
+          "genesis/contracts/evidence.schema.json",
+          "genesis/contracts/federation.schema.json",
+          ".agents/registry/agents.yaml",
+          ".agents/registry/skills.yaml",
+          ".agents/registry/tools.yaml",
+          ".agents/registry/providers.yaml",
+          ".agents/compatibility/matrix.yaml",
+          ".agents/compatibility/exceptions.yaml"
+        ],
+        "detail": "Fuente canónica creada bajo genesis/ y .agents/ sin modificar consumidores ni proveedores."
+      },
+      {
+        "phase": "III",
+        "name": "Compatibilidad",
+        "status": "complete",
+        "artifacts": [
+          ".agents/adapters/claude/INSTRUCTIONS.md",
+          ".agents/adapters/claude/adapter.json",
+          ".agents/adapters/codex/INSTRUCTIONS.md",
+          ".agents/adapters/codex/adapter.json",
+          ".agents/adapters/copilot/INSTRUCTIONS.md",
+          ".agents/adapters/copilot/adapter.json",
+          ".agents/adapters/cursor/INSTRUCTIONS.md",
+          ".agents/adapters/cursor/adapter.json",
+          ".agents/adapters/custom/INSTRUCTIONS.md",
+          ".agents/adapters/custom/adapter.json",
+          ".agents/adapters/opencode/INSTRUCTIONS.md",
+          ".agents/adapters/opencode/adapter.json"
+        ],
+        "detail": "12 archivos de adaptador para 6 proveedores, todos bajo .agents/adapters/."
+      },
+      {
+        "phase": "IV",
+        "name": "Validación",
+        "status": "complete",
+        "artifacts": [
+          "tests/agent-governance-compatibility.test.mjs",
+          "tests/agent-governance-constitutional.test.mjs",
+          "tests/agent-governance-drift.test.mjs",
+          "tests/agent-governance-migration.test.mjs",
+          "tests/agent-governance-permissions.test.mjs",
+          "tests/agent-governance-runtime.test.mjs",
+          ".github/workflows/agent-governance.yml",
+          ".github/workflows/skill-integrity.yml",
+          ".github/workflows/architecture-drift.yml"
+        ],
+        "detail": "validate-config=findings, verify-integrity=pass, adaptadores=ok, pruebas=6, workflows=3/3."
+      },
+      {
+        "phase": "V",
+        "name": "Migración",
+        "status": "not_started",
+        "artifacts": [],
+        "detail": "No ejecutada: ninguna configuración de proveedor se eliminó ni reescribió. Requiere aprobación humana explícita."
+      }
+    ],
+    "legacy_directories": [
+      {
+        "provider": "claude",
+        "display_name": "Claude Code",
+        "owner": "provider-native",
+        "paths": [
+          ".claude/settings.json",
+          ".claude/skills"
+        ],
+        "files": 79,
+        "strategy": "extract_common",
+        "mutable_in_phase_v": false,
+        "adapter": ".agents/adapters/claude"
+      },
+      {
+        "provider": "codex",
+        "display_name": "Codex",
+        "owner": "provider-native",
+        "paths": [
+          ".codex/hooks.json"
+        ],
+        "files": 1,
+        "strategy": "unify_instructions",
+        "mutable_in_phase_v": false,
+        "adapter": ".agents/adapters/codex"
+      },
+      {
+        "provider": "cursor",
+        "display_name": "Cursor",
+        "owner": "provider-native",
+        "paths": [
+          ".cursor/hooks.json",
+          ".cursor/mcp.json"
+        ],
+        "files": 2,
+        "strategy": "centralize_policies",
+        "mutable_in_phase_v": false,
+        "adapter": ".agents/adapters/cursor"
+      },
+      {
+        "provider": "copilot",
+        "display_name": "GitHub Copilot",
+        "owner": "provider-native",
+        "paths": [
+          ".github/copilot-instructions.md",
+          ".github/agents"
+        ],
+        "files": 2,
+        "strategy": "extract_common",
+        "mutable_in_phase_v": false,
+        "adapter": ".agents/adapters/copilot"
+      },
+      {
+        "provider": "opencode",
+        "display_name": "OpenCode",
+        "owner": "provider-native",
+        "paths": [
+          ".opencode/plugin"
+        ],
+        "files": 1,
+        "strategy": "preserve_executables",
+        "mutable_in_phase_v": false,
+        "adapter": ".agents/adapters/opencode"
+      },
+      {
+        "provider": "entire",
+        "display_name": "Entire",
+        "owner": "external-tool",
+        "paths": [
+          ".entire/settings.json"
+        ],
+        "files": 1,
+        "strategy": "determine_dependencies",
+        "mutable_in_phase_v": false,
+        "adapter": null
+      },
+      {
+        "provider": "captain",
+        "display_name": "Captain",
+        "owner": "external-tool",
+        "paths": [
+          ".captain/config.yml"
+        ],
+        "files": 1,
+        "strategy": "preserve_tests",
+        "mutable_in_phase_v": false,
+        "adapter": null
+      },
+      {
+        "provider": "rwx",
+        "display_name": "RWX CI",
+        "owner": "external-tool",
+        "paths": [
+          ".rwx/ci.yml"
+        ],
+        "files": 1,
+        "strategy": "preserve_ci",
+        "mutable_in_phase_v": false,
+        "adapter": null
+      },
+      {
+        "provider": "depot",
+        "display_name": "Depot",
+        "owner": "external-tool",
+        "paths": [
+          ".depot/actions",
+          ".depot/workflows"
+        ],
+        "files": 24,
+        "strategy": "preserve_automation",
+        "mutable_in_phase_v": false,
+        "adapter": null
+      },
+      {
+        "provider": "octopus",
+        "display_name": "Octopus Deploy",
+        "owner": "external-tool",
+        "paths": [
+          ".octopus/desarrollo-tamv-online-network"
+        ],
+        "files": 4,
+        "strategy": "review_deploy_deps",
+        "mutable_in_phase_v": false,
+        "adapter": null
+      },
+      {
+        "provider": "custom",
+        "display_name": "Adaptador genérico",
+        "owner": "genesis",
+        "paths": [],
+        "files": 0,
+        "strategy": "extract_common",
+        "mutable_in_phase_v": false,
+        "adapter": ".agents/adapters/custom"
+      }
+    ],
+    "reversibility": {
+      "strategy": "git",
+      "restore_command_template": "git restore --source=<commit-verificado> -- <ruta>",
+      "phase_v_executed": false,
+      "legacy_configs_modified": 0,
+      "providers_mutable_in_phase_v": 0
+    },
+    "acceptance_criteria": [
+      {
+        "id": "capacity_loss",
+        "indicator": "Pérdida de capacidades",
+        "condition": "Ninguna pérdida conocida en consumidores validados",
+        "status": "not_applicable",
+        "detail": "Fase V no ejecutada; ninguna configuración de proveedor fue modificada."
+      },
+      {
+        "id": "duplicate_configs",
+        "indicator": "Configuraciones duplicadas",
+        "condition": "Duplicaciones identificadas y resueltas o justificadas",
+        "status": "met",
+        "detail": "23 duplicados identificados; 0 eliminables sin revisión (CROWN-MIGRATION-001)."
+      },
+      {
+        "id": "critical_conflicts",
+        "indicator": "Conflictos críticos",
+        "condition": "Cero conflictos críticos sin resolver",
+        "status": "met",
+        "detail": "CRITICAL=0, HIGH=0 en validate-config."
+      },
+      {
+        "id": "ci_dependencies",
+        "indicator": "Dependencias de CI",
+        "condition": "Todas las referencias activas conservadas o migradas",
+        "status": "met",
+        "detail": "59 consumidores escaneados; ninguna ruta de proveedor fue modificada."
+      },
+      {
+        "id": "skills_inventory",
+        "indicator": "Skills",
+        "condition": "Inventario y hashes disponibles y verificados",
+        "status": "met",
+        "detail": "49/49 skills verificados; 0 alterados."
+      },
+      {
+        "id": "adapters",
+        "indicator": "Adaptadores",
+        "condition": "Compatibilidad comprobada",
+        "status": "met",
+        "detail": "12 archivos generados para 6 proveedores."
+      },
+      {
+        "id": "governance",
+        "indicator": "Gobernanza",
+        "condition": "Políticas evaluadas mediante pruebas",
+        "status": "met",
+        "detail": "validate-config=findings; 6 archivos de prueba de gobernanza."
+      },
+      {
+        "id": "reversibility",
+        "indicator": "Reversibilidad",
+        "condition": "Recuperación posible y comprobable",
+        "status": "met",
+        "detail": "Estrategia git; 0 proveedores mutables en fase V."
+      },
+      {
+        "id": "traceability",
+        "indicator": "Trazabilidad",
+        "condition": "Evidencias de migración conservadas y verificables",
+        "status": "met",
+        "detail": "5 evidencias con digest verificado."
+      },
+      {
+        "id": "security",
+        "indicator": "Seguridad",
+        "condition": "Sin incremento de privilegios no autorizado",
+        "status": "met",
+        "detail": "0 hallazgos de escalada de permisos."
+      }
+    ],
+    "artifacts": [
+      {
+        "path": ".agents/evidence/manifests/agent-config-inventory.json",
+        "exists": true,
+        "current": true
+      },
+      {
+        "path": ".agents/evidence/manifests/agent-config-dependency-graph.json",
+        "exists": true,
+        "current": true
+      },
+      {
+        "path": ".agents/evidence/reports/duplicate-report.json",
+        "exists": true,
+        "current": true
+      },
+      {
+        "path": ".agents/evidence/reports/constitutional-validation.json",
+        "exists": true,
+        "current": true
+      },
+      {
+        "path": ".agents/evidence/reports/integrity-report.json",
+        "exists": true,
+        "current": true
+      }
+    ],
+    "totals": {
+      "legacy_providers": 11,
+      "legacy_files": 116,
+      "skills_verified": 49,
+      "adapters": 6,
+      "governance_tests": 6,
+      "governance_workflows": 3,
+      "critical_findings": 0,
+      "high_findings": 0,
+      "evidence_verified": 5,
+      "criteria_met": 9,
+      "criteria_total": 9
+    }
+  },
+  "findings": [],
+  "digest": "145fe470b490f407c86cf24dd8e38805381daf247132e60f2774eb6a173d14b9"
+}

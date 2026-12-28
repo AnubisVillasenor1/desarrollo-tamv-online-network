@@ -1,0 +1,757 @@
+schema_version: 1.0.0
+registry:
+  name: tamv-genesis-skill-registry
+  governance: CROWN
+  evidence: BookPI
+generated_by: scripts/agents/inventory.mjs
+source_root: .agents/skills
+skills:
+  - id: agent-browser
+    version: unversioned
+    provenance:
+      source: repository
+      source_type: in-repo
+    content_hash: 1169ada6a27f9ab9553389b45b4c138a45a75a2fde1f800df860cb276646ff92
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: true
+    required_permissions:
+      - "bash:agent-browser"
+    dependencies: []
+    validation_status: declared
+  - id: airunway-aks-setup
+    version: unversioned
+    provenance:
+      source: repository
+      source_type: in-repo
+    content_hash: d5fb8003abde74fb3d37b1209a45c83c126db472303e831e5bd3285474ee2a40
+    file_count: 12
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions:
+      - "bash:kubectl"
+    dependencies: []
+    validation_status: declared
+  - id: deploy-to-vercel
+    version: unversioned
+    provenance:
+      source: repository
+      source_type: in-repo
+    content_hash: 67e1cdfdfb21d584df39e8edfcb8a19a74c191e330b6b56d4de20fcbfcdcc242
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions:
+      - "bash:git"
+      - "bash:vercel"
+    dependencies: []
+    validation_status: declared
+  - id: find-skills
+    version: unversioned
+    provenance:
+      source: repository
+      source_type: in-repo
+    content_hash: 72300f864d88eca022fd0027bdb081010ba889de42f51e9c38da7945fb8f961a
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: grill-me
+    version: unversioned
+    provenance:
+      source: repository
+      source_type: in-repo
+    content_hash: a15a3dbb50d11be01d5ce2af93ffafbdedb63ea15b3bccfa8579d4c803ab0f4f
+    file_count: 2
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: hf-cli
+    version: unversioned
+    provenance:
+      source: repository
+      source_type: in-repo
+    content_hash: b7cd24b22cd43467324081ba51b2e113393e762175900efb1c23dc8c4b2dd3de
+    file_count: 2
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-accessibility-review
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 32a6dda5bc734a2315cc1aff74aa70357a6964854e2e8b58a9c93f061e6125e6
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-play-and-go-architect
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-audience-research
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 141711ede02fd494f9b9ceb94c8b0f0302340ad72a11cea14694ece570f58d54
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-creator-growth
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-audio-intelligence
+    version: 3.0.0
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: c6bbf4afb7a8a763e773a98b7f093ad84ebb8f1262a2b66ebbe3559e73cdb235
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-audiocore-dsp
+      - tamv-metadata-provenance
+      - tamv-musicgen-local
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+      - tamv-voice-identity
+    validation_status: declared
+  - id: tamv-audiocore-dsp
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: ec4d925566ca64845c89f7a0b5e92224760dcb4ef9de9a3c1341549a576acb82
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-brand-voice
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: bf23d32657b3e12b7d6eec83ddf75295e69dbd9688ae8e4dfad61c09adeca934
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-marketing-growth
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-bullmq-redis
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 32274f747d0f36b2901cd215fc21726135d56def8eb67758f693dca8ee7fae51
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-campaign-measurement
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 28f09cd02856796053d1c610a1aad37bf356729fff570e0c73bbec00d9c3d42c
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-marketing-growth
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-channel-adaptation
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 94cb0817e36c19224fecd58a5f9564be6a4f0ed28efdbde6117f9d3598ce7c8f
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-marketing-growth
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-community-care
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 730a83870c876ca1d667dfcd2dac95bef08ce2a3fa4260d451b324f4a1492c05
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+      - tamv-support-assistant
+    validation_status: declared
+  - id: tamv-consent-ledger
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 0a102f686561c07a045f3e67b4587d7f1ab8cac6184a23c04b54caf76876cf3d
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-content-review
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: c27543430b075198179efc960dd16af2f575df29ecb406a9d585c094a555084d
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-marketing-growth
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-conversion-optimizer
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: cac1b187abd2ab536112a2c74337a6392ca8bcadf3c753a5995a0b7a1a9cb4db
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-core-governance
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 8a3f5efb4de085522d0c24eb800da9fe41f99d8b87c73576d162d8c2067e4a41
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-creator-growth
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 2161fe46fa796e6f9e7c13788022fd1dca0938c4593dfd534f70a40cc6fa4b1d
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-creator-os
+    version: 3.0.0
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: ff013ad78758688c9c9448a63040b4f0059bec4c50414ac2212dd7350109ad3a
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-audience-research
+      - tamv-brand-voice
+      - tamv-campaign-measurement
+      - tamv-channel-adaptation
+      - tamv-community-care
+      - tamv-content-review
+      - tamv-editorial-calendar
+      - tamv-experiment-design
+      - tamv-learning-path
+      - tamv-lesson-design
+      - tamv-practice-coach
+      - tamv-release-readiness
+      - tamv-retention-insights
+      - tamv-storytelling
+    validation_status: declared
+  - id: tamv-editorial-calendar
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: e2de0de0a543030bbcefc4de55c505020e5552e79c704ea5d159ad008a4e7d51
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-launch-strategist
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-experiment-design
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 2e30b4dc5a8aef70fa1498fe1e2dbf9a75768f0b98f560363a0bad188d97d3c8
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-conversion-optimizer
+      - tamv-core-governance
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-growth-engine
+    version: 3.0.0
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 8049b07edb3e68bcf8230fd2321eb5771cb6442765feb0836856e22c52ae909e
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-accessibility-review
+      - tamv-campaign-measurement
+      - tamv-conversion-optimizer
+      - tamv-creator-growth
+      - tamv-experiment-design
+      - tamv-launch-strategist
+      - tamv-marketing-growth
+      - tamv-monetization-advisor
+      - tamv-retention-insights
+      - tamv-seo-discoverability
+    validation_status: declared
+  - id: tamv-launch-strategist
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 8d47d1eda0a4d970159b64e2f1037fa9d47865998357fdcedc7ff20fa1fede84
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-learning-path
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 7c88f0464122e9c0db5c4e6350f4c9e45dcb288f4ee5d0cf34817ee9f62eaa19
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-play-and-go-architect
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-lesson-design
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 6fc9b5e0b4361ac818e25c4c3cc7991f6902246439fae252f56387621ba2704e
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-play-and-go-architect
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-license-authority
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 214ed9bc77d69f25d07b831856adbfa56634d1622028afdf5a043d4f3d5fc8d1
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-marketing-growth
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 7585cf8eb5f948bd538c429f3f31dd3bc45e3d2c647e46cb8b4f00c1c22ca04a
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-metadata-provenance
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: c4ccdeeea6d754ed78f336c2c0712ce5cb5623456b6b4013a7e9090e5d226179
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-monetization-advisor
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: caa3e170f2bb387c2bd3994109b471f69f8164d92a8832987af04a6dbbdec375
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-musicgen-local
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 71e46d4fb33c4f85427283c230d5903c72625d840e798e8254dadcc12069eaa2
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-nextjs-supabase-builder
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 41d6f037e5eeb862d2ceab3c8158d5902244e22b79c1ee9a8c21bcdaf54b1580
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-play-and-go-architect
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: fc864d41fd574b8e29f0182c1fc8ad45d33e535612535285d89168c0604ae532
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-practice-coach
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 2b5b8fe9e074eb16fa1c7d5f088a22b0a08286b895711693c2077cbade835ee8
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-creator-growth
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-privacy-minimization
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: cbea7b61408c45080d135ff531fc599f00fe1dc00e4cd690c45d24630b3347e1
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+      - tamv-supabase-rls-security
+    validation_status: declared
+  - id: tamv-quality-gate
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 61bdb7e188ecfeefa082015cd364fce7647b70f7d0db7a7b5a5b6bc64008b254
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-release-readiness
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 74baea8e63632e924b1c26139de87fc784353ad85f8f6cf553b21126c2b71857
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-launch-strategist
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-retention-insights
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 7221db88f957e31eadbaf6f4af1d89831279331f3c6c4b8f050020583ddd0430
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-creator-growth
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-rights-safety-guard
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 868f0835fd643a4b93734579685dc86ca9fc42374f7f1bd4af1e6d47ffc76170
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-seo-discoverability
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 007b3ab81eb201bc9da50176ab85bca002ad6669f0fa172497c03490fc46d60d
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-sovereign-platform
+    version: 3.0.0
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: e05a58ba858579f8d68d27bad629a7790d1aa8ec56e0ce7462cd4304bfede97f
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-bullmq-redis
+      - tamv-consent-ledger
+      - tamv-core-governance
+      - tamv-license-authority
+      - tamv-metadata-provenance
+      - tamv-nextjs-supabase-builder
+      - tamv-play-and-go-architect
+      - tamv-privacy-minimization
+      - tamv-quality-gate
+      - tamv-supabase-rls-security
+      - tamv-workflow-orchestrator
+    validation_status: declared
+  - id: tamv-storytelling
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: 93dd3b7ce265756c5de4d63446cd3f0be24370065faf7d3e0a1e1d28e2542c01
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-marketing-growth
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: tamv-supabase-rls-security
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: aa53469272dc4ab5dacc13aadd88fc1638371377a3739b7914891c4a3bb0acee
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-support-assistant
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: ae234764094b3f1918ff81c0ae6ceafaaf9ac66bd1bbb8174702f72f7650d624
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-voice-identity
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: d54fcec983ee45704c1b9fe74a279fbe3b8886df0880bb1cfc50a640db2ac55a
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: tamv-workflow-orchestrator
+    version: unversioned
+    provenance:
+      source: skills.sh
+      source_type: well-known
+      source_url: "https://skills.sh/p/mVfDzGTeWCQQHQFD"
+    content_hash: a2fafb2dd456e528ea1543a161c1f8f07fb7c63fbb2329dbd0663479bb0b3783
+    file_count: 1
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies:
+      - tamv-core-governance
+      - tamv-quality-gate
+      - tamv-rights-safety-guard
+    validation_status: declared
+  - id: vercel-composition-patterns
+    version: 1.0.0
+    provenance:
+      source: repository
+      source_type: in-repo
+    content_hash: 32cbe7b7b53cdf012db0f99a4fc5b1200ca43e8c678be0cbffbde2f2eabe4a0f
+    file_count: 13
+    entry_file: SKILL.md
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: declared
+  - id: vercel-react-best-practices
+    version: unversioned
+    provenance:
+      source: repository
+      source_type: in-repo
+    content_hash: 0d4d4605ceacab2f808494c5c8d3a9bb1d21b04f69b28f9d90be038149e25f31
+    file_count: 5
+    entry_file: null
+    hidden: false
+    required_permissions: []
+    dependencies: []
+    validation_status: unverified

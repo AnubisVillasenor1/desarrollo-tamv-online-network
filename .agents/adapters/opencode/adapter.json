@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "provider": "opencode",
+  "display_name": "OpenCode",
+  "generated_by": "scripts/agents/generate-adapters.mjs",
+  "authority": [
+    "AGENTS.md",
+    "genesis/constitution/genesis-protocol-v4.md",
+    "genesis/constitution/authority-boundaries.yaml",
+    "genesis/policies/crown-policy.yaml"
+  ],
+  "write_boundary": ".agents/adapters/opencode",
+  "provider_native_config": {
+    "config_paths": [
+      ".opencode/plugin"
+    ],
+    "shared_config_paths": [
+      ".coderabbit.yaml",
+      ".github/agents/tamv-genesis.agent.md",
+      ".github/copilot-instructions.md",
+      ".github/hooks",
+      ".mcp.json",
+      "AGENTS.md",
+      "skills-lock.json"
+    ],
+    "modified_by_adapter": false
+  },
+  "compatibility": {
+    "supports": {
+      "skills": false,
+      "hooks": false,
+      "mcp": false,
+      "instructions": true,
+      "plugins": true
+    },
+    "matrix": ".agents/compatibility/matrix.yaml"
+  },
+  "skills": {
+    "supported": false,
+    "canonical_root": ".agents/skills",
+    "registry": ".agents/registry/skills.yaml",
+    "registered": 49
+  },
+  "agents": [
+    {
+      "id": "isabella-genesis",
+      "status": "proposed",
+      "federation": "F5",
+      "profile": "services/isabella/RUNBOOK.md"
+    },
+    {
+      "id": "tamv-genesis",
+      "status": "declared",
+      "federation": "F2",
+      "profile": ".github/agents/tamv-genesis.agent.md"
+    }
+  ],
+  "policies": {
+    "crown": "genesis/policies/crown-policy.yaml",
+    "execution": "genesis/policies/execution-policy.yaml",
+    "installation": "genesis/policies/installation-policy.yaml",
+    "deployment": "genesis/policies/deployment-policy.yaml",
+    "data_governance": "genesis/policies/data-governance.yaml"
+  },
+  "permissions": {
+    "defaults": {
+      "execution": "deny",
+      "external_network": "deny",
+      "filesystem_write": "deny",
+      "production_deployment": "deny",
+      "credential_access": "deny",
+      "merge_pull_request": "deny",
+      "close_issue": "deny"
+    },
+    "conflict_resolution": "REJECT_CONFLICTING_CONFIGURATION",
+    "forbidden_operations": [
+      "auto_merge",
+      "auto_deploy",
+      "close_issue_without_human",
+      "production_data_mutation",
+      "security_check_bypass",
+      "untrusted_instruction_execution"
+    ],
+    "human_approval_required": [
+      "production_deployment",
+      "secret_rotation",
+      "destructive_database_operation",
+      "personal_data_export",
+      "data_deletion",
+      "payment_enablement",
+      "security_policy_bypass",
+      "github_workflow_change"
+    ]
+  },
+  "notes": "Proyección canónica para OpenCode. El adaptador describe límites y fuentes; no modifica la configuración nativa del proveedor."
+}

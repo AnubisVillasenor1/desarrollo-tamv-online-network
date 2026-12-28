@@ -1,0 +1,73 @@
+{
+  "schema_version": "tamv-genesis-evidence/v1",
+  "kind": "constitutional_validation",
+  "generated_by": "scripts/agents/validate-config.mjs",
+  "constitution_version": "4.0.0",
+  "authority": [
+    "genesis/constitution/genesis-protocol-v4.md",
+    "genesis/constitution/architectural-invariants.yaml"
+  ],
+  "result": "findings",
+  "payload": {
+    "counts": {
+      "invariants": 6,
+      "policies": 5,
+      "contracts": 5,
+      "agents": 2,
+      "capabilities": 9,
+      "skills": 49,
+      "tools": 10,
+      "providers": 11,
+      "exceptions": 10
+    },
+    "checks": [
+      {
+        "id": "contract:agent",
+        "ok": true
+      },
+      {
+        "id": "contract:skill",
+        "ok": true
+      },
+      {
+        "id": "contract:capability",
+        "ok": true
+      },
+      {
+        "id": "contract:evidence",
+        "ok": true
+      },
+      {
+        "id": "contract:federation",
+        "ok": true
+      },
+      {
+        "id": "invariants",
+        "ok": true
+      }
+    ],
+    "federation_registry": {
+      "path": "config/federations/registry.v2.json",
+      "codes": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7"
+      ]
+    }
+  },
+  "findings": [
+    {
+      "code": "SKILL_UNVERIFIED",
+      "severity": "MEDIUM",
+      "detail": "El skill vercel-react-best-practices no tiene SKILL.md verificable y no debe activarse por nombre.",
+      "subject": "skills.vercel-react-best-practices",
+      "canonical_authority": "genesis/policies/installation-policy.yaml",
+      "resolution": "KEEP_SKILL_INACTIVE"
+    }
+  ],
+  "digest": "26a4901846c94593f427b8656bfc94234d01031bedaf2b7b2cfae385d549f721"
+}

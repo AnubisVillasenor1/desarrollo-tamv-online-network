@@ -1,0 +1,82 @@
+schema_version: "1.0.0"
+constitution: genesis/constitution/genesis-protocol-v4.md
+status: spec
+layers:
+  - level: L0
+    component: AGENTS.md
+    responsibility: "Contrato principal de comportamiento"
+  - level: L1
+    component: genesis/constitution/
+    responsibility: "Principios constitucionales, invariantes y límites de autoridad"
+  - level: L2
+    component: genesis/policies/
+    responsibility: "Políticas CROWN ejecutables"
+  - level: L3
+    component: genesis/contracts/
+    responsibility: "Interfaces, esquemas y protocolos"
+  - level: L4
+    component: .agents/registry/
+    responsibility: "Registro canónico de agentes, skills, capacidades, herramientas y proveedores"
+  - level: L5
+    component: .agents/skills/
+    responsibility: "Capacidades reutilizables"
+  - level: L6
+    component: .agents/adapters/
+    responsibility: "Compatibilidad generada con IDE y proveedores"
+  - level: L7
+    component: scripts/agents/
+    responsibility: "Descubrimiento, validación y verificación"
+  - level: L8
+    component: .agents/evidence/
+    responsibility: "Evidencias verificables BookPI"
+defaults:
+  execution: deny
+  external_network: deny
+  filesystem_write: deny
+  production_deployment: deny
+  credential_access: deny
+  merge_pull_request: deny
+  close_issue: deny
+permission_holders:
+  reasoning:
+    - isabella-genesis
+    - tamv-genesis
+  planning:
+    - isabella-genesis
+    - tamv-genesis
+  research:
+    - isabella-genesis
+    - tamv-genesis
+  tool-orchestration:
+    - isabella-genesis
+    - tamv-genesis
+  filesystem_read:
+    - isabella-genesis
+    - tamv-genesis
+  filesystem_write:
+    - tamv-genesis
+  external_network: []
+  production_deployment: []
+  credential_access: []
+  merge_pull_request: []
+  close_issue: []
+human_approval_required:
+  - production_deployment
+  - secret_rotation
+  - destructive_database_operation
+  - personal_data_export
+  - data_deletion
+  - payment_enablement
+  - security_policy_bypass
+  - github_workflow_change
+agent_may_propose_but_not_execute:
+  - constitution_change
+  - policy_change
+  - adapter_switch
+  - legacy_config_removal
+  - production_deployment
+  - skill_installation
+authority_conflict_rule:
+  resolution: REJECT_CONFLICTING_CONFIGURATION
+  prefer_most_permissive: false
+  requires_human_review: true
