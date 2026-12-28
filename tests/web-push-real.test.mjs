@@ -81,9 +81,10 @@ test("RFC 8291: el cifrado aes128gcm se descifra con la clave del user agent", (
 
 test("VAPID JWT usa ES256, audience del endpoint y subject del operador", async () => {
   const config = makeVapidConfig();
-  const jwt = await createVapidJwt({ endpoint: "https://push.example.test/send/abc", config, now: new Date("2026-12-27T00:00:00Z") });
+  const issuedAt = new Date("2026-12-27T00:00:00Z");
+  const jwt = await createVapidJwt({ endpoint: "https://push.example.test/send/abc", config, now: issuedAt });
   const key = await importJWK(config.jwk, "ES256");
-  const { payload, protectedHeader } = await jwtVerify(jwt, key, { audience: "https://push.example.test" });
+  const { payload, protectedHeader } = await jwtVerify(jwt, key, { audience: "https://push.example.test", currentDate: issuedAt });
   assert.equal(protectedHeader.alg, "ES256");
   assert.equal(payload.sub, config.subject);
   assert.equal(payload.aud, "https://push.example.test");

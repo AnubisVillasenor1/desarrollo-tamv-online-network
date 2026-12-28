@@ -62,8 +62,9 @@ test("capabilities declare taxonomy, CROWN V not approved and no secret values",
   assert.equal(caps.isabella.crown.sixthFactor, "V=VALIDITY");
   assert.equal(caps.isabella.crown.sixthFactorApproval, "not_approved");
   assert.equal(caps.isabella.externalInference, "not_configured");
-  assert.equal(externalInferenceConfigured({ AI_GATEWAY_API_KEY: "x" }), true);
-  assert.equal(externalInferenceConfigured({ VERCEL_OIDC_TOKEN: "x" }), true);
+  assert.equal(externalInferenceConfigured({ AI_GATEWAY_API_KEY: "x" }), false);
+  assert.equal(externalInferenceConfigured({ AI_GATEWAY_API_KEY: "vck_" + "a".repeat(64) }), true);
+  assert.equal(externalInferenceConfigured({ VERCEL_OIDC_TOKEN: "x" }), false);
   assert.doesNotMatch(JSON.stringify(caps), /AI_GATEWAY_API_KEY=/);
 });
 

@@ -34,7 +34,8 @@ test("action fingerprints normalize valid action objects before hashing", () => 
 
 test("CROWN allows only HTTPS URLs on the explicit domain allowlist", async () => {
   assert.equal((await authorizeBrowserAction(task(), { kind: "navigate", url: "https://example.com/docs" })).allowed, true);
-  assert.equal((await authorizeBrowserAction(task(), { kind: "navigate", url: "https://example.com.evil.test/" })).reason, "DOMAIN_NOT_ALLOWED");
+  assert.equal((await authorizeBrowserAction(task(), { kind: "navigate", url: "https://example.com.evil.net/" })).reason, "DOMAIN_NOT_ALLOWED");
+  assert.equal((await authorizeBrowserAction(task(), { kind: "navigate", url: "https://example.com.evil.test/" })).reason, "URL_NOT_PUBLIC");
   assert.equal((await authorizeBrowserAction(task(), { kind: "navigate", url: "http://example.com/" })).reason, "URL_NOT_HTTPS");
   assert.equal((await authorizeBrowserAction(task(), { kind: "navigate", url: "https://user:pass@example.com/" })).reason, "URL_HAS_CREDENTIALS");
 });

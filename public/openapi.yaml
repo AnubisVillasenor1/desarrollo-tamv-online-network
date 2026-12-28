@@ -2217,6 +2217,42 @@ paths:
       responses:
         "200":
           description: Push gate state.
+  /api/v1/isabella/byte-runtime:
+    get:
+      operationId: getIsabellaByteRuntimeStatus
+      tags: [Isabella]
+      summary: Experimental byte-level inference runtime configuration state
+      description: >-
+        Reports whether the experimental local byte-level runtime is enabled,
+        whether the policy acknowledgement, tenant, manifest pin and endpoint
+        are configured, and presence-only status. It never returns secrets,
+        never approves production use (productionApproved is always false) and
+        does not prove model quality. POST on the same path requires a bearer
+        runtime token, the explicit policy acknowledgement and a configured
+        HAAL database; it is fail-closed by default.
+      responses:
+        "200":
+          description: Byte-level runtime configuration state.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema, enabled, productionApproved, remoteInferenceAllowed]
+                properties:
+                  schema: { type: string, const: "tamv.isabella.byte-runtime.status.v1" }
+                  enabled: { type: boolean }
+                  policyAcknowledged: { type: boolean }
+                  policyProvider: { type: string }
+                  tenantConfigured: { type: boolean }
+                  manifestPinConfigured: { type: boolean }
+                  configured: { type: boolean }
+                  remoteInferenceAllowed: { type: boolean, const: false }
+                  modelFamily: { type: string }
+                  auditStore: { type: string }
+                  auditRequiredBeforeInference: { type: boolean }
+                  rawPromptPersistence: { type: boolean, const: false }
+                  productionApproved: { type: boolean, const: false }
+                  note: { type: string }
   /api/v1/evidence/timestamp:
     get:
       operationId: getRfc3161TimestampStatus

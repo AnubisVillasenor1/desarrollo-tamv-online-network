@@ -1,6 +1,6 @@
 {
   "schema": "tamv-functional-status/v1",
-  "reviewedAt": "2026-12-24",
+  "reviewedAt": "2026-12-27",
   "levels": {
     "e2e": "Comprobada en un servidor local",
     "tested": "Implementada con pruebas automatizadas, sin recorrido de extremo a extremo",
@@ -55,7 +55,7 @@
       "area": "Evidencia",
       "name": "TOIP 0.2: verificación pública de procedencia, pruebas de inclusión y estado del registro",
       "level": "tested",
-      "evidence": "lib/toip/service.ts; app/toip/page.tsx; app/api/v1/toip/verify/route.ts; migrations/0066_toip_provenance_log.sql; tests/toip-core.test.mjs; tests/toip-http-contract.test.mjs"
+      "evidence": "lib/toip/service.ts; app/toip/page.tsx; app/api/v1/toip/verify/route.ts; migrations/0068_toip_provenance_log.sql; tests/toip-core.test.mjs; tests/toip-http-contract.test.mjs"
     },
     {
       "area": "Cuentas",
@@ -72,8 +72,8 @@
     {
       "area": "Cuentas",
       "name": "Eliminación de la cuenta por la propia persona",
-      "level": "missing",
-      "evidence": "app/api/account"
+      "level": "tested",
+      "evidence": "lib/account-erasure.ts; migrations/0070_account_erasure.sql; app/api/account/delete; tests/account-erasure-real.test.mjs (baja desactivada por defecto hasta TAMV_ACCOUNT_ERASURE_ENABLED=true)"
     },
     {
       "area": "Isabella",
@@ -114,8 +114,8 @@
     {
       "area": "Isabella",
       "name": "Modelo de lenguaje propio entrenado",
-      "level": "missing",
-      "evidence": "data/isabella/capabilities.json"
+      "level": "tested",
+      "evidence": "lib/isabella/lm/char-lm.ts; data/isabella/lm/model.json; app/api/isabella/local-lm; tests/isabella-local-lm.test.mjs"
     },
     {
       "area": "Isabella ML",
@@ -222,8 +222,8 @@
     {
       "area": "Investigación",
       "name": "Emisión de DOI",
-      "level": "missing",
-      "evidence": "docs/community/foro-tamv.md"
+      "level": "external",
+      "evidence": "lib/research/doi-datacite.ts; app/api/v1/research/doi; tests/doi-datacite.test.mjs (requiere DATACITE_REPOSITORY_ID, DATACITE_PASSWORD y TAMV_DOI_PREFIX)"
     },
     {
       "area": "Evidencia",
@@ -240,8 +240,8 @@
     {
       "area": "Evidencia",
       "name": "Anclaje externo con sello de tiempo",
-      "level": "missing",
-      "evidence": "docs/"
+      "level": "tested",
+      "evidence": "lib/evidence/rfc3161.ts; app/api/v1/evidence/timestamp; tests/rfc3161-timestamp.test.mjs (sello RFC 3161 real contra FreeTSA con verificación CMS)"
     },
     {
       "area": "Plataforma",
@@ -288,50 +288,50 @@
     {
       "area": "Plataforma",
       "name": "Social Relay",
-      "level": "partial",
-      "evidence": "app/api/social-relay"
+      "level": "external",
+      "evidence": "lib/social-relay-dispatchers.ts; app/api/social-relay; tests/social-relay-dispatchers.test.mjs"
     },
     {
       "area": "Plataforma",
       "name": "Motor de evolución",
-      "level": "partial",
-      "evidence": "lib/evolution-engine"
+      "level": "external",
+      "evidence": "lib/evolution-engine/absorb.ts; lib/evolution-engine/cycle.ts; tests/evolution-absorb-rollback.test.mjs"
     },
     {
       "area": "Plataforma",
       "name": "Correo y notificaciones push",
-      "level": "missing",
-      "evidence": "docs/community/foro-tamv.md"
+      "level": "external",
+      "evidence": "lib/push/web-push.ts; lib/push/dispatch.ts; app/api/push/subscribe; app/api/cron/notifications; tests/web-push-real.test.mjs (correo requiere RESEND_API_KEY; push requiere TAMV_VAPID_PUBLIC_KEY/PRIVATE_KEY/SUBJECT)"
     },
     {
       "area": "Infraestructura",
       "name": "Criptografía poscuántica",
-      "level": "missing",
-      "evidence": "docs/isabella/heptafederacion.md"
+      "level": "tested",
+      "evidence": "lib/crypto/pqc-hybrid.ts (X25519+ML-KEM-768, Ed25519+ML-DSA-65); tests/pqc-hybrid-real.test.mjs"
     },
     {
       "area": "Infraestructura",
       "name": "Federación distribuida, consenso, Kafka y Kubernetes",
-      "level": "missing",
-      "evidence": "docs/isabella/heptafederacion.md"
+      "level": "tested",
+      "evidence": "services/federation-node/src/mesh.mjs; lib/federation/kafka-bus.ts; deploy/kubernetes; tests/federation-mesh.e2e.test.mjs; tests/federation-kafka-bus.test.mjs"
     },
     {
       "area": "Evidencia",
       "name": "MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum",
-      "level": "partial",
-      "evidence": "lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates"
+      "level": "tested",
+      "evidence": "lib/msr/v2/federation-runtime.ts; tests/msr-f-hardening.test.mjs; tests/msr-v2-federated.test.mjs"
     },
     {
       "area": "Evidencia",
       "name": "MSR-F: anclaje HWM monotónico y rechazo N5",
-      "level": "partial",
-      "evidence": "migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks"
+      "level": "tested",
+      "evidence": "lib/msr/v2/watermark.ts; app/api/v2/msr/federation/watermarks; tests/msr-v2-watermark.test.mjs; tests/msr-v2-federated.test.mjs"
     },
     {
       "area": "Infraestructura",
       "name": "Estado federativo persistido y consulta autenticada F1–F7",
-      "level": "partial",
-      "evidence": "app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql"
+      "level": "tested",
+      "evidence": "lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/status; tests/msr-f-hardening.test.mjs"
     },
     {
       "area": "Conocimiento",
@@ -354,14 +354,14 @@
     {
       "area": "Conocimiento",
       "name": "Atlas Cognitivo: hipergrafo interactivo y simulación de escenarios 2026–2050",
-      "level": "partial",
-      "evidence": "app/atlas-cognitivo/page.tsx; components/knowledge/atlas-cognitivo-client.tsx; PR #85"
+      "level": "tested",
+      "evidence": "lib/atlas/hypergraph.ts; lib/atlas/simulation.ts; app/api/public/atlas-cognitivo; tests/atlas-cognitivo-simulation.test.mjs"
     },
     {
       "area": "Evidencia",
-      "name": "BookPI: registro de evidencias con digest SHA-256 y adaptador PostgreSQL append-only (runtime pendiente)",
-      "level": "partial",
-      "evidence": "lib/isabella/cognitive/bookpi-evidence-registry.ts; lib/isabella/cognitive/bookpi-postgres-store.ts; migrations/0065_bookpi_evidence_registry.sql; tests/isabella-bookpi-tina-governance.test.mjs"
+      "name": "BookPI: registro de evidencias con digest SHA-256 y adaptador PostgreSQL append-only",
+      "level": "external",
+      "evidence": "app/api/v2/bookpi/evidence; lib/isabella/cognitive/bookpi-runtime.ts; lib/isabella/cognitive/bookpi-postgres-store.ts; migrations/0065_bookpi_evidence_registry.sql"
     },
     {
       "area": "Gobernanza",

@@ -14,7 +14,9 @@ test("Isabella uses a current Gateway foundation-model default without app-manag
   assert.match(config, /DEFAULT_ISABELLA_MODEL = "openai\/gpt-5\.4-mini"/);
   assert.match(agent, /gateway\(ISABELLA_MODEL_ID\)/);
   assert.match(env, /^TAMV_ISABELLA_MODEL=openai\/gpt-5\.4-mini$/m);
-  assert.doesNotMatch(env, /^AI_GATEWAY_API_KEY=/m);
+  // The template may only declare an empty placeholder; no app-managed key value is committed.
+  assert.doesNotMatch(env, /^AI_GATEWAY_API_KEY=\S+/m);
+  assert.doesNotMatch(env, /^VERCEL_OIDC_TOKEN=\S+/m);
 });
 
 test("Isabella read-only tools can overlap without exceeding registered tool count", async () => {
