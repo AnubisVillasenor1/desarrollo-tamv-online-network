@@ -218,3 +218,5 @@ El endpoint `/api/v1/isabella/byte-runtime` es un adaptador experimental para un
 5. Ejecuta las pruebas de `services/isabella/test/inference/byte-level-runtime.test.ts`, typecheck, suite completa y pruebas de integración antes de considerar cualquier despliegue.
 
 No hay todavía integración remota de este adaptador con BookPI/TOIP ni una certificación de producción. Esas ausencias no se infieren como implementadas por tener un registro HAAL o una decisión CROWN.
+
+Consulta también [la revisión de evidencia, licenciamiento y límites de despliegue](../../docs/research/byte-level-inference-evidence.md) antes de activar el modelo.

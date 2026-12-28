@@ -29,6 +29,7 @@ from tamv_bridge import _read_regular_file, build_manifest, ingest, rollback_ing
 app = FastAPI(title="TAMV PQC Bridge API", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None)
 _lock = threading.Lock()
 _rate: dict[str, list[float]] = {}
+_TOKEN_PLACEHOLDER_RE = re.compile(r"^(?:replace[-_ ]with|your[-_ ]|change[-_ ]me|changeme|example|placeholder|<[^>]+>)", re.IGNORECASE)
 
 def _utc() -> str:
     return datetime.now(timezone.utc).isoformat()
