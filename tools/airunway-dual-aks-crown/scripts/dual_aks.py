@@ -55,6 +55,7 @@ def deployment_manifest(namespace: str, image: str) -> dict[str, Any]:
                         "imagePullPolicy": "IfNotPresent",
                         "ports": [{"name": "http", "containerPort": 8080}],
                         "securityContext": {
+                            "runAsNonRoot": True,
                             "allowPrivilegeEscalation": False,
                             "readOnlyRootFilesystem": True,
                             "capabilities": {"drop": ["ALL"]},
