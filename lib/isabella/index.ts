@@ -46,6 +46,8 @@ export {
 } from "./api.ts";
 export { getIsabellaWiringStatus, orchestrateIsabella } from "./orchestrator.ts";
 export type { IsabellaWiringStatus, OrchestrateInput, OrchestrateResult } from "./orchestrator.ts";
+export { IsabellaFoundationalOmega, createFoundationalLLM } from "./foundational-omega.ts";
+export type { FoundationalRequest, FoundationalResult, FoundationalAdapter, LocalAdapter, RagAdapter, RagHit, FoundationalOptions } from "./foundational-omega.ts";
 export { runNativeMission } from "./native-mission.ts";
 export type { NativeMissionRecord, NativeMissionRequest, MissionStepRecord } from "./native-mission.ts";
 export { missionToEvidenceNodeInput } from "./native-mission.ts";
