@@ -4,6 +4,7 @@ import os, re, sqlite3
 from pathlib import Path
 
 _FEDERATION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
+_SQLITE_INTEGER_MAX = (1 << 63) - 1
 
 class ReplayStoreUnavailable(RuntimeError):
     """The replay store cannot prove a safe high-water mark."""
@@ -51,7 +52,7 @@ class SQLiteReplayStore:
         if (
             not isinstance(src_federation, str) or not _FEDERATION_RE.fullmatch(src_federation)
             or not isinstance(dst_federation, str) or not _FEDERATION_RE.fullmatch(dst_federation)
-            or not isinstance(counter, int) or isinstance(counter, bool) or counter < 1
+            or not isinstance(counter, int) or isinstance(counter, bool) or counter < 1 or counter > _SQLITE_INTEGER_MAX
         ):
             raise ValueError("FAIL_CLOSED:REPLAY_INPUT_INVALID")
         connection = None
@@ -85,7 +86,10 @@ class SQLiteReplayStore:
                 connection.close()
 
     def read(self, src_federation: str, dst_federation: str) -> int:
-        if not _FEDERATION_RE.fullmatch(src_federation) or not _FEDERATION_RE.fullmatch(dst_federation):
+        if (
+            not isinstance(src_federation, str) or not _FEDERATION_RE.fullmatch(src_federation)
+            or not isinstance(dst_federation, str) or not _FEDERATION_RE.fullmatch(dst_federation)
+        ):
             raise ValueError("REPLAY_INPUT_INVALID")
         try:
             with self._connect() as connection:
