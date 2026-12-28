@@ -42,6 +42,9 @@ export function decryptZenodoToken(envelope: string, key: Buffer, userId: string
   const tag = Buffer.from(tagPart, "base64url")
   const data = Buffer.from(dataPart, "base64url")
   if (iv.length !== IV_BYTES || tag.length !== TAG_BYTES || data.length === 0) return null
+  // Reject non-canonical base64url aliases: a trailing character edit can decode
+  // to the same bytes, so accept only the single canonical encoding per value.
+  if (iv.toString("base64url") !== ivPart || tag.toString("base64url") !== tagPart || data.toString("base64url") !== dataPart) return null
   try {
     const decipher = createDecipheriv("aes-256-gcm", key, iv)
     decipher.setAAD(Buffer.from(`TAMV-ZENODO-TOKEN-V1\0${userId}\0${connectionId}`, "utf8"))

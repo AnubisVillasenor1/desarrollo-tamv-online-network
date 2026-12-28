@@ -95,8 +95,11 @@ class AuditSkillTests(unittest.TestCase):
         self.assertTrue(any(item["rule"] == "SKILL_MD_MISSING" for item in report["findings"]))
 
     def test_ed25519_private_key_header_is_critical(self):
+        # Construct the detector fixture dynamically so the self-auditor does not
+        # mistake the test source itself for embedded private-key material.
+        marker = "-----BEGIN " + "ED25519 " + "PRIVATE KEY-----"
         (self.root / "key.txt").write_text(
-            "-----BEGIN ED25519 PRIVATE KEY-----\\nredacted-test-material\\n",
+            marker + "\\nredacted-test-material\\n",
             encoding="utf-8",
         )
         report = audit_skill.audit_skill(self.root)
