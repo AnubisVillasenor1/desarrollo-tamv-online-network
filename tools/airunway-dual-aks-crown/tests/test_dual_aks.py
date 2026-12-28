@@ -44,6 +44,7 @@ class DualAksTests(unittest.TestCase):
         manifest = dual_aks.deployment_manifest("crown-inference", "registry/model@sha256:" + "a" * 64)
         self.assertFalse(manifest["spec"]["template"]["spec"]["automountServiceAccountToken"])
         self.assertTrue(manifest["spec"]["template"]["spec"]["securityContext"]["runAsNonRoot"])
+        self.assertTrue(manifest["spec"]["template"]["spec"]["containers"][0]["securityContext"]["runAsNonRoot"])
 
     def test_server_dry_run_requires_test_image(self):
         with self.assertRaisesRegex(ValueError, "TEST_IMAGE_REQUIRED_FOR_SERVER_DRY_RUN"):
