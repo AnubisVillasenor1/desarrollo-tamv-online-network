@@ -154,6 +154,14 @@ def execute_install(
             raise ValueError("STAGED_INVENTORY_MISMATCH")
         if staged_audit["status"] == "BLOCKED":
             raise ValueError("STAGED_AUDIT_BLOCKED")
+
+        # Re-resolve every parent and re-check the install/update state after
+        # staging. A concurrent target change invalidates the signed action.
+        target, normalized_target = validate_target(repo_root, normalized_target)
+        current_action = "update" if target.exists() else "install"
+        if current_action != action:
+            raise ValueError("TARGET_STATE_CHANGED_AFTER_APPROVAL")
+
         if target.exists():
             os.replace(target, backup)
             moved_existing = True
