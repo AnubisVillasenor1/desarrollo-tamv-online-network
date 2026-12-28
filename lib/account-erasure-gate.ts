@@ -1,44 +1,48 @@
 /**
- * Compuerta fail-closed de eliminación de cuenta propia.
+ * Compuerta de eliminación de cuenta propia.
  *
- * La eliminación física NO está habilitada: el preflight estático
- * (`scripts/audit-account-erasure.mjs`, 24 dic 2026) encontró 142 referencias
- * FK a usuario (39 en schema, 103 en migraciones) con 43 acciones RESTRICT
- * sobre auditoría LGS, colaboración y moderación. Borrar la fila de usuario
- * hoy rompería integridad referencial o destruiría evidencia que puede tener
- * obligación de retención.
- *
- * Habilitar exige, en orden: (1) política de retención aprobada por Edwin
- * con revisión jurídica (qué se borra, qué se anonimiza, qué se retiene y
- * por cuánto tiempo), (2) migración que resuelva cada FK RESTRICT según esa
- * política, (3) verificación contra el catálogo real de PostgreSQL de
- * producción, y (4) prueba e2e en staging con restauración. Hasta entonces
- * este módulo declara el bloqueo exacto y ningún llamador debe borrar datos.
+ * La mecánica real vive en lib/account-erasure.ts y la migración 0070, pero
+ * la ejecución permanece desactivada por defecto: solo se habilita cuando el
+ * operador aprueba la política de retención
+ * (docs/governance/POLITICA-RETENCION-ELIMINACION-CUENTAS.md), aplica la
+ * migración 0070 y define TAMV_ACCOUNT_ERASURE_ENABLED=true. Sin esa variable
+ * la ruta responde 409 con el bloqueo exacto y no borra nada.
  */
 
-export const ACCOUNT_ERASURE_BLOCKED_CODE = "BLOCKED_PENDING_ERASURE_POLICY" as const;
+export const ACCOUNT_ERASURE_BLOCKED_CODE = "BLOCKED_ERASURE_DISABLED" as const;
+export const ACCOUNT_ERASURE_ENABLED_CODE = "ERASURE_ENABLED" as const;
 
 export interface AccountErasureGate {
-  enabled: false;
-  code: typeof ACCOUNT_ERASURE_BLOCKED_CODE;
+  enabled: boolean;
+  code: typeof ACCOUNT_ERASURE_BLOCKED_CODE | typeof ACCOUNT_ERASURE_ENABLED_CODE;
   blockers: readonly string[];
   nextSteps: readonly string[];
 }
 
-export function accountErasureGate(): AccountErasureGate {
+export function accountErasureGate(env: Record<string, string | undefined> = process.env): AccountErasureGate {
+  const enabled = env.TAMV_ACCOUNT_ERASURE_ENABLED?.trim().toLowerCase() === "true";
+  if (enabled) {
+    return {
+      enabled: true,
+      code: ACCOUNT_ERASURE_ENABLED_CODE,
+      blockers: [],
+      nextSteps: [
+        "La baja se ejecuta en una transacción: borra credenciales, sesiones, suscripciones push y preferencias, y anonimiza la cuenta.",
+      ],
+    };
+  }
   return {
     enabled: false,
     code: ACCOUNT_ERASURE_BLOCKED_CODE,
     blockers: [
-      "142 referencias FK a usuario (39 en lib/db/schema.ts, 103 en migraciones); 43 con acción RESTRICT sobre auditoría, colaboración y moderación.",
-      "Sin política de retención aprobada: no está definido qué contenido se borra, se anonimiza o se retiene por obligación legal o de auditoría.",
-      "El catálogo FK real de la base de producción no ha sido verificado; el preflight estático no lo sustituye.",
+      "TAMV_ACCOUNT_ERASURE_ENABLED no está activado: falta la aprobación de la política de retención por Edwin con revisión jurídica.",
+      "La migración 0070 (anonimización de la cuenta y FK RESTRICT anulables convertidas a SET NULL) debe estar aplicada y verificada contra el catálogo real de PostgreSQL de producción.",
+      "Falta la prueba e2e en staging con restauración antes de habilitar la baja para toda la comunidad.",
     ],
     nextSteps: [
-      "Edwin aprueba la política de retención con revisión jurídica.",
-      "Migración que resuelve cada FK RESTRICT según la política aprobada.",
-      "Preflight contra PostgreSQL de producción y prueba e2e en staging con restauración.",
-      "Solo entonces habilitar el borrado en este módulo y en DELETE /api/account/delete.",
+      "Aprobar la política de retención y anonimización con revisión jurídica.",
+      "Aplicar la migración 0070 y confirmar en el catálogo que no quedan bloqueos sobre columnas anulables.",
+      "Definir TAMV_ACCOUNT_ERASURE_ENABLED=true tras la prueba e2e en staging con restauración.",
     ],
   };
 }

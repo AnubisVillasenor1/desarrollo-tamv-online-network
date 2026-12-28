@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: federation-outbox-relay
+  namespace: tamv-federation
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 240
+      template:
+        metadata:
+          labels:
+            app: federation-outbox-relay
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: relay
+              image: ghcr.io/anubisvillasenor1/tamv-federation-node:1.0.0
+              command: ["node", "services/federation-node/scripts/relay-outbox.mjs"]
+              env:
+                - name: TAMV_RELAY_URL
+                  value: "https://tamv-online-network.vercel.app/api/cron/federation-relay"
+                - name: CRON_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: federation-relay-auth
+                      key: cron-secret
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 250m
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: tmp
+              emptyDir: {}

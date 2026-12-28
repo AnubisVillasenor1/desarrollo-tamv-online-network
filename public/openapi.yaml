@@ -2217,6 +2217,30 @@ paths:
       responses:
         "200":
           description: Push gate state.
+  /api/v1/evidence/timestamp:
+    get:
+      operationId: getRfc3161TimestampStatus
+      tags: [Evidence]
+      summary: RFC 3161 external timestamp anchor status
+      description: >-
+        Reports the configured Time Stamping Authority and trust anchor without
+        exposing secrets. POST on the same path seals a sha256 digest of the
+        caller's data with a real RFC 3161 timestamp token for authenticated users.
+      responses:
+        "200":
+          description: Timestamp anchor configuration state.
+  /api/v1/research/doi:
+    get:
+      operationId: getDataCiteDoiStatus
+      tags: [Research]
+      summary: DataCite DOI minting status
+      description: >-
+        Reports whether DataCite repository credentials and a DOI prefix are
+        configured, without exposing credentials. POST on the same path mints a
+        real DOI for authenticated administrators.
+      responses:
+        "200":
+          description: DOI registry configuration state.
 components:
   responses:
     ApiError:

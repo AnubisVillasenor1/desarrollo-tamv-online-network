@@ -19,7 +19,10 @@ export type ForumNotificationType = "reply" | "report_resolved" | "moderation" |
  *   del tipo, y correo verificado. El envío real lo hace el despachador
  *   fuera de esta transacción (lib/notifications/dispatch.ts): enviar dentro
  *   de la transacción podría mandar el correo y luego hacer rollback.
- * - Sin fila de preferencias rigen los defaults: in-app sí, correo no.
+ * - Sin fila de preferencias rigen los defaults: in-app sí, correo no y push no.
+ * - El push solo se encola (push_status='queued') con opt-in push_enabled y
+ *   del tipo; el envío real lo hace lib/push/dispatch.ts fuera de esta
+ *   transacción y exige suscripciones Web Push activas.
  *
  * Devuelve true si se creó la notificación (false: actor=destinatario,
  * suprimida por preferencias, destinatario inexistente o duplicada por el
@@ -42,7 +45,7 @@ export async function notifyForumMember(
   const body = input.body.trim().slice(0, 500) || "Tienes una notificación nueva."
   const result = await client.query(
     `INSERT INTO public.forum_notifications
-       (id, recipient_user_id, actor_user_id, notification_type, topic_id, reply_id, title, body, email_status)
+       (id, recipient_user_id, actor_user_id, notification_type, topic_id, reply_id, title, body, email_status, push_status)
      SELECT $1, u.id, $3, $4, $5, $6, $7, $8,
             CASE
               WHEN u."emailVerified"
@@ -52,6 +55,18 @@ export async function notifyForumMember(
                      WHEN 'accepted' THEN coalesce(p.email_accepted, true)
                      WHEN 'moderation' THEN coalesce(p.email_moderation, true)
                      WHEN 'report_resolved' THEN coalesce(p.email_report_resolved, true)
+                     ELSE false
+                   END
+              THEN 'queued'
+              ELSE 'not_requested'
+            END,
+            CASE
+              WHEN coalesce(p.push_enabled, false)
+               AND CASE $4
+                     WHEN 'reply' THEN coalesce(p.push_reply, true)
+                     WHEN 'accepted' THEN coalesce(p.push_accepted, true)
+                     WHEN 'moderation' THEN coalesce(p.push_moderation, true)
+                     WHEN 'report_resolved' THEN coalesce(p.push_report_resolved, true)
                      ELSE false
                    END
               THEN 'queued'

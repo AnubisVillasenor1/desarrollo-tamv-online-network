@@ -1,5 +1,8 @@
+import type { PoolClient } from "pg"
 import { auth } from "@/lib/auth"
 import { accountErasureGate } from "@/lib/account-erasure-gate"
+import { AccountErasureError, eraseAccount } from "@/lib/account-erasure"
+import { pool } from "@/lib/db"
 import { apiError, apiJson, isSameOriginRequest } from "@/lib/http"
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server"
 
@@ -7,12 +10,12 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 /**
- * Eliminación de la cuenta por la propia persona: fail-closed.
+ * Eliminación de la cuenta por la propia persona.
  *
- * No borra ningún dato. Devuelve 409 con el bloqueo exacto
- * (BLOCKED_PENDING_ERASURE_POLICY) hasta que exista política de retención
- * aprobada y migración que resuelva las FK RESTRICT; ver
- * lib/account-erasure-gate.ts y scripts/audit-account-erasure.mjs.
+ * Desactivada por defecto (TAMV_ACCOUNT_ERASURE_ENABLED): sin la variable
+ * responde 409 con el bloqueo exacto y no borra nada. Cuando está habilitada,
+ * anonimiza la cuenta y borra credenciales, sesiones, suscripciones push y
+ * preferencias en una única transacción (lib/account-erasure.ts).
  */
 export async function DELETE(request: Request) {
   const limited = await enforcePublicRateLimit(request, { scope: "account-erasure-delete", limit: 10, windowMs: 60_000 })
@@ -28,15 +31,32 @@ export async function DELETE(request: Request) {
   if (!session?.user) return apiError("Inicia sesión para solicitar la eliminación de tu cuenta.", 401)
 
   const gate = accountErasureGate()
-  return apiJson(
-    {
-      deleted: false,
-      code: gate.code,
-      error:
-        "La eliminación de cuenta aún no está habilitada: falta la política de retención aprobada. No se borró ningún dato.",
-      blockers: gate.blockers,
-      nextSteps: gate.nextSteps,
-    },
-    409,
-  )
+  if (!gate.enabled) {
+    return apiJson(
+      {
+        deleted: false,
+        code: gate.code,
+        error:
+          "La eliminación de cuenta aún no está habilitada por operación. No se borró ningún dato.",
+        blockers: gate.blockers,
+        nextSteps: gate.nextSteps,
+      },
+      409,
+    )
+  }
+
+  let client: PoolClient | null = null
+  try {
+    client = await pool.connect()
+    const report = await eraseAccount(client, { userId: session.user.id })
+    return apiJson({ deleted: true, report })
+  } catch (error) {
+    if (error instanceof AccountErasureError && error.code === "ACCOUNT_ERASURE_NOT_FOUND") {
+      return apiError("La cuenta ya no existe.", 404)
+    }
+    console.error("Account erasure failed", error instanceof Error ? error.message : "unknown error")
+    return apiError("No fue posible completar la eliminación de la cuenta. No se borró ningún dato.", 503)
+  } finally {
+    client?.release()
+  }
 }

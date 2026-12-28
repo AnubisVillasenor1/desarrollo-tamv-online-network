@@ -12,7 +12,7 @@
  */
 export interface FacebookDispatchConfig { pageId?: string; pageAccessToken?: string }
 export type DispatchResult =
-  | { ok: true; network: "facebook"; externalPostId: string; externalUrl: string; verifiedByPlatform: true }
+  | { ok: true; network: string; externalPostId: string; externalUrl: string; verifiedByPlatform: true }
   | { ok: false; network: string; code: string; blockedBy: string[]; verifiedByPlatform: false };
 
 export const FACEBOOK_REQUIRED_CONFIG = [

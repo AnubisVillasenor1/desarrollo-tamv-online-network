@@ -1,0 +1,205 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: federation-node-config
+  namespace: tamv-federation
+data:
+  NODE_ENV: "production"
+  TAMV_FEDERATION_QUORUM: "4"
+  TAMV_FEDERATION_COUNT: "7"
+  TAMV_MESH_MANIFEST_PATH: "/etc/tamv/mesh/manifest.json"
+  TAMV_FEDERATION_POLL_INTERVAL_MS: "5000"
+  TAMV_FEDERATION_EXECUTOR_TIMEOUT_MS: "30000"
+  KAFKA_TOPIC_PREFIX: "tamv.federation"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: federation-node
+  namespace: tamv-federation
+  labels:
+    app: federation-node
+spec:
+  clusterIP: None
+  selector:
+    app: federation-node
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: federation-node
+  namespace: tamv-federation
+  labels:
+    app: federation-node
+spec:
+  serviceName: federation-node
+  replicas: 7
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: federation-node
+  template:
+    metadata:
+      labels:
+        app: federation-node
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: federation-node
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: federation-node
+          image: ghcr.io/anubisvillasenor1/tamv-federation-node:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["node", "services/federation-node/src/node-server.mjs"]
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: federation-node-config
+          env:
+            - name: TAMV_FEDERATION_INDEX
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.annotations['apps.kubernetes.io/pod-index']
+            - name: TAMV_NODE_PRIVATE_KEY_FILE
+              value: /var/run/tamv/keys/node.ed25519.pem
+          volumeMounts:
+            - name: node-identity
+              mountPath: /var/run/tamv/keys
+              readOnly: true
+            - name: mesh-manifest
+              mountPath: /etc/tamv/mesh
+              readOnly: true
+            - name: node-state
+              mountPath: /var/lib/tamv
+            - name: tmp
+              mountPath: /tmp
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            failureThreshold: 30
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: node-identity
+          secret:
+            secretName: federation-node-identity
+            defaultMode: 0400
+            items:
+              - key: node.ed25519.pem
+                path: node.ed25519.pem
+        - name: mesh-manifest
+          configMap:
+            name: federation-mesh-manifest
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: node-state
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: federation-node
+  namespace: tamv-federation
+spec:
+  minAvailable: 4
+  selector:
+    matchLabels:
+      app: federation-node
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: federation-node-isolation
+  namespace: tamv-federation
+spec:
+  podSelector:
+    matchLabels:
+      app: federation-node
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: federation-node
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: federation-node
+      ports:
+        - protocol: TCP
+          port: 8080
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kafka
+      ports:
+        - protocol: TCP
+          port: 9092
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
