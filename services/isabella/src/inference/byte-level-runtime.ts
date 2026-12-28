@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { lstat, readFile, readdir, realpath } from 'node:fs/promises';
+import { constants as fsConstants } from 'node:fs';
+import { lstat, open, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import type { GenerationRequest, GenerationResult, InferenceAdapter, ModelDescriptor } from './types';
 
@@ -75,22 +75,114 @@ export function validateByteLevelModelManifest(raw: unknown): ByteLevelModelMani
   if (computeByteLevelManifestSha256(normalized) !== normalized.manifestSha256) throw new ByteLevelRuntimeError('BYTE_MANIFEST_DIGEST_MISMATCH');
   return Object.freeze({...normalized,files:Object.freeze(normalized.files.map((f)=>Object.freeze(f)))});
 }
+const SAFE_READ_FLAGS = fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0);
+
+async function readFileNoFollow(file: string, maxBytes: number): Promise<Buffer> {
+  let handle: Awaited<ReturnType<typeof open>> | undefined;
+  try {
+    handle = await open(file, SAFE_READ_FLAGS);
+    const before = await handle.stat();
+    if (!before.isFile()) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_INVALID', 400);
+    if (before.size > maxBytes) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_TOO_LARGE', 400);
+    const bytes = await handle.readFile();
+    const after = await handle.stat();
+    const pathInfo = await lstat(file);
+    if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size || before.mtimeMs !== after.mtimeMs
+      || !pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.dev !== before.dev || pathInfo.ino !== before.ino) {
+      throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_CHANGED_DURING_READ', 409);
+    }
+    return bytes;
+  } catch (error) {
+    if (error instanceof ByteLevelRuntimeError) throw error;
+    throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_READ_FAILED', 503);
+  } finally {
+    if (handle) {
+      try { await handle.close(); } catch { /* preserve the verified read result */ }
+    }
+  }
+}
+
 export async function loadByteLevelModelManifest(filePath: string): Promise<ByteLevelModelManifest> {
-  const resolved=path.resolve(filePath); let info;
-  try { info=await lstat(resolved); } catch { throw new ByteLevelRuntimeError('BYTE_MANIFEST_NOT_FOUND'); }
-  if (!info.isFile() || info.isSymbolicLink() || info.size > 1_000_000) throw new ByteLevelRuntimeError('BYTE_MANIFEST_FILE_INVALID');
-  try { return validateByteLevelModelManifest(JSON.parse(await readFile(resolved,'utf8')) as unknown); }
-  catch (e) { if (e instanceof ByteLevelRuntimeError) throw e; throw new ByteLevelRuntimeError('BYTE_MANIFEST_JSON_INVALID'); }
+  const resolved = path.resolve(filePath);
+  try {
+    const bytes = await readFileNoFollow(resolved, 1_000_000);
+    return validateByteLevelModelManifest(JSON.parse(bytes.toString('utf8')) as unknown);
+  } catch (error) {
+    if (error instanceof ByteLevelRuntimeError) {
+      if (error.code === 'BYTE_MODEL_FILE_READ_FAILED') throw new ByteLevelRuntimeError('BYTE_MANIFEST_NOT_FOUND');
+      if (error.code === 'BYTE_MODEL_FILE_INVALID' || error.code === 'BYTE_MODEL_FILE_TOO_LARGE') throw new ByteLevelRuntimeError('BYTE_MANIFEST_FILE_INVALID');
+      throw error;
+    }
+    throw new ByteLevelRuntimeError('BYTE_MANIFEST_JSON_INVALID');
+  }
 }
-async function hashFile(file: string): Promise<{bytes:number;sha256:string}> {
-  const h=createHash('sha256'); let bytes=0;
-  for await (const chunk of createReadStream(file)) { bytes+=chunk.length; h.update(chunk); }
-  return {bytes,sha256:h.digest('hex')};
+
+async function hashFile(file: string, maxBytes = MAX_BYTES, expectedBytes?: number): Promise<{bytes:number;sha256:string}> {
+  let handle: Awaited<ReturnType<typeof open>> | undefined;
+  try {
+    handle = await open(file, SAFE_READ_FLAGS);
+    const before = await handle.stat();
+    if (!before.isFile()) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_INVALID', 400);
+    if (before.size > maxBytes || (expectedBytes !== undefined && before.size !== expectedBytes)) {
+      throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_SIZE_MISMATCH', 400);
+    }
+    const hash = createHash('sha256');
+    let bytes = 0;
+    const stream = handle.createReadStream({ autoClose: false });
+    for await (const chunk of stream) {
+      bytes += chunk.length;
+      if (bytes > maxBytes) throw new ByteLevelRuntimeError('BYTE_MODEL_TOO_LARGE', 400);
+      hash.update(chunk);
+    }
+    const after = await handle.stat();
+    const pathInfo = await lstat(file);
+    if (before.dev !== after.dev || before.ino !== after.ino || before.size !== after.size || before.mtimeMs !== after.mtimeMs
+      || !pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.dev !== before.dev || pathInfo.ino !== before.ino) {
+      throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_CHANGED_DURING_READ', 409);
+    }
+    return { bytes, sha256: hash.digest('hex') };
+  } catch (error) {
+    if (error instanceof ByteLevelRuntimeError) throw error;
+    throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_READ_FAILED', 503);
+  } finally {
+    if (handle) {
+      try { await handle.close(); } catch { /* preserve the verified hash result */ }
+    }
+  }
 }
+
 async function modelRoot(dir: string): Promise<string> {
-  const requested=path.resolve(dir), info=await lstat(requested);
-  if (!info.isDirectory() || info.isSymbolicLink()) throw new ByteLevelRuntimeError('BYTE_MODEL_DIR_INVALID',400);
-  return realpath(requested);
+  const requested = path.resolve(dir);
+  let before;
+  try { before = await lstat(requested); } catch { throw new ByteLevelRuntimeError('BYTE_MODEL_DIR_INVALID', 400); }
+  if (!before.isDirectory() || before.isSymbolicLink()) throw new ByteLevelRuntimeError('BYTE_MODEL_DIR_INVALID', 400);
+  const resolved = await realpath(requested);
+  const after = await lstat(requested);
+  if (!after.isDirectory() || after.isSymbolicLink() || before.dev !== after.dev || before.ino !== after.ino) {
+    throw new ByteLevelRuntimeError('BYTE_MODEL_DIR_CHANGED', 409);
+  }
+  return resolved;
+}
+
+async function assertReadOnlyModelTree(root: string, relativeFile: string): Promise<void> {
+  const rootInfo = await lstat(root);
+  if (!rootInfo.isDirectory() || rootInfo.isSymbolicLink() || (rootInfo.mode & 0o222) !== 0) {
+    throw new ByteLevelRuntimeError('BYTE_MODEL_TREE_MUTABLE', 503);
+  }
+  let current = root;
+  const parts = relativeFile.split('/');
+  for (const part of parts.slice(0, -1)) {
+    current = path.join(current, part);
+    const info = await lstat(current);
+    if (!info.isDirectory() || info.isSymbolicLink() || (info.mode & 0o222) !== 0) {
+      throw new ByteLevelRuntimeError('BYTE_MODEL_TREE_MUTABLE', 503);
+    }
+  }
+  const file = path.join(root, relativeFile);
+  const info = await lstat(file);
+  if (!info.isFile() || info.isSymbolicLink() || (info.mode & 0o222) !== 0) {
+    throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_MUTABLE', 503);
+  }
 }
 export async function buildByteLevelModelManifest(input: {modelDir:string;modelId:string;revision:string;now?:()=>Date}): Promise<ByteLevelModelManifest> {
   if (input.modelId !== MODEL_ID || !REVISION.test(input.revision)) throw new ByteLevelRuntimeError('BYTE_MODEL_ID_OR_REVISION_INVALID',400);
@@ -108,11 +200,11 @@ export async function buildByteLevelModelManifest(input: {modelDir:string;modelI
   await walk(root);
   if (!paths.includes('config.json') || !paths.some((p)=>p.endsWith('.safetensors'))) throw new ByteLevelRuntimeError('BYTE_MODEL_SNAPSHOT_INCOMPLETE',400);
   let config:unknown;
-  try { config=JSON.parse(await readFile(path.join(root,'config.json'),'utf8')) as unknown; }
+  try { config=JSON.parse((await readFileNoFollow(path.join(root,'config.json'),1_000_000)).toString('utf8')) as unknown; }
   catch { throw new ByteLevelRuntimeError('BYTE_MODEL_CONFIG_INVALID',400); }
   if (!config || typeof config !== 'object' || (config as Record<string,unknown>).model_type !== 'bolmo') throw new ByteLevelRuntimeError('BYTE_MODEL_ARCHITECTURE_MISMATCH',400);
   const files:ByteModelFile[]=[]; let total=0;
-  for(const rel of paths) { const item=await hashFile(path.join(root,rel)); total+=item.bytes; if(total>MAX_BYTES) throw new ByteLevelRuntimeError('BYTE_MODEL_TOO_LARGE',400); files.push({path:rel,...item}); }
+  for(const rel of paths) { const item=await hashFile(path.join(root,rel), MAX_BYTES-total); total+=item.bytes; if(total>MAX_BYTES) throw new ByteLevelRuntimeError('BYTE_MODEL_TOO_LARGE',400); files.push({path:rel,...item}); }
   const unsigned:Omit<ByteLevelModelManifest,'manifestSha256'>={schemaVersion:1,modelFamily:'BOLMO',architecture:'byte-level',modelType:'bolmo',modelId:MODEL_ID,revision:input.revision,license:'Apache-2.0',retrievedAt:(input.now??(()=>new Date()))().toISOString(),files:sortFiles(files)};
   return validateByteLevelModelManifest({...unsigned,manifestSha256:computeByteLevelManifestSha256(unsigned)});
 }
@@ -122,7 +214,8 @@ export async function verifyByteLevelModelSnapshot(dir:string, manifest:ByteLeve
     const abs=path.resolve(root,f.path); if(!abs.startsWith(root+path.sep)) throw new ByteLevelRuntimeError('BYTE_MODEL_PATH_ESCAPE',400);
     const info=await lstat(abs); if(!info.isFile()||info.isSymbolicLink()) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_INVALID',400);
     const real=await realpath(abs); if(!real.startsWith(root+path.sep)) throw new ByteLevelRuntimeError('BYTE_MODEL_PATH_ESCAPE',400);
-    const actual=await hashFile(abs); if(actual.bytes!==f.bytes||actual.sha256!==f.sha256) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_DIGEST_MISMATCH');
+    await assertReadOnlyModelTree(root, f.path);
+    const actual=await hashFile(abs, Math.min(MAX_BYTES-total, f.bytes), f.bytes); if(actual.bytes!==f.bytes||actual.sha256!==f.sha256) throw new ByteLevelRuntimeError('BYTE_MODEL_FILE_DIGEST_MISMATCH');
     total+=actual.bytes;
   }
   return {ok:true,checkedFiles:m.files.length,totalBytes:total};
