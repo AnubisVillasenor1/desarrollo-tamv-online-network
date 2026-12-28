@@ -78,6 +78,14 @@ class AuditSkillTests(unittest.TestCase):
         self.assertEqual(report["status"], "BLOCKED")
         self.assertTrue(any(item["rule"] == "SKILL_MD_MISSING" for item in report["findings"]))
 
+    def test_ed25519_private_key_header_is_critical(self):
+        (self.root / "key.txt").write_text(
+            "-----BEGIN ED25519 PRIVATE KEY-----\\nredacted-test-material\\n",
+            encoding="utf-8",
+        )
+        report = audit_skill.audit_skill(self.root)
+        self.assertTrue(any(item["rule"] == "EMBEDDED_PRIVATE_KEY" for item in report["findings"]))
+
     def test_audit_output_is_redacted(self):
         secret = "ghp_" + ("A" * 40)
         (self.root / "source.txt").write_text("token = " + secret, encoding="utf-8")
