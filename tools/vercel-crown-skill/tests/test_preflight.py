@@ -49,6 +49,31 @@ class VercelCrownPreflightTests(unittest.TestCase):
         self.assertNotIn(token, json.dumps([item.__dict__ for item in findings]))
         self.assertTrue(all(item.fingerprint is None or len(item.fingerprint) == 64 for item in findings))
 
+    def test_quoted_json_credentials_are_detected(self):
+        (self.root / "config.json").write_text(
+            json.dumps({"api_key": "real-credential-value-12345", "password": "another-secret-value-67890"}),
+            encoding="utf-8",
+        )
+        findings = preflight.scan_for_secrets(self.root)
+        self.assertGreaterEqual(sum(item.rule == "generic_credential_assignment" for item in findings), 2)
+        self.assertNotIn("real-credential-value-12345", json.dumps([item.__dict__ for item in findings]))
+        self.assertNotIn("another-secret-value-67890", json.dumps([item.__dict__ for item in findings]))
+
+    def test_scanner_checks_all_assignments_after_placeholders(self):
+        (self.root / "config.txt").write_text(
+            'const secret = "YOUR_TOKEN"; const password = "real-secret-value-123456";',
+            encoding="utf-8",
+        )
+        findings = preflight.scan_for_secrets(self.root)
+        self.assertTrue(any(item.rule == "generic_credential_assignment" for item in findings))
+
+    def test_package_metadata_cannot_echo_a_recognized_token(self):
+        token = "ghp_" + "A" * 36
+        (self.root / "package.json").write_text(json.dumps({"name": token}), encoding="utf-8")
+        report = preflight.inspect_project(self.root)
+        self.assertNotIn(token, json.dumps(report))
+        self.assertNotIn("package_name", report)
+
     def test_env_example_placeholder_is_allowed(self):
         (self.root / ".env.example").write_text("API_KEY=YOUR_TOKEN\nSECRET=replace_with_value\n", encoding="utf-8")
         self.assertEqual(preflight.scan_for_secrets(self.root), [])
@@ -91,12 +116,13 @@ class VercelCrownPreflightTests(unittest.TestCase):
         self.assertFalse(report["deployment_performed"])
         self.assertFalse(report["push_performed"])
 
-    def test_symlinked_secret_file_is_not_followed(self):
+    def test_symlinked_secret_file_is_reported_without_following_target(self):
         target = self.root / "private.txt"
         target.write_text("safe text", encoding="utf-8")
         (self.root / ".env.local").symlink_to(target)
         findings = preflight.scan_for_secrets(self.root)
-        self.assertFalse(any(item.path == ".env.local" for item in findings))
+        self.assertTrue(any(item.rule == "sensitive_file_present" and item.path == ".env.local" for item in findings))
+        self.assertFalse(any(item.path == "private.txt" and item.rule == "sensitive_file_present" for item in findings))
 
     def test_large_file_marks_scan_incomplete(self):
         (self.root / "huge.txt").write_text("x" * (preflight.MAX_FILE_BYTES + 1), encoding="utf-8")
