@@ -373,8 +373,15 @@ def main(argv: list[str] | None = None) -> int:
         with tempfile.TemporaryDirectory(prefix="tamv-ingest-") as temp:
             head = safe_clone(args.url, Path(temp) / "repo", args.commit)
             accepted, quarantine = ingest(Path(temp) / "repo", args.vault, args.name)
-        manifest = build_manifest(args.name, args.url, head, accepted, quarantine)
-        write_json_atomic(args.manifest, {"manifest": manifest, "quarantine": quarantine})
+        try:
+            manifest = build_manifest(args.name, args.url, head, accepted, quarantine)
+            write_json_atomic(args.manifest, {"manifest": manifest, "quarantine": quarantine})
+        except Exception as commit_error:
+            try:
+                rollback_ingested_vault(args.vault, args.name)
+            except Exception as rollback_error:
+                raise RuntimeError("INGEST_ROLLBACK_FAILED") from rollback_error
+            raise commit_error
         print(json.dumps({
             "status": "INGESTED_FOR_REVIEW", "commitSha": head,
             "acceptedFiles": len(accepted), "quarantinedItems": len(quarantine),
