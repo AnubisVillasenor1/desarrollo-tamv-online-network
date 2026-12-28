@@ -1,6 +1,7 @@
 name: TAMV Actions Doctor
 
 # Read-only diagnostics. This workflow never retries, cancels, edits, or deploys a run.
+# Use GitHub-hosted infrastructure so it can diagnose Depot runner outages.
 on:
   workflow_run:
     workflows:
@@ -29,7 +30,7 @@ concurrency:
 jobs:
   diagnose:
     name: Diagnose failed workflow
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       GH_TOKEN: ${{ github.token }}

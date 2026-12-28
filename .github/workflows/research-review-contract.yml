@@ -27,7 +27,7 @@ concurrency:
 jobs:
   validate-review-contract:
     name: Validate review-record contract
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Checkout
