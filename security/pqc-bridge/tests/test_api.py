@@ -12,6 +12,7 @@ TOKEN="tamv-pqc-test-token-" + "T"*40
 @pytest.fixture
 def client(monkeypatch,tmp_path):
     monkeypatch.setenv("TAMV_PQC_MODE","lab")
+    monkeypatch.setenv("TAMV_RUNTIME_ENV","test")
     monkeypatch.setenv("NODE_ENV","test")
     monkeypatch.setenv("TAMV_PQC_API_ENABLED","false")
     monkeypatch.setenv("TAMV_PQC_API_TOKEN",TOKEN)
@@ -122,3 +123,20 @@ def test_ingest_rolls_back_published_vault_when_manifest_commit_fails(client,mon
     assert response.status_code==503
     assert not (tmp_path/"vault"/"demo").exists()
     assert not (tmp_path/"manifests"/"demo.json").exists()
+
+def test_placeholder_token_is_rejected_even_when_long_enough(client,monkeypatch):
+    monkeypatch.setenv("TAMV_PQC_API_ENABLED","true")
+    placeholder="replace-with-at-least-32-random-characters"
+    monkeypatch.setenv("TAMV_PQC_API_TOKEN",placeholder)
+    response=client.get("/v1/status",headers={"Authorization":"Bearer "+placeholder})
+    assert response.status_code==503
+    assert response.json()["detail"]["code"]=="PQC_API_TOKEN_NOT_CONFIGURED"
+
+def test_unset_runtime_environment_fails_closed_for_lab_mutations(client,monkeypatch):
+    monkeypatch.setenv("TAMV_PQC_API_ENABLED","true")
+    monkeypatch.setenv("TAMV_PQC_MODE","lab")
+    monkeypatch.setenv("NODE_ENV","development")
+    monkeypatch.delenv("TAMV_RUNTIME_ENV",raising=False)
+    response=client.post("/v1/proposals/scan",headers=auth(),json={"files":[{"name":"proposal.md","content":"safe"}]})
+    assert response.status_code==503
+    assert response.json()["detail"]["code"]=="PQC_RESEARCH_ONLY_MODE_REQUIRED"
