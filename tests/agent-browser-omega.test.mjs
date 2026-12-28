@@ -63,7 +63,7 @@ test("sensitive form values are blocked and never returned by the redactor", asy
 
 test("private-key redaction covers RSA, EC, OpenSSH and Ed25519 PEM labels", () => {
   for (const label of ["RSA PRIVATE KEY", "EC PRIVATE KEY", "OPENSSH PRIVATE KEY", "ED25519 PRIVATE KEY", "PRIVATE KEY"]) {
-    const block = \`-----BEGIN \${label}-----\nprivate-material-must-not-leak\n-----END \${label}-----\`;
+    const block = "-----BEGIN " + label + "-----\nprivate-material-must-not-leak\n-----END " + label + "-----";
     assert.equal(redactSensitiveText(block), "[REDACTED_PRIVATE_KEY]", label);
     assert.equal((redactSensitiveText(block)).includes("private-material-must-not-leak"), false, label);
   }
