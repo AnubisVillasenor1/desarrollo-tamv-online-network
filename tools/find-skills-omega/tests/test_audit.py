@@ -174,6 +174,36 @@ class InstallationGovernanceTests(unittest.TestCase):
         self.assertTrue((installed / "tool.py").is_file())
         self.assertFalse(result["candidateCodeExecuted"])
 
+    def test_install_rejects_package_entrypoints_omitted_from_audited_copy(self):
+        (self.source / "dist").mkdir()
+        (self.source / "dist" / "index.js").write_text("export default 1;", encoding="utf-8")
+        (self.source / "package.json").write_text(
+            json.dumps({"name": "demo-skill", "main": "dist/index.js"}),
+            encoding="utf-8",
+        )
+        approval = self.write_approval()
+        with self.assertRaisesRegex(ValueError, "INSTALL_REQUIRED_ARTIFACT_MISSING_OR_EXCLUDED"):
+            install_skill.execute_install(self.source, self.repo, self.target, approval, self.secret)
+
+    def test_install_reports_backup_cleanup_failure_without_false_failure(self):
+        existing = self.repo / self.target
+        existing.mkdir()
+        (existing / "SKILL.md").write_text(MANIFEST.replace("Read-only", "Old"), encoding="utf-8")
+        approval = self.write_approval(action="update")
+        original_rmtree = install_skill.shutil.rmtree
+
+        def fail_backup_cleanup(path, *args, **kwargs):
+            if Path(path).name.startswith(".crown-skill-backup-"):
+                raise PermissionError("simulated backup cleanup failure")
+            return original_rmtree(path, *args, **kwargs)
+
+        with patch.object(install_skill.shutil, "rmtree", side_effect=fail_backup_cleanup):
+            result = install_skill.execute_install(self.source, self.repo, self.target, approval, self.secret)
+
+        self.assertEqual(result["status"], "UPDATED")
+        self.assertTrue(result["backupCleanupPending"])
+        self.assertIn("Read-only", (existing / "SKILL.md").read_text(encoding="utf-8"))
+
     def test_target_state_change_after_approval_is_rejected(self):
         approval = self.write_approval()
         original_audit = install_skill.audit_skill
