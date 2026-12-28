@@ -45,5 +45,11 @@ jobs:
         run: find scripts/agents -type f -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
       - name: Validate contracts, policies and conflicts
         run: node scripts/agents/validate-config.mjs --check
-      - name: Run agent governance tests
-        run: node --test tests/agent-governance-*.test.mjs
+      - name: Run Genesis v4 governance tests
+        run: >-
+          node --test
+          tests/agent-governance-constitutional.test.mjs
+          tests/agent-governance-compatibility.test.mjs
+          tests/agent-governance-permissions.test.mjs
+          tests/agent-governance-drift.test.mjs
+          tests/agent-governance-migration.test.mjs
