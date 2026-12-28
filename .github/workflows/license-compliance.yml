@@ -134,7 +134,7 @@ jobs:
             echo "- Commit: ${{ github.sha }}"
             echo "- Ref: ${{ github.ref }}"
             echo "- SBOM formats: SPDX JSON, CycloneDX JSON"
-            echo "- Dependency license decision: $(node -e 'const r=require("./tamv-license-audit.json"); process.stdout.write(r.decision + " (allowed=" + r.summary.allowed + ", review=" + r.summary.review + ", denied=" + r.summary.denied + ")")')"
+            node -e 'const r=require("./tamv-license-audit.json"); console.log("- Dependency license decision: " + r.decision + " (allowed=" + r.summary.allowed + ", review=" + r.summary.review + ", denied=" + r.summary.denied + ")")'
             echo "- Dependency install: frozen lockfile"
             echo "- Limitation: SBOM generation is inventory evidence, not a legal compatibility verdict."
           } >> "$GITHUB_STEP_SUMMARY"
