@@ -47,6 +47,7 @@ This index organizes repository sources. Documentation describes contracts, deci
 - [Security release gates](security/release-gates.md).
 - [TPVA Receipt v1](specs/tpva-receipt-v1.md) and [test vectors](specs/tpva-test-vectors/README.md).
 - [TTS hybrid evidence ledger](specs/tts-hybrid-ledger/README.md): Python reference and byte-compatible TypeScript port, conformance vectors, Merkle, Ed25519 threshold, internal verify-only API, measurements, and limits.
+- [Isabella Native ML master specification v1.0](specs/TAMV-ISABELLA-NATIVE-ML-MASTER-v1.0.md): consolidated specification and the Phase A executable core in [`isabella-native-ml/`](../isabella-native-ml/README.md) (fail-closed gate, bounded memory, evidence chain, logistic regression).
 - [MSR v2](architecture/msr-v2.md), [transaction API](architecture/msr-v2-transactional-api.md), and [HTTP verification](architecture/msr-v2-http-verification.md).
 - [Public OpenAPI contract](api/openapi-v1-ecosystem.yaml) and [API quickstart](api/public-api-quickstart.md).
 - [Database migrations](database/migrations.md).

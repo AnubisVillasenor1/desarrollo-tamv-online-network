@@ -177,6 +177,8 @@ jobs:
         env:
           PYTHONPATH: isabella-foundation-core
         run: python -m pytest isabella-foundation-core/tests -q
+      - name: Run Isabella Native ML reference core tests
+        run: python -m pytest isabella-native-ml -q
 
   tts-ledger:
     name: TTS hybrid ledger Python tests
