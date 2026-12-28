@@ -288,7 +288,7 @@ export class ByteLevelInferenceAdapter implements InferenceAdapter {
     let decision:BytePolicyDecision; try{decision=await this.options.authorize(context);}catch{throw new ByteLevelRuntimeError('BYTE_POLICY_UNAVAILABLE');}
     if(!decision||typeof decision.decisionId!=='string'||!decision.decisionId||typeof decision.policyVersion!=='string') throw new ByteLevelRuntimeError('BYTE_POLICY_DECISION_INVALID');
     if(!decision.allowed) {
-      try{await this.options.persistAudit({schema:'tamv.isabella.byte-inference.v1',event:'BYTE_INFERENCE_DENIED',traceId,tenantId,inputSha256,inputBytes:input.length,modelId:this.manifest.modelId,modelRevision:this.manifest.revision,modelManifestSha256:this.manifest.manifestSha256,decisionId:decision.decisionId,policyVersion:decision.policyVersion,reasonCode:decision.reasonCode??'POLICY_DENY',at:new Date(this.now()).toISOString()});}catch{}
+      try{await this.options.persistAudit({schema:'tamv.isabella.byte-inference.v1',event:'BYTE_INFERENCE_DENIED',traceId,tenantId,inputSha256,inputBytes:input.length,modelId:this.manifest.modelId,modelRevision:this.manifest.revision,modelManifestSha256:this.manifest.manifestSha256,decisionId:decision.decisionId,policyVersion:decision.policyVersion,reasonCode:decision.reasonCode??'POLICY_DENY',at:new Date(this.now()).toISOString()});}catch (auditError) { void auditError; }
       throw new ByteLevelRuntimeError(decision.reasonCode??'BYTE_POLICY_DENIED',403);
     }
     let startReceipt:string;
@@ -315,7 +315,7 @@ export class ByteLevelInferenceAdapter implements InferenceAdapter {
     }catch(error){
       const code=error instanceof ByteLevelRuntimeError?error.code:controller.signal.aborted?'BYTE_RUNTIME_TIMEOUT':'BYTE_RUNTIME_UNAVAILABLE';
       const status=error instanceof ByteLevelRuntimeError?error.status:503;
-      try{await this.options.persistAudit({schema:'tamv.isabella.byte-inference.v1',event:'BYTE_INFERENCE_FAILED',traceId,tenantId,inputSha256,inputBytes:input.length,modelId:this.manifest.modelId,modelRevision:this.manifest.revision,modelManifestSha256:this.manifest.manifestSha256,startedEvidenceId:startReceipt,errorCode:code,at:new Date(this.now()).toISOString()});}catch{}
+      try{await this.options.persistAudit({schema:'tamv.isabella.byte-inference.v1',event:'BYTE_INFERENCE_FAILED',traceId,tenantId,inputSha256,inputBytes:input.length,modelId:this.manifest.modelId,modelRevision:this.manifest.revision,modelManifestSha256:this.manifest.manifestSha256,startedEvidenceId:startReceipt,errorCode:code,at:new Date(this.now()).toISOString()});}catch (auditError) { void auditError; }
       throw new ByteLevelRuntimeError(code,status);
     }finally{clearTimeout(timer);}
   }
