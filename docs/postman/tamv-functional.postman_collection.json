@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "TAMV Functional Integration",
+    "_postman_id": "tamv-functional-integration",
+    "description": "Colección mínima para verificación funcional local/staging de TAMV. No incluye secretos. Configura baseUrl.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" }
+  ],
+  "item": [
+    {
+      "name": "Health - Liveness",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Health - Ready",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health/ready" }
+    },
+    {
+      "name": "Observability - Status",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/observability/status" }
+    },
+    {
+      "name": "Isabella - Status",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/isabella/status" }
+    },
+    {
+      "name": "Isabella - Wiring (v1)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/isabella/wiring" }
+    },
+    {
+      "name": "Isabella - Orchestrate (local, no external)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"¿Qué es TAMV y cómo funciona Isabella?\",\n  \"riskLevel\": \"low\",\n  \"consentGranted\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/isabella/orchestrate"
+      }
+    },
+    {
+      "name": "Isabella - Ask (local corpus)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"question\": \"¿Qué es TAMV?\"\n}" },
+        "url": "{{baseUrl}}/api/isabella/ask"
+      }
+    },
+    {
+      "name": "Public - Ask",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"question\": \"What is TAMV?\",\n  \"lang\": \"en\"\n}" },
+        "url": "{{baseUrl}}/api/public/ask"
+      }
+    },
+    {
+      "name": "TOIP - Verify (contract)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receipt\": {\n    \"format\": \"toip.receipt.v0.3\",\n    \"id\": \"demo\",\n    \"hash\": \"sha256:demo\",\n    \"timestamp\": \"2026-12-28T00:00:00Z\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/toip/verify"
+      }
+    }
+  ]
+}
