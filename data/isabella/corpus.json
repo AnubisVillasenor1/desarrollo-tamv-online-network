@@ -771,7 +771,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "7cf35f759339dcb6d1aeb0461c18170615d96ed3e7054100506c9bc3d589fcf8",
+      "sha256": "77a7e9994c9ead8108b52b7f63b03de9d8d471e428adc9a18ba08c99608d9dde",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -1335,8 +1335,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "70ee08f7d527909080d2269c9b2695c327396512eae18fcd709ac3826af6bc7b",
-      "byteLength": 46784,
+      "sha256": "4a5a7303ff23445e2186573c3f3ca23837740a3e9c9d4890a5acafaae1e0d74b",
+      "byteLength": 42055,
       "tags": [
         "institucional",
         "vision",
@@ -18728,12 +18728,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 359 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 362 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "a9cd296d4c562529dd4a7f24fa6c5f66372032bd3ce4c19fffa5d0f2185f0c23",
+      "sha256": "9fa73bcf05ee8b516f281046f2e0ffcec46d05822c55bcb215bfcb3ca607685c",
       "verified": true
     },
     {
@@ -28769,21 +28769,6 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:actualizacion-total-2026-12-22-evidencia-local-repo",
-      "title": "Actualización total (2026-12-22, evidencia local / repo)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Actualización total (2026-12-22, evidencia local / repo)\n\n- **Isabella (integrada en código):** `GET /api/v1/isabella/status` (activación declarativa), HAAL (`/api/v1/isabella/haal/*`, policy/admission/journal/budget/replay), mission store `file|db` (`ISABELLA_MISSION_STORE_MODE`) + migración `0064_isabella_mission_store.sql`, sync journal HAAL a DB (guarded), contrato unificado ISA (`/api/v1/isabella/contract|catalog`).\n- **Observabilidad nativa TAMV:** `GET/POST /api/v1/observability/metrics` + `GET /api/v1/observability/insights` (integridad misión/HAAL/DB; complementa Vercel Observability, no la sustituye).\n- **TRKI (contrato de consolidación):** `lib/trki/contract.ts` + `GET /api/v1/trki/contract` (24 subsistemas, F1–F7, mapeo honesto) + doc `docs/architecture/TRKI-HYPERCORE-FUSION-2026-12-22.md`.\n- **IHDR/SSAC (arquitectura de referencia):** `lib/isabella/ihdr-contract.ts` + `GET /api/v1/isabella/ihdr/contract` + doc `docs/architecture/ISABELLA-IHDR-SSAC-2026-12-22.md` (especificado; no SSAC demostrado).\n- **Ingesta documental (staging):** `scripts/ingest-ris-manifest.mjs`, `data/ingest/export-3-4.*`, `docs/ingest/INGESTA-RIS-EXPORT-3-4-2026-12-22.md` (normalizado/dedup/redacción sensibles; no indexado a RAG productivo).\n- **ISRK/SSAC (base ejecutable + evidencia local):** `lib/isabella/isrk.ts` + APIs `status/evaluate/issue`, selftest y evidencias `evidence/isrk/phase1d..phase4-ssac-simulation-matrix.json` (PASS local/simulación; **SSAC real 1/14 no demostrado**).\n- **Evidencia local:** `tsc --noEmit` OK (estado de trabajo). Deploy Vercel previo completado para SHA `2ec7d557` (log compartido); hay commits posteriores en `main`.\n- **Pendiente para producción operativa (no reclamado):** aplicar migraciones 0061–0064 en DB real, configurar secretos/env en Vercel (team `tamv-online-network`), smoke test en URL desplegada, CI verde del SHA final, backup/restore, alertas/runbooks y verificación de reglas GitHub/Vercel.\n\n**Rúbrica de madurez operativa (100 puntos, ponderación fija):**\n\n| Dimensión | Peso máximo | Puntuación registrada | Evidencia / condición para puntuar |\n|---|---:|---:|---|\n| Código e integración | 30 | 26 | Implementación localizada en el repositorio; no implica recorrido completo de usuario. |\n| CI y pruebas del SHA candidato | 15 | 9 | Solo se puntúa evidencia de checks identificados; un check pendiente/cancelado no cuenta como aprobado. |\n| Seguridad y gobernanza activas | 15 | 8 | Controles presentes en código; configuración y operación externa requieren verificación independiente. |\n| Base de datos, migraciones y recuperación | 15 | 4 | Contratos y scripts presentes; faltan pruebas verificadas de migración y restauración en el entorno real. |\n| Despliegue, smoke test y rollback | 15 | 5 | Evidencia histórica de despliegue no sustituye una comprobación del SHA candidato actual. |\n| Observabilidad, cumplimiento y operación | 10 | 2 | Instrumentación parcial; faltan evidencias operativas completas y runbooks validados. |\n| **Total ponderado registrado** | **100** | **54/100** | Suma aritmética: 26 + 9 + 8 + 4 + 5 + 2 = 54. |\n\n**Interpretación:** 54/100 es una puntuación documental de preparación operativa, no un porcentaje de funciones terminadas, disponibilidad, seguridad garantizada ni aprobación para producción. Se conserva el desglose anterior para trazabilidad; debe recalcularse cuando se adjunte evidencia nueva del mismo SHA y entorno.\n\n**Porcentaje de integración de código:** el valor histórico de **81/100** queda retirado como indicador vigente porque no tenía un desglose reproducible por componente y evidencia. No se reemplaza por una cifra inventada: se publicará de nuevo cuando exista un inventario de módulos con criterios de aceptación, pruebas y estado por SHA.\n\n**Regla de actualización:** cada cifra debe incluir fecha de corte, commit SHA, entorno, comando o fuente de evidencia y resultado. Los estados *especificado*, *presente en código*, *integrado*, *probado localmente*, *probado end-to-end* y *verificado en producción* no son intercambiables.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "6b7ffe2eaef77d41244f7a5093f4d9ec5097692d6770a70c3f3aaabdaaa957e3",
-      "verified": true
-    },
-    {
       "id": "doc:readme-md:atlas-cognitivo-tamv",
       "title": "Atlas Cognitivo TAMV",
       "documentTitle": "Configura valores locales. No commits con secretos.",
@@ -28796,21 +28781,6 @@
         "estado"
       ],
       "sha256": "baf223f518ddafff7153270cd0b7e01a5c7abfaa4180bbc78b204a203fc50c02",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:auditor-a-t-cnica-y-estado-real-2026-12-27",
-      "title": "Auditor?a t?cnica y estado real (2026-12-27)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Auditor?a t?cnica y estado real (2026-12-27)\n\n**Alcance auditado:** inspecci?n directa del repo `anubis/main` (commit auditado en esta sesi?n: `52bf6662`), estructura de c?digo, migraciones, tests, workflows y ejecuci?n local de gates selectivos. **No** se audit? despliegue real, base de datos productiva, secretos, proveedores externos, ni operaci?n en producci?n.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "c25d6886dd91ed184ad940caa6ebed3bbf233cf10313096e0f269c261f010fc2",
       "verified": true
     },
     {
@@ -28829,33 +28799,18 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:avance-global-del-proyecto",
-      "title": "Avance global del proyecto",
+      "id": "doc:readme-md:auditoria-tecnica-y-estado-real-corte-remoto-2026-12-29",
+      "title": "Auditoría técnica y estado real (corte remoto 2026-12-29)",
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Avance global del proyecto\n\n**L?nea base global comunicada por TAMV: 77 %.** Este indicador pertenece a la r?brica global del proyecto y no debe sustituirse por el porcentaje del inventario de funciones ni por el marcador de preparaci?n para producci?n. Los tres indicadores tienen alcance y denominadores distintos; cualquier actualizaci?n del 77 % exige aplicar la misma r?brica global y conservar evidencia comparable.",
+      "text": "## Auditoría técnica y estado real (corte remoto 2026-12-29)",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "6efd750bbedc36494a34180b5d68c9297cbcc3148750c794f650698b916baa8b",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:avance-real-estimado-checklist-auditable",
-      "title": "Avance real estimado (checklist auditable)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Avance real estimado (checklist auditable)\n\n| Dimensi?n | Evidencia observada | Estimaci?n |\n|---|---|---:|\n| Implementaci?n funcional en c?digo (superficie) | Rutas/UI/m?dulos/contratos presentes; build de tipos local en verde | **75%** |\n| Pruebas y calidad local | 337 tests en repo; gates focalizados OK (`typecheck`, `security:secrets`, `env:check`, `isabella:drift`); suite completa no revalidada en esta corrida | **55%** |\n| Operaci?n para producci?n (config real) | Requiere DB/secretos/proveedores/colas/observabilidad; no verificado aqu? | **30%** |\n| Despliegue productivo verificado | Sin evidencia de despliegue activo, smoke post-deploy, rollback, monitoreo o SLO verificados en esta auditor?a | **0% verificado** |\n\n**Porcentaje real (operativo para producci?n/despliegue, estimaci?n conservadora): 30%.**  \nInterpretaci?n: hay base de c?digo sustancial y controles locales, pero **no hay evidencia verificada de producci?n/despliegue** en esta auditor?a. No debe leerse como ?listo para producci?n?.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "257b29840158d8e6f9b288cece1a567d9a323c1aba19af2dccb5f0a2fa7fa6fc",
+      "sha256": "34d0d049e3f1c74a5a23a48f1335b3c8b4a593cb66743948410b8fb5bff78074",
       "verified": true
     },
     {
@@ -28924,13 +28879,28 @@
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Documentación canónica\n\n- Índice: `docs/README.md`\n- Arquitectura: `docs/architecture/`\n- Base de datos/migraciones: `docs/database/migrations.md`\n- Gobernanza/compliance: `docs/governance/`, `docs/compliance/`\n- Operación/runbooks: `docs/operations/`, `docs/runbooks/`\n- ADRs: `docs/adr/`\n- Seguridad: `SECURITY.md`",
+      "text": "## Documentación canónica\n\n- Índice: `docs/README.md`\n- Arquitectura: `docs/architecture/`\n- Base de datos/migraciones: `docs/database/migrations.md`\n- Gobernanza/compliance: `docs/governance/`, `docs/compliance/`\n- Operación/runbooks: `docs/operations/`, `docs/runbooks/`\n- ADRs: `docs/adr/`\n- Seguridad: `SECURITY.md`\n\n- Auditoría de integraciones y CI: `docs/operations/INTEGRATION-AUDIT-2026-12-29.md`\n- Investigación Undermind del gateway: `docs/research/undermind/PRODUCTION-AI-GATEWAY-IMPLEMENTATION.md`",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "2d0c3b521716338d9453c3247be35c70c0bd4e4494197fc65e0035ce294c7acf",
+      "sha256": "3240f568928d900b1f33ab9132cf20386e187302e116be3706bd2492b1ecf1b1",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:estado-comprobado",
+      "title": "Estado comprobado",
+      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "path": "README.md",
+      "sectionLevel": 3,
+      "text": "### Estado comprobado\n\n- **Repositorio canónico:** [AnubisVillasenor1/desarrollo-tamv-online-network](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network), rama `main`, SHA base auditado `356590aa5dbe4082914e0e6847c15293ba0d6b0f`.\n- **GitHub:** `main` aparece como no protegida (`protected: false`). Isabella CI #680, Quarantine Guard #405, Secret scanning #2913 y CodeQL #2910 pasaron en el SHA base.\n- **CI:** License/SBOM/release evidence #956 falló en el paso de tests; typecheck/build quedaron omitidos. CI #3065 estaba en cola al consultar. Un test fallido bloquea la liberación aunque otros workflows estén verdes.\n- **Vercel:** la conexión consultada no resolvió el proyecto esperado; el ID registrado `prj_eEEYjFykICboiB78FpVPTPc07fNa` devolvió 404 y listar sus deployments devolvió 403. Proyecto, variables y salud de producción no verificados.\n- **Gateway SSH:** cero servidores registrados, saldo US$0.00 y cero minutos/datos de navegador incluidos. No hay destino SSH configurado en esta conexión.\n- **GitBook:** espacio privado accesible; no se identificó sitio publicado ni Git Sync configurado/verificado.\n- **Undermind:** el workspace principal reporta 175 archivos y 20 búsquedas profundas. Siete artefactos seleccionados están versionados; esto no es una exportación completa del workspace.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "7c202c4eabec51acf9d7b509896aeb10408a0a53a843feab39eeace0b5b5b70a",
       "verified": true
     },
     {
@@ -28954,28 +28924,13 @@
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Estado técnico y límites\n\n| Señal | Valor observado |\n|---|---|\n| Framework | Next.js 16 (App Router) + React 19 + TypeScript |\n| Runtime / gestor | Node.js 24.x (`package.json` `engines` y acción de CI) · pnpm (`pnpm@12.16.1`) |\n| Superficie web | 95 páginas (`app/**/page.tsx`) |\n| Superficie API | 220 rutas (`app/**/route.ts`) bajo `app/api/` |\n| Base de datos | PostgreSQL (`pg`) + esquema Drizzle (`lib/db/schema*`) |\n| Migraciones SQL | 69 archivos en `migrations/` (con colisiones/gaps históricos documentados en contrato) |\n| Isabella | Política/capability gate, SVP, auditoría estática, AIBOM, drift, motor literario, BiblioGraph, MLOps (registro/evaluación/predicción/drift/jobs), heartbeat federado |\n| Gobernanza/evidencia | Contratos MSR/BookPI, ledger, verificaciones y utilidades en `lib/msr/`, `lib/governance/`, `scripts/` |\n| Seguridad observable | Workflows CI/security en `.github/workflows/` (CodeQL, secret scan, SBOM, migraciones). Dependabot alerts abiertas: 0 (consulta API). CodeQL: sujeto a reescaneo tras commits de hardening |\n\nNo se afirma despliegue productivo, migraciones aplicadas en producción, auditoría externa cerrada ni “cero deuda”.",
+      "text": "## Estado técnico y límites\n\n| Señal | Valor observado |\n|---|---|\n| Framework | Next.js 16 App Router, React 19 y TypeScript |\n| Runtime / gestor | Node.js 24.x; pnpm 12.16.1 |\n| Superficie web | 101 archivos `app/**/page.tsx` en el árbol auditado |\n| Superficie API | 263 archivos `app/api/**/route.ts` en el árbol auditado |\n| Migraciones SQL | 75 archivos `migrations/*.sql` en el árbol auditado |\n| Base de datos | PostgreSQL y Drizzle ORM |\n| Identidad | Better Auth; configuración real de cada entorno requiere verificación |\n| CI | El SHA base tuvo un workflow de tests fallido y otro en cola; ver tabla en la auditoría superior |\n| Vercel | Proyecto y salud de producción sin verificar desde la conexión consultada |\n| Gateway SSH | Sin servidores registrados; conexión no configurada |\n| GitBook | Espacio privado; publicación y Git Sync no verificados |\n\nLas cantidades son conteos de archivos del árbol Git consultado, no pruebas de cobertura o funcionalidad. No se afirma despliegue productivo, migraciones aplicadas en producción, auditoría externa cerrada ni “cero deuda”.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "7a5ed25897bd90d61d6b0c9d1a6ea56717a99e7194e96bcd0f7b578c39f0f1c7",
-      "verified": true
-    },
-    {
-      "id": "doc:readme-md:funciona-evidencia-local-c-digo",
-      "title": "Funciona (evidencia local/c?digo)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### Funciona (evidencia local/c?digo)\n- Compilaci?n de tipos (`npm run -s typecheck`) OK.\n- Gates: `security:secrets` OK, `env:check` OK, `isabella:drift` OK.\n- Isabella local: orquestaci?n/wiring y respuestas extractivas locales con tests focalizados PASS; contrato TOIP verificado con tests focalizados PASS.\n- Rutas/UI y contratos existen en c?digo para foro/comunidad/investigaci?n/TOIP/Isabella/MSR.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "cf14d0af2829234f2d12dea6cd503a1147e15537b93ab5c0df5c7d0ee5b3c427",
+      "sha256": "4c00c0948bf4446df8bdf78574e5f2749a10232c30fb1af8d576d089758c08a6",
       "verified": true
     },
     {
@@ -29054,6 +29009,21 @@
       "verified": true
     },
     {
+      "id": "doc:readme-md:limites-de-esta-auditoria",
+      "title": "Límites de esta auditoría",
+      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "path": "README.md",
+      "sectionLevel": 3,
+      "text": "### Límites de esta auditoría\n\nEsta es una inspección remota de metadatos, archivos y ejecuciones de CI; no se ejecutaron comandos pnpm en un checkout local, no se inspeccionó la base de datos productiva ni se leyeron secretos. No se afirma que Vercel esté sano, que SSH funcione, que el contenido de GitBook esté publicado ni que todas las recomendaciones de investigación estén implementadas.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "7a027730c0a404e2adb0b2b43a6ec443a03dd64d2030ca1574b997a74e148862",
+      "verified": true
+    },
+    {
       "id": "doc:readme-md:mapa-del-proyecto",
       "title": "Mapa del proyecto",
       "documentTitle": "Configura valores locales. No commits con secretos.",
@@ -29099,21 +29069,6 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:no-verificado-no-listo-para-afirmar-producci-n",
-      "title": "No verificado / no listo para afirmar producci?n",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 3,
-      "text": "### No verificado / no listo para afirmar producci?n\n- Ejecuci?n de migraciones y operaci?n real con PostgreSQL (`DATABASE_URL` no configurada en auditor?a).\n- Chat/modelos externos, federaci?n distribuida, colas/workers, pagos, correo/push, proveedores y servicios externos.\n- Seguridad operacional completa (pentest, gesti?n de secretos en runtime, hardening de infraestructura).\n- Despliegue, disponibilidad p?blica, observabilidad, backups, SLO/SLA, rollback y respuesta a incidentes.\n\n**L?mite:** estas cifras son una estimaci?n t?cnica conservadora basada en evidencia de repositorio; no son certificaci?n, auditor?a externa ni garant?a de cumplimiento.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "f135e08f94db08e5f6159481320b236b40fec83f32097aac5f8080a4f235de85",
-      "verified": true
-    },
-    {
       "id": "doc:readme-md:nota-de-integridad",
       "title": "Nota de integridad",
       "documentTitle": "Configura valores locales. No commits con secretos.",
@@ -29129,18 +29084,18 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:qu-es-el-proyecto-estado-observado",
-      "title": "Qu? es el proyecto (estado observado)",
+      "id": "doc:readme-md:prioridades-de-liberacion",
+      "title": "Prioridades de liberación",
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Qu? es el proyecto (estado observado)\n- Monorepo Next.js/TypeScript + PostgreSQL (migraciones) para la plataforma TAMV: web p?blica, APIs (246 rutas), 101 p?ginas, m?dulos de Isabella/TOIP/MSR/gobernanza/foro/comunidad/investigaci?n, 7 servicios en `services/` y herramientas aisladas en `tools/`.\n- Evidencia de ingenier?a: 72 migraciones SQL, 337 archivos de test, 18 workflows CI, gates de secretos/env/drift.",
+      "text": "### Prioridades de liberación\n\n1. Corregir los tests del SHA candidato y ejecutar typecheck/build después de los tests.\n2. Proteger `main` con checks requeridos, revisión y restricciones de force-push.\n3. Autorizar el equipo/proyecto correcto de Vercel y verificar deployment logs antes de cualquier cambio de producción.\n4. Registrar un host SSH autorizado solo si se necesita; probar primero una operación de lectura y respetar las condiciones de coste de Gateway.\n5. Configurar GitBook Git Sync o declarar explícitamente la documentación privada.\n6. Convertir investigación en ADR/issue, código, prueba reproducible y evidencia por SHA antes de declarar una capacidad operativa.\n\nDetalles y evidencias: [auditoría integral de integraciones](docs/operations/INTEGRATION-AUDIT-2026-12-29.md) y [hoja de ruta del gateway de IA derivada de Undermind](docs/research/undermind/PRODUCTION-AI-GATEWAY-IMPLEMENTATION.md).",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "5515d5f44ddd4c0b8ccc90fe9068a2afbd246e54810dbe1ec31906c78001973c",
+      "sha256": "7344e628a0bc26ffe07f044caf13fa0767c83d3efe7dc23279868b6f5ef3afb4",
       "verified": true
     },
     {
@@ -29149,13 +29104,13 @@
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Qué contiene el repositorio\n\nMonorepo con web pública (Next.js), APIs v1/v2, módulos Isabella/MLOps, gobernanza MSR/BookPI, migraciones PostgreSQL, scripts operativos, pruebas y documentación técnica/compliance.",
+      "text": "## Qué contiene el repositorio\n\nMonorepositorio con aplicación web Next.js, APIs versionadas, servicios Isabella, gobernanza MSR/BookPI/TOIP, PostgreSQL/Drizzle, migraciones SQL, scripts de operación, pruebas, catálogo de habilidades y documentación técnica.\n\n- **Aplicación:** `app/`, `components/`, `lib/`.\n- **Isabella y gobernanza:** `lib/isabella/`, `services/isabella/`, módulos CROWN/MSR/BookPI.\n- **Persistencia:** `lib/db/`, `migrations/`, scripts `db:*`.\n- **Marketplace y billing:** `lib/billing/`, `lib/marketplace/`, `app/api/billing/`, `app/api/webhooks/stripe/`. La presencia de rutas no demuestra pagos en vivo.\n- **Investigación:** `docs/research/`, `docs/encyclopedia/`, corpus y registros de procedencia.\n- **Integraciones:** `docs/integrations/`, `docs/operations/` y `docs/research/undermind/`.\n\nEl registro funcional versionado que sigue es un inventario de componentes y evidencias declaradas; no sustituye la verificación de cada flujo ni demuestra que el sistema esté globalmente listo para producción.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "39d66281f8d031d3186f09afec16373283d0d217074b827429a47fc54ad67353",
+      "sha256": "7cbf5fed0a1fd1e8805604547d786d31da5352e7134d39f773d844bccb35f9f2",
       "verified": true
     },
     {
@@ -29189,18 +29144,18 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:sector-comunitario-en-el-hcu-grupos-y-chats-2026-12-24",
-      "title": "Sector comunitario en el HCU, grupos y chats (2026-12-24)",
+      "id": "doc:readme-md:sector-comunitario-en-el-hcu-grupos-y-chats-estado-de-codigo-y-pruebas-corte-2026-12-29",
+      "title": "Sector comunitario en el HCU, grupos y chats (estado de código y pruebas, corte 2026-12-29)",
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Sector comunitario en el HCU, grupos y chats (2026-12-24)\n\n- **HCU · Sector Comunidad (`/hcu#comunidad`):** doce algoritmos puros y deterministas (`lib/hcu/community-sector.ts`) calculan índice de participación, involucramiento a 30 días, latencia de primera respuesta, resolución de preguntas, escalamiento de preguntas sin respuesta, concentración de Gini, momento a 7 días, retorno de participantes, mapa de calor UTC, niveles de confianza del foro, flujo de chats e índice compuesto de salud comunitaria. La API pública es `GET /api/v1/hcu/community`; sin base de datos responde `available: false` con métricas en `null`, no con cifras estimadas. La visualización está integrada en el observatorio HCU y permite refrescar la lectura.\n- **Grupos y chats comunitarios:** migración aditiva `0067_community_groups_chats.sql` (`community_groups`, `community_group_members`, `community_chat_channels`, `community_chat_messages`); lógica de servidor en `lib/community/groups.ts` y `lib/community/chats.ts`; política pura y probada en `lib/community/groups-policy.ts`; interfaz en `/comunidad/grupos` y `/comunidad/chats`; API en `/api/community/groups`, `/api/community/groups/[id]/membership`, `/api/community/chats` y `/api/community/chats/[id]/messages`. Cada grupo abre su canal `general`; los grupos privados solo son visibles para miembros activos; publicar exige sesión, origen permitido, standing del foro sin silencio y límite de mensajes por hora; moderación conserva el mensaje marcado como retirado.\n- **Página pública TOIP (`/toip`):** añade estado en vivo del registro (entradas, persistencia, clave del operador y tipo de anclaje), flujo de procedencia en seis pasos, puente hacia la comunidad y hoja de ruta con límites; si el runtime no está disponible lo declara en lugar de mostrar conteos.\n- **Pruebas:** `tests/hcu-community-sector.test.mjs` y `tests/community-groups-chats-policy.test.mjs`; el inventario suma cuatro funciones y pasa a **61 funciones registradas**, **47 construidas (77 %)**, **8 comprobadas en servidor local (13 %)** y **22 con pruebas automatizadas (36 %)**. Este porcentaje del inventario no es el avance global del 77 % ni una declaración de producción: falta aplicar la migración `0067` en la base objetivo y recorrer el flujo completo contra PostgreSQL.",
+      "text": "### Sector comunitario en el HCU, grupos y chats (estado de código y pruebas, corte 2026-12-29)\n\n- **HCU · Sector Comunidad (`/hcu#comunidad`):** el repositorio contiene doce algoritmos deterministas en `lib/hcu/community-sector.ts`, la API `GET /api/v1/hcu/community` y una superficie visual del observatorio. La API debe devolver `available: false` y métricas `null` cuando no dispone de fuente de datos; una simulación no debe presentarse como telemetría real.\n- **Grupos y chats comunitarios:** el repositorio contiene la migración aditiva `0067_community_groups_chats.sql`, módulos de servidor, política, interfaces y rutas API. La existencia de estos archivos no prueba que la migración esté aplicada en producción. Verifica el esquema, las restricciones de acceso y el recorrido completo contra una base de datos de prueba.\n- **TOIP:** la página pública documenta procedencia y estado del registro; los conteos solo son válidos cuando provienen del runtime y la persistencia confirmados.\n- **Pruebas de referencia:** `tests/hcu-community-sector.test.mjs` y `tests/community-groups-chats-policy.test.mjs`. El estado de ejecución debe comprobarse en el CI del SHA candidato. No se conserva aquí un porcentaje de avance global porque no se dispone de evidencia homogénea de despliegue, migración y smoke tests del mismo entorno.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "d38ddbc7382f6fcfdd98b1995df99b3709b9fa1210a6bdc5dcecf01e68a33470",
+      "sha256": "e948e71ae51d261f8d0724d66b9b5810a90962bd95268f5f3a76aff0bcc40fc2",
       "verified": true
     },
     {
