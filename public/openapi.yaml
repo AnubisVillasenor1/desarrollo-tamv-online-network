@@ -1555,6 +1555,51 @@ paths:
           description: Not modified; the submitted ETag matches the current graph.
         "503":
           description: The public evidence registers could not be validated.
+  /api/push/status:
+    get:
+      operationId: getPushGateStatus
+      summary: Fail-closed status of the web-push gate
+      description: >-
+        Reports whether web push is enabled. Without a documented and configured
+        VAPID setup, subscriptions are refused and nothing is sent. It reads no
+        secrets and no user data.
+      responses:
+        "200":
+          description: Gate status.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "429":
+          description: Read-only rate limit exceeded.
+  /api/public/atlas-cognitivo:
+    get:
+      operationId: getPublicCognitiveAtlas
+      summary: Validated hypergraph of the TAMV cognitive atlas
+      description: >-
+        Returns the versioned cognitive-atlas hypergraph with its validation
+        summary and, optionally, the nodes reachable from a known node id. It is
+        static metadata: it does not read user data and implies no certification.
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 120
+      responses:
+        "200":
+          description: Hypergraph, validation summary and reachable node ids (null when `from` is absent or unknown).
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "429":
+          description: Read-only rate limit exceeded.
+        "503":
+          description: The hypergraph failed its own validation (fail-closed).
   /api/public/atlas-live:
     get:
       operationId: getPublicLiveAtlas
