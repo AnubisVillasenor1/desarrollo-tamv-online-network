@@ -1115,6 +1115,38 @@ paths:
           description: Rate limit exceeded (30 requests per minute).
         "503":
           description: Local corpus unavailable or shared rate limiter unavailable (fail-closed).
+  /api/isabella-cero:
+    get:
+      operationId: getIsabellaCeroStatus
+      tags: [Observability]
+      summary: Isabella Cero kernel status (local, isolated, UNVERIFIED)
+      description: >-
+        Returns local status for the Isabella Cero kernel (CROWN/BookPI/pipeline/lanes)
+        and guard mode. Deterministic local-only surface; no production/certification claim.
+      responses:
+        "200":
+          description: Local kernel status.
+        "429":
+          description: Rate limit exceeded.
+    post:
+      operationId: postIsabellaCeroRun
+      tags: [Observability]
+      summary: Run Isabella Cero kernel (local fail-closed)
+      description: >-
+        Executes a bounded local pipeline request after heuristic threat assessment.
+        Fail-closed on invalid input, missing scope, cross-federation, threat block, or backpressure.
+        UNVERIFIED local surface; no production/certification claim.
+      responses:
+        "200":
+          description: Local execution result.
+        "400":
+          description: Invalid request.
+        "403":
+          description: Denied or blocked.
+        "429":
+          description: Backpressure or rate limit.
+        "500":
+          description: Controlled local failure.
   /api/isabella/eval:
     get:
       operationId: getIsabellaEval

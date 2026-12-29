@@ -49,41 +49,49 @@ Este README describe el estado del código en este repositorio. **Código presen
 El software original se ofrece bajo Apache-2.0. La documentación propia usa CC BY 4.0. Los materiales de terceros conservan sus avisos y condiciones.
 
 
-## Auditor?a t?cnica y estado real (actualizaci?n 2026-12-29, post-merge)
+## Auditoría técnica y estado real (actualización 2026-12-29, sesión local)
 
-**Alcance auditado (observado):** inspecci?n local de `anubis/main` tras merge con `origin/main` (commit local verificado en push: `58c407b7`), m?s fixes posteriores en esta sesi?n. Se revisaron c?digo, contratos, tests, gates y smoke local. **No** se audit? despliegue real, base de datos productiva, secretos, proveedores externos ni operaci?n en producci?n.
+**Alcance auditado (observado):** inspección local de `anubis/main` / rama de trabajo local basada en `anubis/main`, más cambios locales de esta sesión. Se revisaron código, contratos, tests y gates. **No** se auditó despliegue real, base de datos productiva, secretos, proveedores externos ni operación en producción.
 
-### Qu? es el proyecto (estado observado)
-- Monorepo Next.js/TypeScript + PostgreSQL (migraciones) para TAMV: web p?blica, APIs (262 rutas), 107 p?ginas, 75 migraciones SQL, 360 archivos de test, 21 workflows CI, m?dulos Isabella/TOIP/MSR/gobernanza/foro/comunidad/investigaci?n, 7 servicios en `services/`, herramientas en `tools/`, observabilidad nativa `infra/tamv-obs-core/`, import de referencia `imports/tamv777/` (no cableado al runtime).
+### Qué es el proyecto (estado observado)
+- Monorepo Next.js/TypeScript + PostgreSQL (migraciones) para TAMV: web pública, APIs, módulos Isabella/TOIP/MSR/gobernanza/foro/comunidad/investigación, servicios en `services/`, herramientas en `tools/`, observabilidad nativa `infra/tamv-obs-core/`, e imports de referencia en `imports/` (no cableados al runtime).
+
+### Novedad local integrada en esta sesión (observado)
+- **Isabella Cero / TAMV Online Network** (kernel local, `operationalVerification: "UNVERIFIED"`):
+  - `lib/isabella/cero-kernel.ts`: fusión local determinista de CROWN (F1-F7, fail-closed), BookPI (cadena SHA-256 + HMAC), pipeline hexagonal hot/cold con `authorize/commit` reservados y lanes turbo/batch/guardian con backpressure.
+  - `lib/isabella/cero-guard.ts`: clasificación determinista de errores (retry/fallback/deny) y gate heurístico de amenazas (prompt injection, exfiltración de secretos, comandos destructivos, credenciales, egress, tamaño).
+  - `app/api/isabella-cero/route.ts`: endpoint aislado GET/POST fail-closed (rate limit, validación, threat assessment, ejecución local).
+  - `public/openapi.yaml`: contrato público actualizado para `/api/isabella-cero`.
+  - Tests: `tests/isabella-cero-kernel.test.mjs`, `tests/isabella-cero-guard.test.mjs`.
+- **Imports de referencia (no runtime):** `imports/tamv-sovereign-federative-core-v3/` (snapshot V3 analizado; no cableado; no reemplaza componentes TS existentes). `TAMV AAA MVP` (ZIP local analizado): se adaptó patrón HMAC/auth fail-closed como `lib/isabella/cero-auth.ts` (opcional por env, sin secretos en repo).
+- **Cableado de seguridad (local, opcional):** `/api/isabella-cero` soporta auth fail-closed cuando se configuran `ISABELLA_CERO_MASTER_KEY_B64` o `ISABELLA_CERO_API_TOKEN` (nombres de env; valores no documentados aquí). Sin config, responde en modo local aislado como antes.
 
 ### Avance real estimado (checklist auditable)
 
-| Dimensi?n | Evidencia observada | Estimaci?n |
+| Dimensión | Evidencia observada | Estimación |
 |---|---|---:|
-| Implementaci?n funcional en c?digo (superficie) | Rutas/UI/m?dulos/contratos presentes; typecheck verde | **77%** |
-| Pruebas y calidad local | 2322 pass / 0 fail / 4 skipped (corrida completa previa, observada); tras merge se corrigieron 2 regresiones y pasaron 11/11 tests dirigidos + gates (`typecheck`, `security:secrets`, `env:check`, `isabella:drift` OK). Suite completa post-merge: **no re-ejecutada** en esta sesi?n. | **66%** |
-| Operaci?n para producci?n (config real) | Requiere DB/secretos/proveedores/colas/observabilidad/backup; no verificado | **32%** |
+| Implementación funcional en código (superficie) | Rutas/UI/módulos/contratos presentes; typecheck verde | **77%** |
+| Pruebas y calidad local | 2322 pass / 0 fail / 4 skipped (corrida completa previa, observada); en esta sesión: 12/12 tests nuevos Isabella Cero PASS, 5/5 OpenAPI PASS, typecheck OK, `security:secrets` OK, `isabella:drift` OK. Suite completa post-cambios: **no re-ejecutada**. | **66%** |
+| Operación para producción (config real) | Requiere DB/secretos/proveedores/colas/observabilidad/backup; no verificado | **32%** |
 | Despliegue productivo verificado | Sin evidencia de deploy activo, smoke post-deploy, rollback, monitoreo o SLO verificados | **0% verificado** |
 
-**Porcentaje real (operativo para producci?n/despliegue, estimaci?n conservadora): 35%.**  
-C?lculo conservador (no certificado): implementaci?n 77% ? 0.30 + calidad local 66% ? 0.25 + operaci?n real 32% ? 0.25 + despliegue verificado 0% ? 0.20 = **35%**. No debe leerse como ?listo para producci?n?.
+**Porcentaje real (operativo para producción/despliegue, estimación conservadora): 35%.**  
+Cálculo conservador (no certificado): implementación 77% × 0.30 + calidad local 66% × 0.25 + operación real 32% × 0.25 + despliegue verificado 0% × 0.20 = **35%**. No debe leerse como “listo para producción”.
 
-### Funciona (evidencia local/c?digo)
-- `npm run -s typecheck`: OK (observado).
-- Gates: `security:secrets` OK, `env:check` OK, `isabella:drift` OK (1946 archivos).
-- Tests dirigidos corregidos tras merge: presentaci?n + contrato OpenAPI p?blico = 11/11 PASS.
-- Isabella local: `/api/isabella/eval` fail-closed cuando falta corpus (503), `/api/isabella/status` y `/api/v1/observability/status` declarativos (runtime/producci?n no verificado).
-- Contratos OpenAPI/inventario marketplace regenerados; conflictos de merge PR #209 resueltos.
+### Funciona (evidencia local/código)
+- `npm run -s typecheck`: OK (observado en esta sesión).
+- Gates observados: `security:secrets` OK, `isabella:drift` OK.
+- Isabella Cero local: tests 12/12 PASS; endpoint `/api/isabella-cero` fail-closed (contrato OpenAPI + allowlist de tests actualizados).
+- Isabella local existente: `/api/isabella/eval` fail-closed cuando falta corpus (cambio previo en historial).
 
-### No verificado / bloquea producci?n (requiere acci?n externa)
+### No verificado / bloquea producción (requiere acción externa)
 - DB PostgreSQL real + migraciones aplicadas (`DATABASE_URL`/entorno).
 - Secretos/proveedores reales (AI Gateway, Stripe, correo, OAuth, tokens).
 - Deploy real + smoke post-deploy + rollback + monitoreo + SLO/SLA + backups.
-- Seguridad operacional (hardening runtime, pentest, gesti?n de secretos).
-- Federaci?n distribuida/workers/colas en infraestructura real.
+- Seguridad operacional (hardening runtime, pentest, gestión de secretos).
+- Federación distribuida/workers/colas en infraestructura real.
 
-**L?mite:** estimaci?n t?cnica conservadora basada en evidencia de repositorio; no certificaci?n, no auditor?a externa, no garant?a legal/SSAC/cumplimiento.
-
+**Límite:** estimación técnica conservadora basada en evidencia de repositorio; no certificación, no auditoría externa, no garantía legal/SSAC/cumplimiento.
 
 ## Estado funcional según el registro versionado
 
