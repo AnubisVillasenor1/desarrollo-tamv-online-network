@@ -1115,6 +1115,22 @@ paths:
           description: Rate limit exceeded (30 requests per minute).
         "503":
           description: Local corpus unavailable or shared rate limiter unavailable (fail-closed).
+  /api/isabella/eval:
+    get:
+      operationId: getIsabellaEval
+      tags: [Observability]
+      summary: Isabella local evaluation snapshot (bounded)
+      description: >-
+        Reproducible local evaluation over the local corpus. Numbers describe
+        this instance/corpus only; not production performance or truth claims.
+        Rate-limited and may return 503 when corpus is unavailable.
+      responses:
+        "200":
+          description: Local evaluation report.
+        "429":
+          description: Rate limit exceeded.
+        "503":
+          description: Corpus unavailable or evaluation unavailable.
   /api/isabella/status:
     get:
       operationId: getIsabellaStatus
@@ -1684,15 +1700,6 @@ paths:
       responses:
         "200":
           description: Insights snapshot
-  /api/v1/observability/status:
-    get:
-      operationId: getObservabilityStatus
-      tags: [Observability]
-      summary: TAMV OBS CORE integration status
-      description: Native status of TAMV OBS CORE assets/contracts/SDK presence. No container/runtime proof.
-      responses:
-        "200":
-          description: Observability integration status
   /api/v1/observability/metrics:
     get:
       operationId: getObservabilityCustomMetrics
@@ -2214,6 +2221,17 @@ paths:
           description: Hypergraph summary and optional reachability from a node.
         "503":
           description: Hypergraph validation failed.
+  /api/v1/observability/status:
+    get:
+      operationId: getObservabilityStatus
+      tags: [Observability]
+      summary: TAMV OBS CORE integration status (declarative)
+      description: >-
+        Reports presence of native OBS CORE assets/config/SDK/tests in this repo.
+        Does not prove containers, LGTM, Alertmanager, or production metrics are running.
+      responses:
+        "200":
+          description: Declarative observability integration status.
   /api/push/status:
     get:
       operationId: getPushGateStatus

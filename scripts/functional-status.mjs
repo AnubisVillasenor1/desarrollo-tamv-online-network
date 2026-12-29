@@ -20,7 +20,7 @@ export function summarize(registry) {
   return { total, levels, e2ePercent: percent(count("e2e")), builtPercent: percent(built), built };
 }
 
-export function render(registry) {
+export function render(registry, eol = "\n") {
   const { total, levels, e2ePercent, builtPercent, built } = summarize(registry);
   const lines = [
     START,
@@ -35,14 +35,15 @@ export function render(registry) {
     ...registry.functions.map((item) => `| ${item.area} | ${item.name} | ${registry.levels[item.level]} | \`${item.evidence}\` |`),
     END,
   ];
-  return lines.join("\n");
+  return lines.join(eol);
 }
 
 export function apply(readme, registry) {
   const from = readme.indexOf(START);
   const to = readme.indexOf(END);
   if (from < 0 || to < from) throw new Error("El README no tiene los marcadores de estado funcional.");
-  return readme.slice(0, from) + render(registry) + readme.slice(to + END.length);
+  const eol = readme.includes("\r\n") ? "\r\n" : "\n";
+  return readme.slice(0, from) + render(registry, eol) + readme.slice(to + END.length);
 }
 
 if (process.argv[1]?.endsWith("functional-status.mjs")) {

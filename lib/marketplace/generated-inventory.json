@@ -719,11 +719,12 @@
     },
     {
       "group": "isabella",
-      "routeCount": 8,
+      "routeCount": 9,
       "routes": [
         "/api/isabella/ask",
         "/api/isabella/cero-v3/evaluate",
         "/api/isabella/chat",
+        "/api/isabella/eval",
         "/api/isabella/local-lm",
         "/api/isabella/orchestrate",
         "/api/isabella/search",
