@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "policyId": "TAMV-CROWN-VERCEL-DEPLOY",
+  "mode": "default-deny",
+  "neverDeployFromPreflight": true,
+  "requireLinkedProject": true,
+  "requireExactExpectedProjectIdWhenProvided": true,
+  "blockSecretFindings": true,
+  "blockSensitiveCredentialFiles": true,
+  "requirePushAuthorization": true,
+  "requireProductionAuthorization": true,
+  "requireCleanOrReviewedDiff": true,
+  "redactCredentialValues": true,
+  "allowEnvExamplePlaceholders": true,
+  "forbiddenWithoutSeparateApproval": [
+    "git_push",
+    "production_deploy",
+    "rollback",
+    "environment_variable_write",
+    "project_link_or_unlink",
+    "domain_assignment",
+    "deployment_promotion"
+  ],
+  "limits": {
+    "maxFileBytesToScan": 2097152,
+    "maxFiles": 50000,
+    "timeoutSeconds": 30
+  }
+}

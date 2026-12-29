@@ -17,7 +17,7 @@ concurrency:
 jobs:
   quality:
     name: Typecheck and production build
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -28,6 +28,8 @@ jobs:
         uses: ./.github/actions/setup-tamv-toolchain
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+      - name: Validate production closure gate registry
+        run: pnpm production:closure -- --check-ci
       - name: Run optional Vercel Doctor diagnostics
         # This third-party diagnostic tool is advisory only. Required gates below
         # (tests, TypeScript and production build) remain blocking. Registry ETARGET
@@ -67,12 +69,24 @@ jobs:
         run: pnpm evolution:check
       - name: Validate generated presentation
         run: pnpm presentation:check
+      - name: Regenerate stale presentation for review artifact
+        if: failure()
+        run: pnpm presentation:build
+      - name: Upload regenerated presentation preview
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: tamv-presentation-regenerated-${{ github.sha }}
+          path: |
+            docs/presentation/tamv-executive-brief.html
+            docs/presentation/tamv-executive-brief.md
+          if-no-files-found: error
       - name: Audit Isabella MLOps runtime with SVP AST rules
         run: pnpm isabella:ml:static-audit
       - name: Validate capability coverage registry
         run: pnpm coverage:check
-      - name: Generate and validate reproducible Isabella corpus
-        run: pnpm isabella:corpus && pnpm isabella:corpus:check
+      - name: Validate reproducible Isabella corpus
+        run: pnpm isabella:corpus:check
       - name: Validate release-gate evidence snapshot
         run: pnpm release:gates
       - name: Validate audit response contract
@@ -107,6 +121,14 @@ jobs:
       - name: Automated tests
         if: steps.tamv-governance.outputs.allowed == 'true'
         run: pnpm test
+      - name: Isabella byte-runtime snapshot integrity tests
+        if: steps.tamv-governance.outputs.allowed == 'true'
+        working-directory: services/isabella
+        run: |
+          # services/isabella is an independent pnpm project pinned to its own pnpm
+          # version and lockfile, so it installs itself before running vitest.
+          corepack pnpm install --frozen-lockfile
+          corepack pnpm exec vitest run test/inference/byte-level-runtime.test.ts
       - name: PAT retrieval and integrity regression tests
         run: |
           pnpm pat:check
@@ -123,7 +145,7 @@ jobs:
 
   dependency-audit:
     name: Production dependency audit
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -139,7 +161,7 @@ jobs:
 
   python-governance:
     name: GovCard unified Python tests
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -154,6 +176,17 @@ jobs:
         run: python -m pip install --disable-pip-version-check "pytest>=8,<9"
       - name: Run GovCard tests
         run: python -m pytest govcard_unified -q
+      - name: FIND SKILLS Ω static audit and governance tests
+        run: |
+          python -m unittest discover -s tools/find-skills-omega/tests -v
+          python tools/find-skills-omega/scripts/audit_skill.py tools/find-skills-omega --json /tmp/find-skills-audit.json
+          python -c "import json; r=json.load(open('/tmp/find-skills-audit.json')); assert r['status'] != 'BLOCKED', r['findings']; print(r['status'], r['summary']['filesHashed'], r['summary']['findingsBySeverity'])"
+      - name: Run Isabella foundation-core and TPG/Native ML governance tests
+        env:
+          PYTHONPATH: isabella-foundation-core
+        run: python -m pytest isabella-foundation-core/tests -q
+      - name: Run Isabella Native ML reference core tests
+        run: python -m pytest isabella-native-ml -q
 
   msr-node:
     name: MSR node 0.3 Python tests (keys, BFT, HTTP transport)
@@ -176,7 +209,7 @@ jobs:
 
   tts-ledger:
     name: TTS hybrid ledger Python tests
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -201,7 +234,7 @@ jobs:
 
   postgres-migration-integration:
     name: PostgreSQL migration bootstrap and replay safety
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
@@ -243,7 +276,7 @@ jobs:
 
   edge-msr-f:
     name: MSR-F edge WAL C tests (strict warnings and sanitizers)
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -259,7 +292,7 @@ jobs:
 
   auth0-agent-skill:
     name: Pinned Auth0 Agent Skill install contract
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout

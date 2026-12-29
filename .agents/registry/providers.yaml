@@ -1,0 +1,197 @@
+schema_version: "1.0.0"
+registry:
+  name: tamv-genesis-provider-registry
+  governance: CROWN
+  evidence: BookPI
+shared_config_paths:
+  - AGENTS.md
+  - .mcp.json
+  - .coderabbit.yaml
+  - skills-lock.json
+  - .github/agents/tamv-genesis.agent.md
+  - .github/copilot-instructions.md
+  - .github/hooks
+providers:
+  - id: claude
+    display_name: Claude Code
+    owner: provider-native
+    migration_strategy: extract_common
+    mutable_in_phase_v: false
+    supports:
+      skills: true
+      hooks: true
+      mcp: true
+      instructions: true
+    config_paths:
+      - .claude/settings.json
+      - .claude/skills
+    adapter:
+      enabled: true
+      directory: .agents/adapters/claude
+      generated_files:
+        - adapter.json
+        - INSTRUCTIONS.md
+  - id: codex
+    display_name: Codex
+    owner: provider-native
+    migration_strategy: unify_instructions
+    mutable_in_phase_v: false
+    supports:
+      skills: false
+      hooks: true
+      mcp: true
+      instructions: true
+    config_paths:
+      - .codex/hooks.json
+    adapter:
+      enabled: true
+      directory: .agents/adapters/codex
+      generated_files:
+        - adapter.json
+        - INSTRUCTIONS.md
+  - id: cursor
+    display_name: Cursor
+    owner: provider-native
+    migration_strategy: centralize_policies
+    mutable_in_phase_v: false
+    supports:
+      skills: false
+      hooks: true
+      mcp: true
+      instructions: true
+    config_paths:
+      - .cursor/hooks.json
+      - .cursor/mcp.json
+    adapter:
+      enabled: true
+      directory: .agents/adapters/cursor
+      generated_files:
+        - adapter.json
+        - INSTRUCTIONS.md
+  - id: copilot
+    display_name: GitHub Copilot
+    owner: provider-native
+    migration_strategy: extract_common
+    mutable_in_phase_v: false
+    supports:
+      skills: false
+      hooks: true
+      mcp: false
+      instructions: true
+    config_paths:
+      - .github/copilot-instructions.md
+      - .github/agents
+    adapter:
+      enabled: true
+      directory: .agents/adapters/copilot
+      generated_files:
+        - adapter.json
+        - INSTRUCTIONS.md
+  - id: opencode
+    display_name: OpenCode
+    owner: provider-native
+    migration_strategy: preserve_executables
+    mutable_in_phase_v: false
+    supports:
+      skills: false
+      hooks: false
+      mcp: false
+      instructions: true
+      plugins: true
+    config_paths:
+      - .opencode/plugin
+    adapter:
+      enabled: true
+      directory: .agents/adapters/opencode
+      generated_files:
+        - adapter.json
+        - INSTRUCTIONS.md
+  - id: entire
+    display_name: Entire
+    owner: external-tool
+    migration_strategy: determine_dependencies
+    mutable_in_phase_v: false
+    supports:
+      hooks: true
+      instructions: false
+    config_paths:
+      - .entire/settings.json
+    adapter:
+      enabled: false
+      directory: null
+      generated_files: []
+      reason: "Configuración de checkpoints y telemetría gestionada por la herramienta; se audita sin generar adaptador."
+  - id: captain
+    display_name: Captain
+    owner: external-tool
+    migration_strategy: preserve_tests
+    mutable_in_phase_v: false
+    supports:
+      instructions: false
+    config_paths:
+      - .captain/config.yml
+    adapter:
+      enabled: false
+      directory: null
+      generated_files: []
+      reason: "Define la ejecución de pruebas del repositorio; no se reescribe."
+  - id: rwx
+    display_name: RWX CI
+    owner: external-tool
+    migration_strategy: preserve_ci
+    mutable_in_phase_v: false
+    supports:
+      instructions: false
+    config_paths:
+      - .rwx/ci.yml
+    adapter:
+      enabled: false
+      directory: null
+      generated_files: []
+      reason: "Pipeline de CI externo; sus referencias se auditan en el grafo de dependencias."
+  - id: depot
+    display_name: Depot
+    owner: external-tool
+    migration_strategy: preserve_automation
+    mutable_in_phase_v: false
+    supports:
+      instructions: false
+    config_paths:
+      - .depot/actions
+      - .depot/workflows
+    adapter:
+      enabled: false
+      directory: null
+      generated_files: []
+      reason: "Acciones y workflows de automatización; posibles espejos de .github sin eliminar."
+  - id: octopus
+    display_name: Octopus Deploy
+    owner: external-tool
+    migration_strategy: review_deploy_deps
+    mutable_in_phase_v: false
+    supports:
+      instructions: false
+    config_paths:
+      - .octopus/desarrollo-tamv-online-network
+    adapter:
+      enabled: false
+      directory: null
+      generated_files: []
+      reason: "Proceso y settings de despliegue; requiere revisión humana antes de cualquier cambio."
+  - id: custom
+    display_name: Adaptador genérico
+    owner: genesis
+    migration_strategy: extract_common
+    mutable_in_phase_v: false
+    supports:
+      skills: true
+      hooks: false
+      mcp: false
+      instructions: true
+    config_paths: []
+    adapter:
+      enabled: true
+      directory: .agents/adapters/custom
+      generated_files:
+        - adapter.json
+        - INSTRUCTIONS.md

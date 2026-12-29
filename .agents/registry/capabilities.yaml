@@ -1,0 +1,51 @@
+schema_version: "1.0.0"
+registry:
+  name: tamv-genesis-capability-registry
+  governance: CROWN
+  evidence: BookPI
+capabilities:
+  - id: reasoning
+    domain: reasoning
+    description: "Razonamiento estructurado sobre el contexto del repositorio y del problema."
+    risk: low
+    requires_permission: reasoning
+  - id: planning
+    domain: planning
+    description: "Descomposición de trabajo en pasos verificables antes de actuar."
+    risk: low
+    requires_permission: planning
+  - id: research
+    domain: research
+    description: "Búsqueda y contraste de información en fuentes del repositorio o autorizadas."
+    risk: low
+    requires_permission: research
+  - id: tool-orchestration
+    domain: tool-orchestration
+    description: "Coordinación de herramientas autorizadas durante una tarea."
+    risk: medium
+    requires_permission: tool-orchestration
+  - id: repository-inspection
+    domain: filesystem
+    description: "Lectura de archivos y estado del repositorio."
+    risk: low
+    requires_permission: filesystem_read
+  - id: repository-mutation
+    domain: filesystem
+    description: "Edición de archivos del repositorio dentro de un cambio revisable."
+    risk: medium
+    requires_permission: filesystem_write
+  - id: evidence-verification
+    domain: governance
+    description: "Comprobación de que afirmaciones se sostienen en evidencia real."
+    risk: low
+    requires_permission: null
+  - id: constitutional-validation
+    domain: governance
+    description: "Evaluación de registros y políticas contra los contratos de genesis/."
+    risk: medium
+    requires_permission: null
+  - id: migration-planning
+    domain: governance
+    description: "Proponer migraciones y su reversión; ejecutarlas requiere aprobación humana."
+    risk: high
+    requires_permission: null

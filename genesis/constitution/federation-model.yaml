@@ -1,0 +1,19 @@
+schema_version: "1.0.0"
+constitution: genesis/constitution/genesis-protocol-v4.md
+status: spec
+canonical_source: config/federations/registry.v2.json
+source_policy: read_only
+source_note: "Los códigos, nombres y responsables de F1-F7 viven en el registro canónico de federaciones; este modelo solo declara reglas de asignación y autoridad."
+rules:
+  agent_federation_must_exist_in_canonical_registry: true
+  agent_may_declare_single_federation: true
+  cross_federation_execution_requires_authorization: true
+  cross_federation_default: deny
+  authority_federations:
+    identity: F1
+    policy: F2
+    runtime: F3
+    knowledge: F4
+    cognitive: F5
+    network_economy: F6
+    applications: F7

@@ -1,0 +1,12 @@
+test_audit_report (tests.test_gov.GovTests.test_audit_report) ... ok
+test_crown_fail_closed (tests.test_gov.GovTests.test_crown_fail_closed) ... ok
+test_data_diversity (tests.test_gov.GovTests.test_data_diversity) ... ok
+test_forum_registration (tests.test_gov.GovTests.test_forum_registration) ... ok
+test_incident_report_and_pulse (tests.test_gov.GovTests.test_incident_report_and_pulse) ... ok
+test_spanish_and_alc (tests.test_gov.GovTests.test_spanish_and_alc) ... ok
+test_standards_gap (tests.test_gov.GovTests.test_standards_gap) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.048s
+
+OK

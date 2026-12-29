@@ -31,3 +31,21 @@ def test_schema_and_limits(feds):
     env=p.seal(feds["F3"],feds["F1"],b"x",1); env["extra"]=1
     with pytest.raises(ValueError,match="SCHEMA"): p.open_env(feds["F3"],feds["F1"],env,0)
     with pytest.raises(ValueError,match="PLAINTEXT_LIMIT"): p.seal(feds["F3"],feds["F1"],b"x"*(p.MAX_PLAINTEXT+1),2)
+
+
+def test_persistent_single_host_replay_store_is_used_after_authentication(feds, tmp_path):
+    from replay_store import SQLiteReplayStore
+    store = SQLiteReplayStore(tmp_path / "replay.sqlite3")
+    envelope = p.seal(feds["F3"], feds["F1"], b"single-host replay test", 41)
+    assert p.open_env(feds["F3"], feds["F1"], envelope, replay_store=store) == b"single-host replay test"
+    with pytest.raises(ValueError, match="FAIL_CLOSED:REPLAY"):
+        p.open_env(feds["F3"], feds["F1"], envelope, replay_store=store)
+    reopened = SQLiteReplayStore(tmp_path / "replay.sqlite3")
+    with pytest.raises(ValueError, match="FAIL_CLOSED:REPLAY"):
+        p.open_env(feds["F3"], feds["F1"], envelope, replay_store=reopened)
+
+def test_crypto_reference_never_runs_with_production_environment(feds, monkeypatch):
+    monkeypatch.setenv("TAMV_PQC_MODE", "test")
+    monkeypatch.setenv("NODE_ENV", "production")
+    with pytest.raises(RuntimeError, match="PQC_PRODUCTION_BACKEND_UNAVAILABLE"):
+        p.seal(feds["F3"], feds["F1"], b"must be denied", 51)

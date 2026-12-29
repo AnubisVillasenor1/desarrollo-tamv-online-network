@@ -47,6 +47,7 @@ import { kernelInputs, workflowInput } from "./kernel-input.ts";
 import { chatWithDeepSeek, chatWithModel, loadDeepSeekConfig, loadModelConfig } from "./model/index.ts";
 import { retrieveResearchContext } from "./research-corpus.ts";
 import { runIsabellaHypercorePreflight } from "./hypercore-bridge.ts";
+import { getIsabellaWiringStatus, orchestrateIsabella } from "./orchestrator.ts";
 import {
   LiteraryEngineError,
   assessClaimAgainstQuote,
@@ -436,6 +437,8 @@ export function isabellaManifest() {
       "GET /api/isabella/status (público, readiness local)",
       "GET /api/v1/capabilities (público, descubrimiento)",
       "POST latido/toy-run",
+      "GET wiring",
+      "POST orchestrate",
       "GET federation/map",
       "POST federation/assess",
       "POST nanolize/analyze",
@@ -1393,11 +1396,34 @@ export async function handleIsabellaRequest(
       }
     }
 
+    if (method === "GET" && route === "wiring") {
+      return json(200, { success: true, traceId, data: getIsabellaWiringStatus({ env, corpus, now: now() }) });
+    }
+
+    if (method === "POST" && route === "orchestrate") {
+      const body = await readBody(request);
+      if (!body.ok) return body.response;
+      if (!isRecord(body.value) || typeof body.value.message !== "string" || !body.value.message.trim()) {
+        return error(422, "INVALID_ORCHESTRATION_REQUEST");
+      }
+      const message = body.value.message.trim().slice(0, 4000);
+      const result = await orchestrateIsabella({
+        message,
+        purpose: typeof body.value.purpose === "string" ? body.value.purpose.slice(0, 160) : undefined,
+        
+      }, { env, corpus, now: now() });
+      return json(200, { success: true, traceId, data: result });
+    }
+
     return error(404, "ISABELLA_ROUTE_NOT_FOUND");
   } catch {
     return error(500, "ISABELLA_INTERNAL_ERROR");
   }
 }
+
+
+
+
 
 
 

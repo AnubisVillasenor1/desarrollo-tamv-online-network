@@ -1,0 +1,81 @@
+name: Architecture Drift (Genesis v4)
+
+on:
+  pull_request:
+    paths:
+      - "AGENTS.md"
+      - "genesis/**"
+      - ".agents/**"
+      - "scripts/agents/**"
+      - "tests/agent-governance*"
+      - ".claude/**"
+      - ".codex/**"
+      - ".cursor/**"
+      - ".opencode/**"
+      - ".entire/**"
+      - ".captain/**"
+      - ".rwx/**"
+      - ".depot/**"
+      - ".octopus/**"
+      - ".mcp.json"
+      - ".github/agents/**"
+      - ".github/copilot-instructions.md"
+      - ".github/hooks/**"
+      - "skills-lock.json"
+      - ".github/workflows/architecture-drift.yml"
+  push:
+    branches: [main]
+    paths:
+      - "AGENTS.md"
+      - "genesis/**"
+      - ".agents/**"
+      - "scripts/agents/**"
+      - "tests/agent-governance*"
+      - ".claude/**"
+      - ".codex/**"
+      - ".cursor/**"
+      - ".opencode/**"
+      - ".entire/**"
+      - ".captain/**"
+      - ".rwx/**"
+      - ".depot/**"
+      - ".octopus/**"
+      - ".mcp.json"
+      - ".github/agents/**"
+      - ".github/copilot-instructions.md"
+      - ".github/hooks/**"
+      - "skills-lock.json"
+      - ".github/workflows/architecture-drift.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: architecture-drift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    name: Detect configuration drift (audit only, no writes)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Check configuration inventory
+        run: node scripts/agents/inventory.mjs --check
+      - name: Check dependency graph
+        run: node scripts/agents/dependency-graph.mjs --check
+      - name: Check duplicate classification
+        run: node scripts/agents/detect-duplicates.mjs --check
+      - name: Check generated adapters
+        run: node scripts/agents/generate-adapters.mjs --check
+      - name: Check migration report
+        run: node scripts/agents/migration-report.mjs --check

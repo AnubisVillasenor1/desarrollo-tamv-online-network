@@ -726,6 +726,31 @@ export const orcidConnections = pgTable("orcid_connections", {
   index("orcid_connections_status_idx").on(table.status),
 ])
 
+export const zenodoOauthStates = pgTable("zenodo_oauth_states", {
+  stateHash: text("state_hash").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  expiresAt: timestamptz("expires_at").notNull(),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+}, (table) => [index("zenodo_oauth_states_expiry_idx").on(table.expiresAt)])
+
+export const zenodoConnections = pgTable("zenodo_connections", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  status: text("status").$type<"active" | "revoked">().notNull().default("active"),
+  scope: text("scope").notNull(),
+  accessTokenCiphertext: text("access_token_ciphertext"),
+  refreshTokenCiphertext: text("refresh_token_ciphertext"),
+  accessTokenExpiresAt: timestamptz("access_token_expires_at"),
+  encryptionKeyVersion: integer("encryption_key_version").notNull().default(1),
+  linkedAt: timestamptz("linked_at").notNull().defaultNow(),
+  revokedAt: timestamptz("revoked_at"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+  updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("zenodo_connections_active_user_uq").on(table.userId).where(sql`${table.status} = 'active'`),
+  index("zenodo_connections_user_created_idx").on(table.userId, table.createdAt),
+])
+
 /**
  * Trazabilidad de escrituras de obras en ORCID. El `put_code` es la única
  * referencia que permite actualizar o eliminar la misma obra sin duplicarla.

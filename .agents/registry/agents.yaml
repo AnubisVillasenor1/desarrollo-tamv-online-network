@@ -1,0 +1,65 @@
+schema_version: "1.0.0"
+registry:
+  name: tamv-genesis-agent-registry
+  governance: CROWN
+  evidence: BookPI
+# Los permisos efectivos requieren dominio `allow` en crown-policy.yaml y
+# pertenecer a permission_holders en authority-boundaries.yaml.
+defaults:
+  execution: deny
+  external_network: deny
+  filesystem_write: deny
+  production_deployment: deny
+  credential_access: deny
+agents:
+  - id: tamv-genesis
+    category: engineering-agent
+    federation: F2
+    status: declared
+    profile: .github/agents/tamv-genesis.agent.md
+    capabilities:
+      - reasoning
+      - planning
+      - research
+      - tool-orchestration
+      - repository-inspection
+      - repository-mutation
+      - constitutional-validation
+      - migration-planning
+    permissions:
+      filesystem_read: true
+      filesystem_write: true
+      external_network: false
+      production_deployment: false
+    governance:
+      policy: genesis/policies/crown-policy.yaml
+      human_approval_required: true
+    evidence:
+      enabled: true
+      integrity_algorithm: SHA-256
+      signature_algorithm: Ed25519
+    notes: "Perfil de ingeniería documentado en .github/agents/tamv-genesis.agent.md. No tiene autoridad de merge, deploy, cierre de issues ni cambio de políticas."
+  - id: isabella-genesis
+    category: cognitive-orchestrator
+    federation: F5
+    status: proposed
+    profile: services/isabella/RUNBOOK.md
+    capabilities:
+      - reasoning
+      - planning
+      - research
+      - tool-orchestration
+      - evidence-verification
+    permissions:
+      filesystem_read: true
+      filesystem_write: false
+      external_network: false
+      production_deployment: false
+    governance:
+      policy: genesis/policies/crown-policy.yaml
+      human_approval_required: true
+    evidence:
+      enabled: true
+      integrity_algorithm: SHA-256
+      signature_algorithm: Ed25519
+    notes: "Entrada propuesta sobre un servicio vendorizado y drift-gated (services/isabella). No demuestra que Isabella esté conectada a CROWN ni operativa."

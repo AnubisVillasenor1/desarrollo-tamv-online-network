@@ -1,0 +1,14 @@
+{
+  "schema": "tamv.pqc.federation-profiles.v1",
+  "status": "PROPOSED_NOT_WIRED",
+  "productionOperationsEnabled": false,
+  "profiles": [
+    {"id":"F1","name":"Identidad","kem":"X25519+ML-KEM-1024","signature":"Ed25519+ML-DSA-87; SLH-DSA for long-term receipts","requireKeyRegistry":true,"requireRevocation":true},
+    {"id":"F2","name":"Gobernanza","kem":"X25519+ML-KEM-1024","signature":"ML-DSA-87+Ed25519","requireHumanQuorum":true,"requireSeparateCustodians":true},
+    {"id":"F3","name":"Tesorería","kem":"X25519+ML-KEM-768/1024","signature":"ML-DSA-65/87+Ed25519","requireIdempotency":true},
+    {"id":"F4","name":"Cognición y agentes","kem":"X25519+ML-KEM-768","signature":"ML-DSA-65+Ed25519","isabellaMayAutoApply":false},
+    {"id":"F5","name":"Territorio e IoT","kem":"X25519+ML-KEM-768","signature":"batch checkpoints","requireHardwareBenchmark":true},
+    {"id":"F6","name":"Ciencia e IP","kem":"ML-KEM-768","signature":"SLH-DSA long-term receipts","requireHistoricalVerificationAfterRotation":true},
+    {"id":"F7","name":"Comercio y cultura","kem":"ML-KEM-768","signature":"ML-DSA-65+Ed25519 batched","requireOrderIdempotency":true}
+  ]
+}

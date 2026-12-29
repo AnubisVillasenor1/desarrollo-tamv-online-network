@@ -1,0 +1,741 @@
+{
+  "schema": "tamv-hcu-federation-simulation/v1",
+  "modelVersion": "tamv-hcu-federation-simulation-v1",
+  "status": "synthetic-provisional",
+  "source": "docs/architecture/federation-reconciliation.md §1; components/tamv-institutional-site.tsx, federationAreas",
+  "historicalSeedPath": "data/seed/hcu-graph.json",
+  "historicalSeedDomainCount": 6,
+  "noteEs": "Perfil de simulación separado para cubrir, uno a uno, los siete ámbitos canónicos TAMV. Cada dominio contiene tres átomos y las relaciones son hipótesis sintéticas para ejercitar el motor; los valores X/Y/Z no son mediciones, porcentajes reales, resultados observados ni parámetros calibrados. Todo átomo es provisional. Este archivo no se ha aplicado a la base de datos.",
+  "noteEn": "Separate simulation profile covering the seven canonical TAMV areas one-to-one. Each domain contains three atoms and relationships are synthetic hypotheses to exercise the engine; X/Y/Z values are not measurements, real percentages, observed results or calibrated parameters. Every atom is provisional. This file has not been applied to the database.",
+  "parameterSemantics": {
+    "influenceX": "Relative influence input on a model scale from 0 to 100; synthetic only.",
+    "riskY": "Relative risk input on a model scale from 0 to 100; synthetic only.",
+    "evidenceZ": "Synthetic evidence-input parameter on a model scale from 0 to 100; not an evidence-quality measurement.",
+    "edgeWeight": "Hypothetical coupling input from 0 to 1; not an empirically estimated coefficient."
+  },
+  "domains": [
+    {
+      "id": "hcu-fed-identity-trust",
+      "federationCode": "F1",
+      "nameEs": "Identidad y confianza",
+      "nameEn": "Identity and trust",
+      "descriptionEs": "Identidad, credenciales, recuperación y procedencia verificables. El perfil no afirma que exista una identidad federada única en producción.",
+      "descriptionEn": "Identity, credentials, recovery and verifiable provenance. This profile does not claim that a unified federated identity is running in production.",
+      "sortOrder": 1
+    },
+    {
+      "id": "hcu-fed-knowledge-research",
+      "federationCode": "F2",
+      "nameEs": "Conocimiento e investigación",
+      "nameEn": "Knowledge and research",
+      "descriptionEs": "Fuentes, reproducibilidad, linaje y circulación responsable de evidencia.",
+      "descriptionEn": "Sources, reproducibility, lineage and responsible circulation of evidence.",
+      "sortOrder": 2
+    },
+    {
+      "id": "hcu-fed-governance-accountability",
+      "federationCode": "F3",
+      "nameEs": "Gobernanza y responsabilidad",
+      "nameEn": "Governance and accountability",
+      "descriptionEs": "Políticas, auditoría, rendición de cuentas y mecanismos de revisión/apelación.",
+      "descriptionEn": "Policies, auditability, accountability and review/appeal mechanisms.",
+      "sortOrder": 3
+    },
+    {
+      "id": "hcu-fed-artificial-intelligence",
+      "federationCode": "F4",
+      "nameEs": "Inteligencia artificial",
+      "nameEn": "Artificial intelligence",
+      "descriptionEs": "Runtime de modelos, evaluación de riesgos y supervisión humana como capacidades diferenciadas.",
+      "descriptionEn": "Model runtime, risk evaluation and human oversight as distinct capabilities.",
+      "sortOrder": 4
+    },
+    {
+      "id": "hcu-fed-learning-academia",
+      "federationCode": "F5",
+      "nameEs": "Aprendizaje y academia",
+      "nameEn": "Learning and academia",
+      "descriptionEs": "Rutas de aprendizaje, evaluación de competencias y materiales formativos.",
+      "descriptionEn": "Learning pathways, competency assessment and educational materials.",
+      "sortOrder": 5
+    },
+    {
+      "id": "hcu-fed-economy-participation",
+      "federationCode": "F6",
+      "nameEs": "Economía y participación",
+      "nameEn": "Economy and participation",
+      "descriptionEs": "Participación económica, distribución trazable de valor y sostenibilidad de aportaciones. Este es el dominio que faltaba como modelo simulado cuantificado.",
+      "descriptionEn": "Economic participation, traceable value distribution and contribution sustainability. This is the domain previously missing as a quantified simulation model.",
+      "sortOrder": 6
+    },
+    {
+      "id": "hcu-fed-place-community",
+      "federationCode": "F7",
+      "nameEs": "Territorio y comunidad",
+      "nameEn": "Place and community",
+      "descriptionEs": "Datos territoriales y patrimoniales, redes comunitarias y observación espacial; no presupone sensores ni un gemelo digital conectado.",
+      "descriptionEn": "Territorial and heritage data, community networks and spatial observation; does not presume connected sensors or a live digital twin.",
+      "sortOrder": 7
+    }
+  ],
+  "atoms": [
+    {
+      "id": "fed-id-verifiable-credentials",
+      "domainId": "hcu-fed-identity-trust",
+      "nameEs": "Credenciales verificables",
+      "nameEn": "Verifiable credentials",
+      "descriptionEs": "Supuesto sintético sobre emisión, presentación y validación de credenciales.",
+      "descriptionEn": "Synthetic assumption about credential issuance, presentation and validation.",
+      "influenceX": 64,
+      "riskY": 35,
+      "evidenceZ": 20,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-id-identity-recovery",
+      "domainId": "hcu-fed-identity-trust",
+      "nameEs": "Recuperación y continuidad de identidad",
+      "nameEn": "Identity recovery and continuity",
+      "descriptionEs": "Supuesto sintético sobre recuperación segura y continuidad del identificador.",
+      "descriptionEn": "Synthetic assumption about secure recovery and identifier continuity.",
+      "influenceX": 52,
+      "riskY": 48,
+      "evidenceZ": 18,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-id-provenance-reputation",
+      "domainId": "hcu-fed-identity-trust",
+      "nameEs": "Procedencia y reputación",
+      "nameEn": "Provenance and reputation",
+      "descriptionEs": "Supuesto sintético sobre trazabilidad de la procedencia y contexto reputacional.",
+      "descriptionEn": "Synthetic assumption about provenance traceability and reputational context.",
+      "influenceX": 70,
+      "riskY": 42,
+      "evidenceZ": 22,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-knowledge-source-registry",
+      "domainId": "hcu-fed-knowledge-research",
+      "nameEs": "Catálogo de fuentes",
+      "nameEn": "Source registry",
+      "descriptionEs": "Supuesto sintético sobre registro, clasificación y localización de fuentes.",
+      "descriptionEn": "Synthetic assumption about source registration, classification and discovery.",
+      "influenceX": 78,
+      "riskY": 32,
+      "evidenceZ": 28,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-knowledge-data-lineage",
+      "domainId": "hcu-fed-knowledge-research",
+      "nameEs": "Linaje de datos",
+      "nameEn": "Data lineage",
+      "descriptionEs": "Supuesto sintético sobre historial de cambios y relaciones entre artefactos.",
+      "descriptionEn": "Synthetic assumption about change history and relationships between artifacts.",
+      "influenceX": 68,
+      "riskY": 36,
+      "evidenceZ": 25,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-knowledge-reproducibility",
+      "domainId": "hcu-fed-knowledge-research",
+      "nameEs": "Reproducibilidad",
+      "nameEn": "Reproducibility",
+      "descriptionEs": "Supuesto sintético sobre posibilidad de repetir un análisis con insumos registrados.",
+      "descriptionEn": "Synthetic assumption about repeating an analysis from recorded inputs.",
+      "influenceX": 71,
+      "riskY": 28,
+      "evidenceZ": 25,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-gov-policy-application",
+      "domainId": "hcu-fed-governance-accountability",
+      "nameEs": "Aplicación de políticas",
+      "nameEn": "Policy application",
+      "descriptionEs": "Supuesto sintético sobre consistencia al aplicar reglas y límites declarados.",
+      "descriptionEn": "Synthetic assumption about consistent application of declared rules and limits.",
+      "influenceX": 72,
+      "riskY": 52,
+      "evidenceZ": 24,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-gov-auditability",
+      "domainId": "hcu-fed-governance-accountability",
+      "nameEs": "Auditabilidad y rendición de cuentas",
+      "nameEn": "Auditability and accountability",
+      "descriptionEs": "Supuesto sintético sobre evidencia de decisiones, responsables y revisiones.",
+      "descriptionEn": "Synthetic assumption about decision evidence, accountable actors and reviews.",
+      "influenceX": 75,
+      "riskY": 35,
+      "evidenceZ": 26,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-gov-review-appeals",
+      "domainId": "hcu-fed-governance-accountability",
+      "nameEs": "Revisión y apelación",
+      "nameEn": "Review and appeals",
+      "descriptionEs": "Supuesto sintético sobre revisión humana y posibilidad de impugnar decisiones.",
+      "descriptionEn": "Synthetic assumption about human review and the ability to appeal decisions.",
+      "influenceX": 55,
+      "riskY": 40,
+      "evidenceZ": 18,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-ai-model-runtime",
+      "domainId": "hcu-fed-artificial-intelligence",
+      "nameEs": "Runtime de modelos",
+      "nameEn": "Model runtime",
+      "descriptionEs": "Supuesto sintético sobre disponibilidad controlada de inferencia y orquestación.",
+      "descriptionEn": "Synthetic assumption about controlled inference availability and orchestration.",
+      "influenceX": 82,
+      "riskY": 60,
+      "evidenceZ": 23,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-ai-risk-evaluation",
+      "domainId": "hcu-fed-artificial-intelligence",
+      "nameEs": "Evaluación de riesgos de IA",
+      "nameEn": "AI risk evaluation",
+      "descriptionEs": "Supuesto sintético sobre evaluación antes y después de ejecutar tareas.",
+      "descriptionEn": "Synthetic assumption about evaluating risk before and after task execution.",
+      "influenceX": 76,
+      "riskY": 68,
+      "evidenceZ": 22,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-ai-human-oversight",
+      "domainId": "hcu-fed-artificial-intelligence",
+      "nameEs": "Supervisión humana",
+      "nameEn": "Human oversight",
+      "descriptionEs": "Supuesto sintético sobre revisión, interrupción y escalamiento a una persona.",
+      "descriptionEn": "Synthetic assumption about review, interruption and escalation to a person.",
+      "influenceX": 69,
+      "riskY": 38,
+      "evidenceZ": 22,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-learning-pathways",
+      "domainId": "hcu-fed-learning-academia",
+      "nameEs": "Itinerarios de aprendizaje",
+      "nameEn": "Learning pathways",
+      "descriptionEs": "Supuesto sintético sobre progresión entre niveles de aprendizaje.",
+      "descriptionEn": "Synthetic assumption about progression between learning levels.",
+      "influenceX": 58,
+      "riskY": 28,
+      "evidenceZ": 18,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-learning-competencies",
+      "domainId": "hcu-fed-learning-academia",
+      "nameEs": "Evaluación de competencias",
+      "nameEn": "Competency assessment",
+      "descriptionEs": "Supuesto sintético sobre evaluación explícita y verificable de competencias.",
+      "descriptionEn": "Synthetic assumption about explicit and reviewable competency assessment.",
+      "influenceX": 54,
+      "riskY": 33,
+      "evidenceZ": 18,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-learning-open-materials",
+      "domainId": "hcu-fed-learning-academia",
+      "nameEs": "Materiales formativos abiertos",
+      "nameEn": "Open educational materials",
+      "descriptionEs": "Supuesto sintético sobre acceso, atribución y reutilización de materiales.",
+      "descriptionEn": "Synthetic assumption about access, attribution and reuse of materials.",
+      "influenceX": 49,
+      "riskY": 25,
+      "evidenceZ": 20,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-economy-participation-channels",
+      "domainId": "hcu-fed-economy-participation",
+      "nameEs": "Canales de participación económica",
+      "nameEn": "Economic participation channels",
+      "descriptionEs": "Supuesto sintético sobre acceso a propuestas, membresías y oportunidades de participación.",
+      "descriptionEn": "Synthetic assumption about access to proposals, memberships and participation opportunities.",
+      "influenceX": 63,
+      "riskY": 42,
+      "evidenceZ": 15,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-economy-value-distribution",
+      "domainId": "hcu-fed-economy-participation",
+      "nameEs": "Distribución trazable de valor",
+      "nameEn": "Traceable value distribution",
+      "descriptionEs": "Supuesto sintético sobre reglas explícitas para distribuir aportaciones y beneficios.",
+      "descriptionEn": "Synthetic assumption about explicit rules for distributing contributions and benefits.",
+      "influenceX": 66,
+      "riskY": 54,
+      "evidenceZ": 15,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-economy-contribution-sustainability",
+      "domainId": "hcu-fed-economy-participation",
+      "nameEs": "Sostenibilidad de aportaciones",
+      "nameEn": "Contribution sustainability",
+      "descriptionEs": "Supuesto sintético sobre continuidad de aportaciones sin presumir transacciones reales.",
+      "descriptionEn": "Synthetic assumption about contribution continuity without presuming real transactions.",
+      "influenceX": 58,
+      "riskY": 49,
+      "evidenceZ": 15,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-place-territorial-data",
+      "domainId": "hcu-fed-place-community",
+      "nameEs": "Datos territoriales y patrimoniales",
+      "nameEn": "Territorial and heritage data",
+      "descriptionEs": "Supuesto sintético sobre organización de datos geográficos y de patrimonio local.",
+      "descriptionEn": "Synthetic assumption about organizing geographic and local heritage data.",
+      "influenceX": 62,
+      "riskY": 38,
+      "evidenceZ": 20,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-place-community-networks",
+      "domainId": "hcu-fed-place-community",
+      "nameEs": "Redes comunitarias",
+      "nameEn": "Community networks",
+      "descriptionEs": "Supuesto sintético sobre relaciones entre personas, organizaciones y proyectos locales.",
+      "descriptionEn": "Synthetic assumption about relationships among people, organizations and local projects.",
+      "influenceX": 57,
+      "riskY": 35,
+      "evidenceZ": 20,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    },
+    {
+      "id": "fed-place-spatial-observation",
+      "domainId": "hcu-fed-place-community",
+      "nameEs": "Observación espacial",
+      "nameEn": "Spatial observation",
+      "descriptionEs": "Supuesto sintético sobre observación territorial; no representa telemetría activa.",
+      "descriptionEn": "Synthetic assumption about territorial observation; does not represent active telemetry.",
+      "influenceX": 69,
+      "riskY": 44,
+      "evidenceZ": 15,
+      "isProvisional": true,
+      "isQuarantined": false,
+      "tri": null,
+      "roleCode": null
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "fed-edge-01",
+      "sourceAtomIds": [
+        "fed-id-verifiable-credentials"
+      ],
+      "targetAtomIds": [
+        "fed-id-provenance-reputation"
+      ],
+      "weight": 0.26,
+      "sign": 1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 01: Las credenciales contribuyen a la procedencia declarada.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-02",
+      "sourceAtomIds": [
+        "fed-id-provenance-reputation"
+      ],
+      "targetAtomIds": [
+        "fed-id-identity-recovery"
+      ],
+      "weight": 0.2,
+      "sign": 1,
+      "delayYears": 2,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 02: La procedencia puede incidir en supuestos de recuperación.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-03",
+      "sourceAtomIds": [
+        "fed-knowledge-source-registry"
+      ],
+      "targetAtomIds": [
+        "fed-knowledge-data-lineage"
+      ],
+      "weight": 0.28,
+      "sign": 1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 03: El registro alimenta el linaje de datos.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-04",
+      "sourceAtomIds": [
+        "fed-knowledge-data-lineage"
+      ],
+      "targetAtomIds": [
+        "fed-knowledge-reproducibility"
+      ],
+      "weight": 0.3,
+      "sign": 1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 04: El linaje facilita repetir análisis.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-05",
+      "sourceAtomIds": [
+        "fed-gov-policy-application"
+      ],
+      "targetAtomIds": [
+        "fed-gov-auditability"
+      ],
+      "weight": 0.28,
+      "sign": 1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 05: La aplicación de políticas genera eventos revisables.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-06",
+      "sourceAtomIds": [
+        "fed-gov-auditability"
+      ],
+      "targetAtomIds": [
+        "fed-gov-review-appeals"
+      ],
+      "weight": 0.23,
+      "sign": 1,
+      "delayYears": 2,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 06: La auditoría puede aportar insumos a una revisión.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-07",
+      "sourceAtomIds": [
+        "fed-ai-model-runtime"
+      ],
+      "targetAtomIds": [
+        "fed-ai-risk-evaluation"
+      ],
+      "weight": 0.31,
+      "sign": 1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 07: El uso de modelos activa evaluación de riesgos como hipótesis.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-08",
+      "sourceAtomIds": [
+        "fed-ai-risk-evaluation"
+      ],
+      "targetAtomIds": [
+        "fed-ai-model-runtime"
+      ],
+      "weight": 0.24,
+      "sign": -1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 08: La evaluación de riesgo puede restringir el uso del runtime.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-09",
+      "sourceAtomIds": [
+        "fed-learning-pathways"
+      ],
+      "targetAtomIds": [
+        "fed-learning-competencies"
+      ],
+      "weight": 0.27,
+      "sign": 1,
+      "delayYears": 2,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 09: Los itinerarios pueden preceder a una evaluación de competencias.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-10",
+      "sourceAtomIds": [
+        "fed-learning-open-materials"
+      ],
+      "targetAtomIds": [
+        "fed-learning-pathways"
+      ],
+      "weight": 0.21,
+      "sign": 1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 10: Los materiales pueden alimentar itinerarios.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-11",
+      "sourceAtomIds": [
+        "fed-economy-participation-channels"
+      ],
+      "targetAtomIds": [
+        "fed-economy-value-distribution"
+      ],
+      "weight": 0.25,
+      "sign": 1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 11: La participación se conecta con reglas de distribución de valor.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-12",
+      "sourceAtomIds": [
+        "fed-economy-value-distribution"
+      ],
+      "targetAtomIds": [
+        "fed-economy-contribution-sustainability"
+      ],
+      "weight": 0.22,
+      "sign": 1,
+      "delayYears": 2,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 12: La distribución puede afectar la continuidad de las aportaciones.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-13",
+      "sourceAtomIds": [
+        "fed-place-territorial-data"
+      ],
+      "targetAtomIds": [
+        "fed-place-community-networks"
+      ],
+      "weight": 0.24,
+      "sign": 1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 13: Los datos territoriales pueden contextualizar redes locales.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-14",
+      "sourceAtomIds": [
+        "fed-place-community-networks"
+      ],
+      "targetAtomIds": [
+        "fed-place-spatial-observation"
+      ],
+      "weight": 0.2,
+      "sign": 1,
+      "delayYears": 2,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 14: Las redes comunitarias pueden orientar observación territorial.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-15",
+      "sourceAtomIds": [
+        "fed-id-provenance-reputation"
+      ],
+      "targetAtomIds": [
+        "fed-knowledge-source-registry"
+      ],
+      "weight": 0.22,
+      "sign": 1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 15: La procedencia de identidad puede referenciarse en catálogos de fuentes.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-16",
+      "sourceAtomIds": [
+        "fed-knowledge-reproducibility"
+      ],
+      "targetAtomIds": [
+        "fed-gov-auditability"
+      ],
+      "weight": 0.23,
+      "sign": 1,
+      "delayYears": 2,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 16: La reproducibilidad puede apoyar la auditoría.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-17",
+      "sourceAtomIds": [
+        "fed-gov-policy-application"
+      ],
+      "targetAtomIds": [
+        "fed-ai-risk-evaluation"
+      ],
+      "weight": 0.25,
+      "sign": 1,
+      "delayYears": 1,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 17: Las políticas pueden determinar controles de evaluación de IA.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-18",
+      "sourceAtomIds": [
+        "fed-ai-human-oversight"
+      ],
+      "targetAtomIds": [
+        "fed-learning-competencies"
+      ],
+      "weight": 0.18,
+      "sign": 1,
+      "delayYears": 2,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 18: La supervisión puede alimentar aprendizaje sobre competencias.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-19",
+      "sourceAtomIds": [
+        "fed-learning-pathways"
+      ],
+      "targetAtomIds": [
+        "fed-economy-participation-channels"
+      ],
+      "weight": 0.2,
+      "sign": 1,
+      "delayYears": 2,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 19: El aprendizaje puede conectarse con canales de participación.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-20",
+      "sourceAtomIds": [
+        "fed-economy-contribution-sustainability"
+      ],
+      "targetAtomIds": [
+        "fed-place-community-networks"
+      ],
+      "weight": 0.19,
+      "sign": 1,
+      "delayYears": 2,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 20: La sostenibilidad de aportaciones puede afectar la continuidad comunitaria.",
+      "sourceUrl": null
+    },
+    {
+      "id": "fed-edge-21",
+      "sourceAtomIds": [
+        "fed-place-spatial-observation"
+      ],
+      "targetAtomIds": [
+        "fed-id-identity-recovery"
+      ],
+      "weight": 0.16,
+      "sign": 1,
+      "delayYears": 3,
+      "tqafLevel": null,
+      "evidenceStatus": "synthetic-hypothesis",
+      "sourceTitle": "Hipótesis de simulación 21: La observación territorial puede aportar contexto, sin probar identidad.",
+      "sourceUrl": null
+    }
+  ],
+  "scenarioFactors": {
+    "baseline": 1,
+    "conservative": 0.75,
+    "collaborative": 1.1
+  }
+}

@@ -56,11 +56,20 @@ test("Stripe remains partial when a key exists but webhook or explicit billing m
 
 test("public metadata search is not described as provider write or webhook access", () => {
   const registry = buildIntegrationRegistry({});
-  for (const id of ["zenodo", "figshare"]) {
-    const item = registry.find((entry) => entry.id === id);
-    assert.equal(item?.state, "available");
-    assert.match(item?.detail ?? "", /No se declara webhook|no confirma acceso/i);
-  }
+  const figshare = registry.find((entry) => entry.id === "figshare");
+  assert.equal(figshare?.state, "available");
+  assert.match(figshare?.detail ?? "", /no confirma acceso/i);
+  const zenodo = registry.find((entry) => entry.id === "zenodo");
+  assert.equal(zenodo?.state, "pending");
+  assert.match(zenodo?.detail ?? "", /no sube archivos/i);
+  assert.match(zenodo?.detail ?? "", /no confirma una revocación remota/i);
+  const linked = buildIntegrationRegistry({
+    ZENODO_CLIENT_ID: "client-id",
+    ZENODO_CLIENT_SECRET: "client-secret",
+    ZENODO_REDIRECT_URI: "https://example.test/api/v1/zenodo/oauth/callback",
+    ZENODO_TOKEN_ENCRYPTION_KEY: "k".repeat(64),
+  }).find((entry) => entry.id === "zenodo");
+  assert.equal(linked?.state, "configured");
 });
 
 test("integration hub is authenticated and documents honest state semantics", () => {

@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tamv.online/schemas/research/claim-ledger-entry.schema.json",
+  "title": "TAMV Research Claim Ledger Entry",
+  "description": "Versioned, provenance-aware claim. Hash integrity does not establish truth or production status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "claimId",
+    "claim",
+    "language",
+    "status",
+    "sources",
+    "contraryEvidence",
+    "review",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "tamv.claim-ledger.entry.v1"
+    },
+    "claimId": {
+      "type": "string",
+      "pattern": "^claim:[a-z0-9][a-z0-9._:-]{2,180}$"
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 35
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "specified",
+        "implemented",
+        "tested",
+        "observed_in_production",
+        "independently_evaluated",
+        "rejected",
+        "needs_review"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "contraryEvidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "owner": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewState",
+        "reviewedAt",
+        "method"
+      ],
+      "properties": {
+        "reviewState": {
+          "enum": [
+            "unreviewed",
+            "in_review",
+            "reviewed",
+            "independent_review"
+          ]
+        },
+        "reviewedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "implementation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit",
+        "artifact",
+        "testEvidence"
+      ],
+      "properties": {
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[0-9a-f]{7,64})?$"
+        },
+        "artifact": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "testEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "licenseStatus": {
+      "enum": [
+        "verified",
+        "declared_unverified",
+        "unknown",
+        "not_applicable"
+      ]
+    },
+    "privacyStatus": {
+      "enum": [
+        "reviewed",
+        "pending",
+        "restricted",
+        "not_applicable"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "sourceType",
+        "locator",
+        "passage",
+        "relationship",
+        "verification"
+      ],
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "sourceType": {
+          "enum": [
+            "paper",
+            "repository",
+            "file",
+            "commit",
+            "test",
+            "deployment",
+            "dataset",
+            "interview",
+            "other"
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "passage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "relationship": {
+          "enum": [
+            "supports",
+            "contradicts",
+            "contextualizes",
+            "reports"
+          ]
+        },
+        "verification": {
+          "enum": [
+            "unverified",
+            "metadata_checked",
+            "passage_checked",
+            "independently_verified"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[0-9a-f]{64})?$"
+        },
+        "licenseStatus": {
+          "enum": [
+            "verified",
+            "declared_unverified",
+            "unknown",
+            "not_applicable"
+          ]
+        }
+      }
+    }
+  }
+}

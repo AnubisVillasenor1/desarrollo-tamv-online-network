@@ -19,7 +19,7 @@
 
 ## Controles añadidos en la rama
 
-- El endpoint `POST /api/v1/toip/verify` consume el cuerpo con `readLimitedText` antes de parsear JSON; el límite se aplica al cuerpo completo, no solamente al campo `content`.
+- El endpoint `POST /api/v1/toip/v0_3/verify` consume el cuerpo con `readLimitedText` antes de parsear JSON; el límite se aplica al cuerpo completo, no solamente al campo `content`.
 - La genealogía valida el envelope criptográfico de cada registro, además de comprobar padres, digests y ciclos.
 - Una evaluación semántica distinta de `not_assessed` requiere evaluador y al menos una referencia de evidencia.
 - La evaluación semántica separada firma el resultado con una clave Ed25519 distinta y liga el sujeto/contenido por digest; no certifica por sí misma la independencia institucional ni la identidad real del evaluador.

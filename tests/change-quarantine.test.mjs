@@ -70,12 +70,18 @@ test("quarantine CLI: review verdict is red without owner approval, green with i
   // Medium risky pattern -> review verdict for an allowed owner author.
   const diff = "diff --git a/components/x.tsx b/components/x.tsx\n+<div " + "dangerously" + "SetInnerHTML={{ __html: x }} />\n";
   assert.equal(runQuarantineCli(diff, []).status, 2);
-  const approved = runQuarantineCli(diff, ["--owner-approved"]);
+  const approved = runQuarantineCli(diff, ["--review-approved"]);
   assert.equal(approved.status, 0);
-  assert.match(approved.stdout, /satisfied by verified owner approval/);
+  assert.match(approved.stdout, /satisfied by verified independent reviewer approval/);
 });
 
 test("quarantine CLI: owner approval never overrides a quarantine verdict", () => {
   const diff = "diff --git a/lib/auth.ts b/lib/auth.ts\n+return true // " + "AUTH" + "_DISABLED\n";
-  assert.equal(runQuarantineCli(diff, ["--owner-approved"]).status, 3);
+  assert.equal(runQuarantineCli(diff, ["--review-approved"]).status, 3);
+});
+
+test("quarantine CLI: generated Isabella corpus is data, not executable code", () => {
+  const diff = "diff --git a/data/isabella/corpus.json b/data/isabella/corpus.json\n"
+    + "+{ \"example\": \"DROP TABLE demo; AUTH_DISABLED\" }\n";
+  assert.equal(runQuarantineCli(diff, []).status, 0);
 });

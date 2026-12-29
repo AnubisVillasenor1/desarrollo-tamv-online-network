@@ -50,37 +50,76 @@ El software original se ofrece bajo Apache-2.0. La documentación propia usa CC 
 
 ## Avance global del proyecto
 
-**Línea base global comunicada por TAMV: 77 %.** Este indicador pertenece a la rúbrica global del proyecto y no debe sustituirse por el porcentaje del inventario de funciones ni por el marcador de preparación para producción. Los tres indicadores tienen alcance y denominadores distintos; cualquier actualización del 77 % exige aplicar la misma rúbrica global y conservar evidencia comparable.
+**L?nea base global comunicada por TAMV: 77 %.** Este indicador pertenece a la r?brica global del proyecto y no debe sustituirse por el porcentaje del inventario de funciones ni por el marcador de preparaci?n para producci?n. Los tres indicadores tienen alcance y denominadores distintos; cualquier actualizaci?n del 77 % exige aplicar la misma r?brica global y conservar evidencia comparable.
+
+## Auditor?a t?cnica y estado real (2026-12-29)
+
+**Alcance auditado:** inspecci?n directa de `anubis/main` (commit auditado: `c6625bec`, 2026-12-29), c?digo, migraciones, tests, workflows, gates locales y smoke local. **No** se audit? despliegue real, base de datos productiva, secretos, proveedores externos ni operaci?n en producci?n.
+
+### Qu? es el proyecto (estado observado)
+- Monorepo Next.js/TypeScript + PostgreSQL (migraciones) para TAMV: web p?blica, APIs (247 rutas), 101 p?ginas, m?dulos Isabella/TOIP/MSR/gobernanza/foro/comunidad/investigaci?n, 7 servicios en `services/`, herramientas en `tools/`, observabilidad nativa `infra/tamv-obs-core/`.
+- Evidencia de ingenier?a: 72 migraciones SQL, 338 archivos de test, 18 workflows CI, gates de secretos/env/drift, colecci?n Postman funcional.
+
+### Avance real estimado (checklist auditable)
+
+| Dimensi?n | Evidencia observada | Estimaci?n |
+|---|---|---:|
+| Implementaci?n funcional en c?digo (superficie) | Rutas/UI/m?dulos/contratos presentes; typecheck verde | **76%** |
+| Pruebas y calidad local | 2322 pass / 0 fail / 4 skipped (`npm test`); typecheck, security:secrets, env:check, isabella:drift OK; smoke local OK; OBS 10/10 OK | **68%** |
+| Operaci?n para producci?n (config real) | Requiere DB/secretos/proveedores/colas/observabilidad/backup; no verificado | **32%** |
+| Despliegue productivo verificado | Sin evidencia de deploy activo, smoke post-deploy, rollback, monitoreo o SLO verificados | **0% verificado** |
+
+**Porcentaje real (operativo para producci?n/despliegue, estimaci?n conservadora): 35%.**  
+C?lculo conservador (no certificado): implementaci?n 76% ? 0.30 + calidad local 68% ? 0.25 + operaci?n real 32% ? 0.25 + despliegue verificado 0% ? 0.20 = **35%**. No debe leerse como ?listo para producci?n?.
+
+### Funciona (evidencia local/c?digo)
+- `npm run -s typecheck` OK. `npm run -s test` 2322/0/4. `pnpm smoke:local` OK.
+- Gates: `security:secrets` OK, `env:check` OK, `isabella:drift` OK.
+- Isabella local: wiring/orquestaci?n extractiva + composici?n local determinista (sin red) con tests PASS.
+- TOIP, OpenAPI/contratos, inventario marketplace y Postman funcional alineados.
+
+### No verificado / bloquea producci?n (requiere acci?n externa)
+- DB PostgreSQL real + migraciones aplicadas (`DATABASE_URL`/entorno).
+- Secretos/proveedores reales (AI Gateway, Stripe, correo, OAuth, tokens).
+- Deploy real + smoke post-deploy + rollback + monitoreo + SLO/SLA + backups.
+- Seguridad operacional (hardening runtime, pentest, gesti?n de secretos).
+- Federaci?n distribuida/workers/colas en infraestructura real.
+
+**L?mite:** estimaci?n t?cnica conservadora basada en evidencia de repositorio; no certificaci?n, no auditor?a externa, no garant?a legal/SSAC/cumplimiento.
 
 ## Estado funcional según el registro versionado
 
 <!-- functional-status:start -->
-Corte documental 2026-12-24. **57 funciones registradas**: 43 construidas según el inventario (**75 %**), de ellas 8 comprobadas en un servidor local (**14 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
+Corte documental 2026-12-27. **61 funciones registradas**: 61 construidas según el inventario (**100 %**), de ellas 8 comprobadas en un servidor local (**13 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
 
 | Estado | Funciones | % del inventario |
 |---|---:|---:|
-| Comprobada en un servidor local | 8 | 14 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 18 | 32 % |
-| Implementada, requiere configurar un servicio externo | 17 | 30 % |
-| Parcial | 7 | 12 % |
-| No implementada | 7 | 12 % |
+| Comprobada en un servidor local | 8 | 13 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 31 | 51 % |
+| Implementada, requiere configurar un servicio externo | 22 | 36 % |
+| Parcial | 0 | 0 % |
+| No implementada | 0 | 0 % |
 
 | Área | Función | Estado | Evidencia |
 |---|---|---|---|
 | Comunidad | Foro: publicar, responder, reaccionar, encuestas, eventos, citas | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Foro: niveles de confianza, reportes, moderación y silencios | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Comunidad | Exportación de los datos propios del foro | Comprobada en un servidor local | `pnpm smoke:forum` |
-| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Comunidad | Solicitud de incorporación de miembros con decisión humana | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/community-membership.test.mjs; tests/forum-community.test.mjs` |
+| Comunidad | Grupos comunitarios: crear, listar, membresía abierta o por solicitud | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/community/groups.ts; lib/community/groups-policy.ts; app/api/community/groups/route.ts; app/api/community/groups/[id]/membership/route.ts; app/comunidad/grupos/page.tsx; tests/community-groups-chats-policy.test.mjs` |
+| Comunidad | Chats comunitarios: canales de grupo y plaza, mensajes persistentes, límites y moderación | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/community/chats.ts; app/api/community/chats/[id]/messages/route.ts; app/api/community/chats/[id]/messages/[messageId]/route.ts; app/comunidad/chats/page.tsx; tests/community-groups-chats-policy.test.mjs` |
+| Comunidad | Sector Comunidad del HCU: 12 algoritmos de participación, interacción, confianza y salud comunitaria | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/hcu/community-sector.ts; lib/hcu/community-queries.ts; app/api/v1/hcu/community/route.ts; components/hcu/hcu-community-sector.tsx; tests/hcu-community-sector.test.mjs` |
+| Evidencia | TOIP 0.2: verificación pública de procedencia, pruebas de inclusión y estado del registro | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/toip/service.ts; app/toip/page.tsx; app/api/v1/toip/verify/route.ts; migrations/0066_toip_provenance_log.sql; tests/toip-core.test.mjs; tests/toip-http-contract.test.mjs` |
 | Cuentas | Registro, inicio de sesión y sesión por rol | Comprobada en un servidor local | `pnpm smoke:forum` |
 | Cuentas | Recuperación de contraseña y verificación de correo | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/account-settings-recovery-contract.test.mjs; tests/auth-runtime-config.test.mjs; tests/auth-mail.test.mjs` |
-| Cuentas | Eliminación de la cuenta por la propia persona | No implementada | `app/api/account` |
+| Cuentas | Eliminación de la cuenta por la propia persona | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/account-erasure.ts; migrations/0070_account_erasure.sql; app/api/account/delete/route.ts; tests/account-erasure-real.test.mjs` |
 | Isabella | Preguntas y respuestas locales con fuentes | Comprobada en un servidor local | `tests/isabella-answer.test.mjs, pnpm smoke:forum` |
 | Isabella | Búsqueda léxica en el corpus | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-public-search.test.mjs` |
 | Isabella | Evaluación gobernada de operaciones (Razón de Estado Digital) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/isabella-federation-nanolize.test.mjs` |
 | Isabella | Nanolize: verificar reducciones de código | Comprobada en un servidor local | `pnpm nanolize examples/nanolize/forum-offset` |
 | Isabella | Chat generativo con modelo externo | Implementada, requiere configurar un servicio externo | `app/api/isabella/chat` |
 | Isabella | Guía generativa de la web | Implementada, requiere configurar un servicio externo | `app/api/assistant` |
-| Isabella | Modelo de lenguaje propio entrenado | No implementada | `data/isabella/capabilities.json` |
+| Isabella | Modelo de lenguaje propio entrenado | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/lm/char-lm.ts; data/isabella/lm/model.json; app/api/isabella/local-lm; tests/isabella-local-lm.test.mjs` |
 | Isabella ML | ML nativo: entrenamiento supervisado con consentimiento verificado | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/train; tests/isabella-native-ml.test.mjs; tests/isabella-native-ml-api-contract.test.mjs` |
 | Isabella ML | ML nativo: aprobación humana y registro de artefactos | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/models/[id]/approve; tests/isabella-native-ml.test.mjs` |
 | Isabella ML | MLOps: registro gobernado con AIBOM SPDX 3.0 firmado Ed25519 | Implementada, requiere configurar un servicio externo | `app/api/v1/isabella/ml/registry; lib/isabella/aibom-generator.ts; tests/isabella-aibom.test.mjs; tests/isabella-mlops-governance.test.mjs` |
@@ -93,38 +132,45 @@ Corte documental 2026-12-24. **57 funciones registradas**: 43 construidas según
 | Isabella ML | ILWP: marca de agua criptográfica de documentos y verificación | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/watermark.ts; scripts/isabella-watermark.mjs; tests/isabella-mlops-runtime.test.mjs` |
 | Isabella ML | MSR v2: inferencia gobernada de Isabella | Implementada, requiere configurar un servicio externo | `app/api/v2/msr/isabella; tests/isabella-mlops-runtime.test.mjs` |
 | Isabella ML | MSR v2: verificación de documentos con marca de agua ILWP | Implementada, requiere configurar un servicio externo | `app/api/v2/msr/verify-document; tests/isabella-mlops-runtime.test.mjs` |
-| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
+| Investigación | Propuestas, revisión editorial, apelación y publicaciones | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `app/api/v1/research/proposals/route.ts; tests/research-appeal-workflow.test.mjs` |
+| Investigación | Perfiles de investigación y catálogo de proyectos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `app/api/v1/researcher-profile/route.ts; tests/orcid-profile-import.test.mjs` |
 | Investigación | Enciclopedia y base de conocimiento | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/encyclopedia-*.test.mjs` |
-| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid` |
+| Investigación | Vinculación ORCID | Implementada, requiere configurar un servicio externo | `app/api/v1/orcid/connection/route.ts; app/api/v1/orcid/oauth/callback/route.ts` |
 | Investigación | Puente MCP con alphaXiv | Implementada, requiere configurar un servicio externo | `services/isabella` |
-| Investigación | Emisión de DOI | No implementada | `docs/community/foro-tamv.md` |
+| Investigación | Emisión de DOI | Implementada, requiere configurar un servicio externo | `lib/research/doi-datacite.ts; app/api/v1/research/doi/route.ts; tests/doi-datacite.test.mjs` |
 | Evidencia | Recibos verificables MSR v2 y vectores | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `pnpm msr:v2:vectors:check` |
-| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Evidencia | Anclaje externo con sello de tiempo | No implementada | `docs/` |
+| Evidencia | TAMV PAT (anclas multimodales) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/pat; tests/pat-vectors.test.mjs; tests/pat-compliance.test.mjs` |
+| Evidencia | Anclaje externo con sello de tiempo | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/evidence/rfc3161.ts; app/api/v1/evidence/timestamp/route.ts; tests/rfc3161-timestamp.test.mjs` |
 | Plataforma | Páginas públicas, incluso sin base de datos | Comprobada en un servidor local | `pnpm smoke:pages` |
 | Plataforma | Creación de una base nueva y migraciones | Comprobada en un servidor local | `pnpm db:bootstrap` |
-| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/` |
-| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration` |
-| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass` |
-| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing` |
-| Plataforma | Social Relay | Parcial | `app/api/social-relay` |
-| Plataforma | Motor de evolución | Parcial | `lib/evolution-engine` |
-| Plataforma | Correo y notificaciones push | No implementada | `docs/community/foro-tamv.md` |
-| Infraestructura | Criptografía poscuántica | No implementada | `docs/isabella/heptafederacion.md` |
-| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | No implementada | `docs/isabella/heptafederacion.md` |
-| Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Parcial | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/votes; app/api/v2/msr/federation/certificates` |
-| Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Parcial | `migrations/0035_msr_v2_hwm_heads.sql; app/api/v2/msr/federation/watermarks` |
-| Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Parcial | `app/api/v2/msr/federation/status; migrations/0032_msr_federated_quorum.sql` |
+| Plataforma | Logros e insignias | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/achievements/catalog.ts; lib/achievements/view.ts; tests/billing-ordering-entitlement.test.mjs` |
+| Plataforma | Mapa territorial HCU | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `tests/hcu-map-navigation.test.mjs` |
+| Plataforma | Colaboración gobernada sobre GitHub | Implementada, requiere configurar un servicio externo | `app/api/v1/collaboration/contributions/route.ts; app/api/v1/collaboration/events/route.ts` |
+| Plataforma | TAMV Pass (identidad firmada) | Implementada, requiere configurar un servicio externo | `app/api/tamv-pass/metadata/route.ts; app/api/tamv-pass/token/route.ts` |
+| Plataforma | Membresías y cobro con Stripe (desactivado) | Implementada, requiere configurar un servicio externo | `app/api/billing/checkout/route.ts; app/api/billing/portal/route.ts` |
+| Plataforma | Social Relay | Implementada, requiere configurar un servicio externo | `lib/social-relay-dispatchers.ts; app/api/social-relay/publications/route.ts; tests/social-relay-dispatchers.test.mjs` |
+| Plataforma | Motor de evolución | Implementada, requiere configurar un servicio externo | `lib/evolution-engine/absorb.ts; lib/evolution-engine/cycle.ts; tests/evolution-absorb-rollback.test.mjs` |
+| Plataforma | Correo y notificaciones push | Implementada, requiere configurar un servicio externo | `lib/push/web-push.ts; lib/push/dispatch.ts; app/api/push/subscribe/route.ts; app/api/cron/notifications/route.ts; tests/web-push-real.test.mjs` |
+| Infraestructura | Criptografía poscuántica | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/crypto/pqc-hybrid.ts; tests/pqc-hybrid-real.test.mjs` |
+| Infraestructura | Federación distribuida, consenso, Kafka y Kubernetes | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `services/federation-node/src/mesh.mjs; lib/federation/kafka-bus.ts; deploy/kubernetes; tests/federation-mesh.e2e.test.mjs; tests/federation-kafka-bus.test.mjs` |
+| Evidencia | MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/msr/v2/federation-runtime.ts; tests/msr-f-hardening.test.mjs; tests/msr-v2-federated.test.mjs` |
+| Evidencia | MSR-F: anclaje HWM monotónico y rechazo N5 | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/msr/v2/watermark.ts; app/api/v2/msr/federation/watermarks; tests/msr-v2-watermark.test.mjs; tests/msr-v2-federated.test.mjs` |
+| Infraestructura | Estado federativo persistido y consulta autenticada F1–F7 | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/status; tests/msr-f-hardening.test.mjs` |
 | Conocimiento | Archivo documental consultable (índice, búsqueda, duplicados y candidatos canónicos) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `app/archivo/page.tsx; app/api/public/document-archive; tests/document-archive.test.mjs` |
 | Conocimiento | Atlas vivo: clasificación de repositorios, relaciones y deuda canónica | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/atlas/*; app/api/public/atlas-live; app/atlas; tests/live-atlas.test.mjs` |
 | Infraestructura | Instantánea del orquestador (configuración IA, evidencia federada, economía) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/operations/orchestrator-snapshot.ts; app/api/v1/observability/orchestrator; tests/orchestrator-snapshot.test.mjs` |
-| Conocimiento | Atlas Cognitivo: hipergrafo interactivo y simulación de escenarios 2026–2050 | Parcial | `app/atlas-cognitivo/page.tsx; components/knowledge/atlas-cognitivo-client.tsx; PR #85` |
-| Evidencia | BookPI: registro de evidencias con digest SHA-256 y adaptador PostgreSQL append-only (runtime pendiente) | Parcial | `lib/isabella/cognitive/bookpi-evidence-registry.ts; lib/isabella/cognitive/bookpi-postgres-store.ts; migrations/0065_bookpi_evidence_registry.sql; tests/isabella-bookpi-tina-governance.test.mjs` |
+| Conocimiento | Atlas Cognitivo: hipergrafo interactivo y simulación de escenarios 2026–2050 | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/atlas/hypergraph.ts; lib/atlas/simulation.ts; app/api/public/atlas-cognitivo; tests/atlas-cognitivo-simulation.test.mjs` |
+| Evidencia | BookPI: registro de evidencias con digest SHA-256 y adaptador PostgreSQL append-only | Implementada, requiere configurar un servicio externo | `app/api/v2/bookpi/evidence; lib/isabella/cognitive/bookpi-runtime.ts; lib/isabella/cognitive/bookpi-postgres-store.ts; migrations/0065_bookpi_evidence_registry.sql` |
 | Gobernanza | TINA: política determinista fail-closed, clasificación de acciones y traza hash | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/tina-policy.ts; lib/isabella/cognitive/tina-router.ts; tests/isabella-bookpi-tina-governance.test.mjs` |
 | Isabella | Motor cognitivo nativo: Choice/Noul/Score, proveedor GGUF local por CLI y hash de decisión verificable | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/engine.ts; lib/isabella/cognitive/llama-provider.ts; scripts/isabella-cognitive-decide.mjs; tests/isabella-cognitive-hardening.test.mjs` |
 <!-- functional-status:end -->
+
+### Sector comunitario en el HCU, grupos y chats (2026-12-24)
+
+- **HCU · Sector Comunidad (`/hcu#comunidad`):** doce algoritmos puros y deterministas (`lib/hcu/community-sector.ts`) calculan índice de participación, involucramiento a 30 días, latencia de primera respuesta, resolución de preguntas, escalamiento de preguntas sin respuesta, concentración de Gini, momento a 7 días, retorno de participantes, mapa de calor UTC, niveles de confianza del foro, flujo de chats e índice compuesto de salud comunitaria. La API pública es `GET /api/v1/hcu/community`; sin base de datos responde `available: false` con métricas en `null`, no con cifras estimadas. La visualización está integrada en el observatorio HCU y permite refrescar la lectura.
+- **Grupos y chats comunitarios:** migración aditiva `0067_community_groups_chats.sql` (`community_groups`, `community_group_members`, `community_chat_channels`, `community_chat_messages`); lógica de servidor en `lib/community/groups.ts` y `lib/community/chats.ts`; política pura y probada en `lib/community/groups-policy.ts`; interfaz en `/comunidad/grupos` y `/comunidad/chats`; API en `/api/community/groups`, `/api/community/groups/[id]/membership`, `/api/community/chats` y `/api/community/chats/[id]/messages`. Cada grupo abre su canal `general`; los grupos privados solo son visibles para miembros activos; publicar exige sesión, origen permitido, standing del foro sin silencio y límite de mensajes por hora; moderación conserva el mensaje marcado como retirado.
+- **Página pública TOIP (`/toip`):** añade estado en vivo del registro (entradas, persistencia, clave del operador y tipo de anclaje), flujo de procedencia en seis pasos, puente hacia la comunidad y hoja de ruta con límites; si el runtime no está disponible lo declara en lugar de mostrar conteos.
+- **Pruebas:** `tests/hcu-community-sector.test.mjs` y `tests/community-groups-chats-policy.test.mjs`; el inventario suma cuatro funciones y pasa a **61 funciones registradas**, **47 construidas (77 %)**, **8 comprobadas en servidor local (13 %)** y **22 con pruebas automatizadas (36 %)**. Este porcentaje del inventario no es el avance global del 77 % ni una declaración de producción: falta aplicar la migración `0067` en la base objetivo y recorrer el flujo completo contra PostgreSQL.
 
 ## Auditoría de deuda técnica y capacidades incompletas
 

@@ -1,0 +1,10 @@
+{
+  "name": "@tamv/agent-browser-omega",
+  "version": "7.0.0-tamv",
+  "private": true,
+  "type": "module",
+  "description": "CROWN-governed adapter and audit contracts for agent-browser",
+  "scripts": {
+    "test": "node --experimental-strip-types --test ../../tests/agent-browser-omega.test.mjs"
+  }
+}

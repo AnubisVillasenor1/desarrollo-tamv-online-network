@@ -1,0 +1,46 @@
+apiVersion: tamv.online/v1alpha1
+kind: CROWNDeploymentPolicy
+metadata:
+  name: ai-runway-aks-default-deny
+  version: "2.0.0"
+spec:
+  mode: default-deny
+  scope: existing-aks-cluster
+  require:
+    explicitContext: true
+    verifiedAzureSubscriptionAndCluster: true
+    ownerApprovalForMutations: true
+    separateApproverForProduction: true
+    budgetEstimateBeforeGpuProvisioning: true
+    rollbackPlan: true
+    digestPinnedImages: true
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+    cpuAndMemoryRequestsAndLimits: true
+    resourceQuota: true
+    limitRange: true
+    podSecurityAdmission: restricted
+    networkPolicy: deny-by-default-with-reviewed-exceptions
+    serverSideDryRun: true
+    auditEvidence: true
+  providers:
+    - KAITO
+    - Dynamo
+    - KubeRay
+  forbiddenWithoutAdditionalApproval:
+    - create_or_delete_cluster
+    - mutate_node_pools
+    - allocate_gpu
+    - install_or_upgrade_controller
+    - apply_model_deployment
+    - grant_cluster_admin
+    - open_public_ingress
+  evidence:
+    redactSecrets: true
+    recordCommandNamesOnly: true
+    recordContextAndObservedVersions: true
+    assertReadinessOnlyFromObservedConditions: true
+  note: >
+    This is a TAMV policy declaration, not a native Kubernetes API object.
+    Enforce applicable deployment rules using the included ValidatingAdmissionPolicy
+    manifests and your cluster's supported admission capabilities.

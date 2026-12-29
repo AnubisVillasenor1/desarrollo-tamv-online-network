@@ -1,0 +1,12 @@
+version: '2.0.0'
+status: proposed-not-measured
+scope: F1-F7
+slos:
+  - id: availability
+    target: 0.999
+    window: 30d
+    indicator: 'sum(rate(tamv_http_requests_total{status_class!="5xx"}[5m])) / clamp_min(sum(rate(tamv_http_requests_total[5m])), 0.000001)'
+  - id: latency_p95
+    target_max_ms: 1500
+    window: 7d
+    indicator: 'histogram_quantile(0.95, sum by (le, federation) (rate(tamv_http_server_duration_ms_bucket[5m])))'

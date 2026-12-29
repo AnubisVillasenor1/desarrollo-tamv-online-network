@@ -24,6 +24,35 @@ test("migration collision lookup is derived from the canonical registry", () => 
   assert.equal(LEGACY_SEQUENCE_COLLISIONS.size, DOCUMENTED_LEGACY_COLLISIONS.length);
 });
 
+test("the existing 0066 pair is accepted by exact filename and preserves per-file ledger verification", () => {
+  const pair = [
+    { name: "0066_toip_issuer_key_lifecycle.sql", sha256: "a".repeat(64), sql: "SELECT 1;" },
+    { name: "0066_toip_provenance_log.sql", sha256: "b".repeat(64), sql: "SELECT 2;" },
+  ];
+  const plan = createMigrationPlan({
+    migrations: pair,
+    appliedRows: [{ name: pair[0].name, sha256: pair[0].sha256 }],
+    trackingTableExists: true,
+    databaseIdentity: identity,
+  });
+
+  assert.deepEqual(plan.migrations.map(({ name, applied }) => [name, applied]), [
+    ["0066_toip_issuer_key_lifecycle.sql", true],
+    ["0066_toip_provenance_log.sql", false],
+  ]);
+  assert.equal(plan.pending.length, 1);
+  assert.equal(plan.pending[0].name, "0066_toip_provenance_log.sql");
+
+  assert.throws(() => createMigrationPlan({
+    migrations: [
+      ...pair,
+      { name: "0066_unapproved_third_migration.sql", sha256: "c".repeat(64), sql: "SELECT 3;" },
+    ],
+    trackingTableExists: true,
+    databaseIdentity: identity,
+  }), /Duplicate migration sequence number: 0066/u);
+});
+
 test("migration plans sort files, mark applied state, and remain deterministic", () => {
   const first = createMigrationPlan({
     migrations,

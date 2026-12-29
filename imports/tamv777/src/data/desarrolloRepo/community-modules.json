@@ -1,0 +1,373 @@
+{
+  "schema": "tamv-community-modules/v1",
+  "status": "proposed",
+  "ratification": "none",
+  "legalEntity": null,
+  "canonicalFederationSource": "docs/architecture/federation-reconciliation.md",
+  "licenseCheckedAt": "2026-12-09",
+  "licenseCheckMethod": "GitHub REST /repos/{owner}/{repo}/license (SPDX declarado por GitHub). Es una comprobación automática, no asesoría legal ni prueba de compatibilidad.",
+  "noteEs": "Este registro describe módulos del ecosistema comunitario y la evidencia que los respalda. Un estado 'implemented-local' o 'partial-local' significa que los archivos y pruebas citados existen en este árbol; sólo es 'probado localmente' cuando una prueba citada se ejecutó en la fecha indicada. Ningún estado de este archivo significa despliegue, certificación, SLA ni autorización de producción. Los repositorios upstream se citan como referencia de diseño: ninguno está incorporado al código.",
+  "noteEn": "This registry describes community modules and the evidence behind them. A state of 'implemented-local' or 'partial-local' means the cited files and tests exist in this tree; it is only 'tested locally' when a cited test was executed on the stated date. No state in this file means deployment, certification, SLA or production authorization. Upstream repositories are cited as design references: none is incorporated into the code.",
+  "upstream": [
+    {
+      "repo": "kubernetes/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "istio/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "open-telemetry/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "tensorflow/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "GoogleCloudPlatform/community",
+      "license": "NOASSERTION",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "documize/community",
+      "license": "AGPL-3.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "codedrinker/community",
+      "license": "MIT",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "uvdesk/community-skeleton",
+      "license": "OSL-3.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "github/community",
+      "license": "unverified",
+      "licenseSource": "github-license-api-404",
+      "integration": "none"
+    },
+    {
+      "repo": "ONLYOFFICE/CommunityServer",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "malgamves/CommunityWriterPrograms",
+      "license": "MIT",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "JetBrains/intellij-community",
+      "license": "NOASSERTION",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "tidbyt/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "talonhub/community",
+      "license": "MIT",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "ansible-collections/community.general",
+      "license": "GPL-3.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "stashapp/CommunityScrapers",
+      "license": "AGPL-3.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "jetlinks/jetlinks-community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "zabbix/community-templates",
+      "license": "MIT",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "aws-controllers-k8s/community",
+      "license": "Apache-2.0",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    },
+    {
+      "repo": "v2fly/domain-list-community",
+      "license": "MIT",
+      "licenseSource": "github-license-api",
+      "integration": "none"
+    }
+  ],
+  "modules": [
+    {
+      "id": "governance-docs",
+      "specArea": "governance-docs",
+      "nameEs": "Gobernanza, documentación viva y estado verificable",
+      "nameEn": "Governance, living documentation and verifiable status",
+      "federationCodes": [
+        "F3",
+        "F2"
+      ],
+      "state": "implemented-local",
+      "evidence": [
+        "GOVERNANCE.md",
+        ".github/CODEOWNERS",
+        "docs/community/governance-charter.md",
+        "data/community/groups.json",
+        "data/community/modules.json",
+        "docs/community/status.md",
+        "lib/community/status.ts",
+        "lib/community/probe.ts",
+        "app/api/v1/community/status/route.ts",
+        "app/comunidad/estado/page.tsx"
+      ],
+      "tests": [
+        "tests/community-status.test.mjs"
+      ],
+      "testedAt": "2026-12-09",
+      "upstream": [
+        "kubernetes/community",
+        "istio/community",
+        "open-telemetry/community",
+        "tensorflow/community",
+        "GoogleCloudPlatform/community",
+        "documize/community"
+      ],
+      "blockedBy": [],
+      "notIncludedEs": [
+        "No existe un motor documental tipo Documize ni un archivo histórico versionado por release.",
+        "No hay estándares de telemetría OpenTelemetry aprobados ni SIGs con mantenedores asignados.",
+        "Los siete grupos siguen siendo proposal-only: no hay acta de asamblea, ratificación firmada ni entidad legal."
+      ],
+      "notIncludedEn": [
+        "There is no Documize-style documentation engine or release-by-release historical archive.",
+        "There are no approved OpenTelemetry telemetry standards or SIGs with assigned maintainers.",
+        "The seven groups remain proposal-only: no assembly minutes, signed ratification or legal entity."
+      ]
+    },
+    {
+      "id": "forum-helpdesk",
+      "specArea": "forum-helpdesk",
+      "nameEs": "Foro, mesa de ayuda y alertas de cero respuestas",
+      "nameEn": "Forum, help desk and zero-unanswered alerts",
+      "federationCodes": [
+        "F7",
+        "F3"
+      ],
+      "state": "partial-local",
+      "evidence": [
+        "lib/forum/policy.ts",
+        "lib/forum/read.ts",
+        "lib/forum/reports.ts",
+        "app/foro/page.tsx",
+        "lib/community/zero-unanswered.ts",
+        "lib/forum/trust.ts",
+        "lib/forum/content.ts",
+        "lib/forum/community.ts",
+        "lib/forum/standing.ts",
+        "migrations/0031_forum_community_features.sql",
+        "scripts/smoke-forum.mjs"
+      ],
+      "tests": [
+        "tests/forum-policy.test.mjs",
+        "tests/community-zero-unanswered.test.mjs",
+        "tests/forum-community.test.mjs"
+      ],
+      "testedAt": "2026-12-10",
+      "upstream": [
+        "codedrinker/community",
+        "uvdesk/community-skeleton",
+        "github/community"
+      ],
+      "blockedBy": [
+        "No hay ticketing ni escalamiento persistente: el planificador es una función pura sin tabla de escalaciones.",
+        "forum_topics no registra federación ni mentor asignado; toda asignación se reporta como 'unassigned'.",
+        "No hay SLA respaldado por turnos, personal ni métricas de atención medibles."
+      ],
+      "notIncludedEs": [
+        "No es UVdesk ni CodeDrinker: no se incorporó su código, su esquema ni su licencia.",
+        "La alerta de hilos sin respuesta calcula vencimientos sobre instantáneas; no envía correo ni ticket. Las notificaciones del foro son sólo internas.",
+        "El foro no acuña DOI ni oculta contenido automáticamente por reportes.",
+        "La prueba de extremo a extremo se ejecutó contra una base local; no verifica el despliegue de producción."
+      ],
+      "notIncludedEn": [
+        "It is not UVdesk or CodeDrinker: none of their code, schema or licence was incorporated.",
+        "The unanswered-thread alert computes due dates over snapshots; it sends no email or ticket. Forum notifications are in-app only.",
+        "The forum does not mint DOIs and does not auto-hide content based on reports.",
+        "The end-to-end run used a local database; it does not verify the production deployment."
+      ]
+    },
+    {
+      "id": "workspace-creators",
+      "specArea": "workspace-creators",
+      "nameEs": "Espacio de creadores, reparto contractual y programa de autores",
+      "nameEn": "Creator workspace, contractual revenue split and writer program",
+      "federationCodes": [
+        "F6",
+        "F5"
+      ],
+      "state": "partial-local",
+      "evidence": [
+        "lib/licensing/monetization.ts",
+        "lib/licensing/settlement-record.ts",
+        "docs/legal/MONETIZATION-MODEL.md"
+      ],
+      "tests": [
+        "tests/licensing-monetization.test.mjs",
+        "tests/community-settlement-record.test.mjs"
+      ],
+      "testedAt": "2026-12-09",
+      "upstream": [
+        "ONLYOFFICE/CommunityServer",
+        "malgamves/CommunityWriterPrograms"
+      ],
+      "blockedBy": [
+        "No hay checkout, Stripe Connect, KYC, retención fiscal ni payouts; el expediente sólo calcula e instruye.",
+        "No existen tablas de listings, órdenes, liquidaciones ni conciliación.",
+        "No hay edición colaborativa ni CRM de aliados operativo."
+      ],
+      "notIncludedEs": [
+        "No hay liquidación automática: SETTLED exige referencia de transferencia, importe exacto y confirmación.",
+        "El 75 % sólo aplica al neto de una venta del marketplace procesada por TAMV; no es regalía sobre material abierto."
+      ],
+      "notIncludedEn": [
+        "There is no automatic settlement: SETTLED requires a transfer reference, exact amount and confirmation.",
+        "The 75 % only applies to the net of a TAMV-processed marketplace sale; it is not a royalty on open material."
+      ]
+    },
+    {
+      "id": "plugin-sdk-voice-automation",
+      "specArea": "sdk-voice-automation",
+      "nameEs": "SDK de plugins, mini-apps y accesibilidad por voz",
+      "nameEn": "Plugin SDK, mini-apps and voice accessibility",
+      "federationCodes": [
+        "F4",
+        "F5"
+      ],
+      "state": "declared",
+      "evidence": [],
+      "tests": [],
+      "upstream": [
+        "JetBrains/intellij-community",
+        "tidbyt/community",
+        "talonhub/community",
+        "ansible-collections/community.general",
+        "stashapp/CommunityScrapers"
+      ],
+      "blockedBy": [
+        "No existe SDK de plugins ni marketplace de mini-apps.",
+        "Talon es configuración de terceros; no hay paquete de comandos propio ni pruebas de accesibilidad.",
+        "No hay playbooks Ansible ni scrapers incorporados; ansible-collections/community.general es GPL-3.0."
+      ],
+      "notIncludedEs": [
+        "Declarado como diseño, no implementado. Ningún widget, plugin o comando de voz se distribuye desde este repositorio.",
+        "Incorporar GPL-3.0 o AGPL-3.0 obligaría a abrir las partes derivadas; hoy no se copió ninguna."
+      ],
+      "notIncludedEn": [
+        "Declared as design, not implemented. No widget, plugin or voice command ships from this repository.",
+        "Incorporating GPL-3.0 or AGPL-3.0 would require opening derivative parts; none was copied today."
+      ]
+    },
+    {
+      "id": "iot-infra-network",
+      "specArea": "iot-infra-network",
+      "nameEs": "IoT territorial, monitoreo y enrutamiento soberano",
+      "nameEn": "Territorial IoT, monitoring and sovereign routing",
+      "federationCodes": [
+        "F1",
+        "F7"
+      ],
+      "state": "declared",
+      "evidence": [],
+      "tests": [],
+      "upstream": [
+        "jetlinks/jetlinks-community",
+        "zabbix/community-templates",
+        "aws-controllers-k8s/community",
+        "v2fly/domain-list-community"
+      ],
+      "blockedBy": [
+        "No hay broker MQTT/CoAP/TCP, dispositivos, gateway ni credenciales de hardware.",
+        "No hay servidor Zabbix, plantillas desplegadas ni controladores cloud aprovisionados.",
+        "No hay listas de enrutamiento soberano publicadas ni resolución entre federaciones."
+      ],
+      "notIncludedEs": [
+        "Declarado como diseño, no implementado. No se aprovisionó infraestructura ni se inventaron manifiestos.",
+        "Un registro de dispositivos en YAML no demuestra telemetría, disponibilidad ni seguridad física."
+      ],
+      "notIncludedEn": [
+        "Declared as design, not implemented. No infrastructure was provisioned and no manifests were invented.",
+        "A YAML device registry does not demonstrate telemetry, availability or physical security."
+      ]
+    },
+    {
+      "id": "hypercore-runtime",
+      "specArea": "isabella-runtime",
+      "nameEs": "HyperCore: aceleración local y runtime de skills",
+      "nameEn": "HyperCore: local acceleration and skill runtime",
+      "federationCodes": [
+        "F4",
+        "F1"
+      ],
+      "state": "partial-local",
+      "evidence": [
+        "services/isabella/src/performance/hypercore-turbo.ts",
+        "services/isabella/src/routes/hypercore.ts",
+        "services/isabella/src/hypercore-runtime/hypercore-runtime/src/hypercore.mjs",
+        "services/isabella/src/hypercore-runtime/hypercore-runtime/src/server.mjs",
+        "services/isabella/src/hypercore-runtime/hypercore-runtime/test/hypercore.test.mjs",
+        "services/isabella/deploy/k8s/isabella-hypercore-omega.yaml"
+      ],
+      "tests": [
+        "services/isabella/src/hypercore-runtime/hypercore-runtime/test/hypercore.test.mjs"
+      ],
+      "testedAt": "2026-12-09",
+      "upstream": [],
+      "blockedBy": [
+        "El runtime es de proceso local: no es caché distribuida, CDN, runtime de modelos ni prueba de throughput.",
+        "deploy/k8s/isabella-hypercore-omega.yaml es un documento Markdown con bloques YAML, no un manifiesto aplicable; no hay clúster ni despliegue verificado.",
+        "El typecheck de services/isabella está rojo (rutas infinity y prueba de Piper) y el build raíz excluye services/."
+      ],
+      "notIncludedEs": [
+        "La prueba ejecutada el 2026-12-09 fue node --test sobre el runtime .mjs: 10 de 10 casos. No cubre el servicio TypeScript completo.",
+        "Las métricas de HyperCore describen ese proceso; no son telemetría agregada ni capacidad de producción."
+      ],
+      "notIncludedEn": [
+        "The test executed on 2026-12-09 was node --test over the .mjs runtime: 10 of 10 cases. It does not cover the full TypeScript service.",
+        "HyperCore metrics describe that process; they are not aggregated telemetry or production capacity."
+      ]
+    }
+  ]
+}

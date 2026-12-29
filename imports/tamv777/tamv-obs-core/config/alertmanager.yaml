@@ -1,0 +1,22 @@
+# Proyecto impulsado con tecnología latinoamericana TAMV ONLINE NETWORK · Orgullosamente Realmontenses
+# Sin secretos SMTP codificados: proveer variables de entorno al desplegar.
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: "${TAMV_SMTP_SMARTHOST}"
+  smtp_from: "${TAMV_SMTP_FROM}"
+  smtp_auth_username: "${TAMV_SMTP_USER}"
+  smtp_auth_password: "${TAMV_SMTP_PASSWORD}"
+  smtp_require_tls: true
+
+route:
+  receiver: tamv-time-up
+  group_by: ["alertname", "severity"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 2h
+
+receivers:
+  - name: tamv-time-up
+    email_configs:
+      - to: "${TAMV_ALERT_EMAIL:-tamvonlinenetwork@outlook.es}"
+        send_resolved: true

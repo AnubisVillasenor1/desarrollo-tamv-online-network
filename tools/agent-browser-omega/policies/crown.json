@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "policyId": "TAMV-CROWN-AGENT-BROWSER-OMEGA",
+  "mode": "default-deny",
+  "requireHttps": true,
+  "domainAllowlistRequired": true,
+  "blockIpLiterals": true,
+  "blockLoopbackAndReservedNames": true,
+  "allowSubdomainsByDefault": false,
+  "requireVerifiedApprovalFor": ["click", "fill", "type", "select", "auth_login", "upload", "download"],
+  "rejectSensitivePlaintextInput": true,
+  "requireAuditBeforeExecution": true,
+  "requirePostActionVerification": true,
+  "closeOnDomainEscape": true,
+  "limits": {
+    "maxActions": 100,
+    "maxRetriesPerAction": 3,
+    "maxReplans": 5,
+    "timeoutSeconds": 120
+  },
+  "forbiddenRuntimeCapabilities": [
+    "arbitrary_eval",
+    "arbitrary_cli_arguments",
+    "profile_restore",
+    "shared_default_session",
+    "credential_environment_inheritance"
+  ]
+}

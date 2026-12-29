@@ -47,11 +47,22 @@ El reparto del **75 % al creador** sólo aplica al **neto de una venta concreta 
 
 - Completar `docs/legal/asset-register.csv` con cada componente/dataset/documento, titular, origen, licencia entrante, licencia saliente, dependencias y evidencia.
 - Inventariar dependencias directas y transitivas, licencias SPDX y avisos; generar SBOM para releases.
+- Ejecutar `scripts/check-license-sbom.mjs` sobre SPDX y CycloneDX: la salida `REVIEW_REQUIRED` conserva paquetes sin metadatos o con licencias no aprobadas para revisión humana; `BLOCKED` aplica sólo a IDs incluidos expresamente en `deny`. La política inicial deja `deny` vacío hasta aprobación del titular y no constituye un dictamen jurídico.
 - Confirmar cadena de titularidad de código y contenidos de fundadores, colaboradores, contratistas y entidades.
 - Añadir encabezados por directorio, archivos de licencia completos y NOTICE donde proceda.
 - Crear política de marca y reglas de afiliación/membresía; mantenerlas separadas del licenciamiento de código.
 - Revisar los documentos privados con abogado mexicano de propiedad intelectual, privacidad y contratos antes de aceptación por terceros.
 - Versionar el esquema de licencias. Los cambios futuros se aplican prospectivamente y con control de derechos; no se presume que el titular pueda relicenciar contribuciones ajenas.
+
+## Base técnica para el inventario automatizado
+
+La herramienta de SBOM se limita deliberadamente a identificar metadatos de licencias y priorizar casos para revisión. La literatura distingue identificación de licencias, evaluación de riesgo y mitigación como problemas separados; por eso el resultado automatizado no se presenta como dictamen de compatibilidad jurídica [1]. Las herramientas de software composition analysis ayudan a escalar el inventario de componentes y licencias, pero requieren una gobernanza de procedencia y revisión de resultados [2].
+
+## Referencias técnicas
+
+[1] B.-Y. Li, C.-W. Liu, L.-L. Fan, S. Chen, Z.-L. Zhang, and Z.-L. Liu, “Open Source, Hidden Costs: A Systematic Literature Review on OSS License Management,” *IEEE Transactions on Software Engineering*, pp. 2432–2454, 2025, doi: 10.1109/TSE.2025.3586411.
+
+[2] P. Ombredanne, “Free and Open Source Software License Compliance: Tools for Software Composition Analysis,” *Computer*, pp. 105–109, 2020, doi: 10.1109/MC.2020.3011082.
 
 ## Fuentes normativas primarias
 

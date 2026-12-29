@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tamvonline.net/genesis/contracts/capability.schema.json",
+  "title": "TAMV Genesis Capability Registry Entry",
+  "description": "Contrato de una entrada de .agents/registry/capabilities.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "domain", "description", "risk", "requires_permission"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$" },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "reasoning",
+        "planning",
+        "research",
+        "tool-orchestration",
+        "filesystem",
+        "network",
+        "deployment",
+        "credentials",
+        "governance",
+        "memory",
+        "compute"
+      ]
+    },
+    "description": { "type": "string", "minLength": 5, "maxLength": 300 },
+    "risk": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+    "requires_permission": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "string",
+          "enum": [
+            "reasoning",
+            "planning",
+            "research",
+            "tool-orchestration",
+            "filesystem_read",
+            "filesystem_write",
+            "external_network",
+            "production_deployment",
+            "credential_access",
+            "merge_pull_request",
+            "close_issue"
+          ]
+        }
+      ]
+    }
+  }
+}

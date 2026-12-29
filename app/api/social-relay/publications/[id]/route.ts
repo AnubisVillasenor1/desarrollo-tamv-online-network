@@ -3,7 +3,7 @@ import { pool } from "@/lib/db";
 import { getRequestSession } from "@/lib/auth-helpers";
 import { apiError, apiJson, isSameOriginRequest } from "@/lib/http";
 import { canonicalPublicationHash, generateRelayContent, sha256, SOCIAL_NETWORKS, type PublicationType, type SocialNetwork } from "@/lib/social-relay";
-import { dispatchToFacebook, unsupportedNetworkDispatch } from "@/lib/social-relay-dispatch";
+import { dispatchToNetwork, socialRelayEnv } from "@/lib/social-relay-dispatchers";
 
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 export const dynamic = "force-dynamic";
@@ -160,17 +160,13 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     if (!owned.rowCount) return apiError("Adaptación no encontrada.", 404);
     const version = owned.rows[0];
     if (version.status === "published") return apiError("Esta adaptación ya está publicada en la plataforma.", 409);
-    const content = version.content as { text?: unknown; sourceUrl?: unknown };
-    const result = network === "facebook"
-      ? await dispatchToFacebook({
-          text: typeof content.text === "string" ? content.text : "",
-          link: typeof content.sourceUrl === "string" ? content.sourceUrl : null,
-          config: {
-            pageId: process.env.TAMV_SOCIAL_FACEBOOK_PAGE_ID,
-            pageAccessToken: process.env.TAMV_SOCIAL_FACEBOOK_PAGE_ACCESS_TOKEN,
-          },
-        })
-      : unsupportedNetworkDispatch(network);
+    const content = version.content as { text?: unknown; title?: unknown; sourceUrl?: unknown };
+    const result = await dispatchToNetwork(network, {
+      text: typeof content.text === "string" ? content.text : "",
+      title: typeof content.title === "string" ? content.title : undefined,
+      sourceUrl: typeof content.sourceUrl === "string" ? content.sourceUrl : null,
+      env: socialRelayEnv(),
+    });
     if (!result.ok) {
       await pool.query(
         "INSERT INTO public.social_relay_events (id, publication_id, version_id, user_id, action, detail) VALUES ($1,$2,$3,$4,'status_changed',$5::jsonb)",

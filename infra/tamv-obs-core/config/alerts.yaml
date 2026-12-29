@@ -1,0 +1,27 @@
+groups:
+  - name: tamv_sre_time_up
+    rules:
+      - alert: TamvTelemetryCollectorDown
+        expr: up{job="tamv-otel"} == 0
+        for: 2m
+        labels: {severity: critical, protocol: TIME_UP}
+        annotations:
+          summary: 'Colector de métricas inaccesible'
+      - alert: TamvFederationLatencyP95High
+        expr: histogram_quantile(0.95, sum by (le, federation) (rate(tamv_http_server_duration_ms_bucket[5m]))) > 1500
+        for: 2m
+        labels: {severity: warning, protocol: TIME_UP}
+        annotations:
+          summary: 'Latencia p95 elevada en {{ $labels.federation }}'
+      - alert: TamvGovernanceDenySpike
+        expr: sum by (federation) (rate(tamv_governance_decision_total{decision="DENY"}[5m])) > 5
+        for: 1m
+        labels: {severity: critical, protocol: TIME_UP}
+        annotations:
+          summary: 'Pico de denegaciones CROWN'
+      - alert: TamvSkillErrorRatio
+        expr: (sum by (skill) (rate(tamv_agent_skill_errors_total[5m])) / clamp_min(sum by (skill) (rate(tamv_agent_skill_invocations_total[5m])), 0.000001)) > 0.05
+        for: 3m
+        labels: {severity: warning, protocol: TIME_UP}
+        annotations:
+          summary: 'Errores en skill {{ $labels.skill }}'

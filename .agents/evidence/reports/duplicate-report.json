@@ -1,0 +1,296 @@
+{
+  "schema_version": "tamv-genesis-evidence/v1",
+  "kind": "duplicate_report",
+  "generated_by": "scripts/agents/detect-duplicates.mjs",
+  "constitution_version": "4.0.0",
+  "authority": [
+    "genesis/constitution/genesis-protocol-v4.md",
+    "genesis/constitution/architectural-invariants.yaml"
+  ],
+  "result": "findings",
+  "payload": {
+    "groups": [
+      {
+        "id": "skills_mirror:.claude/skills",
+        "classification": "identical_copy",
+        "canonical": ".agents/skills",
+        "mirror": ".claude/skills",
+        "counts": {
+          "mirror_skills": 49,
+          "identical": 49,
+          "divergent": 0,
+          "mirror_only": 0
+        },
+        "strategy": "read_only_copy"
+      },
+      {
+        "id": "workflows:.github+depot",
+        "classification": "parallel_variant",
+        "canonical": ".github/workflows",
+        "mirror": ".depot/workflows",
+        "counts": {
+          "compared": 18,
+          "identical": 0,
+          "divergent": 18,
+          "depot_only": 0
+        }
+      },
+      {
+        "id": "actions:.github+depot",
+        "classification": "parallel_variant",
+        "canonical": ".github/actions",
+        "mirror": ".depot/actions",
+        "counts": {
+          "compared": 2,
+          "identical": 1,
+          "divergent": 1,
+          "depot_only": 0
+        }
+      }
+    ],
+    "mcp_duplicates": [
+      {
+        "server": "meticulous",
+        "paths": [
+          ".mcp.json",
+          ".cursor/mcp.json"
+        ],
+        "classification": "duplicate_declaration"
+      },
+      {
+        "server": "trygateway",
+        "paths": [
+          ".mcp.json",
+          ".cursor/mcp.json"
+        ],
+        "classification": "duplicate_declaration"
+      }
+    ],
+    "hooks": {
+      "files_scanned": [
+        ".claude/settings.json",
+        ".codex/hooks.json",
+        ".cursor/hooks.json",
+        ".cursor/mcp.json",
+        ".entire/settings.json",
+        ".github/hooks/entire.json"
+      ],
+      "duplicated_commands": 0
+    },
+    "totals": {
+      "duplicates_identified": 23,
+      "removable_without_review": 0,
+      "policy": "CROWN-MIGRATION-001"
+    }
+  },
+  "findings": [
+    {
+      "code": "SKILL_MIRROR_DUPLICATE",
+      "severity": "LOW",
+      "detail": ".claude/skills replica 49 skills idénticos de .agents/skills; no se elimina (CROWN-MIGRATION-001).",
+      "subject": ".claude/skills",
+      "canonical_authority": "genesis/policies/installation-policy.yaml",
+      "resolution": "KEEP_MIRROR_UNTIL_CONSUMER_MIGRATES",
+      "requires_human_review": true
+    },
+    {
+      "code": "MCP_DECLARATION_DUPLICATE",
+      "severity": "LOW",
+      "detail": "El servidor MCP meticulous está declarado en .mcp.json, .cursor/mcp.json; consolidación candidata sujeta a revisión humana.",
+      "subject": "mcpServers.meticulous",
+      "canonical_authority": ".mcp.json",
+      "resolution": "CANDIDATE_CONSOLIDATION_HUMAN_REVIEW",
+      "requires_human_review": true
+    },
+    {
+      "code": "MCP_DECLARATION_DUPLICATE",
+      "severity": "LOW",
+      "detail": "El servidor MCP trygateway está declarado en .mcp.json, .cursor/mcp.json; consolidación candidata sujeta a revisión humana.",
+      "subject": "mcpServers.trygateway",
+      "canonical_authority": ".mcp.json",
+      "resolution": "CANDIDATE_CONSOLIDATION_HUMAN_REVIEW",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/actions-doctor.yml difiere de .github/workflows/actions-doctor.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/actions-doctor.yml",
+      "canonical_authority": ".github/workflows/actions-doctor.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/ci.yml difiere de .github/workflows/ci.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/ci.yml",
+      "canonical_authority": ".github/workflows/ci.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/citemesh-sfu-ci.yml difiere de .github/workflows/citemesh-sfu-ci.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/citemesh-sfu-ci.yml",
+      "canonical_authority": ".github/workflows/citemesh-sfu-ci.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/codeql.yml difiere de .github/workflows/codeql.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/codeql.yml",
+      "canonical_authority": ".github/workflows/codeql.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/isabella-ci.yml difiere de .github/workflows/isabella-ci.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/isabella-ci.yml",
+      "canonical_authority": ".github/workflows/isabella-ci.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/isabella-drift.yml difiere de .github/workflows/isabella-drift.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/isabella-drift.yml",
+      "canonical_authority": ".github/workflows/isabella-drift.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/issue-audit.yml difiere de .github/workflows/issue-audit.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/issue-audit.yml",
+      "canonical_authority": ".github/workflows/issue-audit.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/license-compliance.yml difiere de .github/workflows/license-compliance.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/license-compliance.yml",
+      "canonical_authority": ".github/workflows/license-compliance.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/meticulous-agent-swarm.yml difiere de .github/workflows/meticulous-agent-swarm.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/meticulous-agent-swarm.yml",
+      "canonical_authority": ".github/workflows/meticulous-agent-swarm.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/quarantine-guard.yml difiere de .github/workflows/quarantine-guard.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/quarantine-guard.yml",
+      "canonical_authority": ".github/workflows/quarantine-guard.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/research-review-contract.yml difiere de .github/workflows/research-review-contract.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/research-review-contract.yml",
+      "canonical_authority": ".github/workflows/research-review-contract.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/secret-scan.yml difiere de .github/workflows/secret-scan.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/secret-scan.yml",
+      "canonical_authority": ".github/workflows/secret-scan.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/tamv-governance-gate-test.yml difiere de .github/workflows/tamv-governance-gate-test.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/tamv-governance-gate-test.yml",
+      "canonical_authority": ".github/workflows/tamv-governance-gate-test.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/tamv-native-runner.yml difiere de .github/workflows/tamv-native-runner.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/tamv-native-runner.yml",
+      "canonical_authority": ".github/workflows/tamv-native-runner.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/tamv-pqc-bridge.yml difiere de .github/workflows/tamv-pqc-bridge.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/tamv-pqc-bridge.yml",
+      "canonical_authority": ".github/workflows/tamv-pqc-bridge.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/undermind-live-sync.yml difiere de .github/workflows/undermind-live-sync.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/undermind-live-sync.yml",
+      "canonical_authority": ".github/workflows/undermind-live-sync.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/undermind-migration-validation.yml difiere de .github/workflows/undermind-migration-validation.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/undermind-migration-validation.yml",
+      "canonical_authority": ".github/workflows/undermind-migration-validation.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "WORKFLOW_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/workflows/vercel-actions.yml difiere de .github/workflows/vercel-actions.yml; dos copias paralelas pueden derivar.",
+      "subject": ".depot/workflows/vercel-actions.yml",
+      "canonical_authority": ".github/workflows/vercel-actions.yml",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    },
+    {
+      "code": "ACTION_VARIANT_IDENTICAL",
+      "severity": "LOW",
+      "detail": ".depot/actions/setup-tamv-toolchain es idéntico a .github/actions/setup-tamv-toolchain; espejo conservado sin eliminar.",
+      "subject": ".depot/actions/setup-tamv-toolchain",
+      "canonical_authority": ".github/actions/setup-tamv-toolchain",
+      "resolution": "KEEP_UNTIL_CONSUMER_MIGRATES",
+      "requires_human_review": true
+    },
+    {
+      "code": "ACTION_VARIANT_DIVERGENT",
+      "severity": "MEDIUM",
+      "detail": ".depot/actions/tamv-governance-gate difiere de .github/actions/tamv-governance-gate; dos copias paralelas pueden derivar.",
+      "subject": ".depot/actions/tamv-governance-gate",
+      "canonical_authority": ".github/actions/tamv-governance-gate",
+      "resolution": "HUMAN_REVIEW_BEFORE_CONSOLIDATION",
+      "requires_human_review": true
+    }
+  ],
+  "digest": "6cdd0036cff167d1f386108fea60b9e2779aef8fcfb774fc82739c8718e08cc5"
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tamv.local/contracts/tamv-obs-schema-v2.json",
+  "title": "TAMV OBS CORE Omega 2.0 Event Schema",
+  "description": "Proyecto impulsado con tecnología latinoamericana TAMV ONLINE NETWORK · Orgullosamente Realmontenses. Regla fundamental: Observabilidad != Autorización.",
+  "type": "object",
+  "required": ["eventId", "schema", "timestamp", "federation", "service", "operation", "latencyMs", "severity", "payloadRedacted", "governance", "integrity"],
+  "properties": {
+    "eventId": { "type": "string" },
+    "schema": { "const": "tamv.obs.v2" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "federation": { "type": "string" },
+    "service": { "type": "string" },
+    "operation": { "type": "string" },
+    "method": { "type": "string" },
+    "statusCode": { "type": "integer" },
+    "latencyMs": { "type": "number", "minimum": 0 },
+    "severity": { "enum": ["INFO", "WARN", "CRITICAL"] },
+    "payloadRedacted": { "type": "object" },
+    "governance": {
+      "type": "object",
+      "required": ["decision", "authorizationVerified", "policyRef"],
+      "properties": {
+        "decision": { "enum": ["ALLOW", "DENY", "NOT_EVALUATED"] },
+        "authorizationVerified": { "type": "boolean" },
+        "policyRef": { "type": ["string", "null"] }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "required": ["sha256", "keyFingerprintSha256", "signatureEd25519Base64"],
+      "properties": {
+        "sha256": { "type": "string" },
+        "keyFingerprintSha256": { "type": "string" },
+        "signatureEd25519Base64": { "type": "string" }
+      }
+    }
+  }
+}

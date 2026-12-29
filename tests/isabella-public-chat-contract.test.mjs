@@ -38,7 +38,7 @@ test("public chat strips upstream detail and exposes only allowlisted result fie
 test("console requires user consent and never self-asserts privileged approval", () => {
   assert.match(consoleComponent, /consent_granted: true/);
   assert.match(consoleComponent, /checked=\{consent\}/);
-  assert.match(consoleComponent, /disabled=\{pending \|\| !message\.trim\(\) \|\| !consent\}/);
+  assert.match(consoleComponent, /disabled=\{pending \|\| !message\.trim\(\) \|\| \(mode === "federated" && !consent\)\}/);
   assert.doesNotMatch(consoleComponent, /human_approved/);
   assert.match(page, /requireUser\("\/isabella\/console"\)/);
 });

@@ -1,0 +1,233 @@
+{
+  "schema": "tamv.maestro.verification/v1",
+  "version": "1.0.0",
+  "catalogSchema": "tamv.maestro.controls/v1",
+  "catalogVersion": "1.0.0",
+  "catalogDigest": "sha256:5d2af9a67732d01201045b8f83bcd42058d5a37e72bb65138f40f844b9af7cd5",
+  "executedAt": "2026-12-23T12:00:00.000Z",
+  "counts": {
+    "improvements": 540,
+    "controls": 180,
+    "domains": 18,
+    "positivePassed": 540,
+    "negativeRejected": 540,
+    "failureInjectionRejected": 540,
+    "evidenceVerified": 540,
+    "failures": 0,
+    "secretLeaks": 0
+  },
+  "byEnforcement": {
+    "budget": 14,
+    "capability": 41,
+    "determinism": 15,
+    "evidence": 38,
+    "integrity": 12,
+    "isolation": 9,
+    "manifest": 27,
+    "resilience": 13,
+    "secret_boundary": 8,
+    "signature": 3
+  },
+  "domains": [
+    {
+      "code": "D01",
+      "name": "Gobernanza CROWN y autorización",
+      "federation": "F2",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D02",
+      "name": "Registro y ciclo de vida de skills",
+      "federation": "F5",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D03",
+      "name": "Integración Hugging Face hf-cli",
+      "federation": "F4",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D04",
+      "name": "Inferencia y modelos",
+      "federation": "F5",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D05",
+      "name": "Arquitectura heptafederada",
+      "federation": "F1",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D06",
+      "name": "HAAL y recursos de cómputo",
+      "federation": "F3",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D07",
+      "name": "Hyper Core Turbo y orquestación",
+      "federation": "F3",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D08",
+      "name": "BookPI y observabilidad",
+      "federation": "F7",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D09",
+      "name": "Seguridad y privacidad",
+      "federation": "F1",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D10",
+      "name": "Automatización de navegador",
+      "federation": "F7",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D11",
+      "name": "Vercel y frontend React",
+      "federation": "F7",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D12",
+      "name": "AKS y Kubernetes",
+      "federation": "F3",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D13",
+      "name": "Datos y conocimiento",
+      "federation": "F4",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D14",
+      "name": "Multimodalidad",
+      "federation": "F7",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D15",
+      "name": "CI/CD y pruebas",
+      "federation": "F3",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D16",
+      "name": "TAMV plataformas y territorio",
+      "federation": "F6",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D17",
+      "name": "Investigación y ciencia abierta",
+      "federation": "F4",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    },
+    {
+      "code": "D18",
+      "name": "Operación y continuidad",
+      "federation": "F6",
+      "controls": 10,
+      "improvements": 30,
+      "positivePassed": 30,
+      "negativeRejected": 30,
+      "failureInjectionRejected": 30,
+      "evidenceVerified": 30
+    }
+  ],
+  "failuresList": [],
+  "digest": "sha256:a87e314bcb31b94d320d79c1a5489d7fe9fe61865123d05b7007c4a35d3771e5"
+}

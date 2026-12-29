@@ -15,6 +15,9 @@ export function buildIntegrationRegistry(env: Environment): IntegrationRecord[] 
   const orcidKeys = ["ORCID_CLIENT_ID", "ORCID_CLIENT_SECRET", "ORCID_REDIRECT_URI", "ORCID_TOKEN_ENCRYPTION_KEY"]
   const orcidReady = allPresent(env, orcidKeys)
   const orcidPartial = orcidKeys.some((key) => present(env, key))
+  const zenodoKeys = ["ZENODO_CLIENT_ID", "ZENODO_CLIENT_SECRET", "ZENODO_REDIRECT_URI", "ZENODO_TOKEN_ENCRYPTION_KEY"]
+  const zenodoReady = allPresent(env, zenodoKeys)
+  const zenodoPartial = zenodoKeys.some((key) => present(env, key))
   const dbUrlReady = present(env, "DATABASE_URL") || present(env, "POSTGRES_URL") || present(env, "SUPABASE_DB_URL")
   const supabaseReady = allPresent(env, ["SUPABASE_URL", "SUPABASE_ANON_KEY"])
   const supabasePartial = present(env, "SUPABASE_URL") || present(env, "SUPABASE_ANON_KEY") || present(env, "SUPABASE_SERVICE_ROLE_KEY") || present(env, "SUPABASE_JWT_SECRET") || present(env, "SUPABASE_DB_URL")
@@ -94,11 +97,12 @@ export function buildIntegrationRegistry(env: Environment): IntegrationRecord[] 
       href: "/portal/perfil", actionLabel: "Abrir perfil investigador",
     },
     {
-      id: "zenodo", name: "Zenodo", category: "API pública · metadatos", state: "available",
-      stateLabel: "Consulta pública disponible en el buscador de investigación",
-      summary: "El buscador contempla consultas de metadatos de acceso público mediante endpoints fijos.",
-      detail: "No se declara webhook de Zenodo, escritura de depósitos, subida de archivos ni publicación automática de registros.",
-      href: "/estudio", actionLabel: "Explorar investigación",
+      id: "zenodo", name: "Zenodo", category: "OAuth · cuenta de investigación",
+      state: zenodoReady ? "configured" : zenodoPartial ? "partial" : "pending",
+      stateLabel: zenodoReady ? "OAuth y cifrado configurados; autorización individual pendiente" : zenodoPartial ? "Configuración incompleta" : "Pendiente de credenciales OAuth",
+      summary: "La cuenta puede vincularse con OAuth; las credenciales quedan cifradas en el servidor.",
+      detail: "El permiso inicial se limita a escritura de depósitos. Vincular una cuenta no crea ni publica depósitos, no sube archivos y no confirma una revocación remota.",
+      href: "/portal/zenodo", actionLabel: "Vincular cuenta Zenodo",
     },
     {
       id: "figshare", name: "Figshare", category: "Metadatos públicos + API privada de investigación",

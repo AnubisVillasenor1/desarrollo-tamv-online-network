@@ -7,11 +7,12 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   quarantine:
     name: Quarantine guard (author/path/pattern)
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -23,20 +24,50 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Evaluate change quarantine policy
+      - name: Verify independent collaborator approval for the exact PR head
+        id: reviewer-approval
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE="${{ github.event.pull_request.base.sha }}"
-            HEAD="${{ github.event.pull_request.head.sha }}"
-            node scripts/quarantine-check.mjs --base "$BASE" --head "$HEAD"
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/reviews" > "$RUNNER_TEMP/tamv-pr-reviews.json"
+          if node - "$RUNNER_TEMP/tamv-pr-reviews.json" <<'NODE'
+          const fs = require("node:fs");
+          const payload = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const reviews = (Array.isArray(payload) ? payload.flat(Infinity) : [])
+            .filter((review) => review && review.user && typeof review.user.login === "string" && typeof review.state === "string")
+            .sort((a, b) => Date.parse(a.submitted_at || "1970-01-01T00:00:00Z") - Date.parse(b.submitted_at || "1970-01-01T00:00:00Z"));
+          const latestByReviewer = new Map();
+          for (const review of reviews) latestByReviewer.set(review.user.login, review);
+          const approved = [...latestByReviewer].some(([login, review]) =>
+            login !== process.env.PR_AUTHOR_LOGIN &&
+            review.state === "APPROVED" &&
+            review.commit_id === process.env.PR_HEAD_SHA
+          );
+          process.exit(approved ? 0 : 1);
+          NODE
+          then
+            echo "approved=true" >> "$GITHUB_OUTPUT"
+            echo "Independent collaborator approved this exact PR head."
           else
-            BEFORE="${{ github.event.before }}"
-            AFTER="${{ github.sha }}"
-            if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-              node scripts/quarantine-check.mjs --range "${AFTER}~1..${AFTER}"
-            else
-              node scripts/quarantine-check.mjs --base "$BEFORE" --head "$AFTER"
-            fi
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sensitive-path changes remain blocked until a collaborator approves this exact PR head."
           fi
+
+      - name: Evaluate change quarantine policy
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          REVIEW_APPROVED: ${{ steps.reviewer-approval.outputs.approved || 'false' }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          args=(--base "$PR_BASE_SHA" --head "$PR_HEAD_SHA")
+          if [ "$REVIEW_APPROVED" = "true" ]; then args+=(--review-approved); fi
+          node scripts/quarantine-check.mjs "${args[@]}"

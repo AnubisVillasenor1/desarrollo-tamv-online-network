@@ -1,0 +1,6 @@
+{
+  "name": "TAMV Atlas Soberano",
+  "description": "Análisis forense unificado de OsoPanda1 y AnubisVillasenor1: mapa del ecosistema TAMV de 27 proyectos, heptafederación, 163 repositorios y laboratorio ejecutable de gobernanza.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

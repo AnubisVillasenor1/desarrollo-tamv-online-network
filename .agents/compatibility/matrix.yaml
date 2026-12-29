@@ -1,0 +1,103 @@
+schema_version: "1.0.0"
+constitution: genesis/constitution/genesis-protocol-v4.md
+status: spec
+providers:
+  - provider: claude
+    skills: true
+    hooks: true
+    mcp: true
+    instructions: true
+    adapter: .agents/adapters/claude
+    adapter_status: generated
+    consumer_config: .claude/settings.json
+    notes: "Hooks y espejo de skills gestionados por Entire y el instalador de skills; el adaptador los describe, no los reescribe."
+  - provider: codex
+    skills: false
+    hooks: true
+    mcp: true
+    instructions: true
+    adapter: .agents/adapters/codex
+    adapter_status: generated
+    consumer_config: .codex/hooks.json
+    notes: "Hooks multiplataforma (cmd.exe) de Entire; se conservan sin cambios."
+  - provider: cursor
+    skills: false
+    hooks: true
+    mcp: true
+    instructions: true
+    adapter: .agents/adapters/cursor
+    adapter_status: generated
+    consumer_config: .cursor/hooks.json
+    notes: "Hooks y servidores MCP propios; MCP duplicado con .mcp.json se audita en el informe de duplicados."
+  - provider: copilot
+    skills: false
+    hooks: true
+    mcp: false
+    instructions: true
+    adapter: .agents/adapters/copilot
+    adapter_status: generated
+    consumer_config: .github/copilot-instructions.md
+    notes: "Instrucciones y perfil de agente en .github; sin skills nativas."
+  - provider: opencode
+    skills: false
+    hooks: false
+    mcp: false
+    instructions: true
+    adapter: .agents/adapters/opencode
+    adapter_status: generated
+    consumer_config: .opencode/plugin
+    notes: "Plugin ejecutable de Entire; no se modifica."
+  - provider: entire
+    skills: false
+    hooks: true
+    mcp: false
+    instructions: false
+    adapter: null
+    adapter_status: not_applicable
+    consumer_config: .entire/settings.json
+    notes: "Herramienta externa de checkpoints; solo auditoría."
+  - provider: captain
+    skills: false
+    hooks: false
+    mcp: false
+    instructions: false
+    adapter: null
+    adapter_status: not_applicable
+    consumer_config: .captain/config.yml
+    notes: "Orquestación de pruebas del repositorio; solo auditoría."
+  - provider: rwx
+    skills: false
+    hooks: false
+    mcp: false
+    instructions: false
+    adapter: null
+    adapter_status: not_applicable
+    consumer_config: .rwx/ci.yml
+    notes: "CI externo; solo auditoría."
+  - provider: depot
+    skills: false
+    hooks: false
+    mcp: false
+    instructions: false
+    adapter: null
+    adapter_status: not_applicable
+    consumer_config: .depot/workflows
+    notes: "Automatización con posibles espejos de .github; solo auditoría."
+  - provider: octopus
+    skills: false
+    hooks: false
+    mcp: false
+    instructions: false
+    adapter: null
+    adapter_status: not_applicable
+    consumer_config: .octopus/desarrollo-tamv-online-network
+    notes: "Despliegue externo; solo auditoría."
+  - provider: custom
+    skills: true
+    hooks: false
+    mcp: false
+    instructions: true
+    adapter: .agents/adapters/custom
+    adapter_status: generated
+    consumer_config: AGENTS.md
+    notes: "Adaptador genérico para agentes sin proveedor identificado."

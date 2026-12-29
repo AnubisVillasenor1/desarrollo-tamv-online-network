@@ -1,0 +1,113 @@
+{
+  "info": {
+    "name": "TAMV Functional Integration",
+    "_postman_id": "tamv-functional-integration",
+    "description": "Colección mínima para verificación funcional local/staging de TAMV. No incluye secretos. Configura la variable baseUrl (por ejemplo http://localhost:3000 o la URL de staging). Las peticiones POST protegidas por same-origin envían Origin: {{baseUrl}}; sin esa cabecera el servidor responde 403.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "isabellaInternalToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health - Liveness",
+      "request": {
+        "method": "GET",
+        "description": "Sonda de vida. Esperado: 200 con status ok.",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Health - Ready",
+      "request": {
+        "method": "GET",
+        "description": "Readiness. Esperado: 200 si la base de datos está lista; 503 not_ready si DATABASE_URL no está configurado (normal en local sin base de datos).",
+        "url": "{{baseUrl}}/api/health/ready"
+      }
+    },
+    {
+      "name": "Observability - Status",
+      "request": {
+        "method": "GET",
+        "description": "Estado del contrato TAMV OBS CORE. Esperado: 200.",
+        "url": "{{baseUrl}}/api/v1/observability/status"
+      }
+    },
+    {
+      "name": "Isabella - Status",
+      "request": {
+        "method": "GET",
+        "description": "Readiness local de Isabella e informe de wiring. Esperado: 200.",
+        "url": "{{baseUrl}}/api/isabella/status"
+      }
+    },
+    {
+      "name": "Isabella - Wiring (v1)",
+      "request": {
+        "method": "GET",
+        "description": "Capa interna. Requiere Authorization: Bearer con el mismo valor que TAMV_INTERNAL_API_TOKEN en el servidor (variable isabellaInternalToken). Sin token configurado responde 503 ISABELLA_API_NOT_CONFIGURED (fail-closed).",
+        "header": [{ "key": "Authorization", "value": "Bearer {{isabellaInternalToken}}" }],
+        "url": "{{baseUrl}}/api/v1/isabella/wiring"
+      }
+    },
+    {
+      "name": "Isabella - Orchestrate (local, no external)",
+      "request": {
+        "method": "POST",
+        "description": "Orquestación local. El esquema es estricto: solo message, purpose y recordMission. Esperado: 200 con data.traceId y composición local.",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Origin", "value": "{{baseUrl}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"¿Qué es TAMV y cómo funciona Isabella?\"\n}"
+        },
+        "url": "{{baseUrl}}/api/isabella/orchestrate"
+      }
+    },
+    {
+      "name": "Isabella - Ask (local corpus)",
+      "request": {
+        "method": "POST",
+        "description": "Respuesta extractiva desde el corpus local. Esperado: 200 con data.answer y data.sources.",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Origin", "value": "{{baseUrl}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"question\": \"¿Qué es TAMV?\"\n}" },
+        "url": "{{baseUrl}}/api/isabella/ask"
+      }
+    },
+    {
+      "name": "Public - Ask",
+      "request": {
+        "method": "POST",
+        "description": "Consulta pública con modelo externo (Vercel AI Gateway). El campo de idioma es language, no lang. Esperado: 200 en texto plano; 502/503/504 si el gateway no está disponible, sin crédito o tarda demasiado.",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Origin", "value": "{{baseUrl}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"What is TAMV?\",\n  \"language\": \"en\"\n}"
+        },
+        "url": "{{baseUrl}}/api/public/ask"
+      }
+    },
+    {
+      "name": "TOIP - Verify (contract)",
+      "request": {
+        "method": "POST",
+        "description": "Sonda de contrato. El contrato completo espera { record, content }: este payload demo no los incluye, así que un 4xx (400 record_and_content_required) es la respuesta esperada y confirma la validación de esquema.",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receipt\": {\n    \"format\": \"toip.receipt.v0.3\",\n    \"id\": \"demo\",\n    \"hash\": \"sha256:demo\",\n    \"timestamp\": \"2026-12-28T00:00:00Z\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/toip/verify"
+      }
+    }
+  ]
+}

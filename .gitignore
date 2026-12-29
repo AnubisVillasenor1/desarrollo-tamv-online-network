@@ -76,3 +76,10 @@ data/security/haal-journal.jsonl
 
 # ISRK runtime local audit
 data/isrk/
+
+# Generated release evidence; uploaded by CI, not committed from local runs.
+tamv-sbom.spdx.json
+tamv-sbom.cdx.json
+tamv-license-audit.json
+# Local research bridge state; vault/manifests/audit must never be committed
+/security/pqc-bridge/var/

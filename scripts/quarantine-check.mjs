@@ -33,7 +33,8 @@ function arg(name) {
 function has(name) { return process.argv.includes(name); }
 
 function git(args) {
-  return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  // Diffs de archivos de evidencia (JSONL de archivo) superan el maxBuffer por defecto de 1 MB.
+  return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
 }
 
 function normalizeIdentity(v) { return (v ?? "").trim(); }
@@ -52,17 +53,24 @@ function evaluate({ author, changedFiles, diffText, subject, sha }) {
     const hit = policy.sensitivePaths.find((p) => file === p || file.startsWith(p) || file.includes(p));
     if (hit) findings.push({ verdict: policy.quarantineRules.sensitivePathChange, severity: "medium", kind: "sensitive_path", message: "Cambio toca ruta sensible; requiere revisión.", evidence: file });
   }
-  // Scan risky patterns on code/config diffs; skip .md/.mdx sections to reduce false positives.
-  const codeDiff = diffText.split("\ndiff --git ").map((chunk, i) => (i === 0 ? chunk : "diff --git " + chunk))
-    .filter((chunk) => !/^diff --git a\/.*\.(md|mdx) b\//m.test(chunk))
-    .join("\n");
-  const onlyDocs = changedFiles.length > 0 && changedFiles.every((f) => /\.(md|mdx|txt)$/i.test(f) || f.startsWith("docs/"));
-  if (!onlyDocs) {
-    for (const rule of policy.riskyPatterns) {
-      const re = new RegExp(rule.regex, "m");
-      const m = re.exec(codeDiff);
-      if (m) findings.push({ verdict: rule.severity === "high" ? policy.quarantineRules.riskyPatternHigh : policy.quarantineRules.riskyPatternMedium, severity: rule.severity, kind: "risky_pattern", message: `Patrón riesgoso detectado: ${rule.id}`, evidence: m[0].slice(0, 160) });
-    }
+  // Scan executable/config diffs only. Generated retrieval JSON is corpus data, not code;
+  // test files intentionally include adversarial fixtures. The secret-boundary gate scans all tracked text.
+  const diffChunks = diffText.split("\ndiff --git ").map((chunk, index) => index === 0 ? chunk : "diff --git " + chunk);
+  const codeDiff = diffChunks.filter((chunk) => {
+    const pathMatch = chunk.match(/^diff --git a\/(.+?) b\//m);
+    if (!pathMatch) return false;
+    const file = pathMatch[1].replaceAll("\\", "/");
+    if (file === "data/isabella/corpus.json") return false;
+    if (/(?:^|\/)(?:tests?|__tests__)\//iu.test(file) || /\.(?:test|spec)\.[^.]+$/iu.test(file)) return false;
+    if (/\.(?:md|mdx|txt)$/iu.test(file) || file.startsWith("docs/")) return false;
+    return /\.(?:[cm]?[jt]sx?|py|c|h|cc|cpp|sql|sh|ps1|ya?ml|jsonc?|toml)$/iu.test(file)
+      || file.startsWith(".github/workflows/")
+      || file.startsWith(".depot/workflows/");
+  }).join("\n");
+  for (const rule of policy.riskyPatterns) {
+    const re = new RegExp(rule.regex, "m");
+    const m = re.exec(codeDiff);
+    if (m) findings.push({ verdict: rule.severity === "high" ? policy.quarantineRules.riskyPatternHigh : policy.quarantineRules.riskyPatternMedium, severity: rule.severity, kind: "risky_pattern", message: `Patrón riesgoso detectado: ${rule.id}`, evidence: m[0].slice(0, 160) });
   }
   let verdict = "allow";
   for (const f of findings) verdict = maxVerdict(verdict, f.verdict);
@@ -89,7 +97,7 @@ function collectRange(range) {
 
 function main() {
   if (has("--help")) {
-    console.log("Usage: node scripts/quarantine-check.mjs --range HEAD~1..HEAD | --base origin/main --head HEAD | --diff-file file --author 'Name <email>' [--owner-approved]");
+    console.log("Usage: node scripts/quarantine-check.mjs --range HEAD~1..HEAD | --base origin/main --head HEAD | --diff-file file --author 'Name <email>' [--review-approved]");
     process.exit(0);
   }
   let items = [];
@@ -119,11 +127,11 @@ function main() {
   }
   if (worst === "quarantine") process.exit(3);
   if (worst === "review") {
-    if (has("--owner-approved")) {
-      console.log("[quarantine] verdict=review satisfied by verified owner approval; findings above remain on record.");
+    if (has("--review-approved") || has("--owner-approved")) {
+      console.log("[quarantine] verdict=review satisfied by verified independent reviewer approval; findings above remain on record.");
       process.exit(0);
     }
-    console.log("[quarantine] verdict=review requires an APPROVED review by a repository owner account; re-run this check after that approval.");
+    console.log("[quarantine] verdict=review requires an APPROVED review by an independent repository collaborator on the exact current PR head; re-run this check after that approval.");
     process.exit(2);
   }
   process.exit(0);

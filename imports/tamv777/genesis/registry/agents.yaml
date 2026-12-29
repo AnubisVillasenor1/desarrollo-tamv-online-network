@@ -1,0 +1,45 @@
+# Proyecto impulsado con tecnología latinoamericana TAMV ONLINE NETWORK · Orgullosamente Realmontenses
+# Genesis Protocol v4 — Registro canónico de agentes (L4)
+version: "4.0"
+defaultPolicy: "deny"
+agents:
+  - agentId: isabella-omega
+    name: "Isabella Foundational Ω"
+    role: "Proponente / Orquestador agnóstico"
+    layer: L6
+    defaults:
+      execution: deny
+      external_network: deny
+      filesystem_write: deny
+      production_deployment: deny
+      credential_access: deny
+  - agentId: hypercore-gov
+    name: "HyperCore / Gobernanza CROWN"
+    role: "Autorizador de tuplas y cuarentena"
+    layer: L2
+    defaults:
+      execution: deny
+      external_network: deny
+      filesystem_write: deny
+      production_deployment: deny
+      credential_access: deny
+  - agentId: tamv-obs-core
+    name: "TAMV OBS CORE Ω 2.0"
+    role: "Telemetría nativa RED/SLO y alertas"
+    layer: L8
+    defaults:
+      execution: deny
+      external_network: deny
+      filesystem_write: deny
+      production_deployment: deny
+      credential_access: deny
+  - agentId: toip-rpr-engine
+    name: "TOIP-RPR 0.4"
+    role: "Procedencia, hashes y pruebas Merkle locales"
+    layer: L8
+    defaults:
+      execution: deny
+      external_network: deny
+      filesystem_write: deny
+      production_deployment: deny
+      credential_access: deny

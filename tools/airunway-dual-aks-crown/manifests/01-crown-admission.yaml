@@ -1,0 +1,112 @@
+# Requires Kubernetes 1.30+ and admissionregistration.k8s.io/v1 ValidatingAdmissionPolicy.
+# Scope is limited to Deployments in namespaces labelled tamv.online/crown-enforced=true.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: tamv-crown-restricted-inference
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments"]
+        scope: Namespaced
+  validations:
+    - expression: >-
+        object.spec.template.spec.containers.all(c,
+          has(c.securityContext) &&
+          has(c.securityContext.runAsNonRoot) &&
+          c.securityContext.runAsNonRoot == true &&
+          has(c.securityContext.allowPrivilegeEscalation) &&
+          c.securityContext.allowPrivilegeEscalation == false &&
+          has(c.resources) &&
+          has(c.resources.requests) &&
+          has(c.resources.limits) &&
+          ('cpu' in c.resources.requests) &&
+          ('memory' in c.resources.requests) &&
+          ('cpu' in c.resources.limits) &&
+          ('memory' in c.resources.limits) &&
+          c.image.matches('^.+@sha256:[a-f0-9]{64}
+    - expression: >-
+        (!has(object.spec.template.spec.hostNetwork) || object.spec.template.spec.hostNetwork == false) &&
+        (!has(object.spec.template.spec.hostPID) || object.spec.template.spec.hostPID == false) &&
+        (!has(object.spec.template.spec.hostIPC) || object.spec.template.spec.hostIPC == false) &&
+        object.spec.template.spec.containers.all(c, !has(c.securityContext.privileged) || c.securityContext.privileged == false) &&
+        (!has(object.spec.template.spec.initContainers) ||
+          object.spec.template.spec.initContainers.all(c, !has(c.securityContext.privileged) || c.securityContext.privileged == false)) &&
+        object.spec.template.spec.volumes.all(v, !has(v.hostPath))
+      message: "CROWN rejects host namespaces, privileged containers, and hostPath volumes."
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: tamv-crown-restricted-inference
+spec:
+  policyName: tamv-crown-restricted-inference
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        tamv.online/crown-enforced: "true"
+)) &&
+        (!has(object.spec.template.spec.initContainers) ||
+          object.spec.template.spec.initContainers.all(c,
+            has(c.securityContext) &&
+            has(c.securityContext.runAsNonRoot) &&
+            c.securityContext.runAsNonRoot == true &&
+            has(c.securityContext.allowPrivilegeEscalation) &&
+            c.securityContext.allowPrivilegeEscalation == false &&
+            has(c.resources) &&
+            has(c.resources.requests) &&
+            has(c.resources.limits) &&
+            ('cpu' in c.resources.requests) &&
+            ('memory' in c.resources.requests) &&
+            ('cpu' in c.resources.limits) &&
+            ('memory' in c.resources.limits) &&
+            c.image.matches('^.+@sha256:[a-f0-9]{64}
+    - expression: >-
+        (!has(object.spec.template.spec.hostNetwork) || object.spec.template.spec.hostNetwork == false) &&
+        (!has(object.spec.template.spec.hostPID) || object.spec.template.spec.hostPID == false) &&
+        (!has(object.spec.template.spec.hostIPC) || object.spec.template.spec.hostIPC == false) &&
+        object.spec.template.spec.containers.all(c, !has(c.securityContext.privileged) || c.securityContext.privileged == false) &&
+        object.spec.template.spec.volumes.all(v, !has(v.hostPath))
+      message: "CROWN rejects host namespaces, privileged containers, and hostPath volumes."
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: tamv-crown-restricted-inference
+spec:
+  policyName: tamv-crown-restricted-inference
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        tamv.online/crown-enforced: "true"
+)))
+      message: "CROWN requires non-root, no privilege escalation, CPU/memory requests and limits, and digest-pinned images for application and init containers."
+      reason: Forbidden
+    - expression: >-
+        (!has(object.spec.template.spec.hostNetwork) || object.spec.template.spec.hostNetwork == false) &&
+        (!has(object.spec.template.spec.hostPID) || object.spec.template.spec.hostPID == false) &&
+        (!has(object.spec.template.spec.hostIPC) || object.spec.template.spec.hostIPC == false) &&
+        object.spec.template.spec.containers.all(c, !has(c.securityContext.privileged) || c.securityContext.privileged == false) &&
+        object.spec.template.spec.volumes.all(v, !has(v.hostPath))
+      message: "CROWN rejects host namespaces, privileged containers, and hostPath volumes."
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: tamv-crown-restricted-inference
+spec:
+  policyName: tamv-crown-restricted-inference
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        tamv.online/crown-enforced: "true"

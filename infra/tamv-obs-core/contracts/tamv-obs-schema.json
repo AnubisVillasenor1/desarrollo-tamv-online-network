@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tamv.online/schemas/tamv-obs-event.v2.json",
+  "title": "TAMV Observability Event v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "timestamp",
+    "trace_id",
+    "span_id",
+    "tamv_context",
+    "telemetry",
+    "governance",
+    "bookpi",
+    "attribution"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trace_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "span_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "tamv_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "federation",
+        "level",
+        "sublevel",
+        "service",
+        "runtime"
+      ],
+      "properties": {
+        "federation": {
+          "enum": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5",
+            "F6",
+            "F7"
+          ]
+        },
+        "level": {
+          "type": "string",
+          "pattern": "^L([0-9]|10)$"
+        },
+        "sublevel": {
+          "type": "string",
+          "pattern": "^P([0-9]|10)$"
+        },
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "runtime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "latency_ms",
+        "status_code"
+      ],
+      "properties": {
+        "latency_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "status_code": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "error_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "decision",
+        "policy_version",
+        "authorization_verified"
+      ],
+      "properties": {
+        "stage": {
+          "enum": [
+            "CAPABILITY",
+            "AUTHORITY",
+            "EXECUTION",
+            "EVIDENCE",
+            "LEARNING",
+            "PRODUCTION"
+          ]
+        },
+        "decision": {
+          "enum": [
+            "ALLOW",
+            "DENY",
+            "NOT_EVALUATED"
+          ]
+        },
+        "policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authorization_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "bookpi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "algorithm"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "algorithm": {
+          "const": "tamv-c14n-json-v1"
+        },
+        "ed25519_sig": {
+          "type": "string"
+        },
+        "key_id": {
+          "type": "string"
+        }
+      }
+    },
+    "attribution": {
+      "const": "Proyecto impulsado con tecnología latinoamericana TAMV ONLINE NETWORK · Orgullosamente Realmontenses"
+    }
+  }
+}

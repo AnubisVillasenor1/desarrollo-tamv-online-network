@@ -1,0 +1,111 @@
+{
+  "schema": "tamv.production.readiness.v1",
+  "generatedAt": "2026-12-23T05:43:51.005Z",
+  "ok": true,
+  "checks": [
+    {
+      "type": "migration",
+      "item": "migrations/0061_bookpi_evidence_graph.sql",
+      "ok": true
+    },
+    {
+      "type": "migration",
+      "item": "migrations/0062_creator_governance_records.sql",
+      "ok": true
+    },
+    {
+      "type": "migration",
+      "item": "migrations/0063_haal_journal_entries.sql",
+      "ok": true
+    },
+    {
+      "type": "migration",
+      "item": "migrations/0064_isabella_mission_store.sql",
+      "ok": true
+    },
+    {
+      "type": "file",
+      "item": "app/api/v1/isabella/[...path]/route.ts",
+      "ok": true
+    },
+    {
+      "type": "file",
+      "item": "lib/isabella/api.ts",
+      "ok": true
+    },
+    {
+      "type": "file",
+      "item": "lib/isabella/haal/core.ts",
+      "ok": true
+    },
+    {
+      "type": "file",
+      "item": "lib/isabella/mission-store.ts",
+      "ok": true
+    },
+    {
+      "type": "file",
+      "item": "app/api/v1/trki/contract/route.ts",
+      "ok": true
+    },
+    {
+      "type": "file",
+      "item": "app/api/v1/isabella/ihdr/contract/route.ts",
+      "ok": true
+    },
+    {
+      "type": "file",
+      "item": "app/api/v1/isabella/isrk/status/route.ts",
+      "ok": true
+    },
+    {
+      "type": "file",
+      "item": "public/openapi.yaml",
+      "ok": true
+    },
+    {
+      "type": "openapi",
+      "item": "/api/v1/isabella/status",
+      "ok": true
+    },
+    {
+      "type": "openapi",
+      "item": "/api/v1/isabella/haal/contract",
+      "ok": true
+    },
+    {
+      "type": "openapi",
+      "item": "/api/v1/trki/contract",
+      "ok": true
+    },
+    {
+      "type": "openapi",
+      "item": "/api/v1/isabella/ihdr/contract",
+      "ok": true
+    },
+    {
+      "type": "openapi",
+      "item": "/api/v1/isabella/isrk/status",
+      "ok": true
+    },
+    {
+      "type": "evidence",
+      "item": "evidence/isrk/phase1d-no-coordinator.json",
+      "ok": true
+    },
+    {
+      "type": "evidence",
+      "item": "evidence/isrk/phase4-ssac-simulation-matrix.json",
+      "ok": true
+    }
+  ],
+  "missing": [],
+  "envExpected": [
+    "DATABASE_URL (o POSTGRES_URL/SUPABASE_DB_URL)",
+    "ISABELLA_HYPERCORE_API_KEY",
+    "HAAL_POLICY_KEY o ISRK_SCL_SECRET",
+    "ISRK_RUNTIME_ID",
+    "ISRK_FEDERATION"
+  ],
+  "note": "Chequeo local de preparación. No valida secretos reales, DB real, deploy Vercel ni SSAC real."
+}

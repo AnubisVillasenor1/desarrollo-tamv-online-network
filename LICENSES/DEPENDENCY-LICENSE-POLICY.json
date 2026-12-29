@@ -1,0 +1,55 @@
+{
+  "schema": "tamv.dependency-license-policy.v1",
+  "version": "1.0.0",
+  "purpose": "Conservative triage of dependency license metadata; not a legal compatibility verdict.",
+  "allow": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "OFL-1.1",
+    "PostgreSQL",
+    "Python-2.0",
+    "Unlicense",
+    "Unicode-DFS-2016",
+    "Zlib"
+  ],
+  "review": [
+    "AGPL-3.0-only",
+    "AGPL-3.0-or-later",
+    "BUSL-1.1",
+    "CC-BY-4.0",
+    "CC-BY-SA-4.0",
+    "EUPL-1.2",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "LGPL-2.0-only",
+    "LGPL-2.1-only",
+    "LGPL-3.0-only",
+    "MPL-2.0",
+    "NOASSERTION",
+    "NONE",
+    "SSPL-1.0",
+    "UNLICENSED"
+  ],
+  "deny": [],
+  "reviewPrefixes": [
+    "LicenseRef-",
+    "DocumentRef-"
+  ],
+  "allowExceptions": [
+    "Classpath-exception-2.0",
+    "LLVM-exception"
+  ],
+  "notes": [
+    "Unknown, missing, custom and unapproved licenses require human review; they are not assumed permissive.",
+    "The deny list is intentionally empty until the rights holder approves a project-specific exclusion list.",
+    "A license expression containing multiple IDs is reviewed conservatively if any ID is not explicitly allowed.",
+    "The repository's per-directory and per-file license scope remains authoritative for first-party assets."
+  ]
+}

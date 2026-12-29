@@ -22,10 +22,15 @@ on:
       - "docs/research/bibliography/guide-seed-supplement.bib"
       - "docs/research/bibliography/import-manifest.json"
       - "docs/research/bibliography/README.md"
+      - "README.md"
+      - "security/pqc-bridge/**"
+      - "app/api/v1/security/pqc/status/route.ts"
+      - "tests/pqc-bridge-integration.test.mjs"
       - ".github/workflows/undermind-migration-validation.yml"
   push:
     branches:
       - "feat/undermind-full-knowledge-migration-2026-12-17"
+      - "feat/pqc-bridge-operational-2026-12-27"
     paths:
       - "scripts/import-undermind-knowledge.mjs"
       - "scripts/hash-undermind-source-corpus.mjs"
@@ -53,15 +58,24 @@ permissions:
 
 jobs:
   validate:
-    runs-on: depot-ubuntu-24.04
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.16.1
+          run_install: false
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+          cache: pnpm
+      - name: Install locked workspace dependencies
+        run: |
+          corepack enable
+          corepack pnpm install --frozen-lockfile
       - name: Syntax-check tools
         run: |
           node --check scripts/import-undermind-knowledge.mjs
@@ -92,7 +106,7 @@ jobs:
 
   refresh-generated-corpus:
     if: github.event_name == 'push'
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
@@ -117,7 +131,7 @@ jobs:
 
   refresh-research-catalog:
     if: github.event_name == 'push'
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write

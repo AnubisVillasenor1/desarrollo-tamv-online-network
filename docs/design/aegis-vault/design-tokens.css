@@ -1,0 +1,126 @@
+/* ============================================================
+   AEGIS VAULT · Design tokens (Sovereign Dark)
+   Tailwind v4: los tokens de @theme generan utilidades.
+   Uso: import './design-tokens.css' antes de globals.css
+   ============================================================ */
+
+@theme {
+  /* Superficies */
+  --color-obsidian: #0B0D11;
+  --color-obsidian-raised: #0E1116;
+  --color-obsidian-panel: #12161F;
+  --color-obsidian-overlay: #151A23;
+
+  /* Texto */
+  --color-ivory: #F8F6F2;
+  --color-silver: #9BA5B4;
+  --color-silver-dim: #6C7684;
+  --color-silver-mute: #4E5866;
+
+  /* Acentos */
+  --color-teal: #38B7A6;
+  --color-teal-soft: #7FD8CB;
+  --color-teal-deep: #1F6F66;
+  --color-gold: #D6A54A;
+
+  /* Semánticos */
+  --color-success: #48C39A;
+  --color-warning: #D6A54A;
+  --color-danger: #DF7167;
+  --color-info: #6EA8D8;
+
+  /* Líneas */
+  --color-hairline: rgb(248 246 242 / 0.09);
+  --color-hairline-soft: rgb(248 246 242 / 0.05);
+
+  /* Radios */
+  --radius-control: 11px;
+  --radius-card: 16px;
+  --radius-shell: 22px;
+
+  /* Sombras (solo elevación real, sin difusión barata) */
+  --shadow-shell: 0 50px 140px -40px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-cta: 0 12px 32px -12px rgb(56 183 166 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  --shadow-focus: 0 0 0 3px rgb(56 183 166 / 0.10);
+
+  /* Tipografía */
+  --font-sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", monospace;
+
+  --text-eyebrow: 0.5625rem;  /* 9px  · solo etiquetas */
+  --text-caption: 0.6875rem;  /* 11px · metadatos */
+  --text-body: 0.84375rem;    /* 13.5px */
+  --text-lead: 0.9375rem;     /* 15px */
+  --text-h2: 1.5rem;          /* 24px */
+  --text-h1: 2.5rem;          /* 40px */
+
+  /* Motion */
+  --ease-sovereign: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+}
+
+:root {
+  /* Compatibilidad con globals.css existente */
+  --background: var(--color-obsidian);
+  --foreground: var(--color-ivory);
+  --card: var(--color-obsidian-panel);
+  --primary: var(--color-teal);
+  --primary-foreground: #06110F;
+  --border: var(--color-hairline);
+  --ring: var(--color-teal);
+  --gold: var(--color-gold);
+  --teal: var(--color-teal);
+}
+
+/* ---------- Reglas de marca ---------- */
+/* 1. El logotipo nunca vive dentro de una caja. Nunca sobre blanco. */
+.logo-mark { display: block; width: 42px; height: 46px; color: var(--color-teal); }
+.logo-mark--sm { width: 24px; height: 26px; }
+.logo-mark--mono { color: var(--color-ivory); }
+
+.wordmark { display: flex; flex-direction: column; line-height: 1; }
+.wordmark__primary { font-weight: 800; letter-spacing: 0.22em; color: var(--color-ivory); }
+.wordmark__secondary { font-weight: 300; letter-spacing: 0.30em; color: var(--color-teal-soft); margin-top: 5px; }
+.wordmark__byline { font-size: var(--text-eyebrow); letter-spacing: 0.28em; text-transform: uppercase; color: var(--color-silver-dim); }
+
+/* 2. Superficies: hairline + elevación, sin bordes gruesos ni sombras duras. */
+.surface {
+  background: linear-gradient(158deg, #0E1116 0%, #0A0C10 62%, #0C0F14 100%);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+}
+.surface--shell { border-radius: var(--radius-shell); box-shadow: var(--shadow-shell); }
+
+/* 3. Controles: 46px de alto, foco teal, sin rellenos planos blancos. */
+.control {
+  display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px;
+  border: 1px solid rgb(248 246 242 / 0.12);
+  border-radius: var(--radius-control);
+  background: rgb(255 255 255 / 0.022);
+  transition: border-color var(--duration-base) var(--ease-sovereign),
+              box-shadow var(--duration-base) var(--ease-sovereign),
+              background var(--duration-base) var(--ease-sovereign);
+}
+.control:focus-within {
+  border-color: rgb(56 183 166 / 0.55);
+  box-shadow: var(--shadow-focus);
+  background: rgb(56 183 166 / 0.035);
+}
+
+/* 4. Botón primario: único elemento con glow. */
+.btn-primary {
+  height: 47px; border: 0; border-radius: var(--radius-control);
+  font-weight: 700; letter-spacing: 0.06em; color: #06110F;
+  background: linear-gradient(180deg, #52CBBA 0%, #38B7A6 55%, #2C9A8B 100%);
+  box-shadow: var(--shadow-cta);
+  transition: transform var(--duration-fast) var(--ease-sovereign),
+              box-shadow var(--duration-fast) var(--ease-sovereign);
+}
+.btn-primary:hover { transform: translateY(-1px); }
+
+/* 5. Accesibilidad mínima: nada por debajo de 11px, foco siempre visible. */
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+}

@@ -1,0 +1,5 @@
+{
+  "schema": "tamv.pqc.repositories.v1",
+  "policy": "explicit-pinned-allowlist",
+  "repositories": []
+}

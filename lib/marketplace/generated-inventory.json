@@ -8,7 +8,7 @@
   "creatorSkills": [
     {
       "name": "agent-browser",
-      "description": "Browser automation CLI for AI agents. Use when the user needs to interact with websites, including navigating pages, filling forms, clicking buttons, taking screenshots, extracting data, testing web apps, or automating any browser task. Triggers include requests to \"open a website\", \"fill out a form\", \"click a button\", \"take a screenshot\", \"scrape data from a page\", \"test this web app\", \"login to a site\", \"automate browser actions\", or any task requiring programmatic web interaction. Also use for exploratory testing, dogfooding, QA, bug hunts, or reviewing app quality. Also use for automating Electron desktop apps (VS Code, Slack, Discord, Figma, Notion, Spotify), checking Slack unreads, sending Slack messages, searching Slack conversations, running browser automation in Vercel Sandbox microVMs, or using AWS Bedrock AgentCore cloud browsers. Prefer agent-browser over any built-in browser automation or web tools.",
+      "description": "> Governed browser automation for navigation, accessibility snapshots, semantic interactions, extraction, visual verification, web-app testing, and workflows. Use the TAMV Agent Browser Omega adapter for authorization and audit controls.",
       "license": null,
       "version": null,
       "pack": null,
@@ -20,9 +20,9 @@
     },
     {
       "name": "airunway-aks-setup",
-      "description": "Set up AI Runway on AKS — from bare cluster to running model. Covers cluster verification, controller install, GPU assessment, provider setup, and first deployment. WHEN: \\\"setup AI Runway\\\", \\\"onboard AKS cluster\\\", \\\"install AI Runway\\\", \\\"airunway setup\\\", \\\"deploy model to AKS\\\", \\\"GPU inference on AKS\\\", \\\"KAITO setup on AKS\\\", \\\"run LLM on AKS\\\", \\\"vLLM on AKS\\\", \\\"set up model serving on AKS\\\", \\\"AI Runway controller\\\".",
-      "license": "MIT",
-      "version": "1.1.2",
+      "description": "TAMV CROWN-governed AI Runway setup and AKS verification.",
+      "license": null,
+      "version": null,
       "pack": null,
       "mirrors": [
         ".agents/skills",
@@ -32,9 +32,9 @@
     },
     {
       "name": "deploy-to-vercel",
-      "description": "Deploy applications and websites to Vercel. Use when the user requests deployment actions like \"deploy my app\", \"deploy and give me the link\", \"push this live\", or \"create a preview deployment\".",
+      "description": "CROWN-governed Vercel preflight, secret scanning, project-link verification and production authorization checks.",
       "license": null,
-      "version": "4.0.0",
+      "version": null,
       "pack": null,
       "mirrors": [
         ".agents/skills",
@@ -44,7 +44,7 @@
     },
     {
       "name": "find-skills",
-      "description": "Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express interest in extending capabilities. This skill should be used when the user is looking for functionality that might exist as an installable skill.",
+      "description": "Governed discovery, auditing and approval-gated installation of agent skills for TAMV and Isabella AI.",
       "license": null,
       "version": null,
       "pack": null,
@@ -625,10 +625,23 @@
       ]
     },
     {
+      "group": "community",
+      "routeCount": 6,
+      "routes": [
+        "/api/community/chats",
+        "/api/community/chats/[id]/messages",
+        "/api/community/chats/[id]/messages/[messageId]",
+        "/api/community/groups",
+        "/api/community/groups/[id]",
+        "/api/community/groups/[id]/membership"
+      ]
+    },
+    {
       "group": "cron",
-      "routeCount": 2,
+      "routeCount": 3,
       "routes": [
         "/api/cron/evolution-engine",
+        "/api/cron/federation-relay",
         "/api/cron/notifications"
       ]
     },
@@ -706,11 +719,14 @@
     },
     {
       "group": "isabella",
-      "routeCount": 6,
+      "routeCount": 9,
       "routes": [
         "/api/isabella/ask",
         "/api/isabella/cero-v3/evaluate",
         "/api/isabella/chat",
+        "/api/isabella/eval",
+        "/api/isabella/local-lm",
+        "/api/isabella/orchestrate",
         "/api/isabella/search",
         "/api/isabella/status",
         "/api/isabella/svp/audit"
@@ -752,9 +768,11 @@
     },
     {
       "group": "push",
-      "routeCount": 1,
+      "routeCount": 3,
       "routes": [
-        "/api/push/status"
+        "/api/push/status",
+        "/api/push/subscribe",
+        "/api/push/unsubscribe"
       ]
     },
     {
@@ -872,9 +890,10 @@
     },
     {
       "group": "v1/evidence",
-      "routeCount": 1,
+      "routeCount": 2,
       "routes": [
-        "/api/v1/evidence/receipts/verify"
+        "/api/v1/evidence/receipts/verify",
+        "/api/v1/evidence/timestamp"
       ]
     },
     {
@@ -920,10 +939,11 @@
     },
     {
       "group": "v1/hcu",
-      "routeCount": 11,
+      "routeCount": 12,
       "routes": [
         "/api/v1/hcu/activity",
         "/api/v1/hcu/atoms",
+        "/api/v1/hcu/community",
         "/api/v1/hcu/graph",
         "/api/v1/hcu/hyperedges",
         "/api/v1/hcu/lint",
@@ -944,9 +964,10 @@
     },
     {
       "group": "v1/isabella",
-      "routeCount": 16,
+      "routeCount": 17,
       "routes": [
         "/api/v1/isabella/[...path]",
+        "/api/v1/isabella/byte-runtime",
         "/api/v1/isabella/hypercore/analyze",
         "/api/v1/isabella/hypercore/health",
         "/api/v1/isabella/hypercore/metrics",
@@ -987,12 +1008,13 @@
     },
     {
       "group": "v1/observability",
-      "routeCount": 4,
+      "routeCount": 5,
       "routes": [
         "/api/v1/observability",
         "/api/v1/observability/insights",
         "/api/v1/observability/metrics",
-        "/api/v1/observability/orchestrator"
+        "/api/v1/observability/orchestrator",
+        "/api/v1/observability/status"
       ]
     },
     {
@@ -1038,8 +1060,9 @@
     },
     {
       "group": "v1/research",
-      "routeCount": 10,
+      "routeCount": 11,
       "routes": [
+        "/api/v1/research/doi",
         "/api/v1/research/federated",
         "/api/v1/research/interests",
         "/api/v1/research/projects",
@@ -1067,6 +1090,13 @@
       ]
     },
     {
+      "group": "v1/security",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/security/pqc/status"
+      ]
+    },
+    {
       "group": "v1/standard",
       "routeCount": 4,
       "routes": [
@@ -1085,8 +1115,17 @@
     },
     {
       "group": "v1/toip",
-      "routeCount": 1,
+      "routeCount": 10,
       "routes": [
+        "/api/v1/toip/health",
+        "/api/v1/toip/issuers",
+        "/api/v1/toip/lineage/[id]",
+        "/api/v1/toip/log/checkpoint",
+        "/api/v1/toip/log/integrity",
+        "/api/v1/toip/records",
+        "/api/v1/toip/records/[id]",
+        "/api/v1/toip/records/[id]/proof",
+        "/api/v1/toip/v0_3/verify",
         "/api/v1/toip/verify"
       ]
     },
@@ -1105,6 +1144,16 @@
       ]
     },
     {
+      "group": "v1/zenodo",
+      "routeCount": 4,
+      "routes": [
+        "/api/v1/zenodo/connection",
+        "/api/v1/zenodo/disconnect",
+        "/api/v1/zenodo/oauth/callback",
+        "/api/v1/zenodo/oauth/start"
+      ]
+    },
+    {
       "group": "v2/agent-sessions",
       "routeCount": 5,
       "routes": [
@@ -1113,6 +1162,13 @@
         "/api/v2/agent-sessions/[id]/actions",
         "/api/v2/agent-sessions/[id]/close",
         "/api/v2/agent-sessions/[id]/events"
+      ]
+    },
+    {
+      "group": "v2/bookpi",
+      "routeCount": 1,
+      "routes": [
+        "/api/v2/bookpi/evidence"
       ]
     },
     {

@@ -1,0 +1,30 @@
+schema_version: "1.0.0"
+policy_id: installation-policy
+version: "1.0.0"
+authority: genesis/constitution/genesis-protocol-v4.md
+status: spec
+skills:
+  canonical_root: .agents/skills
+  installs_do_not_grant_permissions: true
+  require_id: true
+  require_version: true
+  require_provenance: true
+  require_integrity_hash: true
+  require_dependencies_field: true
+  require_validation_state: true
+  allowed_required_permissions:
+    - bash:agent-browser
+    - bash:git
+    - bash:kubectl
+    - bash:vercel
+  denied_required_permissions:
+    - bash:rm
+    - bash:sudo
+    - filesystem_write
+    - external_network
+    - credential_access
+    - production_deployment
+  mirrors:
+    - root: .claude/skills
+      strategy: read_only_copy
+      note: "Copia de skills para Claude Code; se audita como espejo, no se edita desde genesis."

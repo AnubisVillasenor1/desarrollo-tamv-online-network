@@ -20,4 +20,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Migrations: append-only, no renames, follow contract scripts.
 - Before/for sensitive changes run: `node scripts/quarantine-check.mjs --base origin/main --head HEAD` (or range).
 - Read: `.github/copilot-instructions.md`, `docs/governance/tamv-genesis-protocol-v3.md`, `docs/governance/INVARIANTS.md`, `SECURITY.md`.
+- Agent governance (Genesis Protocol v4): authority in `genesis/constitution/genesis-protocol-v4.md`, registries in `.agents/registry/`, evidence in `.agents/evidence/`. Run `pnpm agents:governance` after touching `genesis/`, `.agents/`, or provider configs. Do not delete or rewrite provider configs (`.claude`, `.codex`, `.cursor`, `.opencode`, `.entire`, `.captain`, `.rwx`, `.depot`, `.octopus`) — they are audited, not migrated (CROWN-MIGRATION-001).
 

@@ -1,0 +1,22 @@
+# Proyecto impulsado con tecnología latinoamericana TAMV ONLINE NETWORK · Orgullosamente Realmontenses
+version: "2.0"
+owner: "TAMV SRE / Observabilidad Nativa"
+alertTargetEnv: "TAMV_ALERT_EMAIL"
+defaultAlertTarget: "tamvonlinenetwork@outlook.es"
+slos:
+  - id: slo-federation-availability
+    name: Disponibilidad de Federación
+    objective: ">= 99.9%"
+    window: "30d"
+  - id: slo-policy-latency
+    name: Latencia de Política (p95)
+    objective: "<= 250ms"
+    window: "7d"
+  - id: slo-error-rate
+    name: Tasa de Error DSP
+    objective: "<= 0.5%"
+    window: "7d"
+  - id: slo-split-integrity
+    name: Integridad FairSplit 75/25
+    objective: "= 100%"
+    window: "continuous"
