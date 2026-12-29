@@ -74,6 +74,8 @@
     "deploy:verify": "node scripts/verify-deployment.mjs",
     "deploy:verify:write": "node scripts/verify-deployment.mjs --write",
     "deploy:verify:check": "node scripts/verify-deployment.mjs --check-evidence",
+    "env:rotate:vercel": "node scripts/vercel-env-rotate.mjs",
+    "env:rotate:vercel:execute": "node scripts/vercel-env-rotate.mjs --execute",
     "env:check": "node scripts/check-env-example.mjs",
     "production:secrets:check": "node --experimental-strip-types scripts/check-production-secrets.mjs",
     "presentation:build": "node --experimental-strip-types scripts/build-presentation.mjs",
