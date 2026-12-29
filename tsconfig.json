@@ -33,5 +33,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "services", "tools/tamv-core", "imports"]
+  "exclude": ["node_modules", "services", "tools/tamv-core", "tools/tamv-skillgateway", "imports"]
 }
