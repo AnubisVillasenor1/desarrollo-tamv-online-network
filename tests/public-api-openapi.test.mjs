@@ -162,6 +162,7 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/v1/observability",
     "/api/v1/observability/insights",
     "/api/v1/observability/metrics",
+    "/api/v1/observability/status",
     "/api/v1/isabella/ihdr/contract",
     "/api/v1/isabella/isrk/status",
     "/api/v1/trki/contract",

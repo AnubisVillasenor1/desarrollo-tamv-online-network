@@ -1007,12 +1007,13 @@
     },
     {
       "group": "v1/observability",
-      "routeCount": 4,
+      "routeCount": 5,
       "routes": [
         "/api/v1/observability",
         "/api/v1/observability/insights",
         "/api/v1/observability/metrics",
-        "/api/v1/observability/orchestrator"
+        "/api/v1/observability/orchestrator",
+        "/api/v1/observability/status"
       ]
     },
     {

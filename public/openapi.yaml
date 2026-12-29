@@ -1684,6 +1684,15 @@ paths:
       responses:
         "200":
           description: Insights snapshot
+  /api/v1/observability/status:
+    get:
+      operationId: getObservabilityStatus
+      tags: [Observability]
+      summary: TAMV OBS CORE integration status
+      description: Native status of TAMV OBS CORE assets/contracts/SDK presence. No container/runtime proof.
+      responses:
+        "200":
+          description: Observability integration status
   /api/v1/observability/metrics:
     get:
       operationId: getObservabilityCustomMetrics
