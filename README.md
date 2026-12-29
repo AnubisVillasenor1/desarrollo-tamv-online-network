@@ -1,8 +1,10 @@
+<h1 align="center">TAMV ONLINE NETWORK</h1>
+
 <div align="center">
 
 <img src="./public/tamv-official.jpg" alt="Logotipo de TAMV Online Network" width="240" />
 
-<h1>TAMV ONLINE NETWORK</h1>
+
 
 <p><strong>Tecnología Avanzada Mexicana Versátil · Infraestructura Digital Soberana y Ciencia Abierta</strong></p>
 
@@ -278,7 +280,7 @@ pnpm install --frozen-lockfile
 ### Variables de entorno
 ```bash
 cp .env.example .env.local
-# Configura valores locales. No commits con secretos.
+> Configura valores locales. No commits con secretos.
 pnpm env:check
 ```
 
