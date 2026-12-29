@@ -12,5 +12,9 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const limited = await enforceReadOnlyRateLimit(request, { scope: "push-status-get", limit: 120, windowMs: 60_000 });
   if (limited) return limited;
-  return apiJson({ ok: true, ...pushGateStatus(vapidConfigFromEnv()) });
+  const config = vapidConfigFromEnv();
+  const status = pushGateStatus(config);
+  // La clave VAPID pública es pública por diseño (applicationServerKey del navegador);
+  // solo se expone cuando la configuración completa es válida. Nunca la privada.
+  return apiJson({ ok: true, ...status, ...(status.ready ? { publicKey: config.publicKey?.trim() } : {}) });
 }

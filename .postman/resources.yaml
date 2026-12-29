@@ -1,0 +1,32 @@
+# Use this workspace to collaborate
+workspace:
+  id: 87d40ffa-ac39-42b3-8614-5e12626d5f60
+
+localResources:
+  specs:
+    - ../docs/api/openapi-isabella-search-v1.yaml
+    - ../docs/api/openapi-pat-v1.yaml
+    - ../docs/api/openapi-v1-ecosystem.yaml
+    - ../docs/security/openapi-anubis-sentinel-v1.yaml
+    - ../public/openapi.yaml
+    - ../services/isabella/asyncapi/isabella_genesis_asyncapi.yaml
+    - ../services/isabella/docs/api/openapi.yaml
+    - ../services/isabella/openapi/isabella_economy_openapi.yaml
+    - ../services/isabella/openapi/isabella_genesis_openapi.yaml
+    - ../services/tamv-enterprise/contracts/openapi.json
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+cloudResources:
+  specs:
+    ../docs/api/openapi-isabella-search-v1.yaml: f7252131-2c55-4e7f-bf63-b58f8cffd683
+    ../docs/api/openapi-pat-v1.yaml: c44b3ae7-cccc-4c43-9c82-62dd2ee8eb32
+    ../docs/api/openapi-v1-ecosystem.yaml: 3b46bcfa-f319-4716-a8b8-fe1203ae56e7
+    ../docs/security/openapi-anubis-sentinel-v1.yaml: ee9d20d8-d66c-4973-91dc-0e1f175eb829
+    ../public/openapi.yaml: 83d03107-9f79-484a-82aa-ca64b825f763
+    ../services/isabella/asyncapi/isabella_genesis_asyncapi.yaml: 098548c5-4e84-48f3-93d7-02313a1fda41
+    ../services/isabella/docs/api/openapi.yaml: c4542547-fb61-4c50-a887-c907ec16a4b1
+    ../services/isabella/openapi/isabella_economy_openapi.yaml: 4edc7295-c60a-4ea0-b30f-f035ddd3c02d
+    ../services/isabella/openapi/isabella_genesis_openapi.yaml: 801ff1f2-926a-47cd-a2e1-9127781c8835
+    ../services/tamv-enterprise/contracts/openapi.json: 8a207fef-697a-43cf-a3f7-6795d547b3b3
+  globals:
+    ../postman/globals/workspace.globals.yaml: a7d3dbd2-e85c-4f73-8fea-c0e4d0ab7f51
