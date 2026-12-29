@@ -46,6 +46,7 @@
     "smoke:forum": "node scripts/smoke-forum.mjs",
     "smoke:local": "node --experimental-strip-types scripts/local-smoke.mjs",
     "smoke:pages": "node scripts/smoke-pages.mjs",
+    "functional:postman": "node scripts/postman-functional.mjs",
     "status:functions": "node scripts/functional-status.mjs --write",
     "nanolize": "node scripts/nanolize.mjs",
     "isabella:decide": "node --experimental-strip-types scripts/isabella-cognitive-decide.mjs",
