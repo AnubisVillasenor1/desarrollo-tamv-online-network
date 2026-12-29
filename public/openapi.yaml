@@ -2252,20 +2252,6 @@ paths:
           description: Public rate limit exceeded.
         "503":
           description: Database unavailable.
-  /api/public/atlas-cognitivo:
-    get:
-      operationId: getPublicAtlasCognitivo
-      tags: [HCU]
-      summary: Validated cognitive atlas hypergraph
-      description: >-
-        Returns the declared Atlas Cognitivo hypergraph when it validates;
-        otherwise fails closed with 503. It is a declared model, not empirical
-        evidence.
-      responses:
-        "200":
-          description: Hypergraph summary and optional reachability from a node.
-        "503":
-          description: Hypergraph validation failed.
   /api/v1/observability/status:
     get:
       operationId: getObservabilityStatus
@@ -2277,18 +2263,6 @@ paths:
       responses:
         "200":
           description: Declarative observability integration status.
-  /api/push/status:
-    get:
-      operationId: getPushGateStatus
-      tags: [Community]
-      summary: Fail-closed push notification gate state
-      description: >-
-        Reports whether VAPID is configured without reading or exposing
-        secrets. When it is not configured no subscription is accepted and
-        nothing is sent.
-      responses:
-        "200":
-          description: Push gate state.
   /api/v1/isabella/byte-runtime:
     get:
       operationId: getIsabellaByteRuntimeStatus

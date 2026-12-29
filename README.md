@@ -52,31 +52,31 @@ El software original se ofrece bajo Apache-2.0. La documentación propia usa CC 
 
 **L?nea base global comunicada por TAMV: 77 %.** Este indicador pertenece a la r?brica global del proyecto y no debe sustituirse por el porcentaje del inventario de funciones ni por el marcador de preparaci?n para producci?n. Los tres indicadores tienen alcance y denominadores distintos; cualquier actualizaci?n del 77 % exige aplicar la misma r?brica global y conservar evidencia comparable.
 
-## Auditor?a t?cnica y estado real (2026-12-29)
+## Auditor?a t?cnica y estado real (actualizaci?n 2026-12-29, post-merge)
 
-**Alcance auditado:** inspecci?n directa de `anubis/main` (commit auditado: `c6625bec`, 2026-12-29), c?digo, migraciones, tests, workflows, gates locales y smoke local. **No** se audit? despliegue real, base de datos productiva, secretos, proveedores externos ni operaci?n en producci?n.
+**Alcance auditado (observado):** inspecci?n local de `anubis/main` tras merge con `origin/main` (commit local verificado en push: `58c407b7`), m?s fixes posteriores en esta sesi?n. Se revisaron c?digo, contratos, tests, gates y smoke local. **No** se audit? despliegue real, base de datos productiva, secretos, proveedores externos ni operaci?n en producci?n.
 
 ### Qu? es el proyecto (estado observado)
-- Monorepo Next.js/TypeScript + PostgreSQL (migraciones) para TAMV: web p?blica, APIs (247 rutas), 101 p?ginas, m?dulos Isabella/TOIP/MSR/gobernanza/foro/comunidad/investigaci?n, 7 servicios en `services/`, herramientas en `tools/`, observabilidad nativa `infra/tamv-obs-core/`.
-- Evidencia de ingenier?a: 72 migraciones SQL, 338 archivos de test, 18 workflows CI, gates de secretos/env/drift, colecci?n Postman funcional.
+- Monorepo Next.js/TypeScript + PostgreSQL (migraciones) para TAMV: web p?blica, APIs (262 rutas), 107 p?ginas, 75 migraciones SQL, 360 archivos de test, 21 workflows CI, m?dulos Isabella/TOIP/MSR/gobernanza/foro/comunidad/investigaci?n, 7 servicios en `services/`, herramientas en `tools/`, observabilidad nativa `infra/tamv-obs-core/`, import de referencia `imports/tamv777/` (no cableado al runtime).
 
 ### Avance real estimado (checklist auditable)
 
 | Dimensi?n | Evidencia observada | Estimaci?n |
 |---|---|---:|
-| Implementaci?n funcional en c?digo (superficie) | Rutas/UI/m?dulos/contratos presentes; typecheck verde | **76%** |
-| Pruebas y calidad local | 2322 pass / 0 fail / 4 skipped (`npm test`); typecheck, security:secrets, env:check, isabella:drift OK; smoke local OK; OBS 10/10 OK | **68%** |
+| Implementaci?n funcional en c?digo (superficie) | Rutas/UI/m?dulos/contratos presentes; typecheck verde | **77%** |
+| Pruebas y calidad local | 2322 pass / 0 fail / 4 skipped (corrida completa previa, observada); tras merge se corrigieron 2 regresiones y pasaron 11/11 tests dirigidos + gates (`typecheck`, `security:secrets`, `env:check`, `isabella:drift` OK). Suite completa post-merge: **no re-ejecutada** en esta sesi?n. | **66%** |
 | Operaci?n para producci?n (config real) | Requiere DB/secretos/proveedores/colas/observabilidad/backup; no verificado | **32%** |
 | Despliegue productivo verificado | Sin evidencia de deploy activo, smoke post-deploy, rollback, monitoreo o SLO verificados | **0% verificado** |
 
 **Porcentaje real (operativo para producci?n/despliegue, estimaci?n conservadora): 35%.**  
-C?lculo conservador (no certificado): implementaci?n 76% ? 0.30 + calidad local 68% ? 0.25 + operaci?n real 32% ? 0.25 + despliegue verificado 0% ? 0.20 = **35%**. No debe leerse como ?listo para producci?n?.
+C?lculo conservador (no certificado): implementaci?n 77% ? 0.30 + calidad local 66% ? 0.25 + operaci?n real 32% ? 0.25 + despliegue verificado 0% ? 0.20 = **35%**. No debe leerse como ?listo para producci?n?.
 
 ### Funciona (evidencia local/c?digo)
-- `npm run -s typecheck` OK. `npm run -s test` 2322/0/4. `pnpm smoke:local` OK.
-- Gates: `security:secrets` OK, `env:check` OK, `isabella:drift` OK.
-- Isabella local: wiring/orquestaci?n extractiva + composici?n local determinista (sin red) con tests PASS.
-- TOIP, OpenAPI/contratos, inventario marketplace y Postman funcional alineados.
+- `npm run -s typecheck`: OK (observado).
+- Gates: `security:secrets` OK, `env:check` OK, `isabella:drift` OK (1946 archivos).
+- Tests dirigidos corregidos tras merge: presentaci?n + contrato OpenAPI p?blico = 11/11 PASS.
+- Isabella local: `/api/isabella/eval` fail-closed cuando falta corpus (503), `/api/isabella/status` y `/api/v1/observability/status` declarativos (runtime/producci?n no verificado).
+- Contratos OpenAPI/inventario marketplace regenerados; conflictos de merge PR #209 resueltos.
 
 ### No verificado / bloquea producci?n (requiere acci?n externa)
 - DB PostgreSQL real + migraciones aplicadas (`DATABASE_URL`/entorno).
@@ -86,6 +86,7 @@ C?lculo conservador (no certificado): implementaci?n 76% ? 0.30 + calidad local 
 - Federaci?n distribuida/workers/colas en infraestructura real.
 
 **L?mite:** estimaci?n t?cnica conservadora basada en evidencia de repositorio; no certificaci?n, no auditor?a externa, no garant?a legal/SSAC/cumplimiento.
+
 
 ## Estado funcional según el registro versionado
 
