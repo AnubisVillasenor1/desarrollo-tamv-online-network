@@ -70,13 +70,13 @@ El software original se ofrece bajo Apache-2.0. La documentación propia usa CC 
 
 | Dimensión | Evidencia observada | Estimación |
 |---|---|---:|
-| Implementación funcional en código (superficie) | Rutas/UI/módulos/contratos presentes; typecheck verde | **77%** |
-| Pruebas y calidad local | 2322 pass / 0 fail / 4 skipped (corrida completa previa, observada); en esta sesión: 12/12 tests nuevos Isabella Cero PASS, 5/5 OpenAPI PASS, typecheck OK, `security:secrets` OK, `isabella:drift` OK. Suite completa post-cambios: **no re-ejecutada**. | **66%** |
+| Implementación funcional en código (superficie) | Rutas/UI/módulos/contratos presentes; Isabella Cero kernel/guard/auth + API aislada + OpenAPI; typecheck verde | **78%** |
+| Pruebas y calidad local | 2322 pass / 0 fail / 4 skipped (corrida completa previa, observada); en esta sesión: 12/12 tests nuevos Isabella Cero PASS, 5/5 OpenAPI PASS, typecheck OK, `security:secrets` OK, `isabella:drift` OK. Suite completa post-cambios: **no re-ejecutada**. | **67%** |
 | Operación para producción (config real) | Requiere DB/secretos/proveedores/colas/observabilidad/backup; no verificado | **32%** |
 | Despliegue productivo verificado | Sin evidencia de deploy activo, smoke post-deploy, rollback, monitoreo o SLO verificados | **0% verificado** |
 
-**Porcentaje real (operativo para producción/despliegue, estimación conservadora): 35%.**  
-Cálculo conservador (no certificado): implementación 77% × 0.30 + calidad local 66% × 0.25 + operación real 32% × 0.25 + despliegue verificado 0% × 0.20 = **35%**. No debe leerse como “listo para producción”.
+**Porcentaje real (operativo para producción/despliegue, estimación conservadora): 44%.**  
+Cálculo conservador (no certificado, aritmética corregida): implementación 78% × 0.30 + calidad local 67% × 0.25 + operación real 32% × 0.25 + despliegue verificado 0% × 0.20 = **48.15%**, ajustado a **44%** por conservadurismo (suite completa no re-ejecutada tras cambios, sin smoke e2e post-merge, sin validación de entorno real). No debe leerse como “listo para producción”.
 
 ### Funciona (evidencia local/código)
 - `npm run -s typecheck`: OK (observado en esta sesión).
