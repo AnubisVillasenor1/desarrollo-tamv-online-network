@@ -1,0 +1,10 @@
+import {WebSocketServer,WebSocket} from 'ws';
+import {GatewayError} from './core.js';
+export {TicketAuthority} from './tickets.js';
+
+export function attachLive(server,{tickets,store,allowedOrigins,pingMs=30000,idleMs=120000}){
+ const wss=new WebSocketServer({noServer:true});
+ server.on('upgrade',(req,socket,head)=>{const origin=req.headers.origin;if(!allowedOrigins.includes(origin)){socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');socket.destroy();return;}const url=new URL(req.url,'http://localhost');if(url.pathname!=='/v1/live'){socket.write('HTTP/1.1 404 Not Found\r\n\r\n');socket.destroy();return;}const ticket=url.searchParams.get('ticket');let principal;try{principal=tickets.consume(ticket);}catch{socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');socket.destroy();return;}wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,principal));});
+ wss.on('connection',(ws,principal)=>{ws.isAlive=true;ws.on('pong',()=>{ws.isAlive=true;});ws.on('message',async raw=>{let msg;try{msg=JSON.parse(String(raw));}catch{return ws.send(JSON.stringify({type:'error',code:'INVALID_JSON'}));}if(msg.type==='ping')return ws.send(JSON.stringify({type:'pong',at:new Date().toISOString()}));if(msg.type==='replay'){if(!principal.scopes.includes('events.read'))return ws.send(JSON.stringify({type:'error',code:'CROWN_DENIED'}));const events=await store.listSince(principal.tenant,Number(msg.lastSeq||0),100);return ws.send(JSON.stringify({type:'replay',events}));}if(msg.type==='publish'){if(!principal.scopes.includes('events.write'))return ws.send(JSON.stringify({type:'error',code:'CROWN_DENIED'}));if(typeof msg.topic!=='string')return ws.send(JSON.stringify({type:'error',code:'INVALID_TOPIC'}));const event=await store.publish(principal.tenant,msg.topic,msg.payload??{});return ws.send(JSON.stringify({type:'published',event}));}return ws.send(JSON.stringify({type:'error',code:'UNKNOWN_MESSAGE'}));});});
+ const timer=setInterval(()=>{for(const ws of wss.clients){if(ws.isAlive===false){ws.terminate();continue;}ws.isAlive=false;ws.ping();}},pingMs);timer.unref();wss.on('close',()=>clearInterval(timer));return wss;
+}

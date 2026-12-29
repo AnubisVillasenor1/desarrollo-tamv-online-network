@@ -1,0 +1,5 @@
+import {GatewayError} from './core.js';
+export class HermesAdapter {
+ constructor({baseUrl='http://127.0.0.1:8642/v1',apiKey,timeoutMs=30000}) {const u=new URL(baseUrl);if(!['127.0.0.1','localhost','::1','[::1]'].includes(u.hostname)&&u.protocol!=='https:')throw new GatewayError('HERMES_TLS_REQUIRED');if(!apiKey)throw new GatewayError('HERMES_KEY_MISSING');this.url=new URL(baseUrl.replace(/\/$/,'')+'/chat/completions');this.apiKey=apiKey;this.timeoutMs=timeoutMs;}
+ async chat(message,{model='hermes-agent',sessionId}={}){if(typeof message!=='string'||!message.trim()||message.length>16000)throw new GatewayError('INVALID_MESSAGE');const res=await fetch(this.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(this.timeoutMs),headers:{authorization:`Bearer ${this.apiKey}`,'content-type':'application/json',...(sessionId?{'x-hermes-session-key':sessionId}:{})},body:JSON.stringify({model,messages:[{role:'user',content:message}],stream:false})});if(!res.ok)throw new GatewayError('HERMES_UPSTREAM_ERROR',502);const data=await res.json();return {content:data?.choices?.[0]?.message?.content??'',model:data?.model??model};}
+}
