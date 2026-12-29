@@ -1,0 +1,23 @@
+# Proyecto impulsado con tecnología latinoamericana TAMV ONLINE NETWORK · Orgullosamente Realmontenses
+# Genesis Protocol v4 — Política CROWN (L2)
+version: "4.0"
+hierarchy:
+  - L0: AGENTS.md
+  - L1: constitution/
+  - L2: genesis/policies/crown-policy.yaml
+  - L3: contracts/
+  - L4: genesis/registry/agents.yaml
+  - L5: .agents/skills/
+  - L6: adapters/
+  - L7: runtime/
+  - L8: evidence/
+
+enforcement:
+  mode: fail_closed
+  conflictResolution: DENY_CONFLICTING_CAPABILITY
+  allowPermissiveOverride: false
+  externalInferenceDefault: deny
+  observabilityImpliesAuthorization: false
+  pqcOperationalStatus:
+    activeClassical: ["Ed25519", "SHA-256", "SHA-512", "HMAC-SHA256"]
+    specifiedPlannedOnly: ["FIPS-203-ML-KEM", "FIPS-204-ML-DSA", "FIPS-205-SLH-DSA", "SP-800-208-XMSS"]

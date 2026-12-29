@@ -1,0 +1,379 @@
+{
+  "schema": "tamv-functional-status/v1",
+  "reviewedAt": "2026-12-27",
+  "levels": {
+    "e2e": "Comprobada en un servidor local",
+    "tested": "Implementada con pruebas automatizadas, sin recorrido de extremo a extremo",
+    "external": "Implementada, requiere configurar un servicio externo",
+    "partial": "Parcial",
+    "missing": "No implementada"
+  },
+  "functions": [
+    {
+      "area": "Comunidad",
+      "name": "Foro: publicar, responder, reaccionar, encuestas, eventos, citas",
+      "level": "e2e",
+      "evidence": "pnpm smoke:forum"
+    },
+    {
+      "area": "Comunidad",
+      "name": "Foro: niveles de confianza, reportes, moderación y silencios",
+      "level": "e2e",
+      "evidence": "pnpm smoke:forum"
+    },
+    {
+      "area": "Comunidad",
+      "name": "Exportación de los datos propios del foro",
+      "level": "e2e",
+      "evidence": "pnpm smoke:forum"
+    },
+    {
+      "area": "Comunidad",
+      "name": "Solicitud de incorporación de miembros con decisión humana",
+      "level": "tested",
+      "evidence": "tests/community-membership.test.mjs; tests/forum-community.test.mjs"
+    },
+    {
+      "area": "Comunidad",
+      "name": "Grupos comunitarios: crear, listar, membresía abierta o por solicitud",
+      "level": "tested",
+      "evidence": "lib/community/groups.ts; lib/community/groups-policy.ts; app/api/community/groups/route.ts; app/api/community/groups/[id]/membership/route.ts; app/comunidad/grupos/page.tsx; tests/community-groups-chats-policy.test.mjs"
+    },
+    {
+      "area": "Comunidad",
+      "name": "Chats comunitarios: canales de grupo y plaza, mensajes persistentes, límites y moderación",
+      "level": "tested",
+      "evidence": "lib/community/chats.ts; app/api/community/chats/[id]/messages/route.ts; app/api/community/chats/[id]/messages/[messageId]/route.ts; app/comunidad/chats/page.tsx; tests/community-groups-chats-policy.test.mjs"
+    },
+    {
+      "area": "Comunidad",
+      "name": "Sector Comunidad del HCU: 12 algoritmos de participación, interacción, confianza y salud comunitaria",
+      "level": "tested",
+      "evidence": "lib/hcu/community-sector.ts; lib/hcu/community-queries.ts; app/api/v1/hcu/community/route.ts; components/hcu/hcu-community-sector.tsx; tests/hcu-community-sector.test.mjs"
+    },
+    {
+      "area": "Evidencia",
+      "name": "TOIP 0.2: verificación pública de procedencia, pruebas de inclusión y estado del registro",
+      "level": "tested",
+      "evidence": "lib/toip/service.ts; app/toip/page.tsx; app/api/v1/toip/verify/route.ts; migrations/0066_toip_provenance_log.sql; tests/toip-core.test.mjs; tests/toip-http-contract.test.mjs"
+    },
+    {
+      "area": "Cuentas",
+      "name": "Registro, inicio de sesión y sesión por rol",
+      "level": "e2e",
+      "evidence": "pnpm smoke:forum"
+    },
+    {
+      "area": "Cuentas",
+      "name": "Recuperación de contraseña y verificación de correo",
+      "level": "tested",
+      "evidence": "tests/account-settings-recovery-contract.test.mjs; tests/auth-runtime-config.test.mjs; tests/auth-mail.test.mjs"
+    },
+    {
+      "area": "Cuentas",
+      "name": "Eliminación de la cuenta por la propia persona",
+      "level": "tested",
+      "evidence": "lib/account-erasure.ts; migrations/0070_account_erasure.sql; app/api/account/delete/route.ts; tests/account-erasure-real.test.mjs"
+    },
+    {
+      "area": "Isabella",
+      "name": "Preguntas y respuestas locales con fuentes",
+      "level": "e2e",
+      "evidence": "tests/isabella-answer.test.mjs, pnpm smoke:forum"
+    },
+    {
+      "area": "Isabella",
+      "name": "Búsqueda léxica en el corpus",
+      "level": "tested",
+      "evidence": "tests/isabella-public-search.test.mjs"
+    },
+    {
+      "area": "Isabella",
+      "name": "Evaluación gobernada de operaciones (Razón de Estado Digital)",
+      "level": "tested",
+      "evidence": "tests/isabella-federation-nanolize.test.mjs"
+    },
+    {
+      "area": "Isabella",
+      "name": "Nanolize: verificar reducciones de código",
+      "level": "e2e",
+      "evidence": "pnpm nanolize examples/nanolize/forum-offset"
+    },
+    {
+      "area": "Isabella",
+      "name": "Chat generativo con modelo externo",
+      "level": "external",
+      "evidence": "app/api/isabella/chat"
+    },
+    {
+      "area": "Isabella",
+      "name": "Guía generativa de la web",
+      "level": "external",
+      "evidence": "app/api/assistant"
+    },
+    {
+      "area": "Isabella",
+      "name": "Modelo de lenguaje propio entrenado",
+      "level": "tested",
+      "evidence": "lib/isabella/lm/char-lm.ts; data/isabella/lm/model.json; app/api/isabella/local-lm; tests/isabella-local-lm.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "ML nativo: entrenamiento supervisado con consentimiento verificado",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/train; tests/isabella-native-ml.test.mjs; tests/isabella-native-ml-api-contract.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "ML nativo: aprobación humana y registro de artefactos",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/models/[id]/approve; tests/isabella-native-ml.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: registro gobernado con AIBOM SPDX 3.0 firmado Ed25519",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/registry; lib/isabella/aibom-generator.ts; tests/isabella-aibom.test.mjs; tests/isabella-mlops-governance.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: promoción con quórum heptafederado F1–F7",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/models/[id]/promote; scripts/isabella-hepta-vote.mjs; tests/isabella-hepta-vote.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: detección de drift KS/PSI/MMD y cuarentena automática",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/drift; lib/isabella/drift-detector.ts; tests/isabella-mlops-governance.test.mjs; tests/isabella-mlops-runtime.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: cola durable con leases, fencing y dead-letter",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/jobs; lib/isabella/mlops-worker.ts; tests/isabella-ml-worker.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: inferencia gobernada con ecuación ALLOW y recibos encadenados",
+      "level": "external",
+      "evidence": "app/api/v1/isabella/ml/predict; lib/isabella/policy-evaluator.ts; tests/isabella-mlops-runtime.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: worker durable de trabajos ML",
+      "level": "external",
+      "evidence": "scripts/isabella-ml-worker.mjs; tests/isabella-ml-worker.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MLOps: compuerta SVP de ejecución y auditoría AST",
+      "level": "tested",
+      "evidence": "lib/isabella/svp-execution-gate.ts; tests/isabella-svp-gate.test.mjs; tests/isabella-static-audit.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "ILWP: marca de agua criptográfica de documentos y verificación",
+      "level": "tested",
+      "evidence": "lib/isabella/watermark.ts; scripts/isabella-watermark.mjs; tests/isabella-mlops-runtime.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MSR v2: inferencia gobernada de Isabella",
+      "level": "external",
+      "evidence": "app/api/v2/msr/isabella; tests/isabella-mlops-runtime.test.mjs"
+    },
+    {
+      "area": "Isabella ML",
+      "name": "MSR v2: verificación de documentos con marca de agua ILWP",
+      "level": "external",
+      "evidence": "app/api/v2/msr/verify-document; tests/isabella-mlops-runtime.test.mjs"
+    },
+    {
+      "area": "Investigación",
+      "name": "Propuestas, revisión editorial, apelación y publicaciones",
+      "level": "tested",
+      "evidence": "app/api/v1/research/proposals/route.ts; tests/research-appeal-workflow.test.mjs"
+    },
+    {
+      "area": "Investigación",
+      "name": "Perfiles de investigación y catálogo de proyectos",
+      "level": "tested",
+      "evidence": "app/api/v1/researcher-profile/route.ts; tests/orcid-profile-import.test.mjs"
+    },
+    {
+      "area": "Investigación",
+      "name": "Enciclopedia y base de conocimiento",
+      "level": "tested",
+      "evidence": "tests/encyclopedia-*.test.mjs"
+    },
+    {
+      "area": "Investigación",
+      "name": "Vinculación ORCID",
+      "level": "external",
+      "evidence": "app/api/v1/orcid/connection/route.ts; app/api/v1/orcid/oauth/callback/route.ts"
+    },
+    {
+      "area": "Investigación",
+      "name": "Puente MCP con alphaXiv",
+      "level": "external",
+      "evidence": "services/isabella"
+    },
+    {
+      "area": "Investigación",
+      "name": "Emisión de DOI",
+      "level": "external",
+      "evidence": "lib/research/doi-datacite.ts; app/api/v1/research/doi/route.ts; tests/doi-datacite.test.mjs"
+    },
+    {
+      "area": "Evidencia",
+      "name": "Recibos verificables MSR v2 y vectores",
+      "level": "tested",
+      "evidence": "pnpm msr:v2:vectors:check"
+    },
+    {
+      "area": "Evidencia",
+      "name": "TAMV PAT (anclas multimodales)",
+      "level": "tested",
+      "evidence": "lib/pat; tests/pat-vectors.test.mjs; tests/pat-compliance.test.mjs"
+    },
+    {
+      "area": "Evidencia",
+      "name": "Anclaje externo con sello de tiempo",
+      "level": "tested",
+      "evidence": "lib/evidence/rfc3161.ts; app/api/v1/evidence/timestamp/route.ts; tests/rfc3161-timestamp.test.mjs"
+    },
+    {
+      "area": "Plataforma",
+      "name": "Páginas públicas, incluso sin base de datos",
+      "level": "e2e",
+      "evidence": "pnpm smoke:pages"
+    },
+    {
+      "area": "Plataforma",
+      "name": "Creación de una base nueva y migraciones",
+      "level": "e2e",
+      "evidence": "pnpm db:bootstrap"
+    },
+    {
+      "area": "Plataforma",
+      "name": "Logros e insignias",
+      "level": "tested",
+      "evidence": "lib/achievements/catalog.ts; lib/achievements/view.ts; tests/billing-ordering-entitlement.test.mjs"
+    },
+    {
+      "area": "Plataforma",
+      "name": "Mapa territorial HCU",
+      "level": "tested",
+      "evidence": "tests/hcu-map-navigation.test.mjs"
+    },
+    {
+      "area": "Plataforma",
+      "name": "Colaboración gobernada sobre GitHub",
+      "level": "external",
+      "evidence": "app/api/v1/collaboration/contributions/route.ts; app/api/v1/collaboration/events/route.ts"
+    },
+    {
+      "area": "Plataforma",
+      "name": "TAMV Pass (identidad firmada)",
+      "level": "external",
+      "evidence": "app/api/tamv-pass/metadata/route.ts; app/api/tamv-pass/token/route.ts"
+    },
+    {
+      "area": "Plataforma",
+      "name": "Membresías y cobro con Stripe (desactivado)",
+      "level": "external",
+      "evidence": "app/api/billing/checkout/route.ts; app/api/billing/portal/route.ts"
+    },
+    {
+      "area": "Plataforma",
+      "name": "Social Relay",
+      "level": "external",
+      "evidence": "lib/social-relay-dispatchers.ts; app/api/social-relay/publications/route.ts; tests/social-relay-dispatchers.test.mjs"
+    },
+    {
+      "area": "Plataforma",
+      "name": "Motor de evolución",
+      "level": "external",
+      "evidence": "lib/evolution-engine/absorb.ts; lib/evolution-engine/cycle.ts; tests/evolution-absorb-rollback.test.mjs"
+    },
+    {
+      "area": "Plataforma",
+      "name": "Correo y notificaciones push",
+      "level": "external",
+      "evidence": "lib/push/web-push.ts; lib/push/dispatch.ts; app/api/push/subscribe/route.ts; app/api/cron/notifications/route.ts; tests/web-push-real.test.mjs"
+    },
+    {
+      "area": "Infraestructura",
+      "name": "Criptografía poscuántica",
+      "level": "tested",
+      "evidence": "lib/crypto/pqc-hybrid.ts; tests/pqc-hybrid-real.test.mjs"
+    },
+    {
+      "area": "Infraestructura",
+      "name": "Federación distribuida, consenso, Kafka y Kubernetes",
+      "level": "tested",
+      "evidence": "services/federation-node/src/mesh.mjs; lib/federation/kafka-bus.ts; deploy/kubernetes; tests/federation-mesh.e2e.test.mjs; tests/federation-kafka-bus.test.mjs"
+    },
+    {
+      "area": "Evidencia",
+      "name": "MSR-F: votos Ed25519, bloqueo de equívocos y certificados por quórum",
+      "level": "tested",
+      "evidence": "lib/msr/v2/federation-runtime.ts; tests/msr-f-hardening.test.mjs; tests/msr-v2-federated.test.mjs"
+    },
+    {
+      "area": "Evidencia",
+      "name": "MSR-F: anclaje HWM monotónico y rechazo N5",
+      "level": "tested",
+      "evidence": "lib/msr/v2/watermark.ts; app/api/v2/msr/federation/watermarks; tests/msr-v2-watermark.test.mjs; tests/msr-v2-federated.test.mjs"
+    },
+    {
+      "area": "Infraestructura",
+      "name": "Estado federativo persistido y consulta autenticada F1–F7",
+      "level": "tested",
+      "evidence": "lib/msr/v2/federation-runtime.ts; app/api/v2/msr/federation/status; tests/msr-f-hardening.test.mjs"
+    },
+    {
+      "area": "Conocimiento",
+      "name": "Archivo documental consultable (índice, búsqueda, duplicados y candidatos canónicos)",
+      "level": "tested",
+      "evidence": "app/archivo/page.tsx; app/api/public/document-archive; tests/document-archive.test.mjs"
+    },
+    {
+      "area": "Conocimiento",
+      "name": "Atlas vivo: clasificación de repositorios, relaciones y deuda canónica",
+      "level": "tested",
+      "evidence": "lib/atlas/*; app/api/public/atlas-live; app/atlas; tests/live-atlas.test.mjs"
+    },
+    {
+      "area": "Infraestructura",
+      "name": "Instantánea del orquestador (configuración IA, evidencia federada, economía)",
+      "level": "tested",
+      "evidence": "lib/operations/orchestrator-snapshot.ts; app/api/v1/observability/orchestrator; tests/orchestrator-snapshot.test.mjs"
+    },
+    {
+      "area": "Conocimiento",
+      "name": "Atlas Cognitivo: hipergrafo interactivo y simulación de escenarios 2026–2050",
+      "level": "tested",
+      "evidence": "lib/atlas/hypergraph.ts; lib/atlas/simulation.ts; app/api/public/atlas-cognitivo; tests/atlas-cognitivo-simulation.test.mjs"
+    },
+    {
+      "area": "Evidencia",
+      "name": "BookPI: registro de evidencias con digest SHA-256 y adaptador PostgreSQL append-only",
+      "level": "external",
+      "evidence": "app/api/v2/bookpi/evidence; lib/isabella/cognitive/bookpi-runtime.ts; lib/isabella/cognitive/bookpi-postgres-store.ts; migrations/0065_bookpi_evidence_registry.sql"
+    },
+    {
+      "area": "Gobernanza",
+      "name": "TINA: política determinista fail-closed, clasificación de acciones y traza hash",
+      "level": "tested",
+      "evidence": "lib/isabella/cognitive/tina-policy.ts; lib/isabella/cognitive/tina-router.ts; tests/isabella-bookpi-tina-governance.test.mjs"
+    },
+    {
+      "area": "Isabella",
+      "name": "Motor cognitivo nativo: Choice/Noul/Score, proveedor GGUF local por CLI y hash de decisión verificable",
+      "level": "tested",
+      "evidence": "lib/isabella/cognitive/engine.ts; lib/isabella/cognitive/llama-provider.ts; scripts/isabella-cognitive-decide.mjs; tests/isabella-cognitive-hardening.test.mjs"
+    }
+  ]
+}

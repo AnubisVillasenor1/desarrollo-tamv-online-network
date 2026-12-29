@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "TAMV change quarantine policy",
+  "mode": "fail-closed-review",
+  "allowedAuthorIdentities": [
+    "OsoPanda1 <ecastillotrejo1983@gmail.com>",
+    "OsoPanda1 <120252809+OsoPanda1@users.noreply.github.com>",
+    "TAMV ONLINE ENTERPRISE <120252809+OsoPanda1@users.noreply.github.com>",
+    "AnubisVillasenor1 <343427840+AnubisVillasenor1@users.noreply.github.com>",
+    "Edwin Oswaldo Castillo Trejo <anubiscastillo@visitarealdelmonte.online>"
+  ],
+  "allowedBotIdentities": [
+    "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+    "vercel[bot] <35613825+vercel[bot]@users.noreply.github.com>",
+    "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+  ],
+  "knownAgentIdentitiesRequireOwnerReview": [
+    "Claude <noreply@anthropic.com>",
+    "v0 <it+v0agent@vercel.com>",
+    "TAMV Agent <agent@tamv.local>",
+    "tamvonlinenetwork-7731 <tamvonlinenetwork@outlook.es>",
+    "Copilot Autofix powered by AI <62310815+github-advanced-security[bot]@users.noreply.github.com>"
+  ],
+  "sensitivePaths": [
+    ".github/workflows/",
+    "scripts/",
+    "migrations/",
+    "lib/security/",
+    "lib/rate-limit/",
+    "lib/http.ts",
+    "lib/billing/",
+    "lib/evolution-engine/auth.ts",
+    "app/api/webhooks/",
+    "app/api/cron/",
+    "app/api/evolution-engine/",
+    "next.config.mjs",
+    ".env.example",
+    "package.json",
+    "pnpm-lock.yaml",
+    "services/isabella/",
+    "lib/db/",
+    "drizzle.config"
+  ],
+  "riskyPatterns": [
+    {
+      "id": "secret_literal",
+      "severity": "high",
+      "regex": "(AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC|OPENSSH|PRIVATE) KEY-----|sk_live_[A-Za-z0-9]+|ghp_[A-Za-z0-9]+|xox[baprs]-[A-Za-z0-9-]+)"
+    },
+    {
+      "id": "auth_bypass",
+      "severity": "high",
+      "regex": "(verifyBearer\\([^)]*true|timingSafeEqual\\([^)]*true|return\\s+true\\s*;\\s*//\\s*auth|AUTH_DISABLED|DISABLE_AUTH)"
+    },
+    {
+      "id": "rate_limit_disable",
+      "severity": "high",
+      "regex": "(TAMV_RATE_LIMIT_ENABLED\\s*=\\s*['\\\"]?false|skipRateLimit\\s*=\\s*true|rateLimit\\s*:\\s*false)"
+    },
+    {
+      "id": "dangerous_eval",
+      "severity": "high",
+      "regex": "(\\beval\\(|new Function\\(|child_process\\.exec\\(|execSync\\()"
+    },
+    {
+      "id": "dangerous_html",
+      "severity": "medium",
+      "regex": "(dangerouslySetInnerHTML|innerHTML\\s*=)"
+    },
+    {
+      "id": "tls_disable",
+      "severity": "high",
+      "regex": "(NODE_TLS_REJECT_UNAUTHORIZED\\s*=\\s*['\\\"]?0|rejectUnauthorized\\s*:\\s*false)"
+    },
+    {
+      "id": "cors_star",
+      "severity": "medium",
+      "regex": "Access-Control-Allow-Origin[\"'`:]\\s*[\"'`]?\\*"
+    },
+    {
+      "id": "sql_destructive",
+      "severity": "high",
+      "regex": "\\b(DROP\\s+TABLE|DROP\\s+SCHEMA|TRUNCATE\\s+TABLE|DELETE\\s+FROM\\s+\\w+\\s*;)\\b"
+    },
+    {
+      "id": "workflow_permission_broad",
+      "severity": "medium",
+      "regex": "permissions:\\s*write-all"
+    },
+    {
+      "id": "exfiltration_curl",
+      "severity": "high",
+      "regex": "(curl\\s+[^\\n]*\\$\\{?\\w*(SECRET|TOKEN|KEY)|wget\\s+[^\\n]*\\$\\{?\\w*(SECRET|TOKEN|KEY))"
+    }
+  ],
+  "quarantineRules": {
+    "unknownAuthor": "quarantine",
+    "knownAgentAuthor": "quarantine",
+    "sensitivePathChange": "review",
+    "riskyPatternHigh": "quarantine",
+    "riskyPatternMedium": "review"
+  }
+}

@@ -1,0 +1,3060 @@
+{
+  "areas": [
+    {
+      "code": "A",
+      "name": "Runtime y cómputo local"
+    },
+    {
+      "code": "B",
+      "name": "Modelos y ciclo de vida"
+    },
+    {
+      "code": "C",
+      "name": "Motores de inteligencia"
+    },
+    {
+      "code": "D",
+      "name": "TINA y agentes"
+    },
+    {
+      "code": "E",
+      "name": "BookPI: conocimiento y evidencia"
+    },
+    {
+      "code": "F",
+      "name": "Data Fabric e integración"
+    },
+    {
+      "code": "G",
+      "name": "Automatización"
+    },
+    {
+      "code": "H",
+      "name": "Seguridad y privacidad"
+    },
+    {
+      "code": "I",
+      "name": "Gobernanza y cumplimiento"
+    },
+    {
+      "code": "J",
+      "name": "Operación, calidad y producto"
+    },
+    {
+      "code": "K",
+      "name": "Generativa y visión"
+    },
+    {
+      "code": "L",
+      "name": "Conversación y documentos"
+    },
+    {
+      "code": "M",
+      "name": "Predicción, BI y cumplimiento"
+    },
+    {
+      "code": "N",
+      "name": "Dispositivos, entrega y valor"
+    },
+    {
+      "code": "O",
+      "name": "Evaluación y calidad de IA"
+    },
+    {
+      "code": "P",
+      "name": "Experiencia de usuario y producto"
+    },
+    {
+      "code": "Q",
+      "name": "Turismo y patrimonio (RDM Digital)"
+    },
+    {
+      "code": "R",
+      "name": "Soberanía e interoperabilidad"
+    },
+    {
+      "code": "S",
+      "name": "Servicios, soporte y entrega"
+    },
+    {
+      "code": "T",
+      "name": "Resiliencia y seguridad avanzada"
+    },
+    {
+      "code": "U",
+      "name": "HAAL: abstracción de hardware"
+    }
+  ],
+  "items": [
+    {
+      "num": 1,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Contrato único de inferencia, independiente del motor",
+      "priority": "P0",
+      "acceptance": "Dos motores pasan la misma suite",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 2,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Adaptadores a motores existentes (llama.cpp, ONNX Runtime, vLLM)",
+      "priority": "P0",
+      "acceptance": "Cambiar de motor no toca las aplicaciones",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 3,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Perfiles de hardware: solo CPU, una GPU, servidor",
+      "priority": "P0",
+      "acceptance": "Cada modelo declara su perfil mínimo",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 4,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Admisión según memoria disponible antes de cargar",
+      "priority": "P0",
+      "acceptance": "Un modelo que no cabe se rechaza sin caída",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 5,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Modo sin red verificable",
+      "priority": "P0",
+      "acceptance": "La suite local pasa con la salida bloqueada",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 6,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Límites de tiempo, tokens y memoria por solicitud",
+      "priority": "P0",
+      "acceptance": "Superar el límite cancela y registra",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 7,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Cancelación real de inferencias en curso",
+      "priority": "P0",
+      "acceptance": "Recursos liberados en menos de 2 s",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 8,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Cola con prioridades y contrapresión",
+      "priority": "P1",
+      "acceptance": "La sobrecarga devuelve rechazo explícito",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 9,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Procesamiento por lotes dinámico",
+      "priority": "P1",
+      "acceptance": "Mayor rendimiento sin romper la latencia objetivo",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 10,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Evaluación de cuantizaciones por tarea",
+      "priority": "P1",
+      "acceptance": "Informe de calidad, memoria y latencia",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 11,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Degradación declarada a un modelo menor",
+      "priority": "P1",
+      "acceptance": "La respuesta indica qué modelo se usó",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 12,
+      "areaCode": "A",
+      "areaName": "Runtime y cómputo local",
+      "title": "Procesos de inferencia aislados y sin privilegios",
+      "priority": "P0",
+      "acceptance": "El proceso no lee secretos ni datos ajenos",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 13,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Manifiesto por modelo: origen, licencia, hash, tarea, hardware",
+      "priority": "P0",
+      "acceptance": "Sin manifiesto completo no carga",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 14,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Verificación de hash y firma al cargar",
+      "priority": "P0",
+      "acceptance": "Un peso alterado se rechaza",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 15,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Solo formatos de pesos sin ejecución de código",
+      "priority": "P0",
+      "acceptance": "Se bloquean archivos serializados inseguros",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 16,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Revisión de licencia antes de uso comercial",
+      "priority": "P0",
+      "acceptance": "Cada licencia tiene aprobación registrada",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 17,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Clasificación: propio, ajustado o de terceros",
+      "priority": "P0",
+      "acceptance": "Visible en el registro y la documentación",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 18,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Estados: candidato, evaluado, aprobado, retirado",
+      "priority": "P0",
+      "acceptance": "Producción solo admite aprobados",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 19,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Conjunto de evaluación versionado por tarea, en español de México",
+      "priority": "P0",
+      "acceptance": "Todo cambio de modelo produce comparación",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 20,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Promoción gradual con tráfico espejo",
+      "priority": "P1",
+      "acceptance": "Se compara antes de sustituir",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 21,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Reversión en un paso",
+      "priority": "P0",
+      "acceptance": "Se restaura la versión previa en un simulacro",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 22,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Detección de deriva de datos y calidad",
+      "priority": "P1",
+      "acceptance": "Una deriva sembrada genera alerta",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 23,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Ficha de cada modelo con límites y usos prohibidos",
+      "priority": "P1",
+      "acceptance": "Ficha enlazada al manifiesto",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 24,
+      "areaCode": "B",
+      "areaName": "Modelos y ciclo de vida",
+      "title": "Ajuste fino solo con datos autorizados y trazables",
+      "priority": "P2",
+      "acceptance": "Cada ejemplo tiene procedencia y permiso",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 25,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Contrato de capacidades: entradas, salidas y errores tipados",
+      "priority": "P0",
+      "acceptance": "Validación automática de cada motor",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 26,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Salida estructurada restringida por esquema",
+      "priority": "P0",
+      "acceptance": "Toda salida aceptada cumple el esquema",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 27,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Abstención explícita cuando falta evidencia o confianza",
+      "priority": "P0",
+      "acceptance": "Casos sin respuesta medidos en la evaluación",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 28,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Calibración de puntuaciones de decisión",
+      "priority": "P1",
+      "acceptance": "Error de calibración publicado",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 29,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Reglas deterministas donde no se necesita un modelo",
+      "priority": "P0",
+      "acceptance": "La misma entrada da la misma decisión",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 30,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Explicación con factores y datos usados en cada puntuación",
+      "priority": "P1",
+      "acceptance": "Reconstruible desde el registro",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 31,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Líneas base simples antes de modelos predictivos",
+      "priority": "P1",
+      "acceptance": "El modelo supera la línea base o no se publica",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 32,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Validación temporal en pronósticos",
+      "priority": "P1",
+      "acceptance": "Sin datos futuros en el entrenamiento",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 33,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "OCR con posición en página y confianza por campo",
+      "priority": "P1",
+      "acceptance": "Campos dudosos van a revisión",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 34,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Voz en español de México con medición de error",
+      "priority": "P1",
+      "acceptance": "Tasa de error por palabra publicada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 35,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Embeddings versionados con reindexado controlado",
+      "priority": "P0",
+      "acceptance": "Nunca se mezclan vectores de versiones distintas",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 36,
+      "areaCode": "C",
+      "areaName": "Motores de inteligencia",
+      "title": "Reranking activado solo si mejora la recuperación",
+      "priority": "P1",
+      "acceptance": "Comparación con y sin reranking",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 37,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Plan estructurado antes de cualquier acción",
+      "priority": "P0",
+      "acceptance": "Ninguna acción sin plan validado",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 38,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Autorización fuera del modelo",
+      "priority": "P0",
+      "acceptance": "El texto generado no puede conceder permisos",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 39,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Lista cerrada de herramientas por tarea",
+      "priority": "P0",
+      "acceptance": "Una herramienta no listada se deniega",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 40,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Credenciales efímeras y de alcance mínimo",
+      "priority": "P0",
+      "acceptance": "Caducan al terminar la tarea",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 41,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Límite de pasos, coste y profundidad",
+      "priority": "P0",
+      "acceptance": "Un bucle sembrado se detiene",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 42,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Aprobación humana para acciones de alto impacto o irreversibles",
+      "priority": "P0",
+      "acceptance": "Sin aprobación no se ejecutan",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 43,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Vista previa del efecto antes de aprobar",
+      "priority": "P1",
+      "acceptance": "Muestra recursos y cambios concretos",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 44,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Simulación sin efectos (dry run)",
+      "priority": "P1",
+      "acceptance": "Cero escrituras en pruebas",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 45,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Separar instrucciones de contenido recuperado",
+      "priority": "P0",
+      "acceptance": "Suite de inyección en CI; la política contiene los fallos",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 46,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Memoria con propietario, caducidad y borrado",
+      "priority": "P1",
+      "acceptance": "El usuario puede verla y eliminarla",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 47,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Interruptor de parada por agente y global",
+      "priority": "P0",
+      "acceptance": "Detiene ejecuciones en un simulacro",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 48,
+      "areaCode": "D",
+      "areaName": "TINA y agentes",
+      "title": "Compatibilidad con MCP tras una pasarela con políticas",
+      "priority": "P1",
+      "acceptance": "Ningún servidor MCP se conecta directamente",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 49,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Permisos por documento aplicados antes de recuperar",
+      "priority": "P0",
+      "acceptance": "Pruebas entre usuarios sin fugas",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 50,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Búsqueda híbrida: léxica y semántica",
+      "priority": "P0",
+      "acceptance": "Supera a cada una por separado",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 51,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Citas a fragmento, página y versión",
+      "priority": "P0",
+      "acceptance": "Cada cita abre la fuente exacta",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 52,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Etiquetas: recuperado, inferido, verificado",
+      "priority": "P0",
+      "acceptance": "Toda afirmación muestra su estado",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 53,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Verificado exige responsable o regla y fecha",
+      "priority": "P1",
+      "acceptance": "El modelo no puede asignarlo",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 54,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Ingesta idempotente con deduplicación",
+      "priority": "P0",
+      "acceptance": "Reingestar no duplica",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 55,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Cuarentena de documentos sospechosos",
+      "priority": "P1",
+      "acceptance": "Contenido malicioso sembrado no se indexa",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 56,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Vigencia y sustitución de documentos",
+      "priority": "P1",
+      "acceptance": "Lo derogado no se presenta como vigente",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 57,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Borrado propagado a índices, cachés y derivados",
+      "priority": "P0",
+      "acceptance": "Prueba de borrado completa",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 58,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Grafo de conocimiento solo para preguntas que lo requieran",
+      "priority": "P2",
+      "acceptance": "Mejora medida frente a búsqueda híbrida",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 59,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Cadena de hashes y firmas sobre la evidencia",
+      "priority": "P0",
+      "acceptance": "Una alteración se detecta",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 60,
+      "areaCode": "E",
+      "areaName": "BookPI: conocimiento y evidencia",
+      "title": "Métricas de recuperación y fidelidad de respuestas",
+      "priority": "P0",
+      "acceptance": "Umbral que bloquea la publicación",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 61,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Contratos de datos con esquema y responsable",
+      "priority": "P1",
+      "acceptance": "Un cambio incompatible falla en CI",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 62,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "SDK de conectores con suite de conformidad",
+      "priority": "P1",
+      "acceptance": "Ningún conector se publica sin pasarla",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 63,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Conectores de solo lectura por defecto",
+      "priority": "P0",
+      "acceptance": "La escritura se concede aparte",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 64,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Claves de idempotencia en toda escritura",
+      "priority": "P1",
+      "acceptance": "Reintentar no duplica efectos",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 65,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Patrón outbox para publicar eventos",
+      "priority": "P1",
+      "acceptance": "No se pierden eventos ante una caída",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 66,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Cola de mensajes fallidos con reproceso",
+      "priority": "P1",
+      "acceptance": "Cada fallo es visible y recuperable",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 67,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Captura de cambios (CDC) donde la fuente lo permita",
+      "priority": "P2",
+      "acceptance": "Retraso medido y acotado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 68,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Reglas de calidad que bloquean datos inválidos",
+      "priority": "P1",
+      "acceptance": "Datos sembrados van a cuarentena",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 69,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Linaje por ejecución (formato OpenLineage)",
+      "priority": "P1",
+      "acceptance": "Se rastrea un valor hasta su origen",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 70,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Clasificación de datos personales y sensibles",
+      "priority": "P0",
+      "acceptance": "La política usa la etiqueta",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 71,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Límites de tasa y cortacircuitos por sistema externo",
+      "priority": "P1",
+      "acceptance": "Una falla externa no se propaga",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 72,
+      "areaCode": "F",
+      "areaName": "Data Fabric e integración",
+      "title": "Importación y exportación en formatos abiertos",
+      "priority": "P1",
+      "acceptance": "Migración completa probada",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 73,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Flujos declarativos y versionados",
+      "priority": "P1",
+      "acceptance": "Cada ejecución guarda su versión",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 74,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Estado durable y reanudación",
+      "priority": "P1",
+      "acceptance": "Reiniciar no repite pasos confirmados",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 75,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Compensaciones para operaciones parciales",
+      "priority": "P1",
+      "acceptance": "Fallo inyectado deja estado consistente",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 76,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Reintentos con espera creciente y tope",
+      "priority": "P1",
+      "acceptance": "Sin reintentos infinitos",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 77,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Tiempo máximo y escalamiento de aprobaciones",
+      "priority": "P1",
+      "acceptance": "Una aprobación vencida no ejecuta",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 78,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Separación entre quien solicita y quien aprueba",
+      "priority": "P1",
+      "acceptance": "La autoaprobación se deniega",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 79,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Bandeja de excepciones para personas",
+      "priority": "P1",
+      "acceptance": "Cada excepción tiene responsable",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 80,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Simulador de flujos con datos sintéticos",
+      "priority": "P2",
+      "acceptance": "Cambios probados antes de activar",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 81,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Preferir API a RPA de pantalla",
+      "priority": "P1",
+      "acceptance": "Cada RPA justifica la falta de API",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 82,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Disparadores autenticados y sin repetición",
+      "priority": "P1",
+      "acceptance": "Un evento reenviado se ignora",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 83,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Plantillas para procesos comunes",
+      "priority": "P2",
+      "acceptance": "Instalación sin editar código",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 84,
+      "areaCode": "G",
+      "areaName": "Automatización",
+      "title": "Procedimiento manual de respaldo",
+      "priority": "P1",
+      "acceptance": "Simulacro documentado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 85,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Modelo de amenazas con OWASP LLM 2026 y el Top 10 agéntico",
+      "priority": "P0",
+      "acceptance": "Cada riesgo aplicable tiene control y prueba",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 86,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Políticas como código (OPA o Cedar), denegar por defecto",
+      "priority": "P0",
+      "acceptance": "Pruebas positivas y negativas en CI",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 87,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Identidad para personas, servicios y agentes",
+      "priority": "P0",
+      "acceptance": "Todo evento tiene actor",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 88,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Aislamiento por organización en datos, índices y cachés",
+      "priority": "P0",
+      "acceptance": "Cero cruces en pruebas adversarias",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 89,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Gestor de secretos; nunca en prompts ni logs",
+      "priority": "P0",
+      "acceptance": "Escáner sin hallazgos",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 90,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Cifrado en tránsito y reposo con rotación de claves",
+      "priority": "P0",
+      "acceptance": "Rotación ensayada",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 91,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Inventario de componentes (SBOM) y compilaciones firmadas",
+      "priority": "P0",
+      "acceptance": "Se verifica antes de desplegar",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 92,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Validar toda salida antes de SQL, shell o HTML",
+      "priority": "P0",
+      "acceptance": "Cargas maliciosas bloqueadas",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 93,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Salida de red denegada salvo destinos aprobados",
+      "priority": "P0",
+      "acceptance": "Intento de exfiltración bloqueado",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 94,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Minimización y enmascarado de datos personales",
+      "priority": "P0",
+      "acceptance": "Los logs no contienen datos en claro",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 95,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Plan de incidentes y avisos de vulneración",
+      "priority": "P0",
+      "acceptance": "Simulacro semestral",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 96,
+      "areaCode": "H",
+      "areaName": "Seguridad y privacidad",
+      "title": "Respaldos cifrados con restauración probada",
+      "priority": "P0",
+      "acceptance": "Se cumplen objetivos de recuperación",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 97,
+      "areaCode": "I",
+      "areaName": "Gobernanza y cumplimiento",
+      "title": "Matriz por jurisdicción: obligación, control, evidencia",
+      "priority": "P0",
+      "acceptance": "Revisada por asesoría legal",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 98,
+      "areaCode": "I",
+      "areaName": "Gobernanza y cumplimiento",
+      "title": "Aviso de privacidad y consentimiento por finalidad",
+      "priority": "P0",
+      "acceptance": "Cada tratamiento tiene base registrada",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 99,
+      "areaCode": "I",
+      "areaName": "Gobernanza y cumplimiento",
+      "title": "Flujo de derechos ARCO",
+      "priority": "P0",
+      "acceptance": "Respuesta dentro del plazo legal",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 100,
+      "areaCode": "I",
+      "areaName": "Gobernanza y cumplimiento",
+      "title": "Revisión humana y vía de oposición a decisiones automatizadas",
+      "priority": "P0",
+      "acceptance": "Disponible en toda decisión significativa",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 101,
+      "areaCode": "I",
+      "areaName": "Gobernanza y cumplimiento",
+      "title": "Registro de casos de uso con nivel de riesgo",
+      "priority": "P0",
+      "acceptance": "Sin registro no hay despliegue",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 102,
+      "areaCode": "I",
+      "areaName": "Gobernanza y cumplimiento",
+      "title": "Evaluación de impacto para usos de alto riesgo",
+      "priority": "P1",
+      "acceptance": "Aprobada antes del piloto",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 103,
+      "areaCode": "I",
+      "areaName": "Gobernanza y cumplimiento",
+      "title": "Pruebas de sesgo por grupos relevantes",
+      "priority": "P1",
+      "acceptance": "Brechas publicadas con plan",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 104,
+      "areaCode": "I",
+      "areaName": "Gobernanza y cumplimiento",
+      "title": "Aviso de interacción con IA y contenido generado",
+      "priority": "P1",
+      "acceptance": "Visible en interfaz y metadatos",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 105,
+      "areaCode": "I",
+      "areaName": "Gobernanza y cumplimiento",
+      "title": "Excepciones de política con dueño y caducidad",
+      "priority": "P1",
+      "acceptance": "Caducan sin renovación",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 106,
+      "areaCode": "I",
+      "areaName": "Gobernanza y cumplimiento",
+      "title": "Salud, finanzas y menores bloqueados hasta revisión propia",
+      "priority": "P0",
+      "acceptance": "La política impide activarlos",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 107,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Trazas OpenTelemetry de extremo a extremo",
+      "priority": "P0",
+      "acceptance": "Un identificador reconstruye la ejecución",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 108,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Objetivos de servicio con presupuesto de error",
+      "priority": "P1",
+      "acceptance": "Alertas y decisión de congelar cambios",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 109,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Coste y energía estimados por operación",
+      "priority": "P1",
+      "acceptance": "Visible por caso de uso",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 110,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Compuertas de CI: pruebas, evaluación, seguridad",
+      "priority": "P0",
+      "acceptance": "Un fallo impide publicar",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 111,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Banco de pruebas público y reproducible",
+      "priority": "P1",
+      "acceptance": "Un tercero repite los resultados",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 112,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Pruebas de caos y de carga sostenida",
+      "priority": "P1",
+      "acceptance": "Límites documentados",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 113,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "API versionada y contrato OpenAPI",
+      "priority": "P0",
+      "acceptance": "Cambios incompatibles detectados",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 114,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Instalación local con un solo comando",
+      "priority": "P0",
+      "acceptance": "Máquina limpia operativa en 30 minutos",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 115,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Actualización sin conexión con paquetes firmados",
+      "priority": "P2",
+      "acceptance": "Actualiza y revierte sin internet",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 116,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Registros de decisiones de arquitectura (ADR)",
+      "priority": "P0",
+      "acceptance": "Cada decisión mayor tiene motivo",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 117,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Manuales de operación y capacitación",
+      "priority": "P1",
+      "acceptance": "Otra persona resuelve un incidente simulado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 118,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Accesibilidad WCAG 2.2 AA en aplicaciones",
+      "priority": "P1",
+      "acceptance": "Auditoría sin fallos críticos",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 119,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Retroalimentación del usuario ligada a la traza",
+      "priority": "P1",
+      "acceptance": "Cada reporte se puede reproducir",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 120,
+      "areaCode": "J",
+      "areaName": "Operación, calidad y producto",
+      "title": "Métricas de valor del piloto: tiempo, errores, adopción",
+      "priority": "P0",
+      "acceptance": "Línea base medida antes de desplegar",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 121,
+      "areaCode": "K",
+      "areaName": "Generativa y visión",
+      "title": "Generación de imagen con marca de origen y metadatos",
+      "priority": "P1",
+      "acceptance": "Todo contenido generado queda etiquetado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 122,
+      "areaCode": "K",
+      "areaName": "Generativa y visión",
+      "title": "Datos sintéticos (VAE o difusión) para pruebas",
+      "priority": "P2",
+      "acceptance": "No reproducen registros reales",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 123,
+      "areaCode": "K",
+      "areaName": "Generativa y visión",
+      "title": "Detección de objetos y anomalías con métricas por clase",
+      "priority": "P2",
+      "acceptance": "Precisión y recall publicados",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 124,
+      "areaCode": "K",
+      "areaName": "Generativa y visión",
+      "title": "Reconocimiento facial desactivado por defecto",
+      "priority": "P0",
+      "acceptance": "Requiere evaluación de impacto y consentimiento",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 125,
+      "areaCode": "K",
+      "areaName": "Generativa y visión",
+      "title": "Conjunto de evaluación visual con sesgo por grupo",
+      "priority": "P1",
+      "acceptance": "Brechas publicadas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 126,
+      "areaCode": "K",
+      "areaName": "Generativa y visión",
+      "title": "Revisión humana obligatoria en resultados visuales de alto riesgo",
+      "priority": "P1",
+      "acceptance": "Sin revisión no se ejecuta la acción",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 127,
+      "areaCode": "L",
+      "areaName": "Conversación y documentos",
+      "title": "Traspaso a agente humano con contexto completo",
+      "priority": "P1",
+      "acceptance": "La persona no repite datos",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 128,
+      "areaCode": "L",
+      "areaName": "Conversación y documentos",
+      "title": "Autoservicio 24/7 con horarios y límites declarados",
+      "priority": "P1",
+      "acceptance": "Disponibilidad medida",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 129,
+      "areaCode": "L",
+      "areaName": "Conversación y documentos",
+      "title": "Flujos de conversación versionados y probados",
+      "priority": "P1",
+      "acceptance": "Pruebas de regresión en CI",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 130,
+      "areaCode": "L",
+      "areaName": "Conversación y documentos",
+      "title": "Respuestas ajustadas al canal: web, voz, móvil",
+      "priority": "P2",
+      "acceptance": "Una suite por canal",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 131,
+      "areaCode": "L",
+      "areaName": "Conversación y documentos",
+      "title": "Clasificación de documentos con umbral de confianza",
+      "priority": "P1",
+      "acceptance": "Lo dudoso va a revisión",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 132,
+      "areaCode": "L",
+      "areaName": "Conversación y documentos",
+      "title": "Extracción a sistemas destino con validaciones",
+      "priority": "P1",
+      "acceptance": "Campos inválidos se rechazan",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 133,
+      "areaCode": "M",
+      "areaName": "Predicción, BI y cumplimiento",
+      "title": "Pronóstico de demanda turística contra línea base",
+      "priority": "P1",
+      "acceptance": "Supera el método simple o no se publica",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 134,
+      "areaCode": "M",
+      "areaName": "Predicción, BI y cumplimiento",
+      "title": "Detección de fraude con tasa de falsos positivos fijada",
+      "priority": "P2",
+      "acceptance": "Umbral aprobado antes del uso",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 135,
+      "areaCode": "M",
+      "areaName": "Predicción, BI y cumplimiento",
+      "title": "Evaluación de riesgo con explicación por factor",
+      "priority": "P2",
+      "acceptance": "Reconstruible desde el registro",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 136,
+      "areaCode": "M",
+      "areaName": "Predicción, BI y cumplimiento",
+      "title": "Tableros de BI sobre los contratos de datos",
+      "priority": "P1",
+      "acceptance": "Cada cifra enlaza a su linaje",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 137,
+      "areaCode": "M",
+      "areaName": "Predicción, BI y cumplimiento",
+      "title": "Alertas de posible incumplimiento con responsable",
+      "priority": "P1",
+      "acceptance": "Cada alerta tiene dueño y plazo",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 138,
+      "areaCode": "M",
+      "areaName": "Predicción, BI y cumplimiento",
+      "title": "Actualización y reentrenamiento programados",
+      "priority": "P1",
+      "acceptance": "Cada versión pasa la evaluación",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 139,
+      "areaCode": "N",
+      "areaName": "Dispositivos, entrega y valor",
+      "title": "Ingesta de sensores IoT con identidad por dispositivo",
+      "priority": "P2",
+      "acceptance": "Un dispositivo no registrado se rechaza",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 140,
+      "areaCode": "N",
+      "areaName": "Dispositivos, entrega y valor",
+      "title": "Detección de anomalías en activos",
+      "priority": "P2",
+      "acceptance": "Alerta sobre fallas sembradas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 141,
+      "areaCode": "N",
+      "areaName": "Dispositivos, entrega y valor",
+      "title": "Inferencia en el dispositivo móvil",
+      "priority": "P2",
+      "acceptance": "Funciona sin red",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 142,
+      "areaCode": "N",
+      "areaName": "Dispositivos, entrega y valor",
+      "title": "Monitoreo posterior: precisión, latencia y recursos",
+      "priority": "P0",
+      "acceptance": "Tablero activo desde el piloto",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 143,
+      "areaCode": "N",
+      "areaName": "Dispositivos, entrega y valor",
+      "title": "Plantilla de ROI con línea base previa",
+      "priority": "P0",
+      "acceptance": "Medido antes y después",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 144,
+      "areaCode": "N",
+      "areaName": "Dispositivos, entrega y valor",
+      "title": "Casos de estudio con métricas verificables",
+      "priority": "P1",
+      "acceptance": "Un tercero puede revisarlos",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 145,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Banco de pruebas de 30 preguntas del piloto en español de México",
+      "priority": "P0",
+      "acceptance": "Congelado y versionado antes de medir",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 146,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de fidelidad: la respuesta se sostiene en la cita",
+      "priority": "P0",
+      "acceptance": "Tasa de afirmaciones sin sustento bajo umbral",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 147,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de alucinación con casos sin respuesta",
+      "priority": "P0",
+      "acceptance": "El sistema se abstiene en los casos sembrados",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 148,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Juez automático calibrado contra revisión humana",
+      "priority": "P1",
+      "acceptance": "Concordancia medida y publicada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 149,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Doble revisión humana en una muestra por versión",
+      "priority": "P1",
+      "acceptance": "Muestra mínima definida",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 150,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Intervalos de confianza en toda métrica publicada",
+      "priority": "P1",
+      "acceptance": "Ninguna cifra sin tamaño de muestra",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 151,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Regresión de calidad bloqueante por tarea",
+      "priority": "P0",
+      "acceptance": "Una caída sobre el umbral frena el despliegue",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 152,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de robustez ante errores ortográficos y regionalismos",
+      "priority": "P1",
+      "acceptance": "Degradación medida",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 153,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de dialectos y modismos mexicanos",
+      "priority": "P1",
+      "acceptance": "Conjunto específico por región",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 154,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Pruebas de contaminación entre entrenamiento y evaluación",
+      "priority": "P1",
+      "acceptance": "Sin solapamiento detectado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 155,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de latencia por percentil p50, p95 y p99",
+      "priority": "P1",
+      "acceptance": "Objetivos fijados por caso de uso",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 156,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de consistencia ante la misma pregunta repetida",
+      "priority": "P1",
+      "acceptance": "Variación acotada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 157,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de seguridad con ataques conocidos y propios",
+      "priority": "P0",
+      "acceptance": "Suite en CI con resultados históricos",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 158,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Medición de sesgo en recomendaciones turísticas",
+      "priority": "P1",
+      "acceptance": "Brechas por tipo de negocio publicadas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 159,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Comparación contra línea base pública declarada",
+      "priority": "P0",
+      "acceptance": "Se indica fuente, fecha y condiciones",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 160,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Informe de evaluación firmado por versión",
+      "priority": "P1",
+      "acceptance": "Hash del informe en el registro",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 161,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de coste por respuesta correcta",
+      "priority": "P1",
+      "acceptance": "Métrica visible por caso de uso",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 162,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación con usuarios reales mediante pruebas A/B",
+      "priority": "P1",
+      "acceptance": "Consentimiento y métricas previas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 163,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Auditoría de datos de evaluación por un tercero",
+      "priority": "P2",
+      "acceptance": "Informe independiente",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 164,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Catálogo de fallos conocidos con ejemplos",
+      "priority": "P1",
+      "acceptance": "Cada fallo tiene prueba de regresión",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 165,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de resúmenes con preservación de cifras y fechas",
+      "priority": "P1",
+      "acceptance": "Cero cifras alteradas en la muestra",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 166,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de traducción español, inglés y lenguas originarias",
+      "priority": "P2",
+      "acceptance": "Métrica por par de idiomas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 167,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Evaluación de accesibilidad de las respuestas",
+      "priority": "P2",
+      "acceptance": "Lenguaje claro medido",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 168,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Pruebas de estrés con documentos largos o corruptos",
+      "priority": "P1",
+      "acceptance": "Falla controlada, sin caída",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 169,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Puntuación de confianza visible para el usuario",
+      "priority": "P1",
+      "acceptance": "Calibrada contra aciertos reales",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 170,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Revisión periódica del conjunto de evaluación",
+      "priority": "P1",
+      "acceptance": "Actualización trimestral registrada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 171,
+      "areaCode": "O",
+      "areaName": "Evaluación y calidad de IA",
+      "title": "Publicación de resultados negativos",
+      "priority": "P2",
+      "acceptance": "Los fallos aparecen en el informe",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 172,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Investigación con usuarios antes de cada función nueva",
+      "priority": "P1",
+      "acceptance": "Hallazgos registrados",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 173,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Personas y recorridos documentados para el piloto",
+      "priority": "P1",
+      "acceptance": "Revisados con usuarios reales",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 174,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Respuesta con fuentes visibles en un clic",
+      "priority": "P0",
+      "acceptance": "Toda cita abre su origen",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 175,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Indicador claro de lo que el sistema no sabe",
+      "priority": "P0",
+      "acceptance": "Mensaje de abstención comprensible",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 176,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Edición y corrección de respuestas por el usuario",
+      "priority": "P1",
+      "acceptance": "La corrección queda en la traza",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 177,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Modo de lectura fácil",
+      "priority": "P1",
+      "acceptance": "Texto validado por usuarios",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 178,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Soporte de voz de entrada y salida en español de México",
+      "priority": "P1",
+      "acceptance": "Tasa de error medida",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 179,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Funcionamiento con conexión intermitente",
+      "priority": "P1",
+      "acceptance": "Cola local y sincronización probada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 180,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Diseño móvil primero",
+      "priority": "P1",
+      "acceptance": "Flujos completos en pantalla pequeña",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 181,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Onboarding guiado en menos de 5 minutos",
+      "priority": "P1",
+      "acceptance": "Tiempo medido con usuarios nuevos",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 182,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Historial de conversaciones con exportación y borrado",
+      "priority": "P0",
+      "acceptance": "El usuario controla su historial",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 183,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Controles de privacidad visibles y comprensibles",
+      "priority": "P0",
+      "acceptance": "Prueba de comprensión con usuarios",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 184,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Comparación lado a lado de versiones de respuesta",
+      "priority": "P2",
+      "acceptance": "Disponible para revisores",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 185,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Atajos y plantillas de preguntas frecuentes",
+      "priority": "P2",
+      "acceptance": "Uso medido",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 186,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Notificaciones configurables",
+      "priority": "P2",
+      "acceptance": "Silencio por defecto",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 187,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Modo de baja carga cognitiva para adultos mayores",
+      "priority": "P2",
+      "acceptance": "Prueba con usuarios del grupo",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 188,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Guía de estilo de lenguaje y tono",
+      "priority": "P1",
+      "acceptance": "Aplicada y revisada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 189,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Mensajes de error accionables",
+      "priority": "P1",
+      "acceptance": "Cada error indica el siguiente paso",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 190,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Panel del administrador de organización",
+      "priority": "P1",
+      "acceptance": "Gestión de usuarios y permisos sin código",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 191,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Registro de cambios visible para usuarios",
+      "priority": "P2",
+      "acceptance": "Cada versión documenta sus cambios",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 192,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Encuesta breve de satisfacción por sesión",
+      "priority": "P1",
+      "acceptance": "Respuesta ligada a la traza",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 193,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Reporte de problemas con captura de contexto",
+      "priority": "P1",
+      "acceptance": "Reproducible sin datos personales",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 194,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Modo de prueba para administradores",
+      "priority": "P1",
+      "acceptance": "Sin efectos sobre producción",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 195,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Internacionalización de la interfaz",
+      "priority": "P2",
+      "acceptance": "Español, inglés y una lengua originaria",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 196,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Documentación de usuario por rol",
+      "priority": "P1",
+      "acceptance": "Revisada por usuarios",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 197,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Programa de usuarios piloto con acuerdo claro",
+      "priority": "P1",
+      "acceptance": "Consentimiento y alcance firmados",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 198,
+      "areaCode": "P",
+      "areaName": "Experiencia de usuario y producto",
+      "title": "Criterios de retiro de funciones poco usadas",
+      "priority": "P2",
+      "acceptance": "Decisión basada en métricas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 199,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Fuentes oficiales de turismo y patrimonio catalogadas",
+      "priority": "P0",
+      "acceptance": "Cada fuente con propietario y fecha",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 200,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Corpus de patrimonio con permisos de uso verificados",
+      "priority": "P0",
+      "acceptance": "Licencia registrada por documento",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 201,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Datos abiertos de turismo integrados",
+      "priority": "P1",
+      "acceptance": "Origen y vigencia visibles",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 202,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Horarios, precios y cierres con fecha de actualización",
+      "priority": "P0",
+      "acceptance": "Dato caducado se marca como tal",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 203,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Asistente que no ejecuta pagos ni reservas",
+      "priority": "P0",
+      "acceptance": "Política que lo impide",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 204,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Redirección a sitios oficiales para trámites",
+      "priority": "P1",
+      "acceptance": "Enlace oficial verificado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 205,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Rutas sugeridas con tiempos y accesibilidad",
+      "priority": "P1",
+      "acceptance": "Validadas por una persona guía",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 206,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Información en español, inglés y lenguas originarias",
+      "priority": "P2",
+      "acceptance": "Revisión por hablantes",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 207,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Contenido de patrimonio revisado por especialistas",
+      "priority": "P1",
+      "acceptance": "Firma del revisor en el registro",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 208,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Respeto a sitios y saberes comunitarios",
+      "priority": "P0",
+      "acceptance": "Consulta previa documentada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 209,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Alertas de clima y seguridad con fuente oficial",
+      "priority": "P1",
+      "acceptance": "Solo fuentes aprobadas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 210,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Recomendaciones sin favorecer a negocios por pago",
+      "priority": "P0",
+      "acceptance": "Criterios públicos y auditables",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 211,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Programa para pequeños negocios locales",
+      "priority": "P2",
+      "acceptance": "Alta sin costo técnico",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 212,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Mapas sin conexión de zonas turísticas",
+      "priority": "P2",
+      "acceptance": "Funcionan sin red",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 213,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Calendario de eventos con vigencia",
+      "priority": "P1",
+      "acceptance": "Eventos pasados no aparecen",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 214,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Medición de impacto en visitantes y comercios",
+      "priority": "P2",
+      "acceptance": "Línea base previa",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 215,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Gestión de reseñas con detección de abuso",
+      "priority": "P2",
+      "acceptance": "Moderación con apelación",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 216,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Datos de afluencia agregados y anonimizados",
+      "priority": "P2",
+      "acceptance": "Sin identificación individual",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 217,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Guías de comportamiento responsable del visitante",
+      "priority": "P1",
+      "acceptance": "Contenido revisado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 218,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Colaboración con autoridades locales",
+      "priority": "P2",
+      "acceptance": "Convenio registrado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 219,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Aviso sobre el límite del asistente",
+      "priority": "P0",
+      "acceptance": "Visible en cada sesión",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 220,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Contenido apto para escuelas",
+      "priority": "P2",
+      "acceptance": "Revisión pedagógica",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 221,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Archivo digital de piezas con metadatos",
+      "priority": "P2",
+      "acceptance": "Estándar de metadatos abierto",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 222,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Atribución de autoría a comunidades y creadores",
+      "priority": "P1",
+      "acceptance": "Crédito visible",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 223,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Respuesta a preguntas históricas con citas",
+      "priority": "P0",
+      "acceptance": "Cita obligatoria o abstención",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 224,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Atención de emergencias solo con redirección a líneas oficiales",
+      "priority": "P0",
+      "acceptance": "Nunca se improvisa",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 225,
+      "areaCode": "Q",
+      "areaName": "Turismo y patrimonio (RDM Digital)",
+      "title": "Informe periódico del piloto a la comunidad",
+      "priority": "P2",
+      "acceptance": "Publicado con métricas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 226,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Definición escrita de “nativo” y “soberano”",
+      "priority": "P0",
+      "acceptance": "Documento aprobado y público",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 227,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Declaración de origen de cada componente",
+      "priority": "P0",
+      "acceptance": "Propio, ajustado o de terceros por componente",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 228,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Lista de dependencias críticas con alternativa",
+      "priority": "P0",
+      "acceptance": "Cada una con plan de salida",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 229,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Residencia de datos configurable por organización",
+      "priority": "P1",
+      "acceptance": "Verificable en auditoría",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 230,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Operación completa sin proveedores externos",
+      "priority": "P1",
+      "acceptance": "Suite local sin salida de red",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 231,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Formatos abiertos de modelos y datos",
+      "priority": "P1",
+      "acceptance": "Exportación probada",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 232,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Soporte de estándares abiertos de identidad",
+      "priority": "P1",
+      "acceptance": "Pruebas de interoperabilidad",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 233,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Federación entre instalaciones",
+      "priority": "P2",
+      "acceptance": "Intercambio con políticas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 234,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Catálogo público de capacidades y límites",
+      "priority": "P1",
+      "acceptance": "Sin afirmaciones sin medición",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 235,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Licencia del código definida y coherente",
+      "priority": "P0",
+      "acceptance": "Revisada por asesoría legal",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 236,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Política de contribuciones externas",
+      "priority": "P2",
+      "acceptance": "Guía y revisión",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 237,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Gobernanza del proyecto con roles claros",
+      "priority": "P1",
+      "acceptance": "Documento y actas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 238,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Evaluación de riesgos de la cadena de suministro",
+      "priority": "P0",
+      "acceptance": "Reporte por versión",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 239,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Espejos locales de repositorios críticos",
+      "priority": "P2",
+      "acceptance": "Compilación sin red externa",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 240,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Compatibilidad con APIs de uso común",
+      "priority": "P1",
+      "acceptance": "Suite de conformidad",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 241,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Puente a servicios externos opcional y declarado",
+      "priority": "P1",
+      "acceptance": "Cada llamada queda registrada",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 242,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Evaluación de proveedores en la nube con salida pactada",
+      "priority": "P2",
+      "acceptance": "Prueba de migración",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 243,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Cifrado de claves bajo control de la organización",
+      "priority": "P1",
+      "acceptance": "Claves del cliente verificables",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 244,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Datos de entrenamiento con procedencia pública",
+      "priority": "P1",
+      "acceptance": "Registro de procedencia",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 245,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Transparencia sobre capacidad de cómputo usada",
+      "priority": "P2",
+      "acceptance": "Informe por modelo",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 246,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Política de energía y huella de carbono",
+      "priority": "P2",
+      "acceptance": "Medición publicada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 247,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Hardware de referencia documentado",
+      "priority": "P1",
+      "acceptance": "Lista y costes medidos",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 248,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Continuidad ante abandono de un proveedor",
+      "priority": "P1",
+      "acceptance": "Simulacro de sustitución",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 249,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Acuerdos de nivel de servicio por organización",
+      "priority": "P2",
+      "acceptance": "Medidos y reportados",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 250,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Documentación técnica abierta y versionada",
+      "priority": "P1",
+      "acceptance": "Un tercero reproduce la instalación",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 251,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Mecanismo de reporte de vulnerabilidades",
+      "priority": "P0",
+      "acceptance": "Contacto y plazos publicados",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 252,
+      "areaCode": "R",
+      "areaName": "Soberanía e interoperabilidad",
+      "title": "Inventario de patentes y marcas",
+      "priority": "P2",
+      "acceptance": "Revisado por asesoría legal",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 253,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Catálogo de servicios con alcance y entregables",
+      "priority": "P1",
+      "acceptance": "Cada servicio con criterios de aceptación",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 254,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Descubrimiento de casos de uso con datos disponibles",
+      "priority": "P1",
+      "acceptance": "Informe de viabilidad por caso",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 255,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Estimación de esfuerzo con rangos y supuestos",
+      "priority": "P1",
+      "acceptance": "Revisada tras la etapa 1",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 256,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Evaluación de preparación de datos antes de empezar",
+      "priority": "P1",
+      "acceptance": "Informe de calidad de datos",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 257,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Etiquetado de datos con guía y acuerdo entre revisores",
+      "priority": "P2",
+      "acceptance": "Acuerdo medido",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 258,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Proceso de implantación sin interrumpir operaciones",
+      "priority": "P1",
+      "acceptance": "Plan de reversión probado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 259,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Soporte posterior con niveles y tiempos de respuesta",
+      "priority": "P1",
+      "acceptance": "Medidos por tiempo de atención",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 260,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Gestión de incidentes con comunicación al cliente",
+      "priority": "P1",
+      "acceptance": "Informe posincidente",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 261,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Mantenimiento programado con ventanas acordadas",
+      "priority": "P1",
+      "acceptance": "Aviso previo registrado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 262,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Capacitación para equipos del cliente",
+      "priority": "P1",
+      "acceptance": "Evaluación posterior",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 263,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Documentación de traspaso al cliente",
+      "priority": "P1",
+      "acceptance": "El cliente opera sin el equipo",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 264,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Revisión trimestral de desempeño y valor",
+      "priority": "P1",
+      "acceptance": "Informe de ROI medido",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 265,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Gestión de cambios con aprobación del cliente",
+      "priority": "P1",
+      "acceptance": "Cada cambio con registro",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 266,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Medición de ROI con costes totales",
+      "priority": "P0",
+      "acceptance": "Incluye costes ocultos",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 267,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Modelo de precios transparente",
+      "priority": "P2",
+      "acceptance": "Publicado sin letra pequeña",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 268,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Piloto con criterio de salida acordado",
+      "priority": "P0",
+      "acceptance": "Éxito definido antes de empezar",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 269,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Contrato con límites de responsabilidad claros",
+      "priority": "P1",
+      "acceptance": "Revisado por asesoría legal",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 270,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Gestión de expectativas sobre lo que la IA no hace",
+      "priority": "P0",
+      "acceptance": "Documento entregado al cliente",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 271,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Soporte en español con atención local",
+      "priority": "P1",
+      "acceptance": "Horario publicado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 272,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Comunidad de usuarios y foro técnico",
+      "priority": "P2",
+      "acceptance": "Moderado y activo",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 273,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Programa de socios para integración",
+      "priority": "P2",
+      "acceptance": "Requisitos de certificación",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 274,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Reutilización de componentes entre clientes sin mezclar datos",
+      "priority": "P0",
+      "acceptance": "Aislamiento verificado",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 275,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Auditorías de entrega por revisores internos",
+      "priority": "P1",
+      "acceptance": "Lista de verificación firmada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 276,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Gestión de deuda técnica visible",
+      "priority": "P2",
+      "acceptance": "Tablero con prioridad",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 277,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Retrospectiva tras cada etapa",
+      "priority": "P1",
+      "acceptance": "Acciones con responsable",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 278,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Métricas de entrega: plazo, defectos, satisfacción",
+      "priority": "P1",
+      "acceptance": "Publicadas internamente",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 279,
+      "areaCode": "S",
+      "areaName": "Servicios, soporte y entrega",
+      "title": "Cierre de proyecto con lecciones aprendidas",
+      "priority": "P2",
+      "acceptance": "Documento archivado",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 280,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Objetivos de recuperación RTO y RPO por servicio",
+      "priority": "P0",
+      "acceptance": "Medidos en simulacros",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 281,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Replicación de datos entre ubicaciones",
+      "priority": "P1",
+      "acceptance": "Conmutación probada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 282,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Degradación gradual ante pérdida de componentes",
+      "priority": "P1",
+      "acceptance": "Funciones críticas siguen activas",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 283,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Verificación de integridad del sistema al arrancar",
+      "priority": "P1",
+      "acceptance": "Alteración detectada",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 284,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Ejecución en entornos aislados para código generado",
+      "priority": "P0",
+      "acceptance": "Sin acceso a la red ni al disco",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 285,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Escaneo de dependencias y vulnerabilidades continuo",
+      "priority": "P0",
+      "acceptance": "Hallazgos críticos bloquean",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 286,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Pruebas de penetración externas periódicas",
+      "priority": "P1",
+      "acceptance": "Informe y plan de corrección",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 287,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Programa de recompensas por vulnerabilidades",
+      "priority": "P2",
+      "acceptance": "Reglas publicadas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 288,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Detección de anomalías en el uso del sistema",
+      "priority": "P1",
+      "acceptance": "Alerta ante accesos atípicos",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 289,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Autenticación multifactor obligatoria para administradores",
+      "priority": "P0",
+      "acceptance": "Sin excepciones registradas",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 290,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Revisión de accesos trimestral",
+      "priority": "P1",
+      "acceptance": "Permisos sobrantes retirados",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 291,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Registro de auditoría inmutable",
+      "priority": "P0",
+      "acceptance": "Una alteración se detecta",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 292,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Protección contra extracción de modelos y datos",
+      "priority": "P1",
+      "acceptance": "Límites de consulta y detección",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 293,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Detección de envenenamiento de datos",
+      "priority": "P1",
+      "acceptance": "Muestras sembradas se aíslan",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 294,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Protección contra uso indebido: engaño, suplantación",
+      "priority": "P1",
+      "acceptance": "Políticas y pruebas",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 295,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Marcas de agua y procedencia en contenido generado",
+      "priority": "P1",
+      "acceptance": "Verificable por terceros",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 296,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Separación de entornos: desarrollo, prueba y producción",
+      "priority": "P0",
+      "acceptance": "Sin datos reales fuera de producción",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 297,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Gestión de parches con plazos por criticidad",
+      "priority": "P0",
+      "acceptance": "Cumplimiento medido",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 298,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Cifrado de datos en uso donde el hardware lo permita",
+      "priority": "P2",
+      "acceptance": "Evaluación documentada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 299,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Control de integridad en el repositorio",
+      "priority": "P0",
+      "acceptance": "Commits firmados",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 300,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Revisión de código obligatoria por pares",
+      "priority": "P0",
+      "acceptance": "Sin fusión sin aprobación",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 301,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Pruebas de recuperación ante ransomware",
+      "priority": "P1",
+      "acceptance": "Restauración desde copia aislada",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 302,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Plan de comunicación de crisis",
+      "priority": "P1",
+      "acceptance": "Simulacro anual",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 303,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Política de retención y destrucción de datos",
+      "priority": "P0",
+      "acceptance": "Aplicada y auditada",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 304,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Evaluación de proveedores críticos de seguridad",
+      "priority": "P1",
+      "acceptance": "Revisión anual",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 305,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Simulacros de ataque con equipo rojo",
+      "priority": "P2",
+      "acceptance": "Hallazgos corregidos",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 306,
+      "areaCode": "T",
+      "areaName": "Resiliencia y seguridad avanzada",
+      "title": "Cuadro de mando de postura de seguridad",
+      "priority": "P1",
+      "acceptance": "Indicadores visibles",
+      "maturity": "IDENTIFIED"
+    },
+    {
+      "num": 307,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Detección de capacidades reales: CPU, ISA (AVX2, AVX-512, NEON), RAM, GPU",
+      "priority": "P0",
+      "acceptance": "Informe de capacidades firmado en cada arranque",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 308,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Registro de backends con versión y estado",
+      "priority": "P0",
+      "acceptance": "Solo backends registrados pueden ejecutar",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 309,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Toda inferencia pasa por HAAL; no existe ruta directa a un motor",
+      "priority": "P0",
+      "acceptance": "Un intento de llamada directa se bloquea y se registra",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 310,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Rechazo explícito si no hay backend autorizado",
+      "priority": "P0",
+      "acceptance": "Operación denegada y registrada",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 311,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Presupuesto de CPU, memoria y tiempo por federación",
+      "priority": "P0",
+      "acceptance": "Superarlo cancela la solicitud",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 312,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Fijación de hilos y afinidad de CPU por runtime",
+      "priority": "P1",
+      "acceptance": "Medición de interferencia entre runtimes",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 313,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Reparto por NUMA cuando el servidor lo ofrezca",
+      "priority": "P2",
+      "acceptance": "Latencia comparada con y sin NUMA",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 314,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Cgroups v2 con límites duros y memory.high",
+      "priority": "P0",
+      "acceptance": "Un runtime no agota la memoria del anfitrión",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 315,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Aislamiento por proceso con el mecanismo de cada sistema operativo (cgroups v2 y seccomp en Linux, Job Objects en Windows)",
+      "priority": "P0",
+      "acceptance": "Ningún mecanismo se trata como frontera de seguridad completa",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 316,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Sandbox reforzado (gVisor o microVM) para código generado o de terceros",
+      "priority": "P1",
+      "acceptance": "Código ajeno nunca corre en el kernel del anfitrión",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 317,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Perfil CPU declarado como modo isla",
+      "priority": "P0",
+      "acceptance": "Suite completa sin red y sin GPU",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 318,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Perfil NVIDIA/CUDA como política de despliegue",
+      "priority": "P1",
+      "acceptance": "Activable sin cambiar F2, F3 ni F4",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 319,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Perfil Apple Silicon/Metal para desarrollo",
+      "priority": "P2",
+      "acceptance": "Misma suite de contrato pasa",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 320,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Perfil AMD/ROCm de evaluación",
+      "priority": "P2",
+      "acceptance": "Informe de compatibilidad por modelo",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 321,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Degradación automática GPU a CPU declarada en la respuesta",
+      "priority": "P1",
+      "acceptance": "La respuesta indica backend y perfil",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 322,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Admisión de modelos por perfil mínimo de hardware",
+      "priority": "P0",
+      "acceptance": "Un modelo que no cabe se rechaza",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 323,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Cuatro estados por componente: identificado, propuesto, comprobado, validado",
+      "priority": "P0",
+      "acceptance": "Ningún componente se presenta con un estado sin evidencia",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 324,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Suite de conformidad de backend",
+      "priority": "P0",
+      "acceptance": "Ningún backend se aprueba sin pasarla",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 325,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Telemetría de uso por backend y federación",
+      "priority": "P1",
+      "acceptance": "Tablero con coste y latencia",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 326,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Disparador de compra de GPU por métricas",
+      "priority": "P0",
+      "acceptance": "Umbral p95 y concurrencia definido y vigilado",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 327,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Compartir pesos de solo lectura entre procesos de la misma federación",
+      "priority": "P1",
+      "acceptance": "Un proceso no escribe los pesos",
+      "maturity": "PROPOSED"
+    },
+    {
+      "num": 328,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Sin compartir cachés ni pesos entre organizaciones",
+      "priority": "P0",
+      "acceptance": "Prueba de aislamiento entre inquilinos",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 329,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Registro de decisiones de HAAL en la cadena de evidencia",
+      "priority": "P1",
+      "acceptance": "Cada selección tiene motivo y política",
+      "maturity": "VERIFIED"
+    },
+    {
+      "num": 330,
+      "areaCode": "U",
+      "areaName": "HAAL: abstracción de hardware",
+      "title": "Prueba de migración CPU a GPU sin tocar el núcleo cognitivo",
+      "priority": "P1",
+      "acceptance": "Mismas pruebas, distinto backend",
+      "maturity": "VERIFIED"
+    }
+  ]
+}

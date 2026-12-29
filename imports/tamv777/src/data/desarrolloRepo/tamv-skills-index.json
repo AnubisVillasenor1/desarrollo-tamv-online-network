@@ -1,0 +1,254 @@
+{
+  "sourceRepo": "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network",
+  "license": "Apache-2.0",
+  "extractedAt": "2026-12-28T03:44:47.607Z",
+  "count": 41,
+  "skills": [
+    {
+      "id": "tamv-accessibility-review",
+      "title": "TAMV Accesibilidad",
+      "description": "Revisar lectura, subtítulos y alternativas accesibles. Activar cuando se solicita accesibilidad para contenido de un creador.",
+      "path": ".agents/skills/tamv-accessibility-review/SKILL.md"
+    },
+    {
+      "id": "tamv-audience-research",
+      "title": "TAMV Audiencia",
+      "description": "Definir segmentos a partir de datos propios y necesidades verificables. Activar cuando se solicita audiencia para contenido de un creador.",
+      "path": ".agents/skills/tamv-audience-research/SKILL.md"
+    },
+    {
+      "id": "tamv-audio-intelligence",
+      "title": "TAMV Audio Intelligence",
+      "description": "Inteligencia audiovisual TAMV para música local, voz característica, DSP, mezcla, masterización, visuales y lanzamientos responsables.",
+      "path": ".agents/skills/tamv-audio-intelligence/SKILL.md"
+    },
+    {
+      "id": "tamv-audiocore-dsp",
+      "title": "TAMV AudioCore DSP",
+      "description": "Análisis y procesamiento de audio con C++17 y Python.",
+      "path": ".agents/skills/tamv-audiocore-dsp/SKILL.md"
+    },
+    {
+      "id": "tamv-brand-voice",
+      "title": "TAMV Voz de marca",
+      "description": "Establecer tono propio sin imitar personas ni marcas. Activar cuando se solicita voz de marca para contenido de un creador.",
+      "path": ".agents/skills/tamv-brand-voice/SKILL.md"
+    },
+    {
+      "id": "tamv-bullmq-redis",
+      "title": "TAMV BullMQ + Redis",
+      "description": "Diseñar colas de trabajo y workers para tareas pesadas.",
+      "path": ".agents/skills/tamv-bullmq-redis/SKILL.md"
+    },
+    {
+      "id": "tamv-campaign-measurement",
+      "title": "TAMV Medición",
+      "description": "Comparar campañas con denominadores y periodos explícitos. Activar cuando se solicita medición para contenido de un creador.",
+      "path": ".agents/skills/tamv-campaign-measurement/SKILL.md"
+    },
+    {
+      "id": "tamv-channel-adaptation",
+      "title": "TAMV Adaptación por canal",
+      "description": "Adaptar contenido propio a restricciones del canal. Activar cuando se solicita adaptación por canal para contenido de un creador.",
+      "path": ".agents/skills/tamv-channel-adaptation/SKILL.md"
+    },
+    {
+      "id": "tamv-community-care",
+      "title": "TAMV Comunidad",
+      "description": "Preparar respuestas respetuosas y escalar casos sensibles. Activar cuando se solicita comunidad para contenido de un creador.",
+      "path": ".agents/skills/tamv-community-care/SKILL.md"
+    },
+    {
+      "id": "tamv-consent-ledger",
+      "title": "TAMV Consentimiento",
+      "description": "Verificar alcance, vigencia y revocación de permisos. Activar cuando se solicita consentimiento para contenido de un creador.",
+      "path": ".agents/skills/tamv-consent-ledger/SKILL.md"
+    },
+    {
+      "id": "tamv-content-review",
+      "title": "TAMV Revisión de contenido",
+      "description": "Revisar un borrador según audiencia, canal y objetivo. Activar cuando se solicita revisión de contenido para contenido de un creador.",
+      "path": ".agents/skills/tamv-content-review/SKILL.md"
+    },
+    {
+      "id": "tamv-conversion-optimizer",
+      "title": "TAMV Conversion Optimizer",
+      "description": "CRO y estrategia de precios.",
+      "path": ".agents/skills/tamv-conversion-optimizer/SKILL.md"
+    },
+    {
+      "id": "tamv-core-governance",
+      "title": "TAMV Core Governance",
+      "description": "Aplicar gobernanza algorítmica TAMV a cualquier solución generada con este paquete.",
+      "path": ".agents/skills/tamv-core-governance/SKILL.md"
+    },
+    {
+      "id": "tamv-creator-growth",
+      "title": "TAMV Creator Growth",
+      "description": "Acompañar el crecimiento del creador.",
+      "path": ".agents/skills/tamv-creator-growth/SKILL.md"
+    },
+    {
+      "id": "tamv-creator-os",
+      "title": "TAMV Creator OS",
+      "description": "Sistema operativo del creador TAMV para convertir una visión en identidad, contenido, lanzamientos, comunidad y aprendizaje sostenible.",
+      "path": ".agents/skills/tamv-creator-os/SKILL.md"
+    },
+    {
+      "id": "tamv-editorial-calendar",
+      "title": "TAMV Calendario editorial",
+      "description": "Planificar publicaciones sin automatizar su publicación. Activar cuando se solicita calendario editorial para contenido de un creador.",
+      "path": ".agents/skills/tamv-editorial-calendar/SKILL.md"
+    },
+    {
+      "id": "tamv-experiment-design",
+      "title": "TAMV Experimentos",
+      "description": "Diseñar experimentos medibles sin manipular métricas. Activar cuando se solicita experimentos para contenido de un creador.",
+      "path": ".agents/skills/tamv-experiment-design/SKILL.md"
+    },
+    {
+      "id": "tamv-growth-engine",
+      "title": "TAMV Growth Engine",
+      "description": "Motor de crecimiento TAMV para SEO, AI SEO, contenido, conversión, monetización ética, email, analítica y experimentación medible.",
+      "path": ".agents/skills/tamv-growth-engine/SKILL.md"
+    },
+    {
+      "id": "tamv-launch-strategist",
+      "title": "TAMV Launch Strategist",
+      "description": "Planear lanzamientos.",
+      "path": ".agents/skills/tamv-launch-strategist/SKILL.md"
+    },
+    {
+      "id": "tamv-learning-path",
+      "title": "TAMV Ruta educativa",
+      "description": "Diseñar aprendizaje musical progresivo. Activar cuando se solicita ruta educativa para contenido de un creador.",
+      "path": ".agents/skills/tamv-learning-path/SKILL.md"
+    },
+    {
+      "id": "tamv-lesson-design",
+      "title": "TAMV Diseño de lecciones",
+      "description": "Crear lecciones con material propio o autorizado. Activar cuando se solicita diseño de lecciones para contenido de un creador.",
+      "path": ".agents/skills/tamv-lesson-design/SKILL.md"
+    },
+    {
+      "id": "tamv-license-authority",
+      "title": "TAMV License Authority",
+      "description": "Licenciamiento híbrido con Vault Transit + Ed25519.",
+      "path": ".agents/skills/tamv-license-authority/SKILL.md"
+    },
+    {
+      "id": "tamv-marketing-growth",
+      "title": "TAMV Marketing Growth",
+      "description": "Marketing y contenido para creadores.",
+      "path": ".agents/skills/tamv-marketing-growth/SKILL.md"
+    },
+    {
+      "id": "tamv-metadata-provenance",
+      "title": "TAMV Procedencia",
+      "description": "Registrar origen y hash sin exponer contenido privado. Activar cuando se solicita procedencia para contenido de un creador.",
+      "path": ".agents/skills/tamv-metadata-provenance/SKILL.md"
+    },
+    {
+      "id": "tamv-monetization-advisor",
+      "title": "TAMV Monetization Advisor",
+      "description": "Diseñar monetización ética para creadores.",
+      "path": ".agents/skills/tamv-monetization-advisor/SKILL.md"
+    },
+    {
+      "id": "tamv-musicgen-local",
+      "title": "TAMV MusicGen Local",
+      "description": "Integrar generación musical local con MusicGen / AudioCraft.",
+      "path": ".agents/skills/tamv-musicgen-local/SKILL.md"
+    },
+    {
+      "id": "tamv-nextjs-supabase-builder",
+      "title": "TAMV Next.js + Supabase Builder",
+      "description": "Construir apps fullstack con Next.js, TypeScript, Tailwind y Supabase.",
+      "path": ".agents/skills/tamv-nextjs-supabase-builder/SKILL.md"
+    },
+    {
+      "id": "tamv-play-and-go-architect",
+      "title": "TAMV Play & Go Architect",
+      "description": "Diseñar arquitectura completa de PLAY & GO como Creator Operating System.",
+      "path": ".agents/skills/tamv-play-and-go-architect/SKILL.md"
+    },
+    {
+      "id": "tamv-practice-coach",
+      "title": "TAMV Práctica musical",
+      "description": "Proponer rutinas sostenibles sin promesas de rendimiento. Activar cuando se solicita práctica musical para contenido de un creador.",
+      "path": ".agents/skills/tamv-practice-coach/SKILL.md"
+    },
+    {
+      "id": "tamv-privacy-minimization",
+      "title": "TAMV Privacidad",
+      "description": "Minimizar datos antes de enviarlos a servicios externos. Activar cuando se solicita privacidad para contenido de un creador.",
+      "path": ".agents/skills/tamv-privacy-minimization/SKILL.md"
+    },
+    {
+      "id": "tamv-quality-gate",
+      "title": "TAMV Control de calidad",
+      "description": "Validar entregables contra contratos y criterios verificables. Activar cuando se solicita control de calidad para contenido de un creador.",
+      "path": ".agents/skills/tamv-quality-gate/SKILL.md"
+    },
+    {
+      "id": "tamv-release-readiness",
+      "title": "TAMV Preparación de lanzamiento",
+      "description": "Comprobar derechos y pendientes antes del lanzamiento. Activar cuando se solicita preparación de lanzamiento para contenido de un creador.",
+      "path": ".agents/skills/tamv-release-readiness/SKILL.md"
+    },
+    {
+      "id": "tamv-retention-insights",
+      "title": "TAMV Retención",
+      "description": "Analizar abandono con datos propios y sin causalidad inventada. Activar cuando se solicita retención para contenido de un creador.",
+      "path": ".agents/skills/tamv-retention-insights/SKILL.md"
+    },
+    {
+      "id": "tamv-rights-safety-guard",
+      "title": "TAMV Rights & Safety Guard",
+      "description": "Proteger derechos de autor, identidad vocal, privacidad y uso responsable de IA.",
+      "path": ".agents/skills/tamv-rights-safety-guard/SKILL.md"
+    },
+    {
+      "id": "tamv-seo-discoverability",
+      "title": "TAMV SEO & Discoverability",
+      "description": "Optimizar SEO y descubrimiento.",
+      "path": ".agents/skills/tamv-seo-discoverability/SKILL.md"
+    },
+    {
+      "id": "tamv-sovereign-platform",
+      "title": "TAMV Sovereign Platform",
+      "description": "Plataforma soberana TAMV para gobernanza, integridad, firmas, datos, frontend, pruebas y operación fail-closed.",
+      "path": ".agents/skills/tamv-sovereign-platform/SKILL.md"
+    },
+    {
+      "id": "tamv-storytelling",
+      "title": "TAMV Narrativa",
+      "description": "Transformar una idea original en un relato coherente. Activar cuando se solicita narrativa para contenido de un creador.",
+      "path": ".agents/skills/tamv-storytelling/SKILL.md"
+    },
+    {
+      "id": "tamv-supabase-rls-security",
+      "title": "TAMV Supabase RLS Security",
+      "description": "Aplicar RLS, auditoría y trazabilidad.",
+      "path": ".agents/skills/tamv-supabase-rls-security/SKILL.md"
+    },
+    {
+      "id": "tamv-support-assistant",
+      "title": "TAMV Support Assistant",
+      "description": "Soporte técnico al creador.",
+      "path": ".agents/skills/tamv-support-assistant/SKILL.md"
+    },
+    {
+      "id": "tamv-voice-identity",
+      "title": "TAMV Voice Identity",
+      "description": "Crear perfiles de voz propios y autorizados.",
+      "path": ".agents/skills/tamv-voice-identity/SKILL.md"
+    },
+    {
+      "id": "tamv-workflow-orchestrator",
+      "title": "TAMV Orquestación",
+      "description": "Ordenar habilidades con dependencias y controles humanos. Activar cuando se solicita orquestación para contenido de un creador.",
+      "path": ".agents/skills/tamv-workflow-orchestrator/SKILL.md"
+    }
+  ]
+}

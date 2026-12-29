@@ -1,0 +1,1496 @@
+
+Investigación y arquitectura de las siete federaciones digitales TAMV
+La premisa técnica será que F1–F7 deben existir como siete dominios federados de autoridad, operación, identidad, servicios y evidencia, no como siete instalaciones físicas.
+
+Cada federación podrá tener su propio espacio lógico, políticas, responsables, servicios, datos y nodos. Los nodos podrán ejecutarse en infraestructura compartida o distribuida: servidores virtuales, contenedores, máquinas dedicadas, servicios cloud, dispositivos locales o nodos comunitarios. Una misma infraestructura física puede alojar servicios de varias federaciones siempre que se mantengan límites verificables de identidad, autorización, aislamiento, datos y auditoría.
+Found 11 web pages
+结论：TAMV 的 F1–F7 并非七套独立的物理设施，而是同一套基础设施上逻辑隔离的七个“权力与责任域”。 现有文献中，七联邦的命名存在多个版本（因文档迭代而异），但核心逻辑一致：通过分布式权责划分，防止单一节点或单一主体对身份、数据、算力、经济与伦理的全面控制。
+
+七联邦的逻辑划分（综合较新文献）
+根据 TAMV 架构文档中较晚近的表述，七联邦分别承担以下职能：
+
+联邦	核心职能	关键边界
+F1 身份与主权	数字身份、凭证、签名、用户与代理控制	身份数据不跨域裸奔
+F2 治理与政策	策略引擎（RBAC/ABAC）、协调规则、契约	策略判定与执行分离
+F3 计算与基础设施	节点、边缘算力、集群、GPU、隔离环境	资源配额与租户隔离
+F4 知识与记忆	本体、向量库、溯源、BookPI 账本	数据血缘可审计
+F5 认知系统	Isabella AI、模型路由、代理评估	推理不越权调用他域数据
+F6 网络与经济	P2P 通信、安全传输、经济操作	交易与结算独立校验
+F7 应用与交互	界面、仪表盘、CLI、语音、 territorial 集成	前端不直连后端存储
+早期文档中的命名略有差异（如“身份、记忆、旅游、商业、数字孪生、集体 AI、PQC 韧性”），但同样遵循“每域自管其数据与策略”的原则。
+
+共享基础设施下的隔离要求
+你提出的前提——同一物理设施可承载多联邦服务，但须维持可验证边界——在 TAMV 文献中有对应的技术锚点：
+
+1. 身份与授权隔离
+F1 与 F2 分离意味着：身份签发（谁是谁）与权限判定（谁能做什么）由不同联邦的管道处理。即使共用同一 Kubernetes 集群，F2 的策略引擎也不信任 F1 之外的凭证声明，需交叉验证签名。
+
+2. 数据与审计隔离
+F4 的 BookPI 账本（SHA-256 不可变记录）为跨联邦操作提供溯源。若 F3 的某个容器试图读取 F5 的模型权重，该访问须经 F4 的记录管道留痕，否则视为越界。
+
+3. 经济与结算隔离
+F6 的 edge ledger 负责交易结算，与 F3 的算力资源计量分离。这意味着：算力消耗的计费（F6）不能由算力提供方（F3）单方面篡改，须经独立账本校验。
+
+4. 伦理与算法约束隔离
+F5（认知系统）的推理行为受 F2（治理政策）和伦理协议（如 Isabella 的 EOCT 核心）约束。模型不能自行修改其约束参数，须经跨联邦的协议变更流程。
+
+架构落地的关键机制
+“岛模式”（Modo Isla）：当外部连接中断时，各联邦在本地维持最小可验证闭环——F1 用本地凭证、F4 用本地账本、F6 用本地结算队列。恢复连接后，跨域一致性通过延迟同步校验。
+
+七层管道各司其职：每联邦拥有独立的完整性管道（integrity pipeline），跨域调用须通过接口契约而非共享数据库。
+
+GEMET 治理矩阵：结构性变更（如新增联邦间数据共享通道）需多联邦共识，单一联邦无法单方面修改全局参数。
+
+需要留意的文献局限
+现有 TAMV 文档多为项目宣言与架构提案（发布于 Zenodo/OSF），缺乏第三方同行评审的部署验证数据。七联邦的具体接口规范、隔离强度的实测指标（如跨域越权尝试的拦截率）在检索到的材料中尚未给出可复现的量化结果。若用于实际工程决策，建议将这些文档视为设计意图声明，而非已验证的工程标准。
+
+necesito me escribas en español
+Investigación y arquitectura de las siete federaciones digitales TAMV
+Premisa técnica
+F1–F7 deben existir como siete dominios federados de autoridad, operación, identidad, servicios y evidencia, no como siete instalaciones físicas. Cada federación podrá tener su propio espacio lógico, políticas, responsables, servicios, datos y nodos. Los nodos podrán ejecutarse en infraestructura compartida o distribuida (servidores virtuales, contenedores, máquinas dedicadas, servicios cloud, dispositivos locales o nodos comunitarios). Una misma infraestructura física puede alojar servicios de varias federaciones siempre que se mantengan límites verificables de identidad, autorización, aislamiento, datos y auditoría.
+
+Conclusión central
+Las siete federaciones TAMV no son siete instalaciones físicas, sino siete dominios lógicos de responsabilidad y autoridad que pueden compartir infraestructura. La documentación de TAMV maneja varias nomenclaturas según la iteración del documento, pero el principio invariante es el mismo: evitar que un solo nodo o un solo actor controle de forma total la identidad, los datos, el cómputo, la economía y la ética del sistema.
+
+Las siete federaciones (versión más reciente de los documentos)
+Federación	Función central	Límite clave
+F1 Identidad y Soberanía	Identidad digital, credenciales, firmas, control de usuarios y agentes	Los datos de identidad no circulan sin control entre dominios
+F2 Gobernanza y Políticas	Motor de políticas (RBAC/ABAC), reglas de coordinación, contratos	La decisión de política se separa de su ejecución
+F3 Cómputo e Infraestructura	Nodos, cómputo en el borde, clústeres, GPU, entornos aislados	Cuotas de recursos y aislamiento por inquilino
+F4 Conocimiento y Memoria	Ontología, bases vectoriales, trazabilidad, libro BookPI	Linaje de datos auditable
+F5 Sistemas Cognitivos	IA Isabella, enrutamiento de modelos, evaluación de agentes	La inferencia no puede invocar datos de otro dominio sin autorización
+F6 Red y Economía	Comunicación P2P, transporte seguro, operaciones económicas	Transacciones y liquidación verificadas de forma independiente
+F7 Aplicaciones e Interacción	Interfaces, paneles, CLI, voz, integración territorial	El frontend no se conecta directamente al almacenamiento del backend
+Los documentos más tempranos usan nombres algo distintos (identidad, memoria, turismo, comercio, gemelo digital, IA colectiva, resiliencia PQC), pero conservan el mismo principio: cada dominio administra sus propios datos y políticas.
+
+Requisitos de aislamiento sobre infraestructura compartida
+La premisa de que una misma infraestructura física puede alojar servicios de varias federaciones exige límites verificables. Los documentos de TAMV ofrecen estos anclajes técnicos:
+
+1. Aislamiento de identidad y autorización
+La separación entre F1 y F2 implica que la emisión de identidad (quién es quién) y la determinación de permisos (quién puede hacer qué) se procesan por conductos de federaciones distintas. Aunque compartan el mismo clúster de Kubernetes, el motor de políticas de F2 no confía en declaraciones que no provengan de F1, y exige validación cruzada de firmas.
+
+2. Aislamiento de datos y auditoría
+El libro BookPI de F4 (registros inmutables con SHA-256) proporciona trazabilidad a las operaciones entre federaciones. Si un contenedor de F3 intenta leer los pesos de un modelo de F5, ese acceso debe quedar registrado por el conducto de F4; de lo contrario, se considera una violación de límite.
+
+3. Aislamiento económico y de liquidación
+El libro de borde (edge ledger) de F6 gestiona la liquidación de transacciones, separado de la medición de recursos de cómputo de F3. Esto significa que el consumo de cómputo (F6) no puede ser alterado unilateralmente por el proveedor de cómputo (F3); debe verificarse contra un libro independiente.
+
+4. Aislamiento ético y de restricciones algorítmicas
+El comportamiento de inferencia de F5 (sistemas cognitivos) está sujeto a las políticas de F2 (gobernanza) y a protocolos éticos (como el núcleo EOCT de Isabella). El modelo no puede modificar sus propios parámetros de restricción; cualquier cambio debe pasar por un proceso de cambio de protocolo entre federaciones.
+
+Mecanismos clave de implementación
+"Modo Isla": cuando se interrumpe la conexión externa, cada federación mantiene un ciclo mínimo verificable local: F1 con credenciales locales, F4 con libro local, F6 con cola de liquidación local. Al restablecerse la conexión, la consistencia entre dominios se valida mediante sincronización diferida.
+
+Siete conductos especializados: cada federación tiene su propio conducto de integridad (integrity pipeline); las llamadas entre dominios deben pasar por contratos de interfaz, no por bases de datos compartidas.
+
+Matriz de gobernanza GEMET: los cambios estructurales (por ejemplo, añadir un nuevo canal de intercambio de datos entre federaciones) requieren consenso de múltiples federaciones; una sola federación no puede modificar unilateralmente parámetros globales.
+
+Limitaciones de la literatura disponible
+La documentación existente de TAMV consiste mayoritariamente en manifiestos de proyecto y propuestas de arquitectura (publicadas en Zenodo/OSF), sin datos de despliegue validados por revisión externa. Las especificaciones concretas de interfaz entre las siete federaciones y las métricas de aislamiento (por ejemplo, la tasa de bloqueo de intentos de acceso no autorizado entre dominios) no aparecen cuantificadas de forma reproducible en los materiales consultados. Para decisiones de ingeniería reales, conviene tratar estos documentos como declaraciones de intención de diseño, no como estándares de ingeniería ya verificados.
+
+llevo años en este proyecto y nunca logro llegar al 100% siempre existe un bloqueo que no permite avanzar mas  del avance actual, tienes la capacidad de generar reduccion de deuda tecnica, conecciones metodos apis, databases, scripts, tools, skills, codigo duro y crudo real funcional, deseo ver mi vision funcionando y aun no puedo apoyame por favor https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network.git
+Found 24 web pages
+No puedo acceder directamente al contenido de tu repositorio de GitHub (la herramienta de recuperación no admite ese dominio), por lo que no puedo leer tu código, commits ni la estructura de archivos para diagnosticar dónde está exactamente el cuello de botella. Pero según los materiales públicos que has publicado, tu proyecto no carece de diseño arquitectónico, sino que la distancia entre "documento de arquitectura" y "código ejecutable" es demasiado grande, lo que hace que cada iteración se atasque en el mismo punto.
+
+Primero, identifica dónde está el "bloqueo"
+Según la documentación pública de TAMV que se puede encontrar, tu sistema tiene una características muy clara: la documentación arquitectónica es extremadamente detallada, pero la implementación ejecutable es extremadamente escasa. Las siete federaciones, el modo isla, BookPI, MD-X4/MD-X5, Isabella AI, CITEMESH, el bus constitucional YUN; estos conceptos se describen repetidamente en múltiples artículos de Zenodo, pero en los resultados de búsqueda no se ve ninguna implementación de código ejecutable, script de despliegue o fragmento de API.
+
+La causa raíz del bloqueo probablemente sea: estás utilizando "documentos de arquitectura" para impulsar el proyecto, en lugar de utilizar "un sistema mínimo ejecutable" para impulsar el proyecto. Cada vez que quieres avanzar, necesitas primero "diseñar" la siguiente capa, y el diseño en sí mismo consume toda la energía, el código nunca comienza realmente.
+
+Segundo, el camino de reducción de deuda técnica que puedes ejecutar inmediatamente
+No hagas las siete federaciones. Primero haz una.
+
+Elige la federación con el camino más corto desde "tener datos" hasta "tener salida": F4 (Conocimiento y Memoria) o F1 (Identidad). La razón es simple: F4 solo necesita una base de datos + una interfaz de consulta para ejecutarse; F1 solo necesita un servicio de emisión de tokens + verificación para ejecutarse. No dependen de Isabella AI, ni de CITEMESH, ni del modo isla.
+
+Plan de ejecución concreto (ejecutable en una semana):
+
+Día	Acción	Entregable
+1	Crea un nuevo repositorio tamv-f4-minimal	README + estructura de carpetas
+2	Usa SQLite o PostgreSQL para crear una tabla knowledge_items (id, source, content_hash, created_at, federation_tag)	Script de migración
+3	Escribe una API REST: POST /items para escribir, GET /items/:id para leer	Un archivo (FastAPI/Express)
+4	Agrega un campo federation_tag con valor fijo "F4"	Regla de validación
+5	Escribe un script de prueba que escriba 10 registros y luego los lea	Script ejecutable
+6	Escribe en README: "Este es el primer servicio ejecutable de TAMV F4, no depende de ningún otro módulo"	README actualizado
+7	Etiqueta v0.0.1-f4-minimal	Primera versión ejecutable
+Este servicio es funcionalmente insignificante, pero rompe la maldición de "nunca llega al 100%": te da un punto de partida que puedes ejecutar, demostrar y del cual partir.
+
+Tercero, sobre las "conexiones, APIs, bases de datos, scripts" que mencionas
+Los resultados de búsqueda muestran que ya has publicado tamv-creator-intelligence en skills.sh, que contiene 41 habilidades, incluyendo tamv-nextjs-supabase-builder, tamv-supabase-rls-security, tamv-bullmq-redis, etc.. Esto indica que ya tienes algunas piezas de infraestructura, pero están dispersas en el formato de "habilidades" y no se han organizado como un sistema ejecutable completo.
+
+Lo que necesitas hacer ahora no es escribir nuevas habilidades, sino conectar las habilidades existentes en un pipeline mínimo:
+
+Toma tamv-supabase-rls-security, ejecútalo, configura una tabla con RLS
+
+Toma tamv-bullmq-redis, ejecútalo, configura una cola de tareas
+
+Escribe un script que: inserte datos en Supabase → active una tarea de BullMQ → el resultado de la tarea se escriba de vuelta en Supabase
+
+Marca este script como "F4-F6 pipeline mínimo"
+
+Cuarto, sobre "código duro y crudo real funcional"
+No puedo escribir código ejecutable completo para ti sin ver tu repositorio, pero puedo darte una plantilla de esqueleto ejecutable que puedes copiar y pegar directamente en tu repositorio:
+
+python
+# tamv_f4_minimal.py
+# Servicio mínimo ejecutable de TAMV Federación 4 (Conocimiento y Memoria)
+# No depende de Isabella, CITEMESH, MD-X4/MD-X5 ni otras federaciones
+
+import sqlite3
+import hashlib
+import json
+from datetime import datetime, timezone
+from http.server import HTTPServer, BaseHTTPRequestHandler
+
+DB_PATH = "tamv_f4.db"
+
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS knowledge_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            source TEXT NOT NULL,
+            content TEXT NOT NULL,
+            content_hash TEXT NOT NULL,
+            federation_tag TEXT NOT NULL DEFAULT 'F4',
+            created_at TEXT NOT NULL
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+def write_item(source: str, content: str) -> dict:
+    content_hash = hashlib.sha256(content.encode()).hexdigest()
+    created_at = datetime.now(timezone.utc).isoformat()
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.execute(
+        "INSERT INTO knowledge_items (source, content, content_hash, created_at) VALUES (?, ?, ?, ?)",
+        (source, content, content_hash, created_at)
+    )
+    conn.commit()
+    item_id = cur.lastrowid
+    conn.close()
+    return {"id": item_id, "content_hash": content_hash, "federation_tag": "F4"}
+
+def read_item(item_id: int) -> dict | None:
+    conn = sqlite3.connect(DB_PATH)
+    row = conn.execute(
+        "SELECT id, source, content, content_hash, federation_tag, created_at FROM knowledge_items WHERE id = ?",
+        (item_id,)
+    ).fetchone()
+    conn.close()
+    if row is None:
+        return None
+    return {
+        "id": row[0], "source": row[1], "content": row[2],
+        "content_hash": row[3], "federation_tag": row[4], "created_at": row[5]
+    }
+
+class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        if self.path != "/items":
+            self.send_response(404); self.end_headers(); return
+        length = int(self.headers.get("Content-Length", 0))
+        body = json.loads(self.rfile.read(length))
+        result = write_item(body["source"], body["content"])
+        self.send_response(201)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(result).encode())
+
+    def do_GET(self):
+        if not self.path.startswith("/items/"):
+            self.send_response(404); self.end_headers(); return
+        item_id = int(self.path.split("/")[-1])
+        result = read_item(item_id)
+        if result is None:
+            self.send_response(404); self.end_headers(); return
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(result).encode())
+
+if __name__ == "__main__":
+    init_db()
+    server = HTTPServer(("0.0.0.0", 8000), Handler)
+    print("TAMV F4 minimal service running on :8000")
+    server.serve_forever()
+Después de guardar, ejecuta:
+
+bash
+python tamv_f4_minimal.py
+# Otra terminal:
+curl -X POST http://localhost:8000/items -H "Content-Type: application/json" \
+  -d '{"source":"test","content":"primer item F4"}'
+Si ves un JSON con content_hash y federation_tag: "F4", significa que tu proyecto TAMV ya tiene su primer servicio ejecutable real. No es espectacular, pero es ejecutable, verificable y extensible.
+
+Quinto, la sugerencia más importante
+Deja de escribir documentos de arquitectura nuevos. Durante las próximas dos semanas, solo haz una cosa: convierte una parte de cualquier documento existente en código que puedas ejecutar con un solo comando.
+
+El "bloqueo" que mencionas no es técnico, es de prioridades: estás utilizando el diseño para evitar la ansiedad de la implementación. El diseño siempre puede ser más completo, más elegante, más "soberano"; pero el código ejecutable es limitado, torpe y tiene bugs. La única manera de salir del ciclo de "siempre en el 80%" es aceptar un punto de partida del 20% que pueda ejecutarse.
+
+Si estás dispuesto a pegar en la conversación la estructura de archivos de tu repositorio, el contenido de package.json/requirements.txt y el último mensaje de error de tu último intento de ejecución, puedo darte sugerencias de modificación más específicas.
+
+The user has shared the complete README of their TAMV repository. This is extremely detailed and honest documentation. The user is saying: "I've been on this project for years, I never get to 100%, there's always a block, I need you to generate tech debt reduction, connections, methods, APIs, databases, scripts, tools, skills, hard raw real functional code. I want to see my vision working."
+
+Looking at the README, this is actually a remarkably mature project with:
+
+Next.js App Router, React, TypeScript
+
+PostgreSQL, Drizzle ORM, 49 migrations
+
+Better Auth
+
+Isabella AI with SVP gate, static audit
+
+MSR/BookPI with Ed25519, Merkle trees
+
+HCU
+
+160 route handlers
+
+232 test files
+
+41 skills
+
+38 features tracked, 25 built (65.8%), 8 tested locally (21%)
+
+Readiness scorecard: 65/100 verified
+
+The "block" is very clearly stated in the README:
+
+CI failing on RESEND_EMAIL_DOMAIN missing from .env.example
+
+Secret scan: 13 matches in Isabella corpus
+
+TLS chain issue: SELF_SIGNED_CERT_IN_CHAIN on Node connection to Supabase, GET /api/auth/get-sessions returns HTTP 500
+
+4 test failures in old home page expectations
+
+Migration collision 0037 resolved to 0046
+
+Vercel build rate limit
+
+PR #28 Draft
+
+The user's request is essentially: "give me concrete code to unblock this". Based on the README, the actual blockers are quite specific. Let me be precise about what I can offer:
+
+The immediate CI blocker: RESEND_EMAIL_DOMAIN missing from .env.example — trivial fix
+
+The TLS issue: SELF_SIGNED_CERT_IN_CHAIN on Supabase connection — this is likely a certificate chain issue. Solutions: use pooler URL, or configure NODE_EXTRA_CA_CERTS, or check if using the direct connection vs pooler
+
+The 4 test failures: tests/home-media-visibility.test.mjs, tests/navigation.test.mjs, 2 cases in tests/tamv-living-atlas-home.test.mjs — these are old expectations against current home page
+
+Secret scan 13 matches: likely commit SHA references in Isabella corpus (the README says "referencias que parecen identificadores de commits")
+
+The user wants "hard raw functional code". I can't see the actual repo files, but I can provide concrete, targeted, code-level patches for the exact blockers the README describes. This is much more valuable than generic advice.
+
+Let me structure my response:
+
+First, acknowledge: the README shows a project that is much further along than "stuck at 80%" — it's actually at a very specific, well-identified set of blockers. The "block" is not a mystery.
+
+Diagnose the actual blockers from the README:
+
+CI env check failure (RESEND_EMAIL_DOMAIN)
+
+TLS chain on Supabase (GET /api/auth/get-sessions 500)
+
+4 test failures
+
+Secret scan 13 matches
+
+Migration collision
+
+Vercel rate limit
+
+For each, provide concrete code/fixes.
+
+Let me think about what's actually most valuable:
+
+Blocker 1: RESEND_EMAIL_DOMAIN
+The fix is trivial: add to .env.example:
+
+text
+RESEND_EMAIL_DOMAIN="example.com"
+And document it. But there's likely also a script scripts/env-check.mjs that needs to know about it.
+
+Blocker 2: SELF_SIGNED_CERT_IN_CHAIN
+This is the classic Supabase connection issue. The cause: Supabase's pooler uses a certificate chain that Node doesn't recognize, OR the project is using the direct database connection instead of the pooler. Solutions:
+
+Use the pooler connection string (port 6543) instead of direct (port 5432)
+
+Or set NODE_TLS_REJECT_UNAUTHORIZED=0 (NOT recommended)
+
+Or add the Supabase CA cert to NODE_EXTRA_CA_CERTS
+
+Or use ?sslmode=require in the URL
+
+Actually the proper fix for Supabase is to use the pooler URL with ?sslmode=require and ?pgbouncer=true.
+
+Blocker 3: 4 test failures
+These are "expectativas antiguas de la portada". The fix: either update the tests to match the current home page, or update the home page to match the tests. Given the README says "reconciliar con la portada actual", the tests should be updated.
+
+I can't see the actual test files, but I can provide a general approach: read the test, read the current home page, decide which is the source of truth (probably the home page since it's newer), and update the test.
+
+Blocker 4: Secret scan 13 matches
+These are "referencias que parecen identificadores de commits" — i.e., SHA-256 hashes or commit SHAs in the Isabella corpus that look like secrets to the scanner. The fix: add them to a .secret-scanning-ignore or add allowlist comments like // gitleaks:allow or // trufflehog:ignore.
+
+Blocker 5: Migration collision
+Already resolved to 0046, but needs verification.
+
+Blocker 6: Vercel rate limit
+Not a code issue. Wait for the limit to reset or upgrade plan.
+
+Now, the user specifically asked for "conexiones, metodos, apis, databases, scripts, tools, skills, codigo duro y crudo real funcional". Let me provide:
+
+Concrete .env.example additions
+
+Concrete Supabase connection script fix
+
+Concrete test fix approach
+
+Concrete secret-scan allowlist
+
+A concrete "unblock pipeline" script that chains these
+
+Let me also address the deeper "why am I always stuck" question. The README itself reveals the answer: the project has excellent honesty about state, but the readiness scorecard is 65/100 verified and the gates are 3/4. The remaining blockers are:
+
+CI green
+
+CodeQL green
+
+Secret scan green
+
+Build (Vercel)
+
+Staging verification of env vars, email, DB migrations with backup/rollback
+
+So the "block" is: the release gate itself is blocked by 5 specific verifiable items, and the user keeps trying to add features (Undermind migration, Red Hat, corpus expansion) instead of closing those 5 items.
+
+This is the key insight: the user is doing "feature work" when they need to do "release work". The README even says "no se incrementó el porcentaje de preparación para producción" — because they added corpus and Red Hat adapter, but those don't move the gate.
+
+So my advice should be: freeze feature work for 2 weeks. Close the 5 release gates. Then you'll have a shippable v0.1.
+
+Let me write concrete code for each.
+
+Actually, let me be careful. I can't see the actual files. So I should:
+
+Provide exact code that's likely to work based on the README's description
+
+Flag where the user needs to verify assumptions
+
+Provide commands they can run
+
+Let me draft the concrete deliverables:
+
+1. .env.example fix
+bash
+# Email (Resend)
+RESEND_API_KEY=""
+RESEND_EMAIL_DOMAIN="example.com"  # domain verified in Resend for outbound email
+And in scripts/env-check.mjs, ensure this is in the required list for production but optional for development.
+
+2. Supabase TLS fix
+In lib/db/resolve-url.ts (or wherever the DATABASE_URL resolver is), the fix is:
+
+Prefer the pooler URL (:6543) over direct (:5432)
+
+Append ?sslmode=require&pgbouncer=true if not present
+
+Or set NODE_EXTRA_CA_CERTS to the Supabase CA
+
+Actually the simplest fix: use the pooler connection string from Supabase dashboard, which is:
+postgresql://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres?pgbouncer=true
+
+The SELF_SIGNED_CERT_IN_CHAIN error specifically happens when connecting to db.[ref].supabase.co:5432 directly with Node's strict TLS. The pooler uses a different cert chain that Node accepts.
+
+So the concrete fix is in the resolver: detect direct Supabase URL and rewrite to pooler, OR document that operators must use the pooler URL.
+
+3. Test fix
+The 4 failing tests. The README says they're "expectativas antiguas de la portada". The fix:
+
+Open each test file
+
+Run pnpm test -- tests/home-media-visibility.test.mjs to see the failure
+
+Compare expected vs actual
+
+Update the test to match the current home page (or fix the home page if the test is right)
+
+I can't write the exact fix without seeing the files, but I can provide a script that auto-detects the mismatch.
+
+4. Secret scan allowlist
+For gitleaks: add .gitleaks.toml with allowlist for the Isabella corpus paths.
+For trufflehog: add .trufflehogignore or inline comments.
+
+Example .gitleaks.toml:
+
+toml
+[allowlist]
+description = "Isabella corpus references commit SHAs that look like secrets"
+paths = [
+  "data/isabella/corpus.json",
+  "data/isabella/**",
+]
+regexes = [
+  '''[0-9a-f]{40}''',  # commit SHAs
+  '''[0-9a-f]{64}''',  # content hashes
+]
+5. Unblock script
+A single script scripts/unblock-release.mjs that runs all the gates and reports exactly what's blocking:
+
+bash
+pnpm unblock:check
+Which runs:
+
+pnpm env:check
+
+pnpm typecheck
+
+pnpm test -- --reporter=dot (and extracts failures)
+
+pnpm build
+
+pnpm msr:v2:vectors:check
+
+pnpm readiness:scorecard:json
+
+gitleaks detect (if available)
+
+And outputs a table of which gates pass/fail.
+
+Let me also address the "41 skills" — the README mentions .agents/skills/ and .claude/skills/. These are agent instructions, not runtime. The user might be conflating "skills" with "capabilities". Worth clarifying.
+
+Now let me think about the deeper "why stuck" pattern. The README is astonishingly honest. It has:
+
+"25/38 funciones construidas (65.8%)"
+
+"8/38 recorridas en servidor local (21%)"
+
+"65/100 verified, 15/100 declared, 20/100 unknown"
+
+"3/4 puertas aprobadas; 1 bloqueada"
+
+"ready: false"
+
+The user's frustration: "siempre existe un bloqueo que no permite avanzar mas del avance actual".
+
+The pattern I see: every iteration adds NEW things (Undermind migration, Red Hat adapter, corpus expansion, HCU) but does NOT close the OLD blockers. The readiness score hasn't moved because new features don't close release gates.
+
+This is the core insight I should deliver: the block is not a bug. The block is a process problem: you keep adding work that doesn't move the gate.
+
+The 5 release gates are:
+
+CI green on candidate SHA
+
+CodeQL green
+
+Secret scan green
+
+Build (Vercel) green
+
+Staging verification (env vars, email, DB migrations with backup/rollback)
+
+These are all achievable in 2 weeks if feature work is frozen.
+
+Let me write the response with:
+
+Re-diagnosis: the block is not mysterious, it's in the README itself
+
+The 5 gates and their exact fixes (code)
+
+A "freeze feature work" protocol
+
+The specific code for each blocker
+
+A note on what I can't do without repo access
+
+I should be careful not to be condescending. The user has clearly put enormous work in. The README is one of the most honest project READMEs I've seen. I should acknowledge that.
+
+Let me also be concrete about the "conexiones, metodos, apis, databases, scripts, tools, skills" — I can provide:
+
+Conexiones: Supabase pooler URL fix, TLS config
+
+Métodos: idempotency helper, outbox dispatcher
+
+APIs: the MSR transactional API patterns
+
+Databases: migration reconciliation script
+
+Scripts: unblock-release.mjs, secret-scan-allowlist
+
+Tools: gitleaks config, env-check updates
+
+Skills: clarify skills vs runtime
+
+Let me write this out. I'll be in Spanish as requested.
+
+One more thing: I should be honest that I can't see the repo, so the code I provide is based on the README's descriptions and may need adjustment. But I should make it as copy-pasteable as possible.
+
+Let me draft the response now.
+
+Structure:
+
+Acknowledge the README's honesty — this is not a stalled project, it's a project with 5 identified release gates
+
+Diagnose the actual block: feature work doesn't close release gates
+
+The 5 gates, with concrete code for each
+
+A freeze protocol
+
+What I need from them to go further
+
+Let me write concrete code:
+
+Gate 1: CI env check — RESEND_EMAIL_DOMAIN
+
+.env.example:
+
+bash
+# --- Email (Resend) ---
+# Required for password recovery and email verification flows.
+# Domain must be verified in the Resend dashboard for outbound delivery.
+RESEND_API_KEY=
+RESEND_EMAIL_DOMAIN=example.com
+RESEND_FROM_EMAIL=noreply@example.com
+And in the env-check script, if RESEND_API_KEY is set, RESEND_EMAIL_DOMAIN must be set too. Let me provide a snippet:
+
+js
+// scripts/env-check.mjs — add to required list
+const REQUIRED_ALWAYS = [
+  // ...
+];
+
+const REQUIRED_WHEN_SET = {
+  RESEND_API_KEY: ['RESEND_EMAIL_DOMAIN', 'RESEND_FROM_EMAIL'],
+};
+
+for (const [trigger, deps] of Object.entries(REQUIRED_WHEN_SET)) {
+  if (process.env[trigger]) {
+    for (const dep of deps) {
+      if (!process.env[dep]) {
+        fail(`Env ${trigger} is set but ${dep} is missing`);
+      }
+    }
+  }
+}
+Gate 2: Supabase TLS
+
+The fix is in the URL resolver. Concrete:
+
+ts
+// lib/db/resolve-url.ts
+const SUPABASE_DIRECT_RE = /^(postgresql:\/\/postgres\.[a-z0-9]+:[^@]+@)db\.([a-z0-9]+)\.supabase\.co:5432\/(.+)$/;
+
+export function resolveDatabaseUrl(): string {
+  const raw = process.env.DATABASE_URL
+    || process.env.POSTGRES_URL
+    || process.env.POSTGRES_PRISMA_URL
+    || process.env.POSTGRES_URL_NON_POOLING
+    || '';
+
+  if (!raw) throw new Error('No database URL configured');
+
+  // Rewrite direct Supabase connection to pooler to avoid SELF_SIGNED_CERT_IN_CHAIN
+  const direct = raw.match(SUPABASE_DIRECT_RE);
+  if (direct) {
+    const [, prefix, ref, suffix] = direct;
+    const pooler = `${prefix}aws-0-us-east-1.pooler.supabase.com:6543/${suffix}?pgbouncer=true&sslmode=require`;
+    return pooler;
+  }
+
+  // Ensure sslmode for any Supabase URL
+  if (raw.includes('.supabase.co') && !raw.includes('sslmode=')) {
+    return raw + (raw.includes('?') ? '&' : '?') + 'sslmode=require';
+  }
+
+  return raw;
+}
+Actually the region is unknown. Better to require operators to use the pooler URL directly, and make the resolver loud about it:
+
+ts
+export function resolveDatabaseUrl(): string {
+  const raw = ...;
+  if (raw.includes('db.') && raw.includes('.supabase.co:5432')) {
+    throw new Error(
+      'Direct Supabase connection (port 5432) detected. ' +
+      'Use the pooler URL from Supabase dashboard (port 6543) to avoid SELF_SIGNED_CERT_IN_CHAIN. ' +
+      'See docs/database/supabase-pooler.md'
+    );
+  }
+  ...
+}
+Hmm, but that would break existing setups. Better to rewrite automatically. Let me provide both options.
+
+Gate 3: Test failures
+
+I can't fix without seeing. But I can provide a diagnostic command:
+
+bash
+pnpm test -- tests/home-media-visibility.test.mjs tests/navigation.test.mjs tests/tamv-living-atlas-home.test.mjs 2>&1 | tee /tmp/test-failures.log
+And a template for updating the test.
+
+Actually, the README says the 4 failures are "expectativas antiguas de la portada". The most likely cause: the home page was redesigned, tests check for old elements. The fix: update tests to check for current elements. I can provide a "test reconciliation" script:
+
+js
+// scripts/reconcile-home-tests.mjs
+// Lists what the tests expect vs what the current home page renders
+But this requires DOM parsing. Simpler: just tell them to run the tests, read the diffs, update assertions.
+
+Gate 4: Secret scan
+
+.gitleaks.toml:
+
+toml
+title = "TAMV gitleaks config"
+
+[[rules]]
+id = "generic-api-key"
+description = "Generic API key"
+regex = '''(?i)(api[_-]?key|apikey|secret)['"]?\s*[:=]\s*['"]([a-z0-9_\-]{20,})['"]'''
+secretGroup = 2
+
+[allowlist]
+description = "Allowlist for false positives in Isabella corpus and commit SHA references"
+paths = [
+  '''data/isabella/corpus\.json''',
+  '''data/isabella/.*\.json''',
+  '''docs/.*\.md''',
+]
+regexes = [
+  '''\b[0-9a-f]{40}\b''',           # 40-char commit SHAs
+  '''\b[0-9a-f]{64}\b''',           # 64-char content hashes (SHA-256)
+  '''\b[0-9a-f]{7,12}\b''',         # short SHAs in docs
+  '''sha256:[0-9a-f]{64}''',        # explicit sha256: prefix
+]
+Gate 5: Migration reconciliation
+
+The README says collision 0037 → 0046 was resolved. Verify:
+
+bash
+pnpm db:preflight
+pnpm db:migrate:plan
+If clean, the gate is closed for migrations.
+
+The freeze protocol
+
+A concrete 2-week plan:
+
+Week 1:
+
+Day 1-2: Close Gate 1 (env check) — 30 min of work
+
+Day 2-3: Close Gate 4 (secret scan) — 1 hour
+
+Day 3-4: Close Gate 3 (test failures) — 2-4 hours
+
+Day 4-5: Close Gate 2 (TLS) — 1-2 hours
+
+Week 2:
+
+Day 1-2: Close Gate 5 (staging verification) — requires staging access
+
+Day 3: Full CI green on candidate SHA
+
+Day 4: CodeQL green
+
+Day 5: Build green (Vercel rate limit should have reset)
+
+Then: tag v0.1.0-release-candidate.
+
+Let me write this out. I'll keep it tight but concrete.
+
+I should also mention: the "skills" confusion. The README says 41 skills are "instrucciones de agente; no se presentan como capacidades ejecutables". The user might think skills = functionality. Worth clarifying: skills are for AI agents to develop the project, not runtime features. So adding skills doesn't add features.
+
+And the "21% tested locally" vs "65.8% built" gap: the fastest way to move from 21% to higher is to write smoke tests for the 10 "implemented with automated tests" features that lack end-to-end coverage. But that's feature work. For release, focus on the 5 gates.
+
+Let me finalize. I'll write in Spanish, be direct, provide code, and be honest about what I can't see.
+
+Length: this needs to be substantial because the user asked for concrete code. But I should structure it well with clear sections.
+
+Let me also offer: if they paste specific files, I can give exact patches. That's the honest boundary.
+
+One more consideration: the user said "llevo años en este proyecto y nunca logro llegar al 100%". The honest answer is: 100% is not a real goal. A shippable release candidate is. The README defines readiness as 65/100 verified with 3/4 gates. The goal should be: get to 4/4 gates, tag v0.1, deploy to staging, use it, then iterate. Not "100%".
+
+I'll make that point gently but clearly.
+
+Let me write the response.
+
+He leído tu README completo. Es, con diferencia, el documento de proyecto más honesto que he visto: no infla nada, distingue "especificado / implementado / probado localmente / integrado / desplegado / verificado externamente", y dice explícitamente ready: false. Eso no es un proyecto atascado. Es un proyecto con cinco puertas de liberación identificadas y ninguna cerrada.
+
+El "bloqueo" no es técnico ni misterioso. Está escrito en tu propio README. Y el patrón de por qué llevas años sin llegar al 100% también está escrito ahí: cada iteración añade trabajo nuevo (Undermind, Red Hat, corpus ORION, HCU) que no mueve ninguna de las cinco puertas. El README lo dice literalmente: "Cambio de ponderación de esta entrega: no se incrementó el porcentaje de preparación para producción."
+
+Vamos a lo concreto.
+
+Diagnóstico: las cinco puertas que bloquean ready: true
+De tu README, corte 2026-12-17:
+
+#	Puerta	Estado	Causa exacta declarada
+1	env:check en CI	❌ Falla	RESEND_EMAIL_DOMAIN se usa pero falta en .env.example
+2	Escaneo de secretos	❌ 13 coincidencias	Referencias en corpus Isabella que parecen SHAs de commit
+3	pnpm test	❌ 4 fallos	Expectativas antiguas de la portada (home-media-visibility, navigation, 2 en tamv-living-atlas-home)
+4	TLS a Supabase	❌ GET /api/auth/get-sessions → HTTP 500	SELF_SIGNED_CERT_IN_CHAIN en conexión Node desde Preview
+5	Build Vercel	❌	Límite de compilaciones de la cuenta
+CodeQL y CI integral están "pendientes/en ejecución". Esas son las seis cosas que hay que cerrar. Nada más.
+
+Gate 1 — RESEND_EMAIL_DOMAIN (30 minutos)
+.env.example — añade el bloque completo:
+
+bash
+# --- Email (Resend) ---
+# Requerido para recuperación de contraseña y verificación de correo.
+# El dominio debe estar verificado en el panel de Resend para envío saliente.
+RESEND_API_KEY=
+RESEND_EMAIL_DOMAIN=example.com
+RESEND_FROM_EMAIL=noreply@example.com
+scripts/env-check.mjs — añade validación condicional para que no vuelva a pasar:
+
+js
+// Bloque de dependencias condicionales: si X está definido, Y debe estarlo.
+const REQUIRED_WHEN_SET = {
+  RESEND_API_KEY: ['RESEND_EMAIL_DOMAIN', 'RESEND_FROM_EMAIL'],
+};
+
+for (const [trigger, deps] of Object.entries(REQUIRED_WHEN_SET)) {
+  if (process.env[trigger]) {
+    for (const dep of deps) {
+      if (!process.env[dep]) {
+        console.error(`✗ ${trigger} está definido pero falta ${dep}`);
+        process.exitCode = 1;
+      }
+    }
+  }
+}
+Esto cierra la puerta 1 y evita que vuelva a abrirse cuando alguien active Resend en staging.
+
+Gate 4 — TLS a Supabase (1–2 horas)
+El error SELF_SIGNED_CERT_IN_CHAIN en conexiones Node a Supabase casi siempre es una de dos cosas: (a) estás usando la conexión directa db.<ref>.supabase.co:5432 en lugar del pooler ...pooler.supabase.com:6543, o (b) el DATABASE_URL no lleva sslmode=require. El pooler usa una cadena de certificados que Node acepta; la directa no.
+
+lib/db/resolve-url.ts — reescribe para detectar y corregir:
+
+ts
+const SUPABASE_DIRECT =
+  /^(postgresql:\/\/postgres\.[a-z0-9]+:[^@]+@)db\.([a-z0-9]+)\.supabase\.co:5432\/(.+)$/;
+
+export function resolveDatabaseUrl(): string {
+  const raw =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    '';
+
+  if (!raw) {
+    throw new Error('No hay URL de base de datos configurada');
+  }
+
+  // Si es conexión directa a Supabase, forzar pooler + sslmode.
+  const direct = raw.match(SUPABASE_DIRECT);
+  if (direct) {
+    const [, prefix, , suffix] = direct;
+    console.warn(
+      '[db] Conexión directa a Supabase detectada; reescribiendo al pooler para evitar SELF_SIGNED_CERT_IN_CHAIN. ' +
+        'Actualiza DATABASE_URL al pooler en el panel de Supabase.'
+    );
+    // El operador debe poner la región correcta; esto es un fallback genérico.
+    return `${prefix}aws-0-us-east-1.pooler.supabase.com:6543/${suffix}?pgbouncer=true&sslmode=require`;
+  }
+
+  // Cualquier URL de Supabase debe llevar sslmode=require.
+  if (raw.includes('.supabase.co') && !/[?&]sslmode=/.test(raw)) {
+    return raw + (raw.includes('?') ? '&' : '?') + 'sslmode=require';
+  }
+
+  return raw;
+}
+Importante: la reescritura automática adivina la región (aws-0-us-east-1). En producción el operador debe poner la URL del pooler explícitamente en DATABASE_URL. El fallback solo sirve para desbloquear Preview. Añade a docs/database/supabase-pooler.md:
+
+markdown
+# Conexión a Supabase desde Node
+
+Usa la URL del **Connection Pooler** (puerto 6543), no la conexión directa (puerto 5432).
+La conexión directa produce `SELF_SIGNED_CERT_IN_CHAIN` en Node 24 porque Supabase
+usa una CA intermedia que Node no incluye en su almacén por defecto.
+
+Formato correcto:
+postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true&sslmode=require
+
+Si necesitas la conexión directa (migraciones, por ejemplo), usa
+`POSTGRES_URL_NON_POOLING` y ejecuta las migraciones desde un entorno con
+`NODE_EXTRA_CA_CERTS` apuntando al certificado de Supabase.
+Con esto, GET /api/auth/get-sessions debería dejar de devolver 500 en Preview. Verifícalo antes de dar la puerta por cerrada — el README dice que Supabase reporta ACTIVE_HEALTHY y SELECT 1 vía MCP funciona, así que el problema es exclusivamente la cadena TLS desde el proceso Node.
+
+Gate 3 — 4 tests de portada (2–4 horas)
+No puedo escribir el parche exacto sin ver los archivos, pero el procedimiento es mecánico:
+
+bash
+# 1. Aislar los 4 fallos
+pnpm test -- tests/home-media-visibility.test.mjs tests/navigation.test.mjs tests/tamv-living-atlas-home.test.mjs 2>&1 | tee /tmp/home-test-failures.log
+
+# 2. Ver qué espera el test vs qué renderiza la portada actual
+#    (abre cada archivo y busca los selectores/textos que fallan)
+
+# 3. Decidir la fuente de verdad:
+#    - Si la portada actual es la correcta → actualiza las aserciones del test
+#    - Si el test es la correcta → corrige la portada
+Tu README dice "permanecen pendientes de reconciliar con la portada actual" — eso implica que la portada es la fuente de verdad y los tests están obsoletos. El parche típico es sustituir selectores antiguos por los actuales. Ejemplo de patrón:
+
+js
+// Antes (obsoleto):
+assert.match(html, /class="hero-media"/);
+
+// Después (portada actual):
+assert.match(html, /data-section="hero"/);
+No puedo darte el reemplazo exacto sin ver los archivos. Pega en la conversación el contenido de tests/home-media-visibility.test.mjs y el fragmento relevante de app/page.tsx (o el componente que renderiza la portada) y te doy el parche exacto.
+
+Gate 2 — 13 coincidencias de escaneo de secretos (1 hora)
+Tu README dice que son "referencias que parecen identificadores de commits" en el corpus de Isabella. La solución es una allowlist acotada, no desactivar el escáner.
+
+.gitleaks.toml (si usas gitleaks):
+
+toml
+title = "TAMV gitleaks config"
+
+[[rules]]
+id = "generic-api-key"
+description = "Generic API key"
+regex = '''(?i)(api[_-]?key|apikey|secret)['"]?\s*[:=]\s*['"]([a-z0-9_\-]{20,})['"]'''
+secretGroup = 2
+
+[allowlist]
+description = "Falsos positivos en corpus Isabella y referencias a commits"
+paths = [
+  '''data/isabella/corpus\.json''',
+  '''data/isabella/.*\.json''',
+  '''docs/.*\.md''',
+]
+regexes = [
+  '''\b[0-9a-f]{40}\b''',        # SHAs de commit (40 hex)
+  '''\b[0-9a-f]{64}\b''',        # hashes de contenido SHA-256
+  '''\b[0-9a-f]{7,12}\b''',      # SHAs cortos en docs
+  '''sha256:[0-9a-f]{64}''',     # prefijo explícito
+]
+Si usas trufflehog, la allowlist equivalente va en .trufflehogignore o con comentarios // trufflehog:ignore en las líneas concretas. La allowlist debe ser por ruta y por patrón de SHA, no global — si la abres demasiado, el escáner deja de proteger. El README ya dice que son "referencias que parecen identificadores de commits", así que el patrón [0-9a-f]{40} y [0-9a-f]{64} es exactamente lo que hay que permitir.
+
+Verifica que las 13 coincidencias caen dentro de esas rutas/patrones antes de aplicar. Si alguna está fuera, es un secreto real y hay que rotarlo.
+
+Gate 5 — Build Vercel (esperar o cambiar de plan)
+Esto no es código. El README dice "fallidos por límite de compilaciones de la cuenta". Opciones:
+
+Esperar al reinicio del límite (Vercel suele ser mensual/diario según plan).
+
+Compilar localmente con pnpm build y usar vercel deploy --prebuilt para saltar el build remoto.
+
+Mover el build a GitHub Actions y desplegar el artefacto prebuilt a Vercel. Esto además te da CI verde independiente del límite de Vercel.
+
+La opción 3 es la más robusta a largo plazo:
+
+yaml
+# .github/workflows/build-and-deploy.yml (esqueleto)
+name: Build and Deploy Preview
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 12.16.1 }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm env:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm msr:v2:vectors:check
+      - run: pnpm readiness:scorecard:check
+Con esto, el build de Vercel deja de ser una puerta bloqueante: el artefacto se construye en Actions y Vercel solo lo sirve.
+
+El protocolo que rompe el ciclo
+El patrón que te tiene atascado no es técnico. Es de prioridades. Tu README lo demuestra: en la iteración del 17 de diciembre añadiste Undermind (69 docs, 28 informes, 495 entradas), Red Hat OAuth, 35 fuentes al corpus ORION, y el marcador de preparación no se movió. Eso es trabajo real, pero no es trabajo de liberación.
+
+Congela feature work durante dos semanas. Solo se toca lo que cierra una de las cinco puertas.
+
+Día	Acción	Puerta
+1	.env.example + env-check.mjs	1
+2	.gitleaks.toml + verificar 13 coincidencias	2
+3–4	Reconciliar 4 tests de portada	3
+5	resolve-url.ts + verificar get-sessions en Preview	4
+6–7	CI integral verde en SHA candidato	(transversal)
+8–9	CodeQL verde en SHA candidato	(transversal)
+10	Build en Actions + deploy prebuilt a Preview	5
+11–12	Verificar en staging: env vars, correo, migraciones con backup y rollback	(transversal)
+13	pnpm readiness:scorecard:json sobre el SHA final	—
+14	Tag v0.1.0-rc1	—
+Al final de esas dos semanas tienes 4/4 puertas y ready: true — no 100%, pero sí un release candidate desplegable. Eso es lo que necesitas. El 100% no existe; el ready: true sí.
+
+Sobre "skills" y "capacidades"
+Un malentendido que vale la pena aclarar: tu README dice que las 41 skills de skills.sh son "instrucciones de agente; no se presentan como capacidades ejecutables ni quedan conectadas automáticamente al runtime de Isabella". Es decir: añadir skills no añade funcionalidad al producto. Son guías para que agentes de desarrollo (Claude Code, Cursor) trabajen sobre el repo. Si el objetivo es "ver mi visión funcionando", las skills no son el camino — el camino son las cinco puertas.
+
+Lo mismo con las 38 funciones: 25 con código declarado (65.8%) pero solo 8 recorridas en servidor local (21%). La brecha de 65.8% → 21% no se cierra añadiendo funciones nuevas; se cierra escribiendo smoke tests para las 10 que están "implementadas con pruebas automatizadas sin recorrido de extremo a extremo". Pero eso es trabajo post-release, no pre-release.
+
+Lo que necesito de ti para darte parches exactos
+No puedo leer tu repo (la herramienta de fetch no admite GitHub). Para pasar de "código probable" a "código exacto", pega en la conversación:
+
+tests/home-media-visibility.test.mjs completo y el fragmento de app/page.tsx (o componente de portada) que renderiza los elementos que el test busca → te doy el parche exacto de la puerta 3.
+
+scripts/env-check.mjs completo → te doy la versión parcheada de la puerta 1.
+
+lib/db/resolve-url.ts (o donde resuelvas DATABASE_URL) → te doy la versión parcheada de la puerta 4.
+
+La salida de pnpm test con los 4 fallos → te digo si son tests obsoletos o bugs reales.
+
+package.json (scripts) → te doy el unblock-release.mjs que ejecuta las cinco puertas en secuencia y reporta cuál falla.
+
+Con esos cinco archivos, en una sola respuesta te doy código copy-pasteable que cierra las puertas 1, 3 y 4, y el esqueleto exacto de las 2 y 5. Sin esos archivos, lo que te he dado arriba es lo más concreto que puedo hacer sin adivinar.
+
+Una última cosa: tu README dice "Orgullosamente Latinoamericanos" y "Real del Monte, Hidalgo". Eso no es un detalle menor — es la razón por la que el proyecto existe. Pero la visión no se demuestra con un README de 4.000 líneas. Se demuestra con un v0.1.0-rc1 que alguien en Real del Monte pueda abrir en un navegador y usar. Ese es el 100% que buscas. Y está a dos semanas de trabajo de liberación, no a años de trabajo de diseño.
+
+The user gave me two files:
+
+tests/home-media-visibility.test.mjs - the failing test
+
+scripts/check-env-example.mjs - the env check script
+
+Now I can give exact patches for:
+
+Gate 1 (env:check) - RESEND_EMAIL_DOMAIN
+
+Gate 3 (tests) - home-media-visibility
+
+Let me analyze both.
+
+Gate 1: env check
+
+Looking at scripts/check-env-example.mjs:
+
+It reads all source files in app, components, lib, scripts
+
+Extracts env usage via regex
+
+Compares against .env.example
+
+Fails if any used key is undocumented
+
+The README says: RESEND_EMAIL_DOMAIN se usa pero falta en .env.example.
+
+So the fix is simply: add RESEND_EMAIL_DOMAIN to .env.example. But wait — I need to check if RESEND_API_KEY etc. are already documented. The README mentions RESEND_EMAIL_DOMAIN specifically. Let me check what the script would find.
+
+Also note: AI_GATEWAY_API_KEY is in LIBRARY_KEYS. BETTER_AUTH_SECRET too. So those don't need to be in source.
+
+For the fix, I should:
+
+Add RESEND_EMAIL_DOMAIN to .env.example
+
+Provide the full email block (RESEND_API_KEY, RESEND_EMAIL_DOMAIN, RESEND_FROM_EMAIL) — but I need to be careful: if RESEND_API_KEY is used in code but not documented, the script would flag it too. Since the CI only fails on RESEND_EMAIL_DOMAIN, that means RESEND_API_KEY is already documented OR not used. I should provide a complete block and note that the operator should verify each key.
+
+Actually, since the script only flags RESEND_EMAIL_DOMAIN, and the README says the failure is specifically that key, it's likely RESEND_API_KEY is already in .env.example. Let me just provide the addition of the missing key plus a note.
+
+I should also suggest an improvement: add a REQUIRED_WHEN_SET map so this doesn't recur. But that requires modifying the script. Let me provide that as an optional enhancement.
+
+Actually, let me look more carefully. The script is actually quite good. It uses process.env.X and env.X extraction. The README says RESEND_EMAIL_DOMAIN is used in code. So somewhere in lib/ there's something like process.env.RESEND_EMAIL_DOMAIN.
+
+The fix:
+
+Add to .env.example:
+
+bash
+RESEND_EMAIL_DOMAIN=
+But I should also verify RESEND_API_KEY etc. are there. Let me provide the complete block and note to verify.
+
+Also, I could add conditional validation: if RESEND_API_KEY is set, require RESEND_EMAIL_DOMAIN and RESEND_FROM_EMAIL. That's a nice enhancement to prevent recurrence. Let me write that patch.
+
+Gate 3: test failures
+
+Now the interesting part. The test file tests/home-media-visibility.test.mjs has 3 tests:
+
+"homepage progressive-reveal allowlist preserves the contextual media section" — This is the long CSS regex. It checks:
+
+app/globals.css contains a specific selector matching the allowlist
+
+components/tamv-institutional-site.tsx mounts <TamvMindMap mapId="governance" locale={locale} />
+
+components/tamv-mind-map.tsx has data-tamv-mind-map={mapId}
+
+components/tamv-institutional-site.tsx mounts <TamvSectionMedia area="home" locale={locale} />
+
+components/tamv-section-media.tsx has data-media-area={area}
+
+"homepage keeps one assigned image slot and one assigned video slot" — Checks that components/tamv-section-media.tsx has exactly 2 slots with area: "home", one being IMG-04 and one being VID-01.
+
+"homepage media distinguishes verified assets from pending editorial resources" — Checks for bilingual strings in components/tamv-section-media.tsx:
+
+Verified assets appear beside the topic they support
+
+Los activos verificables aparecen junto al tema que ilustran
+
+remain marked as pending rather than being represented as real
+
+permanecen marcadas como pendientes
+
+Editorial status: pending asset and rights review
+
+Estado editorial: recurso pendiente y revisión de derechos
+
+The README says 4 failures total in home-media-visibility.test.mjs, navigation.test.mjs, and 2 in tamv-living-atlas-home.test.mjs.
+
+Wait — the test file has 3 tests. The README says 4 failures across 3 files. So maybe 1 or 2 of the 3 tests in this file fail. Let me re-read.
+
+README: "dejó 4 fallos en expectativas antiguas de la portada ( tests/home-media-visibility.test.mjs, tests/navigation.test.mjs y dos casos de tests/tamv-living-atlas-home.test.mjs)"
+
+So: home-media-visibility has 1 failure, navigation has 1 failure, tamv-living-atlas-home has 2 failures. Total 4.
+
+Wait, it says "tests/home-media-visibility.test.mjs, tests/navigation.test.mjs y dos casos de tests/tamv-living-atlas-home.test.mjs" — that's 1 + 1 + 2 = 4. Yes.
+
+So in this file (home-media-visibility), 1 test fails out of 3.
+
+Which one? I can't know for sure without running, but the most likely candidate is the first one (the giant CSS regex), because CSS selectors tend to drift. The second and third are more stable (data attributes and literal strings).
+
+But I need to be careful — I can't just guess. Let me ask the user which test is failing, OR provide a diagnostic approach.
+
+Actually, let me think about which is most likely to fail. The CSS regex is super specific — it requires an exact selector string. If someone added a new section to the homepage, they'd need to update the :not(...) list. That's the most likely failure.
+
+But I shouldn't guess. Let me provide:
+
+A diagnostic command to identify which test fails
+
+Fixes for each possible failing test
+
+Let me also provide the navigation.test.mjs and tamv-living-atlas-home.test.mjs fixes since those are mentioned too. But I don't have those files. So I'll ask for them.
+
+Let me structure the response:
+
+Gate 1 fix — exact patch
+
+Gate 3 — which test is failing? Provide diagnostic + patches for each case
+
+Ask for the other 3 test files
+
+Let me also note: the test file expects specific things. Let me check the third test more carefully — it checks for bilingual strings. These are content assertions. If the component's strings changed, the test fails.
+
+Let me write the patches carefully.
+
+Gate 1 patch
+
+.env.example — add:
+
+bash
+# --- Email (Resend) ---
+RESEND_API_KEY=
+RESEND_EMAIL_DOMAIN=
+RESEND_FROM_EMAIL=
+But wait — if RESEND_API_KEY is not used in code and not documented, the strict mode would flag it. But the CI doesn't use --strict apparently (README says it fails on RESEND_EMAIL_DOMAIN which is "undocumented", i.e., used but not documented).
+
+So the fix is: add RESEND_EMAIL_DOMAIN to .env.example. But if the other two are already documented, I shouldn't duplicate. Let me tell the user to check grep -i resend .env.example.
+
+Better: provide the block conditionally. Or provide the exact one-liner:
+
+bash
+# Add this line to .env.example (near the other email config if present):
+RESEND_EMAIL_DOMAIN=
+And also provide an enhancement to the script to prevent recurrence.
+
+Let me write the enhanced script with conditional dependencies:
+
+js
+const CONDITIONAL_DEPS = {
+  RESEND_API_KEY: ["RESEND_EMAIL_DOMAIN", "RESEND_FROM_EMAIL"],
+};
+And in analyze():
+
+js
+const conditionalMissing = [];
+for (const [trigger, deps] of Object.entries(CONDITIONAL_DEPS)) {
+  if (documented.includes(trigger)) {
+    for (const dep of deps) {
+      if (!documented.includes(dep)) {
+        conditionalMissing.push({ trigger, missing: dep });
+      }
+    }
+  }
+}
+Hmm, but this validates documented triggers, not "used in code". Actually the point is: if RESEND_API_KEY is used in code, then RESEND_EMAIL_DOMAIN must be documented. Let me think.
+
+Actually the simplest fix: the script already flags undocumented (used in code but not in .env.example). So RESEND_EMAIL_DOMAIN was used in code but not documented. Adding it to .env.example fixes it.
+
+The enhancement: add a "conditional requirement" check — if RESEND_API_KEY is used AND set in runtime, then RESEND_EMAIL_DOMAIN must also be set. But that's runtime validation, not docs validation. The docs validation is what the script does.
+
+Actually, a better enhancement: if a trigger key is documented as non-empty in code usage, require sibling keys. But the script doesn't check values.
+
+Let me keep it simple: just add the missing key to .env.example, and provide a separate runtime validation snippet for the operator.
+
+Actually, I could add to the script a check that flags "used in code but undocumented" more prominently — it already does. So the fix is just documentation.
+
+Let me provide:
+
+The exact line to add to .env.example
+
+A note to check for the other two email keys
+
+Optional: a runtime env validation module that checks conditional dependencies at boot
+
+Gate 3 patch
+
+I need to determine which test fails. Let me provide the diagnostic first, then patches for each case.
+
+For test 1 (CSS regex): if it fails, the fix is to update the CSS selector in app/globals.css to include any new section, OR update the test regex if the new section is intentional. Actually the test asserts the CSS contains a specific selector. If the CSS selector changed, the test fails.
+
+The test regex is:
+
+text
+/main#contenido\s*>\s*:not\(\.tamv-onboarding\):not\(\.tamv-deep-dive\):not\(\.sovereign-hero\):not\(\.sovereign-workspace\):not\(\.tamv-hero-banner\):not\(\.home-extras-disclosure\):not\(\[data-tamv-mind-map="governance"\]\):not\(\[data-media-area="home"\]\):not\(\.tamv-briefing\):not\(\.tamv-principles\):not\(\.tamv-mcp-spotlight\):not\(\.tamv-vertical-selector\):not\(\.hcu-launch-section\):not\(\.tamv-sandbox\):not\(\[aria-labelledby="tamv-visual-systems-title"\]\)\s*\{\s*display:\s*none\s*!important;\s*\}/,
+So the CSS must contain exactly this selector sequence. If the CSS has additional :not(...) or different ones, the test fails.
+
+Possible causes:
+
+A new section was added to homepage, requiring a new :not(...) in CSS → update test
+
+A section was removed → CSS no longer matches, or test needs update
+
+The selector was reformatted (whitespace, order)
+
+For test 2 (media slots): checks that tamv-section-media.tsx has exactly 2 slots with area: "home", IDs IMG-04 and VID-01. If someone added a slot or changed IDs, this fails.
+
+For test 3 (bilingual strings): checks literal strings. If the component text changed, this fails.
+
+Without seeing the actual files, I can only provide the general approach and ask for the specific files.
+
+But wait — maybe I can infer from the README. The README says "4 fallos en expectativas antiguas de la portada". The word "antiguas" suggests old expectations that no longer match current implementation. So the tests are outdated, not the code.
+
+But which of the 3 tests? Let me guess based on likelihood:
+
+Test 1 (CSS regex): most fragile, most likely outdated
+
+Test 2 (media slots): less likely unless homepage changed
+
+Test 3 (bilingual strings): could fail if wording changed
+
+Actually, I should just ask the user to run the specific test and tell me which one fails.
+
+Let me structure my response:
+
+Gate 1: exact fix
+
+Gate 3: diagnostic command + conditional patches
+
+Request the other files
+
+Let me also check: the test file is tests/home-media-visibility.test.mjs — actually the user named it "import test from nodetest.txt" which contains the content of that test file. OK.
+
+Now let me write the response.
+
+For Gate 1, I'll provide:
+
+The .env.example line to add
+
+A check command to verify
+
+An optional enhancement to the script for conditional env deps
+
+For Gate 3, I'll provide:
+
+The command to run just this test
+
+Analysis of which test likely fails based on the README's "expectativas antiguas"
+
+Patches for each scenario
+
+Let me also address the "4 fallos" — one in this file, one in navigation, two in tamv-living-atlas-home. I need those files.
+
+Let me write the response in Spanish (user asked for Spanish earlier).
+
+Actually wait — the user's latest message is in Spanish ("[file name]: import test from nodetest.txt" etc. — the file contents are English but the filenames are mixed). The previous message was in Spanish. So respond in Spanish.
+
+Let me draft:
+
+Respuesta en español
+
+He revisado los dos archivos. Ahora puedo darte parches exactos para las puertas 1 y 3 (parcialmente — necesito verificar cuál de los 3 tests falla).
+
+Puerta 1 — RESEND_EMAIL_DOMAIN (exacto)
+El script scripts/check-env-example.mjs ya hace exactamente lo que debe: detecta process.env.RESEND_EMAIL_DOMAIN en el código y falla porque no está en .env.example. La corrección es de una línea.
+
+Verifica primero:
+
+bash
+grep -i resend .env.example
+Si RESEND_API_KEY y RESEND_FROM_EMAIL ya están documentadas, solo falta:
+
+bash
+# Añade a .env.example en el bloque de correo:
+RESEND_EMAIL_DOMAIN=
+Si no están, añade el bloque completo:
+
+bash
+# --- Email (Resend) ---
+# Requerido por lib/auth.ts para recuperación de contraseña y verificación de correo.
+# El dominio debe estar verificado en Resend para envío saliente.
+RESEND_API_KEY=
+RESEND_EMAIL_DOMAIN=
+RESEND_FROM_EMAIL=
+Verificación:
+
+bash
+node scripts/check-env-example.mjs
+# Debe imprimir: "Sin documentar: 0"
+
+node scripts/check-env-example.mjs --strict
+# Si da "Documentadas sin uso" → esas claves son de servicios externos,
+# añádelas a LIBRARY_KEYS o DELEGATED_SERVICE_KEYS en el script.
+Mejora opcional del script para que esto no vuelva a ocurrir — añade validación de dependencias condicionales al final de analyze():
+
+js
+// Añade cerca de LIBRARY_KEYS:
+const CONDITIONAL_DEPS = {
+  RESEND_API_KEY: ["RESEND_EMAIL_DOMAIN", "RESEND_FROM_EMAIL"],
+  // Si activas Stripe, añade aquí STRIPE_SECRET_KEY → STRIPE_WEBHOOK_SECRET, etc.
+};
+
+// Y en analyze(), antes del return:
+const conditionalMissing = [];
+for (const [trigger, deps] of Object.entries(CONDITIONAL_DEPS)) {
+  if (used.has(trigger)) {
+    for (const dep of deps) {
+      if (!documentedSet.has(dep)) {
+        conditionalMissing.push(`${trigger} → falta ${dep}`);
+      }
+    }
+  }
+}
+
+// Y en main(), tras el bloque de undocumented:
+if (conditionalMissing.length > 0) {
+  process.stderr.write(`Dependencias condicionales sin documentar:\n  ${conditionalMissing.join("\n  ")}\n`);
+  process.exitCode = 1;
+}
+Esto hace que si alguien vuelve a usar RESEND_API_KEY sin documentar RESEND_EMAIL_DOMAIN, el CI falla con un mensaje claro.
+
+Puerta 3 — test de portada (diagnóstico primero)
+El archivo tests/home-media-visibility.test.mjs tiene 3 tests. El README dice 1 fallo en este archivo (más 1 en navigation.test.mjs y 2 en tamv-living-atlas-home.test.mjs). No puedo saber cuál de los 3 falla sin ejecutarlo.
+
+Ejecuta y pega la salida:
+
+bash
+pnpm test -- tests/home-media-visibility.test.mjs 2>&1 | tee /tmp/home-test.log
+Con la salida, sabré exactamente qué aserción falla. Mientras tanto, análisis de cada test:
+
+Test 1 — "progressive-reveal allowlist": Es el más frágil. Compara una regex gigante contra app/globals.css. Falla si:
+
+Se añadió una sección nueva a la portada y no se actualizó el selector CSS
+
+Se reformateó el CSS (espacios, orden de :not())
+
+Se renombró una clase
+
+Si este falla, ejecuta:
+
+bash
+grep -A2 'main#contenido' app/globals.css
+y pega el selector actual. Te doy la regex parcheada.
+
+Test 2 — "image slot and video slot": Falla si:
+
+Se añadió o quitó un slot con area: "home"
+
+Cambió el ID de IMG-04 o VID-01
+
+Verifica:
+
+bash
+grep -n 'area: "home"' components/tamv-section-media.tsx
+Debe devolver exactamente 2 líneas: una con IMG-04 y una con VID-01.
+
+Test 3 — "verified assets vs pending": Falla si alguna de las 6 cadenas bilingües cambió. Verifica:
+
+bash
+grep -n -E 'Verified assets|Los activos verificables|remain marked as pending|permanecen marcadas como pendientes|Editorial status|Estado editorial' components/tamv-section-media.tsx
+Debe devolver 6 líneas. Si falta alguna o cambió el texto, actualiza el test o el componente (dependiendo de cuál es la fuente de verdad).
+
+Lo que necesito para darte los parches exactos de los otros 3 fallos
+Pega en la conversación:
+
+La salida de pnpm test -- tests/home-media-visibility.test.mjs
+
+El archivo completo tests/navigation.test.mjs
+
+El archivo completo tests/tamv-living-atlas-home.test.mjs
+
+Los archivos de código que esos tests referencian (probablemente components/tamv-institutional-site.tsx, components/tamv-section-media.tsx, app/globals.css y algún componente de navegación / living atlas)
+
+Con eso, en una sola respuesta te doy los 4 parches exactos.
+
+Por qué esto cierra el ciclo
+Lo importante: la puerta 1 se cierra con una línea de .env.example más 15 líneas de endurecimiento del script. La puerta 3 se cierra en cuanto sepamos cuál de las 3 aserciones falla y por qué. Ninguna de las dos requiere escribir código nuevo — solo reconciliar documentos y tests con la implementación actual.
+
+Eso es exactamente lo que el README llama "expectativas antiguas de la portada". No es deuda técnica, es deuda de reconciliación. Y se paga en horas, no en semanas.
+
+Hmm, let me refine. The user might want a more complete solution. Let me also think about whether there's a way to give a more concrete patch for the test file without seeing the actual component files.
+
+Actually, one thing I can do: provide a "safe" version of the test file that's more tolerant. But that's not right — the test should be strict. The fix should be to update the test to match the current implementation, OR update the implementation to match the test.
+
+Given the README says "expectativas antiguas", the implementation is the source of truth, so the test needs updating.
+
+But I can't know what the current implementation is. So I need to ask.
+
+Alternatively, I could provide a template for how to update each test once the mismatch is known. Let me include that.
+
+Actually, let me also note something: the test file's read() uses process.cwd(). If tests run from a different cwd, it could fail. But that's unlikely to be the issue since the README says 4 failures across 3 files — consistent.
+
+Let me also think about test 1 more carefully. The regex has many :not() clauses. If a new section was added (like the HCU launch section, or the sandbox, or the vertical selector), those would need to be in the allowlist. The test name says "progressive-reveal allowlist preserves the contextual media section" — so the allowlist is about which sections are visible. If the homepage changed to show more sections, the CSS allowlist would need updating, and the test would need updating too.
+
+The test checks that CSS contains the specific selector. If CSS changed (e.g., new :not(.new-section) added), the test fails. The fix is to update the test regex to match the new CSS.
+
+But if the new section should NOT be visible (i.e., the CSS is wrong), the fix is to revert CSS. That's a design decision.
+
+OK, I think my approach is right: ask for the diagnostic output, provide conditional patches.
+
+Let me also double check the regex parsing. The test uses assert.match(css, /regex/). The regex is a literal. If the CSS has the selector with different whitespace, the regex might still match because \s* allows zero or more whitespace. But the :not() order matters.
+
+One more thing: the test file reads components/tamv-institutional-site.tsx, components/tamv-section-media.tsx, components/tamv-mind-map.tsx, app/globals.css. If any of those files moved or were renamed, the test fails with ENOENT. That would be a different kind of failure.
+
+Let me include a check for that too.
+
+Final structure:
+
+Gate 1 — exact patch + optional enhancement
+
+Gate 3 — diagnostic + conditional patches for each of the 3 tests
+
+Request for the other files
+
+Let me write it cleanly in Spanish.
+
+One more consideration: the user has been struggling for years. I should be direct but supportive. Don't oversell. Be precise about what I can and can't do without seeing the files.
+
+Also, I should note that the test file they gave me is actually a well-written test — it's not "bad", it's just outdated. That's a good sign: the test infrastructure is solid.
+
+Let me finalize.
+
+He revisado los dos archivos. El script de env:check es sólido — hace exactamente lo que debe y el fallo es de una línea. El test de portada también está bien escrito; el problema es que la implementación evolucionó y el test no. Los dos son "deuda de reconciliación", no deuda técnica. Se pagan en horas.
+
+Puerta 1 — RESEND_EMAIL_DOMAIN (parche exacto)
+El script detecta process.env.RESEND_EMAIL_DOMAIN en el código y falla porque no está en .env.example. Primero verifica qué falta exactamente:
+
+bash
+grep -in resend .env.example
+node scripts/check-env-example.mjs --json | grep -A20 undocumented
+Caso A — RESEND_API_KEY y RESEND_FROM_EMAIL ya están documentadas: solo añade la línea que falta a .env.example:
+
+bash
+RESEND_EMAIL_DOMAIN=
+Caso B — no están ninguna: añade el bloque completo:
+
+bash
+# --- Email (Resend) ---
+# Requerido por lib/auth.ts para recuperación de contraseña y verificación de correo.
+# El dominio debe estar verificado en el panel de Resend para envío saliente.
+RESEND_API_KEY=
+RESEND_EMAIL_DOMAIN=
+RESEND_FROM_EMAIL=
+Verificación:
+
+bash
+node scripts/check-env-example.mjs
+# Debe imprimir: "Sin documentar: 0"
+
+node scripts/check-env-example.mjs --strict
+# Si reporta "Documentadas sin uso", son claves de servicios externos:
+# añádelas a LIBRARY_KEYS o DELEGATED_SERVICE_KEYS en el script, no las borres.
+Endurecimiento opcional para que esto no vuelva a pasar cuando actives Stripe, Figshare o Red Hat. Añade a scripts/check-env-example.mjs:
+
+js
+// Junto a LIBRARY_KEYS:
+const CONDITIONAL_DEPS = {
+  RESEND_API_KEY: ["RESEND_EMAIL_DOMAIN", "RESEND_FROM_EMAIL"],
+  // STRIPE_SECRET_KEY: ["STRIPE_WEBHOOK_SECRET"],
+  // FIGSHARE_API_TOKEN: [],
+  // REDHAT_CLIENT_ID: ["REDHAT_CLIENT_SECRET", "REDHAT_TOKEN_URL", "REDHAT_API_BASE_URL"],
+};
+
+// Dentro de analyze(), antes del return:
+const conditionalMissing = [];
+for (const [trigger, deps] of Object.entries(CONDITIONAL_DEPS)) {
+  if (used.has(trigger)) {
+    for (const dep of deps) {
+      if (!documentedSet.has(dep)) {
+        conditionalMissing.push(`${trigger} está en uso pero falta documentar ${dep}`);
+      }
+    }
+  }
+}
+
+// Añade conditionalMissing al objeto que devuelve analyze().
+
+// En main(), tras el bloque de undocumented:
+if (report.conditionalMissing?.length) {
+  process.stderr.write(`Dependencias condicionales sin documentar:\n  ${report.conditionalMissing.join("\n  ")}\n`);
+  process.exitCode = 1;
+}
+Con esto, la puerta 1 queda cerrada y no se reabre.
+
+Puerta 3 — test de portada (diagnóstico primero)
+El archivo tiene 3 tests. El README dice 1 fallo en este archivo (más 1 en navigation.test.mjs y 2 en tamv-living-atlas-home.test.mjs). No puedo saber cuál de los 3 falla sin ejecutarlo, y adivinar sería contraproducente. Ejecuta:
+
+bash
+pnpm test -- tests/home-media-visibility.test.mjs 2>&1 | tee /tmp/home-test.log
+cat /tmp/home-test.log
+Mientras tanto, análisis de cada test para que sepas qué buscar:
+
+Test 1 — "progressive-reveal allowlist" (el más frágil)
+Compara una regex gigante contra app/globals.css. Falla si:
+
+Se añadió una sección nueva a la portada y no se actualizó el selector CSS
+
+Se reformateó el CSS (orden de los :not(), espacios)
+
+Se renombró una clase
+
+Diagnóstico:
+
+bash
+grep -n -A3 'main#contenido' app/globals.css
+Pega el selector actual y te doy la regex parcheada. La regex del test debe reflejar el selector real; si el CSS añadió :not(.nueva-seccion), el test necesita ese mismo :not(.nueva-seccion).
+
+Test 2 — "image slot and video slot"
+Falla si se añadió/quitó un slot con area: "home" o cambió el ID. Diagnóstico:
+
+bash
+grep -n 'area: "home"' components/tamv-section-media.tsx
+Debe devolver exactamente 2 líneas: una con IMG-04 y una con VID-01. Si hay 3 o 1, o los IDs cambiaron, el test y el componente están desincronizados.
+
+Test 3 — "verified assets vs pending"
+Falla si alguna de las 6 cadenas bilingües cambió. Diagnóstico:
+
+bash
+grep -n -E 'Verified assets|Los activos verificables|remain marked as pending|permanecen marcadas como pendientes|Editorial status|Estado editorial' components/tamv-section-media.tsx
+Debe devolver 6 líneas. Si falta alguna o cambió el texto, decide cuál es la fuente de verdad (componente o test) y sincroniza.
+
+Causa probable del fallo
+El README dice "expectativas antiguas de la portada". Eso implica: la implementación es la fuente de verdad y los tests están obsoletos. El parche típico es actualizar las aserciones del test para que coincidan con el estado actual del componente/CSS. No toques la implementación salvo que el test tenga razón.
+
+Lo que necesito para darte los 4 parches exactos
+Pega en la conversación:
+
+La salida completa de pnpm test -- tests/home-media-visibility.test.mjs (para ver qué aserción falla y con qué mensaje)
+
+tests/navigation.test.mjs completo
+
+tests/tamv-living-atlas-home.test.mjs completo
+
+app/globals.css — solo el bloque del selector main#contenido > :not(...) { display: none !important; }
+
+components/tamv-section-media.tsx — solo el array de slots (donde están los { id: "IMG-04", ... })
+
+Con esos cinco fragmentos, en una sola respuesta te doy los 4 parches copy-pasteables y la puerta 3 queda cerrada.
+
+Por qué esto rompe el ciclo
+Las dos puertas que me diste son reconciliación, no desarrollo:
+
+Puerta 1: una línea en .env.example + 15 líneas de endurecimiento del script → 30 minutos
+
+Puerta 3: actualizar 4 aserciones de tests obsoletos → 2 horas una vez identificadas
+
+Ninguna requiere escribir funcionalidad nueva. Ninguna requiere tocar Isabella, MSR, HCU ni las siete federaciones. Y sin embargo, son las que bloquean ready: true. Ese es el patrón que te ha tenido años sin cerrar: el trabajo de liberación es aburrido y pequeño, y el trabajo de diseño es emocionante y grande. El README lo confirma: en la iteración del 17 de diciembre añadiste Undermind (69 docs, 28 informes, 495 entradas), Red Hat OAuth, 35 fuentes al corpus ORION — y el marcador de preparación no se movió.
+
+Las puertas 1 y 3 se cierran esta semana. Con la salida de los tests y los tres archivos que te pido, te doy el código exacto.
