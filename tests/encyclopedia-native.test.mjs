@@ -124,7 +124,7 @@ test("deployed encyclopedia reader whitelists and resolves every canonical chapt
   const index = readFileSync(resolve(encyclopediaRoot, "README.md"), "utf8");
   const sitemap = readFileSync(resolve(root, "app/sitemap.ts"), "utf8");
   assert.match(route, /generateStaticParams/);
-  assert.match(route, /join\(process\.cwd\(\), "docs", "encyclopedia", chapter\.file\)/);
+  assert.match(route, /join\((?:\/\* turbopackIgnore: true \*\/\s*)?process\.cwd\(\), "docs", "encyclopedia", chapter\.file\)/);
   assert.doesNotMatch(route, /dangerouslySetInnerHTML/);
   for (let number = 0; number <= 20; number++) {
     const id = String(number).padStart(2, "0");
