@@ -4,7 +4,7 @@
 #   Tests:                         docker build --target test -t tamv/latido-g:test services/latido-g
 
 FROM python:3.12-slim AS base
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
 WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
@@ -15,8 +15,8 @@ ENV PYTHONPATH=/app/src
 RUN python -m pytest -q -p no:cacheprovider tests
 
 FROM base AS runtime
-RUN groupadd --system --gid 10001 latido \
-    && useradd --system --uid 10001 --gid latido --home /app --shell /usr/sbin/nologin latido \
+RUN groupadd --gid 10001 latido \
+    && useradd --uid 10001 --gid latido --home /app --shell /usr/sbin/nologin --no-create-home latido \
     && mkdir -p /var/lib/latido-g \
     && chown -R latido:latido /var/lib/latido-g
 COPY src ./src

@@ -171,7 +171,7 @@ export default async function EncyclopediaChapterPage({ params, searchParams }: 
   if (!chapter) notFound()
   let source: string
   try {
-    source = await readFile(join(process.cwd(), "docs", "encyclopedia", chapter.file), "utf8")
+    source = await readFile(join(/* turbopackIgnore: true */ process.cwd(), "docs", "encyclopedia", chapter.file), "utf8")
   } catch {
     notFound()
   }
