@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { AccountSettingsForm } from "@/components/account-settings-form"
+import { PushNotificationsToggle } from "@/components/push/push-notifications-toggle"
 import { TamvAppShell } from "@/components/tamv-app-shell"
 import { getServerSession } from "@/lib/auth-helpers"
 import { resolveLocale } from "@/lib/i18n"
@@ -20,6 +21,7 @@ export default async function AccountSettingsPage({ searchParams }: { searchPara
     <TamvAppShell locale={locale}>
       <section className="section container">
         <AccountSettingsForm locale={locale} initialName={session.user.name ?? ""} email={session.user.email} />
+        <PushNotificationsToggle locale={locale} />
       </section>
     </TamvAppShell>
   )
