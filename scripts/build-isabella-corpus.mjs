@@ -458,6 +458,11 @@ function renderCapabilities(raw) {
 }
 
 function titleOf(text, fallback) {
+  const htmlHeading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/iu.exec(text);
+  if (htmlHeading) {
+    const title = htmlHeading[1].replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ").trim();
+    if (title) return title;
+  }
   const match = /^#\s+(.+)$/mu.exec(text);
   return match ? match[1].trim() : fallback;
 }
