@@ -52,39 +52,40 @@ El software original se ofrece bajo Apache-2.0. La documentación propia usa CC 
 
 **L?nea base global comunicada por TAMV: 77 %.** Este indicador pertenece a la r?brica global del proyecto y no debe sustituirse por el porcentaje del inventario de funciones ni por el marcador de preparaci?n para producci?n. Los tres indicadores tienen alcance y denominadores distintos; cualquier actualizaci?n del 77 % exige aplicar la misma r?brica global y conservar evidencia comparable.
 
-## Auditor?a t?cnica y estado real (2026-12-27)
+## Auditor?a t?cnica y estado real (2026-12-29)
 
-**Alcance auditado:** inspecci?n directa del repo `anubis/main` (commit auditado en esta sesi?n: `52bf6662`), estructura de c?digo, migraciones, tests, workflows y ejecuci?n local de gates selectivos. **No** se audit? despliegue real, base de datos productiva, secretos, proveedores externos, ni operaci?n en producci?n.
+**Alcance auditado:** inspecci?n directa de `anubis/main` (commit auditado: `c6625bec`, 2026-12-29), c?digo, migraciones, tests, workflows, gates locales y smoke local. **No** se audit? despliegue real, base de datos productiva, secretos, proveedores externos ni operaci?n en producci?n.
 
 ### Qu? es el proyecto (estado observado)
-- Monorepo Next.js/TypeScript + PostgreSQL (migraciones) para la plataforma TAMV: web p?blica, APIs (246 rutas), 101 p?ginas, m?dulos de Isabella/TOIP/MSR/gobernanza/foro/comunidad/investigaci?n, 7 servicios en `services/` y herramientas aisladas en `tools/`.
-- Evidencia de ingenier?a: 72 migraciones SQL, 337 archivos de test, 18 workflows CI, gates de secretos/env/drift.
+- Monorepo Next.js/TypeScript + PostgreSQL (migraciones) para TAMV: web p?blica, APIs (247 rutas), 101 p?ginas, m?dulos Isabella/TOIP/MSR/gobernanza/foro/comunidad/investigaci?n, 7 servicios en `services/`, herramientas en `tools/`, observabilidad nativa `infra/tamv-obs-core/`.
+- Evidencia de ingenier?a: 72 migraciones SQL, 338 archivos de test, 18 workflows CI, gates de secretos/env/drift, colecci?n Postman funcional.
 
 ### Avance real estimado (checklist auditable)
 
 | Dimensi?n | Evidencia observada | Estimaci?n |
 |---|---|---:|
-| Implementaci?n funcional en c?digo (superficie) | Rutas/UI/m?dulos/contratos presentes; build de tipos local en verde | **75%** |
-| Pruebas y calidad local | 337 tests en repo; gates focalizados OK (`typecheck`, `security:secrets`, `env:check`, `isabella:drift`); suite completa no revalidada en esta corrida | **55%** |
-| Operaci?n para producci?n (config real) | Requiere DB/secretos/proveedores/colas/observabilidad; no verificado aqu? | **30%** |
-| Despliegue productivo verificado | Sin evidencia de despliegue activo, smoke post-deploy, rollback, monitoreo o SLO verificados en esta auditor?a | **0% verificado** |
+| Implementaci?n funcional en c?digo (superficie) | Rutas/UI/m?dulos/contratos presentes; typecheck verde | **76%** |
+| Pruebas y calidad local | 2322 pass / 0 fail / 4 skipped (`npm test`); typecheck, security:secrets, env:check, isabella:drift OK; smoke local OK; OBS 10/10 OK | **68%** |
+| Operaci?n para producci?n (config real) | Requiere DB/secretos/proveedores/colas/observabilidad/backup; no verificado | **32%** |
+| Despliegue productivo verificado | Sin evidencia de deploy activo, smoke post-deploy, rollback, monitoreo o SLO verificados | **0% verificado** |
 
-**Porcentaje real (operativo para producci?n/despliegue, estimaci?n conservadora): 30%.**  
-Interpretaci?n: hay base de c?digo sustancial y controles locales, pero **no hay evidencia verificada de producci?n/despliegue** en esta auditor?a. No debe leerse como ?listo para producci?n?.
+**Porcentaje real (operativo para producci?n/despliegue, estimaci?n conservadora): 35%.**  
+C?lculo conservador (no certificado): implementaci?n 76% ? 0.30 + calidad local 68% ? 0.25 + operaci?n real 32% ? 0.25 + despliegue verificado 0% ? 0.20 = **35%**. No debe leerse como ?listo para producci?n?.
 
 ### Funciona (evidencia local/c?digo)
-- Compilaci?n de tipos (`npm run -s typecheck`) OK.
+- `npm run -s typecheck` OK. `npm run -s test` 2322/0/4. `pnpm smoke:local` OK.
 - Gates: `security:secrets` OK, `env:check` OK, `isabella:drift` OK.
-- Isabella local: orquestaci?n/wiring y respuestas extractivas locales con tests focalizados PASS; contrato TOIP verificado con tests focalizados PASS.
-- Rutas/UI y contratos existen en c?digo para foro/comunidad/investigaci?n/TOIP/Isabella/MSR.
+- Isabella local: wiring/orquestaci?n extractiva + composici?n local determinista (sin red) con tests PASS.
+- TOIP, OpenAPI/contratos, inventario marketplace y Postman funcional alineados.
 
-### No verificado / no listo para afirmar producci?n
-- Ejecuci?n de migraciones y operaci?n real con PostgreSQL (`DATABASE_URL` no configurada en auditor?a).
-- Chat/modelos externos, federaci?n distribuida, colas/workers, pagos, correo/push, proveedores y servicios externos.
-- Seguridad operacional completa (pentest, gesti?n de secretos en runtime, hardening de infraestructura).
-- Despliegue, disponibilidad p?blica, observabilidad, backups, SLO/SLA, rollback y respuesta a incidentes.
+### No verificado / bloquea producci?n (requiere acci?n externa)
+- DB PostgreSQL real + migraciones aplicadas (`DATABASE_URL`/entorno).
+- Secretos/proveedores reales (AI Gateway, Stripe, correo, OAuth, tokens).
+- Deploy real + smoke post-deploy + rollback + monitoreo + SLO/SLA + backups.
+- Seguridad operacional (hardening runtime, pentest, gesti?n de secretos).
+- Federaci?n distribuida/workers/colas en infraestructura real.
 
-**L?mite:** estas cifras son una estimaci?n t?cnica conservadora basada en evidencia de repositorio; no son certificaci?n, auditor?a externa ni garant?a de cumplimiento.
+**L?mite:** estimaci?n t?cnica conservadora basada en evidencia de repositorio; no certificaci?n, no auditor?a externa, no garant?a legal/SSAC/cumplimiento.
 
 ## Estado funcional según el registro versionado
 
