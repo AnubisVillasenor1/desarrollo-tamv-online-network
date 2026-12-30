@@ -105,13 +105,13 @@ Isabella está implementada como módulos/rutas en este repo (no sistema autóno
 ## Estado funcional (registro versionado)
 
 <!-- functional-status:start -->
-Corte documental 2026-12-27. **61 funciones registradas**: 61 construidas según el inventario (**100 %**), de ellas 8 comprobadas en un servidor local (**13 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
+Corte documental 2026-12-30. **64 funciones registradas**: 64 construidas según el inventario (**100 %**), de ellas 8 comprobadas en un servidor local (**13 %** del total). El conteo no está ponderado por tamaño ni importancia y no mide por sí solo el estado de producción.
 
 | Estado | Funciones | % del inventario |
 |---|---:|---:|
 | Comprobada en un servidor local | 8 | 13 % |
-| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 31 | 51 % |
-| Implementada, requiere configurar un servicio externo | 22 | 36 % |
+| Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | 34 | 53 % |
+| Implementada, requiere configurar un servicio externo | 22 | 34 % |
 | Parcial | 0 | 0 % |
 | No implementada | 0 | 0 % |
 
@@ -178,6 +178,9 @@ Corte documental 2026-12-27. **61 funciones registradas**: 61 construidas según
 | Evidencia | BookPI: registro de evidencias con digest SHA-256 y adaptador PostgreSQL append-only | Implementada, requiere configurar un servicio externo | `app/api/v2/bookpi/evidence; lib/isabella/cognitive/bookpi-runtime.ts; lib/isabella/cognitive/bookpi-postgres-store.ts; migrations/0065_bookpi_evidence_registry.sql` |
 | Gobernanza | TINA: política determinista fail-closed, clasificación de acciones y traza hash | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/tina-policy.ts; lib/isabella/cognitive/tina-router.ts; tests/isabella-bookpi-tina-governance.test.mjs` |
 | Isabella | Motor cognitivo nativo: Choice/Noul/Score, proveedor GGUF local por CLI y hash de decisión verificable | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cognitive/engine.ts; lib/isabella/cognitive/llama-provider.ts; scripts/isabella-cognitive-decide.mjs; tests/isabella-cognitive-hardening.test.mjs` |
+| Isabella | Isabella Cero: kernel determinista, guard heurístico y endpoint aislado fail-closed (UNVERIFIED operativo) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/isabella/cero-kernel.ts; lib/isabella/cero-guard.ts; lib/isabella/cero-auth.ts; app/api/isabella-cero/route.ts; tests/isabella-cero-kernel.test.mjs; tests/isabella-cero-guard.test.mjs` |
+| Plataforma | Billing: catálogo USD server-side, checkout/portal/webhook Stripe con readiness test/live y dedupe de eventos | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `lib/billing/catalog.ts; lib/billing/checkout-readiness.ts; app/api/billing/checkout/route.ts; app/api/billing/portal/route.ts; app/api/webhooks/stripe/route.ts; tests/billing-catalog.test.mjs; tests/membership-live-gate-ui.test.mjs; tests/billing-ordering-entitlement.test.mjs` |
+| Isabella | Isabella chat: fallback local a corpus cuando falta inferencia externa (no generativo, fail-closed) | Implementada con pruebas automatizadas, sin recorrido de extremo a extremo | `app/api/isabella/chat/route.ts; lib/isabella/api.ts; data/isabella/corpus.json; tests/isabella-answer.test.mjs` |
 <!-- functional-status:end -->
 
 > Nota: esta tabla es un registro versionado (corte 2026-12-27). No sustituye verificación de producción, DB real, secretos ni smoke post-deploy.

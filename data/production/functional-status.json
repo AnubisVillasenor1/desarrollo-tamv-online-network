@@ -1,6 +1,6 @@
 {
   "schema": "tamv-functional-status/v1",
-  "reviewedAt": "2026-12-27",
+  "reviewedAt": "2026-12-30",
   "levels": {
     "e2e": "Comprobada en un servidor local",
     "tested": "Implementada con pruebas automatizadas, sin recorrido de extremo a extremo",
@@ -374,6 +374,24 @@
       "name": "Motor cognitivo nativo: Choice/Noul/Score, proveedor GGUF local por CLI y hash de decisión verificable",
       "level": "tested",
       "evidence": "lib/isabella/cognitive/engine.ts; lib/isabella/cognitive/llama-provider.ts; scripts/isabella-cognitive-decide.mjs; tests/isabella-cognitive-hardening.test.mjs"
+    },
+    {
+      "area": "Isabella",
+      "name": "Isabella Cero: kernel determinista, guard heurístico y endpoint aislado fail-closed (UNVERIFIED operativo)",
+      "level": "tested",
+      "evidence": "lib/isabella/cero-kernel.ts; lib/isabella/cero-guard.ts; lib/isabella/cero-auth.ts; app/api/isabella-cero/route.ts; tests/isabella-cero-kernel.test.mjs; tests/isabella-cero-guard.test.mjs"
+    },
+    {
+      "area": "Plataforma",
+      "name": "Billing: catálogo USD server-side, checkout/portal/webhook Stripe con readiness test/live y dedupe de eventos",
+      "level": "tested",
+      "evidence": "lib/billing/catalog.ts; lib/billing/checkout-readiness.ts; app/api/billing/checkout/route.ts; app/api/billing/portal/route.ts; app/api/webhooks/stripe/route.ts; tests/billing-catalog.test.mjs; tests/membership-live-gate-ui.test.mjs; tests/billing-ordering-entitlement.test.mjs"
+    },
+    {
+      "area": "Isabella",
+      "name": "Isabella chat: fallback local a corpus cuando falta inferencia externa (no generativo, fail-closed)",
+      "level": "tested",
+      "evidence": "app/api/isabella/chat/route.ts; lib/isabella/api.ts; data/isabella/corpus.json; tests/isabella-answer.test.mjs"
     }
   ]
 }
