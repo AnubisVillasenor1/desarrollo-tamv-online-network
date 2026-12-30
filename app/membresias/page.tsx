@@ -6,7 +6,7 @@ import { PageIntro } from "@/components/shared/page-intro"
 import { LanguageSwitch } from "@/components/shared/language-switch"
 import { MembershipCheckout } from "@/components/membership-checkout"
 import { MembershipStatus } from "@/components/membership-status"
-import { isLiveMembershipCheckoutReady } from "@/lib/billing/checkout-readiness"
+import { isLiveMembershipCheckoutReady, isMembershipCheckoutReady } from "@/lib/billing/checkout-readiness"
 import { formatUsd, isTierOperatorEnabled, isTierSellable, TIERS } from "@/lib/billing/catalog"
 import { isMembershipCheckoutAvailable } from "@/lib/billing/plans"
 import { resolveLocale } from "@/lib/i18n"
@@ -39,8 +39,9 @@ export default async function MembershipsPage({ searchParams }: { searchParams: 
   const params = await searchParams
   const locale = resolveLocale(params.lang)
   const english = locale === "en"
+  const checkoutReady = isMembershipCheckoutReady()
   const liveCheckoutReady = isLiveMembershipCheckoutReady()
-  const checkoutNotice = !liveCheckoutReady ? null : params.checkout === "success"
+  const checkoutNotice = params.checkout === "success"
     ? (english ? "Payment submitted. Access activates only after Stripe confirms the subscription through the signed webhook." : "Pago enviado. El acceso se activa únicamente cuando Stripe confirma la suscripción mediante el webhook firmado.")
     : params.checkout === "cancelled"
       ? (english ? "Checkout was cancelled. No membership activation was recorded from this return." : "Cancelaste el checkout. Este regreso no registra la activación de ninguna membresía.")
@@ -74,7 +75,7 @@ export default async function MembershipsPage({ searchParams }: { searchParams: 
           <p className="membership-price"><strong>$229</strong><span>MXN / {english ? "month" : "mes"}</span></p>
           <p>{english ? "For developers, researchers, students, and independent builders who want a clearer professional path." : "Para desarrolladores, investigadores, estudiantes y creadores independientes que buscan una ruta profesional más clara."}</p>
           <ul className="membership-benefits">{individualBenefits.map(({ es, en, Icon }) => <li key={es}><Icon aria-hidden="true" /><span>{english ? en : es}</span></li>)}</ul>
-          <MembershipCheckout planId="individual" locale={locale} enabled={liveCheckoutReady} available={isMembershipCheckoutAvailable("individual")} />
+          <MembershipCheckout planId="individual" locale={locale} enabled={checkoutReady} available={isMembershipCheckoutAvailable("individual")} />
         </article>
 
         <article className="membership-card membership-card-business">
@@ -84,7 +85,7 @@ export default async function MembershipsPage({ searchParams }: { searchParams: 
           <p>{english ? "For companies and startup teams preparing a credible profile, a project narrative and a structured pitch." : "Para empresas y equipos startup que buscan organizar su proyecto y preparar una presentación estructurada. La suscripción se vincula a la cuenta titular; no crea asientos para empleados."}</p>
           <ul className="membership-benefits">{businessBenefits.map(({ es, en, Icon }) => <li key={es}><Icon aria-hidden="true" /><span>{english ? en : es}</span></li>)}</ul>
           <p className="membership-scope-note" role="note">{english ? "Current scope: the subscription and course access belong to the contracting account. Employee seats, invitations, corporate roles, shared workspaces and subscription transfers are not included in this release." : "Alcance actual: la suscripción y el acceso al curso pertenecen a la cuenta contratante. Esta versión no incluye asientos para empleados, invitaciones, roles corporativos, espacios de trabajo compartidos ni transferencias de titularidad."}</p>
-          <MembershipCheckout planId="business" locale={locale} enabled={liveCheckoutReady} available={isMembershipCheckoutAvailable("business")} />
+          <MembershipCheckout planId="business" locale={locale} enabled={checkoutReady} available={isMembershipCheckoutAvailable("business")} />
         </article>
       </div>
 
@@ -111,7 +112,7 @@ export default async function MembershipsPage({ searchParams }: { searchParams: 
             <ul className="membership-benefits">{tier.capabilities.map((capability) => <li key={capability.key}><ShieldCheck aria-hidden="true" /><span>{english ? capability.en : capability.es}{capability.status === "planned" ? (english ? " — In development" : " — En desarrollo") : ""}</span></li>)}</ul>
             {quoteOnly
               ? <p className="membership-scope-note" role="note">{english ? "Custom plans are quoted individually and are not purchasable online." : "Los planes a medida se cotizan de forma individual y no se contratan en línea."}</p>
-              : <MembershipCheckout planId={tier.id as "plus"} locale={locale} enabled={liveCheckoutReady} available={sellable} intervals={["month", "year"]} />}
+              : <MembershipCheckout planId={tier.id as "plus"} locale={locale} enabled={checkoutReady} available={sellable} intervals={["month", "year"]} />}
           </article>
         })}
       </div>

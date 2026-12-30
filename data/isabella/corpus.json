@@ -278,8 +278,8 @@
     },
     {
       "path": "docs/architecture/technical-debt-register.md",
-      "sha256": "435da0ecd915686846035eba068d9aba84c465e0303fc49f73bf452f45d604d8",
-      "byteLength": 21237,
+      "sha256": "bb77fc9b9b55273451a8dee8b7f5255089958b28ed8a456e86247ccfc5c16742",
+      "byteLength": 24649,
       "tags": [
         "arquitectura",
         "brechas",
@@ -588,6 +588,33 @@
       ]
     },
     {
+      "path": "docs/finance/stripe-operational-playbook.md",
+      "sha256": "208819abaa80463169b414d63686cd8ae6878489aa7dba49e0427289f1b0bf2b",
+      "byteLength": 4605,
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "webhook",
+        "connect",
+        "operacion",
+        "isabella"
+      ]
+    },
+    {
+      "path": "docs/finance/stripe-readiness.md",
+      "sha256": "27dfa0f029ce5a0acf7e3101d8071e65bbf77dfdab6f6eeb0fed70bc2410b8c5",
+      "byteLength": 4119,
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ]
+    },
+    {
       "path": "docs/governance/agent-governance-notebook.md",
       "sha256": "6f239a79e94d9f1679e95f75a4187ad55781a5b33839cb17e798395779be3df2",
       "byteLength": 20804,
@@ -771,7 +798,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "7cf35f759339dcb6d1aeb0461c18170615d96ed3e7054100506c9bc3d589fcf8",
+      "sha256": "c25000069fe9bea23622593f503906ea72b845a847742b73c452cc6085dc732f",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -1335,8 +1362,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "70ee08f7d527909080d2269c9b2695c327396512eae18fcd709ac3826af6bc7b",
-      "byteLength": 46784,
+      "sha256": "0da0a19393f2ec4754b4a72ac733c9f9afc5c6a3e33f4811d261e55367675537",
+      "byteLength": 48998,
       "tags": [
         "institucional",
         "vision",
@@ -6342,6 +6369,21 @@
       "verified": true
     },
     {
+      "id": "doc:docs-architecture-technical-debt-register-md:fallos-preexistentes-detectados-al-integrar-2026-12-27-cerrados",
+      "title": "Fallos preexistentes detectados al integrar (2026-12-27) — cerrados",
+      "documentTitle": "Registro de deuda técnica — TAMV Online Network",
+      "path": "docs/architecture/technical-debt-register.md",
+      "sectionLevel": 3,
+      "text": "### Fallos preexistentes detectados al integrar (2026-12-27) — cerrados\n\nVerificados contra `main` limpio y corregidos; la suite completa corre bajo Node 24 (el que exige el repositorio):\n\n| Hallazgo | Resolución |\n|---|---|\n| `lib/marketplace/generated-inventory.json` desactualizado | Regenerado con `pnpm marketplace:inventory` |\n| `lib/toip/v0_3.ts`: tipo de `Buffer` (TS2322) | Corregido |\n| `PostgresToipIssuerKeyRegistry` usaba propiedades de parámetro, no admitidas por Node 24 en modo strip-only: el módulo no cargaba y `toip-key-registry` fallaba | Campos explícitos; el módulo carga |\n| `/api/public/atlas-cognitivo` y `/api/push/status` eran rutas GET públicas sin clasificar ni documentar | Documentadas en `public/openapi.yaml` y clasificadas como públicas en el contrato |\n| `mermaid-diagram.tsx`: `htmlLabels` no existe en mermaid 13 | Opción retirada (v13 ya no la admite) |\n| `cableados-completitud` (sobre híbrido PQC) fallaba en Node 22 | Pasa en Node 24; no era un defecto de código |\n\nEstado tras la corrección: `tsc --noEmit` sin errores; 2 110 pruebas JS (Node 24) sin fallos; 123 pruebas Python del nodo MSR.\n`next build` de producción **no** se ejecutó en esta revisión.",
+      "tags": [
+        "arquitectura",
+        "brechas",
+        "priorizacion"
+      ],
+      "sha256": "c3946247fae909807b37eedcc305f4cb068bf00f356f32682dcd93289fa0588f",
+      "verified": true
+    },
+    {
       "id": "doc:docs-architecture-technical-debt-register-md:hallazgo-p0-corpus-isabella-no-reproducible-en-el-commit-base",
       "title": "Hallazgo P0: corpus Isabella no reproducible en el commit base",
       "documentTitle": "Registro de deuda técnica — TAMV Online Network",
@@ -6387,18 +6429,33 @@
       "verified": true
     },
     {
-      "id": "doc:docs-architecture-technical-debt-register-md:plan-de-reduccion-priorizado",
-      "title": "Plan de reducción priorizado",
+      "id": "doc:docs-architecture-technical-debt-register-md:msr-0-3-0-estado-y-deuda-abierta-2026-12-27",
+      "title": "MSR 0.3.0 — estado y deuda abierta (2026-12-27)",
       "documentTitle": "Registro de deuda técnica — TAMV Online Network",
       "path": "docs/architecture/technical-debt-register.md",
       "sectionLevel": 2,
-      "text": "## Plan de reducción priorizado\n\n- **P0 — Autenticación:** configurar Resend y pasar pruebas E2E de verificación/recuperación antes de activar el cambio en producción.\n- **P0 — CI:** obtener logs y resolver permisos/facturación del proveedor; no aceptar merges con checks requeridos fallidos.\n- **P1 — Cuenta:** aprobar política de borrado/anonimización, retención y confirmación; después implementar solicitud durable.\n- **P1 — Migraciones:** diseñar identidad estable para nuevas migraciones y pruebas del contrato del migrador.\n- **P1 — OpenAPI:** generar inventario de métodos y rutas, comparar con contratos y añadir un gate que impida nuevas rutas sin documentación o excepción justificada.\n- **P2 — Isabella:** mantener el servicio independiente hasta completar mapa de dependencias y un plan de integración/rollback aprobado.\n- **P2 — Búsqueda léxica:** añadir smoke de corpus empaquetado al build/deploy para detectar archivos ausentes sin convertir la búsqueda en dependiente de PostgreSQL.",
+      "text": "## MSR 0.3.0 — estado y deuda abierta (2026-12-27)\n\n**Entregado y probado** (`tamv-msr`, 123 pruebas Python del nodo; cliente ligero TS con 6 pruebas):\nrotación, recuperación y revocación de claves; consenso BFT con certificados de confirmación;\ntransporte HTTP entre validadores (`msr validator`); lotes; divulgación selectiva; declaración\nde ancla; verificación de certificados en TypeScript (`lib/msr/bft-light-client.ts`,\n`scripts/msr-bft-verify.mjs`) contra validadores Python reales, con firmas ML-DSA-65 verificadas\npor Node 24. Se incorporó un job de CI (`msr-node`) que antes no existía para este código.\n\n| Deuda | Estado | Para cerrarla |\n|---|---|---|\n| Red BFT en máquinas distintas | **Abierta.** Probada con 4 procesos locales, latencia simulada y caídas | Seguir `docs/operations/msr-bft-4-nodes.md` y adjuntar la evidencia |\n| Conjunto de validadores fijo | Abierta | Protocolo de cambio de conjunto (votado por el Consejo y activado a una altura) |\n| Evidencia de doble voto fuera del ledger | Abierta | Transacción que registre la evidencia verificable |\n| Rotación de la clave del nodo y de validadores | Abierta | Reusar `rotate_key` con certificados y activación diferida |\n| Transporte sin cifrado propio | Abierta | TLS en proxy inverso (runbook) o TLS mutuo entre validadores |\n| Cliente ligero TS no re-ejecuta reglas | Límite declarado | Réplica verificadora (`msr follow`) para estado; el cliente solo prueba finalidad |\n| Cliente ligero exige Node ≥ 24.7 | Límite declarado | Falla cerrada sin ML-DSA; no hay verificación parcial |\n| MSR v2 TypeScript sigue siendo Ed25519 y de un solo secuenciador | Abierta | Decidir el MSR oficial (Python 0.3 vs TS v2); hoy conviven |\n| ZK-STARK / pruebas de conocimiento cero | No implementado | La divulgación selectiva **no** es conocimiento cero |\n| Sin auditoría criptográfica externa | Abierta | Auditoría independiente antes de custodiar valor o producción |\n\nRendimiento medido (una CPU, no es promesa): ≈ 500 tx/s una a una y ≈ 660 tx/s en lote; la\nverificación ML-DSA domina el coste.",
       "tags": [
         "arquitectura",
         "brechas",
         "priorizacion"
       ],
-      "sha256": "6a5548c643317f194b452962fce0195eab46667d67e264e8ccd310dae231bf64",
+      "sha256": "c3d2757b86856b8949f568e7b6391d0e5e616febc6d57defccb6f34a287ce8ea",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-architecture-technical-debt-register-md:plan-de-reduccion-priorizado",
+      "title": "Plan de reducción priorizado",
+      "documentTitle": "Registro de deuda técnica — TAMV Online Network",
+      "path": "docs/architecture/technical-debt-register.md",
+      "sectionLevel": 2,
+      "text": "## Plan de reducción priorizado\n\n- **P0 — Autenticación:** configurar Resend y pasar pruebas E2E de verificación/recuperación antes de activar el cambio en producción.\n- **P0 — CI:** obtener logs y resolver permisos/facturación del proveedor; no aceptar merges con checks requeridos fallidos.\n- **P1 — Cuenta:** aprobar política de borrado/anonimización, retención y confirmación; después implementar solicitud durable.\n- **P1 — Migraciones:** diseñar identidad estable para nuevas migraciones y pruebas del contrato del migrador.\n- **P1 — OpenAPI:** generar inventario de métodos y rutas, comparar con contratos y añadir un gate que impida nuevas rutas sin documentación o excepción justificada.\n- **P1 — MSR:** ejecutar el runbook de 4 máquinas y registrar la evidencia; decidir el MSR oficial.\n- **P2 — Isabella:** mantener el servicio independiente hasta completar mapa de dependencias y un plan de integración/rollback aprobado.\n- **P2 — Búsqueda léxica:** añadir smoke de corpus empaquetado al build/deploy para detectar archivos ausentes sin convertir la búsqueda en dependiente de PostgreSQL.",
+      "tags": [
+        "arquitectura",
+        "brechas",
+        "priorizacion"
+      ],
+      "sha256": "da703cd6350f0acbcd09086756a116d242973c1233e49e5f568efbc1704d25a3",
       "verified": true
     },
     {
@@ -15348,6 +15405,387 @@
       "verified": true
     },
     {
+      "id": "doc:docs-finance-stripe-operational-playbook-md:a-lo-que-ya-esta-implementado-en-codigo-observado",
+      "title": "A. Lo que ya está implementado en código (observado)",
+      "documentTitle": "TAMV Finanzas — Playbook operativo (Stripe) para Isabella/operación",
+      "path": "docs/finance/stripe-operational-playbook.md",
+      "sectionLevel": 2,
+      "text": "## A. Lo que ya está implementado en código (observado)",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "webhook",
+        "connect",
+        "operacion",
+        "isabella"
+      ],
+      "sha256": "d0dfaa16cc671dfa00a1fd818785070cce579c622fc60dbd9d43a4dbac39ed21",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-operational-playbook-md:b-variables-de-entorno-nombres-sin-valores",
+      "title": "B. Variables de entorno (nombres; sin valores)",
+      "documentTitle": "TAMV Finanzas — Playbook operativo (Stripe) para Isabella/operación",
+      "path": "docs/finance/stripe-operational-playbook.md",
+      "sectionLevel": 2,
+      "text": "## B. Variables de entorno (nombres; sin valores)\n\n- `TAMV_BILLING_MODE=disabled|test|live`\n- `STRIPE_SECRET_KEY`\n- `STRIPE_WEBHOOK_SECRET`\n- `APP_URL` / `BETTER_AUTH_URL` (HTTPS en live)\n- `TAMV_TIER_PLUS_ENABLED` / `TAMV_TIER_CREATOR_ENABLED` / `TAMV_TIER_CREATOR_PRO_ENABLED` / `TAMV_TIER_ENTERPRISE_ENABLED` / `TAMV_TIER_ENTERPRISE_PLUS_ENABLED`\n- Aprobaciones live: `TAMV_MEMBERSHIP_TERMS_VERSION`, `TAMV_MEMBERSHIP_PRIVACY_APPROVED`, `TAMV_MEMBERSHIP_LEGAL_APPROVED`, `TAMV_MEMBERSHIP_TAX_APPROVED`, `TAMV_MEMBERSHIP_REFUNDS_APPROVED`\n- Tax opcional: `STRIPE_AUTOMATIC_TAX_ENABLED`, `STRIPE_TAX_BEHAVIOR` (`inclusive|exclusive`)",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "webhook",
+        "connect",
+        "operacion",
+        "isabella"
+      ],
+      "sha256": "ef13c321f32b629630242960d5883ab86c74eb86758e9a6a95e04b5d3a58b64c",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-operational-playbook-md:c-checklist-de-conexion-externo",
+      "title": "C. Checklist de conexión (externo)",
+      "documentTitle": "TAMV Finanzas — Playbook operativo (Stripe) para Isabella/operación",
+      "path": "docs/finance/stripe-operational-playbook.md",
+      "sectionLevel": 2,
+      "text": "## C. Checklist de conexión (externo)\n\n1. Configurar envs en Vercel (test primero). No exponer secretos.\n2. DB real: `pnpm db:preflight && pnpm db:migrate && pnpm db:preflight`.\n3. Stripe Dashboard (test): crear webhook a `https://<dominio>/api/webhooks/stripe` con los eventos listados arriba.\n4. Activar Stripe Customer Portal.\n5. Prueba test: checkout completo, webhook recibido, `/api/billing/me` refleja estado, portal funciona.\n6. Live solo con: `sk_live`, webhook live, dominio HTTPS, aprobaciones legales/fiscales/reembolsos, smoke post-deploy y rollback.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "webhook",
+        "connect",
+        "operacion",
+        "isabella"
+      ],
+      "sha256": "9dcb308925e4ee99f7ec8c32f81b11875587054f77cc8094aa2e4545e34e5e5e",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-operational-playbook-md:d-capas-futuras-preparar-no-activar-sin-decision",
+      "title": "D. Capas futuras (preparar, no activar sin decisión)",
+      "documentTitle": "TAMV Finanzas — Playbook operativo (Stripe) para Isabella/operación",
+      "path": "docs/finance/stripe-operational-playbook.md",
+      "sectionLevel": 2,
+      "text": "## D. Capas futuras (preparar, no activar sin decisión)\n\n- **Invoicing Stripe**: para cobros manuales/B2B; no requerido para suscripciones self-serve actuales.\n- **Payment Links**: campañas/no-code; no sustituye membresía autenticada.\n- **Connect (SaaS/marketplace)**: requiere definir merchant of record (MoR), flujo de cargos (direct/destination/separate charges+transfers), fees, KYC/onboarding, payouts, riesgos.\n- **Accounts v2**: útil cuando una cuenta conectada también sea cliente Billing; evaluar migración cuando Connect sea prioridad.\n- **Managed Risk / pausas / disputas**: solo para Connect con responsabilidad definida; requiere webhooks, soporte, políticas y operación.\n- **Fee coverage / custom payment methods**: previews con restricciones; no aplicar a suscripciones TAMV actuales.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "webhook",
+        "connect",
+        "operacion",
+        "isabella"
+      ],
+      "sha256": "2a6c6671bad3a08c900c4165f5ce769fbf923c9d0e9cebe2d7000ace2a3ac15a",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-operational-playbook-md:e-regla-de-seguridad",
+      "title": "E. Regla de seguridad",
+      "documentTitle": "TAMV Finanzas — Playbook operativo (Stripe) para Isabella/operación",
+      "path": "docs/finance/stripe-operational-playbook.md",
+      "sectionLevel": 2,
+      "text": "## E. Regla de seguridad\n\nNunca guardar ni repetir secretos/tokens/keys en repo, logs o chat. Rotar cualquier secreto expuesto. No activar live sin evidencia de prueba y aprobaciones.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "webhook",
+        "connect",
+        "operacion",
+        "isabella"
+      ],
+      "sha256": "ae41182354378ffa48964d48bcd6e0c15cac10bdc1b663fbc2ac0d26f91ffb4d",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-operational-playbook-md:marketplace-connect-base-no-activada",
+      "title": "Marketplace / Connect (base, no activada)",
+      "documentTitle": "TAMV Finanzas — Playbook operativo (Stripe) para Isabella/operación",
+      "path": "docs/finance/stripe-operational-playbook.md",
+      "sectionLevel": 3,
+      "text": "### Marketplace / Connect (base, no activada)\n- `app/api/marketplace/connect/route.ts`, `lib/marketplace/stripe-connect.ts`.\n- Objetivo futuro: onboarding de cuentas conectadas y pagos/plataforma. Requiere configuración Stripe Connect y decisiones legales/fiscales.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "webhook",
+        "connect",
+        "operacion",
+        "isabella"
+      ],
+      "sha256": "5979431e09db1d87ad1ad1cdee2451fdc75a194bdc4aa41b9e6a41cb3a82234a",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-operational-playbook-md:suscripciones-tamv-membresias",
+      "title": "Suscripciones (TAMV Membresías)",
+      "documentTitle": "TAMV Finanzas — Playbook operativo (Stripe) para Isabella/operación",
+      "path": "docs/finance/stripe-operational-playbook.md",
+      "sectionLevel": 3,
+      "text": "### Suscripciones (TAMV Membresías)\n- Catálogo y precios (USD, centavos): `lib/billing/catalog.ts`.\n  - Plus: $18.99/mes, $189.90/año.\n  - Creator: $24.99/mes, $249.90/año.\n  - Creator Pro: $49.99/mes, $499.90/año.\n  - Enterprise: $89.99/mes, $899.90/año.\n  - Enterprise Plus: $129.99/mes, $1,299.90/año.\n  - Custom/Federación: cotización $149.99–$699.99/mes.\n  - Regla: un nivel se vende solo si sus capacidades headline están `available` y el flag `TAMV_TIER_*_ENABLED=true`.\n- Checkout API: `POST /api/billing/checkout` (`app/api/billing/checkout/route.ts`).\n  - Stripe Checkout Session `mode=subscription`, `price_data` inline (servidor fija monto/moneda/intervalo).\n  - Requiere sesión autenticada, same-origin, rate limit, aceptación de términos.\n  - Idempotencia por membresía pendiente; evita doble checkout.\n  - URLs de retorno: `/membresias?checkout=success|cancelled`.\n- Portal: `POST /api/billing/portal` (`app/api/billing/portal/route.ts`).\n- Estado: `GET /api/billing/me` (`app/api/billing/me/route.ts`).\n- Webhook firmado: `POST /api/webhooks/stripe` (`app/api/webhooks/stripe/route.ts`).\n  - Verifica firma con cuerpo raw (`STRIPE_WEBHOOK_SECRET`).\n  - Dedupe por `billing_webhook_events`.\n  - Orden por watermark (`stripe_event_created` / `stripe_checkout_event_created`).\n  - Eventos manejados: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `customer.subscription.*`, `invoice.paid`, `invoice.payment_succeeded`, `invoice.payment_failed`, `invoice.payment_action_required`.\n- UI: `app/membresias/page.tsx`, `components/membership-checkout.tsx`, `components/membership-status.tsx`.\n- Gates: `lib/billing/checkout-readiness.ts` (UI gate test/live); API valida config real.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "webhook",
+        "connect",
+        "operacion",
+        "isabella"
+      ],
+      "sha256": "e25d131195ebebc3c8b71143b235bf98f1ea0714d9a9d364d77b7729a2883d00",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-operational-playbook-md:tamv-finanzas-playbook-operativo-stripe-para-isabella-operacion",
+      "title": "TAMV Finanzas — Playbook operativo (Stripe) para Isabella/operación",
+      "documentTitle": "TAMV Finanzas — Playbook operativo (Stripe) para Isabella/operación",
+      "path": "docs/finance/stripe-operational-playbook.md",
+      "sectionLevel": 1,
+      "text": "# TAMV Finanzas — Playbook operativo (Stripe) para Isabella/operación\n\n> Estado: **implementado en código (parcial) / operación real UNVERIFIED**. Este documento es conocimiento operativo interno; no afirma cobros en producción, aprobación legal/fiscal, ni certificación.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "webhook",
+        "connect",
+        "operacion",
+        "isabella"
+      ],
+      "sha256": "4d24a4353d9191b99ee47eabf8352731230c5758d8e065bf0d7bbe5b7962efa5",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:1-implementado-en-codigo-listo-para-conectar",
+      "title": "1) Implementado en código (listo para conectar)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 2,
+      "text": "## 1) Implementado en código (listo para conectar)",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "f106234584379bb47c45e4b4d5d22fa8571a65bdd9d3cad1ca214a842978426d",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:2-variables-de-entorno-nombres",
+      "title": "2) Variables de entorno (nombres)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 2,
+      "text": "## 2) Variables de entorno (nombres)",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "2be8da57cf76ac2cb9199cf84d82d34f1a37eabe45ed1d5b75b089ece93d15cc",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:3-configuracion-stripe-dashboard-cuando-se-active",
+      "title": "3) Configuración Stripe Dashboard (cuando se active)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 2,
+      "text": "## 3) Configuración Stripe Dashboard (cuando se active)\n\n1. Crear/usar cuenta Stripe (test primero).\n2. Registrar webhook `https://<dominio>/api/webhooks/stripe` con eventos:\n   - `checkout.session.completed`\n   - `checkout.session.async_payment_succeeded`\n   - `checkout.session.async_payment_failed`\n   - `checkout.session.expired`\n   - `customer.subscription.created`\n   - `customer.subscription.updated`\n   - `customer.subscription.deleted`\n   - `invoice.paid`\n   - `invoice.payment_succeeded`\n   - `invoice.payment_failed`\n   - `invoice.payment_action_required`\n3. Activar/configurar **Customer Portal** (planes, cancelación, método de pago).\n4. Si se usa Stripe Tax: activar Stripe Tax y definir tratamiento fiscal.\n5. Para Connect/marketplace: activar Connect, onboarding, capacidades, políticas/KYC/fiscales.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "22ce041d9a44aa9383cbd4941573e41472a6ebbede8f345f48f85ce44b6c7aad",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:4-checklist-de-puesta-en-marcha-evidencia-requerida",
+      "title": "4) Checklist de puesta en marcha (evidencia requerida)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 2,
+      "text": "## 4) Checklist de puesta en marcha (evidencia requerida)\n\n- [ ] DB migrada (`pnpm db:preflight && pnpm db:migrate && pnpm db:preflight`)\n- [ ] Env vars en Vercel (sin exponer valores)\n- [ ] Webhook Stripe apuntando al dominio correcto\n- [ ] Checkout test completado (suscripción)\n- [ ] Webhook recibido y estado reflejado en `/api/billing/me`\n- [ ] Portal abre y permite gestionar suscripción\n- [ ] Smoke post-deploy de `/membresias` y `/api/billing/*`",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "9a6ad8b657b4562be6d73ab3aa4da3bb443b003e1ee4c2187006ddc3fdf80378",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:5-capas-futuras-preparar-no-activar-sin-decision",
+      "title": "5) Capas futuras (preparar, no activar sin decisión)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 2,
+      "text": "## 5) Capas futuras (preparar, no activar sin decisión)\n\n- **Invoicing** (Stripe Invoicing): usar cuando haya cobros B2B/manuales; no requerido para suscripciones actuales.\n- **Payment Links**: útil para campañas/no-code; no sustituye el flujo de membresía autenticada.\n- **Connect**: para marketplace/payouts a creadores; requiere diseño legal/fiscal/operativo.\n- **Treasury/Issuing/Capital**: solo si el modelo de negocio lo exige; requiere cumplimiento y onboarding Stripe adicional.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "f1b8e10126779bfd066df60ba191aae7be711ecf422f241720811b0fa227ad9f",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:6-nota-de-seguridad",
+      "title": "6) Nota de seguridad",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 2,
+      "text": "## 6) Nota de seguridad\n- No guardar secretos en repo/chat.\n- Rotar cualquier secreto expuesto.\n- No afirmar “cobros funcionando en producción” sin evidencia de transacción + webhook + estado en DB.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "3eebd442aeaef4efdf2cd8acf3d12d797217fc502c5c2898b9f34768f4cedb9a",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:aprobaciones-live-obligatorias-en-live",
+      "title": "Aprobaciones live (obligatorias en live)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 3,
+      "text": "### Aprobaciones live (obligatorias en live)\n- `TAMV_MEMBERSHIP_TERMS_VERSION=TAMV-MEMBERSHIP-TERMS-2026-11-23-v1`\n- `TAMV_MEMBERSHIP_PRIVACY_APPROVED=true`\n- `TAMV_MEMBERSHIP_LEGAL_APPROVED=true`\n- `TAMV_MEMBERSHIP_TAX_APPROVED=true`\n- `TAMV_MEMBERSHIP_REFUNDS_APPROVED=true`",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "6709cf2c1844241476b288f78bafe4236a577532ec7dc98f6ac91671d7b318e5",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:cobros-suscripcion-requeridas-para-activar",
+      "title": "Cobros suscripción (requeridas para activar)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 3,
+      "text": "### Cobros suscripción (requeridas para activar)\n- `TAMV_BILLING_MODE=disabled|test|live`\n- `STRIPE_SECRET_KEY`\n- `STRIPE_WEBHOOK_SECRET`\n- `APP_URL` (o `BETTER_AUTH_URL`)\n- `TAMV_TIER_PLUS_ENABLED=true` (para vender Plus)\n- Flags de niveles: `TAMV_TIER_CREATOR_ENABLED`, `TAMV_TIER_CREATOR_PRO_ENABLED`, `TAMV_TIER_ENTERPRISE_ENABLED`, `TAMV_TIER_ENTERPRISE_PLUS_ENABLED`",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "416711418768418210e8e720c1f6fa84cef244c70046bd495a29074f7565ba00",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:conexion-ya-usada-por-otros-modulos",
+      "title": "Conexión ya usada por otros módulos",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 3,
+      "text": "### Conexión ya usada por otros módulos\n- `TAMV_RATE_LIMIT_SALT` (también usada por idempotency de Connect)",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "710f5984b2e6789a60691336f7b1a4de63a605faac508ab79e2f8d63f024e499",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:finanzas-tamv-estado-de-implementacion-y-conexion-stripe",
+      "title": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 1,
+      "text": "# Finanzas TAMV — Estado de implementación y conexión (Stripe)\n\n> Estado: **código preparado (parcial)** / **operación real NO verificada**. No afirmar cobros en producción sin configuración externa y prueba real observada.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "48b9cfe248d0c0cb915cc8520c88ebfbd61ea9f3b82ad119ae13fa8de7fb89a3",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:impuestos-opcional",
+      "title": "Impuestos (opcional)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 3,
+      "text": "### Impuestos (opcional)\n- `STRIPE_AUTOMATIC_TAX_ENABLED=true|false`\n- `STRIPE_TAX_BEHAVIOR=inclusive|exclusive`",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "f03c7c136b08f6c99fc493ceb6d342a5fbfab8fc20d490f4b55b9dcb13178913",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:marketplace-connect-base-preparada",
+      "title": "Marketplace / Connect (base preparada)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 3,
+      "text": "### Marketplace / Connect (base preparada)\n- Ruta: `app/api/marketplace/connect/route.ts`\n- Cliente: `lib/marketplace/stripe-connect.ts`\n- Requiere activación/configuración Stripe Connect (externo).",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "67cd8533dbd534105db815ab8f2c736cdc4cb624f923a9313bc592f05141c8bc",
+      "verified": true
+    },
+    {
+      "id": "doc:docs-finance-stripe-readiness-md:suscripciones-membresias-nucleo",
+      "title": "Suscripciones / membresías (núcleo)",
+      "documentTitle": "Finanzas TAMV — Estado de implementación y conexión (Stripe)",
+      "path": "docs/finance/stripe-readiness.md",
+      "sectionLevel": 3,
+      "text": "### Suscripciones / membresías (núcleo)\n- Catálogo: `lib/billing/catalog.ts` (precios USD, yearly=10 meses, regla headline-available + flag operador).\n- Planes legacy MXN: `lib/billing/plans.ts`.\n- Checkout: `POST /api/billing/checkout` (Stripe Checkout Session `mode=subscription`, `price_data` inline, monto server-side, auth, same-origin, rate limit, idempotency, validación host Stripe).\n- Portal: `POST /api/billing/portal` (Stripe Billing Portal, host validado).\n- Estado usuario: `GET /api/billing/me`.\n- Webhook firmado: `POST /api/webhooks/stripe` (raw body + firma Stripe, dedupe `billing_webhook_events`, orden por watermark, checkout/subscription/invoice).\n- UI: `app/membresias/*`, `components/membership-checkout.tsx`.",
+      "tags": [
+        "finanzas",
+        "stripe",
+        "billing",
+        "suscripciones",
+        "operacion"
+      ],
+      "sha256": "ce9f2afd58af2b80ef14f65c778791502eddd246a0cfc465aed60de404fa432e",
+      "verified": true
+    },
+    {
       "id": "doc:docs-governance-agent-governance-notebook-md:1-razon-de-ser-y-principio-transversal",
       "title": "1. Razón de ser y principio transversal",
       "documentTitle": "Cuaderno de gobernanza para agentes de IA — referencia consolidada",
@@ -18728,12 +19166,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 359 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 360 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "a9cd296d4c562529dd4a7f24fa6c5f66372032bd3ce4c19fffa5d0f2185f0c23",
+      "sha256": "9e7c5f0d9520c402a710e2e24adf347eb83d1dc9d8a70d6858587e18c555acce",
       "verified": true
     },
     {
@@ -28799,21 +29237,6 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:auditor-a-t-cnica-y-estado-real-2026-12-27",
-      "title": "Auditor?a t?cnica y estado real (2026-12-27)",
-      "documentTitle": "Configura valores locales. No commits con secretos.",
-      "path": "README.md",
-      "sectionLevel": 2,
-      "text": "## Auditor?a t?cnica y estado real (2026-12-27)\n\n**Alcance auditado:** inspecci?n directa del repo `anubis/main` (commit auditado en esta sesi?n: `52bf6662`), estructura de c?digo, migraciones, tests, workflows y ejecuci?n local de gates selectivos. **No** se audit? despliegue real, base de datos productiva, secretos, proveedores externos, ni operaci?n en producci?n.",
-      "tags": [
-        "institucional",
-        "vision",
-        "estado"
-      ],
-      "sha256": "c25d6886dd91ed184ad940caa6ebed3bbf233cf10313096e0f269c261f010fc2",
-      "verified": true
-    },
-    {
       "id": "doc:readme-md:auditoria-de-deuda-tecnica-y-capacidades-incompletas",
       "title": "Auditoría de deuda técnica y capacidades incompletas",
       "documentTitle": "Configura valores locales. No commits con secretos.",
@@ -28829,18 +29252,18 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:avance-global-del-proyecto",
-      "title": "Avance global del proyecto",
+      "id": "doc:readme-md:auditoria-tecnica-y-estado-real-actualizacion-2026-12-29-sesion-local",
+      "title": "Auditoría técnica y estado real (actualización 2026-12-29, sesión local)",
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Avance global del proyecto\n\n**L?nea base global comunicada por TAMV: 77 %.** Este indicador pertenece a la r?brica global del proyecto y no debe sustituirse por el porcentaje del inventario de funciones ni por el marcador de preparaci?n para producci?n. Los tres indicadores tienen alcance y denominadores distintos; cualquier actualizaci?n del 77 % exige aplicar la misma r?brica global y conservar evidencia comparable.",
+      "text": "## Auditoría técnica y estado real (actualización 2026-12-29, sesión local)\n\n**Alcance auditado (observado):** inspección local de `anubis/main` / rama de trabajo local basada en `anubis/main`, más cambios locales de esta sesión. Se revisaron código, contratos, tests y gates. **No** se auditó despliegue real, base de datos productiva, secretos, proveedores externos ni operación en producción.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "6efd750bbedc36494a34180b5d68c9297cbcc3148750c794f650698b916baa8b",
+      "sha256": "884f63b731c71a79a50c26bf707692825bf4afce3c8c6918675e8a544884aa0f",
       "verified": true
     },
     {
@@ -28849,13 +29272,13 @@
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Avance real estimado (checklist auditable)\n\n| Dimensi?n | Evidencia observada | Estimaci?n |\n|---|---|---:|\n| Implementaci?n funcional en c?digo (superficie) | Rutas/UI/m?dulos/contratos presentes; build de tipos local en verde | **75%** |\n| Pruebas y calidad local | 337 tests en repo; gates focalizados OK (`typecheck`, `security:secrets`, `env:check`, `isabella:drift`); suite completa no revalidada en esta corrida | **55%** |\n| Operaci?n para producci?n (config real) | Requiere DB/secretos/proveedores/colas/observabilidad; no verificado aqu? | **30%** |\n| Despliegue productivo verificado | Sin evidencia de despliegue activo, smoke post-deploy, rollback, monitoreo o SLO verificados en esta auditor?a | **0% verificado** |\n\n**Porcentaje real (operativo para producci?n/despliegue, estimaci?n conservadora): 30%.**  \nInterpretaci?n: hay base de c?digo sustancial y controles locales, pero **no hay evidencia verificada de producci?n/despliegue** en esta auditor?a. No debe leerse como ?listo para producci?n?.",
+      "text": "### Avance real estimado (checklist auditable)\n\n| Dimensión | Evidencia observada | Estimación |\n|---|---|---:|\n| Implementación funcional en código (superficie) | Rutas/UI/módulos/contratos presentes; Isabella Cero kernel/guard/auth + API aislada + OpenAPI; typecheck verde | **78%** |\n| Pruebas y calidad local | 2322 pass / 0 fail / 4 skipped (corrida completa previa, observada); en esta sesión: 12/12 tests nuevos Isabella Cero PASS, 5/5 OpenAPI PASS, typecheck OK, `security:secrets` OK, `isabella:drift` OK. Suite completa post-cambios: **no re-ejecutada**. | **67%** |\n| Operación para producción (config real) | Requiere DB/secretos/proveedores/colas/observabilidad/backup; no verificado | **32%** |\n| Despliegue productivo verificado | Sin evidencia de deploy activo, smoke post-deploy, rollback, monitoreo o SLO verificados | **0% verificado** |\n\n**Porcentaje real (operativo para producción/despliegue, estimación conservadora): 44%.**  \nCálculo conservador (no certificado, aritmética corregida): implementación 78% × 0.30 + calidad local 67% × 0.25 + operación real 32% × 0.25 + despliegue verificado 0% × 0.20 = **48.15%**, ajustado a **44%** por conservadurismo (suite completa no re-ejecutada tras cambios, sin smoke e2e post-merge, sin validación de entorno real). No debe leerse como “listo para producción”.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "257b29840158d8e6f9b288cece1a567d9a323c1aba19af2dccb5f0a2fa7fa6fc",
+      "sha256": "eb778f63c6885b2a9cdc92fcf132d4acdcc422f3b417eb2ae492681a2d6baffa",
       "verified": true
     },
     {
@@ -28964,18 +29387,33 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:funciona-evidencia-local-c-digo",
-      "title": "Funciona (evidencia local/c?digo)",
+      "id": "doc:readme-md:finanzas-cobros-estado-de-implementacion",
+      "title": "Finanzas / cobros (estado de implementación)",
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Funciona (evidencia local/c?digo)\n- Compilaci?n de tipos (`npm run -s typecheck`) OK.\n- Gates: `security:secrets` OK, `env:check` OK, `isabella:drift` OK.\n- Isabella local: orquestaci?n/wiring y respuestas extractivas locales con tests focalizados PASS; contrato TOIP verificado con tests focalizados PASS.\n- Rutas/UI y contratos existen en c?digo para foro/comunidad/investigaci?n/TOIP/Isabella/MSR.",
+      "text": "### Finanzas / cobros (estado de implementación)\n- **Implementado en código (listo para conectar):** suscripciones/membresías vía Stripe Checkout (`/api/billing/checkout`), portal (`/api/billing/portal`), estado (`/api/billing/me`), webhook firmado (`/api/webhooks/stripe`), catálogo/precios (`lib/billing/catalog.ts`), UI en `/membresias`. Base Connect marketplace en `app/api/marketplace/connect/route.ts`.\n- **No verificado en operación real:** cobros reales, webhooks en Stripe Dashboard, Customer Portal configurado, migraciones aplicadas en DB real, smoke de pago test/live.\n- **Guía:** `docs/finance/stripe-readiness.md`. Variables en `.env.example` (sin valores).\n\n**Límite:** estimación técnica conservadora basada en evidencia de repositorio; no certificación, no auditoría externa, no garantía legal/SSAC/cumplimiento.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "cf14d0af2829234f2d12dea6cd503a1147e15537b93ab5c0df5c7d0ee5b3c427",
+      "sha256": "68cd765ee77e9e93c448c3a9e38064ff7f76983d46d6bc4e4556e885b6dc7da4",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:funciona-evidencia-local-codigo",
+      "title": "Funciona (evidencia local/código)",
+      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "path": "README.md",
+      "sectionLevel": 3,
+      "text": "### Funciona (evidencia local/código)\n- `npm run -s typecheck`: OK (observado en esta sesión).\n- Gates observados: `security:secrets` OK, `isabella:drift` OK.\n- Isabella Cero local: tests 12/12 PASS; endpoint `/api/isabella-cero` fail-closed (contrato OpenAPI + allowlist de tests actualizados).\n- Isabella chat: fallback local explícito a corpus cuando no hay inferencia externa configurada (`mode: local-fallback`, no generativo; fail-closed si falta corpus/body válido).\n- Isabella local existente: `/api/isabella/eval` fail-closed cuando falta corpus (cambio previo en historial).",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "15439cb2f7182d7c861d9095dd66c5000969059b0a660be96a7e1e1ef5c609ef",
       "verified": true
     },
     {
@@ -29099,18 +29537,18 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:no-verificado-no-listo-para-afirmar-producci-n",
-      "title": "No verificado / no listo para afirmar producci?n",
+      "id": "doc:readme-md:no-verificado-bloquea-produccion-requiere-accion-externa",
+      "title": "No verificado / bloquea producción (requiere acción externa)",
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### No verificado / no listo para afirmar producci?n\n- Ejecuci?n de migraciones y operaci?n real con PostgreSQL (`DATABASE_URL` no configurada en auditor?a).\n- Chat/modelos externos, federaci?n distribuida, colas/workers, pagos, correo/push, proveedores y servicios externos.\n- Seguridad operacional completa (pentest, gesti?n de secretos en runtime, hardening de infraestructura).\n- Despliegue, disponibilidad p?blica, observabilidad, backups, SLO/SLA, rollback y respuesta a incidentes.\n\n**L?mite:** estas cifras son una estimaci?n t?cnica conservadora basada en evidencia de repositorio; no son certificaci?n, auditor?a externa ni garant?a de cumplimiento.",
+      "text": "### No verificado / bloquea producción (requiere acción externa)\n- DB PostgreSQL real + migraciones aplicadas (`DATABASE_URL`/entorno).\n- Secretos/proveedores reales (AI Gateway, Stripe, correo, OAuth, tokens).\n- Deploy real + smoke post-deploy + rollback + monitoreo + SLO/SLA + backups.\n- Seguridad operacional (hardening runtime, pentest, gestión de secretos).\n- Federación distribuida/workers/colas en infraestructura real.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "f135e08f94db08e5f6159481320b236b40fec83f32097aac5f8080a4f235de85",
+      "sha256": "df15f32e6db3f46a4e6d0571e23dca5781d68d4b34c780cd1176f14dfda1729b",
       "verified": true
     },
     {
@@ -29129,18 +29567,18 @@
       "verified": true
     },
     {
-      "id": "doc:readme-md:qu-es-el-proyecto-estado-observado",
-      "title": "Qu? es el proyecto (estado observado)",
+      "id": "doc:readme-md:novedad-local-integrada-en-esta-sesion-observado",
+      "title": "Novedad local integrada en esta sesión (observado)",
       "documentTitle": "Configura valores locales. No commits con secretos.",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Qu? es el proyecto (estado observado)\n- Monorepo Next.js/TypeScript + PostgreSQL (migraciones) para la plataforma TAMV: web p?blica, APIs (246 rutas), 101 p?ginas, m?dulos de Isabella/TOIP/MSR/gobernanza/foro/comunidad/investigaci?n, 7 servicios en `services/` y herramientas aisladas en `tools/`.\n- Evidencia de ingenier?a: 72 migraciones SQL, 337 archivos de test, 18 workflows CI, gates de secretos/env/drift.",
+      "text": "### Novedad local integrada en esta sesión (observado)\n- **Isabella Cero / TAMV Online Network** (kernel local, `operationalVerification: \"UNVERIFIED\"`):\n  - `lib/isabella/cero-kernel.ts`: fusión local determinista de CROWN (F1-F7, fail-closed), BookPI (cadena SHA-256 + HMAC), pipeline hexagonal hot/cold con `authorize/commit` reservados y lanes turbo/batch/guardian con backpressure.\n  - `lib/isabella/cero-guard.ts`: clasificación determinista de errores (retry/fallback/deny) y gate heurístico de amenazas (prompt injection, exfiltración de secretos, comandos destructivos, credenciales, egress, tamaño).\n  - `app/api/isabella-cero/route.ts`: endpoint aislado GET/POST fail-closed (rate limit, validación, threat assessment, ejecución local).\n  - `public/openapi.yaml`: contrato público actualizado para `/api/isabella-cero`.\n  - Tests: `tests/isabella-cero-kernel.test.mjs`, `tests/isabella-cero-guard.test.mjs`.\n- **Imports de referencia (no runtime):** `imports/tamv-sovereign-federative-core-v3/` (snapshot V3 analizado; no cableado; no reemplaza componentes TS existentes). `TAMV AAA MVP` (ZIP local analizado): se adaptó patrón HMAC/auth fail-closed como `lib/isabella/cero-auth.ts` (opcional por env, sin secretos en repo).\n- **Cableado de seguridad (local, opcional):** `/api/isabella-cero` soporta auth fail-closed cuando se configuran `ISABELLA_CERO_MASTER_KEY_B64` o `ISABELLA_CERO_API_TOKEN` (nombres de env; valores no documentados aquí). Sin config, responde en modo local aislado como antes.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "5515d5f44ddd4c0b8ccc90fe9068a2afbd246e54810dbe1ec31906c78001973c",
+      "sha256": "8bc6976b913939722c6fac896b15e6400286f893e2f948047fc12eb901538579",
       "verified": true
     },
     {
@@ -29156,6 +29594,21 @@
         "estado"
       ],
       "sha256": "39d66281f8d031d3186f09afec16373283d0d217074b827429a47fc54ad67353",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:que-es-el-proyecto-estado-observado",
+      "title": "Qué es el proyecto (estado observado)",
+      "documentTitle": "Configura valores locales. No commits con secretos.",
+      "path": "README.md",
+      "sectionLevel": 3,
+      "text": "### Qué es el proyecto (estado observado)\n- Monorepo Next.js/TypeScript + PostgreSQL (migraciones) para TAMV: web pública, APIs, módulos Isabella/TOIP/MSR/gobernanza/foro/comunidad/investigación, servicios en `services/`, herramientas en `tools/`, observabilidad nativa `infra/tamv-obs-core/`, e imports de referencia en `imports/` (no cableados al runtime).",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "bbc513b4c21aae10ef11ab107c9402bda6114748aaee6c7a14bc17c5fdd0cc65",
       "verified": true
     },
     {

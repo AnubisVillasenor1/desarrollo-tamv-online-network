@@ -67,6 +67,8 @@ const SOURCES = [
   { path: "docs/community/research-integrity.md", tags: ["comunidad", "investigacion", "integridad"] },
   { path: "docs/architecture/community-forum-moderation.md", tags: ["foro", "moderacion"] },
   { path: "docs/architecture/ai-usage-billing-controls.md", tags: ["isabella", "ml", "costos", "gobernanza"] },
+  { path: "docs/finance/stripe-readiness.md", tags: ["finanzas", "stripe", "billing", "suscripciones", "operacion"] },
+  { path: "docs/finance/stripe-operational-playbook.md", tags: ["finanzas", "stripe", "billing", "suscripciones", "webhook", "connect", "operacion", "isabella"] },
   { path: "docs/architecture/tamv-agent-runtime-evolution.md", tags: ["isabella", "runtime", "agentes", "evolucion"] },
   { path: "docs/architecture/local-code-context-index.md", tags: ["isabella", "corpus", "busqueda", "procedencia"] },
   { path: "docs/architecture/technical-debt-register.md", tags: ["arquitectura", "brechas", "priorizacion"] },
