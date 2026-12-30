@@ -36,7 +36,7 @@ Equipo visible: `TAMV Online Network`, slug `tamvonlinenetwork`, ID `team_QbYxBq
 - Listar despliegues con ese ID devolvió 403.
 - No se verificaron proyecto vinculado, variables, despliegue activo ni salud productiva. Esto es una discrepancia de alcance/permisos o identificación; no prueba que el proyecto haya sido eliminado.
 
-Se generó un consentimiento de equipo temporal de un solo uso. No se almacena aquí. Una persona autorizada debe abrirlo y aprobarlo; después se debe volver a consultar el equipo/proyecto con la misma conexión. No cambiar dominios, aliases, secretos o despliegues hasta identificar el recurso correcto.
+Se genera un consentimiento de equipo temporal, de un solo uso y con caducidad de 10 minutos. Una persona autorizada debe abrirlo, revisar permisos y aprobarlo; después se debe volver a consultar el equipo/proyecto con la misma conexión. Si el enlace caduca o ya se usó, genera una solicitud nueva mediante el conector de Vercel. No guardes el enlace en el repositorio ni cambies dominios, aliases, secretos o despliegues hasta identificar el recurso correcto.
 
 Referencias previas: [desarrollo-tamv-online-network.vercel.app](https://desarrollo-tamv-online-network.vercel.app/) y [desarrollo-tamv-online-network-wily.vercel.app](https://desarrollo-tamv-online-network-wily.vercel.app/). Su salud actual no está verificada.
 
