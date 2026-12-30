@@ -104,8 +104,8 @@ importers:
         specifier: ^19
         version: 19.3.0(@types/react@19.3.4)
       h264-mp4-encoder:
-        specifier: ^1.0.12
-        version: 1.0.12
+        specifier: ^2.0.0
+        version: 2.0.0
       postcss:
         specifier: ^8.5
         version: 8.5.35
@@ -1779,8 +1779,8 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
 
-  h264-mp4-encoder@1.0.12:
-    resolution: {integrity: sha512-xih3J+Go0o1RqGjhOt6TwXLWWGqLONRPyS8yoMu/RoS/S8WyEv4HuHp1KBsDDl8srZQ3gw9f95JYkCSjCuZbHQ==}
+  h264-mp4-encoder@2.0.0:
+    resolution: {integrity: sha512-gSZMlcJKG17U0HvqnBbKSyL1KnJdfy5FyxtTkNJRJAOUesZaa1x60Nl9CUSzQjVsY9nElVrBOcgNNnVMAl2b2A==}
 
   human-signals@2.1.0:
     resolution: {integrity: sha512-B4FFZ6q/T2jhhksgkbEW3HBvWIfDW85snkQgawt07S7J5QXTk6BkNV+0yAeZrM5QpMAdYlocGoljn0sJ/WQkFw==}
@@ -3744,7 +3744,7 @@ snapshots:
 
   graceful-fs@4.2.11: {}
 
-  h264-mp4-encoder@1.0.12: {}
+  h264-mp4-encoder@2.0.0: {}
 
   human-signals@2.1.0: {}
 
