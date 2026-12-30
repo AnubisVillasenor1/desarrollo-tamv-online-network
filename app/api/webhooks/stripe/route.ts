@@ -276,7 +276,7 @@ export async function POST(request: Request) {
           currentPeriodEnd: safePeriod(subscription.current_period_end),
           cancelAtPeriodEnd: Boolean(subscription.cancel_at_period_end),
         })
-      } else if (event.type === "invoice.payment_failed" || event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") {
+      } else if (event.type === "invoice.payment_failed" || event.type === "invoice.payment_action_required" || event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") {
         const invoice = object as unknown as StripeInvoice
         const subscriptionId = stripeId(invoice.subscription)
         const membershipId = await findMembership(transaction, undefined, subscriptionId ?? undefined)

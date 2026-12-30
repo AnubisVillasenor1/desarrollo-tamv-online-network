@@ -61,7 +61,7 @@ export function shouldApplyBillingEvent({
 }
 
 export function invoiceBillingStatus(currentStatus: string, eventType: string) {
-  if (eventType === "invoice.payment_failed") {
+  if (eventType === "invoice.payment_failed" || eventType === "invoice.payment_action_required") {
     if (currentStatus === "unpaid") return "unpaid"
     return ["active", "trialing", "past_due", "incomplete"].includes(currentStatus) ? "past_due" : currentStatus
   }

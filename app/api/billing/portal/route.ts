@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { membershipSubscriptions } from "@/lib/db/schema"
 import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http"
-import { getAppBaseUrl, stripePost } from "@/lib/billing/stripe"
+import { getAppBaseUrl, getStripeSecret, stripePost } from "@/lib/billing/stripe"
 import { and, desc, eq, inArray } from "drizzle-orm"
 import { z } from "zod"
 
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return apiError("Selecciona un plan válido.", 400)
 
   const appBaseUrl = getAppBaseUrl()
-  if (!appBaseUrl || !process.env.STRIPE_SECRET_KEY) {
+  if (!appBaseUrl || !getStripeSecret()) {
     return apiError("La gestión de facturación está temporalmente deshabilitada.", 503)
   }
 
