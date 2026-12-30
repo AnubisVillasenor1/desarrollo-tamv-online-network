@@ -16,7 +16,7 @@ RUN python -m pytest -q -p no:cacheprovider tests
 
 FROM base AS runtime
 RUN groupadd --gid 10001 latido \
-    && useradd --uid 10001 --gid latido --home /app --shell /usr/sbin/nologin --no-create-home latido \
+    && useradd --system --uid 10001 --gid latido --home /app --shell /usr/sbin/nologin --no-create-home latido \
     && mkdir -p /var/lib/latido-g \
     && chown -R latido:latido /var/lib/latido-g
 COPY src ./src

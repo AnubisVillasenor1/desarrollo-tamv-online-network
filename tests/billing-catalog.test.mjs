@@ -8,14 +8,14 @@ import { resolveCheckoutPlan } from "../lib/billing/plans.ts";
 const read = (path) => readFileSync(resolve(process.cwd(), path), "utf8");
 
 test("USD ladder prices are fixed and annual equals ten months", () => {
-  const expected = { plus: 1499, creator: 1999, creator_pro: 3999, enterprise: 6999, enterprise_plus: 8999 };
+  const expected = { plus: 1899, creator: 2499, creator_pro: 4999, enterprise: 8999, enterprise_plus: 12999 };
   for (const [id, cents] of Object.entries(expected)) {
     assert.equal(tierAmountUsdCents(id, "month"), cents, id);
     assert.equal(tierAmountUsdCents(id, "year"), cents * 10, id);
   }
   const custom = getTier("custom");
   assert.equal(custom.monthlyUsdCents, null);
-  assert.deepEqual([...custom.quoteRangeUsdCents], [12999, 49999]);
+  assert.deepEqual([...custom.quoteRangeUsdCents], [14999, 69999]);
 });
 
 test("only tiers whose headline capabilities exist can be sold, and the operator flag is also required", () => {
@@ -34,7 +34,7 @@ test("only tiers whose headline capabilities exist can be sold, and the operator
 test("server resolves checkout amounts; legacy MXN plans stay monthly and custom is never self-serve", () => {
   const plus = resolveCheckoutPlan("plus", "year");
   assert.equal(plus.currency, "usd");
-  assert.equal(plus.amountMinor, 14990);
+  assert.equal(plus.amountMinor, 18990);
   assert.equal(plus.interval, "year");
   assert.equal(resolveCheckoutPlan("individual", "year"), null);
   assert.equal(resolveCheckoutPlan("custom", "month"), null);

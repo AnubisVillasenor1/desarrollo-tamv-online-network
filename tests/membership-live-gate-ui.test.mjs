@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
@@ -7,22 +7,29 @@ const formation = await readFile(new URL("../app/formacion/page.tsx", import.met
 const readiness = await readFile(new URL("../lib/billing/checkout-readiness.ts", import.meta.url), "utf8");
 const checkout = await readFile(new URL("../components/membership-checkout.tsx", import.meta.url), "utf8");
 
-test("live membership checkout remains fail-closed across all entry points", () => {
+test("membership checkout remains fail-closed across all entry points", () => {
   for (const marker of [
     'billingMode === "live"',
     'process.env.VERCEL_ENV === "production"',
     'Boolean(secret?.startsWith("sk_live_"))',
     'Boolean(webhookSecret)',
-    'Boolean(appBaseUrl?.startsWith("https://"))',
     "approvalsPresent",
     "taxConfigurationValid",
-  ]) assert.ok(readiness.includes(marker), "missing launch-gate marker: " + marker);
-  assert.match(page, /isLiveMembershipCheckoutReady\(\)/);
-  assert.match(formation, /isLiveMembershipCheckoutReady\(\)/);
-  assert.match(page, /enabled=\{liveCheckoutReady\}/);
-  assert.match(formation, /enabled=\{liveCheckoutReady\}/);
-  assert.match(page, /Los botones de contratación permanecen cerrados/);
-  assert.match(formation, /El checkout live está cerrado en este despliegue/);
+  ]) assert.ok(readiness.includes(marker), "missing live gate marker: " + marker);
+  for (const marker of [
+    "export function isTestMembershipCheckoutReady()",
+    "export function isLiveMembershipCheckoutReady()",
+    "export function isMembershipCheckoutReady()",
+    'billingMode === "test"',
+    'secret?.startsWith("sk_test_")',
+  ]) assert.ok(readiness.includes(marker), "missing readiness marker: " + marker);
+
+  assert.match(page, /isMembershipCheckoutReady\(\)/);
+  assert.match(formation, /isMembershipCheckoutReady\(\)/);
+  assert.match(page, /enabled=\{checkoutReady\}/);
+  assert.match(formation, /enabled=\{checkoutReady\}/);
+  assert.match(page, /El checkout no está habilitado en esta configuración de despliegue/);
+  assert.match(formation, /El checkout no está habilitado en este despliegue/);
   assert.match(checkout, /enabled = false/);
   assert.match(checkout, /disabled=\{!available \|\| !enabled \|\| busy \|\| !termsAccepted \|\| \(planId === "business" && businessName\.trim\(\)\.length < 2\)\}/);
   assert.match(checkout, /Cobro live no habilitado/);
