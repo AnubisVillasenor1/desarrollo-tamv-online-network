@@ -33,7 +33,7 @@ The visible team is `TAMV Online Network`, slug `tamvonlinenetwork`, ID `team_Qb
 - Listing deployments for that project ID returned 403 permission denied.
 - The project-to-repository link, environment variables, active deployment, logs and production health are therefore not verified. This indicates an access/scope or resource-identification discrepancy; it does not prove the project was deleted.
 
-A temporary one-time team consent link was generated during the audit. It expires and must not be committed to documentation. An authorized team member must open the link, review permissions and approve; after that, repeat project discovery using the same connection. Do not modify production aliases, domains, secrets, environment variables or deployments until the exact project and failure cause are verified.
+A temporary one-time team consent link is generated through the Vercel connector and expires after 10 minutes. An authorized team member must open it, review permissions and approve; after that, repeat project discovery using the same connection. If the link expires or has already been used, generate a fresh request through the connector. Never commit the link to documentation. Do not modify production aliases, domains, secrets, environment variables or deployments until the exact project and failure cause are verified.
 
 Earlier records list [desarrollo-tamv-online-network.vercel.app](https://desarrollo-tamv-online-network.vercel.app/) and [desarrollo-tamv-online-network-wily.vercel.app](https://desarrollo-tamv-online-network-wily.vercel.app/). Their current health is not certified by this audit.
 
