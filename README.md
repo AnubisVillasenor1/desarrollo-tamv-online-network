@@ -92,6 +92,11 @@ Cálculo conservador (no certificado, aritmética corregida): implementación 78
 - Seguridad operacional (hardening runtime, pentest, gestión de secretos).
 - Federación distribuida/workers/colas en infraestructura real.
 
+### Finanzas / cobros (estado de implementación)
+- **Implementado en código (listo para conectar):** suscripciones/membresías vía Stripe Checkout (`/api/billing/checkout`), portal (`/api/billing/portal`), estado (`/api/billing/me`), webhook firmado (`/api/webhooks/stripe`), catálogo/precios (`lib/billing/catalog.ts`), UI en `/membresias`. Base Connect marketplace en `app/api/marketplace/connect/route.ts`.
+- **No verificado en operación real:** cobros reales, webhooks en Stripe Dashboard, Customer Portal configurado, migraciones aplicadas en DB real, smoke de pago test/live.
+- **Guía:** `docs/finance/stripe-readiness.md`. Variables en `.env.example` (sin valores).
+
 **Límite:** estimación técnica conservadora basada en evidencia de repositorio; no certificación, no auditoría externa, no garantía legal/SSAC/cumplimiento.
 
 ## Estado funcional según el registro versionado
