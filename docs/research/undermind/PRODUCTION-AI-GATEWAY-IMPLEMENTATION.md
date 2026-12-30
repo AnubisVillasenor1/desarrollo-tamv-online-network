@@ -40,10 +40,12 @@ Canonical Request + Capability Gate
         |       |---- schema + argument canonicalization
         |       |---- resource and side-effect authorization
         |       |---- sandbox + egress controls
+        |       |---- durable authorization-intent commit (BookPI / MSR)
+        |       |       |---- if commit is not confirmed: deny / fail closed
+        |       |---- sandbox + constrained egress
         |       |---- idempotent execution + recovery
+        |       |---- durable result commit (BookPI / MSR)
         v
-BookPI / MSR durable evidence commit
-        |
 Response + receipt + usage/cost event
         |
 Reconciliation, metrics and alerts
