@@ -278,9 +278,9 @@ pnpm install --frozen-lockfile
 ```
 
 ### Variables de entorno
+Copia la plantilla y completa los valores locales necesarios. No guardes secretos en Git.
 ```bash
 cp .env.example .env.local
-> Configura valores locales. No commits con secretos.
 pnpm env:check
 ```
 
