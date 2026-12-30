@@ -82,6 +82,7 @@ Cálculo conservador (no certificado, aritmética corregida): implementación 78
 - `npm run -s typecheck`: OK (observado en esta sesión).
 - Gates observados: `security:secrets` OK, `isabella:drift` OK.
 - Isabella Cero local: tests 12/12 PASS; endpoint `/api/isabella-cero` fail-closed (contrato OpenAPI + allowlist de tests actualizados).
+- Isabella chat: fallback local explícito a corpus cuando no hay inferencia externa configurada (`mode: local-fallback`, no generativo; fail-closed si falta corpus/body válido).
 - Isabella local existente: `/api/isabella/eval` fail-closed cuando falta corpus (cambio previo en historial).
 
 ### No verificado / bloquea producción (requiere acción externa)
