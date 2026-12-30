@@ -41,7 +41,7 @@ export const TIERS: readonly Tier[] = [
   {
     id: "plus", name: "TAMV Plus",
     audience: { es: "Usuarios avanzados y miembros activos", en: "Advanced users and active members" },
-    monthlyUsdCents: 1499, yearlyUsdCents: yearly(1499),
+    monthlyUsdCents: 1899, yearlyUsdCents: 18990,
     capabilities: [
       cap("course", "Curso práctico de perfil, portafolio y pitch (5 módulos)", "Practical profile, portfolio and pitch course (5 modules)", "available", true),
       cap("collab_route", "Ruta para postular a colaboración en proyectos TAMV, sujeta a revisión", "Route to apply for TAMV project collaboration, subject to review", "available", true),
@@ -55,7 +55,7 @@ export const TIERS: readonly Tier[] = [
   {
     id: "creator", name: "TAMV Creator",
     audience: { es: "Creadores emergentes y artistas", en: "Emerging creators and artists" },
-    monthlyUsdCents: 1999, yearlyUsdCents: yearly(1999),
+    monthlyUsdCents: 2499, yearlyUsdCents: yearly(2499),
     capabilities: [
       cap("direct_monetization", "Venta directa de obras originales con reparto 75 % creador sobre el neto", "Direct sale of original works with a 75% creator share of net", "planned", true),
       cap("tips", "Propinas", "Tips", "planned"),
@@ -66,7 +66,7 @@ export const TIERS: readonly Tier[] = [
   {
     id: "creator_pro", name: "TAMV Creator Pro",
     audience: { es: "Creadores profesionales y educadores", en: "Professional creators and educators" },
-    monthlyUsdCents: 3999, yearlyUsdCents: yearly(3999),
+    monthlyUsdCents: 4999, yearlyUsdCents: yearly(4999),
     capabilities: [
       cap("direct_monetization", "Todo Creator", "Everything in Creator", "planned", true),
       cap("creator_ai", "Herramientas de IA para creadores", "AI tools for creators", "planned", true),
@@ -78,7 +78,7 @@ export const TIERS: readonly Tier[] = [
   {
     id: "enterprise", name: "TAMV Enterprise",
     audience: { es: "PyMEs, estudios y marcas", en: "SMBs, studios and brands" },
-    monthlyUsdCents: 6999, yearlyUsdCents: yearly(6999),
+    monthlyUsdCents: 8999, yearlyUsdCents: yearly(8999),
     capabilities: [
       cap("subaccounts_5", "Hasta 5 subcuentas con roles", "Up to 5 sub-accounts with roles", "planned", true),
       cap("storefront", "Escaparates comerciales integrados", "Integrated storefronts", "planned"),
@@ -89,7 +89,7 @@ export const TIERS: readonly Tier[] = [
   {
     id: "enterprise_plus", name: "TAMV Enterprise Plus",
     audience: { es: "Organizaciones y comunidades grandes", en: "Large organizations and communities" },
-    monthlyUsdCents: 8999, yearlyUsdCents: yearly(8999),
+    monthlyUsdCents: 12999, yearlyUsdCents: yearly(12999),
     capabilities: [
       cap("subaccounts_15", "Hasta 15 subcuentas con roles", "Up to 15 sub-accounts with roles", "planned", true),
       cap("automation", "Automatización de flujos", "Workflow automation", "planned"),
@@ -101,7 +101,7 @@ export const TIERS: readonly Tier[] = [
   {
     id: "custom", name: "TAMV Custom / Federación",
     audience: { es: "Operadores de nodos, instituciones y corporativos", en: "Node operators, institutions and corporates" },
-    monthlyUsdCents: null, yearlyUsdCents: null, quoteRangeUsdCents: [12999, 49999],
+    monthlyUsdCents: null, yearlyUsdCents: null, quoteRangeUsdCents: [14999, 69999],
     capabilities: [
       cap("dedicated_federation", "Infraestructura federada dedicada", "Dedicated federated infrastructure", "planned", true),
       cap("api_extended", "Límites de API ampliados", "Extended API limits", "planned"),
