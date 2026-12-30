@@ -9,7 +9,8 @@ import { accountPolicyConsents } from "@/lib/db/schema";
 import { classifyTamvIntent } from "@/lib/tamv-intent-classifier";
 import { POST as adjudicateMuoTamv } from "@/app/api/v1/governance/muo-tamv/route";
 import { POST as enqueueFederatedIsabellaChat } from "@/app/api/v1/federation/isabella/chat/route";
-import { handleIsabellaRequest } from "@/lib/isabella/api";
+import { answerQuestion } from "@/lib/isabella/answer";
+import { handleIsabellaRequest, loadCorpus } from "@/lib/isabella/api";
 import { isGatewayModelId } from "@/lib/isabella/model/config";
 import { apiError, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
@@ -69,6 +70,31 @@ async function postChat(request: Request, requestId: string, started: number) {
   }
 
   if (!externalInferenceConfigured(process.env)) {
+    // Fallback local explícito: mantiene Isabella utilizable sin gateway externo.
+    const localCorpus = loadCorpus();
+    if (localCorpus) {
+      try {
+        const raw = await readJsonBody(request.clone(), 32_768);
+        const parsedLocal = chatSchema.safeParse(raw);
+        if (parsedLocal.success) {
+          const local = answerQuestion(localCorpus, parsedLocal.data.message);
+          return Response.json(
+            {
+              success: true,
+              requestId,
+              mode: "local-fallback",
+              evidenceLevel: "local-corpus",
+              message: local.answer,
+              sources: local.sources,
+              notice: "Inferencia externa no configurada; respuesta local basada en corpus (no generativa).",
+            },
+            { status: 200, headers: { "Cache-Control": "no-store, max-age=0", "X-Content-Type-Options": "nosniff" } },
+          );
+        }
+      } catch {
+        // cae a 503 explícito
+      }
+    }
     return Response.json(
       { success: false, error: "MODEL_NOT_CONFIGURED", code: "MODEL_NOT_CONFIGURED",
         message: "La inferencia externa de Isabella no está configurada; no se simula una respuesta.", requestId },
