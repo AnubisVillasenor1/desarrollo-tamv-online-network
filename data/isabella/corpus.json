@@ -1335,8 +1335,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "ec0a298cabc7576cba9683863736a2977a3b998c1f761e794aeafcddb1d6d35e",
-      "byteLength": 42050,
+      "sha256": "3841aea1c69c6a23abcaa5db6f9be083f09e497f33b8942aaa0330349d9910b9",
+      "byteLength": 42086,
       "tags": [
         "institucional",
         "vision",
@@ -29164,13 +29164,13 @@
       "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 3,
-      "text": "### Variables de entorno\n```bash\ncp .env.example .env.local\n> Configura valores locales. No commits con secretos.\npnpm env:check\n```",
+      "text": "### Variables de entorno\nCopia la plantilla y completa los valores locales necesarios. No guardes secretos en Git.\n```bash\ncp .env.example .env.local\npnpm env:check\n```",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "24ffc9d45e0bde4f8ae4a8cc8ff2b6e67bc31ace1418ae04cd6ad2f080d86f51",
+      "sha256": "e08b008af175fbb6c582c061d20de5f7bfe68649bab54af424bc33d1666fcea4",
       "verified": true
     },
     {
