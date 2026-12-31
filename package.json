@@ -175,7 +175,6 @@
     "drizzle-orm": "^0.45.4",
     "jose": "6.3.1",
     "lucide-react": "^1.96.0",
-    "mem0ai": "^3.3.1",
     "mermaid": "^13.0.0",
     "mongodb": "^8.0.0",
     "next": "16.5.3",
