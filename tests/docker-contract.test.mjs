@@ -36,7 +36,6 @@ test("LATIDO-G image is multi-stage, non-root, read-only friendly and self-check
   assert.match(latidoDockerfile, /^FROM base AS runtime$/m);
   assert.match(latidoDockerfile, /^USER latido$/m);
   assert.match(latidoDockerfile, /^HEALTHCHECK /m);
-  assert.match(latidoDockerfile, /--system --uid 10001/);
   assert.match(latidoDockerfile, /CMD \["python", "-m", "latido_g\.http_api"\]/);
   assert.doesNotMatch(latidoDockerfile, /ENV\s+.*LATIDO_G_TOKEN/);
   assert.ok(latidoIgnore.split("\n").includes(".env"));
@@ -91,4 +90,18 @@ test("runtime image ships the docs that the app reads from disk and starts Next 
 test("compose documents that the Postgres password must be URL-safe", () => {
   assert.match(compose, /openssl rand -hex/);
   assert.match(compose, /sin \/ # \? @ : % ni espacios/);
+});
+
+test("LATIDO-G provisions the runtime user as a system account without creating a home", () => {
+  const runtimeStage = latidoDockerfile.slice(latidoDockerfile.indexOf("FROM base AS runtime\n"));
+  const useradd = runtimeStage.match(/\buseradd ([^\r\n\\]+)\blatido\s*\\/);
+  assert.ok(useradd, "the runtime stage must provision the latido account");
+  const options = useradd[1].trim().split(/\s+/);
+  assert.ok(options.includes("--system"));
+  assert.ok(options.includes("--no-create-home"));
+  for (const [flag, value] of [["--uid", "10001"], ["--gid", "latido"]]) {
+    const index = options.indexOf(flag);
+    assert.ok(index >= 0, `missing ${flag}`);
+    assert.equal(options[index + 1], value);
+  }
 });
