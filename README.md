@@ -36,12 +36,14 @@
 
 ## Estado técnico y límites (corte local 2026-12-31)
 
-**Alcance:** verificación local de código/contratos/tests/gates en la rama de trabajo. No se auditó despliegue vivo, DB productiva, secretos reales, proveedores externos ni operación en producción.
+**Alcance:** resumen documental del repositorio en la rama de trabajo; las cifras de pruebas de cortes anteriores son evidencia histórica y no sustituyen CI del HEAD actual. No se auditó despliegue vivo, DB productiva, secretos reales, proveedores externos ni operación en producción.
+
+**Corte de integración de investigación (2026-12-31):** PR [#126](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/126), HEAD `5582cf1552f6d979a20efb96bf6743c50b1a2ab7`, continúa abierto. El estado consultado de CI reporta `RWX: ci.yml` en `failure` y Vercel en `failure`. No se declara build ni despliegue actual satisfactorio; consultar el PR y sus checks para el estado más reciente.
 
 | Dimensión | Evidencia observada | Lectura conservadora |
 |---|---|---|
 | Implementación en código | Monorepo Next.js/TS/PG con rutas UI/API, Isabella, MSR/BookPI, foro/comunidad, billing, scripts/tests/docs. `pnpm typecheck` OK. | Alta en código; sin certificar operación |
-| Calidad local | `pnpm test` ejecutado: 2384 pruebas pasan, 0 fallan y 4 omitidas (2388 totales); los módulos nuevos añaden 24 pruebas propias en verde. Gates `env:check`, `security:secrets` e `isabella:drift` OK; `pnpm typecheck` y `pnpm build` OK. Suite Python del gateway: 74/74. | Verde en local; faltan pruebas de integración con servicios reales y smoke post-deploy |
+| Calidad local (evidencia histórica) | Un corte local previo reportó `pnpm test`: 2384 pasan, 0 fallan y 4 omitidas (2388 totales); también se reportaron `pnpm typecheck`, `pnpm build`, gates de entorno/secretos/drift y suite Python 74/74. Estos resultados no corresponden necesariamente al HEAD actual y deben reproducirse en CI/local antes de usarse como release gate. | Evidencia histórica; el CI del HEAD documentado arriba falla y requiere diagnóstico |
 | Operación/configuración real | Requiere DB real+migraciones aplicadas (incluida `0072`), secretos/proveedores, workers/colas/observabilidad/backups según capacidad. | No verificada end-to-end |
 | Despliegue productivo verificado | Sin evidencia de deploy activo con smoke post-deploy, rollback, monitoreo o SLO verificados en este corte. El gateway nativo no está incluido en `vercel.json`. | No verificado |
 
@@ -278,6 +280,24 @@ Límites:
 - `services/isabella/` es vendoreado con reglas de drift; no modificar sin decisión explícita.
 - Hallazgos de seguridad externos (Dependabot/CodeQL/config GitHub/Vercel) requieren verificación y remediación según evidencia.
 - No se declara “seguridad completa”, “cero deuda” ni “cumplimiento certificado”.
+
+## Investigación científica y migración Undermind
+
+La investigación se conserva como **fuente documental versionada**, separada de la implementación ejecutable. La carpeta de origen [`investigacion-integral` en Undermind](https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F) contiene siete subcarpetas, 20 búsquedas profundas, 260 referencias en la raíz, 200 registros bibliográficos en el corpus de Isabella y un archivo fuente de 158 elementos. Son conteos del snapshot de origen; no equivalen a obras únicas, PDFs migrados ni conocimiento cargado en runtime.
+
+- **Índice de migración curada:** [`docs/research/undermind/investigacion-integral/README.md`](docs/research/undermind/investigacion-integral/README.md).
+- **Mapa de implementación:** [`MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md`](docs/research/undermind/investigacion-integral/MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md).
+- **Mapa maestro de evidencia:** [`MAPA-MAESTRO-EVIDENCIA.md`](docs/research/undermind/investigacion-integral/MAPA-MAESTRO-EVIDENCIA.md).
+- **Contrato Undermind–GitHub–Isabella:** [`PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md`](docs/research/undermind/investigacion-integral/PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md).
+- **Corpus de Isabella:** [`CORPUS-ISABELLA-200-READINESS.md`](docs/research/undermind/investigacion-integral/CORPUS-ISABELLA-200-READINESS.md); el snapshot de origen registra 0/200 textos completos verificados como ingeridos en runtime. No presentar el catálogo como modelo entrenado.
+- **20 informes de búsqueda profunda:** [directorio de informes](docs/research/undermind/investigacion-integral/deep-searches/).
+- **Referencias bibliográficas:** [`REFERENCES-CATALOG.json`](docs/research/undermind/investigacion-integral/REFERENCES-CATALOG.json), catálogo compacto de 260 registros; no contiene PDFs ni abstracts completos.
+- **Inventario de archivo fuente:** [`SOURCE-ARCHIVE-INVENTORY.json`](docs/research/undermind/investigacion-integral/SOURCE-ARCHIVE-INVENTORY.json), metadatos de 158 elementos; no confirma la exportación de sus bytes.
+- **Manifiesto y verificación:** [`MIGRATION-MANIFEST.json`](docs/research/undermind/investigacion-integral/MIGRATION-MANIFEST.json); ejecutar `pnpm research:undermind:migration:check` para comprobar rutas, procedencia, hashes y conteos.
+
+**Estado:** migración curada parcial, no exportación íntegra del workspace. Los binarios/PDF, el contenido completo del archivo fuente, deduplicación de obras, licencias, privacidad y credenciales requieren revisión por elemento. La integridad SHA-256 verifica igualdad con el cuerpo de origen capturado, no la veracidad de la investigación ni los derechos de redistribución. No se promueve una propuesta de investigación a funcionalidad implementada sin integración y pruebas propias.
+
+**Flujo de incorporación de nuevas fuentes:** registrar procedencia y hash; normalizar y deduplicar; preservar citas y licencias; revisar privacidad/secretos; clasificar cada afirmación como documentada/especificada/implementada/probada/desplegada; vincular evidencia con módulo, prueba y estado operativo. No sobrescribir la fuente original al unificar corpus.
 
 ## Documentación canónica
 
