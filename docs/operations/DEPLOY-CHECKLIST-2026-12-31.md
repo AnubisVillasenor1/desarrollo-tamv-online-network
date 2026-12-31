@@ -1,0 +1,37 @@
+﻿# Checklist operativo para despliegue (2026-12-31, verificado por código)
+
+Estado: **observado en repo local / `anubis/main`**. No afirma despliegue productivo, DB migrada, Stripe live, ni cumplimiento legal.
+
+## Bloqueadores externos (no resolubles solo con código)
+- [ ] Confirmar proyecto/rama Vercel que debe desplegar y redeploy/merge de `anubis/main`.
+- [ ] Configurar envs Vercel/servidor: `DATABASE_URL` (migraciones), Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_SITE_URL`), flags de checkout según entorno.
+- [ ] Aplicar migraciones pendientes en DB real (incluye `0071_governance_action_receipts.sql`).
+- [ ] Configurar webhook Stripe en Dashboard y Customer Portal.
+- [ ] Rotar secretos expuestos previamente en chat (no reutilizar).
+
+## Isabella (estado por código)
+- [x] `/api/isabella/ask` responde con corpus local (sin modelo externo, sin DB obligatoria para respuesta base). Probado por contrato/código.
+- [x] `/api/assistant` usa AI SDK + gateway; requiere inferencia externa configurada.
+- [x] `IsabellaConversationalChat` tiene fallback a `/api/isabella/ask` cuando falla el stream externo.
+- [x] `/api/isabella/chat` tiene fallback local cuando inferencia externa no está configurada; la ruta completa autenticada/MUO sigue dependiente de env/política/DB.
+- [ ] Verificar en despliegue real: `/isabella` renderiza, ask responde, chat autenticado responde según env.
+
+## Comunidad / foro
+- [x] Foro: temas, respuestas, búsqueda/filtro, reportes/moderación, adjuntos (código + migraciones en repo).
+- [x] Comunidad: directorio/grupos/chats (código + migraciones).
+- [x] Exportación de datos de cuenta (JSON) en `/api/account/export` (auth + same-origin + rate limit).
+- [x] Eliminación de cuenta en `/api/account/delete` (desactivada por defecto por flag; anonimiza/borrado según política).
+- [ ] Probar flujo real en navegador con DB migrada (crear tema, responder, reportar, moderar, exportar, borrar cuenta).
+
+## Gobernanza
+- [x] Contrato de acción, recibos TOIP/HAAL, ledger y store idempotente en DB (código).
+- [x] `billing/checkout` y `billing/portal` cableados con gate fail-closed + recibo.
+- [ ] Cablear rutas de efecto restantes: `webhooks/stripe` reconciliación, `account/erasure`/admin/takedowns acciones sensibles, social relay, v1 acciones sensibles.
+- [ ] Aplicar `0071` en DB y validar idempotencia/effect_unknown en entorno real.
+
+## Seguridad/calidad
+- [x] `pnpm typecheck` OK (local).
+- [x] `pnpm isabella:drift` OK (local).
+- [x] `pnpm security:secrets` OK (local).
+- [ ] Remediar 3 vulnerabilidades Dependabot reportadas en GitHub.
+- [ ] Smoke E2E post-deploy (login, foro, isabella ask, billing test/portal según env).
