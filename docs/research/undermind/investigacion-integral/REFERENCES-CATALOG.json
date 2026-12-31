@@ -6,12 +6,12 @@
     "path": "/investigacion-integral/ (reference catalog exported via Undermind inspect_folders)",
     "exportMethod": "inspect_folders(detail_level=compact)",
     "capturedAt": "2026-12-31",
-    "contentSha256": "f64a6f3363688f7e4f0693dc958a31838f0c59a0251abf942ad72a91d6db0936"
+    "contentSha256": "f4d0a0175c639dd9f3e84f320ebe2e68555828cb1a7d226a87c72c7a2684c67a"
   },
   "scope": {
     "folder": "/investigacion-integral/",
     "reportedReferenceCount": 260,
-    "exportedReferenceRecords": 258,
+    "exportedReferenceRecords": 260,
     "uniqueWorksVerified": false,
     "doiMetadataIncluded": false,
     "abstractsIncluded": false,
@@ -247,6 +247,14 @@
       "title": "Decentralized autonomous organization design for the commons and the common good",
       "year": 2023,
       "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Tru00",
+      "title": "Online Social Networks and Media",
+      "year": null,
+      "fullTextAvailable": false,
       "sourceFolder": "/investigacion-integral/",
       "sourceOffset": 0
     },
@@ -534,6 +542,14 @@
       "citeKey": "Rot24",
       "title": "Securing Federated Platforms",
       "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Ros21",
+      "title": "SHARED NETWORKS: THE PATHS OF LATIN-CENTRIC INDIGENOUS NETWORKS TO A PLURIVERSAL INTERNET",
+      "year": 2021,
       "fullTextAvailable": true,
       "sourceFolder": "/investigacion-integral/",
       "sourceOffset": 50
