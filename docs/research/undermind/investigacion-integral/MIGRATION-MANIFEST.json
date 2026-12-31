@@ -135,7 +135,7 @@
     },
     {
       "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV Encyclopedia Architecture and Evidence Publishing",
-      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-06-tamv-encyclopedia-architecture-and-evidence-publishing.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/tamv-encyclopedia-architecture-and-evidence-publishing.md",
       "category": "deep-search-report",
       "sourceContentSha256": "6ad8a0b003249fe4de2b292e8812605925fdda2d6ded8822a376288aa08338ac",
       "status": "migrated_curated",
@@ -144,7 +144,7 @@
     },
     {
       "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV Verifiable Governance and Reproducible Digital Twins",
-      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-07-tamv-verifiable-governance-and-reproducible-digital-twins.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/tamv-verifiable-governance-and-reproducible-digital-twins.md",
       "category": "deep-search-report",
       "sourceContentSha256": "57c40b68d5967d1b77314bc2c7e8eeb788a5f84cb1dd4e7c8e14e1b226c635a6",
       "status": "migrated_curated",
@@ -153,7 +153,7 @@
     },
     {
       "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV Open Knowledge Multi-Universe Architecture",
-      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-08-tamv-open-knowledge-multi-universe-architecture.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/tamv-open-knowledge-multi-universe-architecture.md",
       "category": "deep-search-report",
       "sourceContentSha256": "4527dfcd030d2c40b43e2c879e73ef4ee9ec7cf599f13ea098516e964f9f09ba",
       "status": "migrated_curated",
@@ -162,7 +162,7 @@
     },
     {
       "sourcePath": "/investigacion-integral/investigacion-abierta/Enciclopedia TAMV — trazabilidad académica y consolidación",
-      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-09-enciclopedia-tamv-trazabilidad-academica-y-consolidacion.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/enciclopedia-tamv-trazabilidad-academica-y-consolidacion.md",
       "category": "deep-search-report",
       "sourceContentSha256": "23af368863ba7015131a6b2e020690b2004bbde76a535acb5cc0316954f8c349",
       "status": "migrated_curated",
@@ -171,7 +171,7 @@
     },
     {
       "sourcePath": "/investigacion-integral/blockchain-evolution/Blockchain interoperability, governance, auditability and recovery",
-      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-10-blockchain-interoperability-governance-auditability-and-recovery.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/blockchain-interoperability-governance-auditability-and-recovery.md",
       "category": "deep-search-report",
       "sourceContentSha256": "cae5907cd263dae3ff9f89f2eae543ff28f306624a007368adf7f0eddb4c1bba",
       "status": "migrated_curated",
@@ -180,7 +180,7 @@
     },
     {
       "sourcePath": "/investigacion-integral/blockchain-evolution/Zero knowledge, privacy and post-quantum blockchain prototypes",
-      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-11-zero-knowledge-privacy-and-post-quantum-blockchain-prototypes.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/zero-knowledge-privacy-and-post-quantum-blockchain-prototypes.md",
       "category": "deep-search-report",
       "sourceContentSha256": "f00eedfedb5249a53764cf4943b766fce606ad66194a714ea3ef024043af370b",
       "status": "migrated_curated",
@@ -189,7 +189,7 @@
     },
     {
       "sourcePath": "/investigacion-integral/blockchain-evolution/Blockchain architecture and scalability prototypes 2022–2026",
-      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-12-blockchain-architecture-and-scalability-prototypes-2022-2026.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/blockchain-architecture-and-scalability-prototypes-2022-2026.md",
       "category": "deep-search-report",
       "sourceContentSha256": "7999c811d108ce8b554b48c455e0da5415c07998bd7236195cb13964cadc51a7",
       "status": "migrated_curated",
@@ -198,7 +198,7 @@
     },
     {
       "sourcePath": "/investigacion-integral/federacion/Open-source security assessment and verifiable software provenance",
-      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-13-open-source-security-assessment-and-verifiable-software-provenance.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/open-source-security-assessment-and-verifiable-software-provenance.md",
       "category": "deep-search-report",
       "sourceContentSha256": "6cbdb5dcf2b808fd014275bd9a6b630ce63ff44bb111820a5253b797665c4635",
       "status": "migrated_curated",
@@ -207,7 +207,7 @@
     },
     {
       "sourcePath": "/investigacion-integral/investigacion-abierta/Accessible multimedia web experience and visual storytelling",
-      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-14-accessible-multimedia-web-experience-and-visual-storytelling.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/accessible-multimedia-web-experience-and-visual-storytelling.md",
       "category": "deep-search-report",
       "sourceContentSha256": "516798034e6065a98b9a961a22d086edd0cba95e25bc9999eef924e32e1ddab1",
       "status": "migrated_curated",
@@ -216,7 +216,7 @@
     },
     {
       "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV web research evidence and source citations",
-      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-15-tamv-web-research-evidence-and-source-citations.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/tamv-web-research-evidence-and-source-citations.md",
       "category": "deep-search-report",
       "sourceContentSha256": "90f691389356a0111676a87ba849dfd0d6d3098dea26d05f1b1757db98a5b2a9",
       "status": "migrated_curated",
