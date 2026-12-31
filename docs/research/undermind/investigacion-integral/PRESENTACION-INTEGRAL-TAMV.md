@@ -2,7 +2,7 @@
 Source: Undermind workspace 35383148-1cf7-4662-8e78-a2ce27051a53
 Source path: /investigacion-integral/Presentación integral de TAMV Online Network
 Migration status: source document export; research/documentation only; implementation not implied.
-Source body SHA-256: 6d37ee52498395c63d22910e57e1132807195aebdeb31085baf746acf7e8b507
+Source body SHA-256: c9b71e9f065d4e16d6f71ade0dc51975fd2142d1f1b916aeccf016080f741753
 Rights status: review required before redistribution or reuse of third-party material.
 -->
 
