@@ -283,7 +283,7 @@ Límites:
 
 ## Investigación científica y migración Undermind
 
-La investigación se conserva como **fuente documental versionada**, separada de la implementación ejecutable. La carpeta de origen [`investigacion-integral` en Undermind](https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F) contiene siete subcarpetas, 20 búsquedas profundas, 260 referencias en la raíz, 200 registros bibliográficos en el corpus de Isabella y un archivo fuente de 158 elementos. Son conteos del snapshot de origen; no equivalen a obras únicas, PDFs migrados ni conocimiento cargado en runtime.
+La investigación se conserva como **fuente documental versionada**, separada de la implementación ejecutable. La carpeta de origen [`investigacion-integral` en Undermind](https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F) contiene siete subcarpetas, 20 búsquedas profundas, 260 referencias en la raíz, 200 registros bibliográficos en el corpus de Isabella, 35 referencias temáticas adicionales y un archivo fuente de 158 elementos. Son conteos del snapshot de origen; no equivalen a obras únicas, PDFs migrados ni conocimiento cargado en runtime.
 
 - **Índice de migración curada:** [`docs/research/undermind/investigacion-integral/README.md`](docs/research/undermind/investigacion-integral/README.md).
 - **Mapa de implementación:** [`MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md`](docs/research/undermind/investigacion-integral/MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md).
@@ -291,7 +291,8 @@ La investigación se conserva como **fuente documental versionada**, separada de
 - **Contrato Undermind–GitHub–Isabella:** [`PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md`](docs/research/undermind/investigacion-integral/PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md).
 - **Corpus de Isabella:** [`CORPUS-ISABELLA-200-READINESS.md`](docs/research/undermind/investigacion-integral/CORPUS-ISABELLA-200-READINESS.md); el snapshot de origen registra 0/200 textos completos verificados como ingeridos en runtime. No presentar el catálogo como modelo entrenado.
 - **20 informes de búsqueda profunda:** [directorio de informes](docs/research/undermind/investigacion-integral/deep-searches/).
-- **Referencias bibliográficas:** [`REFERENCES-CATALOG.json`](docs/research/undermind/investigacion-integral/REFERENCES-CATALOG.json), catálogo compacto de 260 registros; no contiene PDFs ni abstracts completos.
+- **Referencias bibliográficas:** [`REFERENCES-CATALOG.json`](docs/research/undermind/investigacion-integral/REFERENCES-CATALOG.json), catálogo compacto de 260 registros, y [`REFERENCES-SUPPLEMENTAL-CATALOG.json`](docs/research/undermind/investigacion-integral/REFERENCES-SUPPLEMENTAL-CATALOG.json), con 235 registros adicionales del corpus de Isabella y carpetas temáticas; ninguno contiene PDFs ni abstracts completos.
+- **Presentación integral y hoja de ruta científica:** [`PRESENTACION-INTEGRAL-TAMV.md`](docs/research/undermind/investigacion-integral/PRESENTACION-INTEGRAL-TAMV.md) y [`TAMV-LITERATURE-ROADMAP-V1.md`](docs/research/undermind/investigacion-integral/TAMV-LITERATURE-ROADMAP-V1.md).
 - **Inventario de archivo fuente:** [`SOURCE-ARCHIVE-INVENTORY.json`](docs/research/undermind/investigacion-integral/SOURCE-ARCHIVE-INVENTORY.json), metadatos de 158 elementos; no confirma la exportación de sus bytes.
 - **Manifiesto y verificación:** [`MIGRATION-MANIFEST.json`](docs/research/undermind/investigacion-integral/MIGRATION-MANIFEST.json); ejecutar `pnpm research:undermind:migration:check` para comprobar rutas, procedencia, hashes y conteos.
 
