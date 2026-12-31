@@ -24,7 +24,7 @@ test("PostgreSQL BookPI adapter uses parameterized, append-only insert", async (
   };
   const store = new PostgresBookpiEvidenceStore(pool);
   assert.equal(await store.putIfAbsent(record), "inserted");
-  assert.match(calls[0].sql, /ON CONFLICT \\(id\\) DO NOTHING/);
+  assert.ok(calls[0].sql.includes("ON CONFLICT (id) DO NOTHING"));
   assert.deepEqual(calls[0].values, [record.id, JSON.stringify(record), record.digest]);
   assert.ok(!calls[0].sql.includes(record.id));
 });
