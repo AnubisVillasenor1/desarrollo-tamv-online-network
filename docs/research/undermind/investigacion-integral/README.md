@@ -43,6 +43,8 @@ The 20 completed Undermind deep-search reports have been migrated as dated resea
 - [Federated interoperability, identity and API contracts](./deep-searches/undermind-search-18-interoperabilidad-federada-identidad-y-contratos-de-api.md)
 - [Community platform governance and Latin American digital sovereignty](./deep-searches/undermind-search-16-gobernanza-de-plataformas-comunitarias-y-soberania-digital-latinoamericana.md)
 
+- [Reference metadata catalog](./REFERENCES-CATALOG.json): 260 cite-keyed records with title, year and Undermind full-text-availability flag; no abstracts or PDF contents are copied. The validator checks its record count and canonical SHA-256.
+
 ## Integrity and provenance
 
 The machine-readable [migration manifest](./MIGRATION-MANIFEST.json) records each source path and the SHA-256 of the original source body. Run `pnpm research:undermind:migration:check` to validate provenance headers and hashes. The hash confirms content integrity against the captured source body; it does not verify the truth of claims, the source's authorship, or legal rights.
