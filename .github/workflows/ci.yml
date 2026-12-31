@@ -49,7 +49,12 @@ jobs:
           doctor_status=$?
           set -e
           if [ -s /tmp/vercel-doctor-report.md ]; then
-            cat /tmp/vercel-doctor-report.md >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo "### Vercel Doctor diagnostic"
+              echo
+              echo "Exit code: $doctor_status"
+              echo "The full Markdown report is uploaded as a workflow artifact; it is intentionally not copied into the job summary to keep the summary below GitHub's 1 MiB limit."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ "$doctor_status" -ne 0 ]; then
             {
