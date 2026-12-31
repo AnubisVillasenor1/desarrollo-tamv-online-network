@@ -30,7 +30,7 @@ export class PostgresBookpiEvidenceStore implements BookpiEvidenceStore {
       typeof recordDigest !== "string" ||
       recordDigest !== row.digest
     ) {
-      return { ...(record as Record<string, unknown>), digest: "" } as BookpiEvidenceRecord;
+      return Object.assign({}, record, { digest: "" }) as BookpiEvidenceRecord;
     }
     return record as BookpiEvidenceRecord;
   }
