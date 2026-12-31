@@ -53,6 +53,8 @@ The machine-readable [migration manifest](./MIGRATION-MANIFEST.json) records eac
 
 The source workspace reported seven subfolders, 20 deep searches, 158 items in `archivos-tamv-fuente`, 260 reference records at the root research folder, and 200 bibliographic records in Isabella's corpus folder. These counts describe the source snapshot; they are not counts of unique works, reviewed licenses, imported PDFs, or production-ingested documents.
 
+- [Source archive inventory](./SOURCE-ARCHIVE-INVENTORY.json): all 158 items in `archivos-tamv-fuente`, with source paths, categories and Undermind timestamps. This inventories metadata only; original file bytes remain unexported pending screening.
+
 ## Deliberately not copied yet
 
 - The remaining raw source archive, including code snapshots, test logs, bibliographic export fragments and possible duplicates.
