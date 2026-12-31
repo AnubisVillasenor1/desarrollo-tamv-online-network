@@ -36,12 +36,14 @@
 
 ## Estado técnico y límites (corte local 2026-12-31)
 
-**Alcance:** verificación local de código/contratos/tests/gates en la rama de trabajo. No se auditó despliegue vivo, DB productiva, secretos reales, proveedores externos ni operación en producción.
+**Alcance:** resumen documental del repositorio en la rama de trabajo; las cifras de pruebas de cortes anteriores son evidencia histórica y no sustituyen CI del HEAD actual. No se auditó despliegue vivo, DB productiva, secretos reales, proveedores externos ni operación en producción.
+
+**Corte de integración de investigación (2026-12-31; último ciclo inspeccionado en `856b2c4e86486689a5d2d0a815ef4fb3abe3d60a`):** los dos gates nuevos de migración y sus pruebas pasaron. La instalación general de dependencias falló con `ERR_PNPM_IGNORED_BUILDS`, por lo que el resto de pruebas y el build se omitieron en ese ciclo. Quarantine Guard requiere revisión independiente para el cambio del validador. Vercel rechazó el deployment por el límite diario Hobby (`api-deployments-free-per-day`), no por un error de compilación confirmado. El HEAD posterior debe volver a evaluarse; no se declara build ni despliegue productivo satisfactorio.
 
 | Dimensión | Evidencia observada | Lectura conservadora |
 |---|---|---|
 | Implementación en código | Monorepo Next.js/TS/PG con rutas UI/API, Isabella, MSR/BookPI, foro/comunidad, billing, scripts/tests/docs. `pnpm typecheck` OK. | Alta en código; sin certificar operación |
-| Calidad local | `pnpm test` ejecutado: 2384 pruebas pasan, 0 fallan y 4 omitidas (2388 totales); los módulos nuevos añaden 24 pruebas propias en verde. Gates `env:check`, `security:secrets` e `isabella:drift` OK; `pnpm typecheck` y `pnpm build` OK. Suite Python del gateway: 74/74. | Verde en local; faltan pruebas de integración con servicios reales y smoke post-deploy |
+| Calidad local (evidencia histórica) | Un corte local previo reportó `pnpm test`: 2384 pasan, 0 fallan y 4 omitidas (2388 totales); también se reportaron `pnpm typecheck`, `pnpm build`, gates de entorno/secretos/drift y suite Python 74/74. Estos resultados no corresponden necesariamente al HEAD actual y deben reproducirse en CI/local antes de usarse como release gate. | Evidencia histórica; el CI del HEAD documentado arriba falla y requiere diagnóstico |
 | Operación/configuración real | Requiere DB real+migraciones aplicadas (incluida `0072`), secretos/proveedores, workers/colas/observabilidad/backups según capacidad. | No verificada end-to-end |
 | Despliegue productivo verificado | Sin evidencia de deploy activo con smoke post-deploy, rollback, monitoreo o SLO verificados en este corte. El gateway nativo no está incluido en `vercel.json`. | No verificado |
 
@@ -278,6 +280,26 @@ Límites:
 - `services/isabella/` es vendoreado con reglas de drift; no modificar sin decisión explícita.
 - Hallazgos de seguridad externos (Dependabot/CodeQL/config GitHub/Vercel) requieren verificación y remediación según evidencia.
 - No se declara “seguridad completa”, “cero deuda” ni “cumplimiento certificado”.
+
+## Investigación científica y migración Undermind
+
+La investigación se conserva como **fuente documental versionada**, separada de la implementación ejecutable. La carpeta de origen [`investigacion-integral` en Undermind](https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F) contiene siete subcarpetas, 20 búsquedas profundas, 260 referencias en la raíz, 200 registros bibliográficos en el corpus de Isabella, 35 referencias temáticas adicionales y un archivo fuente de 158 elementos. Son conteos del snapshot de origen; no equivalen a obras únicas, PDFs migrados ni conocimiento cargado en runtime.
+
+- **Índice de migración curada:** [`docs/research/undermind/investigacion-integral/README.md`](docs/research/undermind/investigacion-integral/README.md).
+- **Mapa de implementación:** [`MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md`](docs/research/undermind/investigacion-integral/MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md).
+- **Mapa maestro de evidencia:** [`MAPA-MAESTRO-EVIDENCIA.md`](docs/research/undermind/investigacion-integral/MAPA-MAESTRO-EVIDENCIA.md).
+- **Contrato Undermind–GitHub–Isabella:** [`PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md`](docs/research/undermind/investigacion-integral/PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md).
+- **Corpus de Isabella:** [`CORPUS-ISABELLA-200-READINESS.md`](docs/research/undermind/investigacion-integral/CORPUS-ISABELLA-200-READINESS.md); el snapshot de origen registra 0/200 textos completos verificados como ingeridos en runtime. No presentar el catálogo como modelo entrenado.
+- **20 informes de búsqueda profunda:** [directorio de informes](docs/research/undermind/investigacion-integral/deep-searches/).
+- **Referencias bibliográficas:** [`REFERENCES-CATALOG.json`](docs/research/undermind/investigacion-integral/REFERENCES-CATALOG.json), catálogo compacto de 260 registros, y [`REFERENCES-SUPPLEMENTAL-CATALOG.json`](docs/research/undermind/investigacion-integral/REFERENCES-SUPPLEMENTAL-CATALOG.json), con 235 registros adicionales del corpus de Isabella y carpetas temáticas; ninguno contiene PDFs ni abstracts completos.
+- **Presentación integral y hoja de ruta científica:** [`PRESENTACION-INTEGRAL-TAMV.md`](docs/research/undermind/investigacion-integral/PRESENTACION-INTEGRAL-TAMV.md) y [`TAMV-LITERATURE-ROADMAP-V1.md`](docs/research/undermind/investigacion-integral/TAMV-LITERATURE-ROADMAP-V1.md).
+- **Cinco documentos temáticos:** [integración de APIs, Native AI Gateway, arquitectura multiuniverso, evidencia y puente PQC](docs/research/undermind/investigacion-integral/source-documents/).
+- **Archivo fuente de 158 elementos:** [`SOURCE-ARCHIVE-INVENTORY.json`](docs/research/undermind/investigacion-integral/SOURCE-ARCHIVE-INVENTORY.json) conserva metadatos y [`SOURCE-ARCHIVE-EXPORT-MANIFEST.json`](docs/research/undermind/investigacion-integral/SOURCE-ARCHIVE-EXPORT-MANIFEST.json) registra la exportación textual en 17 bundles JSON. Se exportaron 158/158 elementos; 155 se conservaron sin redacción y 3 tuvieron literales de credenciales de ejemplo redactados. No incluye PDF/binarios y la salida normaliza espacios finales; la revisión de licencias sigue pendiente.
+- **Manifiesto y verificación:** [`MIGRATION-MANIFEST.json`](docs/research/undermind/investigacion-integral/MIGRATION-MANIFEST.json); ejecutar `pnpm research:undermind:migration:check` para comprobar rutas, procedencia, hashes y conteos.
+
+**Estado:** exportación textual del archivo fuente de 158/158 elementos en 17 bundles JSON, además de los documentos rectores, 20 informes de búsqueda profunda y 495 registros bibliográficos catalogados (260 raíz + 235 corpus/carpetas temáticas). Tres literales de credenciales de ejemplo fueron redactados; los PDF y demás binarios no se copiaron. La migración del workspace sigue siendo parcial: la deduplicación de obras, los derechos/licencias y la elegibilidad de reutilización requieren revisión. Los bundles preservan el texto que Undermind devolvió con espacios finales normalizados; no son copias binarias byte a byte. La integridad SHA-256 verifica igualdad con el cuerpo de origen capturado, no la veracidad de la investigación ni los derechos de redistribución. No se promueve una propuesta de investigación a funcionalidad implementada sin integración y pruebas propias.
+
+**Flujo de incorporación de nuevas fuentes:** registrar procedencia y hash; normalizar y deduplicar; preservar citas y licencias; revisar privacidad/secretos; clasificar cada afirmación como documentada/especificada/implementada/probada/desplegada; vincular evidencia con módulo, prueba y estado operativo. No sobrescribir la fuente original al unificar corpus.
 
 ## Documentación canónica
 

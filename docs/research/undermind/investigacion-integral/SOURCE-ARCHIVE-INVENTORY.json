@@ -1,0 +1,1447 @@
+{
+  "schemaVersion": "tamv.undermind.source-archive-inventory.v1",
+  "source": {
+    "provider": "Undermind",
+    "workspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+    "path": "/investigacion-integral/archivos-tamv-fuente/ (path inventory only)",
+    "exportMethod": "inspect_files(folder listing; filenames and timestamps only)",
+    "capturedAt": "2026-12-31",
+    "contentSha256": "0cad517baa0de9cdf5a64cbad28d3547e94a489c6516ea38a13226e0fa7f4c5e"
+  },
+  "scope": {
+    "folder": "/investigacion-integral/archivos-tamv-fuente/",
+    "reportedItemCount": 158,
+    "inventoryRecordCount": 158,
+    "sourceContentExported": false,
+    "hashesOfOriginalFilesAvailable": false
+  },
+  "items": [
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/Síntesis de ingestión y análisis de archivos TAMV",
+      "name": "Síntesis de ingestión y análisis de archivos TAMV",
+      "category": "ingestion-summary",
+      "createdAt": "Dec 17 19:41",
+      "updatedAt": "Dec 17 19:41",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/AUDITORIA_INTEGRAL_E_INGESTA_ARCHIVOS_TAMV_2026-12-17.md",
+      "name": "AUDITORIA_INTEGRAL_E_INGESTA_ARCHIVOS_TAMV_2026-12-17.md",
+      "category": "unclassified",
+      "createdAt": "Dec 17 18:10",
+      "updatedAt": "Dec 17 18:10",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_21_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_21_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:09",
+      "updatedAt": "Dec 17 18:09",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_20_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_20_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:09",
+      "updatedAt": "Dec 17 18:09",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_19_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_19_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:09",
+      "updatedAt": "Dec 17 18:09",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_18_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_18_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:09",
+      "updatedAt": "Dec 17 18:09",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_17_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_17_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:09",
+      "updatedAt": "Dec 17 18:09",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_16_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_16_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:09",
+      "updatedAt": "Dec 17 18:09",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_15_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_15_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_14_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_14_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_13_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_13_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_12_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_12_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_11_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_11_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_10_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_10_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_09_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_09_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_08_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_08_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_07_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_07_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_06_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_06_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_05_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_05_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_04_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_04_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_03_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_03_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_02_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_02_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_xml__PARTE_01_DE_21",
+      "name": "BIBLIOGRAFIA__export_1_xml__PARTE_01_DE_21",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_ris__PARTE_07_DE_07",
+      "name": "BIBLIOGRAFIA__export_1_ris__PARTE_07_DE_07",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_ris__PARTE_06_DE_07",
+      "name": "BIBLIOGRAFIA__export_1_ris__PARTE_06_DE_07",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_ris__PARTE_05_DE_07",
+      "name": "BIBLIOGRAFIA__export_1_ris__PARTE_05_DE_07",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_ris__PARTE_04_DE_07",
+      "name": "BIBLIOGRAFIA__export_1_ris__PARTE_04_DE_07",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_ris__PARTE_03_DE_07",
+      "name": "BIBLIOGRAFIA__export_1_ris__PARTE_03_DE_07",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_ris__PARTE_02_DE_07",
+      "name": "BIBLIOGRAFIA__export_1_ris__PARTE_02_DE_07",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_ris__PARTE_01_DE_07",
+      "name": "BIBLIOGRAFIA__export_1_ris__PARTE_01_DE_07",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:08",
+      "updatedAt": "Dec 17 18:08",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_bib__PARTE_08_DE_08",
+      "name": "BIBLIOGRAFIA__export_1_bib__PARTE_08_DE_08",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_bib__PARTE_07_DE_08",
+      "name": "BIBLIOGRAFIA__export_1_bib__PARTE_07_DE_08",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_bib__PARTE_06_DE_08",
+      "name": "BIBLIOGRAFIA__export_1_bib__PARTE_06_DE_08",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_bib__PARTE_05_DE_08",
+      "name": "BIBLIOGRAFIA__export_1_bib__PARTE_05_DE_08",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_bib__PARTE_04_DE_08",
+      "name": "BIBLIOGRAFIA__export_1_bib__PARTE_04_DE_08",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_bib__PARTE_03_DE_08",
+      "name": "BIBLIOGRAFIA__export_1_bib__PARTE_03_DE_08",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_bib__PARTE_02_DE_08",
+      "name": "BIBLIOGRAFIA__export_1_bib__PARTE_02_DE_08",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__export_1_bib__PARTE_01_DE_08",
+      "name": "BIBLIOGRAFIA__export_1_bib__PARTE_01_DE_08",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/BIBLIOGRAFIA__investigacion-integral_1_.bib",
+      "name": "BIBLIOGRAFIA__investigacion-integral_1_.bib",
+      "category": "bibliography-export",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/ADMIN__v2-SHA256SUMS.txt",
+      "name": "ADMIN__v2-SHA256SUMS.txt",
+      "category": "administrative-license-or-integrity",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/ADMIN__STASH_SHA.txt",
+      "name": "ADMIN__STASH_SHA.txt",
+      "category": "administrative-license-or-integrity",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/ADMIN__tamv-branding",
+      "name": "ADMIN__tamv-branding",
+      "category": "administrative-license-or-integrity",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/ADMIN__LICENSE",
+      "name": "ADMIN__LICENSE",
+      "category": "administrative-license-or-integrity",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__.gitattributes",
+      "name": "CODIGO__.gitattributes",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__redirection.config",
+      "name": "CODIGO__redirection.config",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__aspnet.config",
+      "name": "CODIGO__aspnet.config",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__applicationhost.config",
+      "name": "CODIGO__applicationhost.config",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__sim_results.json",
+      "name": "CODIGO__sim_results.json",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__conftest.py",
+      "name": "CODIGO__conftest.py",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:07",
+      "updatedAt": "Dec 17 18:07",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__tsconfig.json",
+      "name": "CODIGO__tsconfig.json",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__pqc-envelope.yml",
+      "name": "CODIGO__pqc-envelope.yml",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__docker-composev2.yml",
+      "name": "CODIGO__docker-composev2.yml",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__Dockerfile-update",
+      "name": "CODIGO__Dockerfile-update",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__styles.css",
+      "name": "CODIGO__styles.css",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__next-upgrade.js",
+      "name": "CODIGO__next-upgrade.js",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__test_tamv_pqc_v1.py",
+      "name": "PRUEBA__test_tamv_pqc_v1.py",
+      "category": "test-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__providers.test.ts",
+      "name": "PRUEBA__providers.test.ts",
+      "category": "test-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__pcm.test.ts",
+      "name": "PRUEBA__pcm.test.ts",
+      "category": "test-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__music.test.ts",
+      "name": "PRUEBA__music.test.ts",
+      "category": "test-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__midi.test.ts",
+      "name": "PRUEBA__midi.test.ts",
+      "category": "test-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__dsp.test.ts",
+      "name": "PRUEBA__dsp.test.ts",
+      "category": "test-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__composition.test.ts",
+      "name": "PRUEBA__composition.test.ts",
+      "category": "test-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__agent.test.ts",
+      "name": "PRUEBA__agent.test.ts",
+      "category": "test-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__skills-lock.json",
+      "name": "CODIGO__skills-lock.json",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__sign-governance-pack.ts",
+      "name": "CODIGO__sign-governance-pack.ts",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__skills-loader.ts",
+      "name": "CODIGO__skills-loader.ts",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__skill-registry.ts",
+      "name": "CODIGO__skill-registry.ts",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:06",
+      "updatedAt": "Dec 17 18:06",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__baseline.json",
+      "name": "CODIGO__baseline.json",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__package.json",
+      "name": "CODIGO__package.json",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__governance-manifest.json",
+      "name": "CODIGO__governance-manifest.json",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__contracts.ts",
+      "name": "CODIGO__contracts.ts",
+      "category": "code-snapshot",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tracked.patch__PARTE_02_DE_02",
+      "name": "EVIDENCIA__tracked.patch__PARTE_02_DE_02",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tracked.patch__PARTE_01_DE_02",
+      "name": "EVIDENCIA__tracked.patch__PARTE_01_DE_02",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files-after.txt__PARTE_05_DE_05",
+      "name": "EVIDENCIA__tsc-files-after.txt__PARTE_05_DE_05",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files-after.txt__PARTE_04_DE_05",
+      "name": "EVIDENCIA__tsc-files-after.txt__PARTE_04_DE_05",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files-after.txt__PARTE_03_DE_05",
+      "name": "EVIDENCIA__tsc-files-after.txt__PARTE_03_DE_05",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files-after.txt__PARTE_02_DE_05",
+      "name": "EVIDENCIA__tsc-files-after.txt__PARTE_02_DE_05",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files-after.txt__PARTE_01_DE_05",
+      "name": "EVIDENCIA__tsc-files-after.txt__PARTE_01_DE_05",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files.txt__PARTE_05_DE_05",
+      "name": "EVIDENCIA__tsc-files.txt__PARTE_05_DE_05",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files.txt__PARTE_04_DE_05",
+      "name": "EVIDENCIA__tsc-files.txt__PARTE_04_DE_05",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files.txt__PARTE_03_DE_05",
+      "name": "EVIDENCIA__tsc-files.txt__PARTE_03_DE_05",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files.txt__PARTE_02_DE_05",
+      "name": "EVIDENCIA__tsc-files.txt__PARTE_02_DE_05",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files.txt__PARTE_01_DE_05",
+      "name": "EVIDENCIA__tsc-files.txt__PARTE_01_DE_05",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__vitest-baseline.log",
+      "name": "EVIDENCIA__vitest-baseline.log",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:05",
+      "updatedAt": "Dec 17 18:05",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__The_glob_searched_the_whole_Downloa.txt__PARTE_04_DE_04",
+      "name": "EVIDENCIA__The_glob_searched_the_whole_Downloa.txt__PARTE_04_DE_04",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__The_glob_searched_the_whole_Downloa.txt__PARTE_03_DE_04",
+      "name": "EVIDENCIA__The_glob_searched_the_whole_Downloa.txt__PARTE_03_DE_04",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__The_glob_searched_the_whole_Downloa.txt__PARTE_02_DE_04",
+      "name": "EVIDENCIA__The_glob_searched_the_whole_Downloa.txt__PARTE_02_DE_04",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__The_glob_searched_the_whole_Downloa.txt__PARTE_01_DE_04",
+      "name": "EVIDENCIA__The_glob_searched_the_whole_Downloa.txt__PARTE_01_DE_04",
+      "category": "test-or-runtime-evidence",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Reporte_sobre_la_Arquitectura_Ecosistema_y_Soberan_a_Tecnol_gica_de_Anubis_Vill.txt",
+      "name": "FUENTE__Reporte_sobre_la_Arquitectura_Ecosistema_y_Soberan_a_Tecnol_gica_de_Anubis_Vill.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__revision.txt__PARTE_02_DE_02",
+      "name": "FUENTE__revision.txt__PARTE_02_DE_02",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__revision.txt__PARTE_01_DE_02",
+      "name": "FUENTE__revision.txt__PARTE_01_DE_02",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__compendio-trazabilidad.txt",
+      "name": "FUENTE__compendio-trazabilidad.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__actualizacion.txt",
+      "name": "FUENTE__actualizacion.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__SKILL.md",
+      "name": "FUENTE__SKILL.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__SKILLS.md",
+      "name": "FUENTE__SKILLS.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__NOTICE",
+      "name": "FUENTE__NOTICE",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__ATTRIBUTION.md",
+      "name": "FUENTE__ATTRIBUTION.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__SECURITY.md",
+      "name": "FUENTE__SECURITY.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__LICENSE-COMMERCIAL.md",
+      "name": "FUENTE__LICENSE-COMMERCIAL.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__TAMV_PQC_Bridge_Propuesta_Final_v1.1.md",
+      "name": "FUENTE__TAMV_PQC_Bridge_Propuesta_Final_v1.1.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__TAMV_PQC_Bridge_Propuesta_Final.md",
+      "name": "FUENTE__TAMV_PQC_Bridge_Propuesta_Final.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:04",
+      "updatedAt": "Dec 17 18:04",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__ADR-001-governed-execution.md",
+      "name": "FUENTE__ADR-001-governed-execution.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__DIVERGENCIAS-2026-11-12.md",
+      "name": "FUENTE__DIVERGENCIAS-2026-11-12.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__LIMITATIONS.md",
+      "name": "FUENTE__LIMITATIONS.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__ROADMAP.md",
+      "name": "FUENTE__ROADMAP.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__README.md",
+      "name": "FUENTE__README.md",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__compilacionbiblioteca.txt__PARTE_07_DE_07",
+      "name": "FUENTE__compilacionbiblioteca.txt__PARTE_07_DE_07",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__compilacionbiblioteca.txt__PARTE_06_DE_07",
+      "name": "FUENTE__compilacionbiblioteca.txt__PARTE_06_DE_07",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__compilacionbiblioteca.txt__PARTE_05_DE_07",
+      "name": "FUENTE__compilacionbiblioteca.txt__PARTE_05_DE_07",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__compilacionbiblioteca.txt__PARTE_04_DE_07",
+      "name": "FUENTE__compilacionbiblioteca.txt__PARTE_04_DE_07",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__compilacionbiblioteca.txt__PARTE_03_DE_07",
+      "name": "FUENTE__compilacionbiblioteca.txt__PARTE_03_DE_07",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__compilacionbiblioteca.txt__PARTE_02_DE_07",
+      "name": "FUENTE__compilacionbiblioteca.txt__PARTE_02_DE_07",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__compilacionbiblioteca.txt__PARTE_01_DE_07",
+      "name": "FUENTE__compilacionbiblioteca.txt__PARTE_01_DE_07",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__compendioisagenesis.txt__PARTE_02_DE_02",
+      "name": "FUENTE__compendioisagenesis.txt__PARTE_02_DE_02",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__compendioisagenesis.txt__PARTE_01_DE_02",
+      "name": "FUENTE__compendioisagenesis.txt__PARTE_01_DE_02",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__tesistamvceator.txt__PARTE_02_DE_02",
+      "name": "FUENTE__tesistamvceator.txt__PARTE_02_DE_02",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__tesistamvceator.txt__PARTE_01_DE_02",
+      "name": "FUENTE__tesistamvceator.txt__PARTE_01_DE_02",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__unificacionisabella.txt",
+      "name": "FUENTE__unificacionisabella.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__implementalo.txt",
+      "name": "FUENTE__implementalo.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isafinal.txt__PARTE_03_DE_03",
+      "name": "FUENTE__isafinal.txt__PARTE_03_DE_03",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:03",
+      "updatedAt": "Dec 17 18:03",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isafinal.txt__PARTE_02_DE_03",
+      "name": "FUENTE__isafinal.txt__PARTE_02_DE_03",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isafinal.txt__PARTE_01_DE_03",
+      "name": "FUENTE__isafinal.txt__PARTE_01_DE_03",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isabellagenoma.txt__PARTE_03_DE_03",
+      "name": "FUENTE__isabellagenoma.txt__PARTE_03_DE_03",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isabellagenoma.txt__PARTE_02_DE_03",
+      "name": "FUENTE__isabellagenoma.txt__PARTE_02_DE_03",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isabellagenoma.txt__PARTE_01_DE_03",
+      "name": "FUENTE__isabellagenoma.txt__PARTE_01_DE_03",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isabellaV6learning.txt__PARTE_05_DE_05",
+      "name": "FUENTE__isabellaV6learning.txt__PARTE_05_DE_05",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isabellaV6learning.txt__PARTE_04_DE_05",
+      "name": "FUENTE__isabellaV6learning.txt__PARTE_04_DE_05",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isabellaV6learning.txt__PARTE_03_DE_05",
+      "name": "FUENTE__isabellaV6learning.txt__PARTE_03_DE_05",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isabellaV6learning.txt__PARTE_02_DE_05",
+      "name": "FUENTE__isabellaV6learning.txt__PARTE_02_DE_05",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__isabellaV6learning.txt__PARTE_01_DE_05",
+      "name": "FUENTE__isabellaV6learning.txt__PARTE_01_DE_05",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__machinelearning_isabella.txt__PARTE_05_DE_05",
+      "name": "FUENTE__machinelearning_isabella.txt__PARTE_05_DE_05",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__machinelearning_isabella.txt__PARTE_04_DE_05",
+      "name": "FUENTE__machinelearning_isabella.txt__PARTE_04_DE_05",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__machinelearning_isabella.txt__PARTE_03_DE_05",
+      "name": "FUENTE__machinelearning_isabella.txt__PARTE_03_DE_05",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__machinelearning_isabella.txt__PARTE_02_DE_05",
+      "name": "FUENTE__machinelearning_isabella.txt__PARTE_02_DE_05",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__machinelearning_isabella.txt__PARTE_01_DE_05",
+      "name": "FUENTE__machinelearning_isabella.txt__PARTE_01_DE_05",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_11_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_11_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_10_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_10_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_09_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_09_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_08_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_08_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_07_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_07_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:02",
+      "updatedAt": "Dec 17 18:02",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_06_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_06_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_05_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_05_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_04_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_04_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_03_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_03_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_02_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_02_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_01_DE_11",
+      "name": "FUENTE__MAGPIE_X_SOVEREIGN_FEDERATED_FABRIC.txt__PARTE_01_DE_11",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Quickstart.txt__PARTE_03_DE_03",
+      "name": "FUENTE__Quickstart.txt__PARTE_03_DE_03",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Quickstart.txt__PARTE_02_DE_03",
+      "name": "FUENTE__Quickstart.txt__PARTE_02_DE_03",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Quickstart.txt__PARTE_01_DE_03",
+      "name": "FUENTE__Quickstart.txt__PARTE_01_DE_03",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Openness.txt",
+      "name": "FUENTE__Openness.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Manual_Investigacion_TAMV_Compendio_5_0.txt",
+      "name": "FUENTE__Manual_Investigacion_TAMV_Compendio_5_0.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Isabella_V6_Genesis_Runtime_Archite.txt",
+      "name": "FUENTE__Isabella_V6_Genesis_Runtime_Archite.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__ISABELLAV6_001.txt",
+      "name": "FUENTE__ISABELLAV6_001.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__ISABELLA_CERO.txt",
+      "name": "FUENTE__ISABELLA_CERO.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__GAME_OVER.txt",
+      "name": "FUENTE__GAME_OVER.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Document.txt",
+      "name": "FUENTE__Document.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Compendio_Civilizatorio_3_0_Actualizado_2026-11-08.txt",
+      "name": "FUENTE__Compendio_Civilizatorio_3_0_Actualizado_2026-11-08.txt",
+      "category": "source-document",
+      "createdAt": "Dec 17 18:01",
+      "updatedAt": "Dec 17 18:01",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/INVENTARIO_FORENSE_ARCHIVOS_TAMV.md",
+      "name": "INVENTARIO_FORENSE_ARCHIVOS_TAMV.md",
+      "category": "inventory",
+      "createdAt": "Dec 17 18:00",
+      "updatedAt": "Dec 17 18:00",
+      "contentExported": false,
+      "reviewStatus": "pending_license_privacy_credential_and_provenance_review"
+    }
+  ],
+  "policy": [
+    "This inventory records file names and Undermind timestamps only; it does not claim that file bytes were downloaded or hashed.",
+    "Raw source code, logs, bibliography fragments, license documents and binaries remain unexported until item-level screening.",
+    "No original source file was deleted or modified."
+  ]
+}

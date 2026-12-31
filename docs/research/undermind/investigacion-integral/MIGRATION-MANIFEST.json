@@ -1,0 +1,383 @@
+{
+  "schemaVersion": "tamv.undermind.integral-migration.v1",
+  "generatedAt": "2026-12-31",
+  "source": {
+    "provider": "Undermind",
+    "workspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+    "workspaceTitle": "TAMV Online Network — Investigación científica aplicada y evolución de producción",
+    "folder": "/investigacion-integral/"
+  },
+  "inventorySnapshot": {
+    "subfolders": 7,
+    "archivedSourceItems": 158,
+    "deepSearches": 20,
+    "referenceCountAtRoot": 260,
+    "isabellaCorpusBibliographicRecords": 200,
+    "pdfAvailability": "Undermind reported PDF availability for all 200 records in CORPUS-200-READINESS.md; availability does not grant redistribution rights.",
+    "runtimeIngestion": "The source readiness snapshot dated 2026-12-15 reports 0/200 full texts verified ingested; current deployed runtime must be rechecked separately.",
+    "migratedDeepSearchReports": 20,
+    "exportedRootReferenceRecords": 260,
+    "archivedSourceInventoryRecords": 158,
+    "exportedSupplementalReferenceRecords": 235,
+    "topicFolderReferenceRecords": 35,
+    "migratedTopLevelDocuments": 8,
+    "migratedThematicSourceDocuments": 5
+  },
+  "policy": {
+    "migrationMode": "curated",
+    "fullWorkspaceExported": false,
+    "binaryFilesCopied": false,
+    "pdfFullTextCopied": false,
+    "licenseReview": "required_before_reuse_or_redistribution",
+    "personalDataReview": "required_for_remaining_unreviewed_source_items",
+    "provenance": "Each migrated document contains source workspace, source path and source-body SHA-256 in its leading comment.",
+    "maturityRule": "DOCUMENTED != SPECIFIED != IMPLEMENTED != TESTED != DEPLOYED != INDEPENDENTLY_VERIFIED"
+  },
+  "entries": [
+    {
+      "sourcePath": "/investigacion-integral/Mapa de implementación de código TAMV",
+      "dest": "docs/research/undermind/investigacion-integral/MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md",
+      "category": "architecture-to-code",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md",
+      "sourceContentSha256": "cc832734d42b348f624b7009007660c0c3f833a8ecfaa0bde81522cb1d6ec8b4",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/Mapa maestro de evidencia",
+      "dest": "docs/research/undermind/investigacion-integral/MAPA-MAESTRO-EVIDENCIA.md",
+      "category": "evidence-governance",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/MAPA-MAESTRO-EVIDENCIA.md",
+      "sourceContentSha256": "ecac4f0a197395300cd866425f453d0d44d37eeda4d1879b65fdf3d8a202cc77",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/Guía manual de integración de investigación TAMV",
+      "dest": "docs/research/undermind/investigacion-integral/GUIA-INTEGRACION-INVESTIGACION-TAMV.md",
+      "category": "research-engineering",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/GUIA-INTEGRACION-INVESTIGACION-TAMV.md",
+      "sourceContentSha256": "8e82b915f65792c03c5f4c96cf5ba8b8d7c1ee4ef5a85a2a5408fc7c415b3499",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/undermind-github-live-bridge-2026-12-18.md",
+      "dest": "docs/research/undermind/investigacion-integral/PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md",
+      "category": "integration-contract",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md",
+      "sourceContentSha256": "5c48b3e1a66f4662ed7cae4fb4443e6084d5033e43f189cc6489821872b91194",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/isabella-native-llm-corpus/CORPUS-200-READINESS.md",
+      "dest": "docs/research/undermind/investigacion-integral/CORPUS-ISABELLA-200-READINESS.md",
+      "category": "isabella-rag",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/CORPUS-ISABELLA-200-READINESS.md",
+      "sourceContentSha256": "c341699d3fc779b49f52a39f1b2efbd379be9d6597d1d23c01e8cc385a38cfe3",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/Estudio de caso académico TAMV Online Network",
+      "dest": "docs/research/undermind/investigacion-integral/ESTUDIO-CASO-ACADEMICO-TAMV.md",
+      "category": "academic-case",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/ESTUDIO-CASO-ACADEMICO-TAMV.md",
+      "sourceContentSha256": "517ae0e86202b859a5f0a5edb8b4140d70e55a174d6b360f8c2e88570d9fb67b",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/federacion/Production-grade AI Gateway systems and native TAMV gateway architecture",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/production-grade-ai-gateway-systems-and-native-tamv-gateway-architecture.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "70967077d19f19904f2e31416a93e34e7d8ffbd5a1c18591e52258cb76ac2229",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/Open Science governance and transparent AI infrastructure",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/open-science-governance-and-transparent-ai-infrastructure.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "2c4f89e9ca40d0b17d606f50020b14c0de43127fbfa48f586dbebff484d2eec2",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/Isabella native LLM corpus and retrieval architecture",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/isabella-native-llm-corpus-and-retrieval-architecture.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "05463844d6295f09c6d055106f04ee0373d31b4f41864088c34bfcc77a9a6fa3",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV encyclopedia evidence audit and socio-technical governance",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/tamv-encyclopedia-evidence-audit-and-socio-technical-governance.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "46aeeaf362424c33e876bc7e9a91a4d76489417747387d075a94c9bdd440783e",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV Secure Encyclopedia Membership and Knowledge Commons",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/tamv-secure-encyclopedia-membership-and-knowledge-commons.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "eb3a7429341e504aec6bb4a82dcd636929b9ec3903a51a604d3ecc39b21bd76c",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV Encyclopedia Architecture and Evidence Publishing",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/tamv-encyclopedia-architecture-and-evidence-publishing.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "6ad8a0b003249fe4de2b292e8812605925fdda2d6ded8822a376288aa08338ac",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV Verifiable Governance and Reproducible Digital Twins",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/tamv-verifiable-governance-and-reproducible-digital-twins.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "57c40b68d5967d1b77314bc2c7e8eeb788a5f84cb1dd4e7c8e14e1b226c635a6",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV Open Knowledge Multi-Universe Architecture",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/tamv-open-knowledge-multi-universe-architecture.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "4527dfcd030d2c40b43e2c879e73ef4ee9ec7cf599f13ea098516e964f9f09ba",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/Enciclopedia TAMV — trazabilidad académica y consolidación",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/enciclopedia-tamv-trazabilidad-academica-y-consolidacion.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "23af368863ba7015131a6b2e020690b2004bbde76a535acb5cc0316954f8c349",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/blockchain-evolution/Blockchain interoperability, governance, auditability and recovery",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/blockchain-interoperability-governance-auditability-and-recovery.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "cae5907cd263dae3ff9f89f2eae543ff28f306624a007368adf7f0eddb4c1bba",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/blockchain-evolution/Zero knowledge, privacy and post-quantum blockchain prototypes",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/zero-knowledge-privacy-and-post-quantum-blockchain-prototypes.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "f00eedfedb5249a53764cf4943b766fce606ad66194a714ea3ef024043af370b",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/blockchain-evolution/Blockchain architecture and scalability prototypes 2022–2026",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/blockchain-architecture-and-scalability-prototypes-2022-2026.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "7999c811d108ce8b554b48c455e0da5415c07998bd7236195cb13964cadc51a7",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/federacion/Open-source security assessment and verifiable software provenance",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/open-source-security-assessment-and-verifiable-software-provenance.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "6cbdb5dcf2b808fd014275bd9a6b630ce63ff44bb111820a5253b797665c4635",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/Accessible multimedia web experience and visual storytelling",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/accessible-multimedia-web-experience-and-visual-storytelling.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "516798034e6065a98b9a961a22d086edd0cba95e25bc9999eef924e32e1ddab1",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV web research evidence and source citations",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/tamv-web-research-evidence-and-source-citations.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "90f691389356a0111676a87ba849dfd0d6d3098dea26d05f1b1757db98a5b2a9",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/gobernanza-comunitaria/Gobernanza de plataformas comunitarias y soberanía digital latinoamericana",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-16-gobernanza-de-plataformas-comunitarias-y-soberania-digital-latinoamericana.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "0b9043ee79d7f76f84cd682c9802b14330b0a00d27edbaa485af89ce373515a2",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/Infraestructura científica abierta, procedencia y evaluación verificable",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-17-infraestructura-cientifica-abierta-procedencia-y-evaluacion-verificable.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "2102f2714bfe274db4f2498fe67555bb91617775aa91ee349789f1b52964e752",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/federacion/Interoperabilidad federada, identidad y contratos de API",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-18-interoperabilidad-federada-identidad-y-contratos-de-api.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "b086ac9994c0d2561ccad6d16c8f0653745134b0049438195a5eaac9cb058f66",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/IA confiable, agentes y seguridad de producción",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-19-ia-confiable-agentes-y-seguridad-de-produccion.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "c68e8ee5674f5775ffdb545c93c12af9d78a38871349eace82a303d82e4dd293",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/Arquitecturas soberanas, gobernanza IA y ecosistemas digitales",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/deep-searches/undermind-search-20-arquitecturas-soberanas-gobernanza-ia-y-ecosistemas-digitales.md",
+      "category": "deep-search-report",
+      "sourceContentSha256": "03a97e96c8c523e012e99d25f30cf5e72918034295828755a84b1180184977e1",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/ (reference catalog exported via Undermind inspect_folders)",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/REFERENCES-CATALOG.json",
+      "category": "reference-metadata-catalog",
+      "sourceContentSha256": "f4d0a0175c639dd9f3e84f320ebe2e68555828cb1a7d226a87c72c7a2684c67a",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only",
+      "format": "json-catalog",
+      "recordCount": 260
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/ (path inventory only)",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/SOURCE-ARCHIVE-INVENTORY.json",
+      "category": "source-archive-inventory",
+      "sourceContentSha256": "0cad517baa0de9cdf5a64cbad28d3547e94a489c6516ea38a13226e0fa7f4c5e",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only",
+      "format": "json-catalog",
+      "recordsKey": "items",
+      "recordCount": 158
+    },
+    {
+      "sourcePath": "/investigacion-integral/Presentación integral de TAMV Online Network",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/PRESENTACION-INTEGRAL-TAMV.md",
+      "category": "project-overview",
+      "sourceContentSha256": "c9b71e9f065d4e16d6f71ade0dc51975fd2142d1f1b916aeccf016080f741753",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/TAMV-literature-roadmap-v1.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/TAMV-LITERATURE-ROADMAP-V1.md",
+      "category": "literature-roadmap",
+      "sourceContentSha256": "c977e554706c0f45b47f771b8d9c8353864f29480c39760813921e281757d71d",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/{isabella-native-llm-corpus,federacion,gobernanza-comunitaria,ia-agentes-y-gobernanza,investigacion-abierta}/",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/REFERENCES-SUPPLEMENTAL-CATALOG.json",
+      "category": "reference-metadata-catalog",
+      "sourceContentSha256": "77cc98a278e6c38682a43ceacfc96001b4af0dfd5dcb53bea56b3f917dc4e797",
+      "format": "json-catalog",
+      "recordsKey": "records",
+      "recordCount": 235,
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/federacion/Integración de APIs y servicios TAMV",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/source-documents/INTEGRACION-APIS-SERVICIOS-TAMV.md",
+      "category": "thematic-source-document",
+      "sourceContentSha256": "951b6c0233fdfaf2f392a3e18c8c7c13f92f60bc744e7d1b5f351be325ecc66a",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/federacion/TAMV Native AI Gateway research synthesis and target architecture.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/source-documents/TAMV-NATIVE-AI-GATEWAY-RESEARCH.md",
+      "category": "thematic-source-document",
+      "sourceContentSha256": "3e71e46a83a2ed413df6e2fde31b14cf3f24e53d1b577b7015f151bb3b544259",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV-multiuniverso-architecture-v1.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/source-documents/TAMV-MULTIUNIVERSO-ARCHITECTURE-V1.md",
+      "category": "thematic-source-document",
+      "sourceContentSha256": "b7e941bca99697e3112d67017c22a1e4488ec910e16b116b3cd161e8f6eb9204",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV-section-evidence-v1.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/source-documents/TAMV-SECTION-EVIDENCE-V1.md",
+      "category": "thematic-source-document",
+      "sourceContentSha256": "8b53c67731e913d13cde618f0bfaa037f574bf540932bf4e3ad87e3d62b87098",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/Puente PQC de TAMV.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/source-documents/PUENTE-PQC-TAMV.md",
+      "category": "thematic-source-document",
+      "sourceContentSha256": "d31c64194e08d2d09d57b1ef35bdf69eeb7a5d0db2bf2be8170bdbdae1b26375",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    }
+  ],
+  "remainingWork": [
+    "Inventory remaining source items by exact path, type, size, hash and provenance.",
+    "Review license, privacy, credentials and redistribution rights before exporting the archived source folder or PDFs.",
+    "Export and reconcile the 20 deep-search reports and reference records with stable IDs and DOI metadata.",
+    "Deduplicate the 200 Isabella corpus records by canonical DOI/URL and content hash; perform per-document rights review before full-text ingestion.",
+    "Connect approved corpus artifacts to durable runtime storage and verify retrieval, citations, access filters, injection resistance and rollback."
+  ]
+}

@@ -26,6 +26,14 @@ jobs:
           persist-credentials: false
       - name: Set up TAMV toolchain
         uses: ./.github/actions/setup-tamv-toolchain
+      - name: Validate Undermind research migration provenance
+        run: pnpm research:undermind:migration:check
+      - name: Test Undermind migration integrity gate
+        run: node --test tests/undermind-integral-migration.test.mjs
+      - name: Validate Undermind source archive export
+        run: pnpm research:undermind:archive:check
+      - name: Test Undermind source archive integrity gate
+        run: node --test tests/undermind-source-archive.test.mjs
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
       - name: Validate production closure gate registry

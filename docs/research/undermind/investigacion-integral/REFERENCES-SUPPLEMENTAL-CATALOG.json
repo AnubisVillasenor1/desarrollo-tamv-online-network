@@ -1,0 +1,1665 @@
+{
+  "schemaVersion": "tamv.undermind.reference-catalog.v1",
+  "generatedAt": "2026-12-31",
+  "source": {
+    "provider": "Undermind",
+    "workspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+    "path": "/investigacion-integral/{isabella-native-llm-corpus,federacion,gobernanza-comunitaria,ia-agentes-y-gobernanza,investigacion-abierta}/",
+    "contentSha256": "77cc98a278e6c38682a43ceacfc96001b4af0dfd5dcb53bea56b3f917dc4e797"
+  },
+  "summary": {
+    "isabellaCorpusRecords": 200,
+    "topicFolderRecords": 35,
+    "totalRecords": 235,
+    "uniqueFolderScopedRecords": 235,
+    "includesAbstracts": false,
+    "includesPdfBytes": false
+  },
+  "records": [
+    {
+      "citeKey": "Den23b",
+      "title": "Investigating Data Contamination in Modern Benchmarks for Large Language Models",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wan24o",
+      "title": "Parameter-efficient fine-tuning in large language models: a survey of methodologies",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zen24b",
+      "title": "The Good and The Bad: Exploring Privacy Issues in Retrieval-Augmented Generation (RAG)",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Sch19c",
+      "title": "CCMatrix: Mining Billions of High-Quality Parallel Sentences on the Web",
+      "year": 2019,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Xio23",
+      "title": "Effective Long-Context Scaling of Foundation Models",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Dod21c",
+      "title": "Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wen19b",
+      "title": "CCNet: Extracting High Quality Monolingual Datasets from Web Crawl Data",
+      "year": 2019,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "San21c",
+      "title": "ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Gao23d",
+      "title": "Enabling Large Language Models to Generate Text with Citations",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Jia23d",
+      "title": "Active Retrieval Augmented Generation",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lee21b",
+      "title": "Deduplicating Training Data Makes Language Models Better",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Iza21",
+      "title": "Unsupervised Dense Information Retrieval with Contrastive Learning",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Yig26",
+      "title": "Evaluating RAG Reliability under Clean, Misleading, and Mixed Retrieval",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Liu26j",
+      "title": "Representation Collapse in Sequential Post-Training of Large Language Models",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Xu26f",
+      "title": "A Survey of Secure Retrieval-Augmented Generation",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pal26b",
+      "title": "Security and Privacy in Retrieval-Augmented Generation: Architectures, Threats, Defenses, and Future Directions for Building Trustworthy Systems",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Che26x",
+      "title": "Is Conformal Factuality for RAG-based LLMs Robust? Novel Metrics and Systematic Insights",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Kri25",
+      "title": "Where to Begin: Efficient Pretraining via Subnetwork Selection and Distillation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Tho26b",
+      "title": "Semantic Chameleon: Corpus-Dependent Poisoning Attacks and Defenses in RAG Systems",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Gow25",
+      "title": "What Drives Cross-lingual Ranking? Retrieval Approaches with Multilingual Language Models",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Jin25b",
+      "title": "The Journey Matters: Average Parameter Count over Pre-training Unifies Sparse and Dense Scaling Laws",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Yu25g",
+      "title": "Scaling LLM Pre-training with Vocabulary Curriculum",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Kan25g",
+      "title": "Boomerang Distillation Enables Zero-Shot Model Size Interpolation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Sal26d",
+      "title": "A Layered Security Framework Against Prompt Injection in RAG-Based Chatbots",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha23j",
+      "title": "A Survey of Large Language Models",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ken25",
+      "title": "A Review of Developmental Interpretability in Large Language Models",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Gup26f",
+      "title": "BioACE: An Automated Framework for Biomedical Answer and Citation Evaluations",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Nas26",
+      "title": "How LLMs Cite and Why It Matters: A Cross-Model Audit of Reference Fabrication in AI-Assisted Academic Writing and Methods to Detect Phantom Citations",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Mar26e",
+      "title": "The Judge Who Never Admits: Hidden Shortcuts in LLM-based Evaluation",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Yan25q",
+      "title": "Feature Alignment and Representation Transfer in Knowledge Distillation for Large Language Models",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Hay25",
+      "title": "Optimal Embedding Learning Rate in LLMs: The Effect of Vocabulary Size",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Haj25b",
+      "title": "A Systematic Literature Review of Retrieval-Augmented Generation: Methods, Applications, and Future Research Directions",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha25u",
+      "title": "RAG Safety: Exploring Knowledge Poisoning Attacks to Retrieval-Augmented Generation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zho25g",
+      "title": "Provably Secure Retrieval-Augmented Generation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Qi26b",
+      "title": "Benchmarking Knowledge-Extraction Attack and Defense on Retrieval-Augmented Generation (RAG)",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Mu26",
+      "title": "Towards Secure Retrieval-Augmented Generation: A Comprehensive Review of Threats, Defenses and Benchmarks",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Sax25b",
+      "title": "Generation-Time vs. Post-hoc Citation: A Holistic Evaluation of LLM Attribution",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Das26c",
+      "title": "FACTUM: Mechanistic Detection of Citation Hallucination in Long-Form RAG",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Che26y",
+      "title": "Rethinking Evaluation for LLM Hallucination Detection: A Desiderata, A New RAG-based Benchmark, New Insights",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Kar20c",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "year": 2020,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Mus25b",
+      "title": "Make Large Language Models Efficient: A Review",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Gan26e",
+      "title": "Rethinking Hallucinations: Correctness, Consistency, and Prompt Multiplicity",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Sou26c",
+      "title": "DenseOn with the LateOn: Fully Open Dense and Late-Interaction Models for Multilingual, Long-Context, and Code Search",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Gle25",
+      "title": "Scalable Parameter and Memory Efficient Pretraining for LLM: Recent Algorithmic Advances and Benchmarking",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Sha25m",
+      "title": "POISONCRAFT: Practical Poisoning of Retrieval-Augmented Generation for Large Language Models",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pat25g",
+      "title": "RAGPart & RAGMask: Retrieval-Stage Defenses Against Corpus Poisoning in Retrieval-Augmented Generation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Mas26",
+      "title": "SD-RAG: A Prompt-Injection-Resilient Framework for Selective Disclosure in Retrieval-Augmented Generation",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Sul24",
+      "title": "Domain-specific Question Answering with Hybrid Search",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wan25z",
+      "title": "Knowledge Graph Combined with Retrieval-Augmented Generation for Enhancing LMs Reasoning: A Survey",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Hua24i",
+      "title": "Towards Practical Tool Usage for Continually Learning LLMs",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Har26f",
+      "title": "When Does Continual Learning Require Learning",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wu24k",
+      "title": "LLM-Augmented Retrieval: Enhancing Retrieval Models Through Language Models and Doc-Level Embedding",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Law25b",
+      "title": "NeuCLIRBench: A Modern Evaluation Collection for Monolingual, Cross-Language, and Multilingual Information Retrieval",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wan25ad",
+      "title": "Learning Dynamics in Continual Pre-Training for Large Language Models",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Goy25",
+      "title": "Distilled Pretraining: A modern lens of Data, In-Context Learning and Test-Time Scaling",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Nan25",
+      "title": "Securing Retrieval-Augmented Generation Pipelines: A Comprehensive Framework",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lia24e",
+      "title": "THaMES: An End-to-End Tool for Hallucination Mitigation and Evaluation in Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Yan24d",
+      "title": "Distillation for Multilingual Information Retrieval",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ram25c",
+      "title": "Securing AI Agents Against Prompt Injection Attacks",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ma23b",
+      "title": "Anserini Gets Dense Retrieval: Integration of Lucene's HNSW Indexes",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Gow25c",
+      "title": "Bridging Language Gaps: Advances in Cross-Lingual Information Retrieval with Multilingual LLMs",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Tok24",
+      "title": "Zyda-2: a 5 Trillion Token High-Quality Dataset",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Baa25",
+      "title": "Towards Best Practices for Open Datasets for LLM Training",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Alm25c",
+      "title": "Building High-Quality Datasets for Portuguese LLMs: From Common Crawl Snapshots to Industrial-Grade Corpora",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Des23",
+      "title": "Honey, I Shrunk the Language: Language Model Behavior at Reduced Scale",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lin26",
+      "title": "Toward Secure LLM Agents: Threat Surfaces, Attacks, Defenses, and Evaluation",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Liu25u",
+      "title": "Thus Spake Long-Context Large Language Model",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Cho25c",
+      "title": "CiteGuard: Faithful Citation Attribution for LLMs via Retrieval-Augmented Validation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Che22f",
+      "title": "An Effective Post-training Embedding Binarization Approach for Fast Online Top-K Passage Matching",
+      "year": 2022,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Par24b",
+      "title": "Data, Data Everywhere: A Guide for Pretraining Dataset Construction",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Bod26",
+      "title": "SoK: Privacy Risks and Mitigations in Retrieval-Augmented Generation Systems",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Qiu24",
+      "title": "WanJuan-CC: A Safe and High-Quality Open-sourced English Webtext Dataset",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Cas25b",
+      "title": "The Hidden Threat in Plain Text: Attacking RAG Data Loaders",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Onw26",
+      "title": "Cited but Not Verified: Parsing and Evaluating Source Attribution in LLM Deep Research Agents",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zho25f",
+      "title": "Evaluating Knowledge Graph Based Retrieval Augmented Generation Methods under Knowledge Incompleteness",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Son23",
+      "title": "ConPET: Continual Parameter-Efficient Tuning for Large Language Models",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Mac21c",
+      "title": "On Single and Multiple Representations in Dense Passage Retrieval",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pal24d",
+      "title": "A Taxonomy for Data Contamination in Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Xia24c",
+      "title": "On the Vulnerability of Applying Retrieval-Augmented Generation within Knowledge-Intensive Application Domains",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Arz25",
+      "title": "RAG Security and Privacy: Formalizing the Threat Model and Attack Surface",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lu22b",
+      "title": "HYRR: Hybrid Infused Reranking for Passage Retrieval",
+      "year": 2022,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Per24d",
+      "title": "A Review of the Challenges with Massive Web-mined Corpora Used in Large Language Models Pre-Training",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Su25b",
+      "title": "Dynamic and Parametric Retrieval-Augmented Generation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "You26",
+      "title": "Agent-as-a-Judge",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Hua23",
+      "title": "Soft Prompt Decoding for Multilingual Dense Retrieval",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ngu25d",
+      "title": "Milco: Learned Sparse Retrieval Across Languages via a Multilingual Connector",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Che23f",
+      "title": "ChineseWebText: Large-scale High-quality Chinese Web Text Extracted with Effective Evaluation Model",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lou24",
+      "title": "ColBERT-XM: A Modular Multi-Vector Representation Model for Zero-Shot Multilingual Information Retrieval",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Bre25",
+      "title": "Can LLMs be Trusted for Evaluating RAG Systems? A Survey of Methods and Datasets",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Kur23",
+      "title": "Sparse Fine-tuning for Inference Acceleration of Large Language Models",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha25aa",
+      "title": "MIRAGE-Bench: LLM Agent is Hallucinating and Where to Find Them",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Liu26i",
+      "title": "AgentHallu: Benchmarking Automated Hallucination Attribution of LLM-based Agents",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Dad24",
+      "title": "PIRB: A Comprehensive Benchmark of Polish Dense and Hybrid Text Retrieval Methods",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha24y",
+      "title": "Language model developers should report train-test overlap",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Sun25b",
+      "title": "Speed Always Wins: A Survey on Efficient Architectures for Large Language Models",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Mai24",
+      "title": "Pirates of the RAG: Adaptively Attacking LLMs to Leak Knowledge Bases",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Cla24",
+      "title": "JaColBERTv2.5: Optimising Multi-Vector Retrievers to Create State-of-the-Art Japanese Retrievers with Constrained Resources",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Yu23b",
+      "title": "The Devil is in the Details: A Deep Dive into the Rabbit Hole of Data Filtering",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Mac21b",
+      "title": "On Approximate Nearest Neighbour Selection for Multi-Stage Dense Retrieval",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "She24e",
+      "title": "Search for Efficient Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Xu24f",
+      "title": "ALiiCE: Evaluating Positional Fine-grained Citation Generation",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Las21",
+      "title": "A Study on Token Pruning for ColBERT",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Tur23b",
+      "title": "CCpdf: Building a High Quality Corpus for Visually Rich Documents from Web Crawl Data",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Luc24",
+      "title": "AboutMe: Using Self-Descriptions in Webpages to Document the Effects of English Pretraining Data Filters",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Hon24b",
+      "title": "The Hallucinations Leaderboard - An Open Effort to Measure Hallucinations in Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lit22",
+      "title": "Parameter-Efficient Neural Reranking for Cross-Lingual and Multilingual Retrieval",
+      "year": 2022,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Yu25f",
+      "title": "OpenCSG Chinese Corpus: A Series of High-quality Chinese Datasets for LLM Training",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lan25c",
+      "title": "Common Corpus: The Largest Collection of Ethical Data for LLM Pre-Training",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha25t",
+      "title": "Benchmarking Poisoning Attacks against Retrieval-Augmented Generation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wal24c",
+      "title": "Correctness is not Faithfulness in RAG Attributions",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha24t",
+      "title": "HijackRAG: Hijacking Attacks against Retrieval-Augmented Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha24x",
+      "title": "Towards Fine-Grained Citation Evaluation in Generated Text: A Comparative Analysis of Faithfulness Metrics",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Clo24",
+      "title": "Backdoored Retrievers for Prompt Injection Attacks on Retrieval Augmented Generation of Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ngu25c",
+      "title": "Recycling the Web: A Method to Enhance Pre-training Data Quality and Quantity for Language Models",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pen24f",
+      "title": "Data Extraction Attacks in Retrieval-Augmented Generation via Backdoors",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pen24g",
+      "title": "Pre-training Distillation for Large Language Models: A Design Space Exploration",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Li23f",
+      "title": "Towards Verifiable Generation: A Benchmark for Knowledge-aware Language Model Attribution",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha24z",
+      "title": "CitaLaw: Enhancing LLM with Citations in Legal Domain",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Li25ac",
+      "title": "Predictable Scale: Part I - Optimal Hyperparameter Scaling Law in Large Language Model Pretraining",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Che25n",
+      "title": "Secure Retrieval-Augmented Generation Against Poisoning Attacks",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Li23e",
+      "title": "SLIM: Sparsified Late Interaction for Multi-Vector Retrieval with Inverted Indexes",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Kan25e",
+      "title": "The Common Pile v0.1: An 8TB Dataset of Public Domain and Openly Licensed Text",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ste24c",
+      "title": "Rag and Roll: An End-to-End Evaluation of Indirect Prompt Manipulations in LLM-based Application Frameworks",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Din23f",
+      "title": "The Efficiency Spectrum of Large Language Models: An Algorithmic Survey",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Tam25",
+      "title": "Benchmarking LLM Faithfulness in RAG with Evolving Leaderboards",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wan25w",
+      "title": "Ultra-FineWeb: Efficient Data Filtering and Verification for High-Quality LLM Training Data",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha25s",
+      "title": "Practical Poisoning Attacks against Retrieval-Augmented Generation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pan17",
+      "title": "Building a Web-Scale Dependency-Parsed Corpus from CommonCrawl",
+      "year": 2017,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Mar23g",
+      "title": "Data Portraits: Recording Foundation Model Training Data",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Jha24",
+      "title": "Jina-ColBERT-v2: A General-Purpose Multilingual Late Interaction Retriever",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Hua25e",
+      "title": "LLM-JEPA: Large Language Models Meet Joint Embedding Predictive Architectures",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lin22b",
+      "title": "A Dense Representation Framework for Lexical and Semantic Matching",
+      "year": 2022,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Dod21b",
+      "title": "Documenting the English Colossal Clean Crawled Corpus",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Din24b",
+      "title": "A Survey on RAG Meets LLMs: Towards Retrieval-Augmented Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Xie23",
+      "title": "Efficient Continual Pre-training for Building Domain Specific Large Language Models",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha25r",
+      "title": "Traceback of Poisoning Attacks to Retrieval-Augmented Generation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wan25ac",
+      "title": "Survey on Factuality in Large Language Models",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wal25c",
+      "title": "Correctness is not Faithfulness in Retrieval Augmented Generation Attributions",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pre24",
+      "title": "CiteME: Can Language Models Accurately Cite Scientific Claims?",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "And24d",
+      "title": "Is My Data in Your Retrieval Database? Membership Inference Attacks Against Retrieval Augmented Generation",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Gan25b",
+      "title": "Retrieval Augmented Generation Evaluation in the Era of Large Language Models: A Comprehensive Survey",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ni25",
+      "title": "Towards Trustworthy Retrieval Augmented Generation for Large Language Models: A Survey",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ma21",
+      "title": "A Replication Study of Dense Passage Retriever",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Tan25g",
+      "title": "End-to-End Test-Time Training for Long Context",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Han24e",
+      "title": "Automating Systematic Literature Reviews with Retrieval-Augmented Generation: A Comprehensive Overview",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Rog21",
+      "title": "Changing the World by Changing the Data",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Sha25k",
+      "title": "Retrieval-Augmented Generation: A Comprehensive Survey of Architectures, Enhancements, and Robustness Frontiers",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Che24n",
+      "title": "TrojanRAG: Retrieval-Augmented Generation Can Be Backdoor Driver in Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zhu24c",
+      "title": "RAGEval: Scenario Specific RAG Evaluation Dataset Generation Framework",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wan22f",
+      "title": "ColBERT-PRF: Semantic Pseudo-Relevance Feedback for Dense Passage and Document Retrieval",
+      "year": 2022,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Che24m",
+      "title": "Dated Data: Tracing Knowledge Cutoffs in Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Sri25",
+      "title": "MemoryGraft: Persistent Compromise of LLM Agents via Poisoned Experience Retrieval",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Den24d",
+      "title": "Pandora: Jailbreak GPTs by Retrieval Augmented Generation Poisoning",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Che25l",
+      "title": "A Survey on Knowledge-Oriented Retrieval-Augmented Generation",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Och25",
+      "title": "A Systematic Review of Key Retrieval-Augmented Generation (RAG) Systems: Progress, Gaps, and Future Directions",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Bro25",
+      "title": "A Systematic Literature Review of Retrieval-Augmented Generation: Techniques, Metrics, and Challenges",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zou24d",
+      "title": "PoisonedRAG: Knowledge Poisoning Attacks to Retrieval-Augmented Generation of Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Qi24c",
+      "title": "Follow My Instruction and Spill the Beans: Scalable Data Extraction from Retrieval-Augmented Generation Systems",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Xue24",
+      "title": "BadRAG: Identifying Vulnerabilities in Retrieval Augmented Generation of Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wan21j",
+      "title": "BERT-based Dense Retrievers Require Interpolation with BM25 for Effective Passage Retrieval",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lav24b",
+      "title": "Knowledge Graphs, Large Language Models, and Hallucinations: An NLP Perspective",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ibr24",
+      "title": "Simple and Scalable Strategies to Continually Pre-train Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ela23b",
+      "title": "What's In My Big Data?",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Yan24f",
+      "title": "Survey on Knowledge Distillation for Large Language Models: Methods, Evaluation, and Application",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Rua24",
+      "title": "Observational Scaling Laws and the Predictability of Language Model Performance",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Yan24e",
+      "title": "CRAG - Comprehensive RAG Benchmark",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Hen22d",
+      "title": "Pile of Law: Learning Responsible Data Filtering from the Law and a 256GB Open-Source Legal Dataset",
+      "year": 2022,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Son26f",
+      "title": "A Survey of On-Policy Distillation for Large Language Models",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Su24b",
+      "title": "Nemotron-CC: Transforming Common Crawl into a Refined Long-Horizon Pretraining Dataset",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha21d",
+      "title": "Mr. TyDi: A Multi-lingual Benchmark for Dense Retrieval",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Wu24l",
+      "title": "Continual Learning for Large Language Models: A Survey",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Tir23",
+      "title": "D4: Improving LLM Pretraining via Document De-Duplication and Diversification",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pen25b",
+      "title": "FineWeb2: One Pipeline to Scale Them All - Adapting Pre-Training Data Processing to Every Language",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Hua24e",
+      "title": "A Survey on Retrieval-Augmented Text Generation for Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lau23",
+      "title": "The BigScience ROOTS Corpus: A 1.6TB Composite Multilingual Dataset",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Gup24",
+      "title": "A Comprehensive Survey of Retrieval-Augmented Generation (RAG): Evolution, Current Landscape and Future Directions",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Web24",
+      "title": "RedPajama: an Open Dataset for Training Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lon23",
+      "title": "A Pretrainer’s Guide to Training Data: Measuring the Effects of Data Age, Domain Coverage, Quality, & Toxicity",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Yeh25",
+      "title": "Survey on Evaluation of LLM-based Agents",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pat24d",
+      "title": "A Review of Current Trends, Techniques, and Challenges in Large Language Models (LLMs)",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Li22e",
+      "title": "A Survey on Retrieval-Augmented Text Generation",
+      "year": 2022,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Ren21e",
+      "title": "RocketQAv2: A Joint Training Method for Dense Passage Retrieval and Passage Re-ranking",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Yu24b",
+      "title": "Evaluation of Retrieval-Augmented Generation: A Survey",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha22f",
+      "title": "Dense Text Retrieval Based on Pretrained Language Models: A Survey",
+      "year": 2022,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Kre21",
+      "title": "Quality at a Glance: An Audit of Web-Crawled Multilingual Datasets",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Shi24",
+      "title": "Continual Learning of Large Language Models: A Comprehensive Survey",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Gao21b",
+      "title": "Unsupervised Corpus Aware Language Model Pre-training for Dense Passage Retrieval",
+      "year": 2021,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zou24c",
+      "title": "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Li24k",
+      "title": "DataComp-LM: In search of the next generation of training sets for language models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zhu23d",
+      "title": "A Survey on Model Compression for Large Language Models",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Sol24",
+      "title": "Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha24v",
+      "title": "Retrieval-Augmented Generation for AI-Generated Content: A Survey",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pen23c",
+      "title": "The RefinedWeb Dataset for Falcon LLM: Outperforming Curated Corpora with Web Data, and Web Data Only",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Zha23i",
+      "title": "Siren's Song in the AI Ocean: A Survey on Hallucination in Large Language Models",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Fan24b",
+      "title": "A Survey on RAG Meeting LLMs: Towards Retrieval-Augmented Large Language Models",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Pen24d",
+      "title": "The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale",
+      "year": 2024,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Kha20b",
+      "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+      "year": 2020,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Hua23b",
+      "title": "A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Gao23c",
+      "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+      "year": 2023,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Lew20",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "year": 2020,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/isabella-native-llm-corpus/"
+    },
+    {
+      "citeKey": "Nut25",
+      "title": "Reimagining Public Services – Cloud Infrastructure as the Backbone of Modern Governance",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "Tsa25",
+      "title": "GraphQLer: Enhancing GraphQL Security with Context-Aware API Testing",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "Zah25",
+      "title": "Assumptions to Evidence: Evaluating Security Practices Adoption and Their Impact on Outcomes in the npm Ecosystem",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "Bui26",
+      "title": "Three-layer Gateway-Centric Hardening for Course Registration System based on Microservices Architecture",
+      "year": 2026,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "Bos26d",
+      "title": "Evaluating CI/CD Security Best Practices in the GitHub Actions Documentation",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "Bis26",
+      "title": "Towards Confidential Smart Policies Using Fully Homomorphic Encryption",
+      "year": 2026,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "And26b",
+      "title": "Machine-Checked Dual-Write Recovery from a Committed Log",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "Ali26d",
+      "title": "Auth Invariant Tester: Temporal Authorization Correctness Verification for Distributed Systems",
+      "year": 2026,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "Ulc26",
+      "title": "Ranljivosti pri implementaciji standarda WebAuthn",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "Pra26b",
+      "title": "Mind the Gap: How SBOM Specification Ambiguities Lead to Divergent Software Bills of Materials. An Empirical Tool Study",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "Ngu26c",
+      "title": "TrustBOM: A Scalable Architecture for Confidentiality-Preserving SBOMs Across Organizations",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/federacion/"
+    },
+    {
+      "citeKey": "Ada25c",
+      "title": "Reimagining digital inclusion through platform economies in Brazil",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/gobernanza-comunitaria/"
+    },
+    {
+      "citeKey": "Chi25",
+      "title": "Influence of Indigenous data governance principles on Indigenous knowledge management: Lessons from the Southern African Intangible Cultural Heritage Project",
+      "year": 2025,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/gobernanza-comunitaria/"
+    },
+    {
+      "citeKey": "Bun26b",
+      "title": "Artists’ Archives and Art Histories at Risk in the Philippines",
+      "year": 2026,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/gobernanza-comunitaria/"
+    },
+    {
+      "citeKey": "Bei26",
+      "title": "Is there a Latin American model of diamond publishing? Exploring the journal university portals",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/gobernanza-comunitaria/"
+    },
+    {
+      "citeKey": "Ali26",
+      "title": "Beyond the algorithm: Cooperative alternatives to platform capitalism in urban delivery workforces",
+      "year": 2026,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/gobernanza-comunitaria/"
+    },
+    {
+      "citeKey": "Akh26b",
+      "title": "From Source to Claim: MLHKP-MCD as an Evidence-Preserving, Provenance-Aware Digital Knowledge Infrastructure for Munda Living Heritage",
+      "year": 2026,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/gobernanza-comunitaria/"
+    },
+    {
+      "citeKey": "Lej25",
+      "title": "RealHarm: A Collection of Real-World Language Model Application Failures",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Shi25",
+      "title": "Progent: Securing AI Agents with Privilege Control",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Sta25c",
+      "title": "Audit Cards: Contextualizing AI Evaluations",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Boi25",
+      "title": "DoomArena: A framework for Testing AI Agents Against Evolving Security Threats",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Bas26",
+      "title": "Security in Generative AI Systems: A Comprehensive Literature Review",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Anu26",
+      "title": "Enterprise Agentic AI Lifecycle Governance: A Control-Driven Framework from Design to Decommissioning",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Aga26",
+      "title": "DPACT: A Framework for Identity, Accountability, and Task-Scoped Authority in Autonomous AI Agent Systems",
+      "year": 2026,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Sur26b",
+      "title": "Authorization Architectures for Tool-Using AI Agents",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Wu26",
+      "title": "ASLEval: Measuring Privacy Exposure Displacement in LLM Agent Sessions",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Pau26b",
+      "title": "Governance-as-Code: Translating EU AI Act Technical Requirements into Executable Compliance Pipelines for Generative AI Systems",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Che26t",
+      "title": "Brain API: An Intent-Aware Control Plane for Policy-Governed Agentic Systems",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/ia-agentes-y-gobernanza/"
+    },
+    {
+      "citeKey": "Chi25",
+      "title": "Influence of Indigenous data governance principles on Indigenous knowledge management: Lessons from the Southern African Intangible Cultural Heritage Project",
+      "year": 2025,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/investigacion-abierta/"
+    },
+    {
+      "citeKey": "Sta25c",
+      "title": "Audit Cards: Contextualizing AI Evaluations",
+      "year": 2025,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/investigacion-abierta/"
+    },
+    {
+      "citeKey": "Bun26b",
+      "title": "Artists’ Archives and Art Histories at Risk in the Philippines",
+      "year": 2026,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/investigacion-abierta/"
+    },
+    {
+      "citeKey": "Bei26",
+      "title": "Is there a Latin American model of diamond publishing? Exploring the journal university portals",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/investigacion-abierta/"
+    },
+    {
+      "citeKey": "Alm26d",
+      "title": "Beyond Technology: The Role of Organisation in Persistent Identifiers",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/investigacion-abierta/"
+    },
+    {
+      "citeKey": "Akh26b",
+      "title": "From Source to Claim: MLHKP-MCD as an Evidence-Preserving, Provenance-Aware Digital Knowledge Infrastructure for Munda Living Heritage",
+      "year": 2026,
+      "fullTextStatus": "unavailable",
+      "sourceFolder": "/investigacion-integral/investigacion-abierta/"
+    },
+    {
+      "citeKey": "Til26",
+      "title": "Making AI-Assisted Claims Independently Challengeable: Publication Authority and a Protocol for Falsifiable Publication Records",
+      "year": 2026,
+      "fullTextStatus": "available",
+      "sourceFolder": "/investigacion-integral/investigacion-abierta/"
+    }
+  ]
+}
