@@ -24,7 +24,7 @@ test("encyclopedia exposes the dated implementation and CI record through the ca
     assert.match(chapter, new RegExp("pull/" + pr + "\\)"))
   }
   assert.match(chapter, /Quarantine Guard/)
-  assert.match(chapter, /no se hayan fusionado/)
+  assert.match(chapter, /No consta fusionado en este corte/)
   assert.match(chapter, /no hay en este registro una verificación de humo/)
   assert.match(chapter, /ESPECIFICADO ≠ IMPLEMENTADO ≠ VALIDADO/)
 })
