@@ -20,7 +20,7 @@ test("Social Relay dispatch publica solo con id de plataforma (fetch inyectado)"
   const ok = await dispatchToFacebook({
     text: "Publicación TAMV", config: { pageId: "123", pageAccessToken: "token-de-prueba" },
     fetchFn: async (url, init) => {
-      assert.match(url, /graph\.facebook\.com\/v21\.0\/123\/feed/);
+      assert.match(url, /^https:\/\/graph\.facebook\.com\/v21\.0\/123\/feed$/);
       assert.match(init.body, /message=Publicaci/);
       return { ok: true, status: 200, json: async () => ({ id: "123_456" }) };
     },

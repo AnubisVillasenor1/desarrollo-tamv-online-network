@@ -61,7 +61,12 @@ export function appendMissionRecord(
     record,
   };
   const line = JSON.stringify(row) + "\n";
-  const currentSize = fs.existsSync(/* turbopackIgnore: true */ file) ? fs.statSync(/* turbopackIgnore: true */ file).size : 0;
+  let currentSize = 0;
+  try {
+    currentSize = fs.statSync(/* turbopackIgnore: true */ file).size;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException | undefined)?.code !== "ENOENT") throw error;
+  }
   if (currentSize + Buffer.byteLength(line, "utf8") > MAX_BYTES) {
     throw new Error("ISABELLA_MISSION_STORE_LIMIT");
   }

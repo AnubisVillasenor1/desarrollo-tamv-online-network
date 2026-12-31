@@ -1,4 +1,4 @@
-import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import { enforcePublicRateLimit } from '@/lib/rate-limit/server';
@@ -75,7 +75,8 @@ export async function POST(request: Request) {
     return mlJson(503, { ok: false, code: 'BYTE_RUNTIME_LIMITS_INVALID' });
   }
   const token = process.env.ISABELLA_BYTE_RUNTIME_API_TOKEN ?? '';
-  const tokenFingerprint = createHash('sha256').update(token).digest('hex');
+  // Fingerprint for audit correlation only (not password hashing).
+  const tokenFingerprint = createHmac('sha256', 'tamv:isabella-byte-runtime-token-fingerprint').update(token).digest('hex');
   const journal = new PgHaalJournal();
   try {
     const manifest = await loadByteLevelModelManifest(resolve(manifestPath));

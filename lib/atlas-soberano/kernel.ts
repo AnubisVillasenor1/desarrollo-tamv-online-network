@@ -522,7 +522,11 @@ export function loadState(): TamvRuntimeState {
 }
 
 export function saveState(state: TamvRuntimeState): void {
-  fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2), 'utf8');
+  const dir = path.dirname(STATE_PATH);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmp = path.join(dir, `.tmp-${process.pid}-${crypto.randomUUID()}.json`);
+  fs.writeFileSync(tmp, JSON.stringify(state, null, 2), { encoding: 'utf8', mode: 0o600 });
+  fs.renameSync(tmp, STATE_PATH);
 }
 
 export function recoverExpiredBreakers(state: TamvRuntimeState): boolean {

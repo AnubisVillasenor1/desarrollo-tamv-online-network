@@ -269,6 +269,13 @@ export function buildMigrationReport(root) {
   return { payload, evidence, findings, result: resultFromFindings(findings), testFiles, missingWorkflows };
 }
 
+function escapeMarkdownCell(value) {
+  return String(value ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\|/g, "\\|")
+    .replace(/\r?\n/g, "<br>");
+}
+
 export function renderMigrationMarkdown(payload) {
   const lines = [];
   lines.push("# TAMV Genesis Protocol v4 · Informe de migración");
@@ -279,7 +286,7 @@ export function renderMigrationMarkdown(payload) {
   lines.push("");
   lines.push("| Fase | Nombre | Estado | Detalle |");
   lines.push("|---|---|---|---|");
-  for (const phase of payload.phases) lines.push(`| ${phase.phase} | ${phase.name} | \`${phase.status}\` | ${phase.detail.replace(/\|/gu, "\\|")} |`);
+    for (const phase of payload.phases) lines.push(`| ${escapeMarkdownCell(phase.phase)} | ${escapeMarkdownCell(phase.name)} | `${escapeMarkdownCell(phase.status)}` | ${escapeMarkdownCell(phase.detail)} |`);
   lines.push("");
   lines.push("## Directorios de proveedor (auditados, no modificados)");
   lines.push("");
@@ -294,7 +301,7 @@ export function renderMigrationMarkdown(payload) {
   lines.push("| Indicador | Condición | Estado | Detalle |");
   lines.push("|---|---|---|---|");
   for (const criterion of payload.acceptance_criteria) {
-    lines.push(`| ${criterion.indicator} | ${criterion.condition} | \`${criterion.status}\` | ${criterion.detail.replace(/\|/gu, "\\|")} |`);
+        lines.push(`| ${escapeMarkdownCell(criterion.indicator)} | ${escapeMarkdownCell(criterion.condition)} | `${escapeMarkdownCell(criterion.status)}` | ${escapeMarkdownCell(criterion.detail)} |`);
   }
   lines.push("");
   lines.push("## Reversibilidad");
