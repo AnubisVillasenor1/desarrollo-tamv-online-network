@@ -32,6 +32,7 @@ const chapters: Chapter[] = [
   { slug: "18-registro-integracion", file: "18-registro-de-integracion-y-reconciliacion.md", id: "18", title: "Registro de integración y reconciliación", titleEn: "Integration and reconciliation register", description: "Decisiones de fusión, numeración, conflictos abiertos y mapa de integración." },
   { slug: "19-secciones-pendientes", file: "19-secciones-pendientes-de-integracion.md", id: "19", title: "Secciones pendientes de integración", titleEn: "Sections pending integration", description: "Secciones heredadas aún no revisadas contra la evidencia. No canónicas." },
   { slug: "20-anexos-no-canonicos", file: "20-anexos-no-canonicos-y-referencias.md", id: "20", title: "Citas, referencias y anexos no canónicos", titleEn: "Citations, references and non-canonical annexes", description: "Referencias, citas y material de investigación íntegro, marcado como no canónico." },
+  { slug: "21-federacion-fuentes-externas-y-contratos", file: "21-federacion-fuentes-externas-y-contratos.md", id: "21", title: "Federación, fuentes externas y contratos importados", titleEn: "Federation, external sources and imported contracts", description: "Registro de fusión controlada, manifiestos de nodo, heartbeat y contratos OpenAPI de referencia." },
 ]
 const GITHUB_DOCS = "https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/docs/encyclopedia/"
 
