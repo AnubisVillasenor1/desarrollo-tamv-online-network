@@ -109,9 +109,12 @@ export async function processOneMLJob(config, request = postJson) {
   // request times out, the server may already have committed it. Do not send a
   // contradictory "fail" mutation; surface an unconfirmed completion instead.
   try {
-    await request(jobsUrl, config.tokens.ISABELLA_ML_WORKER_TOKEN, {
+    const acknowledgement = await request(jobsUrl, config.tokens.ISABELLA_ML_WORKER_TOKEN, {
       action: "complete", jobId: job.id, workerId: config.workerId, leaseToken: job.lease_token, result,
     });
+    if (acknowledgement?.status !== "COMPLETED" || acknowledgement.jobId !== job.id) {
+      throw new Error("ML_JOB_COMPLETION_UNCONFIRMED");
+    }
   } catch {
     throw new Error("ML_JOB_COMPLETION_UNCONFIRMED");
   }
