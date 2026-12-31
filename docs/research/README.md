@@ -38,6 +38,13 @@ The user's original `investigacion-integral.bib` is preserved byte-for-byte in s
 | [Academic Writing Toolkit citation audit](./reviews/academic-writing-toolkit-citation-audit-2026-12-13.md) | Academic Writing Toolkit | Machine-assisted triage; source-matching limitations documented |
 | [Academic Writing Toolkit citation QA follow-up](./reviews/academic-writing-toolkit-citation-audit-2026-12-15.md) | Academic Writing Toolkit | Targeted citation alignment and reproduced parser limitations; manual review still open |
 
+## Integral Undermind research migration
+
+- [Curated migration of `investigacion-integral`](./undermind/investigacion-integral/README.md): six governing/architecture/corpus documents plus all 20 completed deep-search report snapshots, each with source path and source-body SHA-256.
+- [Machine-readable migration manifest](./undermind/investigacion-integral/MIGRATION-MANIFEST.json): inventory snapshot, per-item provenance, migration status, and remaining export/rights-review work.
+- Integrity gate: `pnpm research:undermind:migration:check`; the same check runs in CI and rejects missing files, provenance drift, hash mismatch, unsafe paths, or unreviewed-license status changes.
+- This is a **curated partial migration**, not a full workspace export. The 158-item source archive, PDF binaries, full reference catalog and remaining raw records still require item-level rights/privacy/credential screening and reconciliation before public redistribution.
+
 ## User-provided architecture source reviewed
 
 The user-provided “Isabella Villaseñor AI Genesis — Native Governed ML Platform” v2.0.0 blueprint was reviewed and reconciled against repository evidence in [Isabella Native ML Runtime](../architecture/isabella-native-ml-runtime.md#reconciliation-with-the-supplied-native-governed-ml-blueprint). The original DOCX is not committed to this public repository; its SHA-256 and the adopted/proposed/not-verified boundaries are recorded in that review.
