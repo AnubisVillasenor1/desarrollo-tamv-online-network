@@ -24,7 +24,7 @@ test("PostgreSQL BookPI adapter uses parameterized, append-only insert", async (
   };
   const store = new PostgresBookpiEvidenceStore(pool);
   assert.equal(await store.putIfAbsent(record), "inserted");
-  assert.match(calls[0].sql, /ON CONFLICT \(id\) DO NOTHING/);
+  assert.match(calls[0].sql, /ON CONFLICT \\(id\\) DO NOTHING/);
   assert.deepEqual(calls[0].values, [record.id, JSON.stringify(record), record.digest]);
   assert.ok(!calls[0].sql.includes(record.id));
 });
@@ -42,14 +42,27 @@ test("PostgreSQL BookPI adapter returns exists without replacing an identifier",
   assert.match(calls[0].sql, /DO NOTHING/);
 });
 
-test("PostgreSQL BookPI adapter only returns object-shaped records", async () => {
+test("PostgreSQL BookPI adapter returns object-shaped records only when JSON and column digests agree", async () => {
   const pool = {
-    query: async () => ({ rowCount: 1, rows: [{ record }] }),
+    query: async () => ({ rowCount: 1, rows: [{ record, digest: record.digest }] }),
   };
   const store = new PostgresBookpiEvidenceStore(pool);
   assert.deepEqual(await store.get(record.id), record);
+
   const malformedStore = new PostgresBookpiEvidenceStore({
-    query: async () => ({ rowCount: 1, rows: [{ record: "not-json-object" }] }),
+    query: async () => ({ rowCount: 1, rows: [{ record: "not-json-object", digest: record.digest }] }),
   });
   assert.equal(await malformedStore.get(record.id), null);
+});
+
+test("PostgreSQL BookPI adapter marks a record invalid when the persisted digests disagree", async () => {
+  const mismatchedColumnStore = new PostgresBookpiEvidenceStore({
+    query: async () => ({ rowCount: 1, rows: [{ record, digest: "c".repeat(64) }] }),
+  });
+  assert.equal((await mismatchedColumnStore.get(record.id)).digest, "");
+
+  const missingColumnStore = new PostgresBookpiEvidenceStore({
+    query: async () => ({ rowCount: 1, rows: [{ record }] }),
+  });
+  assert.equal((await missingColumnStore.get(record.id)).digest, "");
 });
