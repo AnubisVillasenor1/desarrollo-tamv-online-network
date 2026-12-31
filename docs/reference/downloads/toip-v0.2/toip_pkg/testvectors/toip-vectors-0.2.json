@@ -1,0 +1,74 @@
+{
+  "note": "Vectores de prueba. La semilla es PÚBLICA y solo sirve para pruebas; nunca usarla en producción.",
+  "seed_hex": "64e8dedb5d998d7884a79c42c760fe4b82bcd3e543331d26d87eea0dd1d3287a",
+  "public_key_b64": "e+XoPFxpE2WJgvxIXkXO2N1+kumoY3u6gupfCF8GlOU=",
+  "key_id": "8eff04b2c468a8e5b7a10dc011abedb4",
+  "content_a": "TAMV Online Network es una iniciativa tecnológica independiente.",
+  "content_b": "TAMV: iniciativa independiente.",
+  "primary": {
+    "payload": {
+      "toip": "0.2",
+      "type": "DOCUMENT",
+      "record_id": "00000000-0000-4000-8000-000000000001",
+      "issuer": {
+        "id": "TAMV Online Network",
+        "key_id": "8eff04b2c468a8e5b7a10dc011abedb4"
+      },
+      "classification": "PRIMARY",
+      "authority": "SOURCE_OF_ORIGIN",
+      "derivation": null,
+      "created_at": "2026-12-24T00:00:00+00:00",
+      "content": {
+        "media_type": "text/plain; charset=utf-8",
+        "length": 65,
+        "sha256": "9254ae849495d22a967372aecd9a4d0df72d53e57a4087144acb6407445aa39b",
+        "sha512": "0eb308af85c27aaa78ed1650b8d682f21e048eb1b8d71eb908f8182adfc878514a4c78b29e536c8280143ad3482b48f0c668f821a08efbdeb4bb9130aeede3b2"
+      },
+      "metadata": {}
+    },
+    "signature": {
+      "alg": "Ed25519",
+      "key_id": "8eff04b2c468a8e5b7a10dc011abedb4",
+      "value": "utNuoQW4UQeWXLXM/dyGhrwTyc1h5nKZ6Znc/gS9iQhVxcnp2KoSTfHsxNivIBeOWCLAdasWTc917OWZe1R5DA=="
+    }
+  },
+  "primary_record_hash": "84486b8d408c59fe532eed43c2eca17388731cddeeb2bb9960a1c91d92ed369a",
+  "primary_canonical_payload": "{\"authority\":\"SOURCE_OF_ORIGIN\",\"classification\":\"PRIMARY\",\"content\":{\"length\":65,\"media_type\":\"text/plain; charset=utf-8\",\"sha256\":\"9254ae849495d22a967372aecd9a4d0df72d53e57a4087144acb6407445aa39b\",\"sha512\":\"0eb308af85c27aaa78ed1650b8d682f21e048eb1b8d71eb908f8182adfc878514a4c78b29e536c8280143ad3482b48f0c668f821a08efbdeb4bb9130aeede3b2\"},\"created_at\":\"2026-12-24T00:00:00+00:00\",\"derivation\":null,\"issuer\":{\"id\":\"TAMV Online Network\",\"key_id\":\"8eff04b2c468a8e5b7a10dc011abedb4\"},\"metadata\":{},\"record_id\":\"00000000-0000-4000-8000-000000000001\",\"toip\":\"0.2\",\"type\":\"DOCUMENT\"}",
+  "derived": {
+    "payload": {
+      "toip": "0.2",
+      "type": "DOCUMENT",
+      "record_id": "00000000-0000-4000-8000-000000000002",
+      "issuer": {
+        "id": "TAMV Online Network",
+        "key_id": "8eff04b2c468a8e5b7a10dc011abedb4"
+      },
+      "classification": "DERIVED",
+      "authority": "NONE",
+      "derivation": {
+        "type": "SUMMARY",
+        "parents": [
+          {
+            "record_id": "00000000-0000-4000-8000-000000000001",
+            "record_hash": "84486b8d408c59fe532eed43c2eca17388731cddeeb2bb9960a1c91d92ed369a"
+          }
+        ],
+        "tool": {}
+      },
+      "created_at": "2026-12-24T00:01:00+00:00",
+      "content": {
+        "media_type": "text/plain; charset=utf-8",
+        "length": 31,
+        "sha256": "58a40a5e6b00bcd8c76b0c83fc6f684cc5763480c5522b5692f07ea9b3e0594a",
+        "sha512": "cbd6ffb88bd878560b9e0bb0c2382bb4ec95d3aaff8545512411af9cc513a85845e4778172badad5107e5d0c4dcee8d1f5b280dd861cef235b1ceb4732867d14"
+      },
+      "metadata": {}
+    },
+    "signature": {
+      "alg": "Ed25519",
+      "key_id": "8eff04b2c468a8e5b7a10dc011abedb4",
+      "value": "VRjTiQTMj7gIyvXUySQ7wcbo7Bzt3xITtsvjaRCU7eyJoNwfgW8v1DSp6j7DmSYfhDaQZ6sGSQVd3ayoBxYbAw=="
+    }
+  },
+  "derived_record_hash": "82dbca3963a8281f189c9542738684a587ef0429f3b7b2dc86b3cf30474fefc8"
+}

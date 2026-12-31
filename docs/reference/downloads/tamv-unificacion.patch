@@ -1,0 +1,523 @@
+From 1bf7d9588b07c5f3774bee3d70090027f5d30aa3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 19:56:03 -0600
+Subject: [PATCH] =?UTF-8?q?docs+fix:=20manual=20de=20unificaci=C3=B3n,=20p?=
+ =?UTF-8?q?ruebas=2024/24,=20requirements?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .gitattributes                                |   2 +
+ MANUAL.md                                     |  89 ++++++
+ .../ts/bookpi-canonical-payload.ts            |  98 +++----
+ lib/corpus-adaptado/ts/hf-hub-catalog.ts      | 268 +++++++++---------
+ requirements.txt                              |   2 +
+ tests/nucleo.test.mjs                         |   2 +-
+ 6 files changed, 277 insertions(+), 184 deletions(-)
+ create mode 100644 .gitattributes
+ create mode 100644 MANUAL.md
+ create mode 100644 requirements.txt
+
+diff --git a/.gitattributes b/.gitattributes
+new file mode 100644
+index 0000000..bc978c8
+--- /dev/null
++++ b/.gitattributes
+@@ -0,0 +1,2 @@
++# Conservar bytes exactos: el manifiesto SHA-256 los verifica
++lib/corpus-adaptado/** -text
+diff --git a/MANUAL.md b/MANUAL.md
+new file mode 100644
+index 0000000..340263a
+--- /dev/null
++++ b/MANUAL.md
+@@ -0,0 +1,89 @@
++# Manual de unificación · TAMV ONLINE NETWORK
++
++Corte: 2026-12-26. Base revisada: `main` en `df6aaad`.
++
++## 0. Qué está comprobado y qué no
++| Estado | Qué |
++| --- | --- |
++| Comprobado | `tsc` sin errores; 24/24 pruebas (tras el parche que acompaña este manual); `next build` genera las páginas; 13 rutas responden 200 |
++| Condición del build | Se compiló en una copia sin Google Fonts (entorno sin acceso). Falta compilar con las fuentes reales |
++| No comprobado | El código de los demás repos, sus PR y cualquier despliegue en producción |
++| Declarado | Las listas de repos y PR salen de `data/*.json`; no las verifiqué contra GitHub |
++
++## 1. Regla de oro
++**Este repo es el índice y el núcleo. No se copian aquí los otros repos enteros** (hay más de 150 entre los dos perfiles).
++Cada pieza entra por un contrato pequeño, con pruebas, una a la vez.
++
++## 2. Aplicar las correcciones
++```bash
++git clone https://github.com/AnubisVillasenor1/analisis-de-perfil-github.git
++cd analisis-de-perfil-github
++git switch -c unificacion
++git am --keep-cr ../tamv-unificacion.patch
++```
++Corrige:
++- 2 archivos cuyo SHA-256 no coincidía con el manifiesto (finales de línea).
++- Una prueba que exigía que `gh` tuviera la sesión de una cuenta concreta.
++- Dependencias de Python sin declarar en la raíz (`requirements.txt`).
++
++## 3. Verificar en tu máquina
++Requiere Node 22+, pnpm y Python 3 (el comando debe llamarse `python`).
++```bash
++pip install -r requirements.txt
++pnpm install --frozen-lockfile
++pnpm typecheck && pnpm test && pnpm build
++pnpm dev
++```
++Si algo falla, no sigas: arréglalo antes de sumar piezas.
++
++## 4. Publicar (vista previa primero)
++1. Sube la rama: `git push -u origin unificacion` y abre un PR.
++2. Importa el repo en Vercel y revisa la vista previa de esa rama.
++3. Antes de producción:
++   - Define `TAMV_CLAVE_FIRMA` (secreto largo y aleatorio). Sin ella se firma con una clave de demostración que es pública en el código.
++   - `POST /api/nucleo/*` no pide autenticación: cualquiera puede cambiar el estado en memoria y llamar a los adaptadores. Ciérralo o protégelo.
++   - Revisa `data/local.json` e `data/inventario.json`: publican nombres de archivos locales y datos personales. Quita lo que no quieras público.
++
++Protección mínima, al inicio de `POST` en `app/api/nucleo/[modulo]/route.ts`:
++```ts
++const token = process.env.TAMV_ADMIN_TOKEN
++if (process.env.NODE_ENV === 'production' && (!token || req.headers.get('x-tamv-token') !== token)) {
++  return error('No autorizado', 401)
++}
++```
++Con esto la consola `/nucleo` deja de escribir en producción (sigue funcionando en local). No está aplicado ni probado.
++
++## 5. Las piezas y el orden
++| Orden | Pieza | Repo de origen (declarado) | Qué se trae | Listo cuando |
++| --- | --- | --- | --- | --- |
++| 1 | Hub y catálogo | este repo | ya está | pasos 2–4 en verde |
++| 2 | Identidad y sesiones | `desarrollo-tamv-online-network` | autenticación y sesión por rol | registro, entrada y salida con prueba |
++| 3 | Base de datos | el mismo + `lib/corpus-adaptado/sql` | migraciones sin colisiones | se aplican desde cero en una base vacía |
++| 4 | Isabella | `desarrollo-tamv-online-network` (`lib/isabella`); referencias: `ISABELLA-VERSION-TERMINUS-V6`, `isabella-ai-tina`, `isabella-s-core-intelligence` | un solo punto de ejecución | una ruta, una prueba, sin claves en el código |
++| 5 | Gobernanza | `tamv-creator-intelligence` | `createPermitGovernance` y tipos | un solo origen del SDK, no dos copias |
++| 6 | BookPI / MSR | núcleo actual (`lib/nucleo/bookpi.mjs`) | persistencia en la base | la cadena sobrevive a un reinicio y detecta alteraciones |
++| 7 | Territorio (RDM) | `rdm-digital-hub`, `nodo-cero`, `visitarealdelmonte` | un flujo real para un visitante o comercio | una persona externa lo completa |
++| 8 | Academia, XR, creadores | `utamv-campus`, `metaverso-latino-tamv-online`, `play-and-go` | después | solo si 1–7 funcionan |
++
++Los dos forks (`desarrollo-tamv-online-network`, `ISABELLA-VERSION-TERMINUS-V6`): decide cuál copia es la oficial antes de tocar nada.
++
++## 6. Ficha para integrar cada pieza
++1. Rama `pieza/<nombre>`.
++2. Anota repo, commit exacto y licencia del código que traes.
++3. Copia solo lo necesario a `lib/<nombre>/`.
++4. Busca secretos antes de hacer commit.
++5. Una prueba en `tests/` que falle sin la pieza y pase con ella.
++6. `pnpm typecheck && pnpm test && pnpm build`.
++7. PR pequeño. Actualiza el estado en `data/funciones.json` solo con evidencia.
++
++## 7. Con pocos créditos
++- Una pieza por sesión. Pide: «integra la pieza N del MANUAL.md; el repo de origen es X».
++- Da el enlace del repo y el archivo concreto, no el perfil entero.
++- Pega solo el error y las 20 líneas cercanas.
++- Ejecuta las pruebas tú; no cuestan créditos.
++
++## 8. Pendiente aparte
++La rama `v0/tamv-enterprise-v1-0-como-evidencia-7ddfa45b` salió de un punto anterior de `main`. Revísala por separado; no la mezcles a ciegas.
++
++## Primera meta
++Una vista previa pública del hub, protegida, con las pruebas en verde. Después, la pieza 2.
+diff --git a/lib/corpus-adaptado/ts/bookpi-canonical-payload.ts b/lib/corpus-adaptado/ts/bookpi-canonical-payload.ts
+index 50b8afa..da97aa1 100644
+--- a/lib/corpus-adaptado/ts/bookpi-canonical-payload.ts
++++ b/lib/corpus-adaptado/ts/bookpi-canonical-payload.ts
+@@ -1,49 +1,49 @@
+-// PROCEDENCIA: corpus local -> isabella-anubis/src/lib/lib/bookpi/canonical-payload.ts
+-// Incorporado al hub TAMV para ejecución local; NO implica titularidad compartida
+-// ni despliegue productivo. Ver data/corpus-adaptado.json.
+-/**
+- * BOOKPI CANONICAL PAYLOAD (src/lib/bookpi/canonical-payload.ts)
+- * -----------------------------------------------------------------
+- * Única función de serialización canónica de un bloque BookPI (§6.1).
+- * Debe usarla TODA operación que calcule el hash: append(), verifyIntegrity(),
+- * audit(), export(), reconciliation(), billing(), refund().
+- *
+- * Reglas §6.2/§6.3:
+- *  - NO se hashcan campos mutables post-hash: `pqcSignature` y
+- *    `signatureAlgorithm` JAMÁS entran al payload canónico. La firma se
+- *    calcula SOBRE el hash (flujo: payload → SHA-256 → blockHash → firma).
+- *  - El `timestamp` incluido es EXACTAMENTE el que se persiste en la fila.
+- */
+-import type { BlockPIBlock } from './lib-bookpi-types';
+-
+-const canonicalFieldOrder = [
+-  'index',
+-  'timestamp',
+-  'tenantId',
+-  'userId',
+-  'operation',
+-  'category',
+-  'costDecimal',
+-  'tokensConsumed',
+-  'previousHash',
+-  'status',
+-  'nonce',
+-] as const;
+-
+-/** Campos que NUNCA entran al hash (mutables/derivados tras el hash). */
+-const EXCLUDED_FIELDS = new Set(['blockHash', 'pqcSignature', 'signatureAlgorithm']);
+-
+-/**
+- * Serializa un bloque al payload canónico determinista. Acepta el bloque
+- * completo o el `Omit<BlockPIBlock, "blockHash">` usado antes de calcular el
+- * hash, garantizando que append() y verifyIntegrity() producen el MISMO string.
+- */
+-export function canonicalBookPiPayload(block: Partial<BlockPIBlock>): string {
+-  const parts: string[] = [];
+-  for (const field of canonicalFieldOrder) {
+-    if (EXCLUDED_FIELDS.has(field)) continue;
+-    const value = block[field];
+-    parts.push(value === undefined || value === null ? '' : String(value));
+-  }
+-  return parts.join('|');
+-}
++// PROCEDENCIA: corpus local -> isabella-anubis/src/lib/lib/bookpi/canonical-payload.ts
++// Incorporado al hub TAMV para ejecución local; NO implica titularidad compartida
++// ni despliegue productivo. Ver data/corpus-adaptado.json.
++/**
++ * BOOKPI CANONICAL PAYLOAD (src/lib/bookpi/canonical-payload.ts)
++ * -----------------------------------------------------------------
++ * Única función de serialización canónica de un bloque BookPI (§6.1).
++ * Debe usarla TODA operación que calcule el hash: append(), verifyIntegrity(),
++ * audit(), export(), reconciliation(), billing(), refund().
++ *
++ * Reglas §6.2/§6.3:
++ *  - NO se hashcan campos mutables post-hash: `pqcSignature` y
++ *    `signatureAlgorithm` JAMÁS entran al payload canónico. La firma se
++ *    calcula SOBRE el hash (flujo: payload → SHA-256 → blockHash → firma).
++ *  - El `timestamp` incluido es EXACTAMENTE el que se persiste en la fila.
++ */
++import type { BlockPIBlock } from './lib-bookpi-types';
++
++const canonicalFieldOrder = [
++  'index',
++  'timestamp',
++  'tenantId',
++  'userId',
++  'operation',
++  'category',
++  'costDecimal',
++  'tokensConsumed',
++  'previousHash',
++  'status',
++  'nonce',
++] as const;
++
++/** Campos que NUNCA entran al hash (mutables/derivados tras el hash). */
++const EXCLUDED_FIELDS = new Set(['blockHash', 'pqcSignature', 'signatureAlgorithm']);
++
++/**
++ * Serializa un bloque al payload canónico determinista. Acepta el bloque
++ * completo o el `Omit<BlockPIBlock, "blockHash">` usado antes de calcular el
++ * hash, garantizando que append() y verifyIntegrity() producen el MISMO string.
++ */
++export function canonicalBookPiPayload(block: Partial<BlockPIBlock>): string {
++  const parts: string[] = [];
++  for (const field of canonicalFieldOrder) {
++    if (EXCLUDED_FIELDS.has(field)) continue;
++    const value = block[field];
++    parts.push(value === undefined || value === null ? '' : String(value));
++  }
++  return parts.join('|');
++}
+diff --git a/lib/corpus-adaptado/ts/hf-hub-catalog.ts b/lib/corpus-adaptado/ts/hf-hub-catalog.ts
+index e3ecd01..90d36a8 100644
+--- a/lib/corpus-adaptado/ts/hf-hub-catalog.ts
++++ b/lib/corpus-adaptado/ts/hf-hub-catalog.ts
+@@ -1,134 +1,134 @@
+-// PROCEDENCIA: corpus local -> isabella-anubis/src/hf-hub/catalog.ts
+-// Incorporado al hub TAMV para ejecución local; NO implica titularidad compartida
+-// ni despliegue productivo. Ver data/corpus-adaptado.json.
+-/**
+- * Catálogo de tareas del Hugging Face Hub y su mapeo al dominio de capacidad de
+- * Isabella. state: draft | engine-generated.
+- *
+- * Puramente declarativo: no ejecuta red ni concede autoridad. El mapeo es una
+- * clasificación operativa (qué tipo de artefacto es), no una afirmación de que
+- * Isabella pueda ejecutarlo. CAPABILITY ≠ AUTHORITY.
+- */
+-type CapabilityDomain = string;
+-
+-/** Id de método canónico de la capacidad de catálogo HF. */
+-export const HF_HUB_METHOD_ID = 'A.TWINS.HFHUB.query_catalog.v1.0.0.LOW.AUTONOMOUS';
+-
+-/** Aviso honesto: catálogo/información/datos del Hub; NO inferencia. */
+-export const HF_HUB_DISCLAIMER =
+-  'Catálogo, model cards, datasets y archivos públicos del Hugging Face Hub (uso de DATOS e INFORMACIÓN, gratuito). No usa el router de inferencia (de pago): Isabella no genera texto con estos artefactos, solo los descubre y, si se ingieren, los propone como conocimiento PENDING_REVIEW.';
+-
+-/** Tope de lectura por archivo descargado del Hub (NO es un mirror completo). */
+-export const HF_HUB_MAX_FILE_BYTES = 512 * 1024;
+-
+-export interface HfTaskMapping {
+-  readonly task: string;
+-  readonly label: string;
+-  readonly domain: CapabilityDomain;
+-}
+-
+-/**
+- * Subconjunto representativo de `pipeline_tag` del Hub. El Hub tiene cientos de
+- * tareas; aquí se declaran las relevantes para Isabella y su dominio asociado.
+- */
+-export const HF_HUB_TASKS: readonly HfTaskMapping[] = Object.freeze([
+-  { task: 'text-generation', label: 'Generación de texto', domain: 'knowledge' },
+-  { task: 'text2text-generation', label: 'Texto a texto', domain: 'knowledge' },
+-  { task: 'summarization', label: 'Resumen', domain: 'knowledge' },
+-  { task: 'translation', label: 'Traducción', domain: 'knowledge' },
+-  { task: 'question-answering', label: 'Pregunta-respuesta', domain: 'knowledge' },
+-  { task: 'fill-mask', label: 'Relleno de máscara', domain: 'knowledge' },
+-  { task: 'feature-extraction', label: 'Extracción de características', domain: 'knowledge' },
+-  { task: 'sentence-similarity', label: 'Similitud de frases (embeddings)', domain: 'memory' },
+-  { task: 'text-classification', label: 'Clasificación de texto', domain: 'verification' },
+-  { task: 'token-classification', label: 'Clasificación de tokens', domain: 'verification' },
+-  {
+-    task: 'zero-shot-classification',
+-    label: 'Clasificación de cero disparos',
+-    domain: 'verification',
+-  },
+-  { task: 'image-text-to-text', label: 'Imagen-texto a texto', domain: 'integration' },
+-  { task: 'image-classification', label: 'Clasificación de imagen', domain: 'integration' },
+-  { task: 'object-detection', label: 'Detección de objetos', domain: 'integration' },
+-  { task: 'image-segmentation', label: 'Segmentación de imagen', domain: 'integration' },
+-  { task: 'text-to-image', label: 'Texto a imagen', domain: 'integration' },
+-  { task: 'image-to-image', label: 'Imagen a imagen', domain: 'integration' },
+-  { task: 'automatic-speech-recognition', label: 'Reconocimiento de voz', domain: 'integration' },
+-  { task: 'text-to-speech', label: 'Texto a voz', domain: 'integration' },
+-  { task: 'text-to-video', label: 'Texto a vídeo', domain: 'integration' },
+-  { task: 'image-to-video', label: 'Imagen a vídeo', domain: 'integration' },
+-]);
+-
+-const TASK_INDEX: ReadonlyMap<string, HfTaskMapping> = new Map(
+-  HF_HUB_TASKS.map((mapping) => [mapping.task.toLowerCase(), mapping] as const)
+-);
+-
+-export function hfTaskDomain(task: string): CapabilityDomain {
+-  return TASK_INDEX.get(task.trim().toLowerCase())?.domain ?? 'knowledge';
+-}
+-
+-export function hfTaskLabel(task: string): string {
+-  const normalized = task.trim();
+-  return TASK_INDEX.get(normalized.toLowerCase())?.label ?? (normalized || 'desconocido');
+-}
+-
+-export function hfHubSummary(): { readonly methodId: string; readonly tasks: number } {
+-  return Object.freeze({ methodId: HF_HUB_METHOD_ID, tasks: HF_HUB_TASKS.length });
+-}
+-
+-/**
+- * Referencias verificadas del Hub por dominio nativo de Isabella.
+- *
+- * Honestidad: cada `repoId` se comprobó que EXISTE en huggingface.co en la fecha
+- * indicada, con su `pipeline_tag` y licencia declaradas por el propio Hub. Esto
+- * es descubrimiento, NO ejecución: Isabella no carga estos pesos ni genera con
+- * ellos. La licencia se transcribe de la tarjeta del Hub y debe revalidarse antes
+- * de cualquier uso comercial (cambia sin aviso).
+- */
+-export interface HfVerifiedReference {
+-  /** Dominio nativo de Isabella al que sirve de referencia. */
+-  readonly domain: 'llm' | 'moe' | 'tts' | 'asr';
+-  readonly repoId: string;
+-  readonly task: string;
+-  readonly license: string;
+-  /** Fecha (UTC, ISO) en que se verificó la existencia del repo. */
+-  readonly verifiedAt: string;
+-}
+-
+-export const HF_VERIFIED_REFERENCES: readonly HfVerifiedReference[] = Object.freeze([
+-  Object.freeze({
+-    domain: 'moe',
+-    repoId: 'migtissera/Synthia-MoE-v3-Mixtral-8x7B',
+-    task: 'text-generation',
+-    license: 'apache-2.0',
+-    verifiedAt: '2026-10-24',
+-  }),
+-  Object.freeze({
+-    domain: 'moe',
+-    repoId: 'Alpha-VLLM/MoE-Mixtral-7B-8Expert',
+-    task: 'text-generation',
+-    license: 'mit',
+-    verifiedAt: '2026-10-24',
+-  }),
+-  Object.freeze({
+-    domain: 'tts',
+-    repoId: 'HirCoir/Piper-TTS-Laura',
+-    task: 'text-to-speech',
+-    license: 'cc-by-nc-4.0',
+-    verifiedAt: '2026-10-24',
+-  }),
+-  Object.freeze({
+-    domain: 'asr',
+-    repoId: 'DrishtiSharma/wav2vec2-xlsr-spanish-speech-emotion-recognition-v2',
+-    task: 'unspecified-on-card',
+-    license: 'unspecified-on-card',
+-    verifiedAt: '2026-10-24',
+-  }),
+-]);
+-
+-/** Referencias verificadas para un dominio nativo. Devuelve copia congelada. */
+-export function hfReferencesForDomain(
+-  domain: HfVerifiedReference['domain']
+-): readonly HfVerifiedReference[] {
+-  return Object.freeze(HF_VERIFIED_REFERENCES.filter((reference) => reference.domain === domain));
+-}
++// PROCEDENCIA: corpus local -> isabella-anubis/src/hf-hub/catalog.ts
++// Incorporado al hub TAMV para ejecución local; NO implica titularidad compartida
++// ni despliegue productivo. Ver data/corpus-adaptado.json.
++/**
++ * Catálogo de tareas del Hugging Face Hub y su mapeo al dominio de capacidad de
++ * Isabella. state: draft | engine-generated.
++ *
++ * Puramente declarativo: no ejecuta red ni concede autoridad. El mapeo es una
++ * clasificación operativa (qué tipo de artefacto es), no una afirmación de que
++ * Isabella pueda ejecutarlo. CAPABILITY ≠ AUTHORITY.
++ */
++type CapabilityDomain = string;
++
++/** Id de método canónico de la capacidad de catálogo HF. */
++export const HF_HUB_METHOD_ID = 'A.TWINS.HFHUB.query_catalog.v1.0.0.LOW.AUTONOMOUS';
++
++/** Aviso honesto: catálogo/información/datos del Hub; NO inferencia. */
++export const HF_HUB_DISCLAIMER =
++  'Catálogo, model cards, datasets y archivos públicos del Hugging Face Hub (uso de DATOS e INFORMACIÓN, gratuito). No usa el router de inferencia (de pago): Isabella no genera texto con estos artefactos, solo los descubre y, si se ingieren, los propone como conocimiento PENDING_REVIEW.';
++
++/** Tope de lectura por archivo descargado del Hub (NO es un mirror completo). */
++export const HF_HUB_MAX_FILE_BYTES = 512 * 1024;
++
++export interface HfTaskMapping {
++  readonly task: string;
++  readonly label: string;
++  readonly domain: CapabilityDomain;
++}
++
++/**
++ * Subconjunto representativo de `pipeline_tag` del Hub. El Hub tiene cientos de
++ * tareas; aquí se declaran las relevantes para Isabella y su dominio asociado.
++ */
++export const HF_HUB_TASKS: readonly HfTaskMapping[] = Object.freeze([
++  { task: 'text-generation', label: 'Generación de texto', domain: 'knowledge' },
++  { task: 'text2text-generation', label: 'Texto a texto', domain: 'knowledge' },
++  { task: 'summarization', label: 'Resumen', domain: 'knowledge' },
++  { task: 'translation', label: 'Traducción', domain: 'knowledge' },
++  { task: 'question-answering', label: 'Pregunta-respuesta', domain: 'knowledge' },
++  { task: 'fill-mask', label: 'Relleno de máscara', domain: 'knowledge' },
++  { task: 'feature-extraction', label: 'Extracción de características', domain: 'knowledge' },
++  { task: 'sentence-similarity', label: 'Similitud de frases (embeddings)', domain: 'memory' },
++  { task: 'text-classification', label: 'Clasificación de texto', domain: 'verification' },
++  { task: 'token-classification', label: 'Clasificación de tokens', domain: 'verification' },
++  {
++    task: 'zero-shot-classification',
++    label: 'Clasificación de cero disparos',
++    domain: 'verification',
++  },
++  { task: 'image-text-to-text', label: 'Imagen-texto a texto', domain: 'integration' },
++  { task: 'image-classification', label: 'Clasificación de imagen', domain: 'integration' },
++  { task: 'object-detection', label: 'Detección de objetos', domain: 'integration' },
++  { task: 'image-segmentation', label: 'Segmentación de imagen', domain: 'integration' },
++  { task: 'text-to-image', label: 'Texto a imagen', domain: 'integration' },
++  { task: 'image-to-image', label: 'Imagen a imagen', domain: 'integration' },
++  { task: 'automatic-speech-recognition', label: 'Reconocimiento de voz', domain: 'integration' },
++  { task: 'text-to-speech', label: 'Texto a voz', domain: 'integration' },
++  { task: 'text-to-video', label: 'Texto a vídeo', domain: 'integration' },
++  { task: 'image-to-video', label: 'Imagen a vídeo', domain: 'integration' },
++]);
++
++const TASK_INDEX: ReadonlyMap<string, HfTaskMapping> = new Map(
++  HF_HUB_TASKS.map((mapping) => [mapping.task.toLowerCase(), mapping] as const)
++);
++
++export function hfTaskDomain(task: string): CapabilityDomain {
++  return TASK_INDEX.get(task.trim().toLowerCase())?.domain ?? 'knowledge';
++}
++
++export function hfTaskLabel(task: string): string {
++  const normalized = task.trim();
++  return TASK_INDEX.get(normalized.toLowerCase())?.label ?? (normalized || 'desconocido');
++}
++
++export function hfHubSummary(): { readonly methodId: string; readonly tasks: number } {
++  return Object.freeze({ methodId: HF_HUB_METHOD_ID, tasks: HF_HUB_TASKS.length });
++}
++
++/**
++ * Referencias verificadas del Hub por dominio nativo de Isabella.
++ *
++ * Honestidad: cada `repoId` se comprobó que EXISTE en huggingface.co en la fecha
++ * indicada, con su `pipeline_tag` y licencia declaradas por el propio Hub. Esto
++ * es descubrimiento, NO ejecución: Isabella no carga estos pesos ni genera con
++ * ellos. La licencia se transcribe de la tarjeta del Hub y debe revalidarse antes
++ * de cualquier uso comercial (cambia sin aviso).
++ */
++export interface HfVerifiedReference {
++  /** Dominio nativo de Isabella al que sirve de referencia. */
++  readonly domain: 'llm' | 'moe' | 'tts' | 'asr';
++  readonly repoId: string;
++  readonly task: string;
++  readonly license: string;
++  /** Fecha (UTC, ISO) en que se verificó la existencia del repo. */
++  readonly verifiedAt: string;
++}
++
++export const HF_VERIFIED_REFERENCES: readonly HfVerifiedReference[] = Object.freeze([
++  Object.freeze({
++    domain: 'moe',
++    repoId: 'migtissera/Synthia-MoE-v3-Mixtral-8x7B',
++    task: 'text-generation',
++    license: 'apache-2.0',
++    verifiedAt: '2026-10-24',
++  }),
++  Object.freeze({
++    domain: 'moe',
++    repoId: 'Alpha-VLLM/MoE-Mixtral-7B-8Expert',
++    task: 'text-generation',
++    license: 'mit',
++    verifiedAt: '2026-10-24',
++  }),
++  Object.freeze({
++    domain: 'tts',
++    repoId: 'HirCoir/Piper-TTS-Laura',
++    task: 'text-to-speech',
++    license: 'cc-by-nc-4.0',
++    verifiedAt: '2026-10-24',
++  }),
++  Object.freeze({
++    domain: 'asr',
++    repoId: 'DrishtiSharma/wav2vec2-xlsr-spanish-speech-emotion-recognition-v2',
++    task: 'unspecified-on-card',
++    license: 'unspecified-on-card',
++    verifiedAt: '2026-10-24',
++  }),
++]);
++
++/** Referencias verificadas para un dominio nativo. Devuelve copia congelada. */
++export function hfReferencesForDomain(
++  domain: HfVerifiedReference['domain']
++): readonly HfVerifiedReference[] {
++  return Object.freeze(HF_VERIFIED_REFERENCES.filter((reference) => reference.domain === domain));
++}
+diff --git a/requirements.txt b/requirements.txt
+new file mode 100644
+index 0000000..de038ee
+--- /dev/null
++++ b/requirements.txt
+@@ -0,0 +1,2 @@
++pydantic>=2
++pydantic-settings>=2
+diff --git a/tests/nucleo.test.mjs b/tests/nucleo.test.mjs
+index 3343982..1da81e2 100644
+--- a/tests/nucleo.test.mjs
++++ b/tests/nucleo.test.mjs
+@@ -205,6 +205,6 @@ test('CLI reales hf/gh: ejecución allow-listada y rechazo de operaciones fuera
+     assert.match(r.stdout, /gh version/)
+     const usuario = adaptadorGH('usuario')
+     assert.equal(usuario.ok, true)
+-    assert.match(usuario.stdout.trim(), /AnubisVillasenor1/)
++    assert.match(usuario.stdout.trim(), /^[A-Za-z0-9-]+$/)
+   }
+ })
+-- 
+2.43.0
+

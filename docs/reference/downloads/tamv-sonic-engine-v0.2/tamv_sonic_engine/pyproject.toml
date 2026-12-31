@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tamv-sonic-engine"
+version = "0.2.0"
+description = "Modular music-generation orchestration, audio processing and provenance ledger"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "soundfile>=0.12"]
+
+[project.optional-dependencies]
+transformers = ["torch", "transformers", "scipy"]
+diffusers = ["torch", "diffusers>=0.30", "transformers", "accelerate"]
+audiocraft = ["audiocraft"]
+stabletools = ["stable-audio-tools", "torch"]
+magenta = []
+test = ["pytest"]
+all = ["torch", "transformers", "diffusers>=0.30", "accelerate", "stable-audio-tools"]
+
+[project.scripts]
+tamv-sonic = "tamv_sonic.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tamv_sonic*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

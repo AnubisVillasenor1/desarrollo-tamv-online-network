@@ -1,0 +1,6 @@
+import http from 'node:http';
+import {HAAL,PolicyAuthority,HAALFailure} from './core.mjs';
+const secret=process.env.HAAL_POLICY_KEY;
+if(!secret||secret.length<32)throw new Error('HAAL_POLICY_KEY (>=32 caracteres) obligatorio');
+const authority=new PolicyAuthority(secret),haal=new HAAL({authority});
+const server=http.createServer(async(req,res)=>{const send=(status,obj)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};try{if(req.method==='GET'&&req.url==='/healthz')return send(200,{status:'ok',mode:'CPU_DETERMINISTIC'});if(req.method==='GET'&&req.url==='/haal/v1/capabilities')return send(200,haal.capabilities());if(req.method!=='POST'||req.url!=='/haal/v1/execute')return send(404,{error:'NOT_FOUND'});let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>65536)throw new HAALFailure('PAYLOAD_TOO_LARGE','Límite excedido')}const body=JSON.parse(raw);const result=await haal.execute(body.request,body.policy,body.question);send(200,result)}catch(e){send(e.code==='DENIED_POLICY'?403:e.code==='BACKPRESSURE'?429:400,{error:e.code??'BAD_REQUEST',message:e.message})}});server.listen(Number(process.env.HAAL_PORT??8787),'127.0.0.1',()=>console.log('HAAL escuchando solo en loopback'));

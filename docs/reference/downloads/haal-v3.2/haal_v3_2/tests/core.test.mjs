@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {PolicyAuthority,HAAL,decision,EvidenceJournal,FEDERATIONS} from '../src/core.mjs';
+const authority=new PolicyAuthority('0123456789abcdef0123456789abcdef');const request={traceId:'trace-12345',tenantId:'tenant1',federation:'F2',runtime:'F2-B',operation:'score',budget:{maxMemoryBytes:1024,maxDurationMs:1000}};
+test('14 polos',()=>assert.equal(Object.values(FEDERATIONS).flat().length,14));
+test('score ponderado',()=>assert.equal(decision({type:'score',criteria:['a','b','c'],probabilities:[0,0.5,0.5]}).score,1.5));
+test('rechaza probabilidades ausentes',()=>assert.throws(()=>decision({type:'noul'}),{code:'NOUL_INVALID'}));
+test('rechaza masa cero',()=>assert.throws(()=>decision({type:'score',criteria:['a','b'],probabilities:[0,0]}),{code:'PROBABILITIES_INVALID'}));
+test('denegación sin política',async()=>assert.rejects(new HAAL({authority}).execute(request,null,{type:'score',criteria:['a','b'],probabilities:[1,0]}),{code:'DENIED_POLICY'}));
+test('denegación entre tenants',async()=>{const policy=authority.issue({...request,tenantId:'other'});await assert.rejects(new HAAL({authority}).execute(request,policy,{type:'score',criteria:['a','b'],probabilities:[1,0]}),{code:'DENIED_POLICY'})});
+test('ejecución y evidencia',async()=>{const journal=new EvidenceJournal();const h=new HAAL({authority,journal});const policy=authority.issue(request);const r=await h.execute(request,policy,{type:'score',criteria:['a','b'],probabilities:[0.2,0.8]});assert.equal(r.status,'COMPLETED');assert.equal(r.result.score,0.8);assert.ok(journal.verify());assert.equal(h.active,0)});
+test('sin backend no ejecuta',async()=>{const h=new HAAL({authority,backends:[]});await assert.rejects(h.execute(request,authority.issue(request),{type:'noul',trueProbability:0.5}),{code:'BACKEND_UNAVAILABLE'})});

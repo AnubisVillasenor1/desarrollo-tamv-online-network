@@ -1,0 +1,13 @@
+[project]
+name = "toip"
+version = "0.2.0"
+description = "TAMV Origin Integrity Protocol - implementación de referencia"
+requires-python = ">=3.10"
+dependencies = ["cryptography>=42"]
+
+[project.optional-dependencies]
+api = ["fastapi", "uvicorn"]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
