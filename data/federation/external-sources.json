@@ -10,50 +10,154 @@
     {
       "repo": "OsoPanda1/DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI",
       "url": "https://github.com/OsoPanda1/DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI.git",
-      "observed": { "docx": 195, "md": 12, "txt": 7, "zip": 4, "openapi": 2 },
-      "imported": ["docs/api-contracts/isabella-ai.openapi.yaml", "docs/api-contracts/tamv-dm-x4.openapi.yaml", "docs/api-contracts/tamv-dm-x4.package.json"],
-      "excluded": ["*.docx", "*.zip", "personal/legal binaries without PII review"],
+      "observed": {
+        "docx": 195,
+        "md": 12,
+        "txt": 7,
+        "zip": 4,
+        "openapi": 2
+      },
+      "imported": [
+        "docs/api-contracts/isabella-ai.openapi.yaml",
+        "docs/api-contracts/tamv-dm-x4.openapi.yaml",
+        "docs/api-contracts/tamv-dm-x4.package.json"
+      ],
+      "excluded": [
+        "*.docx",
+        "*.zip",
+        "personal/legal binaries without PII review"
+      ],
       "notes": "OpenAPI contracts imported as reference; not proof of deployed endpoints."
     },
     {
       "repo": "OsoPanda1/datostamv",
       "url": "https://github.com/OsoPanda1/datostamv.git",
-      "observed": { "json": 1, "mjs": 1, "md": 1 },
-      "imported": ["data/federation/node.manifest.json", "scripts/federation/heartbeat.mjs", "app/api/federation/heartbeat/route.ts"],
+      "observed": {
+        "json": 1,
+        "mjs": 1,
+        "md": 1
+      },
+      "imported": [
+        "data/federation/node.manifest.json",
+        "scripts/federation/heartbeat.mjs",
+        "app/api/federation/heartbeat/route.ts"
+      ],
       "excluded": [],
       "notes": "Heartbeat/manifest adapted to TAMV native paths; local deterministic only."
     },
     {
       "repo": "OsoPanda1/documentacion-total-tamv-online",
       "url": "https://github.com/OsoPanda1/documentacion-total-tamv-online.git",
-      "observed": { "docx": 229, "txt": 22, "tsx": 1, "md": 1 },
+      "observed": {
+        "docx": 229,
+        "txt": 22,
+        "tsx": 1,
+        "md": 1
+      },
       "imported": [],
-      "excluded": ["*.docx", "binaries", "personal narrative files pending PII review"],
+      "excluded": [
+        "*.docx",
+        "binaries",
+        "personal narrative files pending PII review"
+      ],
       "notes": "Indexed as external source only; no runtime import."
     },
     {
       "repo": "OsoPanda1/repo-docs-hub",
       "url": "https://github.com/OsoPanda1/repo-docs-hub.git",
-      "observed": { "tsx": 110, "ts": 19, "json": 6, "sql": 2, "md": 2, "envFilePresent": true },
+      "observed": {
+        "tsx": 110,
+        "ts": 19,
+        "json": 6,
+        "sql": 2,
+        "md": 2,
+        "envFilePresent": true
+      },
       "imported": [],
-      "excluded": [".env", "node_modules-like lock/runtime artifacts not needed", "Supabase-specific app code (conflicts with TAMV policy)"],
+      "excluded": [
+        ".env",
+        "node_modules-like lock/runtime artifacts not needed",
+        "Supabase-specific app code (conflicts with TAMV policy)"
+      ],
       "notes": "Lovable/Vite+Supabase prototype. Useful as UX/reference only; no secrets copied. Not merged into TAMV runtime."
     },
     {
       "repo": "OsoPanda1/analiza-este-lovable-tamv",
       "url": "https://github.com/OsoPanda1/analiza-este-lovable-tamv.git",
-      "observed": { "docx": 80, "txt": 5, "jpg": 5, "md": 1, "rdp": 1, "lnk": 1 },
+      "observed": {
+        "docx": 80,
+        "txt": 5,
+        "jpg": 5,
+        "md": 1,
+        "rdp": 1,
+        "lnk": 1
+      },
       "imported": [],
-      "excluded": ["*.docx", "*.rdp", "*.lnk", "images/binaries pending review"],
+      "excluded": [
+        "*.docx",
+        "*.rdp",
+        "*.lnk",
+        "images/binaries pending review"
+      ],
       "notes": "Mostly documents/binaries; indexed only. No PII/binary import."
     },
     {
       "repo": "OsoPanda1/new-beginnings",
       "url": "https://github.com/OsoPanda1/new-beginnings.git",
-      "observed": { "tsx": 205, "docx": 162, "ts": 66, "mediaZipCrdownload": 55, "md": 23 },
+      "observed": {
+        "tsx": 205,
+        "docx": 162,
+        "ts": 66,
+        "mediaZipCrdownload": 55,
+        "md": 23
+      },
       "imported": [],
-      "excluded": ["*.docx", "media", "zip/crdownload", "case-colliding README paths", "personal/PII-risk content"],
+      "excluded": [
+        "*.docx",
+        "media",
+        "zip/crdownload",
+        "case-colliding README paths",
+        "personal/PII-risk content"
+      ],
       "notes": "Mixed prototype/docs dump with colliding paths; indexed only. No mass import."
+    },
+    {
+      "repo": "OsoPanda1/metaverso-tamv-md-x4",
+      "url": "https://github.com/OsoPanda1/metaverso-tamv-md-x4.git",
+      "observed": {
+        "docs": 8,
+        "korimaIndex": true,
+        "domains": 7
+      },
+      "imported": [
+        "docs/reference/korima-codex/* (índice maestro y docs existentes)"
+      ],
+      "excluded": [
+        "app/src completos",
+        "node_modules",
+        "activos no auditados"
+      ],
+      "notes": "KORIMA CODEX: estructura de enciclopedia/codex en 7 dominios; muchos capítulos declarados pero no iniciados en origen."
+    },
+    {
+      "repo": "OsoPanda1/utamv-elite-masterclass",
+      "url": "https://github.com/OsoPanda1/utamv-elite-masterclass.git",
+      "observed": {
+        "institutionalDocs": "legal/governance/framework/metodo4l",
+        "hasEnvExample": true
+      },
+      "imported": [
+        "docs/reference/utamv-institutional/legal/*",
+        "docs/reference/utamv-institutional/framework/*",
+        "docs/reference/utamv-institutional/governance/*"
+      ],
+      "excluded": [
+        ".env",
+        ".env.example values not copied as secrets",
+        "código app completo",
+        "locks/build"
+      ],
+      "notes": "Corpus institucional UTAMV: ética, reglamento, estatuto, manifiesto y lineamientos de ejecución/gobernanza."
     }
   ]
 }

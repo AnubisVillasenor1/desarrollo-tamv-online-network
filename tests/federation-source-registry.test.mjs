@@ -8,7 +8,7 @@ test("external source registry is valid and excludes secrets/binaries by policy"
   assert.equal(data.policy.importSecrets, "forbidden");
   assert.equal(data.policy.importBinaries, "forbidden-without-pii-review");
   assert.ok(Array.isArray(data.sources));
-  assert.equal(data.sources.length, 6);
+  assert.ok(data.sources.length >= 8);
   for (const s of data.sources) {
     assert.ok(typeof s.repo === "string" && s.repo.includes("/"));
     assert.ok(typeof s.url === "string" && s.url.startsWith("https://"));

@@ -34,6 +34,7 @@ const chapters: Chapter[] = [
   { slug: "20-anexos-no-canonicos", file: "20-anexos-no-canonicos-y-referencias.md", id: "20", title: "Citas, referencias y anexos no canónicos", titleEn: "Citations, references and non-canonical annexes", description: "Referencias, citas y material de investigación íntegro, marcado como no canónico." },
   { slug: "21-federacion-fuentes-externas-y-contratos", file: "21-federacion-fuentes-externas-y-contratos.md", id: "21", title: "Federación, fuentes externas y contratos importados", titleEn: "Federation, external sources and imported contracts", description: "Registro de fusión controlada, manifiestos de nodo, heartbeat y contratos OpenAPI de referencia." },
   { slug: "22-fusion-repos-externos-lovable-y-registro", file: "22-fusion-repos-externos-lovable-y-registro.md", id: "22", title: "Fusión de repos externos Lovable/docs y registro", titleEn: "External Lovable/docs repo fusion and registry", description: "Inventario observado de repos externos, exclusiones de seguridad y registro máquina-legible." },
+  { slug: "23-korima-codex-y-corpus-institucional", file: "23-korima-codex-y-corpus-institucional.md", id: "23", title: "KORIMA CODEX y corpus institucional UTAMV", titleEn: "KORIMA CODEX and UTAMV institutional corpus", description: "Mapa de manifiestos, reglamentos, ética y lineamientos encontrados en fuentes públicas y reglas de adopción." },
 ]
 const GITHUB_DOCS = "https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/docs/encyclopedia/"
 
