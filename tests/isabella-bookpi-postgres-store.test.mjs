@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PostgresBookpiEvidenceStore } from "../lib/isabella/cognitive/bookpi-postgres-store.ts";
+import { BookpiEvidenceRegistry } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
 
 const record = {
   schema: "tamv.bookpi.evidence.v1",
@@ -59,10 +60,12 @@ test("PostgreSQL BookPI adapter marks a record invalid when the persisted digest
   const mismatchedColumnStore = new PostgresBookpiEvidenceStore({
     query: async () => ({ rowCount: 1, rows: [{ record, digest: "c".repeat(64) }] }),
   });
-  assert.equal((await mismatchedColumnStore.get(record.id)).digest, "");
+  const mismatchedColumnRegistry = new BookpiEvidenceRegistry(mismatchedColumnStore);
+  assert.deepEqual(await mismatchedColumnRegistry.resolve(record.id), { ok: false, code: "EVIDENCE_DIGEST_MISMATCH" });
 
   const missingColumnStore = new PostgresBookpiEvidenceStore({
     query: async () => ({ rowCount: 1, rows: [{ record }] }),
   });
-  assert.equal((await missingColumnStore.get(record.id)).digest, "");
+  const missingColumnRegistry = new BookpiEvidenceRegistry(missingColumnStore);
+  assert.deepEqual(await missingColumnRegistry.resolve(record.id), { ok: false, code: "EVIDENCE_DIGEST_MISMATCH" });
 });
