@@ -15,11 +15,11 @@
   },
   "summary": {
     "sourceItems": 158,
-    "exportedItems": 155,
-    "unchangedItems": 152,
+    "exportedItems": 158,
+    "unchangedItems": 155,
     "redactedItems": 3,
     "excludedItems": 0,
-    "chunks": 16
+    "chunks": 17
   },
   "entries": [
     {
@@ -1734,6 +1734,39 @@
       "category": "source-document",
       "licenseStatus": "review_required",
       "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-016.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Document.txt",
+      "sourceTextSha256": "631923b7365a1d9462f31cd1db6cb01d32cd454d7f7d8c8cfaa0e0e8bde56948",
+      "contentSha256": "631923b7365a1d9462f31cd1db6cb01d32cd454d7f7d8c8cfaa0e0e8bde56948",
+      "sourceChars": 35102,
+      "redacted": false,
+      "redactions": [],
+      "category": "source-document",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-017.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/FUENTE__Compendio_Civilizatorio_3_0_Actualizado_2026-11-08.txt",
+      "sourceTextSha256": "b5adc2966ae371f51bfe4a051e1f4a31734dd6364a77ecfba218b4cec62a2285",
+      "contentSha256": "b5adc2966ae371f51bfe4a051e1f4a31734dd6364a77ecfba218b4cec62a2285",
+      "sourceChars": 82630,
+      "redacted": false,
+      "redactions": [],
+      "category": "source-document",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-017.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/INVENTARIO_FORENSE_ARCHIVOS_TAMV.md",
+      "sourceTextSha256": "98bcec266642fa823e07446309861db870be69525864dccb157d3930313c3de1",
+      "contentSha256": "98bcec266642fa823e07446309861db870be69525864dccb157d3930313c3de1",
+      "sourceChars": 18729,
+      "redacted": false,
+      "redactions": [],
+      "category": "inventory-report",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-017.json"
     }
   ],
   "chunks": [
@@ -1832,6 +1865,12 @@
       "sha256": "064e581416503384a06a13a55bd44b822016bad954e8988d960c9a91247a6ba4",
       "bytes": 650958,
       "entries": 10
+    },
+    {
+      "path": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-017.json",
+      "sha256": "cd94a92f49cd140338291d42a7eafa70b54fec70ac3bc4d47ed1ec9197d267a1",
+      "bytes": 143592,
+      "entries": 3
     }
   ]
 }
