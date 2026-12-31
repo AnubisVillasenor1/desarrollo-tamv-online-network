@@ -90,12 +90,10 @@ export async function processOneMLJob(config, request = postJson) {
   });
   if (!claimed.job) return { state: "empty" };
   const job = claimed.job;
+
+  let result;
   try {
-    const result = await executeMLJob(job, config, request);
-    await request(jobsUrl, config.tokens.ISABELLA_ML_WORKER_TOKEN, {
-      action: "complete", jobId: job.id, workerId: config.workerId, leaseToken: job.lease_token, result,
-    });
-    return { state: "completed", jobId: job.id, jobType: job.job_type };
+    result = await executeMLJob(job, config, request);
   } catch (error) {
     const errorCode = safeErrorCode(error);
     await request(jobsUrl, config.tokens.ISABELLA_ML_WORKER_TOKEN, {
@@ -103,18 +101,58 @@ export async function processOneMLJob(config, request = postJson) {
     });
     return { state: "failed", jobId: job.id, jobType: job.job_type, errorCode };
   }
+
+  // Completion is deliberately outside the executor catch. If the completion
+  // request times out, the server may already have committed it. Do not send a
+  // contradictory "fail" mutation; surface an unconfirmed completion instead.
+  try {
+    await request(jobsUrl, config.tokens.ISABELLA_ML_WORKER_TOKEN, {
+      action: "complete", jobId: job.id, workerId: config.workerId, leaseToken: job.lease_token, result,
+    });
+  } catch {
+    throw new Error("ML_JOB_COMPLETION_UNCONFIRMED");
+  }
+  return { state: "completed", jobId: job.id, jobType: job.job_type };
 }
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function sleep(ms, signal) {
+  if (signal?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(done, ms);
+    function done() {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", done);
+      resolve();
+    }
+    signal?.addEventListener("abort", done, { once: true });
+  });
+}
 
-export async function runWorker(env = process.env, { once = process.argv.includes("--once"), signal } = {}) {
+export async function runWorker(env = process.env, {
+  once = process.argv.includes("--once"),
+  signal,
+  request = postJson,
+  write = (line) => process.stdout.write(line + "\\n"),
+  sleepFn = sleep,
+} = {}) {
   const config = validateWorkerConfig(env);
-  do {
-    const result = await processOneMLJob(config);
-    process.stdout.write(JSON.stringify({ component: "isabella-ml-worker", ...result }) + "\n");
-    if (once) return result;
-    if (result.state === "empty") await sleep(config.pollMs);
-  } while (!signal?.aborted);
+  let consecutiveFailures = 0;
+  while (!signal?.aborted) {
+    try {
+      const result = await processOneMLJob(config, request);
+      consecutiveFailures = 0;
+      write(JSON.stringify({ component: "isabella-ml-worker", ...result }));
+      if (once) return result;
+      if (result.state === "empty") await sleepFn(config.pollMs, signal);
+    } catch (error) {
+      if (once) throw error;
+      consecutiveFailures += 1;
+      const errorCode = safeErrorCode(error);
+      write(JSON.stringify({ component: "isabella-ml-worker", state: "retrying", errorCode, attempt: consecutiveFailures }));
+      const backoffMs = Math.min(30_000, config.pollMs * (2 ** Math.min(consecutiveFailures - 1, 5)));
+      await sleepFn(backoffMs, signal);
+    }
+  }
   return { state: "stopped" };
 }
 
