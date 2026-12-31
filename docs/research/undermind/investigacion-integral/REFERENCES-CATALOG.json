@@ -1,0 +1,2091 @@
+{
+  "schemaVersion": "tamv.undermind.reference-catalog.v1",
+  "source": {
+    "provider": "Undermind",
+    "workspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+    "path": "/investigacion-integral/ (reference catalog exported via Undermind inspect_folders)",
+    "exportMethod": "inspect_folders(detail_level=compact)",
+    "capturedAt": "2026-12-31",
+    "contentSha256": "f64a6f3363688f7e4f0693dc958a31838f0c59a0251abf942ad72a91d6db0936"
+  },
+  "scope": {
+    "folder": "/investigacion-integral/",
+    "reportedReferenceCount": 260,
+    "exportedReferenceRecords": 258,
+    "uniqueWorksVerified": false,
+    "doiMetadataIncluded": false,
+    "abstractsIncluded": false,
+    "fullTextsCopied": false
+  },
+  "references": [
+    {
+      "citeKey": "Tak25b",
+      "title": "zkFuzz: Foundation and Framework for Effective Fuzzing of Zero-Knowledge Circuits",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Sun26e",
+      "title": "BigBFT: Scaling BFT without Compromising Fault Tolerance via State Sharding",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Par26c",
+      "title": "Promethon: efficient reduction of Ethereum’s world state size using red-black trees",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Ope26b",
+      "title": "OPERATIONAL DEFINITION AND METRICS OF END-TO-END LATENCY FOR SECURE ACCESS TO THE STATE OF LAYER-1 BLOCKCHAIN SYSTEMS",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Obe25",
+      "title": "Towards Stateless Clients in Ethereum: Benchmarking Verkle Trees and Binary Merkle Trees with SNARKs",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Mir26b",
+      "title": "Competition, Collusion, and Corruption: The Spectrum of MEV Attacks on DAG-Based BFT Consensus Protocols",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Lin26c",
+      "title": "Bridging the Opacity: Evidence-Backed Cross-Chain Transaction Correspondence Reconstruction Across Heterogeneous Blockchains",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Laz25",
+      "title": "Where Should I Deploy My Contracts? A Practical Experience Report",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Fei25",
+      "title": "Robust Distributed Arrays: Provably Secure Networking for Data Availability Sampling",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Din26b",
+      "title": "Privacy-preserving blockchain systems based on homomorphic encryption: design and challenges",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Cao26b",
+      "title": "Decoupling Intra- and Inter-Shard Consensus for High Scalability in Permissioned Blockchain",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Bis26",
+      "title": "Towards Confidential Smart Policies Using Fully Homomorphic Encryption",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Zug26",
+      "title": "Impact Matters! An Audit Method to Evaluate AI Projects and their Impact for Sustainability and Public Interest",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Zha25ad",
+      "title": "Understanding Community-Level Blocklists in Decentralized Social Media",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Zha25ac",
+      "title": "A Virtual Lab Maturity Model for Guiding the Co-Development of Advanced Virtual Research Environments",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Zha24s",
+      "title": "Trouble in Paradise? Understanding Mastodon Admin's Motivations, Experiences, and Challenges Running Decentralised Social Media",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Zha24aa",
+      "title": "Reviewability and supportability: New complementary principles to empower research software practices",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Zha20b",
+      "title": "PolicyKit: Building Governance in Online Communities",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Yeh25b",
+      "title": "Research Software Lifecycles and Stages",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Xav24",
+      "title": "An evidence-based and critical analysis of the Fediverse decentralization promises",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Wit21",
+      "title": "A Blockchain-Based Approach to Provenance and Reproducibility in Research Workflows",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Wil19",
+      "title": "Evaluating FAIR maturity through a scalable, automated, community-governed framework",
+      "year": 2019,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Wil18b",
+      "title": "Evaluating FAIR-Compliance Through an Objective, Automated, Community-Governed Framework",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Wil17b",
+      "title": "A design framework and exemplar metrics for FAIRness",
+      "year": 2017,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Wil16",
+      "title": "The FAIR Guiding Principles for scientific data management and stewardship",
+      "year": 2016,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Wat21",
+      "title": "Governing Algorithmic Systems with Impact Assessments: Six Observations",
+      "year": 2021,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Wal24d",
+      "title": "Leveraging Knowledge Graphs for AI System Auditing and Transparency",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Wal24b",
+      "title": "AuditMAI: Towards An Infrastructure for Continuous AI Auditing",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Vul23",
+      "title": "Decentralized autonomous organization design for the commons and the common good",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Tri21",
+      "title": "A large-scale study on research code quality and execution",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Tre26",
+      "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Tra15",
+      "title": "From Personal Tool to Community Resource: What's the Extra Work and Who Will Do It?",
+      "year": 2015,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Tor19b",
+      "title": "Repositories for academic products/outputs: Latin American and Chilean visions",
+      "year": 2019,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Tor19",
+      "title": "in-toto: Providing farm-to-table guarantees for bits and bytes",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Thi18",
+      "title": "Software Engineering and Digital Research Infrastructures",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "The26",
+      "title": "Auditable LLM Autonomy for Operational Decision-Making: Big Data Evidence and Decision Traces",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Tha26c",
+      "title": "Beyond the Grave: An Empirical Study of Dormancy and Revival in Scientific Open-Source Software",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Ter24",
+      "title": "Law and the Emerging Political Economy of Algorithmic Audits",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Ten20",
+      "title": "A tale of two 'opens': intersections between Free and Open Source Software and Open Scholarship",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Ten18",
+      "title": "Desarrollo de repositorios institucionales como estrategia nacional para el acceso abierto: El caso de México",
+      "year": 2018,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Tau18",
+      "title": "Open infrastructure and community: the case of astronomy",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Sut25b",
+      "title": "Artificial Intelligence Governance Audit for Public Information Disclosure (AI Government Audit)",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Sut18",
+      "title": "Tamper-Proof Privacy Auditing for Artificial Intelligence Systems",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Sta26f",
+      "title": "Regulatory-Grade Evidence for AI in FinTech: A Control-Mapped Framework and Blockchain-Anchored Architecture for Audit Replay",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Sta25c",
+      "title": "Audit Cards: Contextualizing AI Evaluations",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Spo25",
+      "title": "Atlas: A Framework for ML Lifecycle Provenance & Transparency",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Sou24",
+      "title": "Workflow Provenance in the Computing Continuum for Responsible, Trustworthy, and Energy-Efficient AI",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Sou14b",
+      "title": "Defining Sustainability through Developers' Eyes: Recommendations from an Interview Study",
+      "year": 2014,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Son24g",
+      "title": "FAIR-USE4OS: Guidelines for creating impactful open-source software",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 0
+    },
+    {
+      "citeKey": "Soi22",
+      "title": "Creating lightweight FAIR Digital Objects with RO-Crate",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Soi21",
+      "title": "Packaging research artefacts with RO-Crate",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Soa25",
+      "title": "The Backbone of Participatory Science: Reframing Citizen Observatories as Research Infrastructures",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Smi16",
+      "title": "Software citation principles",
+      "year": 2016,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Sil23",
+      "title": "Acceso Abierto a la producción científica en América Latina: iniciativas, desafíos e impactos",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Sil22b",
+      "title": "The Platformization of Science: Towards a Scientific Digital Platform Taxonomy",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Sie26b",
+      "title": "MOTIVE Gateway: Architectural Enforcement of AI Governance for Enterprise LLM Integration",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Sch26g",
+      "title": "Application of Technology Readiness Level to Research Software",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Sch25c",
+      "title": "Ensuring Syntactic Interoperability Using Consumer‐Driven Contract Testing",
+      "year": 2025,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Sch24c",
+      "title": "Signing in Four Public Software Package Registries: Quantity, Quality, and Influencing Factors",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Sau10",
+      "title": "Integration maturity metrics: Development of an integration readiness level",
+      "year": 2010,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Sau09",
+      "title": "3.1.1 Defining an Integration Readiness Level for Defense Acquisition",
+      "year": 2009,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Sam22",
+      "title": "Computational reproducibility of Jupyter notebooks from biomedical publications",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Sab25",
+      "title": "AI4DVault: A Registry Architecture for Securing the AI4D Supply Chain",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Roz21",
+      "title": "Analysis of the Potentials of Blockchain for the Governance of Global Digital Commons",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Rot24",
+      "title": "Securing Federated Platforms",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Rom26b",
+      "title": "Open source technology readiness level assessment and application to the case study of distributed recycling for additive manufacturing",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Rom23",
+      "title": "Open Datasheets: Machine-readable Documentation for Open Datasets and Responsible AI Assessments",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Rob24",
+      "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Raj22",
+      "title": "From Algorithmic Audits to Actual Accountability: Overcoming Practical Roadblocks on the Path to Meaningful Audit Interventions for AI Governance",
+      "year": 2022,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Raj20",
+      "title": "Closing the AI accountability gap: defining an end-to-end framework for internal algorithmic auditing",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Raj12",
+      "title": "Defining and Evaluating a Measure of Open Source Project Survivability",
+      "year": 2012,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Pus22",
+      "title": "Data Cards: Purposeful and Transparent Dataset Documentation for Responsible AI",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Pue24c",
+      "title": "Propuesta de un Entorno Multimodelo de Madurez para Software Libre y su Aplicación a Plataformas de Aprendizaje Automático",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Pod19",
+      "title": "Sustaining platforms as commons: perspectives on participation, infrastructure, and governance",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Pin26b",
+      "title": "Operational Assurance for LLM-Based Systems under Governance Opacity",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Pet09",
+      "title": "Introducing the OpenSource Maturity Model",
+      "year": 2009,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Per11",
+      "title": "Reproducible software vs. reproducible research",
+      "year": 2011,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Pat23",
+      "title": "Making Biomedical Research Software FAIR: Actionable Step-by-step Guidelines with a User-support Tool",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Par25c",
+      "title": "A Polycentric Governance Lens on Data Infrastructures",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Pap26c",
+      "title": "Closing the AI Trust Gap: The Case for Independent Certification for Trustworthy AI",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Pal24b",
+      "title": "Research Data Repositories from Latin America: Analysis and Proposal of Library Functions to Implement Open Science",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Pad26b",
+      "title": "End-to-End Provenance Management for Scientific Workflows with the yProv Ecosystem",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Oje26",
+      "title": "Audit Trails for Accountability in Large Language Models",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Oje24",
+      "title": "Towards AI Accountability Infrastructure: Gaps and Opportunities in AI Audit Tooling",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Nye25b",
+      "title": "The process and value of reprogramming a legacy global hydrological model",
+      "year": 2025,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Nye24",
+      "title": "Software sustainability of global impact models",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Nur26",
+      "title": "From Active to Zombie: A Literature Review on Bus Factor's Role in Open Source Project Lifecycle Decline",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Nis23",
+      "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "year": 2023,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Nic23",
+      "title": "Mastodon Rules: Characterizing Formal Rules on Popular Mastodon Instances",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Ney19",
+      "title": "Open Scholarship and the need for collective action",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Ney17",
+      "title": "Sustaining Scholarly Infrastructures through Collective Action: The lessons that Olson can teach us",
+      "year": 2017,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "New22",
+      "title": "Sigstore: Software Signing for Everybody",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Mur26b",
+      "title": "Federating Governance: How Community Rules Scale with Mastodon Servers",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Mou22",
+      "title": "Connecting the building blocks of Open Science: an ecological approach",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Mor21e",
+      "title": "Traceability for Trustworthy AI: A Review of Models and Tools",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Mor18c",
+      "title": "A Templating System to Generate Provenance",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Mor10",
+      "title": "The Foundations for Provenance on the Web",
+      "year": 2010,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Moo15",
+      "title": "Communities in Context: Taking Control of Their Tools in Common(s)",
+      "year": 2015,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 50
+    },
+    {
+      "citeKey": "Mok23b",
+      "title": "Auditing large language models: a three-layered approach",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mok23",
+      "title": "Auditing of AI: Legal, Ethical and Technical Approaches",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mok22",
+      "title": "Operationalising AI governance through ethics-based auditing: an industry case study",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mok19",
+      "title": "Enabling Findable, Accessible, Interoperable, and Reusable (FAIR) Data",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mit18",
+      "title": "Model Cards for Model Reporting",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Min22",
+      "title": "Continuous Auditing of Artificial Intelligence: a Conceptualization and Assessment of Tools and Frameworks",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Min18",
+      "title": "The Sustainability of Polycentric Information Commons",
+      "year": 2018,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mel25d",
+      "title": "\"A Blocklist is a Boundary\": Tensions between Community Protection and Mutual Aid on Federated Social Networks",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mei25",
+      "title": "Machine Learning Models Have a Supply Chain Problem",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mck24",
+      "title": "Recommendations for a Global AI Auditing Framework: Summary of Standards and Features",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mcg19",
+      "title": "Can we transform scholarly communication with open source and community‐owned infrastructure?",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mcg16",
+      "title": "Polycentric Governance in Theory and Practice: Dimensions of Aspiration and Practical Limitations",
+      "year": 2016,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mcc24b",
+      "title": "A comprehensive survey and classification of evaluation criteria for trustworthy artificial intelligence",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mar22c",
+      "title": "GAFAI: Proposal of a Generalized Audit Framework for AI",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mar22b",
+      "title": "How does software fit into the FDO landscape?",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Man24",
+      "title": "Cooperativismo de plataformas e federações de cooperativas: unindo forças na busca por soberania digital e autonomia no trabalho no contexto Norte-Sul",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Mam26b",
+      "title": "Decentralised Trust Layers for the Web: Towards Transparent AI-Powered Platforms",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Loz21",
+      "title": "Emergent Transportation “Platforms” in Latin America: Online Communities and Their Governance Models",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Lin24c",
+      "title": "Biomedical Data Repository Concepts and Management Principles",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Lin20",
+      "title": "The TRUST Principles for digital repositories",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Lia24f",
+      "title": "Systematic analysis of 32,111 AI model cards characterizes documentation practice in AI",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Li25g",
+      "title": "TROV - A Model and Vocabulary for Describing Transparent Research Objects",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Ler23",
+      "title": "Microservice API Evolution in Practice: A Study on Strategies and Challenges",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Leo23",
+      "title": "Recording provenance of workflow runs with RO-Crate",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Leo17",
+      "title": "Blockchain: properties and misconceptions",
+      "year": 2017,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Leb13",
+      "title": "PROV-O: The PROV Ontology",
+      "year": 2013,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Lan23",
+      "title": "Open Science Infrastructure",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Lam24",
+      "title": "A Framework for Assurance Audits of Algorithmic Systems",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Lai24d",
+      "title": "Ethics-based AI auditing: A systematic literature review on conceptualizations of ethical principles and knowledge contributions to stakeholders",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Lad22",
+      "title": "SoK: Taxonomy of Attacks on Open-Source Software Supply Chains",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kon22",
+      "title": "AI Documentation: A path to accountability",
+      "year": 2022,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Koe20",
+      "title": "Assessment report on 'FAIRness of services'",
+      "year": 2020,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Koc23",
+      "title": "A sustainable infrastructure concept for improved accessibility, reusability, and archival of research software",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kim26i",
+      "title": "Toward Third-Party Assurance of AI Systems: Design Requirements, Prototype, and Early Testing",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kho13",
+      "title": "Is It All Lost? A Study of Inactive Open Source Projects",
+      "year": 2013,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kha19",
+      "title": "Sharing interoperable workflow provenance: A review of best practices and their practical application in CWLProv",
+      "year": 2019,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kha18b",
+      "title": "CWLProv: Interoperable Retrospective Provenance Capture and Computational Analysis Sharing",
+      "year": 2018,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Ket26",
+      "title": "The path to FAIR research models: lessons learned",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kat21c",
+      "title": "Taking a fresh look at FAIR for research software",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kat21b",
+      "title": "A Fresh Look at FAIR for Research Software",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kas24",
+      "title": "How do platform co-ops work? Social empowerment challenges from the implementation of CoopCycle in Argentina",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kar25c",
+      "title": "Reproducible scientific simulations using ideas from distributed ledger technology",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kao25",
+      "title": "Constant-Size Cryptographic Evidence Structures for Regulated AI Workflows",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kam25c",
+      "title": "AI auditing through performance appraisals: A practice-informed approach",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kal25c",
+      "title": "Why Johnny Adopts Identity-Based Software Signing: A Usability Case Study of Sigstore",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kal22b",
+      "title": "Provenance documentation to enable explainable and trustworthy AI: A literature review",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Kad25c",
+      "title": "Auditable AI Pipelines: Logging and Verifiability in ML Workflows",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Joh25",
+      "title": "The adoption of digital commons in platform cooperative governance mechanisms",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Joh22",
+      "title": "Economics and equity in the development of Open Research Europe",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Jim17",
+      "title": "Four simple recommendations to encourage best practices in research software",
+      "year": 2017,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 100
+    },
+    {
+      "citeKey": "Jim13",
+      "title": "Assessment of Technology Integration using Technology Readiness Levels",
+      "year": 2013,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Jha21b",
+      "title": "Designing for Multiple Centers of Power: A Taxonomy of Multi-level Governance in Online Social Platforms",
+      "year": 2021,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Jha21",
+      "title": "Decentralizing Platform Power: A Design Space of Multi-Level Governance in Online Social Platforms",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Jan18b",
+      "title": "On the prospects of blockchain and distributed ledger technologies for open science and academic publishing",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hwa25b",
+      "title": "Trust and Friction: Negotiating How Information Flows through Decentralized Social Media",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hwa25",
+      "title": "Governing Together: Toward Infrastructure for Community-Run Social Media",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hut20",
+      "title": "Towards Accountability for Machine Learning Datasets: Practices from Software Engineering and Infrastructure",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hum24b",
+      "title": "Assessing the FAIRness of Software Repositories Using RDF and SHACL",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hul23",
+      "title": "Computational Accountability",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hou25b",
+      "title": "Good practice versus reality: A landscape analysis of Research Software metadata adoption in European Open Science Clusters",
+      "year": 2025,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hon21",
+      "title": "A Framework for Understanding Research Software Sustainability",
+      "year": 2021,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hol15b",
+      "title": "The HWMD maturity model: A foundational framework to measure effectiveness of institutional research e-infrastructures",
+      "year": 2015,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hoh26",
+      "title": "Toward Open Governance in Research Software for Communication and Media Research: Principles, Dimensions, and Practices",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hic23",
+      "title": "SoK: Log Based Transparency Enhancing Technologies",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Hev04",
+      "title": "Design Science in Information Systems Research",
+      "year": 2004,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Het16",
+      "title": "Research Software Sustainability: Report on a Knowledge Exchange Workshop",
+      "year": 2016,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Her25c",
+      "title": "Reproducible research policies and software/data management in scientific computing journals: a survey, discussion, and perspectives",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Her25",
+      "title": "A Framework for Responsible AI Systems: Building Societal Trust through Domain Definition, Trustworthy AI Design, Auditability, Accountability, and Governance",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Her22",
+      "title": "A tradition of open, academy-owned, and non-profit research infrastructure in Latin America",
+      "year": 2022,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Her19",
+      "title": "Requirements for Finding Research Data and Software",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Heg25",
+      "title": "Evaluating Software Supply Chain Security in Research Software",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Has26e",
+      "title": "Managing Reproducibility Debt in Scientific Software: A Practical Framework",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Has25f",
+      "title": "Reproducibility Debt in Scientific Software",
+      "year": 2025,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Has24b",
+      "title": "Reproducibility Debt: Challenges and Future Pathways",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Has24",
+      "title": "Characterising reproducibility debt in scientific software: A systematic literature review",
+      "year": 2024,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Has20b",
+      "title": "Open Source Research Software",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Has20",
+      "title": "From FAIR research data toward FAIR and open research software",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Has19",
+      "title": "FAIR and Open Computer Science Research Software",
+      "year": 2019,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Haa25",
+      "title": "Engineering Open by Design into Research Infrastructures",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Gur22",
+      "title": "System Cards for AI-Based Decision-Making for Public Policy",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Gue22b",
+      "title": "Construyendo soberanía digital en América Latina: un análisis de las iniciativas de cuatro colectivos sociales",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Gru20",
+      "title": "M2.15 Assessment report on 'FAIRness of software'",
+      "year": 2020,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Gro23",
+      "title": "Not just platform, nor cooperatives: worker-owned technologies from below",
+      "year": 2023,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Gon25",
+      "title": "Open Access and Open Science in Latin America Today:  Bridges and Barriers",
+      "year": 2025,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Gom19",
+      "title": "On the evaluation of research software: the CDUR procedure",
+      "year": 2019,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Gom16b",
+      "title": "Guidelines for Software Quality : CLARIAH Task 54.100",
+      "year": 2016,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "God20",
+      "title": "Differential regression testing for REST APIs",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Giu21",
+      "title": "Calidad en los repositorios digitales. Los principios TRUST para repositorios de datos",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Geh22",
+      "title": "The digital covenant: non-centralized platform governance on the mastodon social network",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Geb18b",
+      "title": "Datasheets for datasets",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Gar22b",
+      "title": "Assessing Methods and Tools to Improve Reporting, Increase Transparency, and Reduce Failures in Machine Learning Applications in Health Care.",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Gar20",
+      "title": "Software as a first-class citizen in research",
+      "year": 2020,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Fun25",
+      "title": "A systematic review of algorithm auditing processes to assess bias and risks in AI systems",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Fra25b",
+      "title": "Colonialismo de dados e soberania do conhecimento: desafios para a ciência aberta em contextos de dependência infraestrutural",
+      "year": 2025,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Fit11",
+      "title": "Time-Based Release Management in Free/Open Source (FOSS) Projects",
+      "year": 2011,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Fer20b",
+      "title": "AI Watch: Assessing Technology Readiness Levels for Artificial Intelligence",
+      "year": 2020,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Fec21",
+      "title": "Making a Research Infrastructure: Conditions and Strategies to Transform a Service into an Infrastructure",
+      "year": 2021,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Fec16",
+      "title": "Open Access, Innovation, and Research Infrastructure",
+      "year": 2016,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Elj19",
+      "title": "Assessing Technology Readiness for Artificial Intelligence and Machine Learning based Innovations",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Dru18",
+      "title": "Mapping the Research Software Sustainability Space",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 150
+    },
+    {
+      "citeKey": "Don23",
+      "title": "Towards a Semantic Approach for Linked Dataspace, Model and Data Cards",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Dir19",
+      "title": "Comunicación Académica y Acceso Abierto: Acciones para un Política Pública en América Latina",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Dim25b",
+      "title": "Blockchain Timestamping for AI Model Lifecycle Tracking",
+      "year": 2025,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Dev21b",
+      "title": "An automated solution for measuring the progress toward FAIR research data",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Dev21",
+      "title": "From Conceptualization to Implementation: FAIR Assessment of Research Data Objects",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Den22",
+      "title": "Understanding Practices, Challenges, and Opportunities for User-Engaged Algorithm Auditing in Industry Practice",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Dee26",
+      "title": "RSMM: A focus area maturity model for research software projects",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Dee24",
+      "title": "RSMM: A Framework to Assess Maturity of Research Software Project",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Deb20",
+      "title": "Plan S en América Latina: una nota de precaución",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Deb19",
+      "title": "Plan S in Latin America: A Precautionary Note",
+      "year": 2019,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cru18",
+      "title": "The Role of Data Stewardship in Software Sustainability and Reproducibility",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cro09b",
+      "title": "Efficient Data Structures For Tamper-Evident Logging",
+      "year": 2009,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cou21b",
+      "title": "Why openness makes research infrastructure resilient",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cos26",
+      "title": "CODE beyond FAIR: a roadmap for reusable research software",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cos22g",
+      "title": "Who Audits the Auditors? Recommendations from a field scan of the algorithmic auditing ecosystem",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cos19c",
+      "title": "institutional repositories in Latin America",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cos19",
+      "title": "Open access institutional repositories in Latin America",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Coh25",
+      "title": "Tales of Transitions: Seeking Scientific Software Sustainability",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cha23d",
+      "title": "How to Use Sigstore without Sigstore",
+      "year": 2023,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cen24",
+      "title": "From Transparency to Accountability and Back: A Discussion of Access and Evidence in AI Auditing",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cas24",
+      "title": "Black-Box Access is Insufficient for Rigorous AI Audits",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Car21",
+      "title": "Operationalizing the CARE and FAIR Principles for Indigenous data futures",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Car20",
+      "title": "The CARE Principles for Indigenous Data Governance",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Car19",
+      "title": "A lightweight approach to research object data packaging",
+      "year": 2019,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Cao24",
+      "title": "Trust but Verify: The xz-utils Backdoor (CVE-2024-3094) and the Foundations of Open-Source Software Supply-Chain Trust",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Can24",
+      "title": "The FAIR Assessment Conundrum: Reflections on Tools and Metrics",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bud17",
+      "title": "Quality Assessment for the Sustainable Provision of Software Components and Digital Research Infrastructures for the Arts and Humanities",
+      "year": 2017,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bud14",
+      "title": "A life cycle model für collaborative research environments",
+      "year": 2014,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Buc23",
+      "title": "Towards AI Transparency and Accountability: A Global Framework for Exchanging Information on AI Systems",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bro26e",
+      "title": "A Black Box for Agentic Processes: Blockchain-Anchored Evidence for AI Agent Communication, Human Oversight, and GRC Audits",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bra20f",
+      "title": "Knowledge infrastructure and the role of the university",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bor15",
+      "title": "Sustainable Software as a Building Block for Open Science",
+      "year": 2015,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Boe18",
+      "title": "The FAIR guiding principles for data stewardship: fair enough?",
+      "year": 2018,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Ble22",
+      "title": "SURESOFT: Towards Sustainable Research Software",
+      "year": 2022,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bir24",
+      "title": "AI auditing: The Broken Bus on the Road to AI Accountability",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bil15",
+      "title": "Principles for Open Scholarly Infrastructures-v1",
+      "year": 2015,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bes26",
+      "title": "The Acknowledgment Point Is the System: Durable Policy-Decision Receipts for AI Audit Evidence",
+      "year": 2026,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Ben24",
+      "title": "Pragmatic auditing: a pilot-driven approach for auditing Machine Learning systems",
+      "year": 2024,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bei22",
+      "title": "El proyecto de ciencia abierta en un mundo desigual",
+      "year": 2022,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bec20",
+      "title": "Leverage Academy-Owned Non-APC Open Access Publishing to Achieve Sustainable and Equitable Scholarly Communications",
+      "year": 2020,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bec18b",
+      "title": "The End of a Centralized Open Access Project and the Beginning of a Community-Based Sustainable Infrastructure for Latin America",
+      "year": 2018,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bec18",
+      "title": "AmeliCA: A community-driven sustainable framework for Open Knowledge in Latin America and the Global South",
+      "year": 2018,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bat23b",
+      "title": "Iniciativas y regulaciones multinivel para la Ciencia Abierta: Infraestructuras abiertas y sistemas de evaluación en Iberoamérica",
+      "year": 2023,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bar25",
+      "title": "AI Risk-Management Standards Profile for General-Purpose AI (GPAI) and Foundation Models",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bar22",
+      "title": "Introducing the FAIR Principles for research software",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bar19b",
+      "title": "Bibliodiversity in Practice: Developing Community-Owned, Open Infrastructures to Unleash Open Access Publishing",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Bab15",
+      "title": "Latin American science is meant to be open access",
+      "year": 2015,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Ast09",
+      "title": "Quantifying software reliability and readiness",
+      "year": 2009,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Ary20",
+      "title": "Open Science Graphs Must Interoperate!",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Ars20",
+      "title": "A Design Framework For Auditing AI",
+      "year": 2020,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 200
+    },
+    {
+      "citeKey": "Arm10",
+      "title": "6.4.2 Applying Technical Readiness Levels to Software: New Thoughts and Examples",
+      "year": 2010,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 250
+    },
+    {
+      "citeKey": "Ara19",
+      "title": "LA Referencia: uma contribuição para o ecossistema de ciência aberta na América Latina",
+      "year": 2019,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 250
+    },
+    {
+      "citeKey": "App25",
+      "title": "Expanding ML-Documentation Standards For Better Security",
+      "year": 2025,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 250
+    },
+    {
+      "citeKey": "Anz20",
+      "title": "An environment for sustainable research software in Germany and beyond: current state, open challenges, and call for action",
+      "year": 2020,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 250
+    },
+    {
+      "citeKey": "Ama13",
+      "title": "Rede Federada de Repositórios Institucionais de Publicações Científicas em Acesso Aberto LA Referencia : a integração da produção científica regional .",
+      "year": 2013,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 250
+    },
+    {
+      "citeKey": "Ali26e",
+      "title": "Auditing the Algorithmic Leviathan: A Tiered Accountability and Reporting Standards Framework for Democratic Public Administration",
+      "year": 2026,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 250
+    },
+    {
+      "citeKey": "Ald16",
+      "title": "How Should We Measure the Relationship Between Code Quality and Software Sustainability ?",
+      "year": 2016,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 250
+    },
+    {
+      "citeKey": "Adk22",
+      "title": "Prescriptive and Descriptive Approaches to Machine-Learning Transparency",
+      "year": 2022,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 250
+    },
+    {
+      "citeKey": "Ade21",
+      "title": "Scaling Small; Or How to Envision New Relationalities for Knowledge Production",
+      "year": 2021,
+      "fullTextAvailable": true,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 250
+    },
+    {
+      "citeKey": "Ada16",
+      "title": "Modern Release Engineering in a Nutshell -- Why Researchers Should Care",
+      "year": 2016,
+      "fullTextAvailable": false,
+      "sourceFolder": "/investigacion-integral/",
+      "sourceOffset": 250
+    }
+  ],
+  "limitations": [
+    "Cite keys are unique within this workspace but do not prove canonical-work uniqueness across workspaces.",
+    "Full-text availability indicates workspace access, not a license to redistribute or retain a PDF.",
+    "This compact export contains titles, years and full-text-availability flags only; it does not contain abstracts or full texts."
+  ]
+}
