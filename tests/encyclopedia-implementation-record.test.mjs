@@ -16,6 +16,7 @@ test("encyclopedia exposes the dated implementation and CI record through the ca
   const chapter18 = registry.canonical.find((entry) => entry.number === "18")
 
   assert.equal(chapter18?.file, "18-registro-de-integracion-y-reconciliacion.md")
+  assert.match(library, /id: "18", title: "Registro de integración y reconciliación",[^\n]*href: "18-registro-de-integracion-y-reconciliacion\.md"/)
   assert.match(chapter, /## 18\.5 Registro de implementación y CI/)
   assert.match(encyclopediaIndex, /Registro técnico de implementación y CI/)
   assert.match(docsIndex, /Implementation and CI record/)
