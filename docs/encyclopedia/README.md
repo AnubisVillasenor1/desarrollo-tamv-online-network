@@ -198,3 +198,7 @@ Se registra la [expansión bibliográfica del 2026-12-05](evidence/bibliography-
 La enciclopedia tiene **25 capítulos** (00 a 24). Los capítulos 00 a 17 son el cuerpo canónico. El 18 registra la integración, el 19 reúne secciones pendientes de revisión, el 20 contiene citas, referencias y anexos no canónicos, y los capítulos 21 a 24 documentan federación de fuentes externas, fusión de repositorios, KORIMA CODEX y gobernanza integral de IA.
 
 Los 13 archivos que antes compartían número se fusionaron en el capítulo 20. La lista canónica de `evidence/chapter-registry.json` es la fuente de verdad para el lector, el buscador y el sitemap.
+
+## Registro técnico de implementación y CI
+
+El [capítulo 18.5 — Registro de implementación y CI (31 de diciembre de 2026)](18-registro-de-integracion-y-reconciliacion.md#185-registro-de-implementacion-y-ci--31-de-diciembre-de-2026) conserva el estado reportado de los PR #129–#133, sus cambios, puertas de revisión y límites de evidencia. Es un registro histórico: no sustituye la consulta de checks actuales, no declara fusionados los PR y no certifica producción. El lector de la enciclopedia obtiene el capítulo desde el registro canónico `evidence/chapter-registry.json`.
