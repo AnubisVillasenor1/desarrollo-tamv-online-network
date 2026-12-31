@@ -255,6 +255,13 @@ Límites:
 - Operación/runbooks: `docs/operations/`, `docs/runbooks/`
 - Seguridad: `SECURITY.md`
 
+## Fusión externa controlada (enciclopedia / APIs / federación)
+
+- **Implementado (local, trazable):** capítulos de enciclopedia 21-22, registro `data/federation/external-sources.json`, manifiesto `data/federation/node.manifest.json`, script `scripts/federation/heartbeat.mjs`, API `GET /api/federation/heartbeat` (read-only, UNVERIFIED en despliegue), contratos OpenAPI de referencia en `docs/api-contracts/`.
+- **Fuentes revisadas:** `OsoPanda1/DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI`, `OsoPanda1/datostamv`, `OsoPanda1/documentacion-total-tamv-online`, `OsoPanda1/repo-docs-hub`, `OsoPanda1/analiza-este-lovable-tamv`, `OsoPanda1/new-beginnings`.
+- **Excluido por seguridad/política:** secretos/`.env`, binarios/docx/media/zip/RDP/LNK y contenido con riesgo de PII no revisado; no se fusionaron stacks incompatibles (Supabase/Lovable) al runtime TAMV.
+- **Estado:** importación selectiva y documental/código local; no prueba despliegue ni operación productiva.
+
 ## Licencias y contribución
 
 - [Contribución](CONTRIBUTING.md)
