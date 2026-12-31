@@ -17,7 +17,10 @@
     "runtimeIngestion": "The source readiness snapshot dated 2026-12-15 reports 0/200 full texts verified ingested; current deployed runtime must be rechecked separately.",
     "migratedDeepSearchReports": 20,
     "exportedRootReferenceRecords": 260,
-    "archivedSourceInventoryRecords": 158
+    "archivedSourceInventoryRecords": 158,
+    "exportedSupplementalReferenceRecords": 235,
+    "topicFolderReferenceRecords": 35,
+    "migratedTopLevelDocuments": 8
   },
   "policy": {
     "migrationMode": "curated",
@@ -292,6 +295,36 @@
       "format": "json-catalog",
       "recordsKey": "items",
       "recordCount": 158
+    },
+    {
+      "sourcePath": "/investigacion-integral/Presentación integral de TAMV Online Network",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/PRESENTACION-INTEGRAL-TAMV.md",
+      "category": "project-overview",
+      "sourceContentSha256": "c9b71e9f065d4e16d6f71ade0dc51975fd2142d1f1b916aeccf016080f741753",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/TAMV-literature-roadmap-v1.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/TAMV-LITERATURE-ROADMAP-V1.md",
+      "category": "literature-roadmap",
+      "sourceContentSha256": "c977e554706c0f45b47f771b8d9c8353864f29480c39760813921e281757d71d",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/{isabella-native-llm-corpus,federacion,gobernanza-comunitaria,ia-agentes-y-gobernanza,investigacion-abierta}/",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/REFERENCES-SUPPLEMENTAL-CATALOG.json",
+      "category": "reference-metadata-catalog",
+      "sourceContentSha256": "77cc98a278e6c38682a43ceacfc96001b4af0dfd5dcb53bea56b3f917dc4e797",
+      "format": "json-catalog",
+      "recordsKey": "records",
+      "recordCount": 235,
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
     }
   ],
   "remainingWork": [
