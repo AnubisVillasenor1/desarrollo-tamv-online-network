@@ -153,7 +153,8 @@
     "isabella:bytes:manifest": "node --experimental-strip-types services/isabella/scripts/verify-byte-model-snapshot.mjs",
     "isabella:bytes:serve": "node --experimental-strip-types services/isabella/scripts/start-byte-runtime.mjs",
     "isabella:lm:build": "node --experimental-strip-types scripts/train-isabella-lm.mjs",
-    "isabella:lm:check": "node --experimental-strip-types scripts/train-isabella-lm.mjs --check"
+    "isabella:lm:check": "node --experimental-strip-types scripts/train-isabella-lm.mjs --check",
+    "research:undermind:migration:check": "node scripts/validate-undermind-integral-migration.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.217",
