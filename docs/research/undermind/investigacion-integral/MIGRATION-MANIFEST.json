@@ -20,7 +20,8 @@
     "archivedSourceInventoryRecords": 158,
     "exportedSupplementalReferenceRecords": 235,
     "topicFolderReferenceRecords": 35,
-    "migratedTopLevelDocuments": 8
+    "migratedTopLevelDocuments": 8,
+    "migratedThematicSourceDocuments": 5
   },
   "policy": {
     "migrationMode": "curated",
@@ -322,6 +323,51 @@
       "format": "json-catalog",
       "recordsKey": "records",
       "recordCount": 235,
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/federacion/Integración de APIs y servicios TAMV",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/source-documents/INTEGRACION-APIS-SERVICIOS-TAMV.md",
+      "category": "thematic-source-document",
+      "sourceContentSha256": "951b6c0233fdfaf2f392a3e18c8c7c13f92f60bc744e7d1b5f351be325ecc66a",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/federacion/TAMV Native AI Gateway research synthesis and target architecture.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/source-documents/TAMV-NATIVE-AI-GATEWAY-RESEARCH.md",
+      "category": "thematic-source-document",
+      "sourceContentSha256": "3e71e46a83a2ed413df6e2fde31b14cf3f24e53d1b577b7015f151bb3b544259",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV-multiuniverso-architecture-v1.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/source-documents/TAMV-MULTIUNIVERSO-ARCHITECTURE-V1.md",
+      "category": "thematic-source-document",
+      "sourceContentSha256": "b7e941bca99697e3112d67017c22a1e4488ec910e16b116b3cd161e8f6eb9204",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/TAMV-section-evidence-v1.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/source-documents/TAMV-SECTION-EVIDENCE-V1.md",
+      "category": "thematic-source-document",
+      "sourceContentSha256": "8b53c67731e913d13cde618f0bfaa037f574bf540932bf4e3ad87e3d62b87098",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/investigacion-abierta/Puente PQC de TAMV.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/source-documents/PUENTE-PQC-TAMV.md",
+      "category": "thematic-source-document",
+      "sourceContentSha256": "d31c64194e08d2d09d57b1ef35bdf69eeb7a5d0db2bf2be8170bdbdae1b26375",
       "status": "migrated_curated",
       "licenseStatus": "review_required",
       "implementationStatus": "research_artifact_only"
