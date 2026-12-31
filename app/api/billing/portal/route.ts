@@ -6,6 +6,7 @@ import { getAppBaseUrl, getStripeSecret, stripePost } from "@/lib/billing/stripe
 import { and, desc, eq, inArray } from "drizzle-orm"
 import { z } from "zod"
 import { evaluateActionContract, normalizeActionRequest, assertExecutionPermission } from "@/lib/governance/action-contract"
+import { persistGovernanceReceipt, makeIdempotencyKey } from "@/lib/governance/receipt-store"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -84,7 +85,10 @@ export async function POST(request: Request) {
       humanApprovalVerified: true,
       evaluated_at: new Date().toISOString(),
     })
-    try { assertExecutionPermission(governanceDecision, new Date().toISOString()) } catch { return apiError("La acción de portal no pasó el candado de gobernanza (fail-closed).", 403) }
+    try {
+      assertExecutionPermission(governanceDecision, new Date().toISOString())
+      await persistGovernanceReceipt({ decision: governanceDecision, effectState: "decision_made", idempotencyKey: makeIdempotencyKey({ kind:"billing_portal_decision", actionId: governanceDecision.action_id }), tenantId:"tamv-web", principalId: session.user.id, agentId:"billing-portal-api", effectClass:"permission_change", actionName:"create_stripe_portal_session", payload:{ planId: parsed.data.planId } })
+    } catch { return apiError("La acción de portal no pasó el candado de gobernanza/persistencia (fail-closed).", 403) }
 
     const form = new URLSearchParams()
     form.set("customer", membership.stripeCustomerId)

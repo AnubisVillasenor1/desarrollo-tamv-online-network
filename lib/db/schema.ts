@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm"
+﻿import { sql } from "drizzle-orm"
 import {
   boolean,
   integer,
@@ -752,7 +752,7 @@ export const zenodoConnections = pgTable("zenodo_connections", {
 ])
 
 /**
- * Trazabilidad de escrituras de obras en ORCID. El `put_code` es la única
+ * Trazabilidad de escrituras de obras en ORCID. El `put_code` es la Ãºnica
  * referencia que permite actualizar o eliminar la misma obra sin duplicarla.
  * Nunca contiene tokens.
  */
@@ -800,8 +800,8 @@ export const orcidCoauthorInvitations = pgTable("orcid_coauthor_invitations", {
 ])
 
 /**
- * Bitácora acotada de operaciones contra la API ORCID para auditoría y
- * exportación administrativa. No guarda tokens, códigos ni cuerpos completos.
+ * BitÃ¡cora acotada de operaciones contra la API ORCID para auditorÃ­a y
+ * exportaciÃ³n administrativa. No guarda tokens, cÃ³digos ni cuerpos completos.
  */
 export const orcidApiEvents = pgTable("orcid_api_events", {
   id: text("id").primaryKey(),
@@ -843,4 +843,30 @@ export const encyclopediaPrivateContent = pgTable("encyclopedia_private_content"
 }, (table) => [
   index("encyclopedia_private_status_tier_idx").on(table.status, table.accessTier, table.publishedAt),
   index("encyclopedia_private_updated_idx").on(table.updatedAt),
+])
+
+
+
+export const governanceActionReceipts = pgTable("governance_action_receipts", {
+  id: text("id").primaryKey(),
+  actionId: text("action_id").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  tenantId: text("tenant_id"),
+  principalId: text("principal_id"),
+  agentId: text("agent_id"),
+  effectClass: text("effect_class").notNull(),
+  actionName: text("action_name").notNull(),
+  decision: text("decision").notNull(),
+  effectState: text("effect_state").notNull(),
+  policyDigest: text("policy_digest"),
+  decisionDigest: text("decision_digest"),
+  receiptDigest: text("receipt_digest").notNull(),
+  previousDigest: text("previous_digest").notNull(),
+  payloadDigest: text("payload_digest").notNull(),
+  evidenceJson: jsonb("evidence_json").notNull().default(sql`'{}'::jsonb`),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("governance_action_receipts_idempotency_uq").on(table.idempotencyKey),
+  index("governance_action_receipts_action_idx").on(table.actionId, table.createdAt),
+  index("governance_action_receipts_created_idx").on(table.createdAt),
 ])
