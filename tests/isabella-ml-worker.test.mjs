@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { executeMLJob, executorForJob, processOneMLJob, validateWorkerConfig } from "../scripts/isabella-ml-worker.mjs";
+import { executeMLJob, executorForJob, processOneMLJob, runWorker, validateWorkerConfig } from "../scripts/isabella-ml-worker.mjs";
 
 const env = (overrides = {}) => ({
   NODE_ENV: "test",
@@ -81,4 +81,42 @@ test("queue API separates producer and worker credentials and retains fencing ch
   assert.match(route, /FOR UPDATE SKIP LOCKED/);
   assert.match(route, /lease_token=\$3/);
   assert.match(route, /ML_JOB_LEASE_LOST/);
+});
+
+test("worker never sends fail when executor succeeded but completion acknowledgement is uncertain", async () => {
+  const config = validateWorkerConfig(env());
+  const job = { id: "job-1", lease_token: "lease-1", lease_owner: config.workerId, job_type: "INFERENCE", payload: { modelId: "m-1" } };
+  const actions = [];
+  const request = async (_url, _token, body) => {
+    actions.push(body.action);
+    if (body.action === "claim") return { job };
+    if (body.action === "complete") throw new Error("network timeout");
+    if (body.action === "fail") throw new Error("unexpected fail mutation");
+    return { result: "ok" };
+  };
+  await assert.rejects(() => processOneMLJob(config, request), /ML_JOB_COMPLETION_UNCONFIRMED/);
+  assert.deepEqual(actions, ["claim", "complete", undefined]);
+  assert.equal(actions.includes("fail"), false);
+});
+
+test("worker retries transient queue errors with sanitized logs and exits on abort", async () => {
+  const controller = new AbortController();
+  const logs = [];
+  const waits = [];
+  let calls = 0;
+  const request = async () => {
+    calls += 1;
+    throw new Error("socket timeout secret-token-never-log");
+  };
+  const result = await runWorker(env(), {
+    signal: controller.signal,
+    request,
+    write: (line) => logs.push(line),
+    sleepFn: async (ms) => { waits.push(ms); controller.abort(); },
+  });
+  assert.deepEqual(result, { state: "stopped" });
+  assert.equal(calls, 1);
+  assert.equal(waits.length, 1);
+  assert.match(logs[0], /"state":"retrying"/);
+  assert.equal(logs.join("\\n").includes("secret-token-never-log"), false);
 });
