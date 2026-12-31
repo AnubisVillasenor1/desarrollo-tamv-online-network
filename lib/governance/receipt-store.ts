@@ -4,6 +4,8 @@ import { governanceActionReceipts } from "@/lib/db/schema";
 import type { GovernanceDecisionRecord } from "./action-contract.ts";
 import { buildActionReceipt, type ToipReceipt } from "./toip-receipt.ts";
 
+type DbLike = Pick<typeof db, "insert">;
+
 function digest(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
@@ -22,6 +24,7 @@ export async function persistGovernanceReceipt(input: {
   effectClass: string;
   actionName: string;
   payload?: unknown;
+  executor?: DbLike;
 }): Promise<{ inserted: boolean; receipt: ToipReceipt; idempotencyKey: string }> {
   const previous = "0".repeat(64);
   const receipt = buildActionReceipt({
@@ -35,7 +38,8 @@ export async function persistGovernanceReceipt(input: {
     created_at: input.decision.evaluated_at,
   });
 
-  const rows = await db.insert(governanceActionReceipts).values({
+  const executor = input.executor ?? db;
+  const rows = await executor.insert(governanceActionReceipts).values({
     id: `gar_${receipt.receipt_digest.slice(0, 24)}`,
     actionId: input.decision.action_id,
     idempotencyKey: input.idempotencyKey,

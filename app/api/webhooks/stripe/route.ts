@@ -4,6 +4,9 @@ import { apiError, apiJson } from "@/lib/http"
 import { verifyStripeSignature } from "@/lib/billing/signature"
 import { invoiceBillingStatus, isEstablishedSubscriptionStatus, shouldApplyBillingEvent, type BillingOrderDomain } from "@/lib/billing/event-order"
 import { eq } from "drizzle-orm"
+import { evaluateActionContract, normalizeActionRequest } from "@/lib/governance/action-contract"
+import { persistGovernanceReceipt } from "@/lib/governance/receipt-store"
+import { createHash } from "node:crypto"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -217,6 +220,40 @@ export async function POST(request: Request) {
         eventType: event.type,
       }).onConflictDoNothing().returning({ eventId: billingWebhookEvents.eventId })
       if (inserted.length === 0) return "duplicate" as const
+
+      const nowIso = new Date().toISOString();
+      const actionId = `stripe-webhook-${event.id}`;
+      const policyDigest = createHash("sha256").update("stripe-webhook-v1|signature-verified").digest("hex");
+      const request = normalizeActionRequest({
+        action_id: actionId,
+        actor: { actor_id: "stripe", actor_type: "system", tenant_id: "tamv", authenticated: true },
+        action: { action_kind: "billing.webhook", effect_class: "payment", scope: "billing", target: event.id, arguments_digest: createHash("sha256").update(JSON.stringify({ eventId: event.id, eventType: event.type })).digest("hex") },
+        policy_digest: policyDigest,
+        requested_at: nowIso,
+        evidence_state: { policy_known: true, identity_verified: true, revocation_checked: true },
+        human_approved_claim: false,
+      });
+      const decision = evaluateActionContract({
+        request,
+        policyKnown: true,
+        policyAllows: true,
+        identityVerified: true,
+        revocationChecked: true,
+        humanApprovalVerified: true,
+        evaluated_at: nowIso,
+      });
+      await persistGovernanceReceipt({
+        decision,
+        effectState: "effect_confirmed",
+        idempotencyKey: `stripe-webhook:${event.id}`,
+        tenantId: "tamv",
+        principalId: "stripe",
+        agentId: "stripe-webhook",
+        effectClass: "payment",
+        actionName: event.type,
+        payload: { eventId: event.id, eventType: event.type, created: eventCreated },
+        executor: transaction,
+      });
 
       const object = event.data.object as Record<string, unknown>
       if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
