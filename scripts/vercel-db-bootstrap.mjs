@@ -44,9 +44,15 @@ async function inspectSchema(connectionString) {
         "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' " +
         "AND table_name <> 'tamv_schema_migrations'",
     );
+    const names = await pool.query(
+      "SELECT table_name FROM information_schema.tables " +
+        "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' " +
+        "ORDER BY table_name LIMIT 200",
+    );
     return {
       trackerExists: tracker.rows[0]?.exists === true,
       tableCount: Number(tables.rows[0]?.count ?? 0),
+      tableNames: names.rows.map((row) => row.table_name),
     };
   } finally {
     await pool.end();
@@ -78,9 +84,10 @@ async function main() {
     return;
   }
 
-  const { trackerExists, tableCount } = state;
+  const { trackerExists, tableCount, tableNames } = state;
   if (trackerExists || tableCount > 0) {
     log(`Schema already present (tracker=${trackerExists}, tables=${tableCount}); nothing to bootstrap.`);
+    log(`Public tables: ${tableNames.join(", ")}`);
     return;
   }
 
