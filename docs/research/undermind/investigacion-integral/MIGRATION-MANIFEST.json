@@ -16,7 +16,8 @@
     "pdfAvailability": "Undermind reported PDF availability for all 200 records in CORPUS-200-READINESS.md; availability does not grant redistribution rights.",
     "runtimeIngestion": "The source readiness snapshot dated 2026-12-15 reports 0/200 full texts verified ingested; current deployed runtime must be rechecked separately.",
     "migratedDeepSearchReports": 20,
-    "exportedRootReferenceRecords": 260
+    "exportedRootReferenceRecords": 260,
+    "archivedSourceInventoryRecords": 158
   },
   "policy": {
     "migrationMode": "curated",
@@ -279,6 +280,18 @@
       "implementationStatus": "research_artifact_only",
       "format": "json-catalog",
       "recordCount": 260
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/ (path inventory only)",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/SOURCE-ARCHIVE-INVENTORY.json",
+      "category": "source-archive-inventory",
+      "sourceContentSha256": "0cad517baa0de9cdf5a64cbad28d3547e94a489c6516ea38a13226e0fa7f4c5e",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only",
+      "format": "json-catalog",
+      "recordsKey": "items",
+      "recordCount": 158
     }
   ],
   "remainingWork": [
