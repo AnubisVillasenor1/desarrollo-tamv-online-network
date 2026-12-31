@@ -15,11 +15,11 @@
   },
   "summary": {
     "sourceItems": 158,
-    "exportedItems": 55,
-    "unchangedItems": 55,
+    "exportedItems": 75,
+    "unchangedItems": 75,
     "redactedItems": 0,
     "excludedItems": 0,
-    "chunks": 6
+    "chunks": 8
   },
   "entries": [
     {
@@ -626,6 +626,226 @@
       "category": "code-test-snapshot",
       "licenseStatus": "review_required",
       "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-006.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__test_tamv_pqc_v1.py",
+      "sourceTextSha256": "28bafd6ebfe475747cd1e91f06cc8fb7e4b7cf10bd5281a6f924665df876825f",
+      "contentSha256": "28bafd6ebfe475747cd1e91f06cc8fb7e4b7cf10bd5281a6f924665df876825f",
+      "sourceChars": 3163,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__providers.test.ts",
+      "sourceTextSha256": "44ba1be5b58e05c34a8158be060c435c55627b440b2e3e0888aa984939e438c7",
+      "contentSha256": "44ba1be5b58e05c34a8158be060c435c55627b440b2e3e0888aa984939e438c7",
+      "sourceChars": 3025,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__pcm.test.ts",
+      "sourceTextSha256": "f730f7de200ad94911b91bf06e650054fe11ce40e1ff0f33a3eeb49d45a658a7",
+      "contentSha256": "f730f7de200ad94911b91bf06e650054fe11ce40e1ff0f33a3eeb49d45a658a7",
+      "sourceChars": 2274,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__music.test.ts",
+      "sourceTextSha256": "62b73f83863d97f05cc094b2e82c8fdf9778404ebf6ab8532a3ebdbb825127cc",
+      "contentSha256": "62b73f83863d97f05cc094b2e82c8fdf9778404ebf6ab8532a3ebdbb825127cc",
+      "sourceChars": 14423,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__midi.test.ts",
+      "sourceTextSha256": "7c02993bd4b8d9afad79faafd8f83dec969cde00856249c8f25445cc881adad0",
+      "contentSha256": "7c02993bd4b8d9afad79faafd8f83dec969cde00856249c8f25445cc881adad0",
+      "sourceChars": 3417,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__dsp.test.ts",
+      "sourceTextSha256": "04ebb35491b4a4fc96663cebb435796a18a4e950caa76a5d6397aa0db65b7275",
+      "contentSha256": "04ebb35491b4a4fc96663cebb435796a18a4e950caa76a5d6397aa0db65b7275",
+      "sourceChars": 4655,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__composition.test.ts",
+      "sourceTextSha256": "bc374b15f5cd768ae8b4917811dd761921a30e4dccc02ff775d7c5ce152494fd",
+      "contentSha256": "bc374b15f5cd768ae8b4917811dd761921a30e4dccc02ff775d7c5ce152494fd",
+      "sourceChars": 4959,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/PRUEBA__agent.test.ts",
+      "sourceTextSha256": "4e31f9f1bd2aef37309fd11cabb5f7e8b9a7e0603ab5e8481ec85c24d09f4fe7",
+      "contentSha256": "4e31f9f1bd2aef37309fd11cabb5f7e8b9a7e0603ab5e8481ec85c24d09f4fe7",
+      "sourceChars": 3007,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__skills-lock.json",
+      "sourceTextSha256": "d735d3722c3a547ac4d2d8d975df6d0a59cde2f1d586c4732890375c848cd058",
+      "contentSha256": "d735d3722c3a547ac4d2d8d975df6d0a59cde2f1d586c4732890375c848cd058",
+      "sourceChars": 571,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__sign-governance-pack.ts",
+      "sourceTextSha256": "4eb11aa89c7cf67f0157b2f6723305eaea889abdcd3da0672ab29dffdb6e8a8b",
+      "contentSha256": "4eb11aa89c7cf67f0157b2f6723305eaea889abdcd3da0672ab29dffdb6e8a8b",
+      "sourceChars": 6627,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__skills-loader.ts",
+      "sourceTextSha256": "22315b6bd4035197a2a2870a8f83a1f3b81c53bc49829a1bfccc0ea889b0cdbf",
+      "contentSha256": "22315b6bd4035197a2a2870a8f83a1f3b81c53bc49829a1bfccc0ea889b0cdbf",
+      "sourceChars": 1592,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__skill-registry.ts",
+      "sourceTextSha256": "e6bac6e9eeb453d8085835f1e8e11c5fe81843641b5519a4e94bddbc3b8bd4ef",
+      "contentSha256": "e6bac6e9eeb453d8085835f1e8e11c5fe81843641b5519a4e94bddbc3b8bd4ef",
+      "sourceChars": 13829,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__baseline.json",
+      "sourceTextSha256": "2dbaed41a5abb266a9b3311e668a11ea9a4b14eb0b253259395c513aa5504949",
+      "contentSha256": "2dbaed41a5abb266a9b3311e668a11ea9a4b14eb0b253259395c513aa5504949",
+      "sourceChars": 2884,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__package.json",
+      "sourceTextSha256": "3c23d29151dc76b8b16ec44b7ab8c52b00051b70c174ba6088ade346373b0888",
+      "contentSha256": "3c23d29151dc76b8b16ec44b7ab8c52b00051b70c174ba6088ade346373b0888",
+      "sourceChars": 1293,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__governance-manifest.json",
+      "sourceTextSha256": "42db60ddeb40357eacc72f19603bf6eb0683f44aa4b4c8a27e70a12bc74363de",
+      "contentSha256": "42db60ddeb40357eacc72f19603bf6eb0683f44aa4b4c8a27e70a12bc74363de",
+      "sourceChars": 3904,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/CODIGO__contracts.ts",
+      "sourceTextSha256": "8edeaf941a92759803f9d6adde4cd6725b96a7139cdda1219f94f95774cb89cb",
+      "contentSha256": "8edeaf941a92759803f9d6adde4cd6725b96a7139cdda1219f94f95774cb89cb",
+      "sourceChars": 6561,
+      "redacted": false,
+      "redactions": [],
+      "category": "code-test-snapshot",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tracked.patch__PARTE_02_DE_02",
+      "sourceTextSha256": "0711a590b98fc87a48708e1734c51c50e21e4e13b9bd52fd392ab3bfb4cfde85",
+      "contentSha256": "0711a590b98fc87a48708e1734c51c50e21e4e13b9bd52fd392ab3bfb4cfde85",
+      "sourceChars": 58782,
+      "redacted": false,
+      "redactions": [],
+      "category": "build-test-evidence",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tracked.patch__PARTE_01_DE_02",
+      "sourceTextSha256": "ba7fc9d8b308ff36c85016ad105c8d16ffc8a1e869aec98fd6f572faabcfceb7",
+      "contentSha256": "ba7fc9d8b308ff36c85016ad105c8d16ffc8a1e869aec98fd6f572faabcfceb7",
+      "sourceChars": 85320,
+      "redacted": false,
+      "redactions": [],
+      "category": "build-test-evidence",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files-after.txt__PARTE_05_DE_05",
+      "sourceTextSha256": "4b4d5ffee4e87ecedb1ea609d61ac9ec10af71b468accd4158c41fa9359fe2d8",
+      "contentSha256": "4b4d5ffee4e87ecedb1ea609d61ac9ec10af71b468accd4158c41fa9359fe2d8",
+      "sourceChars": 22789,
+      "redacted": false,
+      "redactions": [],
+      "category": "build-test-evidence",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json"
+    },
+    {
+      "sourcePath": "/investigacion-integral/archivos-tamv-fuente/EVIDENCIA__tsc-files-after.txt__PARTE_04_DE_05",
+      "sourceTextSha256": "af0561dad9c363b08bd1fb64b06bd3568f888c53ec976487e179fd3667a0aad7",
+      "contentSha256": "af0561dad9c363b08bd1fb64b06bd3568f888c53ec976487e179fd3667a0aad7",
+      "sourceChars": 85324,
+      "redacted": false,
+      "redactions": [],
+      "category": "build-test-evidence",
+      "licenseStatus": "review_required",
+      "chunkPath": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json"
     }
   ],
   "chunks": [
@@ -663,6 +883,18 @@
       "path": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-006.json",
       "sha256": "a241a5daa92f81d4e60394e79f6ee9a7b1efbdf2868e81c3d99e874d9e19f82e",
       "bytes": 150716,
+      "entries": 10
+    },
+    {
+      "path": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-007.json",
+      "sha256": "53213f2fbb123a8789287cc86d85fbff26c8365593ab966d351c976ac06b13ab",
+      "bytes": 52565,
+      "entries": 10
+    },
+    {
+      "path": "docs/research/undermind/investigacion-integral/source-archive/chunks/part-008.json",
+      "sha256": "4fd1f33291c5db41373fa8f9a52b5d6d54d115d880a3b2a9b4a82bf055ad1874",
+      "bytes": 299537,
       "entries": 10
     }
   ]
