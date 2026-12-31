@@ -28,6 +28,8 @@ jobs:
         uses: ./.github/actions/setup-tamv-toolchain
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+      - name: Validate Undermind research migration provenance
+        run: pnpm research:undermind:migration:check
       - name: Validate production closure gate registry
         run: pnpm production:closure -- --check-ci
       - name: Run optional Vercel Doctor diagnostics
