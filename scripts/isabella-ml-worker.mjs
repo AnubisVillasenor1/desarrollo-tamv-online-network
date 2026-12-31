@@ -45,9 +45,12 @@ export function executorForJob(jobType) {
 }
 
 function safeErrorCode(error) {
-  const candidate = error instanceof Error ? error.message : "ML_JOB_EXECUTION_FAILED";
-  const normalized = candidate.toUpperCase().replace(/[^A-Z0-9_:-]/g, "_").slice(0, 120);
-  return normalized.length >= 3 ? normalized : "ML_JOB_EXECUTION_FAILED";
+  const candidate = error instanceof Error ? error.message.toUpperCase() : "";
+  // Only emit machine-readable error codes. Free-form exception messages may
+  // contain URLs, credentials, payload fragments, or provider response bodies.
+  return /^[A-Z0-9][A-Z0-9_:-]{2,119}$/.test(candidate)
+    ? candidate
+    : "ML_JOB_EXECUTION_FAILED";
 }
 
 async function postJson(url, token, body, timeoutMs = 35_000) {
