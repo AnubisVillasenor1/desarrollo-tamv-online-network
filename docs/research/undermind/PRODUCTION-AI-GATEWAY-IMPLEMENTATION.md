@@ -114,6 +114,10 @@ Este es un objetivo arquitectónico, no un diagrama de componentes ya operativos
 - Iniciar en shadow mode sin efectos; medir falsos bloqueos, latencia, fallos, costos y carga de revisión.
 - Promover solo cambios revisados, firmados y probados; la telemetría no puede modificar políticas de producción.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9430781b0ae3f6a1f6f445f000b4f7cbb2ae4cad06e2eeb7a7379c1d65db34f8 -->
+
 ## Suite mínima de aceptación
 
 1. Sin sesión/tenant válido, se deniega el efecto protegido.
@@ -121,7 +125,9 @@ Este es un objetivo arquitectónico, no un diagrama de componentes ya operativos
 3. Cambiar argumentos después de aprobar invalida el permiso.
 4. Un permiso de un solo uso no se ejecuta dos veces bajo concurrencia.
 5. Timeout queda recuperable y un retry no duplica el efecto.
-6. Fallo al persistir evidencia bloquea el efecto protegido.
+6. Se verifican por separado los fallos de ambos commits de evidencia:
+   - **Autorización:** si no se confirma el commit durable de la autorización, se deniega la solicitud antes de ejecutar el efecto protegido.
+   - **Resultado:** si no se confirma el commit durable del resultado después de ejecutar el efecto, el resultado queda pendiente de conciliación y no se emite un recibo de éxito. Se usa la misma clave de idempotencia para verificar el efecto ya ejecutado y completar el registro durable sin volver a ejecutar el efecto.
 7. La evidencia reconstruye actor, política, decisión, efecto y resultado.
 8. Fallback no transmite datos a un proveedor prohibido.
 9. Un tenant no puede leer ni mutar recursos de otro.
@@ -130,6 +136,8 @@ Este es un objetivo arquitectónico, no un diagrama de componentes ya operativos
 12. Presupuesto, cuotas y egress resisten reintentos y carga.
 13. Los tests se ejecutan en CI asociados al SHA candidato.
 14. Staging y producción se validan por separado.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Límites abiertos
 
