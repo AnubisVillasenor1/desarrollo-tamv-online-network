@@ -2,7 +2,7 @@
 
 **Source workspace:** [TAMV Online Network — Investigación científica aplicada y evolución de producción](https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F)
 
-This directory contains a curated migration of eight research and implementation-planning documents plus reference metadata. It is not a complete workspace export.
+This directory contains 13 source/planning documents, all 20 completed deep-search report snapshots, two reference catalogs, and a screened text export of the 158-item source archive. It is not a full binary/PDF workspace export.
 
 ## Migrated documents
 
@@ -66,16 +66,18 @@ The machine-readable [migration manifest](./MIGRATION-MANIFEST.json) records eac
 
 The source workspace reported seven subfolders, 20 deep searches, 158 items in `archivos-tamv-fuente`, 260 reference records at the root research folder, and 200 bibliographic records in Isabella's corpus folder, plus 35 references distributed across four thematic folders. These counts describe the source snapshot; they are not counts of unique works, reviewed licenses, imported PDFs, or production-ingested documents.
 
-- [Source archive inventory](./SOURCE-ARCHIVE-INVENTORY.json): all 158 items in `archivos-tamv-fuente`, with source paths, categories and Undermind timestamps. This inventories metadata only; original file bytes remain unexported pending screening.
+- [Source archive inventory](./SOURCE-ARCHIVE-INVENTORY.json): source paths, categories and Undermind timestamps for all 158 items.
+- [Source archive export manifest](./SOURCE-ARCHIVE-EXPORT-MANIFEST.json): SHA-256 and export state for all 158 text records, grouped into 17 JSON bundles. The export preserves rendered text after trimming trailing whitespace; three credential-like example literals were redacted and logged. No binary or PDF payloads are included.
+- [Source archive bundle directory](./source-archive/chunks/): 17 JSON files with each source path, original-text digest, exported-text digest, content and redaction metadata.
 
 ## Remaining source material and export gates
 
-- The remaining raw source archive, including code snapshots, test logs, bibliographic export fragments and possible duplicates.
+- PDF full texts and other binary artifacts; they remain in Undermind and were not copied.
 - PDF full texts and other binaries whose redistribution/retention rights have not been reviewed.
 - Any item that has not passed privacy, credential and license screening.
 - Remaining raw files from `archivos-tamv-fuente/` and any source items that have not passed item-level screening.
 
-This is deliberate: the public repository must not treat access in Undermind as permission to redistribute. The 158-item archive is inventoried but not byte-exported. Remaining items require path-level hashes, duplicate detection, secret/PII scanning, license review and an exclusion log before any public copy.
+This is deliberate: the public repository must not treat access in Undermind as permission to redistribute. The 158-item archive has been exported as 17 machine-readable JSON bundles. The three credential-like literals identified by the pattern scan are redacted and documented in the manifest. The bundle is a text export, not a byte-for-byte binary archive; third-party rights/licensing review and scholarly-work deduplication remain open.
 
 ## Engineering state
 
