@@ -15,7 +15,8 @@
     "isabellaCorpusBibliographicRecords": 200,
     "pdfAvailability": "Undermind reported PDF availability for all 200 records in CORPUS-200-READINESS.md; availability does not grant redistribution rights.",
     "runtimeIngestion": "The source readiness snapshot dated 2026-12-15 reports 0/200 full texts verified ingested; current deployed runtime must be rechecked separately.",
-    "migratedDeepSearchReports": 20
+    "migratedDeepSearchReports": 20,
+    "exportedRootReferenceRecords": 258
   },
   "policy": {
     "migrationMode": "curated",
@@ -267,6 +268,17 @@
       "status": "migrated_curated",
       "licenseStatus": "review_required",
       "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/ (reference catalog exported via Undermind inspect_folders)",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/REFERENCES-CATALOG.json",
+      "category": "reference-metadata-catalog",
+      "sourceContentSha256": "f64a6f3363688f7e4f0693dc958a31838f0c59a0251abf942ad72a91d6db0936",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only",
+      "format": "json-catalog",
+      "recordCount": 258
     }
   ],
   "remainingWork": [
