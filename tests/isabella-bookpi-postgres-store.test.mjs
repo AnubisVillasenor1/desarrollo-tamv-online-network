@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { computeBookpiEvidenceDigest } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
 import { PostgresBookpiEvidenceStore } from "../lib/isabella/cognitive/bookpi-postgres-store.ts";
 
-const record = {
+const unsignedRecord = {
   schema: "tamv.bookpi.evidence.v1",
   id: "doc:postgres-test",
   kind: "document",
@@ -11,8 +12,8 @@ const record = {
   contentSha256: "a".repeat(64),
   createdAt: "2026-12-23T12:00:00.000Z",
   metadata: {},
-  digest: "b".repeat(64),
 };
+const record = { ...unsignedRecord, digest: computeBookpiEvidenceDigest(unsignedRecord) };
 
 test("PostgreSQL BookPI adapter uses parameterized, append-only insert", async () => {
   const calls = [];
@@ -42,14 +43,29 @@ test("PostgreSQL BookPI adapter returns exists without replacing an identifier",
   assert.match(calls[0].sql, /DO NOTHING/);
 });
 
-test("PostgreSQL BookPI adapter only returns object-shaped records", async () => {
+test("PostgreSQL BookPI adapter returns only object-shaped records and uses persisted digest", async () => {
   const pool = {
-    query: async () => ({ rowCount: 1, rows: [{ record }] }),
+    query: async () => ({ rowCount: 1, rows: [{ record, digest: record.digest }] }),
   };
   const store = new PostgresBookpiEvidenceStore(pool);
   assert.deepEqual(await store.get(record.id), record);
+
   const malformedStore = new PostgresBookpiEvidenceStore({
-    query: async () => ({ rowCount: 1, rows: [{ record: "not-json-object" }] }),
+    query: async () => ({ rowCount: 1, rows: [{ record: "not-json-object", digest: record.digest }] }),
   });
   assert.equal(await malformedStore.get(record.id), null);
+
+  const corruptDigest = "f".repeat(64);
+  const corruptedStore = new PostgresBookpiEvidenceStore({
+    query: async () => ({ rowCount: 1, rows: [{ record, digest: corruptDigest }] }),
+  });
+  assert.equal((await corruptedStore.get(record.id)).digest, corruptDigest);
+  assert.notEqual((await corruptedStore.get(record.id)).digest, record.digest);
+});
+
+test("PostgreSQL BookPI adapter fails closed when the independent digest is missing", async () => {
+  const store = new PostgresBookpiEvidenceStore({
+    query: async () => ({ rowCount: 1, rows: [{ record }] }),
+  });
+  assert.equal((await store.get(record.id)).digest, "");
 });
