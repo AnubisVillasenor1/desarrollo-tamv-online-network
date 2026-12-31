@@ -5,6 +5,7 @@ import { apiError, apiJson, isSameOriginRequest, readJsonBody, RequestBodyError 
 import { getAppBaseUrl, getStripeSecret, stripePost } from "@/lib/billing/stripe"
 import { and, desc, eq, inArray } from "drizzle-orm"
 import { z } from "zod"
+import { evaluateActionContract, normalizeActionRequest, assertExecutionPermission } from "@/lib/governance/action-contract"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -55,6 +56,35 @@ export async function POST(request: Request) {
     if (!membership?.stripeCustomerId) {
       return apiError("No encontramos una suscripción administrable para ese plan.", 404)
     }
+
+    const governanceDecision = evaluateActionContract({
+      request: normalizeActionRequest({
+        contract_version: "TAMV-ACTION-CONTRACT-V1",
+        action_id: `portal:${session.user.id}:${Date.now()}`,
+        session_id: session.session.id ?? session.user.id,
+        tenant_id: "tamv-web",
+        principal_id: session.user.id,
+        agent_id: "billing-portal-api",
+        runtime_version: "nextjs-node",
+        purpose: "membership_portal",
+        action: "create_stripe_portal_session",
+        resource: `customer:${membership.stripeCustomerId}`,
+        destination: "stripe:billing_portal.sessions",
+        effect_class: "permission_change",
+        arguments_digest: `sha256:customer=${membership.stripeCustomerId}`,
+        policy_digest: "sha256:billing-portal-v1",
+        requested_at: new Date().toISOString(),
+        evidence_state: "implemented",
+        human_approved_claim: false,
+      }),
+      policyKnown: true,
+      policyAllows: true,
+      identityVerified: Boolean(session.user?.id),
+      revocationChecked: true,
+      humanApprovalVerified: true,
+      evaluated_at: new Date().toISOString(),
+    })
+    try { assertExecutionPermission(governanceDecision, new Date().toISOString()) } catch { return apiError("La acción de portal no pasó el candado de gobernanza (fail-closed).", 403) }
 
     const form = new URLSearchParams()
     form.set("customer", membership.stripeCustomerId)

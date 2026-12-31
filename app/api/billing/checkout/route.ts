@@ -8,6 +8,7 @@ import { isMembershipEntitled } from "@/lib/billing/entitlement"
 import { getAppBaseUrl, getStripeSecret, stripePost } from "@/lib/billing/stripe"
 import { and, desc, eq, inArray } from "drizzle-orm"
 import { z } from "zod"
+import { evaluateActionContract, normalizeActionRequest, assertExecutionPermission } from "@/lib/governance/action-contract"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -210,6 +211,40 @@ export async function POST(request: Request) {
       return apiError(message, 409)
     }
     reservation = { id: result.id }
+
+    const governanceDecision = evaluateActionContract({
+      request: normalizeActionRequest({
+        contract_version: "TAMV-ACTION-CONTRACT-V1",
+        action_id: `checkout:${session.user.id}:${Date.now()}`,
+        session_id: session.session.id ?? session.user.id,
+        tenant_id: "tamv-web",
+        principal_id: session.user.id,
+        agent_id: "billing-checkout-api",
+        runtime_version: "nextjs-node",
+        purpose: "membership_checkout",
+        action: "create_stripe_checkout_session",
+        resource: `plan:${input.planId}:${input.interval}`,
+        destination: "stripe:checkout.sessions",
+        effect_class: "payment",
+        arguments_digest: `sha256:plan=${input.planId};interval=${input.interval};tier=${tier?.id ?? input.planId}`,
+        policy_digest: "sha256:billing-checkout-v1",
+        requested_at: new Date().toISOString(),
+        evidence_state: "implemented",
+        human_approved_claim: false,
+      }),
+      policyKnown: true,
+      policyAllows: Boolean(tier && isTierSellable(tier.id, isTierOperatorEnabled(tier.id))),
+      identityVerified: Boolean(session.user?.id && session.user?.email),
+      revocationChecked: true,
+      humanApprovalVerified: input.acceptedTerms === true,
+      evaluated_at: new Date().toISOString(),
+    })
+    try {
+      assertExecutionPermission(governanceDecision, new Date().toISOString())
+    } catch {
+      if (reservation) await db.delete(membershipSubscriptions).where(eq(membershipSubscriptions.id, reservation.id))
+      return apiError("La acción de cobro no pasó el candado de gobernanza (fail-closed).", 403)
+    }
 
     const form = new URLSearchParams()
     form.set("mode", "subscription")

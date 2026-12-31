@@ -3,9 +3,9 @@
   "purpose": "Manifest de integridad de la copia vendorizada. Cualquier cambio debe actualizar este archivo en el mismo commit.",
   "upstream": "AnubisVillasenor1/ISABELLA-VERSION-TERMINUS-V6",
   "vendoredPath": "services/isabella",
-  "upstreamCommit": "unknown",
+  "upstreamCommit": "0e268a3ad6df2d7225189e5c8cdd826d4a659f01",
   "fileCount": 1946,
-  "treeHash": "sha256:aae2b2553102369a5f0bde3ca5dd553449937e3bce25e299df1fee84b9c377bb",
+  "treeHash": "sha256:fbe3c55e6e5600d279d4224585eac72aa2a1756b7ff6b4b590e30fdb2b538eda",
   "excludes": [
     "node_modules",
     ".git",
@@ -15,6 +15,6 @@
     "__pycache__",
     ".turbo"
   ],
-  "generatedAt": "2026-12-28T03:13:45.037Z",
+  "generatedAt": "2026-12-31T03:28:55.070Z",
   "generatedBy": "scripts/check-isabella-drift.mjs --update"
 }
