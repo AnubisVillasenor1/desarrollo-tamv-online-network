@@ -19,6 +19,6 @@
     "esbuild": "0.27.2",
     "mediasoup": "3.34.0",
     "mediasoup-client": "3.27.1",
-    "ws": "8.23.1"
+    "ws": "8.23.4"
   }
 }
