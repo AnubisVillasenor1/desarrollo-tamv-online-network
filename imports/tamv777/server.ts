@@ -1771,6 +1771,11 @@ async function createApp() {
       verifiedActorId = `${f1Token.issuedBy}:${f1Token.decisionId}`;
     }
 
+    const parsedDeadlineMs = Number(body.deadlineMs);
+    const safeDeadlineMs = Number.isFinite(parsedDeadlineMs)
+      ? Math.max(150, Math.min(4000, parsedDeadlineMs))
+      : 1200;
+
     const out = await trki.runGovernedPipeline({
       tenantId,
       actorId: verifiedActorId,
@@ -1780,7 +1785,7 @@ async function createApp() {
         | 'medium'
         | 'high'
         | 'critical',
-      deadlineMs: Number(body.deadlineMs || 1200),
+      deadlineMs: safeDeadlineMs,
       consentGranted: body.consentGranted !== false,
       inputPolicyAllow: body.inputPolicyAllow !== false,
       simulateHangingAdapter: Boolean(body.simulateHangingAdapter),
