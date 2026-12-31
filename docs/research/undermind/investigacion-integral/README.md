@@ -13,6 +13,36 @@ This directory contains a curated migration of six high-value research and imple
 - [Isabella 200-record corpus readiness](./CORPUS-ISABELLA-200-READINESS.md) — corpus ingestion, rights gates and retrieval acceptance criteria.
 - [Academic case study](./ESTUDIO-CASO-ACADEMICO-TAMV.md) — research framing and verification limits.
 
+## Deep-search research snapshots
+
+The 20 completed Undermind deep-search reports have been migrated as dated research snapshots. Each report preserves its search goal, synthesis and ranked-result context with a source path and SHA-256. They are not a complete export of every reference surfaced by the searches, and their relevance rankings are not independent validation.
+
+### AI, Isabella and research infrastructure
+- [Production-grade AI Gateway and native TAMV gateway](./deep-searches/production-grade-ai-gateway-systems-and-native-tamv-gateway-architecture.md)
+- [Open Science governance and transparent AI infrastructure](./deep-searches/open-science-governance-and-transparent-ai-infrastructure.md)
+- [Isabella native LLM corpus and retrieval architecture](./deep-searches/isabella-native-llm-corpus-and-retrieval-architecture.md)
+- [Open-source security assessment and software provenance](./deep-searches/undermind-search-13-open-source-security-assessment-and-verifiable-software-provenance.md)
+- [Trustworthy AI agents and production security](./deep-searches/undermind-search-19-ia-confiable-agentes-y-seguridad-de-produccion.md)
+- [Sovereign architectures and AI governance](./deep-searches/undermind-search-20-arquitecturas-soberanas-gobernanza-ia-y-ecosistemas-digitales.md)
+
+### Encyclopedia, open knowledge and evidence publishing
+- [TAMV encyclopedia evidence audit and socio-technical governance](./deep-searches/tamv-encyclopedia-evidence-audit-and-socio-technical-governance.md)
+- [Secure Encyclopedia Membership and Knowledge Commons](./deep-searches/tamv-secure-encyclopedia-membership-and-knowledge-commons.md)
+- [Encyclopedia architecture and evidence publishing](./deep-searches/undermind-search-06-tamv-encyclopedia-architecture-and-evidence-publishing.md)
+- [Verifiable governance and reproducible digital twins](./deep-searches/undermind-search-07-tamv-verifiable-governance-and-reproducible-digital-twins.md)
+- [Open Knowledge multi-universe architecture](./deep-searches/undermind-search-08-tamv-open-knowledge-multi-universe-architecture.md)
+- [Encyclopedia academic traceability and consolidation](./deep-searches/undermind-search-09-enciclopedia-tamv-trazabilidad-academica-y-consolidacion.md)
+- [Web research evidence and source citations](./deep-searches/undermind-search-15-tamv-web-research-evidence-and-source-citations.md)
+- [Open scientific infrastructure, provenance and verifiable evaluation](./deep-searches/undermind-search-17-infraestructura-cientifica-abierta-procedencia-y-evaluacion-verificable.md)
+- [Accessible multimedia web experience and storytelling](./deep-searches/undermind-search-14-accessible-multimedia-web-experience-and-visual-storytelling.md)
+
+### Federation, blockchain and community governance
+- [Blockchain interoperability, governance, auditability and recovery](./deep-searches/undermind-search-10-blockchain-interoperability-governance-auditability-and-recovery.md)
+- [Zero knowledge, privacy and post-quantum blockchain prototypes](./deep-searches/undermind-search-11-zero-knowledge-privacy-and-post-quantum-blockchain-prototypes.md)
+- [Blockchain architecture and scalability prototypes 2022–2026](./deep-searches/undermind-search-12-blockchain-architecture-and-scalability-prototypes-2022-2026.md)
+- [Federated interoperability, identity and API contracts](./deep-searches/undermind-search-18-interoperabilidad-federada-identidad-y-contratos-de-api.md)
+- [Community platform governance and Latin American digital sovereignty](./deep-searches/undermind-search-16-gobernanza-de-plataformas-comunitarias-y-soberania-digital-latinoamericana.md)
+
 ## Integrity and provenance
 
 The machine-readable [migration manifest](./MIGRATION-MANIFEST.json) records each source path and the SHA-256 of the original source body. Run `pnpm research:undermind:migration:check` to validate provenance headers and hashes. The hash confirms content integrity against the captured source body; it does not verify the truth of claims, the source's authorship, or legal rights.
