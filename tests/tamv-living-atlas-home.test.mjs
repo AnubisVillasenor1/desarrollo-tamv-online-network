@@ -15,7 +15,15 @@ test("homepage renders one Living Atlas tree and preserves bilingual institution
   assert.match(home, /localizedPath\("\/proyectos", locale\)/);
   assert.match(home, /localizedPath\("\/investigacion", locale\)/);
   assert.match(home, /localizedPath\("\/guia", locale\)/);
-  assert.ok(home.includes("https://orcid.org/0009-0008-5050-1539"));
+  const hasExpectedOrcidUrl = urlTokens(home).some((candidate) => {
+    try {
+      const parsed = new URL(candidate);
+      return parsed.hostname === "orcid.org" && parsed.pathname === "/0009-0008-5050-1539";
+    } catch {
+      return false;
+    }
+  });
+  assert.ok(hasExpectedOrcidUrl);
   const hasExpectedIsniUrl = (home.match(/https?:\/\/[^\s"'`<>()]+/g) ?? []).some((candidate) => {
     try {
       const parsed = new URL(candidate);
