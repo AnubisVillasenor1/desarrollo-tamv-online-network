@@ -40,7 +40,7 @@ The user's original `investigacion-integral.bib` is preserved byte-for-byte in s
 
 ## Integral Undermind research migration
 
-- [Curated migration of `investigacion-integral`](./undermind/investigacion-integral/README.md): six governing/architecture/corpus documents, all 20 completed deep-search report snapshots, and a 260-record compact reference catalog; each has provenance and hash validation.
+- [Curated migration of `investigacion-integral`](./undermind/investigacion-integral/README.md): six governing/architecture/corpus documents, all 20 completed deep-search report snapshots, a 260-record compact reference catalog, and a 158-item source-archive inventory; all exported metadata has provenance and hash validation.
 - [Machine-readable migration manifest](./undermind/investigacion-integral/MIGRATION-MANIFEST.json): inventory snapshot, per-item provenance, migration status, and remaining export/rights-review work.
 - Integrity gate: `pnpm research:undermind:migration:check`; the same check runs in CI and rejects missing files, provenance drift, hash mismatch, unsafe paths, or unreviewed-license status changes.
 - This is a **curated partial migration**, not a full workspace export. The 158-item source archive, PDF binaries, full reference catalog and remaining raw records still require item-level rights/privacy/credential screening and reconciliation before public redistribution.
