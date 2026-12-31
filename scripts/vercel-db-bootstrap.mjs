@@ -65,7 +65,20 @@ async function inspectSchema(connectionString) {
       const counted = await pool.query(`SELECT count(*)::bigint AS count FROM public.${quoteIdentifier(name)}`);
       const count = Number(counted.rows[0]?.count ?? 0);
       totalRows += count;
-      if (count > 0) nonEmptyTables.push({ name, count });
+      if (count > 0) {
+        const columns = await pool.query(
+          "SELECT column_name, data_type, is_nullable FROM information_schema.columns " +
+            "WHERE table_schema = 'public' AND table_name = $1 ORDER BY ordinal_position",
+          [name],
+        );
+        nonEmptyTables.push({
+          name,
+          count,
+          columns: columns.rows.map(
+            (column) => `${column.column_name}:${column.data_type}${column.is_nullable === "NO" ? "!" : ""}`,
+          ),
+        });
+      }
     }
 
     return {
@@ -147,6 +160,9 @@ async function main() {
         `Untracked schema contains data (${state.tableNames.length} tables); refusing to change it. ` +
           `Tables with rows: ${detail}. Reconcile manually before deploying.`,
       );
+      for (const table of state.nonEmptyTables) {
+        log(`Columns ${table.name}(${table.columns.join(", ")})`);
+      }
       return;
     }
     log(
