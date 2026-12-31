@@ -2,7 +2,7 @@
 
 **Source workspace:** [TAMV Online Network — Investigación científica aplicada y evolución de producción](https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F)
 
-This directory contains a curated migration of six high-value research and implementation-planning documents from Undermind. It is not a complete workspace export.
+This directory contains a curated migration of eight research and implementation-planning documents plus reference metadata. It is not a complete workspace export.
 
 ## Migrated documents
 
@@ -12,6 +12,8 @@ This directory contains a curated migration of six high-value research and imple
 - [Undermind ↔ GitHub ↔ Isabella bridge contract](./PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md) — documents the existing bridge and its dependency on a separately authorized export endpoint.
 - [Isabella 200-record corpus readiness](./CORPUS-ISABELLA-200-READINESS.md) — corpus ingestion, rights gates and retrieval acceptance criteria.
 - [Academic case study](./ESTUDIO-CASO-ACADEMICO-TAMV.md) — research framing and verification limits.
+- [Integral TAMV presentation](./PRESENTACION-INTEGRAL-TAMV.md) — executive overview, architecture framing and explicit verification limits.
+- [TAMV literature roadmap v1](./TAMV-LITERATURE-ROADMAP-V1.md) — research roadmap and candidate specifications; not a deployment claim.
 
 ## Deep-search research snapshots
 
@@ -43,7 +45,8 @@ The 20 completed Undermind deep-search reports have been migrated as dated resea
 - [Federated interoperability, identity and API contracts](./deep-searches/undermind-search-18-interoperabilidad-federada-identidad-y-contratos-de-api.md)
 - [Community platform governance and Latin American digital sovereignty](./deep-searches/undermind-search-16-gobernanza-de-plataformas-comunitarias-y-soberania-digital-latinoamericana.md)
 
-- [Reference metadata catalog](./REFERENCES-CATALOG.json): 260 cite-keyed records with title, year and Undermind full-text-availability flag; no abstracts or PDF contents are copied. The validator checks its record count and canonical SHA-256.
+- [Root reference metadata catalog](./REFERENCES-CATALOG.json): 260 cite-keyed records with title, year and Undermind full-text-availability flag; no abstracts or PDF contents are copied. The validator checks its record count and canonical SHA-256.
+- [Supplemental reference catalog](./REFERENCES-SUPPLEMENTAL-CATALOG.json): 235 records from Isabella's 200-reference corpus and four thematic folders (federation, community governance, AI agents/governance, and open research). It preserves folder-scoped cite keys and full-text-availability flags; it does not contain abstracts or PDFs.
 
 ## Integrity and provenance
 
@@ -51,18 +54,18 @@ The machine-readable [migration manifest](./MIGRATION-MANIFEST.json) records eac
 
 ## Inventory snapshot
 
-The source workspace reported seven subfolders, 20 deep searches, 158 items in `archivos-tamv-fuente`, 260 reference records at the root research folder, and 200 bibliographic records in Isabella's corpus folder. These counts describe the source snapshot; they are not counts of unique works, reviewed licenses, imported PDFs, or production-ingested documents.
+The source workspace reported seven subfolders, 20 deep searches, 158 items in `archivos-tamv-fuente`, 260 reference records at the root research folder, and 200 bibliographic records in Isabella's corpus folder, plus 35 references distributed across four thematic folders. These counts describe the source snapshot; they are not counts of unique works, reviewed licenses, imported PDFs, or production-ingested documents.
 
 - [Source archive inventory](./SOURCE-ARCHIVE-INVENTORY.json): all 158 items in `archivos-tamv-fuente`, with source paths, categories and Undermind timestamps. This inventories metadata only; original file bytes remain unexported pending screening.
 
-## Deliberately not copied yet
+## Remaining source material and export gates
 
 - The remaining raw source archive, including code snapshots, test logs, bibliographic export fragments and possible duplicates.
 - PDF full texts and other binaries whose redistribution/retention rights have not been reviewed.
 - Any item that has not passed privacy, credential and license screening.
-- All remaining deep-search reports and reference records as a raw dump.
+- Remaining raw files from `archivos-tamv-fuente/` and any source items that have not passed item-level screening.
 
-This is deliberate: the public repository must not treat access in Undermind as permission to redistribute. Remaining items require a path-level inventory, hashes, deduplication, license/privacy screening and a record of excluded items before migration.
+This is deliberate: the public repository must not treat access in Undermind as permission to redistribute. The 158-item archive is inventoried but not byte-exported. Remaining items require path-level hashes, duplicate detection, secret/PII scanning, license review and an exclusion log before any public copy.
 
 ## Engineering state
 
