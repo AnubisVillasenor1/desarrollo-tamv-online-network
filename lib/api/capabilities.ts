@@ -89,7 +89,16 @@ export function externalInferenceConfigured(env: Env): boolean {
     && oidcToken.length >= 64 && !isPlaceholderSecret(oidcToken);
 }
 
+function configuredSecret(env: Env, name: string, minLength = 6): boolean {
+  const value = env[name]?.trim() ?? "";
+  return value.length >= minLength && !isPlaceholderSecret(value);
+}
+
 export function buildCapabilities(env: Env, corpusAvailable: boolean) {
+  const memoryEnabled = env.TAMV_ISABELLA_MEMORY_ENABLED !== "false";
+  const memoryAuditConfigured = memoryEnabled
+    && ["PRISMA_DATABASE_URL", "DATABASE_URL", "POSTGRES_PRISMA_URL", "POSTGRES_URL", "POSTGRES_URL_NON_POOLING"]
+      .some((name) => configuredSecret(env, name, 12));
   return {
     contractVersion: API_CONTRACT_VERSION,
     service: "tamv-online-network",
@@ -111,6 +120,13 @@ export function buildCapabilities(env: Env, corpusAvailable: boolean) {
       externalInference: externalInferenceConfigured(env) ? "configured" : "not_configured",
       externalInferenceFailClosed:
         "Sin credencial de gateway la ruta de chat responde 503 MODEL_NOT_CONFIGURED; no hay respuesta simulada ni fallback generativo silencioso.",
+      memory: {
+        enabled: memoryEnabled,
+        mem0: memoryEnabled && configuredSecret(env, "MEM0_API_KEY") ? "configured" : "not_configured",
+        mongodb: memoryEnabled && configuredSecret(env, "MONGODB_URI", 12) ? "configured" : "not_configured",
+        audit: memoryAuditConfigured ? "configured" : "not_configured",
+        failMode: "fail-open: cada proveedor degrada a not_configured/unavailable/timeout sin romper el turno ni simular recuerdos; los textos se redactan antes de salir o persistir.",
+      },
       ml: {
         train: configured(env, "ISABELLA_ML_TRAIN_TOKEN", 32) ? "configured" : "not_configured",
         review: configured(env, "ISABELLA_ML_REVIEW_TOKEN", 32) && configured(env, "ISABELLA_ML_REVIEWER_ID", 3)

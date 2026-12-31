@@ -41,7 +41,12 @@ test("integration registry reports core platform adapters without exposing crede
   assert.equal(byId.supabase.state, "partial");
   assert.equal(byId.stripe.state, "configured");
   assert.equal(byId["ai-gateway"].state, "configured");
-  assert.equal(byId.prisma.state, "pending");
+  assert.equal(byId.prisma.state, "configured");
+  assert.equal(byId.mem0.state, "pending");
+  assert.equal(byId["mongodb-atlas"].state, "pending");
+  assert.equal(byId["tamv-native-gateway"].state, "partial");
+  assert.equal(buildIntegrationRegistry({ MEM0_API_KEY: "k", MONGODB_URI: "mongodb://x" }).find((i) => i.id === "mem0")?.state, "configured");
+  assert.equal(buildIntegrationRegistry({ MEM0_API_KEY: "k", MONGODB_URI: "mongodb://x" }).find((i) => i.id === "mongodb-atlas")?.state, "configured");
   const serialized = JSON.stringify(registry);
   for (const secret of ["postgres://", "supabase-secret", "sk_test_private", "whsec_private", "oidc-private"]) {
     assert.equal(serialized.includes(secret), false);

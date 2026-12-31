@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.1",
   "generatedAt": "2026-12-05",
-  "rule": "21 capítulos canónicos (00 a 20). 00-17 son el cuerpo de la enciclopedia; 18 registra la integración y las decisiones; 19 contiene secciones heredadas pendientes de revisión; 20 contiene citas, referencias y anexos no canónicos. Los 13 archivos heredados se retiraron del árbol y su contenido íntegro está en el capítulo 20 (etiqueta git archivo-enciclopedia-antes-unificacion-2026-12-05).",
-  "canonicalCount": 21,
+  "rule": "25 capítulos canónicos (00 a 24). 00-17 son el cuerpo de la enciclopedia; 18 registra la integración y las decisiones; 19 contiene secciones heredadas pendientes de revisión; 20 contiene citas, referencias y anexos no canónicos; 21-24 documentan federación de fuentes externas, fusión de repositorios, KORIMA CODEX y gobernanza integral de IA. Los 13 archivos heredados se retiraron del árbol y su contenido íntegro está en el capítulo 20 (etiqueta git archivo-enciclopedia-antes-unificacion-2026-12-05).",
+  "canonicalCount": 25,
   "canonical": [
     {
       "number": "00",
@@ -108,6 +108,26 @@
       "number": "20",
       "title": "Citas, referencias y anexos no canónicos",
       "file": "20-anexos-no-canonicos-y-referencias.md"
+    },
+    {
+      "number": "21",
+      "title": "Federación, fuentes externas y contratos importados",
+      "file": "21-federacion-fuentes-externas-y-contratos.md"
+    },
+    {
+      "number": "22",
+      "title": "Fusión controlada de repos externos (Lovable/docs) y registro de fuentes",
+      "file": "22-fusion-repos-externos-lovable-y-registro.md"
+    },
+    {
+      "number": "23",
+      "title": "KORIMA CODEX y corpus institucional UTAMV (fuentes externas)",
+      "file": "23-korima-codex-y-corpus-institucional.md"
+    },
+    {
+      "number": "24",
+      "title": "Gobernanza integral de IA (KORIMA Dominios I y VI)",
+      "file": "24-gobernanza-integral-ia-dominios-i-vi.md"
     }
   ],
   "legacy": [],

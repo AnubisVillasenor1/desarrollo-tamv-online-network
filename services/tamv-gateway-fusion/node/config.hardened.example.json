@@ -1,17 +1,25 @@
 {
-  "_nota": "Claves NUEVAS propuestas (gateway.mjs v1.0 aun no las soporta): tier, maxDataClass, control{}. Los modelos son ejemplos; verificar catalogo vigente.",
+  "_nota": "Configuracion endurecida de ejemplo para tamv_gateway_server.py (TGW v1.0). Sustituir los valores <...> por los reales del entorno; los secretos de proveedores se leen de variables de entorno (apiKeyEnv), nunca de este archivo.",
   "listen": {
     "host": "127.0.0.1",
     "port": 8787
   },
   "allowedHosts": [
+    "127.0.0.1",
+    "localhost",
     "gw.tamv.example"
   ],
   "allowedOrigins": [],
-  "logDb": "/data/tamv-gateway.db",
   "failClosedLimits": true,
+  "maxBodyBytes": 262144,
+  "maxConcurrentRequests": 64,
   "control": {
     "audience": "tamv-gateway-control",
+    "runtimeAudience": "tamv-gateway-runtime",
+    "tenants": [
+      "tamv"
+    ],
+    "bootstrapAdmin": "admin:root",
     "trustedIssuers": [
       {
         "iss": "<IDP_TAMV>",
@@ -45,11 +53,15 @@
       "chain": [
         {
           "provider": "anthropic",
-          "model": "<modelo-vigente>"
+          "model": "modelo-vigente",
+          "priority": 1,
+          "weight": 1
         },
         {
           "provider": "local",
-          "model": "<modelo-local>"
+          "model": "modelo-local",
+          "priority": 2,
+          "weight": 1
         }
       ]
     }

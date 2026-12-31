@@ -126,7 +126,7 @@ test("deployed encyclopedia reader whitelists and resolves every canonical chapt
   assert.match(route, /generateStaticParams/);
   assert.match(route, /join\(process\.cwd\(\), "docs", "encyclopedia", chapter\.file\)/);
   assert.doesNotMatch(route, /dangerouslySetInnerHTML/);
-  for (let number = 0; number <= 20; number++) {
+  for (let number = 0; number <= 24; number++) {
     const id = String(number).padStart(2, "0");
     const filenameMatch = index.match(new RegExp("\\[" + id + "\\.[^\\]]*\\]\\(([^)]+\\.md)\\)"));
     assert.ok(filenameMatch, "chapter " + id + " must exist in the canonical index");
@@ -136,7 +136,7 @@ test("deployed encyclopedia reader whitelists and resolves every canonical chapt
     assert.ok(route.includes('id: "' + id + '"'), "chapter " + id + " must be whitelisted for the deployed reader");
   }
   const slugs = [...route.matchAll(/slug: "([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(slugs.length, 21, "all 21 canonical chapters must be registered");
+  assert.equal(slugs.length, 25, "all 25 canonical chapters must be registered");
   for (const slug of slugs) assert.ok(sitemap.includes('"/enciclopedia/' + slug + '"'), "chapter " + slug + " must be listed in the public sitemap");
 });
 

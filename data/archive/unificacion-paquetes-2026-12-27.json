@@ -131,8 +131,8 @@
         },
         {
           "path": "lib/atlas-soberano/kernel.ts",
-          "bytes": 21465,
-          "sha256": "f7c8e3f2cfd59ab4a9b43e2aca97281ebb682439bb0ec35d65dd62ca0c795bbd"
+          "bytes": 21682,
+          "sha256": "108901eed1eadaf9da250563f8d487af201ff60020b6d38726771a9e41fb9b0f"
         },
         {
           "path": "lib/atlas-soberano/summary.ts",

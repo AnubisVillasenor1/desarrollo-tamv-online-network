@@ -1298,6 +1298,26 @@ paths:
                 additionalProperties: true
         "503":
           description: A required dependency was unavailable within the budget.
+  /api/federation/heartbeat:
+    get:
+      operationId: getFederationHeartbeat
+      tags: [Observability]
+      summary: Local federation manifest heartbeat
+      description: >-
+        Reports the local federation node manifest hash and the presence of
+        reference API contracts and the source registry. It reads repository
+        files only; `operationalVerification: "UNVERIFIED"` states that this is
+        not a proof of live federation, deployment or network reachability.
+      responses:
+        "200":
+          description: Manifest is locally valid.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "503":
+          description: Manifest unreadable or locally invalid.
   /api/forum/topics:
     get:
       operationId: listCommunityForumTopics

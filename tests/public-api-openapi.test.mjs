@@ -117,6 +117,7 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/.well-known/jwks.json",
     "/api/health",
     "/api/health/ready",
+    "/api/federation/heartbeat",
     "/api/isabella/status",
     "/api/isabella/eval",
     "/api/isabella-cero",
@@ -188,6 +189,7 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
   ]);
   const privateGets = new Set([
     "/api/auth/[...all]",
+    "/api/account/export",
     "/api/admin/ai-usage",
     "/api/forum/moderation",
     "/api/forum/reports",

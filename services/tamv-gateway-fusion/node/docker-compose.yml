@@ -1,15 +1,16 @@
 services:
   tamv-gw:
-    build: .
+    build:
+      context: ..
+      dockerfile: node/Dockerfile
     ports: ["127.0.0.1:8787:8787"]        # TLS (OpenSSL 3.5, X25519MLKEM768) en un proxy delante
     read_only: true
     tmpfs: ["/tmp:size=64m,noexec,nosuid,nodev"]
-    volumes: ["./config.json:/config/config.json:ro", "tamv-data:/data"]
-    env_file: [.env.secrets]                # llaves de proveedor; nunca en la imagen ni en el repositorio
+    volumes: ["./config.json:/config/config.json:ro"]
+    env_file: [.env.secrets]                # llaves de proveedor y secretos del gateway; nunca en la imagen ni en el repositorio
     cap_drop: ["ALL"]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 512m
     pids_limit: 256
     networks: [egress_allowlist]           # salida solo a los hosts de proveedores aprobados (politica de red externa)
-volumes: {tamv-data: {}}
 networks: {egress_allowlist: {}}

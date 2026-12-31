@@ -138,5 +138,5 @@ def test_http_end_to_end():
         s, b = post("/f4/models/openai/v1/chat/completions", {**REQ, "model": "nope"}); assert s == 403 and b["title"] == "FORBIDDEN"
         s, b = post("/f4/tools/call", {"tool": "f3.transfer", "arguments": {"amount": 1}}); assert s == 403 and b["title"] == "APPROVAL_REQUIRED"
         s, b = post("/f4/models/openai/v1/chat/completions", None, raw=b"x" * (300 * 1024)); assert s == 413
-        s, b = post("/f4/models/openai/v1/chat/completions", None, raw=b"{no json"); assert s == 500 and "Traceback" not in json.dumps(b)
+        s, b = post("/f4/models/openai/v1/chat/completions", None, raw=b"{no json"); assert s == 400 and b["title"] == "INVALID_JSON" and "Traceback" not in json.dumps(b)
     finally: srv.shutdown()

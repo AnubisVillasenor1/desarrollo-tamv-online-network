@@ -5,7 +5,9 @@ Estado: **observado en repo local / `anubis/main`**. No afirma despliegue produc
 ## Bloqueadores externos (no resolubles solo con código)
 - [ ] Confirmar proyecto/rama Vercel que debe desplegar y redeploy/merge de `anubis/main`.
 - [ ] Configurar envs Vercel/servidor: `DATABASE_URL` (migraciones), Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_SITE_URL`), flags de checkout según entorno.
-- [ ] Aplicar migraciones pendientes en DB real (incluye `0071_governance_action_receipts.sql`).
+- [ ] Aplicar migraciones pendientes en DB real (incluye `0071_governance_action_receipts.sql` y `0072_isabella_memory_events.sql`).
+- [ ] Configurar en Vercel las variables M.U.O. que exige `/api/isabella/chat`: `MUO_POLICY_VERSION`, `MUO_ACCEPTED_LICENSES`, `MUO_MEMBER_SCOPES`, `TAMV_INTERNAL_API_TOKEN` (sin valores en repo).
+- [ ] Verificar en runtime Mem0 (`MEM0_API_KEY`), MongoDB Atlas (`MONGODB_URI`, `MONGODB_DB_NAME`) y auditoría Prisma/Postgres (`PRISMA_DATABASE_URL` o `DATABASE_URL`); sin ellas la memoria degrada a `not_configured` sin romper el chat.
 - [ ] Configurar webhook Stripe en Dashboard y Customer Portal.
 - [ ] Rotar secretos expuestos previamente en chat (no reutilizar).
 
@@ -14,7 +16,15 @@ Estado: **observado en repo local / `anubis/main`**. No afirma despliegue produc
 - [x] `/api/assistant` usa AI SDK + gateway; requiere inferencia externa configurada.
 - [x] `IsabellaConversationalChat` tiene fallback a `/api/isabella/ask` cuando falla el stream externo.
 - [x] `/api/isabella/chat` tiene fallback local cuando inferencia externa no está configurada; la ruta completa autenticada/MUO sigue dependiente de env/política/DB.
+- [x] `/api/isabella/chat` cablea memoria Mem0 + MongoDB Atlas + auditoría Prisma/Postgres con degradación fail-open; 24 pruebas nuevas (memoria, Prisma, puente de gateway) en verde.
 - [ ] Verificar en despliegue real: `/isabella` renderiza, ask responde, chat autenticado responde según env.
+
+## Gateway nativo TAMV (TGW v1.0)
+- [x] Runtime Python configurable (`services/tamv-gateway-fusion/src/tamv_gateway_server.py`) y frontal HTTP endurecido; 74/74 pruebas pytest.
+- [x] Puente TS CROWN/HyperCore/GovernanceLedger (`lib/gateway/native-gateway.ts`); 10/10 pruebas.
+- [x] Dockerfile/docker-compose alineados al runtime Python (no probados en sandbox sin Docker).
+- [ ] Desplegar como servicio propio con `config.json` real, TLS/proxy delante, `TAMV_GATEWAY_PEPPER` y `TAMV_GATEWAY_METRICS_TOKEN`; no está declarado en `vercel.json`.
+- [ ] Verificar `/healthz`, `/readyz`, `/metrics` y una llamada de chat con JWT EdDSA de runtime en el entorno desplegado.
 
 ## Comunidad / foro
 - [x] Foro: temas, respuestas, búsqueda/filtro, reportes/moderación, adjuntos (código + migraciones en repo).

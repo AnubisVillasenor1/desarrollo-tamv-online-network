@@ -1,0 +1,35 @@
+// Modelo Prisma acotado de TAMV: solo eventos de memoria de Isabella.
+// La fuente de verdad del esquema completo sigue siendo migrations/*.sql (Drizzle).
+// Migracion asociada: migrations/0072_isabella_memory_events.sql (sin auto-migracion).
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../lib/generated/prisma"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model IsabellaMemoryEvent {
+  id           String   @id
+  userId       String   @map("user_id")
+  requestId    String   @map("request_id")
+  source       String
+  provider     String
+  status       String
+  userDigest   String?  @map("user_digest")
+  replyDigest  String?  @map("reply_digest")
+  memoriesUsed Int      @default(0) @map("memories_used")
+  latencyMs    Int      @default(0) @map("latency_ms")
+  metadata     Json     @default("{}")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("isabella_memory_events")
+}

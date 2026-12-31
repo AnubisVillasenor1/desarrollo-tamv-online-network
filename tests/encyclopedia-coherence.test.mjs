@@ -11,9 +11,9 @@ const route = readFileSync(resolve(root, "app/enciclopedia/[slug]/page.tsx"), "u
 const library = readFileSync(resolve(root, "components/encyclopedia/encyclopedia-library.tsx"), "utf8");
 const sitemap = readFileSync(resolve(root, "app/sitemap.ts"), "utf8");
 
-test("registry lists 21 canonical chapters numbered 00 to 20 without gaps", () => {
-  assert.equal(registry.canonicalCount, 21);
-  assert.equal(registry.canonical.length, 21);
+test("registry lists 25 canonical chapters numbered 00 to 24 without gaps", () => {
+  assert.equal(registry.canonicalCount, 25);
+  assert.equal(registry.canonical.length, 25);
   registry.canonical.forEach((c, i) => assert.equal(c.number, String(i).padStart(2, "0")));
 });
 
@@ -31,9 +31,9 @@ test("README index links exactly the canonical files", () => {
   assert.deepEqual([...new Set(linked)].sort(), registry.canonical.map((c) => c.file).sort());
 });
 
-test("reader route, library and sitemap cover the same 21 slugs", () => {
+test("reader route, library and sitemap cover the same 25 slugs", () => {
   const slugs = [...route.matchAll(/slug: "([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(slugs.length, 21);
+  assert.equal(slugs.length, 25);
   for (const c of registry.canonical) {
     const id = c.number;
     assert.ok(route.includes('id: "' + id + '"'), "route missing " + id);

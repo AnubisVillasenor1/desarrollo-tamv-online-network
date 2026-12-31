@@ -586,11 +586,12 @@
   "apiGroups": [
     {
       "group": "account",
-      "routeCount": 3,
+      "routeCount": 4,
       "routes": [
         "/api/account/consent",
         "/api/account/consent/proof",
-        "/api/account/delete"
+        "/api/account/delete",
+        "/api/account/export"
       ]
     },
     {
@@ -661,6 +662,13 @@
         "/api/evolution-engine/cycle",
         "/api/evolution-engine/health",
         "/api/evolution-engine/webhook"
+      ]
+    },
+    {
+      "group": "federation",
+      "routeCount": 1,
+      "routes": [
+        "/api/federation/heartbeat"
       ]
     },
     {

@@ -31,6 +31,10 @@ export function buildIntegrationRegistry(env: Environment): IntegrationRecord[] 
   const figshareTokenReady = typeof env.FIGSHARE_API_TOKEN === "string" && env.FIGSHARE_API_TOKEN.trim().length >= 16
   const gatewayReady = present(env, "VERCEL_OIDC_TOKEN")
     || allPresent(env, ["NEON_AI_GATEWAY_BASE_URL", "NEON_AI_GATEWAY_TOKEN"])
+  const prismaReady = ["PRISMA_DATABASE_URL", "DATABASE_URL", "POSTGRES_PRISMA_URL", "POSTGRES_URL", "POSTGRES_URL_NON_POOLING"]
+    .some((key) => present(env, key))
+  const mem0Ready = present(env, "MEM0_API_KEY")
+  const mongoReady = present(env, "MONGODB_URI")
   return [
     {
       id: "github-collaboration", name: "GitHub · colaboración gobernada", category: "Webhook firmado · contribuciones",
@@ -81,11 +85,37 @@ export function buildIntegrationRegistry(env: Environment): IntegrationRecord[] 
       href: "/isabella", actionLabel: "Explorar Isabella",
     },
     {
-      id: "prisma", name: "Prisma · Isabella accounting", category: "ORM · adaptador separado",
-      state: "pending",
-      stateLabel: "Schema y cliente generado no disponibles en este checkout",
-      summary: "Prisma es un ORM, no un conector de base de datos ni una integración de Vercel.",
-      detail: "La app principal usa Drizzle. Un adaptador contable de Isabella referencia un cliente generado, pero no se encontró schema .prisma, cliente generado ni dependencia Prisma declarada; no se considera operativo.",
+      id: "prisma", name: "Prisma · auditoría de memoria de Isabella", category: "ORM · adaptador separado",
+      state: prismaReady ? "configured" : "pending",
+      stateLabel: prismaReady
+        ? "URL Postgres presente y cliente generado; migración 0072 y conexión real por verificar"
+        : "URL Postgres no configurada; auditoría de memoria en not_configured",
+      summary: "prisma/schema.prisma y el cliente generado en lib/generated/prisma registran solo digests y metadatos de cada turno (tabla isabella_memory_events).",
+      detail: "La app principal sigue usando Drizzle. Prisma no reemplaza esa autoridad: es una auditoría acotada con migración SQL append-only (0072). La presencia de URL no prueba conexión ni migración aplicada; sin URL la auditoría queda not_configured y el chat no se rompe.",
+      href: "/desarrolladores", actionLabel: "Revisar arquitectura",
+    },
+    {
+      id: "mem0", name: "Mem0 · memoria conversacional", category: "Memoria gobernada · Isabella",
+      state: mem0Ready ? "configured" : "pending",
+      stateLabel: mem0Ready ? "MEM0_API_KEY presente; búsqueda/escritura real por verificar" : "MEM0_API_KEY no configurada; memoria en not_configured",
+      summary: "Isabella busca recuerdos por user_id y registra cada turno en Mem0, con redacción de secretos y correos antes de enviar o inyectar contexto.",
+      detail: "La memoria se trata como contexto externo no confiable; la clave nunca se expone. Un fallo o timeout degrada a unavailable sin romper el chat y nunca simula recuerdos.",
+      href: "/isabella", actionLabel: "Explorar Isabella",
+    },
+    {
+      id: "mongodb-atlas", name: "MongoDB Atlas · turnos recientes", category: "Memoria gobernada · Isabella",
+      state: mongoReady ? "configured" : "pending",
+      stateLabel: mongoReady ? "MONGODB_URI presente; ping/escritura real por verificar" : "MONGODB_URI no configurada; archivo de turnos en not_configured",
+      summary: "Archiva cada turno redactado en la colección isabella_memory_turns y sirve de respaldo de memoria reciente cuando Mem0 no devuelve recuerdos.",
+      detail: "Solo se escribe tras una respuesta autorizada del modelo. La URI y credenciales viven en el entorno; el texto se redacta antes de persistir y los fallos degradan sin lanzar.",
+      href: "/isabella", actionLabel: "Explorar Isabella",
+    },
+    {
+      id: "tamv-native-gateway", name: "TAMV Gateway nativo (TGW v1.0)", category: "Inferencia federada · gobernanza CROWN",
+      state: "partial",
+      stateLabel: "Runtime Python y puente CROWN/HyperCore en código y pruebas; no desplegado en Vercel",
+      summary: "Servicio Python con JWT EdDSA, RBAC, clasificación de egreso, rate limit, breaker, auditoría encadenada y frontal HTTP endurecido; el puente TS aplica CROWN de 6 factores y HyperCore tras ALLOW.",
+      detail: "No forma parte de vercel.json y no se declara operativo en producción hasta desplegarlo con su config.json y secretos propios (TAMV_GATEWAY_PEPPER, TAMV_GATEWAY_METRICS_TOKEN).",
       href: "/desarrolladores", actionLabel: "Revisar arquitectura",
     },
     {

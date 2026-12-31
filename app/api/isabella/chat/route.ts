@@ -11,6 +11,9 @@ import { POST as adjudicateMuoTamv } from "@/app/api/v1/governance/muo-tamv/rout
 import { POST as enqueueFederatedIsabellaChat } from "@/app/api/v1/federation/isabella/chat/route";
 import { answerQuestion } from "@/lib/isabella/answer";
 import { handleIsabellaRequest, loadCorpus } from "@/lib/isabella/api";
+import { addUserMemories, memoriesToContextItem, searchUserMemories } from "@/lib/isabella/memory/mem0";
+import { archiveMemoryTurn, findRecentTurns, recentTurnsToMemories } from "@/lib/isabella/memory/mongo-store";
+import { recordMemoryEvent } from "@/lib/isabella/memory/prisma-store";
 import { isGatewayModelId } from "@/lib/isabella/model/config";
 import { apiError, isSameOriginRequest, readJsonBody, RequestBodyError } from "@/lib/http";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
@@ -185,6 +188,26 @@ async function postChat(request: Request, requestId: string, started: number) {
   const audit = await readIsabellaGate(gateResponse, intentByDomain[intentDomain]);
   if (audit instanceof Response) return audit;
 
+  // Memoria gobernada: Mem0 primero; si no hay recuerdos, turnos recientes de MongoDB Atlas.
+  // Ambos modulos degradan de forma fail-open y redactan secretos/correos antes de salir.
+  const memoryStarted = performance.now();
+  const mem0Search = await searchUserMemories(session.user.id, parsed.data.message);
+  let memoryTexts = mem0Search.memories;
+  let memorySource: "mem0" | "mongodb" | "none" = memoryTexts.length > 0 ? "mem0" : "none";
+  if (memoryTexts.length === 0) {
+    const mongoRecent = await findRecentTurns(session.user.id, 3);
+    const recentMemories = recentTurnsToMemories(mongoRecent.turns);
+    if (recentMemories.length > 0) {
+      memoryTexts = recentMemories;
+      memorySource = "mongodb";
+    }
+  }
+  const memoryContext = memoriesToContextItem(memoryTexts);
+  const requestContext = [
+    ...(memoryContext ? [memoryContext] : []),
+    ...(parsed.data.context ?? []),
+  ].slice(0, 8);
+
   const internalRequest = new Request(new URL("/api/v1/isabella/model/chat", request.url), {
     method: "POST",
     headers: {
@@ -196,7 +219,7 @@ async function postChat(request: Request, requestId: string, started: number) {
       message: parsed.data.message,
       purpose: parsed.data.purpose ?? "general_assistance",
       model: parsed.data.model,
-      context: parsed.data.context,
+      ...(requestContext.length > 0 ? { context: requestContext } : {}),
       data_classes: ["internal"],
       consent_granted: true,
       // Client input cannot self-assert a privileged human approval.
@@ -258,10 +281,60 @@ async function postChat(request: Request, requestId: string, started: number) {
       headers: noStoreHeaders,
     });
   }
+  const replyText = record.data.content;
+  const modelUsed = parsed.data.model ?? null;
+  const memoryWriteStarted = performance.now();
+  const [mem0Outcome, mongoOutcome] = await Promise.allSettled([
+    addUserMemories(session.user.id, parsed.data.message, replyText, {
+      metadata: { requestId, model: modelUsed },
+    }),
+    archiveMemoryTurn({
+      userId: session.user.id,
+      requestId,
+      source: "isabella-chat",
+      userMessage: parsed.data.message,
+      assistantReply: replyText,
+      model: modelUsed,
+      memoriesUsed: memoryTexts.length,
+    }),
+  ]);
+  const mem0WriteStatus = mem0Outcome.status === "fulfilled" ? mem0Outcome.value.status : "unavailable";
+  const mongoWriteStatus = mongoOutcome.status === "fulfilled" ? mongoOutcome.value.status : "unavailable";
+  const memoryWriteLatencyMs = Math.round(performance.now() - memoryWriteStarted);
+  // Auditoria Prisma/Postgres: solo digests y metadatos, nunca contenido; degrada sin romper el turno.
+  const prismaBase = {
+    userId: session.user.id,
+    requestId,
+    source: "isabella-chat" as const,
+    userMessage: parsed.data.message,
+    assistantReply: replyText,
+    model: modelUsed,
+    memoriesUsed: memoryTexts.length,
+    latencyMs: memoryWriteLatencyMs,
+  };
+  const [prismaMem0, prismaMongo] = await Promise.allSettled([
+    recordMemoryEvent({ ...prismaBase, provider: "mem0", status: mem0WriteStatus }),
+    recordMemoryEvent({ ...prismaBase, provider: "mongodb", status: mongoWriteStatus }),
+  ]);
+  const auditStatuses = [prismaMem0, prismaMongo].map((outcome) =>
+    outcome.status === "fulfilled" ? outcome.value.status : "unavailable");
+  const auditStatus = auditStatuses.every((status) => status === "ok")
+    ? "ok"
+    : auditStatuses.some((status) => status === "ok") ? "partial" : auditStatuses[0];
+
   return Response.json({
     success: true,
     requestId,
     ...(typeof record.traceId === "string" ? { traceId: record.traceId } : {}),
+    memory: {
+      retrieval: {
+        source: memorySource,
+        status: mem0Search.status,
+        count: memoryTexts.length,
+        latencyMs: Math.round(performance.now() - memoryStarted),
+      },
+      persistence: { mem0: mem0WriteStatus, mongodb: mongoWriteStatus, audit: auditStatus },
+    },
     data: {
       content: record.data.content,
       governance: {

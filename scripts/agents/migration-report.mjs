@@ -286,7 +286,7 @@ export function renderMigrationMarkdown(payload) {
   lines.push("");
   lines.push("| Fase | Nombre | Estado | Detalle |");
   lines.push("|---|---|---|---|");
-    for (const phase of payload.phases) lines.push(`| ${escapeMarkdownCell(phase.phase)} | ${escapeMarkdownCell(phase.name)} | `${escapeMarkdownCell(phase.status)}` | ${escapeMarkdownCell(phase.detail)} |`);
+    for (const phase of payload.phases) lines.push(`| ${escapeMarkdownCell(phase.phase)} | ${escapeMarkdownCell(phase.name)} | \`${escapeMarkdownCell(phase.status)}\` | ${escapeMarkdownCell(phase.detail)} |`);
   lines.push("");
   lines.push("## Directorios de proveedor (auditados, no modificados)");
   lines.push("");
@@ -301,7 +301,7 @@ export function renderMigrationMarkdown(payload) {
   lines.push("| Indicador | Condición | Estado | Detalle |");
   lines.push("|---|---|---|---|");
   for (const criterion of payload.acceptance_criteria) {
-        lines.push(`| ${escapeMarkdownCell(criterion.indicator)} | ${escapeMarkdownCell(criterion.condition)} | `${escapeMarkdownCell(criterion.status)}` | ${escapeMarkdownCell(criterion.detail)} |`);
+        lines.push(`| ${escapeMarkdownCell(criterion.indicator)} | ${escapeMarkdownCell(criterion.condition)} | \`${escapeMarkdownCell(criterion.status)}\` | ${escapeMarkdownCell(criterion.detail)} |`);
   }
   lines.push("");
   lines.push("## Reversibilidad");

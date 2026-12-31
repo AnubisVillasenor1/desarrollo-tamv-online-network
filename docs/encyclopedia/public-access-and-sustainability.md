@@ -63,7 +63,7 @@ Se incorporó una ruta de biblioteca privada separada de los capítulos público
 
 El esquema y la migración `0017_encyclopedia_private_content.sql` crean un repositorio de contenido Markdown privado en PostgreSQL con estado editorial (`draft`, `published`, `withdrawn`), nivel de acceso, versión, licencia y procedencia. El contenido solo se sirve si está publicado y marcado para membresía individual.
 
-**Limitaciones actuales:** no se ha insertado contenido premium; la migración no está confirmada como aplicada; no existe todavía un panel editorial de publicación/retiro; el acceso empresarial está denegado por diseño; y las pruebas de contrato no sustituyen pruebas de integración con base de datos, webhook real ni despliegue. Los 21 capítulos canónicos siguen siendo públicos y no deben rotularse como premium mientras continúen en Git público.
+**Limitaciones actuales:** no se ha insertado contenido premium; la migración no está confirmada como aplicada; no existe todavía un panel editorial de publicación/retiro; el acceso empresarial está denegado por diseño; y las pruebas de contrato no sustituyen pruebas de integración con base de datos, webhook real ni despliegue. Los 25 capítulos canónicos siguen siendo públicos y no deben rotularse como premium mientras continúen en Git público.
 
 
 ## 8. Flujo editorial restringido

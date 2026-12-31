@@ -54,6 +54,10 @@ No otorga aprobación institucional, validez jurídica, acreditación académica
 | [18. Registro de integración y reconciliación](18-registro-de-integracion-y-reconciliacion.md) | Decisiones de fusión, numeración, conflictos abiertos y mapa de integración. |
 | [19. Secciones pendientes de integración](19-secciones-pendientes-de-integracion.md) | Secciones heredadas que aún no se han revisado contra la evidencia. No son canónicas. |
 | [20. Citas, referencias y anexos no canónicos](20-anexos-no-canonicos-y-referencias.md) | Referencias, citas y material de investigación íntegro, marcado como no canónico. |
+| [21. Federación, fuentes externas y contratos importados](21-federacion-fuentes-externas-y-contratos.md) | Registro de fusión controlada, manifiestos de nodo, heartbeat y contratos OpenAPI de referencia. |
+| [22. Fusión de repos externos Lovable/docs y registro](22-fusion-repos-externos-lovable-y-registro.md) | Inventario observado de repos externos, exclusiones de seguridad y registro máquina-legible. |
+| [23. KORIMA CODEX y corpus institucional UTAMV](23-korima-codex-y-corpus-institucional.md) | Manifiestos, reglamentos, ética y lineamientos en fuentes públicas y reglas de adopción. |
+| [24. Gobernanza integral de IA (KORIMA Dominios I y VI)](24-gobernanza-integral-ia-dominios-i-vi.md) | Candados, contrato de acción, gates de ciclo de vida y mapeo a controles TAMV existentes. |
 | [Suplemento A. Investigación global, evidencia y arquitectura](17-investigacion-global-evidencia-arquitectura.md) | Extensión académica: epistemología, fuentes, grafo de conocimiento, procedencia, seguridad, gobernanza y hoja de ruta. |
 
 ## Artefactos transversales de arquitectura y seguridad
@@ -191,6 +195,6 @@ Se registra la [expansión bibliográfica del 2026-12-05](evidence/bibliography-
 
 ## Registro de capítulos
 
-La enciclopedia tiene **21 capítulos** (00 a 20). Los capítulos 00 a 17 son el cuerpo canónico. El 18 registra la integración, el 19 reúne secciones pendientes de revisión y el 20 contiene citas, referencias y anexos no canónicos.
+La enciclopedia tiene **25 capítulos** (00 a 24). Los capítulos 00 a 17 son el cuerpo canónico. El 18 registra la integración, el 19 reúne secciones pendientes de revisión, el 20 contiene citas, referencias y anexos no canónicos, y los capítulos 21 a 24 documentan federación de fuentes externas, fusión de repositorios, KORIMA CODEX y gobernanza integral de IA.
 
 Los 13 archivos que antes compartían número se fusionaron en el capítulo 20. La lista canónica de `evidence/chapter-registry.json` es la fuente de verdad para el lector, el buscador y el sitemap.

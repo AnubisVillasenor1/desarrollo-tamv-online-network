@@ -37,7 +37,6 @@ const PLATFORM_KEYS = new Set([
   "RUNNER_TEMP",
   "GITHUB_SHA",
   "GITHUB_REF_NAME",
-  "GITHUB_REPOSITORY_OWNER",
 ]);
 
 /** Claves documentadas que consume una dependencia, no este árbol de código. */
@@ -82,6 +81,13 @@ const DELEGATED_SERVICE_KEYS = new Set([
   "TAMV_F6_NODE_PRIVATE_KEY_FILE",
   "TAMV_F7_NODE_ID",
   "TAMV_F7_NODE_PRIVATE_KEY_FILE",
+  // Gateway nativo TAMV (`services/tamv-gateway-fusion`, proceso Python separado).
+  // Se documentan en la plantilla unica del operador; no los lee el arbol Next.js.
+  "TAMV_CONFIG",
+  "TAMV_GATEWAY_PEPPER",
+  "TAMV_GATEWAY_GOVERNANCE_SECRET",
+  "TAMV_GATEWAY_METRICS_TOKEN",
+  "TAMV_GATEWAY_ALLOW_PUBLIC_BIND",
 ]);
 
 export function parseExampleKeys(text) {

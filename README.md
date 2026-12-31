@@ -10,11 +10,21 @@
 
 </div>
 
-| Identidad / persistencia | Referencias abiertas | Ecosistema |
+| Identidad científica y persistencia | Repositorios e indexación abierta | Ecosistema, herramientas y licencias |
 |---|---|---|
 | [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5050--1539-0B0D11?style=flat-square&logo=orcid&logoColor=38B7A6)](https://orcid.org/0009-0008-5050-1539) [![ISNI](https://img.shields.io/badge/ISNI-0000000531699229-0B0D11?style=flat-square&logoColor=D6A54A)](https://isni.org/isni/0000000531699229) [![Frontiers Loop](https://img.shields.io/badge/Frontiers_Loop_ID-3117809-0B0D11?style=flat-square&logoColor=38B7A6)](https://loop.frontiersin.org/people/3117809) | [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.19411506-0B0D11?style=flat-square&logo=zenodo&logoColor=38B7A6)](https://doi.org/10.5281/zenodo.19411506) [![Zenodo DOI](https://img.shields.io/badge/Zenodo_DOI-10.5281%2Fzenodo.23034325-161B22?style=flat-square&logo=zenodo&logoColor=D6A54A)](https://doi.org/10.5281/zenodo.23034325) [![OSF](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2FT3WMY-0B0D11?style=flat-square&logo=osf&logoColor=D6A54A)](https://doi.org/10.17605/OSF.IO/T3WMY) [![Figshare](https://img.shields.io/badge/Figshare-32098846-0B0D11?style=flat-square&logo=figshare&logoColor=38B7A6)](https://doi.org/10.6084/m9.figshare.32098846) | [![Portal TAMV](https://img.shields.io/badge/Portal-TAMV_Online_Network-0B0D11?style=flat-square&logo=vercel&logoColor=38B7A6)](https://desarrollo-tamv-online-network.vercel.app) [![Licensing](https://img.shields.io/badge/Licensing-Apache_2.0_%7C_CC_BY_4.0_%7C_scoped_data-0B0D11?style=flat-square&logoColor=D6A54A)](./LICENSES.md) |
 
-> **Límite de estado y afiliación.** Perfiles, DOI, insignias y enlaces facilitan consulta; no implican por sí solos revisión por pares, certificación, acreditación, respaldo institucional, alianza comercial ni despliegue activo. La disponibilidad del portal y la validez de metadatos DOI/registro deben verificarse en la fuente. No se reclama respaldo oficial de Frontiers, OpenAIRE, CERN, Red Hat, AI Lounge, Vercel, Supabase, alphaXiv ni Stripe.
+> **Límite de estado y afiliación.** Perfiles, DOI, insignias y enlaces facilitan consulta; no constituyen por sí solos revisión por pares, certificación, acreditación, respaldo institucional, alianza comercial ni despliegue activo. Los enlaces a repositorios e indexadores no se interpretan como certificación de OpenAIRE ni de las entidades citadas. La integración no implica respaldo oficial de Frontiers, OpenAIRE, CERN, Red Hat, AI Lounge, Vercel, Supabase, alphaXiv ni Stripe; toda mención de una herramienta o servicio externo no implica respaldo oficial. La disponibilidad del portal se debe verificar por separado en la fuente, igual que la validez de metadatos DOI/registro. El Servidor MCP de investigación alphaXiv es una integración técnica en código; su operación real depende de credenciales, servicio externo y verificación independiente.
+
+## Navegación rápida
+
+- [Comunidad y foro](docs/community/foro-tamv.md)
+- [Contribución](CONTRIBUTING.md)
+- [Política de seguridad](SECURITY.md)
+- [Licencias y atribución](LICENSES.md)
+- [Documentación canónica](#documentación-canónica)
+- [Enciclopedia nativa del conocimiento](docs/encyclopedia/README.md)
+- [Estado técnico y límites](#estado-técnico-y-límites-corte-local-2026-12-31)
 
 ## Qué es TAMV
 
@@ -24,43 +34,54 @@
 
 **Regla de honestidad:** código presente ≠ integrado ≠ probado end-to-end ≠ desplegado en producción. La operación real requiere verificación independiente (DB, secretos, proveedores, deploy, smoke, rollback, monitoreo).
 
-## Estado real (corte local 2026-12-30)
+## Estado técnico y límites (corte local 2026-12-31)
 
-**Alcance:** inspección local de código/contratos/tests/gates en `anubis/main` (repo de trabajo). No se auditó despliegue real, DB productiva, secretos reales, proveedores externos ni operación en producción.
+**Alcance:** verificación local de código/contratos/tests/gates en la rama de trabajo. No se auditó despliegue vivo, DB productiva, secretos reales, proveedores externos ni operación en producción.
 
-| Dimensión | Evidencia observada | Estimación conservadora |
-|---|---|---:|
-| Implementación en código | Monorepo Next.js/TS/PG con rutas UI/API, Isabella, MSR/BookPI, foro/comunidad, billing, scripts/tests/docs. Typecheck OK. | 78% |
-| Calidad local | Gates locales observados: `typecheck` OK, `security:secrets` OK, `isabella:drift` OK. Inventario funcional generado: 61 funciones (8 comprobadas en servidor local / 31 con pruebas automatizadas / 22 requieren servicio externo). Suite completa no re-ejecutada en este corte. | 67% |
-| Operación/configuración real | Requiere DB real+migraciones, secretos/proveedores, workers/colas/observabilidad/backups según capacidad. | 32% |
-| Despliegue productivo verificado | Sin evidencia de deploy activo, smoke post-deploy, rollback, monitoreo o SLO verificados en este corte. | 0% |
+| Dimensión | Evidencia observada | Lectura conservadora |
+|---|---|---|
+| Implementación en código | Monorepo Next.js/TS/PG con rutas UI/API, Isabella, MSR/BookPI, foro/comunidad, billing, scripts/tests/docs. `pnpm typecheck` OK. | Alta en código; sin certificar operación |
+| Calidad local | `pnpm test` ejecutado: 2384 pruebas pasan, 0 fallan y 4 omitidas (2388 totales); los módulos nuevos añaden 24 pruebas propias en verde. Gates `env:check`, `security:secrets` e `isabella:drift` OK; `pnpm typecheck` y `pnpm build` OK. Suite Python del gateway: 74/74. | Verde en local; faltan pruebas de integración con servicios reales y smoke post-deploy |
+| Operación/configuración real | Requiere DB real+migraciones aplicadas (incluida `0072`), secretos/proveedores, workers/colas/observabilidad/backups según capacidad. | No verificada end-to-end |
+| Despliegue productivo verificado | Sin evidencia de deploy activo con smoke post-deploy, rollback, monitoreo o SLO verificados en este corte. El gateway nativo no está incluido en `vercel.json`. | No verificado |
 
-**Estimación operativa para producción/despliegue: 44% (conservadora, no certificada).** Cálculo: 78×0.30 + 67×0.25 + 32×0.25 + 0×0.20 = 48.15%, ajustado a 44% por falta de suite completa post-cambios/smoke e2e/validación de entorno real. No implica “listo para producción”.
+**Conclusión honesta:** el código de gateway y memoria queda implementado y probado localmente, pero no se declara “listo para producción” sin aplicar migraciones, configurar los secretos faltantes (M.U.O., tokens internos, gateway) y ejecutar smoke real post-deploy. La estimación porcentual de cortes anteriores queda retirada por no ser verificable.
 
 ### Qué funciona (evidencia local)
-- `pnpm typecheck` / `npm run -s typecheck`: OK.
-- `npm run -s security:secrets`: OK.
-- `npm run -s isabella:drift`: OK.
+- `pnpm typecheck`: OK.
+- `pnpm env:check`: OK (sin variables usadas sin documentar).
+- `pnpm security:secrets`: OK.
+- `pnpm isabella:drift`: OK.
+- `pnpm isabella:static-audit`: auditoría estática SVP (ver `docs/architecture/isabella-svp-static-audit.md`).
 - Billing/suscripciones en código: checkout, portal, webhook firmado, estado, catálogo, UI (ver Finanzas).
 - Isabella Cero/API aislada y fallback local de chat: implementados en código (ver Isabella).
+- Gateway nativo TAMV (Python): 74/74 pruebas pytest; puente TS CROWN/HyperCore/ledger: 10/10 pruebas.
+- Memoria gobernada de Isabella: Mem0 + MongoDB + auditoría Prisma/Postgres con 10/10 + 4/4 pruebas unitarias y cableado fail-open en `/api/isabella/chat`.
+- Suite completa `pnpm test`: 2384 pasan, 0 fallan (4 omitidas); incluye la regularización de deriva documental/enciclopedia/inventarios y la corrección del script de informe de migración de agentes.
+- Observatorio HCU: la superficie institucional y la de aplicación se mantienen distintas; el mapa institucional usa `graph.js` y su documentación vive en `docs/architecture/hcu-observatory-v2.md`.
 
 ### Qué falta / no verificado
-- DB PostgreSQL real + migraciones aplicadas en entorno objetivo.
-- Secretos/proveedores reales (AI Gateway, Stripe, correo, OAuth, tokens).
+- DB PostgreSQL real + migraciones aplicadas en entorno objetivo (incluida `migrations/0072_isabella_memory_events.sql`).
+- Secretos/proveedores reales (AI Gateway, Stripe, correo, OAuth, tokens) y variables M.U.O. requeridas por el chat (`MUO_POLICY_VERSION`, `MUO_ACCEPTED_LICENSES`, `MUO_MEMBER_SCOPES`, `TAMV_INTERNAL_API_TOKEN`).
 - Deploy real + smoke post-deploy + rollback + monitoreo + SLO/SLA + backups.
+- Despliegue del gateway nativo con su `config.json`, TLS delante y secretos propios (`TAMV_GATEWAY_PEPPER`, `TAMV_GATEWAY_METRICS_TOKEN`).
+- Prueba de extremo a extremo contra Mem0, MongoDB Atlas y Prisma/Postgres reales (la ausencia de credencial degrada a `not_configured` sin simular).
 - Seguridad operacional (hardening runtime, pentest, gestión de secretos/rotación).
 - Federación distribuida/workers/colas en infraestructura real.
 - Cobros reales confirmados por webhook + estado en DB (solo preparado en código).
+- Pruebas E2E de navegador/API contra el despliegue real y verificación de entrega de correo con Resend en el dominio configurado.
 
-## Mapa del proyecto
+## Qué contiene el repositorio
 
 | Área | Ruta | Estado |
 |---|---|---|
 | Web pública (App Router) | `app/` | Implementado (95 páginas) |
 | API v1/v2 | `app/api/` | Implementado (220 rutas) |
 | Isabella (core/gobernanza/runtime) | `lib/isabella/`, `app/api/isabella/`, `app/api/v1/isabella/` | Implementado; operación externa según capacidad |
+| Memoria gobernada Isabella | `lib/isabella/memory/`, `migrations/0072_isabella_memory_events.sql`, `prisma/schema.prisma` | Implementado y probado localmente; integraciones externas por verificar en runtime |
+| Gateways nativos | `lib/gateway/native-gateway.ts`, `services/tamv-gateway-fusion/` | Implementado y probado localmente; gateway Python no desplegado en Vercel |
 | Isabella Cero (local, aislado) | `lib/isabella/cero-*.ts`, `app/api/isabella-cero/` | Implementado localmente, `UNVERIFIED` operativo |
-| DB/esquema/migraciones | `lib/db/`, `migrations/` (69 SQL) | Código presente; aplicación real no verificada |
+| DB/esquema/migraciones | `lib/db/`, `migrations/` (77 SQL, hasta `0072`) | Código presente; aplicación real no verificada |
 | Gobernanza/evidencia/MSR/BookPI | `lib/governance/`, `lib/msr/`, `lib/security/` | Implementado en código |
 | Billing/finanzas | `lib/billing/`, `app/api/billing/`, `app/api/webhooks/stripe/`, `app/membresias/` | Preparado para conectar; no verificado en operación |
 | Marketplace Connect (base) | `lib/marketplace/`, `app/api/marketplace/connect/` | Base v1/Express; no listo para ventas reales |
@@ -96,11 +117,20 @@ Ver: `docs/finance/stripe-readiness.md` y `docs/finance/stripe-operational-playb
 
 Isabella está implementada como módulos/rutas en este repo (no sistema autónomo productivo verificado por defecto).
 
-- **Control/gobernanza:** policy/capability gate, SVP, static audit, governance, AIBOM, drift.
+- **Control/gobernanza:** policy/capability gate, SVP, static audit (`pnpm isabella:static-audit`, reporte en `docs/architecture/isabella-svp-static-audit.md`), governance, AIBOM, drift.
 - **Runtime/conocimiento:** API/chat/eval, corpus local (`data/isabella/corpus.json`), retrieval local; fallback local de chat cuando no hay inferencia externa configurada (`local-fallback`, no generativo).
+- **Memoria gobernada (2026-12-31):** `lib/isabella/memory/mem0.ts` (búsqueda/registro por `userId`, redacción de secretos y correos, timeout y degradación fail-open), `lib/isabella/memory/mongo-store.ts` (archivo de turnos redactados en `isabella_memory_turns` y respaldo de memoria reciente) y `lib/isabella/memory/prisma-store.ts` (auditoría en `isabella_memory_events` con Prisma 7 + `@prisma/adapter-pg`; solo digests y metadatos, nunca contenido crudo; cliente en `lib/generated/prisma`, regenerable con `pnpm prisma:generate`). Cableado en `POST /api/isabella/chat`; la respuesta expone `memory.retrieval` y `memory.persistence` con estados reales (`ok`, `not_configured`, `unavailable`, `timeout`) y nunca simula recuerdos.
 - **Isabella Cero (nuevo, local):** kernel/guard/auth aislados + `GET/POST /api/isabella-cero` fail-closed. `operationalVerification: "UNVERIFIED"`.
 - **MLOps/modelo:** módulos de registro/evaluación/predicción/drift/jobs presentes; operación real depende de DB/entorno/credenciales.
 - **Límite:** código/rutas presentes no equivalen a modelo entrenado en producción, aprobación criptográfica externa, SSAC demostrado ni operación productiva verificada.
+
+## Gateway nativo TAMV (TGW v1.0)
+
+- **Runtime Python configurable:** `services/tamv-gateway-fusion/src/tamv_gateway_server.py` construye TGW v1.0 (JWT EdDSA de control/ejecución, RBAC por alcance, planos separados, vault de credenciales por entorno, breaker, rate limit por federación, clasificación de egreso y auditoría encadenada) con validación de configuración de códigos estables, `--lint`, `--version` y apagado ordenado. `tamv_gateway_http.py` aporta el frontal HTTP endurecido (`/healthz`, `/readyz`, `/metrics`, chat compatible OpenAI y `tools/call` para TGW v0.1 y v1.0, Host/Origin permitidos, límites de cuerpo y concurrencia, `X-Request-Id`, errores RFC 9457 y cabeceras de seguridad).
+- **Puente de gobernanza TS:** `lib/gateway/native-gateway.ts` evalúa CROWN de 6 factores (`evaluateCrown`), mapea `ALLOW`/`REPAIR`/`DEGRADE`/`ESCALATE`/`REJECT` a directivas HTTP, registra la decisión en `GovernanceLedger` (fail-closed si falla) y solo ejecuta HyperCore tras `ALLOW`; incluye `probeNativeGateway` para `/readyz` sin credenciales. La cadena respeta `authn -> autoridad -> CROWN -> HyperCore -> evidencia`.
+- **Configuración y secretos:** ejemplo endurecido en `services/tamv-gateway-fusion/node/config.hardened.example.json`; el bind público exige `allowPublicBind: true` o `TAMV_GATEWAY_ALLOW_PUBLIC_BIND=1`. Secretos solo por entorno (`TAMV_GATEWAY_PEPPER`, `TAMV_GATEWAY_METRICS_TOKEN`, claves de proveedor vía `apiKeyEnv`); nunca en `config.json` ni en el repositorio.
+- **Pruebas:** `cd services/tamv-gateway-fusion/src && PYTHONPATH=. python -m pytest ../tests -q` (74/74 en sandbox Python 3.12) y `node --experimental-strip-types --test tests/native-gateway.test.mjs` (10/10). Contenedor: `node/Dockerfile` y `node/docker-compose.yml` alineados al servidor Python; no probados en este sandbox por no haber Docker.
+- **Estado:** código y pruebas locales; el gateway no está declarado en `vercel.json` ni se declara operativo en producción hasta desplegarlo con TLS/proxy delante, configuración y secretos propios.
 
 ## Estado funcional (registro versionado)
 
@@ -212,8 +242,12 @@ pnpm test
 pnpm security:secrets
 pnpm isabella:drift
 pnpm env:check
+pnpm isabella:static-audit
 pnpm audit:functional
 pnpm audit:gaps --strict
+node --experimental-strip-types --test tests/native-gateway.test.mjs tests/isabella-memory.test.mjs tests/isabella-prisma-memory.test.mjs
+# Gateway nativo (requiere Python 3.12+, cryptography y pytest):
+# cd services/tamv-gateway-fusion/src && PYTHONPATH=. python -m pytest ../tests -q
 ```
 
 ## Base de datos y migraciones
@@ -245,15 +279,19 @@ Límites:
 - Hallazgos de seguridad externos (Dependabot/CodeQL/config GitHub/Vercel) requieren verificación y remediación según evidencia.
 - No se declara “seguridad completa”, “cero deuda” ni “cumplimiento certificado”.
 
-## Documentación
+## Documentación canónica
 
 - Índice: `docs/README.md`
-- Arquitectura: `docs/architecture/`
+- Enciclopedia nativa del conocimiento: `docs/encyclopedia/README.md`
+- Arquitectura: `docs/architecture/` (incluye `docs/architecture/isabella-svp-static-audit.md` y `docs/architecture/hcu-observatory-v2.md`, donde se describe el Observatorio HCU y el mapa institucional con `graph.js`, separado de la superficie de aplicación)
 - DB/migraciones: `docs/database/migrations.md`
 - Finanzas/Stripe: `docs/finance/stripe-readiness.md`
 - Gobernanza/compliance: `docs/governance/`, `docs/compliance/`
 - Operación/runbooks: `docs/operations/`, `docs/runbooks/`
-- Seguridad: `SECURITY.md`
+- Gateway nativo: `services/tamv-gateway-fusion/README.txt` y `lib/gateway/native-gateway.ts`
+- Comunidad: [Comunidad y foro](docs/community/foro-tamv.md)
+- Contribución: [Contribución](CONTRIBUTING.md)
+- Seguridad: [Política de seguridad](SECURITY.md)
 
 ## Fusión externa controlada (enciclopedia / APIs / federación)
 
@@ -266,12 +304,14 @@ Límites:
 - **Excluido por seguridad/política:** secretos/`.env`, binarios/docx/media/zip/RDP/LNK y contenido con riesgo de PII no revisado; no se fusionaron stacks incompatibles (Supabase/Lovable) al runtime TAMV.
 - **Estado:** importación selectiva y documental/código local; no prueba despliegue ni operación productiva.
 
-## Licencias y contribución
+## Licencias, uso y contribución
 
+El repositorio aplica **licenciamiento híbrido**: el software original se ofrece bajo Apache-2.0 (`LICENSE`) y la documentación propia usa CC BY 4.0 (`LICENSE-DOCS`). Los terceros conservan sus avisos y condiciones. ODbL-1.0 solo aplica a datasets identificados expresamente; no se extiende por defecto al código ni a la documentación.
+
+- [Licencias y atribución](LICENSES.md)
 - [Contribución](CONTRIBUTING.md)
 - [Código de conducta](CODE_OF_CONDUCT.md)
-- [Seguridad](SECURITY.md)
-- [Licencias](LICENSES.md): código original Apache-2.0 (`LICENSE`), documentación propia CC BY 4.0 (`LICENSE-DOCS`), ODbL-1.0 solo para datasets identificados.
+- [Política de seguridad](SECURITY.md)
 
 ## Nota de integridad
 

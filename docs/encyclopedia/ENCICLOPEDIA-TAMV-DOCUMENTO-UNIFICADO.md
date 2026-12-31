@@ -1,6 +1,6 @@
 # Enciclopedia TAMV Online Network · Documento unificado
 
-> Documento generado automáticamente a partir de los capítulos canónicos de `docs/encyclopedia/`. No editar a mano: edite el capítulo fuente y regenere. Capítulos: 21 (00 a 20).
+> Documento generado automáticamente a partir de los capítulos canónicos de `docs/encyclopedia/`. No editar a mano: edite el capítulo fuente y regenere. Capítulos: 25 (00 a 24).
 
 ## Índice
 
@@ -25,6 +25,10 @@
 - [18. Registro de integración y reconciliación](#18)
 - [19. Secciones pendientes de integración](#19)
 - [20. Citas, referencias y anexos no canónicos](#20)
+- [21. Federación, fuentes externas y contratos importados](#21)
+- [22. Fusión controlada de repos externos (Lovable/docs) y registro de fuentes](#22)
+- [23. KORIMA CODEX y corpus institucional UTAMV (fuentes externas)](#23)
+- [24. Gobernanza integral de IA (KORIMA Dominios I y VI)](#24)
 
 ---
 
@@ -5983,3 +5987,228 @@ La propuesta anterior no se implementa sola. Esta tabla conecta cada capa con ar
 Para pasar de «propuesta» a «operacional», cada capa debe presentar: un contrato versionado, una implementación identificable por commit, pruebas reproducidas con su salida, un entorno de despliegue identificado y una revisión de límites. La ausencia de cualquiera de esos elementos mantiene la capa en estado especificado o implementado, nunca en producción validada.
 
 Esta regla se aplica también a la propia enciclopedia: la edición 0.5.0 puede declarar que incorpora el capítulo 16 y que sus enlaces y registros pasan las pruebas documentales, pero no puede declarar que el multiuniverso esté desplegado ni que la arquitectura haya sido evaluada por un tercero.
+
+
+---
+
+# 21. Federación, fuentes externas y contratos importados
+
+## Estado
+
+- **Clasificación:** documentación técnica / registro de integración
+- **Evidencia:** observada en archivos importados al repositorio (2026-12-30)
+- **Verificación operativa:** UNVERIFIED (sin despliegue/ejecución productiva confirmada)
+
+## Propósito
+
+Registrar la fusión controlada de material útil desde repositorios externos de referencia para expandir la enciclopedia TAMV, validar contratos API y agregar utilidades nativas de federación, sin copiar secretos, PII ni binarios no auditados.
+
+## Fuentes externas revisadas (observado)
+
+| Repositorio | Contenido observado | Acción TAMV |
+|---|---|---|
+| `OsoPanda1/DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI` | OpenAPI (Isabella AI, TAMV DM-X4), blueprints/registro legal en Markdown, 195 archivos `.docx`, PDFs/ZIPs | Se importaron contratos OpenAPI y se registró referencia. Los `.docx`/PDF/ZIP **no** se copiaron al runtime por ser binarios/no auditados y riesgo de PII. |
+| `OsoPanda1/datostamv` | `tamv/node.manifest.json`, `tamv/heartbeat.mjs` | Se adaptó a código nativo TAMV (`data/federation/node.manifest.json`, `scripts/federation/heartbeat.mjs`, `app/api/federation/heartbeat`). |
+| `OsoPanda1/documentacion-total-tamv-online` | 229 `.docx`, textos, `StarfieldBackground.tsx`, activos varios | No se importaron binarios/docx. Se registró como fuente externa; cualquier integración futura debe ser por extracción revisada y sin PII. |
+
+## Artefactos nativos integrados
+
+- `data/federation/node.manifest.json` — manifiesto de nodo de federación (protocolo `tamv-federation-v1`), con procedencia.
+- `scripts/federation/heartbeat.mjs` — genera/valida evento `NODE_HEARTBEAT` determinista (hash estable) y lo puede anexar a `.tamv/state/events.jsonl`.
+- `app/api/federation/heartbeat/route.ts` — endpoint read-only que valida el manifiesto local y reporta contratos presentes. Sin secretos, sin red externa.
+- `docs/api-contracts/isabella-ai.openapi.yaml` — contrato de referencia Isabella AI (importado).
+- `docs/api-contracts/tamv-dm-x4.openapi.yaml` — contrato de referencia TAMV DM-X4 (importado).
+
+## Validación y límites
+
+- Los contratos OpenAPI importados son **referencia documental**; no implican que los endpoints descritos estén desplegados o implementados en producción.
+- El heartbeat de federación es **local/determinista**; no prueba federación real entre nodos desplegados.
+- Los documentos `.docx` de los repos externos pueden contener material personal/sensible; por política TAMV no se exponen ni se copian al corpus público sin revisión de PII.
+- Cualquier endpoint nuevo debe mantener: fail-closed de auth cuando aplique, rate limit, validación de entrada, sin secretos en cliente, y evidencia observada/probada antes de declararlo listo.
+
+## Uso operativo (local)
+
+```bash
+node scripts/federation/heartbeat.mjs
+```
+
+Respuesta esperada: JSON con `status:"ok"`, ruta de evento y hash de integridad (depende de estado local).
+
+## Próximos pasos verificables
+
+1. Revisar contratos OpenAPI importados contra rutas reales de `app/api/` y marcar brechas.
+2. Extraer sólo contenido técnico no sensible de los `.docx` mediante revisión manual con control de PII.
+3. Agregar pruebas de contrato para endpoints críticos (auth, billing, isabella, federation).
+4. Confirmar despliegue real antes de marcar federación como operativa.
+
+
+---
+
+# 22. Fusión controlada de repos externos (Lovable/docs) y registro de fuentes
+
+## Estado
+
+- **Clasificación:** registro de integración / inventario de fuentes externas
+- **Evidencia:** observada por inspección de estructura y conteo de archivos (2026-12-30)
+- **Verificación operativa:** UNVERIFIED
+
+## Propósito
+
+Documentar la segunda ola de fusión controlada solicitada para ampliar la enciclopedia y orientar mejoras de APIs/código, sin importar secretos, PII ni binarios no auditados.
+
+## Fuentes revisadas
+
+| Repositorio | Observado | Integración |
+|---|---|---|
+| `OsoPanda1/repo-docs-hub` | App Vite/React/shadcn (110 `.tsx`, 19 `.ts`), `supabase/`, **`.env` presente** | **No importado al runtime.** Contiene stack Supabase/Lovable ajeno a la política TAMV (sin Supabase/OpenAI directo como base nueva). `.env` no leído/copied. |
+| `OsoPanda1/analiza-este-lovable-tamv` | 80 `.docx`, 5 `.txt`, imágenes, `.rdp/.lnk` | **Solo indexado.** Binarios/documentos personales no importados por riesgo de PII/no auditoría. |
+| `OsoPanda1/new-beginnings` | Mezcla grande: 205 `.tsx`, 162 `.docx`, 66 `.ts`, media/zip/crdownload, colisión de rutas `README.md`/`readme.md` | **Solo indexado.** Se excluyeron binarios/media/docx y contenido potencialmente personal. Código no fusionado por conflicto de arquitectura y falta de auditoría. |
+
+## Artefactos TAMV creados
+
+- `data/federation/external-sources.json` — registro máquina-legible de fuentes externas, conteos observados, política de importación y exclusiones.
+- `app/api/federation/heartbeat/route.ts` — expone presencia del registro de fuentes (mejora API local, read-only).
+
+## Política aplicada
+
+- **Secretos:** prohibido copiar/leer/exponer (`.env` u otros).
+- **PII/binarios personales:** no importar `.docx`/media/zip/RDP/LNK sin revisión manual.
+- **Código:** solo deltas nativos aislados y compatibles con TAMV; no fusionar apps Lovable/Supabase completas.
+- **Afirmaciones:** importación = referencia/índice; no equivale a despliegue, certificación ni funcionalidad productiva.
+
+## Siguientes extracciones seguras (propuestas)
+
+1. Extraer solo especificaciones técnicas/API de texto (no binarios) tras revisión.
+2. Convertir ideas de `new-beginnings/src/core/*` en módulos TAMV nativos pequeños con pruebas, sin copiar árbol completo.
+3. Revisar `repo-docs-hub` por componentes UI reutilizables y reimplementarlos en Next/TAMV (sin Supabase/.env).
+4. Mantener registro de procedencia por archivo importado.
+
+
+---
+
+# 23. KORIMA CODEX y corpus institucional UTAMV (fuentes externas)
+
+## Estado
+
+- **Clasificación:** mapa de integración documental (referencia)
+- **Evidencia:** observada en repos públicos de OsoPanda1 (2026-12-30)
+- **Verificación operativa:** UNVERIFIED (material de referencia; no despliegue)
+
+## Hallazgo
+
+Se identificaron dos fuentes públicas con el tipo de material solicitado (manifiestos, reglamentos, ética, lineamientos y estructura enciclopédica):
+
+1. **`OsoPanda1/metaverso-tamv-md-x4`** — contiene `docs/000_INDICE_MAESTRO_KORIMA_CODEX.md` (KORIMA CODEX, v1.0.0, índice maestro) y documentos base existentes.
+2. **`OsoPanda1/utamv-elite-masterclass`** — contiene corpus institucional/legal/gobernanza/metodológico (ética, reglamento, estatuto, manifiesto, principios, auditoría/calidad).
+
+## KORIMA CODEX (estructura observada)
+
+El índice maestro declara 7 dominios (modelo de enciclopedia/codex civilizatorio):
+
+| Dominio | Enfoque | Ejemplos de secciones declaradas |
+|---|---|---|
+| I. El Alma | Fundación, filosofía, identidad | Preámbulo Kórima, manifiesto de soberanía digital, tesis civilizatoria, identidad multisensorial |
+| II. La Conciencia | ISABELLA AI / capa sentiente | Códice Isabella, arquitectura sentiente, memoria episódica, framework ético, validación ética |
+| III. La Máquina | Ingeniería, servicios, seguridad | Arquitectura maestra, C4, seguridad, Anubis Sentinel, blueprints de servicios, frontend |
+| IV. La Experiencia | Metaverso 4D multisensorial | Motores de inmersión, audio espacial, Dream Spaces, co-creación, interacción social |
+| V. El Valor | Economía digital y finanzas | Protocolo Kórima de justicia, moneda dual, valoración, DAO, contratos inteligentes |
+| VI. La Ley y la Resiliencia | GRC / SRE | Marco constitucional, contratos marco, resiliencia SRE, observabilidad, IaC/despliegue |
+| VII. El Mapa | Recursos, comunidad y guías | Guías API/SDK, biblioteca científica, tutoriales, changelog/hitos |
+
+**Observado en origen:** 8 archivos de docs existentes (índice + preámbulo + glosario + códice/identidad Isabella + blueprint Anubis Sentinel + análisis de progreso). Muchas secciones del índice están marcadas como no iniciadas en el origen; el valor inmediato es la **estructura taxonómica** y el marco de codex.
+
+## Corpus institucional UTAMV (importado como referencia)
+
+Copiado selectivamente a `docs/reference/utamv-institutional/`:
+
+- **Legal:** `codigo-etica.md`, `reglamento-academico-general.md`, `estatuto-organico.md`, `aviso-legal-pre-rvoe.md`, `terminos-campus-online.md`.
+- **Framework/metodológico:** `manifiesto-utamv.md`, `etica-y-soberania-tecnologica.md`, `principios-ejecucion.md`.
+- **Gobernanza:** `consejo-academico.md`, `sistema-calidad.md`, `matriz-auditoria.md`.
+
+## Cómo extiende la enciclopedia TAMV
+
+- Aporta una **plantilla de codex** (dominios I–VII) para organizar manifiestos, reglamentos, ética, lineamientos, arquitectura y operación.
+- Separa “índice maestro” (mapa de intención) de “capítulo con evidencia” (contenido verificado).
+- Permite convertir manifiestos en artefactos auditables: cada principio/regla puede vincularse a control técnico, test, política o endpoint.
+
+## Regla de adopción (TAMV)
+
+1. No declarar “completo” un capítulo solo porque exista en el índice KORIMA.
+2. Marcar cada documento importado como `referencia` hasta revisión de vigencia, autoría y PII.
+3. Traducir lineamientos éticos a controles verificables (código/política/test) cuando aplique.
+4. Mantener procedencia: repo fuente, ruta, fecha de importación.
+
+## Siguiente paso seguro
+
+Usar KORIMA como **esqueleto de expansión** y crear capítulos TAMV nativos solo cuando haya evidencia o definición validada: empezando por ética/lineamientos (dominio VI/I), luego arquitectura/seguridad (III), luego gobernanza económica (V).
+
+
+---
+
+# 24. Gobernanza integral de IA (KORIMA Dominios I y VI)
+
+## Estado
+
+- **Clasificación:** especificación de gobernanza + mapeo de controles
+- **Evidencia:** documento interno analizado (`Gobernanza_integral_de_IA_para_TAMV.docx`) + controles existentes en repo
+- **Verificación operativa:** parcial local (código/pruebas de contrato); despliegue UNVERIFIED
+
+## Propósito
+
+Endurecer la gobernanza TAMV separando **capacidad, autoridad, ejecución y evidencia**. Un agente puede proponer; solo un servicio de gobernanza server-side puede autorizar; solo un ejecutor mediado puede producir efectos; todo resultado queda con estado de evidencia.
+
+## Principios (candados)
+
+1. **Sin punto único de autoridad paralelo.** HyperCore/CROWN decide; Isabella coordina; HAAL ejecuta; TOIP/evidencia registra integridad/procedencia.
+2. **Intención ≠ aprobación ≠ ejecución.** `humanApproved`/claims del cliente no son autoritativos.
+3. **Fail-closed** en efectos de alto impacto o estado desconocido (política/identidad/revocación/verificador no disponibles).
+4. **Permiso mínimo, de un solo uso y con vigencia.** Comparar digest de acción aprobada vs. acción ejecutada.
+5. **Evidencia honesta.** Estados: `declared`, `specified`, `implemented`, `tested`, `deployed`, `independently_verified`.
+6. **No duplicar motores.** Consentimiento/derechos/licencia/procedencia/calidad/release aportan evidencia; no autorizan por separado.
+
+## Mapeo a controles TAMV existentes (observado)
+
+| Control objetivo | Artefacto TAMV | Estado |
+|---|---|---|
+| CROWN 6 factores / veredicto fail-closed | `lib/governance/crown.ts` | implementado |
+| Policy gate Isabella | `lib/governance/isabella-policy-gate.ts`, `lib/governance/isabella-gate.ts` | implementado |
+| Ejecución mediada / gateway | `lib/governance/execution-gateway.ts` | implementado |
+| Registro/operación y lectura | `lib/governance/operation-read.ts`, `lib/governance/operations-gates.ts` | implementado |
+| Consentimiento simulado | `lib/governance/consent-simulator.ts` | implementado (simulador) |
+| Cuarentena/cambios | `lib/security/change-quarantine.ts` | implementado |
+| Integridad/sobres sellados | `lib/security/integrity-*`, `lib/security/sealed-payload.ts` | implementado |
+| Contrato canónico de acción/decisión/permiso | `lib/governance/action-contract.ts` | implementado local (nuevo) |
+| Gates de ciclo de vida IA | `data/governance/ai-lifecycle-gates.json` | declarado/estructurado |
+| TOIP/procedencia | diseño/refs previas; no equivalente a certificación externa | parcial/referencia |
+
+## KORIMA Dominio I — El Alma (Ética/Fundación)
+
+- Fuente de referencia: `docs/reference/utamv-institutional/legal/codigo-etica.md`, `docs/reference/utamv-institutional/framework/etica-y-soberania-tecnologica.md`, `docs/reference/utamv-institutional/framework/manifiesto-utamv.md`.
+- Regla TAMV: principios éticos solo se consideran “activos” cuando se traducen a control (política, validación, test, gate, evidencia).
+- Prohibido: usar narrativa ética como sustituto de autorización técnica.
+
+## KORIMA Dominio VI — La Ley y la Resiliencia (GRC/SRE)
+
+- Controles mínimos por efecto de alto impacto (pago, permisos, publicación, borrado, comunicación externa, cambio de modelo/política):
+  - identidad verificada
+  - política conocida/versionada
+  - revocación verificada
+  - aprobación humana verificada cuando aplique
+  - permiso efímero ligado a digest
+  - reconciliación ante timeout (`effect_unknown` antes de reintento)
+- Evidencia requerida antes de “desplegado”: SHA, comando, resultado, entorno, rollback.
+
+## Riesgos críticos (a cerrar)
+
+- Rutas de efecto no mediadas (bypass fuera de gateway).
+- Reintentos ciegos tras timeout con efecto desconocido.
+- Aprobaciones no ligadas al digest exacto de la acción.
+- Claims de certificación/compliance sin auditoría independiente.
+- Deriva entre docs y controles reales.
+
+## Próxima implementación (segura)
+
+1. Conectar `action-contract.ts` a rutas de efectos sensibles (billing/publicación/admin) como guard previo.
+2. Agregar recibos de decisión/ejecución con estados `intent_recorded -> decision_made -> effect_confirmed/effect_unknown`.
+3. Tests de bypass: hook falló, hook no invocado, host dejó pasar, política no disponible.
+4. Capítulos KORIMA siguientes solo con evidencia: Dominio III (seguridad/arquitectura) y Dominio V (economía) después de controles.
