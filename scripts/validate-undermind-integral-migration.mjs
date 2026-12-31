@@ -50,7 +50,7 @@ export function validateManifest({ root = process.cwd(), manifestPath = DEFAULT_
       if (entry.licenseStatus !== "review_required") errors.push(label + ": license status must remain review_required until reviewed");
       continue;
     }
-    const headerMatch = content.match(/^<!--[\\t ]*\\r?\\n([\\s\\S]*?)\\r?\\n-->\\r?\\n\\r?\\n/);
+    const headerMatch = content.match(/^<!--[ \t]*\r?\n([\s\S]*?)\r?\n-->\r?\n\r?\n/);
     if (!headerMatch) { errors.push(label + ": missing leading provenance comment"); continue; }
     const header = headerMatch[1];
     const body = content.slice(headerMatch[0].length).trimEnd();
