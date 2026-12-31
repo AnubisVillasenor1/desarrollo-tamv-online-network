@@ -32,6 +32,7 @@ export const chapters: Chapter[] = [
   { id: "21", title: "Federación, fuentes externas y contratos importados", description: "Registro de fusión controlada, manifiestos de nodo, heartbeat y contratos OpenAPI de referencia.", href: "21-federacion-fuentes-externas-y-contratos.md" },
   { id: "22", title: "Fusión de repos externos Lovable/docs y registro", description: "Inventario observado de repos externos, exclusiones de seguridad y registro máquina-legible.", href: "22-fusion-repos-externos-lovable-y-registro.md" },
   { id: "23", title: "KORIMA CODEX y corpus institucional UTAMV", description: "Mapa de manifiestos, reglamentos, ética y lineamientos encontrados en fuentes públicas y reglas de adopción.", href: "23-korima-codex-y-corpus-institucional.md" },
+  { id: "24", title: "Gobernanza integral de IA (Dominios I y VI)", description: "Candados, contrato de acción, gates de ciclo de vida y mapeo a controles TAMV existentes.", href: "24-gobernanza-integral-ia-dominios-i-vi.md" },
 ]
 
 export const CHAPTER_SLUGS: Record<string, string> = {
@@ -44,11 +45,12 @@ export const CHAPTER_SLUGS: Record<string, string> = {
   "21": "21-federacion-fuentes-externas-y-contratos",
   "22": "22-fusion-repos-externos-lovable-y-registro",
   "23": "23-korima-codex-y-corpus-institucional",
+  "24": "24-gobernanza-integral-ia-dominios-i-vi",
 }
 const GITHUB_DOCS = "https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/blob/main/docs/encyclopedia/"
 export const groups = [
   { id: "foundations", ids: ["00", "01", "02", "03"], titleEs: "Fundamentos y mapa del ecosistema", titleEn: "Foundations and ecosystem map", descriptionEs: "Identidad, alcance y estructura de los espacios de conocimiento.", descriptionEn: "Identity, scope, and structure of the knowledge spaces." },
-  { id: "architecture", ids: ["04", "05", "07", "11", "12", "17", "21", "22", "23"], titleEs: "Arquitectura, módulos y gobernanza", titleEn: "Architecture, modules and governance", descriptionEs: "Sistemas técnicos, seguridad, estándares y modelos alternativos.", descriptionEn: "Technical systems, security, standards, and alternative models." },
+  { id: "architecture", ids: ["04", "05", "07", "11", "12", "17", "21", "22", "23", "24"], titleEs: "Arquitectura, módulos y gobernanza", titleEn: "Architecture, modules and governance", descriptionEs: "Sistemas técnicos, seguridad, estándares y modelos alternativos.", descriptionEn: "Technical systems, security, standards, and alternative models." },
   { id: "research", ids: ["06", "08", "09", "13", "20"], titleEs: "Investigación, fuentes y trazabilidad", titleEn: "Research, sources and traceability", descriptionEs: "Métodos, bibliografía, afirmaciones y protocolos de consolidación.", descriptionEn: "Methods, bibliography, claims, and consolidation protocols." },
   { id: "memory", ids: ["10", "14", "15", "16", "18", "19"], titleEs: "Memoria, reconciliación y futuro", titleEn: "Memory, reconciliation and the future", descriptionEs: "Guía de consulta, memoria, versiones y arquitectura de conocimiento abierto.", descriptionEn: "Reader guide, memory, versions, and open knowledge architecture." },
 ] as const
@@ -62,8 +64,8 @@ export function EncyclopediaLibrary({ locale }: { locale: Locale }) {
     const matchesQuery = text.includes(searchKey(query))
     const matchesGroup = activeGroup === "all"
       || (activeGroup === "methods" && ["00", "06", "08", "09", "10", "13", "16"].includes(chapter.id))
-      || (activeGroup === "governance" && ["05", "12", "14", "15"].includes(chapter.id))
-      || (activeGroup === "technical" && ["01", "02", "03", "04", "07", "11", "21", "22", "23"].includes(chapter.id))
+      || (activeGroup === "governance" && ["05", "12", "14", "15", "23", "24"].includes(chapter.id))
+      || (activeGroup === "technical" && ["01", "02", "03", "04", "07", "11", "21", "22", "23", "24"].includes(chapter.id))
     return matchesQuery && matchesGroup
   }), [query, activeGroup, english])
 

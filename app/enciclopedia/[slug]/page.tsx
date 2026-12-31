@@ -35,6 +35,7 @@ const chapters: Chapter[] = [
   { slug: "21-federacion-fuentes-externas-y-contratos", file: "21-federacion-fuentes-externas-y-contratos.md", id: "21", title: "Federación, fuentes externas y contratos importados", titleEn: "Federation, external sources and imported contracts", description: "Registro de fusión controlada, manifiestos de nodo, heartbeat y contratos OpenAPI de referencia." },
   { slug: "22-fusion-repos-externos-lovable-y-registro", file: "22-fusion-repos-externos-lovable-y-registro.md", id: "22", title: "Fusión de repos externos Lovable/docs y registro", titleEn: "External Lovable/docs repo fusion and registry", description: "Inventario observado de repos externos, exclusiones de seguridad y registro máquina-legible." },
   { slug: "23-korima-codex-y-corpus-institucional", file: "23-korima-codex-y-corpus-institucional.md", id: "23", title: "KORIMA CODEX y corpus institucional UTAMV", titleEn: "KORIMA CODEX and UTAMV institutional corpus", description: "Mapa de manifiestos, reglamentos, ética y lineamientos encontrados en fuentes públicas y reglas de adopción." },
+  { slug: "24-gobernanza-integral-ia-dominios-i-vi", file: "24-gobernanza-integral-ia-dominios-i-vi.md", id: "24", title: "Gobernanza integral de IA (Dominios I y VI)", titleEn: "Integral AI governance (Domains I and VI)", description: "Candados, contrato de acción, gates de ciclo de vida y mapeo a controles TAMV existentes." },
 ]
 const GITHUB_DOCS = "https://github.com/OsoPanda1/desarrollo-tamv-online-network/blob/main/docs/encyclopedia/"
 

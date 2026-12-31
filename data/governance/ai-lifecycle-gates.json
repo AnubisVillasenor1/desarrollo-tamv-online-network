@@ -1,0 +1,30 @@
+{
+  "version": "2026-12-30",
+  "source": "Gobernanza_integral_de_IA_para_TAMV.docx (análisis interno) + KORIMA 7 dominios",
+  "status": "declared/spec-implemented-partial",
+  "principles": [
+    "capability != authority != execution != evidence",
+    "client claims are never authoritative",
+    "fail-closed for high-impact/unknown state",
+    "single governance authority (HyperCore/CROWN path)",
+    "evidence states: declared/specified/implemented/tested/deployed/independently_verified"
+  ],
+  "gates": [
+    {"id":"G1","stage":"register","name":"Registro y clasificación","required":["owner","purpose","risk_class","data_classes","autonomy","tools","revocation_owner"],"failClosed":true},
+    {"id":"G2","stage":"data","name":"Datos/consentimiento/derechos","required":["legal_basis_or_consent","minimization","retention","license_or_rights_check"],"failClosed":true},
+    {"id":"G3","stage":"build","name":"Desarrollo y supply chain","required":["versioned_prompt_or_model","dependency_review","secret_scan","threat_model_note"],"failClosed":true},
+    {"id":"G4","stage":"evaluate","name":"Pruebas y evaluación","required":["security_tests","policy_tests","regression_evidence","no_bypass_coverage"],"failClosed":true},
+    {"id":"G5","stage":"release","name":"Release/readiness","required":["rollback","owner_oncall","evidence_bundle","approver"],"failClosed":true},
+    {"id":"G6","stage":"runtime","name":"Autorización de ejecución","required":["verified_identity","policy_decision","scoped_permission","revocation_check","effect_mediation"],"failClosed":true},
+    {"id":"G7","stage":"incident","name":"Incidente/recuperación","required":["capture_gap_log","containment","reconciliation","postmortem_evidence"],"failClosed":true}
+  ],
+  "korimaDomains": {
+    "I": {"name":"El Alma / Ética-fundación","tamvStart":"chapter-24 + institutional reference corpus","evidence":"reference-imported"},
+    "VI": {"name":"La Ley y la Resiliencia / GRC-SRE","tamvStart":"chapter-24 + action-contract + lifecycle gates","evidence":"implemented-local-partial"},
+    "II": {"name":"La Conciencia","tamvStart":"deferred-until-controls-mapped","evidence":"declared"},
+    "III": {"name":"La Máquina","tamvStart":"deferred-until-controls-mapped","evidence":"declared"},
+    "IV": {"name":"La Experiencia","tamvStart":"deferred-until-controls-mapped","evidence":"declared"},
+    "V": {"name":"El Valor","tamvStart":"deferred-until-controls-mapped","evidence":"declared"},
+    "VII": {"name":"El Mapa","tamvStart":"deferred-until-controls-mapped","evidence":"declared"}
+  }
+}
