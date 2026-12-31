@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PostgresBookpiEvidenceStore } from "../lib/isabella/cognitive/bookpi-postgres-store.ts";
-import { BookpiEvidenceRegistry } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
+import { BookpiEvidenceRegistry, computeBookpiEvidenceDigest } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
 
-const record = {
+const unsignedRecord = {
   schema: "tamv.bookpi.evidence.v1",
   id: "doc:postgres-test",
   kind: "document",
@@ -12,8 +12,8 @@ const record = {
   contentSha256: "a".repeat(64),
   createdAt: "2026-12-23T12:00:00.000Z",
   metadata: {},
-  digest: "b".repeat(64),
 };
+const record = { ...unsignedRecord, digest: computeBookpiEvidenceDigest(unsignedRecord) };
 
 test("PostgreSQL BookPI adapter uses parameterized, append-only insert", async () => {
   const calls = [];
@@ -56,10 +56,13 @@ test("PostgreSQL BookPI adapter returns object-shaped records only when JSON and
   assert.equal(await malformedStore.get(record.id), null);
 });
 
-test("PostgreSQL BookPI adapter marks a record invalid when the persisted digests disagree", async () => {
+test("PostgreSQL BookPI adapter rejects a mismatched independent digest even for a canonically valid record", async () => {
+  assert.equal(computeBookpiEvidenceDigest(unsignedRecord), record.digest);
+
   const mismatchedColumnStore = new PostgresBookpiEvidenceStore({
     query: async () => ({ rowCount: 1, rows: [{ record, digest: "c".repeat(64) }] }),
   });
+  assert.deepEqual(await mismatchedColumnStore.get(record.id), { ...record, digest: "" });
   const mismatchedColumnRegistry = new BookpiEvidenceRegistry(mismatchedColumnStore);
   assert.deepEqual(await mismatchedColumnRegistry.resolve(record.id), { ok: false, code: "EVIDENCE_DIGEST_MISMATCH" });
 
