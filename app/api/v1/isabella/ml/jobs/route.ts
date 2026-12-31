@@ -7,8 +7,17 @@ import { appendMLReceipt } from "@/lib/isabella/mlops-store";
 import { enforcePublicRateLimit } from "@/lib/rate-limit/server";
 
 export const runtime="nodejs";export const dynamic="force-dynamic";
+const MODEL_BOUND_JOB_TYPES = ["EVALUATION", "DRIFT_CHECK", "INFERENCE"] as const;
 const enqueueSchema=z.object({action:z.literal("enqueue"),jobType:z.enum(["TRAIN","RETRAINING","EVALUATION","DRIFT_CHECK","INFERENCE"]),modelId:z.string().uuid().optional(),
-  payload:z.record(z.string(),z.unknown()).default({}),scheduledAt:z.string().datetime().optional(),maxAttempts:z.number().int().min(1).max(20).default(5)}).strict();
+  payload:z.record(z.string(),z.unknown()).default({}),scheduledAt:z.string().datetime().optional(),maxAttempts:z.number().int().min(1).max(20).default(5)}).strict().superRefine((job,ctx)=>{
+    if((MODEL_BOUND_JOB_TYPES as readonly string[]).includes(job.jobType)&&!job.modelId){
+      ctx.addIssue({code:"custom",path:["modelId"],message:"MODEL_ID_REQUIRED_FOR_JOB_TYPE"});
+    }
+    const payloadModelId=job.payload.modelId;
+    if(job.modelId&&typeof payloadModelId==="string"&&payloadModelId!==job.modelId){
+      ctx.addIssue({code:"custom",path:["payload","modelId"],message:"ML_JOB_MODEL_ID_MISMATCH"});
+    }
+  });
 const claimSchema=z.object({action:z.literal("claim"),workerId:z.string().trim().min(3).max(128).regex(/^[a-zA-Z0-9][a-zA-Z0-9._:-]+$/),leaseSeconds:z.number().int().min(10).max(900).default(90)}).strict();
 const completeSchema=z.object({action:z.literal("complete"),jobId:z.string().uuid(),workerId:z.string().trim().min(3).max(128),leaseToken:z.string().uuid(),result:z.record(z.string(),z.unknown())}).strict();
 const failSchema=z.object({action:z.literal("fail"),jobId:z.string().uuid(),workerId:z.string().trim().min(3).max(128),leaseToken:z.string().uuid(),errorCode:z.string().trim().min(3).max(128).regex(/^[A-Z0-9_:-]+$/)}).strict();
