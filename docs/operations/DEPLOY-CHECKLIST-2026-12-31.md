@@ -26,7 +26,8 @@ Estado: **observado en repo local / `anubis/main`**. No afirma despliegue produc
 ## Gobernanza
 - [x] Contrato de acción, recibos TOIP/HAAL, ledger y store idempotente en DB (código).
 - [x] `billing/checkout` y `billing/portal` cableados con gate fail-closed + recibo.
-- [ ] Cablear rutas de efecto restantes: `webhooks/stripe` reconciliación, `account/erasure`/admin/takedowns acciones sensibles, social relay, v1 acciones sensibles.
+- [x] `webhooks/stripe` registra recibo de gobernanza idempotente dentro de la transacción del evento (firma verificada; sin payload sensible).
+- [ ] Cablear rutas de efecto restantes: `account/erasure` (recibo compatible con tx pg), admin acciones sensibles, social relay, v1 acciones sensibles, evolution webhooks/crons donde aplique.
 - [ ] Aplicar `0071` en DB y validar idempotencia/effect_unknown en entorno real.
 
 ## Seguridad/calidad
@@ -35,3 +36,4 @@ Estado: **observado en repo local / `anubis/main`**. No afirma despliegue produc
 - [x] `pnpm security:secrets` OK (local).
 - [ ] Remediar 3 vulnerabilidades Dependabot reportadas en GitHub.
 - [ ] Smoke E2E post-deploy (login, foro, isabella ask, billing test/portal según env).
+
