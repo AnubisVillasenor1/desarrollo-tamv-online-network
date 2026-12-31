@@ -15,6 +15,16 @@ This directory contains a curated migration of eight research and implementation
 - [Integral TAMV presentation](./PRESENTACION-INTEGRAL-TAMV.md) — executive overview, architecture framing and explicit verification limits.
 - [TAMV literature roadmap v1](./TAMV-LITERATURE-ROADMAP-V1.md) — research roadmap and candidate specifications; not a deployment claim.
 
+## Additional source documents
+
+The following source documents from the federation and open-research folders were exported with provenance hashes. They remain research/specification artifacts; license review is still required before redistribution or reuse of third-party material.
+
+- [API and service integration](./source-documents/INTEGRACION-APIS-SERVICIOS-TAMV.md)
+- [Native AI Gateway research synthesis](./source-documents/TAMV-NATIVE-AI-GATEWAY-RESEARCH.md)
+- [Multi-universe architecture v1](./source-documents/TAMV-MULTIUNIVERSO-ARCHITECTURE-V1.md)
+- [Evidence section v1](./source-documents/TAMV-SECTION-EVIDENCE-V1.md)
+- [TAMV post-quantum bridge](./source-documents/PUENTE-PQC-TAMV.md)
+
 ## Deep-search research snapshots
 
 The 20 completed Undermind deep-search reports have been migrated as dated research snapshots. Each report preserves its search goal, synthesis and ranked-result context with a source path and SHA-256. They are not a complete export of every reference surfaced by the searches, and their relevance rankings are not independent validation.
