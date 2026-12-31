@@ -42,10 +42,12 @@ export function validateManifest({ root = process.cwd(), manifestPath = DEFAULT_
       if (catalog.source?.workspaceId !== manifest.source.workspaceId) errors.push(label + ": JSON catalog workspace mismatch");
       if (catalog.source?.path !== entry.sourcePath) errors.push(label + ": JSON catalog source path mismatch");
       if (catalog.source?.contentSha256 !== entry.sourceContentSha256) errors.push(label + ": JSON catalog provenance hash does not match manifest");
-      if (!Array.isArray(catalog.references)) errors.push(label + ": JSON catalog references[] is required");
+      const recordsKey = entry.recordsKey || "references";
+      const records = catalog[recordsKey];
+      if (!Array.isArray(records)) errors.push(label + ": JSON catalog " + recordsKey + "[] is required");
       else {
-        if (catalog.references.length !== entry.recordCount) errors.push(label + ": JSON catalog record count mismatch");
-        if (sha256(JSON.stringify(catalog.references, null, 2)) !== entry.sourceContentSha256) errors.push(label + ": JSON catalog reference SHA-256 mismatch");
+        if (records.length !== entry.recordCount) errors.push(label + ": JSON catalog record count mismatch");
+        if (sha256(JSON.stringify(records, null, 2)) !== entry.sourceContentSha256) errors.push(label + ": JSON catalog record SHA-256 mismatch");
       }
       if (entry.licenseStatus !== "review_required") errors.push(label + ": license status must remain review_required until reviewed");
       continue;
