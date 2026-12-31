@@ -77,5 +77,11 @@ export async function POST(request: Request) {
     if (rateLimited) return rateLimited
   }
 
-  return authHandler.POST(request)
+  // A missing signing secret or an unreachable database must surface as a
+  // declared 503, never as an unhandled 500 from the auth library.
+  try {
+    return authHandler.POST(request).catch(() => unavailableResponse())
+  } catch {
+    return unavailableResponse()
+  }
 }
