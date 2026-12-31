@@ -95,7 +95,7 @@ test("worker never sends fail when executor succeeded but completion acknowledge
     return { result: "ok" };
   };
   await assert.rejects(() => processOneMLJob(config, request), /ML_JOB_COMPLETION_UNCONFIRMED/);
-  assert.deepEqual(actions, ["claim", "complete", undefined]);
+  assert.deepEqual(actions, ["claim", undefined, "complete"]);
   assert.equal(actions.includes("fail"), false);
 });
 
