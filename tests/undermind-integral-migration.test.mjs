@@ -11,7 +11,7 @@ const manifestPath = "docs/research/undermind/investigacion-integral/MIGRATION-M
 test("curated Undermind migration has valid provenance and source-body hashes", () => {
   const result = validateManifest({ root: process.cwd(), manifestPath });
   assert.equal(result.valid, true);
-  assert.equal(result.entriesValidated, 31);
+  assert.equal(result.entriesValidated, 36);
 });
 
 test("migration validator rejects a changed source body", () => {
