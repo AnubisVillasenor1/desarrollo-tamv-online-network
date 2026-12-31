@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "tamv.undermind.integral-migration.v1",
+  "generatedAt": "2026-12-31",
+  "source": {
+    "provider": "Undermind",
+    "workspaceId": "35383148-1cf7-4662-8e78-a2ce27051a53",
+    "workspaceTitle": "TAMV Online Network — Investigación científica aplicada y evolución de producción",
+    "folder": "/investigacion-integral/"
+  },
+  "inventorySnapshot": {
+    "subfolders": 7,
+    "archivedSourceItems": 158,
+    "deepSearches": 20,
+    "referenceCountAtRoot": 260,
+    "isabellaCorpusBibliographicRecords": 200,
+    "pdfAvailability": "Undermind reported PDF availability for the 200 records in CORPUS-200-READINESS.md; this is not a redistribution license.",
+    "runtimeIngestion": "Source readiness snapshot dated 2026-12-15 reports 0/200 full texts verified ingested; current deployed runtime must be rechecked separately."
+  },
+  "policy": {
+    "migrationMode": "curated",
+    "fullWorkspaceExported": false,
+    "binaryFilesCopied": false,
+    "pdfFullTextCopied": false,
+    "licenseReview": "required_before_reuse_or_redistribution",
+    "personalDataReview": "required_for_remaining_unreviewed_source_items",
+    "provenance": "Each migrated document contains source workspace, source path and source-body SHA-256 in its leading comment.",
+    "maturityRule": "DOCUMENTED != SPECIFIED != IMPLEMENTED != TESTED != DEPLOYED != INDEPENDENTLY_VERIFIED"
+  },
+  "entries": [
+    {
+      "sourcePath": "/investigacion-integral/Mapa de implementación de código TAMV",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md",
+      "category": "architecture-to-code",
+      "sourceContentSha256": "cc832734d42b348f624b7009007660c0c3f833a8ecfaa0bde81522cb1d6ec8b4",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/Mapa maestro de evidencia",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/MAPA-MAESTRO-EVIDENCIA.md",
+      "category": "evidence-governance",
+      "sourceContentSha256": "ecac4f0a197395300cd866425f4537a99609807f",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/Guía manual de integración de investigación TAMV",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/GUIA-INTEGRACION-INVESTIGACION-TAMV.md",
+      "category": "research-engineering",
+      "sourceContentSha256": "8e82b915f65792c03c5f4c96cf5ba8b8d7c1ee4ef5a85a2a5408fc7c415b3499",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/undermind-github-live-bridge-2026-12-18.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md",
+      "category": "integration-contract",
+      "sourceContentSha256": "5c48b3e1a66f4662ed7cae4fb4443e6084d5033e43f189cc6489821872b91194",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/isabella-native-llm-corpus/CORPUS-200-READINESS.md",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/CORPUS-ISABELLA-200-READINESS.md",
+      "category": "isabella-rag",
+      "sourceContentSha256": "c341699d3fc779b49f52a39f1b2efbd379be9d6597d1d23c01e8cc385a38cfe3",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    },
+    {
+      "sourcePath": "/investigacion-integral/Estudio de caso académico TAMV Online Network",
+      "repositoryPath": "docs/research/undermind/investigacion-integral/ESTUDIO-CASO-ACADEMICO-TAMV.md",
+      "category": "academic-case",
+      "sourceContentSha256": "517ae0e86202b859a5f0a5edb8b4140d70e55a174d6b360f8c2e88570d9fb67b",
+      "status": "migrated_curated",
+      "licenseStatus": "review_required",
+      "implementationStatus": "research_artifact_only"
+    }
+  ],
+  "remainingWork": [
+    "Inventory all remaining source items by exact path, type, size, hash and provenance.",
+    "Review license, privacy, credentials and redistribution rights before exporting the 158-item archived source folder or PDFs.",
+    "Export and reconcile the 20 deep-search reports and 260 root-folder reference records with stable IDs and DOI metadata.",
+    "Deduplicate the 200 Isabella corpus records by canonical DOI/URL and content hash; perform per-document rights review before full-text ingestion.",
+    "Connect approved corpus artifacts to durable runtime storage and verify retrieval, citations, access filters, injection resistance and rollback."
+  ]
+}
