@@ -35,7 +35,22 @@ export function validateManifest({ root = process.cwd(), manifestPath = DEFAULT_
     let content;
     try { content = readFileSync(absoluteFile, "utf8"); }
     catch { errors.push(label + ": file does not exist or is unreadable"); continue; }
-    const headerMatch = content.match(/^<!--[\t ]*\r?\n([\s\S]*?)\r?\n-->\r?\n\r?\n/);
+    if (entry.format === "json-catalog") {
+      let catalog;
+      try { catalog = JSON.parse(content); }
+      catch { errors.push(label + ": JSON catalog is invalid"); continue; }
+      if (catalog.source?.workspaceId !== manifest.source.workspaceId) errors.push(label + ": JSON catalog workspace mismatch");
+      if (catalog.source?.path !== entry.sourcePath) errors.push(label + ": JSON catalog source path mismatch");
+      if (catalog.source?.contentSha256 !== entry.sourceContentSha256) errors.push(label + ": JSON catalog provenance hash does not match manifest");
+      if (!Array.isArray(catalog.references)) errors.push(label + ": JSON catalog references[] is required");
+      else {
+        if (catalog.references.length !== entry.recordCount) errors.push(label + ": JSON catalog record count mismatch");
+        if (sha256(JSON.stringify(catalog.references, null, 2)) !== entry.sourceContentSha256) errors.push(label + ": JSON catalog reference SHA-256 mismatch");
+      }
+      if (entry.licenseStatus !== "review_required") errors.push(label + ": license status must remain review_required until reviewed");
+      continue;
+    }
+    const headerMatch = content.match(/^<!--[\\t ]*\\r?\\n([\\s\\S]*?)\\r?\\n-->\\r?\\n\\r?\\n/);
     if (!headerMatch) { errors.push(label + ": missing leading provenance comment"); continue; }
     const header = headerMatch[1];
     const body = content.slice(headerMatch[0].length).trimEnd();
