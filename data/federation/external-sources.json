@@ -1,0 +1,59 @@
+{
+  "version": "2026-12-30",
+  "policy": {
+    "importCode": "selective",
+    "importBinaries": "forbidden-without-pii-review",
+    "importSecrets": "forbidden",
+    "statusLabel": "reference-imported"
+  },
+  "sources": [
+    {
+      "repo": "OsoPanda1/DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI",
+      "url": "https://github.com/OsoPanda1/DOCUMENTACION-TAMV-DM-X4-e-ISABELLA-AI.git",
+      "observed": { "docx": 195, "md": 12, "txt": 7, "zip": 4, "openapi": 2 },
+      "imported": ["docs/api-contracts/isabella-ai.openapi.yaml", "docs/api-contracts/tamv-dm-x4.openapi.yaml", "docs/api-contracts/tamv-dm-x4.package.json"],
+      "excluded": ["*.docx", "*.zip", "personal/legal binaries without PII review"],
+      "notes": "OpenAPI contracts imported as reference; not proof of deployed endpoints."
+    },
+    {
+      "repo": "OsoPanda1/datostamv",
+      "url": "https://github.com/OsoPanda1/datostamv.git",
+      "observed": { "json": 1, "mjs": 1, "md": 1 },
+      "imported": ["data/federation/node.manifest.json", "scripts/federation/heartbeat.mjs", "app/api/federation/heartbeat/route.ts"],
+      "excluded": [],
+      "notes": "Heartbeat/manifest adapted to TAMV native paths; local deterministic only."
+    },
+    {
+      "repo": "OsoPanda1/documentacion-total-tamv-online",
+      "url": "https://github.com/OsoPanda1/documentacion-total-tamv-online.git",
+      "observed": { "docx": 229, "txt": 22, "tsx": 1, "md": 1 },
+      "imported": [],
+      "excluded": ["*.docx", "binaries", "personal narrative files pending PII review"],
+      "notes": "Indexed as external source only; no runtime import."
+    },
+    {
+      "repo": "OsoPanda1/repo-docs-hub",
+      "url": "https://github.com/OsoPanda1/repo-docs-hub.git",
+      "observed": { "tsx": 110, "ts": 19, "json": 6, "sql": 2, "md": 2, "envFilePresent": true },
+      "imported": [],
+      "excluded": [".env", "node_modules-like lock/runtime artifacts not needed", "Supabase-specific app code (conflicts with TAMV policy)"],
+      "notes": "Lovable/Vite+Supabase prototype. Useful as UX/reference only; no secrets copied. Not merged into TAMV runtime."
+    },
+    {
+      "repo": "OsoPanda1/analiza-este-lovable-tamv",
+      "url": "https://github.com/OsoPanda1/analiza-este-lovable-tamv.git",
+      "observed": { "docx": 80, "txt": 5, "jpg": 5, "md": 1, "rdp": 1, "lnk": 1 },
+      "imported": [],
+      "excluded": ["*.docx", "*.rdp", "*.lnk", "images/binaries pending review"],
+      "notes": "Mostly documents/binaries; indexed only. No PII/binary import."
+    },
+    {
+      "repo": "OsoPanda1/new-beginnings",
+      "url": "https://github.com/OsoPanda1/new-beginnings.git",
+      "observed": { "tsx": 205, "docx": 162, "ts": 66, "mediaZipCrdownload": 55, "md": 23 },
+      "imported": [],
+      "excluded": ["*.docx", "media", "zip/crdownload", "case-colliding README paths", "personal/PII-risk content"],
+      "notes": "Mixed prototype/docs dump with colliding paths; indexed only. No mass import."
+    }
+  ]
+}

@@ -11,6 +11,7 @@ const CONTRACTS = [
   "docs/api-contracts/isabella-ai.openapi.yaml",
   "docs/api-contracts/tamv-dm-x4.openapi.yaml",
 ];
+const SOURCE_REGISTRY = "data/federation/external-sources.json";
 
 function stableHash(value: unknown): string {
   if (Array.isArray(value)) return stableHash(value.map((v) => v));
@@ -42,6 +43,7 @@ export async function GET() {
     const manifest = JSON.parse(raw);
     const validation = validateManifest(manifest);
     const contracts = await Promise.all(CONTRACTS.map(async (p) => ({ path: p, present: await exists(join(process.cwd(), p)) })));
+    const sourceRegistryPresent = await exists(join(process.cwd(), SOURCE_REGISTRY));
     return Response.json({
       ok: validation.ok,
       protocol: PROTOCOL,
@@ -55,6 +57,7 @@ export async function GET() {
       },
       validation,
       contracts,
+      sourceRegistry: { path: SOURCE_REGISTRY, present: sourceRegistryPresent },
       source: "local-federation-manifest",
       operationalVerification: "UNVERIFIED",
     }, { status: validation.ok ? 200 : 503, headers: { "cache-control": "no-store" } });
