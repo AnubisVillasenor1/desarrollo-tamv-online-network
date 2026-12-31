@@ -26,10 +26,10 @@ jobs:
           persist-credentials: false
       - name: Set up TAMV toolchain
         uses: ./.github/actions/setup-tamv-toolchain
-      - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
       - name: Validate Undermind research migration provenance
         run: pnpm research:undermind:migration:check
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
       - name: Validate production closure gate registry
         run: pnpm production:closure -- --check-ci
       - name: Run optional Vercel Doctor diagnostics
