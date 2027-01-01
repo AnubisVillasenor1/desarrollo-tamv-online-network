@@ -24,6 +24,7 @@
 - [Licencias y atribución](LICENSES.md)
 - [Documentación canónica](#documentación-canónica)
 - [Enciclopedia nativa del conocimiento](docs/encyclopedia/README.md)
+- [TAMV OpenCode Native Agents Ω 1.0 + Isabella Omega-3](docs/architecture/tamv-opencode-native-agents-omega3.md)
 - [Estado técnico y límites](#estado-técnico-y-límites-corte-local-2026-12-31)
 
 ## Qué es TAMV
