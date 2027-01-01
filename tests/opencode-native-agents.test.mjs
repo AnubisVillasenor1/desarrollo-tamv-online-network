@@ -90,3 +90,12 @@ test("el agente predeterminado del repositorio se conserva", async () => {
   const config = await readFile(path.join(root, "opencode.jsonc"), "utf8");
   assert.match(config, /"default_agent":\s*"tamv-plan"/);
 });
+
+test("grep de agentes solicita aprobación porque su permiso no es sensible a la ruta", async () => {
+  for (const name of expected) {
+    const permissions = await readPermissions(name);
+    if (!/action: grep/.test(permissions)) continue;
+    assert.match(permissions, /action: grep\s+resource: "\*"\s+effect: ask/, name + ": grep debe requerir aprobación");
+    assert.doesNotMatch(permissions, /action: grep\s+resource: "\*"\s+effect: allow/, name + ": grep no debe autorizarse globalmente");
+  }
+});
