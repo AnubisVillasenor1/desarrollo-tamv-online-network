@@ -11,7 +11,7 @@ permissions:
     effect: ask
   - action: external_directory
     resource: "*"
-    effect: ask
+    effect: deny
   - action: subagent
     resource: "*"
     effect: deny
@@ -42,6 +42,31 @@ permissions:
   - action: subagent
     resource: "implementation-engineer"
     effect: allow
+  - action: edit
+    resource: "*.env"
+    effect: deny
+  - action: edit
+    resource: "*.env.*"
+    effect: deny
+  - action: edit
+    resource: "*.env.example"
+    effect: ask
+  - action: shell
+    resource: "git push *"
+    effect: deny
+  - action: shell
+    resource: "sudo *"
+    effect: deny
+  - action: shell
+    resource: "rm *"
+    effect: deny
+  - action: shell
+    resource: "curl *"
+    effect: deny
+  - action: shell
+    resource: "wget *"
+    effect: deny
+
 ---
 
 # crown-orchestrator
