@@ -4,8 +4,7 @@ import type { BookpiEvidenceRecord, BookpiEvidenceStore } from "./bookpi-evidenc
 /**
  * PostgreSQL adapter for BookPI evidence.
  * Requires migrations/0065_bookpi_evidence_registry.sql to be applied.
- * The database digest is read independently so the registry service can detect
- * a corrupted or constraint-bypassed row instead of trusting the JSON payload.
+ * Records are append-only at the database layer; the service verifies the canonical SHA-256 digest.
  */
 export class PostgresBookpiEvidenceStore implements BookpiEvidenceStore {
   private readonly pool: Pool;
@@ -23,11 +22,18 @@ export class PostgresBookpiEvidenceStore implements BookpiEvidenceStore {
     const record = row?.record;
     if (!record || typeof record !== "object" || Array.isArray(record)) return null;
 
-    // Never trust the JSON's digest over the independently persisted digest.
-    // A malformed/missing column value becomes an invalid digest, causing the
-    // service's canonical SHA-256 verification to fail closed.
-    const persistedDigest = typeof row.digest === "string" ? row.digest.trim() : "";
-    return { ...(record as Record<string, unknown>), digest: persistedDigest } as BookpiEvidenceRecord;
+    // The JSON record and the independently stored database digest must agree.
+    // Return an intentionally invalid digest on disagreement so the registry
+    // maps the condition to EVIDENCE_DIGEST_MISMATCH rather than accepting either copy.
+    const recordDigest = (record as { digest?: unknown }).digest;
+    if (
+      typeof row.digest !== "string" ||
+      typeof recordDigest !== "string" ||
+      recordDigest !== row.digest
+    ) {
+      return Object.assign({}, record, { digest: "" }) as BookpiEvidenceRecord;
+    }
+    return record as BookpiEvidenceRecord;
   }
 
   async putIfAbsent(record: BookpiEvidenceRecord): Promise<"inserted" | "exists"> {

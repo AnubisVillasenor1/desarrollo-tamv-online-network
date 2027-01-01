@@ -29,6 +29,14 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  outputFileTracingIncludes: {
+    "/api/admin/db-migrations": [
+      "./migrations/**/*.sql",
+      "./scripts/db-migrate.mjs",
+      "./scripts/db-preflight.mjs",
+      "./scripts/db-migration-contract.mjs",
+    ],
+  },
   async redirects() {
     return [
       { source: '/temas', destination: '/investigacion', permanent: true },

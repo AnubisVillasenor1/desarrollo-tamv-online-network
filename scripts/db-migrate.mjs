@@ -5,49 +5,59 @@ import pg from "pg";
 import { classifyMigrationBaseline, createMigrationPlan, loadMigrationFiles, stripTransactionControl } from "./db-migration-contract.mjs";
 
 const { Pool } = pg;
-const root = path.dirname(fileURLToPath(import.meta.url));
-const migrationsDirectory = path.join(root, "..", "migrations");
-const databaseUrl = process.env.DATABASE_URL;
-const args = process.argv.slice(2);
-const apply = args.includes("--apply");
-const bootstrapOnly = args.includes("--bootstrap-only");
-let expectedDigest;
+const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
+const defaultMigrationsDirectory = path.join(scriptDirectory, "..", "migrations");
+const defaultPreflightScriptPath = path.join(scriptDirectory, "db-preflight.mjs");
 
-for (let index = 0; index < args.length; index += 1) {
-  const arg = args[index];
-  if (arg === "--apply" || arg === "--bootstrap-only") continue;
-  if (arg === "--plan-digest") {
-    expectedDigest = args[index + 1];
-    index += 1;
-    continue;
+function createConsoleLogger() {
+  return {
+    log: (line) => console.log(line),
+    error: (line) => console.error(line),
+    warn: (line) => console.warn(line),
+  };
+}
+
+function runPreflight(preflightScriptPath, databaseUrl, logger) {
+  const preflight = spawnSync(process.execPath, [preflightScriptPath, "--strict"], {
+    env: { ...process.env, DATABASE_URL: databaseUrl },
+    encoding: "utf8",
+    timeout: 120_000,
+    maxBuffer: 4 * 1024 * 1024,
+  });
+  for (const line of String(preflight.stdout ?? "").split(/\r?\n/u).filter(Boolean)) logger.log(line);
+  for (const line of String(preflight.stderr ?? "").split(/\r?\n/u).filter(Boolean)) logger.error(line);
+  return preflight;
+}
+
+/**
+ * Ejecuta el plan (y opcionalmente la aplicación) canónico de migraciones.
+ *
+ * Lo usan tanto el CLI (`scripts/db-migrate.mjs`) como la ruta operativa
+ * protegida (`app/api/admin/db-migrations/route.ts`). No imprime credenciales ni
+ * SQL: solo nombres, hashes y estado del ledger.
+ */
+export async function runDatabaseMigrations({
+  databaseUrl,
+  apply = false,
+  bootstrapOnly = false,
+  expectedDigest,
+  migrationsDirectory = defaultMigrationsDirectory,
+  preflightScriptPath = defaultPreflightScriptPath,
+  logger = createConsoleLogger(),
+} = {}) {
+  if (bootstrapOnly && !apply) {
+    throw new Error("--bootstrap-only requires --apply. No migration was applied.");
   }
-  if (arg.startsWith("--plan-digest=")) {
-    expectedDigest = arg.slice("--plan-digest=".length);
-    continue;
+  if (apply && !/^[a-f0-9]{64}$/.test(expectedDigest ?? "")) {
+    throw new Error("Migration blocked: --apply requires the exact 64-character digest printed by a fresh plan. Run pnpm db:migrate first. No migration was applied.");
   }
-  console.error("Unknown argument: " + arg);
-  process.exit(2);
-}
+  if (!apply && expectedDigest) {
+    throw new Error("--plan-digest is only accepted together with --apply.");
+  }
+  if (!databaseUrl) {
+    throw new Error("DATABASE_URL is required. No connection or migration was attempted.");
+  }
 
-if (bootstrapOnly && !apply) {
-  console.error("--bootstrap-only requires --apply. No migration was applied.");
-  process.exit(2);
-}
-if (apply && !/^[a-f0-9]{64}$/.test(expectedDigest ?? "")) {
-  console.error("Migration blocked: --apply requires the exact 64-character digest printed by a fresh plan.");
-  console.error("Run pnpm db:migrate first. No migration was applied.");
-  process.exit(2);
-}
-if (!apply && expectedDigest) {
-  console.error("--plan-digest is only accepted together with --apply.");
-  process.exit(2);
-}
-if (!databaseUrl) {
-  console.error("DATABASE_URL is required. No connection or migration was attempted.");
-  process.exit(1);
-}
-
-async function main() {
   const migrations = await loadMigrationFiles(migrationsDirectory);
   const pool = new Pool({
     connectionString: databaseUrl,
@@ -58,7 +68,6 @@ async function main() {
   });
   let client;
   let lockAcquired = false;
-  let exitCode = 0;
 
   try {
     client = await pool.connect();
@@ -110,20 +119,30 @@ async function main() {
       databaseIdentity,
     });
 
-    console.log("Target: database=" + databaseIdentity.database +
+    logger.log("Target: database=" + databaseIdentity.database +
       " role=" + databaseIdentity.role + " schema=public");
-    console.log("Migration tracker: " + (trackingTableExists ? "present" : "absent"));
-    console.log("Migrations: " + plan.alreadyApplied.length +
+    logger.log("Migration tracker: " + (trackingTableExists ? "present" : "absent"));
+    logger.log("Migrations: " + plan.alreadyApplied.length +
       " already applied; " + plan.pending.length + " pending");
     for (const migration of plan.migrations) {
-      console.log((migration.applied ? "APPLIED " : "PENDING ") + migration.name +
+      logger.log((migration.applied ? "APPLIED " : "PENDING ") + migration.name +
         " sha256=" + migration.sha256);
     }
-    console.log("Plan digest: " + plan.digest);
+    logger.log("Plan digest: " + plan.digest);
+
+    const publicSummary = {
+      target: databaseIdentity,
+      trackingTableExists,
+      total: plan.migrations.length,
+      appliedCount: plan.alreadyApplied.length,
+      pendingCount: plan.pending.length,
+      planDigest: plan.digest,
+      migrations: plan.migrations.map(({ name, sha256, applied }) => ({ name, sha256, applied })),
+    };
 
     if (!apply) {
-      console.log("PLAN ONLY: no schema or application data was changed.");
-      return;
+      logger.log("PLAN ONLY: no schema or application data was changed.");
+      return { ...publicSummary, mode: "plan", applied: [], baselineMode: null, verification: null };
     }
 
     if (expectedDigest !== plan.digest) {
@@ -151,23 +170,26 @@ async function main() {
     }
 
     if (baselineMode !== "bootstrap") {
-      const preflight = spawnSync(process.execPath, [path.join(root, "db-preflight.mjs"), "--strict"], {
-        env: process.env,
-        stdio: "inherit",
-        timeout: 120_000,
-      });
+      const preflight = runPreflight(preflightScriptPath, databaseUrl, logger);
       if (preflight.error || preflight.status !== 0) {
         throw new Error("Migration blocked: strict database preflight did not pass. No migration was applied.");
       }
     }
 
     if (plan.pending.length === 0) {
-      console.log("No pending migrations. Database schema was not changed.");
-      return;
+      logger.log("No pending migrations. Database schema was not changed.");
+      return {
+        ...publicSummary,
+        mode: "apply",
+        baselineMode,
+        applied: [],
+        verification: { appliedCount: plan.alreadyApplied.length, pendingCount: 0 },
+      };
     }
 
+    const appliedNow = [];
     for (const migration of plan.pending) {
-      console.log("Applying: " + migration.name);
+      logger.log("Applying: " + migration.name);
       await client.query("BEGIN");
       try {
         if (baselineMode === "bootstrap" && migration.name === "0000_familiar_speedball.sql") {
@@ -180,13 +202,13 @@ async function main() {
         }
         const executable = stripTransactionControl(migration.sql);
         if (executable.stripped > 0) {
-          console.log(
+          logger.log(
             "Note: " + migration.name + " declares " + executable.stripped +
             " transaction-control statement(s); executing inside the migrator transaction so migration and tracker stay atomic."
           );
         }
         if (executable.bomStripped > 0) {
-          console.log(
+          logger.log(
             "Note: " + migration.name + " starts with a UTF-8 BOM; executing without it " +
             "while the file and its ledger SHA-256 stay untouched."
           );
@@ -197,7 +219,8 @@ async function main() {
           [migration.name, migration.sha256]
         );
         await client.query("COMMIT");
-        console.log("Applied: " + migration.name);
+        appliedNow.push(migration.name);
+        logger.log("Applied: " + migration.name);
       } catch (error) {
         try {
           await client.query("ROLLBACK");
@@ -224,20 +247,26 @@ async function main() {
       throw new Error("Post-apply verification found migrations still pending.");
     }
     if (baselineMode === "bootstrap") {
-      const bootstrapPreflight = spawnSync(process.execPath, [path.join(root, "db-preflight.mjs"), "--strict"], {
-        env: process.env,
-        stdio: "inherit",
-        timeout: 120_000,
-      });
+      const bootstrapPreflight = runPreflight(preflightScriptPath, databaseUrl, logger);
       if (bootstrapPreflight.error || bootstrapPreflight.status !== 0) {
         throw new Error("Bootstrap migrations were recorded, but strict post-apply preflight failed. Preserve the schema and migration ledger; reconcile with a new forward migration.");
       }
     }
-    console.log("Migration verification passed for " + verifiedPlan.alreadyApplied.length + " migration(s).");
-  } catch (error) {
-    exitCode = 1;
-    console.error("Database migration operation failed. Review the reported state before retrying.");
-    console.error(error instanceof Error ? error.message : "Unknown database error");
+    logger.log("Migration verification passed for " + verifiedPlan.alreadyApplied.length + " migration(s).");
+    return {
+      ...publicSummary,
+      trackingTableExists: true,
+      appliedCount: verifiedPlan.alreadyApplied.length,
+      pendingCount: verifiedPlan.pending.length,
+      mode: "apply",
+      baselineMode,
+      applied: appliedNow,
+      verification: {
+        appliedCount: verifiedPlan.alreadyApplied.length,
+        pendingCount: verifiedPlan.pending.length,
+        planDigest: verifiedPlan.digest,
+      },
+    };
   } finally {
     if (client && lockAcquired) {
       try {
@@ -249,12 +278,71 @@ async function main() {
     client?.release();
     await pool.end();
   }
-
-  if (exitCode !== 0) process.exitCode = exitCode;
 }
 
-main().catch((error) => {
-  console.error("Database migration operation failed before planning could complete.");
-  console.error(error instanceof Error ? error.message : "Unknown error");
-  process.exitCode = 1;
-});
+export async function runMigrationCli(argv = process.argv.slice(2), env = process.env) {
+  const apply = argv.includes("--apply");
+  const bootstrapOnly = argv.includes("--bootstrap-only");
+  let expectedDigest;
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === "--apply" || arg === "--bootstrap-only") continue;
+    if (arg === "--plan-digest") {
+      expectedDigest = argv[index + 1];
+      index += 1;
+      continue;
+    }
+    if (arg.startsWith("--plan-digest=")) {
+      expectedDigest = arg.slice("--plan-digest=".length);
+      continue;
+    }
+    console.error("Unknown argument: " + arg);
+    process.exitCode = 2;
+    return;
+  }
+
+  if (bootstrapOnly && !apply) {
+    console.error("--bootstrap-only requires --apply. No migration was applied.");
+    process.exitCode = 2;
+    return;
+  }
+  if (apply && !/^[a-f0-9]{64}$/.test(expectedDigest ?? "")) {
+    console.error("Migration blocked: --apply requires the exact 64-character digest printed by a fresh plan.");
+    console.error("Run pnpm db:migrate first. No migration was applied.");
+    process.exitCode = 2;
+    return;
+  }
+  if (!apply && expectedDigest) {
+    console.error("--plan-digest is only accepted together with --apply.");
+    process.exitCode = 2;
+    return;
+  }
+  if (!env.DATABASE_URL) {
+    console.error("DATABASE_URL is required. No connection or migration was attempted.");
+    process.exitCode = 1;
+    return;
+  }
+
+  try {
+    await runDatabaseMigrations({
+      databaseUrl: env.DATABASE_URL,
+      apply,
+      bootstrapOnly,
+      expectedDigest,
+    });
+  } catch (error) {
+    process.exitCode = 1;
+    console.error("Database migration operation failed. Review the reported state before retrying.");
+    console.error(error instanceof Error ? error.message : "Unknown database error");
+  }
+}
+
+const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : "";
+if (invokedPath === fileURLToPath(import.meta.url)) {
+  runMigrationCli().catch((error) => {
+    console.error("Database migration operation failed before planning could complete.");
+    console.error(error instanceof Error ? error.message : "Unknown error");
+    process.exitCode = 1;
+  });
+}
