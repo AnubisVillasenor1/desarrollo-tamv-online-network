@@ -211,7 +211,8 @@ jobs:
 
   msr-node:
     name: MSR node 0.3 Python tests (keys, BFT, HTTP transport)
-    runs-on: depot-ubuntu-24.04
+    # The Depot-only runner label has left required tests queued; use the supported GitHub-hosted runner.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout
