@@ -15,6 +15,9 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
+  - action: grep
+    resource: "*"
+    effect: deny
   - action: subagent
     resource: "reviewer"
     effect: allow
