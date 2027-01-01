@@ -43,6 +43,9 @@ permissions:
     resource: "implementation-engineer"
     effect: allow
   - action: edit
+    resource: "*.env"
+    effect: deny
+  - action: edit
     resource: "*.env.*"
     effect: deny
   - action: shell
