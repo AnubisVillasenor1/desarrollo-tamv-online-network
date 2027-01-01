@@ -7,12 +7,13 @@ const chapterPath = "18-registro-de-integracion-y-reconciliacion.md"
 const sectionAnchor = "#185-registro-de-implementación-y-ci--31-de-diciembre-de-2026"
 
 test("encyclopedia publishes the dated implementation record through its actual reader catalog", async () => {
-  const [registryText, chapter, encyclopediaIndex, docsIndex, library] = await Promise.all([
+  const [registryText, chapter, encyclopediaIndex, docsIndex, library, readerRoute] = await Promise.all([
     read("../docs/encyclopedia/evidence/chapter-registry.json"),
     read("../docs/encyclopedia/18-registro-de-integracion-y-reconciliacion.md"),
     read("../docs/encyclopedia/README.md"),
     read("../docs/README.md"),
     read("../components/encyclopedia/encyclopedia-library.tsx"),
+    read("../app/enciclopedia/[slug]/page.tsx"),
   ])
   const registry = JSON.parse(registryText)
   const chapter18 = registry.canonical.find((entry) => entry.number === "18")
@@ -20,6 +21,10 @@ test("encyclopedia publishes the dated implementation record through its actual 
   assert.equal(chapter18?.file, chapterPath)
   const chapterLink = library.split("\n").find((line) => line.includes('id: "18"') && line.includes('href: "' + chapterPath + '"'))
   assert.ok(chapterLink, "reader catalog must point chapter 18 to the canonical file")
+  const routeChapter = readerRoute.split("\n").find((line) => line.includes('id: "18"') && line.includes('file: "' + chapterPath + '"'))
+  assert.ok(routeChapter, "dynamic reader route must independently point chapter 18 to the canonical file")
+  assert.match(encyclopediaIndex, /two independent lists|dos listas independientes/i)
+
   assert.match(chapter, /## 18.5 Registro de implementación y CI — 31 de diciembre de 2026/)
   assert.ok(docsIndex.includes(chapterPath + sectionAnchor), "docs index must point to the generated 18.5 anchor")
   assert.ok(encyclopediaIndex.includes(chapterPath + sectionAnchor), "encyclopedia index must point to the generated 18.5 anchor")
@@ -29,11 +34,11 @@ test("encyclopedia publishes the dated implementation record through its actual 
 
   const historicalRows = chapter.split("### Cambios registrados")[1].split("### Evidencia de CI")[0]
   const historicalStatus = new Map([
-    [129, /No consta fusionado en este corte./],
-    [130, /No consta fusionado en este corte; Quarantine Guard/],
-    [131, /No consta fusionado en este corte./],
-    [132, /No consta fusionado en este corte; requiere validación/],
-    [133, /No consta fusionado en este corte; puede solaparse/],
+    [129, //No consta fusionado en el corte histórico del 31 de diciembre de 2026\./g/],
+    [130, //No consta fusionado en el corte histórico del 31 de diciembre de 2026; Quarantine Guard/g/],
+    [131, //No consta fusionado en el corte histórico del 31 de diciembre de 2026\./g/],
+    [132, //No consta fusionado en el corte histórico del 31 de diciembre de 2026; requiere validación/g/],
+    [133, //No consta fusionado en el corte histórico del 31 de diciembre de 2026; puede solaparse/g/],
   ])
   for (const [pr, status] of historicalStatus) {
     const row = historicalRows.split("\n").find((line) => line.includes("/pull/" + pr + ")"))
