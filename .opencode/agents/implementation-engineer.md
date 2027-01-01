@@ -25,3 +25,29 @@ Implementa únicamente el alcance expresamente aprobado. Prefiere cambios peque�
 - Archivos modificados y justificación.
 - Pruebas ejecutadas con comando y salida verificable.
 - Riesgos restantes y reversión.
+
+# Hard denials are repeated here because agent rules are evaluated after project rules.
+  - action: external_directory
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "*.env"
+    effect: deny
+  - action: edit
+    resource: "*.env.*"
+    effect: deny
+  - action: shell
+    resource: "git push *"
+    effect: deny
+  - action: shell
+    resource: "sudo *"
+    effect: deny
+  - action: shell
+    resource: "rm *"
+    effect: deny
+  - action: shell
+    resource: "curl *"
+    effect: deny
+  - action: shell
+    resource: "wget *"
+    effect: deny
