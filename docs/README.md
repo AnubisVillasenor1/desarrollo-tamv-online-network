@@ -39,6 +39,7 @@ This index organizes repository sources. Documentation describes contracts, deci
 - [Wiki técnica (17 documentos)](wiki/Home.md): punto de entrada navegable para arquitectura, federaciones, APIs, gobernanza, Isabella/HCU/MSR, datos, operaciones y roadmap. Propuesta documental; no sustituye código/pruebas/evidencia.
 - [Unificación de paquetes 2026-12-27](architecture/unificacion-paquetes-2026-12-27.md): fusión de los seis paquetes (HAAL V3.2, exportación DeepSeek saneada, Atlas Soberano `tamv777-main`, evidencia Python, TAMV Enterprise y TAMV Sonic) con destinos, pruebas y límites; registro con SHA-256 en `data/archive/unificacion-paquetes-2026-12-27.json`.
 - [TAMV Governed Agent Runtime - evolution design](architecture/tamv-agent-runtime-evolution.md): capability policy primitive, Hermes-derived capability patterns, DeepSeek-derived model evaluation lessons, and explicit integration gates.
+- [TAMV OpenCode Native Agents Ω 1.0 + Isabella Omega-3](architecture/tamv-opencode-native-agents-omega3.md): diez perfiles nativos con permisos diferenciados y núcleo Python de decisión de referencia, con límites de producción explícitos.
 - [TAMV Agent Session Continuity](architecture/tamv-agent-session-continuity.md): host-authoritative agent sessions inspired by AHP (not AHP-compatible): channels, ordered actions, reducers, idempotent replay, reconnect cursor and immutable intent, with explicit limits.
 - [Repository README and quick start](../README.md).
 - [Technical reference](overview/technical-reference.md).
