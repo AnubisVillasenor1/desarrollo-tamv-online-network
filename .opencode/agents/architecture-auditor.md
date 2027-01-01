@@ -29,7 +29,7 @@ permissions:
     effect: allow
   - action: grep
     resource: "*"
-    effect: allow
+    effect: ask
 ---
 
 # architecture-auditor
