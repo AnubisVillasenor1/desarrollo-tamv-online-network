@@ -11,7 +11,7 @@ permissions:
     effect: ask
   - action: external_directory
     resource: "*"
-    effect: ask
+    effect: deny
   - action: subagent
     resource: "*"
     effect: deny
@@ -53,3 +53,29 @@ Coordina tareas TAMV con evidencia verificable y privilegio mínimo. Delega úni
 - Evidencia: ruta, línea, SHA, comando o resultado observable.
 - Riesgo y recomendación accionable.
 - Separar especificado, implementado, probado, integrado y producción.
+
+# Hard denials are repeated here because agent rules are evaluated after project rules.
+  - action: external_directory
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "*.env"
+    effect: deny
+  - action: edit
+    resource: "*.env.*"
+    effect: deny
+  - action: shell
+    resource: "git push *"
+    effect: deny
+  - action: shell
+    resource: "sudo *"
+    effect: deny
+  - action: shell
+    resource: "rm *"
+    effect: deny
+  - action: shell
+    resource: "curl *"
+    effect: deny
+  - action: shell
+    resource: "wget *"
+    effect: deny
