@@ -798,7 +798,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "9b57c29cc7b1bbab86d82d92f608a333a371722d3a163a4a5c6dab7440bdfce4",
+      "sha256": "d3f4552f705c34ee0485e4c24a1534df0f914b0f66f69781c4cf2d6ae7421eea",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -1362,8 +1362,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "dec3827e01977a4ca60423c7762bf65bb9ea205fd2e54a3718f9a5c803c9e1b3",
-      "byteLength": 37238,
+      "sha256": "2c95012b9e3d51f39fe64f346a1f00218748f14a56948ea0ccd7d4d27fa498a6",
+      "byteLength": 42809,
       "tags": [
         "institucional",
         "vision",
@@ -19166,12 +19166,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 372 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 375 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "59bb15240a4c0285e75e73779a03d82c55e4f4f42dbf001428c3b396450e2a71",
+      "sha256": "f568c1ac4414ca5f621cb239cf7e26a30fa02c0355e2efb32683cec77861664a",
       "verified": true
     },
     {
@@ -29302,13 +29302,13 @@
       "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Estado técnico y límites (corte local 2026-12-31)\n\n**Alcance:** verificación local de código/contratos/tests/gates en la rama de trabajo. No se auditó despliegue vivo, DB productiva, secretos reales, proveedores externos ni operación en producción.\n\n| Dimensión | Evidencia observada | Lectura conservadora |\n|---|---|---|\n| Implementación en código | Monorepo Next.js/TS/PG con rutas UI/API, Isabella, MSR/BookPI, foro/comunidad, billing, scripts/tests/docs. `pnpm typecheck` OK. | Alta en código; sin certificar operación |\n| Calidad local | `pnpm test` ejecutado: 2384 pruebas pasan, 0 fallan y 4 omitidas (2388 totales); los módulos nuevos añaden 24 pruebas propias en verde. Gates `env:check`, `security:secrets` e `isabella:drift` OK; `pnpm typecheck` y `pnpm build` OK. Suite Python del gateway: 74/74. | Verde en local; faltan pruebas de integración con servicios reales y smoke post-deploy |\n| Operación/configuración real | Requiere DB real+migraciones aplicadas (incluida `0072`), secretos/proveedores, workers/colas/observabilidad/backups según capacidad. | No verificada end-to-end |\n| Despliegue productivo verificado | Sin evidencia de deploy activo con smoke post-deploy, rollback, monitoreo o SLO verificados en este corte. El gateway nativo no está incluido en `vercel.json`. | No verificado |\n\n**Conclusión honesta:** el código de gateway y memoria queda implementado y probado localmente, pero no se declara “listo para producción” sin aplicar migraciones, configurar los secretos faltantes (M.U.O., tokens internos, gateway) y ejecutar smoke real post-deploy. La estimación porcentual de cortes anteriores queda retirada por no ser verificable.",
+      "text": "## Estado técnico y límites (corte local 2026-12-31)\n\n**Alcance:** resumen documental del repositorio en la rama de trabajo; las cifras de pruebas de cortes anteriores son evidencia histórica y no sustituyen CI del HEAD actual. No se auditó despliegue vivo, DB productiva, secretos reales, proveedores externos ni operación en producción.\n\n**Corte de integración de investigación (2026-12-31; último ciclo inspeccionado en `856b2c4e86486689a5d2d0a815ef4fb3abe3d60a`):** los dos gates nuevos de migración y sus pruebas pasaron. La instalación general de dependencias falló con `ERR_PNPM_IGNORED_BUILDS`, por lo que el resto de pruebas y el build se omitieron en ese ciclo. Quarantine Guard requiere revisión independiente para el cambio del validador. Vercel rechazó el deployment por el límite diario Hobby (`api-deployments-free-per-day`), no por un error de compilación confirmado. El HEAD posterior debe volver a evaluarse; no se declara build ni despliegue productivo satisfactorio.\n\n| Dimensión | Evidencia observada | Lectura conservadora |\n|---|---|---|\n| Implementación en código | Monorepo Next.js/TS/PG con rutas UI/API, Isabella, MSR/BookPI, foro/comunidad, billing, scripts/tests/docs. `pnpm typecheck` OK. | Alta en código; sin certificar operación |\n| Calidad local (evidencia histórica) | Un corte local previo reportó `pnpm test`: 2384 pasan, 0 fallan y 4 omitidas (2388 totales); también se reportaron `pnpm typecheck`, `pnpm build`, gates de entorno/secretos/drift y suite Python 74/74. Estos resultados no corresponden necesariamente al HEAD actual y deben reproducirse en CI/local antes de usarse como release gate. | Evidencia histórica; el CI del HEAD documentado arriba falla y requiere diagnóstico |\n| Operación/configuración real | Requiere DB real+migraciones aplicadas (incluida `0072`), secretos/proveedores, workers/colas/observabilidad/backups según capacidad. | No verificada end-to-end |\n| Despliegue productivo verificado | Sin evidencia de deploy activo con smoke post-deploy, rollback, monitoreo o SLO verificados en este corte. El gateway nativo no está incluido en `vercel.json`. | No verificado |\n\n**Conclusión honesta:** el código de gateway y memoria queda implementado y probado localmente, pero no se declara “listo para producción” sin aplicar migraciones, configurar los secretos faltantes (M.U.O., tokens internos, gateway) y ejecutar smoke real post-deploy. La estimación porcentual de cortes anteriores queda retirada por no ser verificable.",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "04e3943ffbdd0214096afe29216b1d8e2c47d6cb7541034cca712340aacf143e",
+      "sha256": "7a40caf3b02930e4972b5f1f62c7866d73bc69ee93a58681b1bc5069669aac98",
       "verified": true
     },
     {
@@ -29429,6 +29429,21 @@
         "estado"
       ],
       "sha256": "f5a32818d6cfd27186d75ed97e6b7720df79a5db5707e631896991a03cc1013a",
+      "verified": true
+    },
+    {
+      "id": "doc:readme-md:investigacion-cientifica-y-migracion-undermind",
+      "title": "Investigación científica y migración Undermind",
+      "documentTitle": "TAMV ONLINE NETWORK",
+      "path": "README.md",
+      "sectionLevel": 2,
+      "text": "## Investigación científica y migración Undermind\n\nLa investigación se conserva como **fuente documental versionada**, separada de la implementación ejecutable. La carpeta de origen [`investigacion-integral` en Undermind](https://app.undermind.ai/projects/35383148-1cf7-4662-8e78-a2ce27051a53?path=%2Finvestigacion-integral%2F) contiene siete subcarpetas, 20 búsquedas profundas, 260 referencias en la raíz, 200 registros bibliográficos en el corpus de Isabella, 35 referencias temáticas adicionales y un archivo fuente de 158 elementos. Son conteos del snapshot de origen; no equivalen a obras únicas, PDFs migrados ni conocimiento cargado en runtime.\n\n- **Índice de migración curada:** [`docs/research/undermind/investigacion-integral/README.md`](docs/research/undermind/investigacion-integral/README.md).\n- **Mapa de implementación:** [`MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md`](docs/research/undermind/investigacion-integral/MAPA-IMPLEMENTACION-CODIGO-TAMV-2026-12-18.md).\n- **Mapa maestro de evidencia:** [`MAPA-MAESTRO-EVIDENCIA.md`](docs/research/undermind/investigacion-integral/MAPA-MAESTRO-EVIDENCIA.md).\n- **Contrato Undermind–GitHub–Isabella:** [`PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md`](docs/research/undermind/investigacion-integral/PUENTE-UNDERMIND-GITHUB-ISABELLA-2026-12-18.md).\n- **Corpus de Isabella:** [`CORPUS-ISABELLA-200-READINESS.md`](docs/research/undermind/investigacion-integral/CORPUS-ISABELLA-200-READINESS.md); el snapshot de origen registra 0/200 textos completos verificados como ingeridos en runtime. No presentar el catálogo como modelo entrenado.\n- **20 informes de búsqueda profunda:** [directorio de informes](docs/research/undermind/investigacion-integral/deep-searches/).\n- **Referencias bibliográficas:** [`REFERENCES-CATALOG.json`](docs/research/undermind/investigacion-integral/REFERENCES-CATALOG.json), catálogo compacto de 260 registros, y [`REFERENCES-SUPPLEMENTAL-CATALOG.json`](docs/research/undermind/investigacion-integral/REFERENCES-SUPPLEMENTAL-CATALOG.json), con 235 registros adicionales del corpus de Isabella y carpetas temáticas; ninguno contiene PDFs ni abstracts completos.\n- **Presentación integral y hoja de ruta científica:** [`PRESENTACION-INTEGRAL-TAMV.md`](docs/research/undermind/investigacion-integral/PRESENTACION-INTEGRAL-TAMV.md) y [`TAMV-LITERATURE-ROADMAP-V1.md`](docs/research/undermind/investigacion-integral/TAMV-LITERATURE-ROADMAP-V1.md).\n- **Cinco documentos temáticos:** [integración de APIs, Native AI Gateway, arquitectura multiuniverso, evidencia y puente PQC](docs/research/undermind/investigacion-integral/source-documents/).\n- **Archivo fuente de 158 elementos:** [`SOURCE-ARCHIVE-INVENTORY.json`](docs/research/undermind/investigacion-integral/SOURCE-ARCHIVE-INVENTORY.json) conserva metadatos y [`SOURCE-ARCHIVE-EXPORT-MANIFEST.json`](docs/research/undermind/investigacion-integral/SOURCE-ARCHIVE-EXPORT-MANIFEST.json) registra la exportación textual en 17 bundles JSON. Se exportaron 158/158 elementos; 155 se conservaron sin redacción y 3 tuvieron literales de credenciales de ejemplo redactados. No incluye PDF/binarios y la salida normaliza espacios finales; la revisión de licencias sigue pendiente.\n- **Manifiesto y verificación:** [`MIGRATION-MANIFEST.json`](docs/research/undermind/investigacion-integral/MIGRATION-MANIFEST.json); ejecutar `pnpm research:undermind:migration:check` para comprobar rutas, procedencia, hashes y conteos.\n\n**Estado:** exportación textual del archivo fuente de 158/158 elementos en 17 bundles JSON, además de los documentos rectores, 20 informes de búsqueda profunda y 495 registros bibliográficos catalogados (260 raíz + 235 corpus/carpetas temáticas). Tres literales de credenciales de ejemplo fueron redactados; los PDF y demás binarios no se copiaron. La migración del workspace sigue siendo parcial: la deduplicación de obras, los derechos/licencias y la elegibilidad de reutilización requieren revisión. Los bundles preservan el texto que Undermind devolvió con espacios finales normalizados; no son copias binarias byte a byte. La integridad SHA-256 verifica igualdad con el cuerpo de origen capturado, no la veracidad de la investigación ni los derechos de redistribución. No se promueve una propuesta de investigación a funcionalidad implementada sin integración y pruebas propias.\n\n**Flujo de incorporación de nuevas fuentes:** registrar procedencia y hash; normalizar y deduplicar; preservar citas y licencias; revisar privacidad/secretos; clasificar cada afirmación como documentada/especificada/implementada/probada/desplegada; vincular evidencia con módulo, prueba y estado operativo. No sobrescribir la fuente original al unificar corpus.",
+      "tags": [
+        "institucional",
+        "vision",
+        "estado"
+      ],
+      "sha256": "d60921022f8276de6ad48dd2a573d9b409a53afe2c22dd2ea3294f1678f54cee",
       "verified": true
     },
     {

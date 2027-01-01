@@ -287,6 +287,7 @@ test("the public contract uses an explicit allowlist for every GET route", () =>
     "/api/v1/citemesh/internal/maintenance",
     "/api/v1/citemesh/monitoring",
     "/api/v1/citemesh/rooms",
+    "/api/v1/economy",
   ]);
 
   const allGets = getRoutes().sort();

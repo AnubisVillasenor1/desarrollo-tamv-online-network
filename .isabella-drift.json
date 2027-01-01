@@ -4,8 +4,8 @@
   "upstream": "AnubisVillasenor1/ISABELLA-VERSION-TERMINUS-V6",
   "vendoredPath": "services/isabella",
   "upstreamCommit": "0e268a3ad6df2d7225189e5c8cdd826d4a659f01",
-  "fileCount": 1946,
-  "treeHash": "sha256:fbe3c55e6e5600d279d4224585eac72aa2a1756b7ff6b4b590e30fdb2b538eda",
+  "fileCount": 1947,
+  "treeHash": "sha256:7e64f8cc602b8b93ba0807dad1716f655d033188acea26a216260c3e8b28f038",
   "excludes": [
     "node_modules",
     ".git",
@@ -15,6 +15,6 @@
     "__pycache__",
     ".turbo"
   ],
-  "generatedAt": "2026-12-31T03:28:55.070Z",
+  "generatedAt": "2027-01-01T01:52:04.201Z",
   "generatedBy": "scripts/check-isabella-drift.mjs --update"
 }
