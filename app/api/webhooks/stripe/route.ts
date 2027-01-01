@@ -1,5 +1,12 @@
 import { db } from "@/lib/db"
 import { billingWebhookEvents, membershipSubscriptions } from "@/lib/db/schema"
+import {
+  buildStripeRevenueInput,
+  recordRevenueEvent,
+  resolveStripeEconomyLine,
+  type RevenueEntryInput,
+} from "@/lib/economy/ledger"
+import { metric } from "@/lib/observability/metrics"
 import { apiError, apiJson } from "@/lib/http"
 import { verifyStripeSignature } from "@/lib/billing/signature"
 import { invoiceBillingStatus, isEstablishedSubscriptionStatus, shouldApplyBillingEvent, type BillingOrderDomain } from "@/lib/billing/event-order"
@@ -25,6 +32,8 @@ type StripeCheckoutSession = {
   id: string
   status?: string
   payment_status?: string
+  amount_total?: number
+  currency?: string
   metadata?: Record<string, string | undefined>
   customer?: StripeCustomer
   subscription?: StripeCustomer
@@ -41,6 +50,9 @@ type StripeSubscription = {
 type StripeInvoice = {
   id: string
   subscription?: StripeCustomer
+  amount_paid?: number
+  currency?: string
+  metadata?: Record<string, string | undefined>
 }
 
 function stripeId(value: StripeCustomer): string | null {
@@ -181,6 +193,48 @@ function subscriptionStatus(value: string) {
   return supported.has(value) ? value : "incomplete"
 }
 
+/**
+ * Traduce eventos Stripe cobrados a asientos de la economía soberana.
+ *
+ * - Suscripciones: solo `invoice.paid` / `invoice.payment_succeeded` (clave
+ *   estable `invoice:<id>`), para no duplicar con `checkout.session.completed`.
+ * - Pagos únicos: `checkout.session.completed` con `payment_status=paid` y sin
+ *   suscripción (clave `checkout:<id>`).
+ */
+function buildStripeEconomyInput(event: StripeEvent, object: Record<string, unknown>): RevenueEntryInput | null {
+  const occurredAt = new Date((event.created ?? 0) * 1000)
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    const checkout = object as unknown as StripeCheckoutSession
+    if (checkout.payment_status !== "paid" || stripeId(checkout.subscription)) return null
+    if (typeof checkout.id !== "string" || typeof checkout.amount_total !== "number" || !Number.isSafeInteger(checkout.amount_total)) return null
+    const planId = checkout.metadata?.planId ?? null
+    return buildStripeRevenueInput({
+      externalId: `checkout:${checkout.id}`,
+      eventType: event.type,
+      lineId: resolveStripeEconomyLine(checkout.metadata?.economyLineId, planId),
+      amountMinor: BigInt(checkout.amount_total),
+      currency: typeof checkout.currency === "string" ? checkout.currency.toUpperCase() : "USD",
+      occurredAt,
+      planId,
+    })
+  }
+  if (event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") {
+    const invoice = object as unknown as StripeInvoice
+    if (typeof invoice.id !== "string" || typeof invoice.amount_paid !== "number" || !Number.isSafeInteger(invoice.amount_paid)) return null
+    const planId = invoice.metadata?.planId ?? null
+    return buildStripeRevenueInput({
+      externalId: `invoice:${invoice.id}`,
+      eventType: event.type,
+      lineId: resolveStripeEconomyLine(invoice.metadata?.economyLineId, planId),
+      amountMinor: BigInt(invoice.amount_paid),
+      currency: typeof invoice.currency === "string" ? invoice.currency.toUpperCase() : "USD",
+      occurredAt,
+      planId,
+    })
+  }
+  return null
+}
+
 export async function POST(request: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim()
   if (!webhookSecret) return apiError("Webhook billing no configurado.", 503)
@@ -214,7 +268,7 @@ export async function POST(request: Request) {
   const eventCreated = event.created
 
   try {
-    const result = await db.transaction(async (transaction) => {
+    const outcome = await db.transaction(async (transaction) => {
       const inserted = await transaction.insert(billingWebhookEvents).values({
         eventId: event.id,
         eventType: event.type,
@@ -326,7 +380,28 @@ export async function POST(request: Request) {
       return "processed" as const
     })
 
-    return apiJson({ received: true, duplicate: result === "duplicate" })
+    // La economía se registra después de confirmar el cobro: un fallo del libro
+    // o de BookPI no debe revertir la transacción ni forzar reintentos Stripe.
+    if (outcome === "processed") {
+      try {
+        const revenueInput = buildStripeEconomyInput(event, event.data.object as Record<string, unknown>)
+        if (revenueInput) {
+          const recorded = await recordRevenueEvent(revenueInput)
+          if (recorded.recorded && !recorded.bookpi.anchored) {
+            metric("tamv.economy.bookpi_anchor", 1, {
+              product: recorded.entry.lineId,
+              outcome: "unanchored",
+              route: "stripe",
+            })
+          }
+        }
+      } catch {
+        console.error(JSON.stringify({ type: "stripe_economy_ledger", code: "record_failed" }))
+        metric("tamv.economy.ledger_entries", 1, { product: "stripe", outcome: "error", route: "stripe" })
+      }
+    }
+
+    return apiJson({ received: true, duplicate: outcome === "duplicate" })
   } catch (error) {
     console.error("TAMV Stripe webhook transaction failed", {
       eventType: event.type,
