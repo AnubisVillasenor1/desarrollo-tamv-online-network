@@ -18,13 +18,13 @@ test("encyclopedia publishes the dated implementation record through its actual 
   const chapter18 = registry.canonical.find((entry) => entry.number === "18")
 
   assert.equal(chapter18?.file, chapterPath)
-  assert.match(library, /id: "18", title: "Registro de integración y reconciliación",[^
-]*href: "18-registro-de-integracion-y-reconciliacion.md"/)
+  const chapterLink = library.split("\n").find((line) => line.includes('id: "18"') && line.includes('href: "' + chapterPath + '"'))
+  assert.ok(chapterLink, "reader catalog must point chapter 18 to the canonical file")
   assert.match(chapter, /## 18.5 Registro de implementación y CI — 31 de diciembre de 2026/)
   assert.ok(docsIndex.includes(chapterPath + sectionAnchor), "docs index must point to the generated 18.5 anchor")
   assert.ok(encyclopediaIndex.includes(chapterPath + sectionAnchor), "encyclopedia index must point to the generated 18.5 anchor")
-  assert.match(encyclopediaIndex, /components/encyclopedia/encyclopedia-library.tsx/)
-  assert.match(encyclopediaIndex, /app/enciclopedia/[slug]/page.tsx/)
+  assert.ok(encyclopediaIndex.includes("components/encyclopedia/encyclopedia-library.tsx"))
+  assert.ok(encyclopediaIndex.includes("app/enciclopedia/[slug]/page.tsx"))
   assert.doesNotMatch(encyclopediaIndex, /El lector de la enciclopedia obtiene el capítulo desde el registro canónico/)
 
   const historicalRows = chapter.split("### Cambios registrados")[1].split("### Evidencia de CI")[0]
