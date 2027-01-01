@@ -78,10 +78,14 @@ test("los ocho agentes de auditoría son de solo lectura y no pueden leer secret
     assert.ok(rules.some((rule) => rule.action === "*" && rule.resource === "*" && rule.effect === "deny"),
       `${name}: falta la denegación global de permisos`);
     assert.equal(effectivePermission(rules, "read", "README.md"), "allow", `${name}: lectura ordinaria debe permitirse`);
+    assert.equal(effectivePermission(rules, "read", ".env.example"), "allow", `${name}: la plantilla versionada debe ser legible`);
     for (const secretPath of [".env", ".env.local", "service.env.production", "cert.pem", "private.key", "secrets/private.json"]) {
       assert.equal(effectivePermission(rules, "read", secretPath), "deny",
         `${name}: la última regla coincidente debe denegar ${secretPath}`);
     }
+    assert.equal(effectivePermission(rules, "grep", "secrets/private.json"), "deny", `${name}: grep no puede inspeccionar contenido de secretos sin alcance por ruta`);
+    assert.equal(rules.some((rule) => rule.action === "grep" && rule.effect !== "deny"), false,
+      `${name}: grep no debe autorizarse si no puede limitar resultados por ruta`);
     assert.equal(effectivePermission(rules, "shell", "git status --short"), "deny", `${name}: shell debe seguir denegado`);
     assert.equal(effectivePermission(rules, "edit", "src/example.ts"), "deny", `${name}: edición debe seguir denegada`);
     assert.equal(effectivePermission(rules, "edit", ".env.example"), "deny", `${name}: los agentes de lectura no pueden editar plantillas`);
@@ -92,6 +96,11 @@ test("las denegaciones de los perfiles privilegiados prevalecen sobre ask", asyn
   for (const name of ["crown-orchestrator.md", "implementation-engineer.md"]) {
     const { rules } = await loadAgent(name);
     assert.equal(effectivePermission(rules, "external_directory", "/tmp/outside"), "deny", `${name}: directorios externos`);
+    assert.equal(effectivePermission(rules, "read", ".env.example"), "allow", `${name}: la plantilla versionada debe ser legible`);
+    for (const secretPath of [".env", ".env.local", "service.env.production", "cert.pem", "private.key", "secrets/private.json"]) {
+      assert.equal(effectivePermission(rules, "read", secretPath), "deny", `${name}: lectura sensible prohibida para ${secretPath}`);
+    }
+    assert.equal(effectivePermission(rules, "grep", "secrets/private.json"), "deny", `${name}: grep sin alcance por ruta debe denegarse`);
     assert.equal(effectivePermission(rules, "edit", ".env"), "deny", `${name}: .env`);
     assert.equal(effectivePermission(rules, "edit", ".env.local"), "deny", `${name}: .env.local`);
     assert.equal(effectivePermission(rules, "shell", "git push origin main"), "deny", `${name}: git push`);
