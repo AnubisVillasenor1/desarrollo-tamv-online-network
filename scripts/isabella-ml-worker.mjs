@@ -15,6 +15,8 @@ const EXECUTORS = Object.freeze({
   DRIFT_CHECK: { path: "/api/v1/isabella/ml/drift", token: "ISABELLA_ML_REVIEW_TOKEN" },
   INFERENCE: { path: "/api/v1/isabella/ml/predict", token: "ISABELLA_ML_INFERENCE_TOKEN" },
 });
+const MODEL_BOUND_JOB_TYPES = new Set(["EVALUATION", "DRIFT_CHECK", "INFERENCE"]);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function localHost(host) {
   return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
@@ -71,6 +73,23 @@ async function postJson(url, token, body, timeoutMs = 35_000) {
   return parsed;
 }
 
+export function buildExecutorPayload(job) {
+  if (!job || typeof job !== "object" || !job.payload || typeof job.payload !== "object" || Array.isArray(job.payload)) {
+    throw new Error("ML_JOB_PAYLOAD_INVALID");
+  }
+  const payload = { ...job.payload };
+  if (MODEL_BOUND_JOB_TYPES.has(job.job_type)) {
+    if (typeof job.model_id !== "string" || !UUID.test(job.model_id)) {
+      throw new Error("ML_JOB_MODEL_ID_REQUIRED");
+    }
+    if (payload.modelId !== undefined && payload.modelId !== job.model_id) {
+      throw new Error("ML_JOB_MODEL_ID_MISMATCH");
+    }
+    payload.modelId = job.model_id;
+  }
+  return payload;
+}
+
 export async function executeMLJob(job, config, request = postJson) {
   if (!job || typeof job !== "object" || typeof job.id !== "string" || typeof job.lease_token !== "string" ||
       typeof job.lease_owner !== "string" || job.lease_owner !== config.workerId || !job.payload || typeof job.payload !== "object" || Array.isArray(job.payload)) {
@@ -80,7 +99,8 @@ export async function executeMLJob(job, config, request = postJson) {
   if (!executor) throw new Error("ML_JOB_TYPE_UNSUPPORTED");
   const token = config.tokens[executor.token];
   if (!token) throw new Error("ML_EXECUTOR_TOKEN_NOT_CONFIGURED");
-  return request(new URL(executor.path, config.baseUrl).toString(), token, job.payload);
+  const payload = buildExecutorPayload(job);
+  return request(new URL(executor.path, config.baseUrl).toString(), token, payload);
 }
 
 export async function processOneMLJob(config, request = postJson) {

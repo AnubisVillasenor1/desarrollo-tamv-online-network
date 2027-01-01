@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { executeMLJob, executorForJob, processOneMLJob, validateWorkerConfig } from "../scripts/isabella-ml-worker.mjs";
+import { buildExecutorPayload, executeMLJob, executorForJob, processOneMLJob, validateWorkerConfig } from "../scripts/isabella-ml-worker.mjs";
 
 const env = (overrides = {}) => ({
   NODE_ENV: "test",
@@ -13,6 +13,8 @@ const env = (overrides = {}) => ({
   ISABELLA_ML_WORKER_ID: "worker-test-01",
   ...overrides,
 });
+
+const modelId = "3f3a4c3e-6c7b-4c22-9c88-9a4f4a8c6d20";
 
 test("worker config requires separate server-side credentials and HTTPS", () => {
   assert.equal(validateWorkerConfig(env()).workerId, "worker-test-01");
@@ -41,9 +43,39 @@ test("worker dispatches only the claimed payload and uses executor-specific cred
   assert.deepEqual(calls[0].body, { datasetId: "dataset-1" });
 });
 
+test("model-bound jobs receive model_id from the durable queue when payload omits modelId", () => {
+  assert.deepEqual(buildExecutorPayload({ job_type: "EVALUATION", model_id: modelId, payload: { X: [[1]], y: [1] } }), {
+    X: [[1]], y: [1], modelId,
+  });
+  assert.deepEqual(buildExecutorPayload({ job_type: "INFERENCE", model_id: modelId, payload: { X: [[1]] } }), {
+    X: [[1]], modelId,
+  });
+  assert.deepEqual(buildExecutorPayload({ job_type: "TRAIN", model_id: null, payload: { datasetId: "ds-1" } }), {
+    datasetId: "ds-1",
+  });
+});
+
+test("model-bound jobs fail closed when the queue model binding is missing or conflicts with payload", () => {
+  assert.throws(() => buildExecutorPayload({ job_type: "INFERENCE", model_id: null, payload: { X: [[1]], modelId } }), /ML_JOB_MODEL_ID_REQUIRED/);
+  assert.throws(() => buildExecutorPayload({ job_type: "EVALUATION", model_id: modelId, payload: { modelId: "9f3a4c3e-6c7b-4c22-9c88-9a4f4a8c6d20" } }), /ML_JOB_MODEL_ID_MISMATCH/);
+  assert.throws(() => buildExecutorPayload({ job_type: "DRIFT_CHECK", model_id: modelId, payload: null }), /ML_JOB_PAYLOAD_INVALID/);
+});
+
+test("worker dispatches the queue-bound model ID and uses executor-specific credentials", async () => {
+  const config = validateWorkerConfig(env());
+  const calls = [];
+  const request = async (url, token, body) => { calls.push({ url, token, body }); return { accepted: true }; };
+  await executeMLJob({
+    id: "job-2", lease_token: "lease", lease_owner: config.workerId, job_type: "EVALUATION",
+    model_id: modelId, payload: { X: [[1, 2]], y: [1] },
+  }, config, request);
+  assert.equal(calls[0].token, "r".repeat(40));
+  assert.equal(calls[0].body.modelId, modelId);
+});
+
 test("worker completes or safely fails a lease without logging payloads", async () => {
   const config = validateWorkerConfig(env());
-  const job = { id: "job-1", lease_token: "lease-1", lease_owner: config.workerId, job_type: "INFERENCE", payload: { modelId: "m-1" } };
+  const job = { id: "job-1", lease_token: "lease-1", lease_owner: config.workerId, job_type: "INFERENCE", model_id: modelId, payload: { X: [[1]] } };
   const calls = [];
   const request = async (_url, _token, body) => {
     calls.push(body);
@@ -67,12 +99,10 @@ test("worker completes or safely fails a lease without logging payloads", async 
   assert.equal(failedCalls.at(-1).action, "fail");
 });
 
-
 test("worker rejects a lease claimed by a different worker identity", async () => {
   const config = validateWorkerConfig(env());
   await assert.rejects(() => executeMLJob({ id: "job-2", lease_token: "lease-2", lease_owner: "other-worker", job_type: "TRAIN", payload: {} }, config, async () => ({ ok: true })), /ML_JOB_CLAIM_INVALID/);
 });
-
 
 test("queue API separates producer and worker credentials and retains fencing checks", async () => {
   const route = await readFile(new URL("../app/api/v1/isabella/ml/jobs/route.ts", import.meta.url), "utf8");
@@ -81,4 +111,5 @@ test("queue API separates producer and worker credentials and retains fencing ch
   assert.match(route, /FOR UPDATE SKIP LOCKED/);
   assert.match(route, /lease_token=\$3/);
   assert.match(route, /ML_JOB_LEASE_LOST/);
+  assert.match(route, /MODEL_ID_REQUIRED_FOR_JOB_TYPE/);
 });
