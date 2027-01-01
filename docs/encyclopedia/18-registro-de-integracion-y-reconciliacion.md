@@ -40,3 +40,40 @@ Recuperación: los archivos originales están en la etiqueta git `archivo-encicl
 
 - Confirmar que el capítulo 18 es el registro de integración (interpretación de la instrucción de fusión).
 - Aprobar o ajustar los destinos propuestos del capítulo 19.
+
+## 18.5 Registro de implementación y CI — 31 de diciembre de 2026
+
+### Alcance y procedencia
+
+Este registro documenta una intervención técnica sobre el repositorio canónico actual `AnubisVillasenor1/desarrollo-tamv-online-network`. Es un corte histórico de seguimiento, no una declaración de cierre del proyecto ni una prueba de despliegue. Los estados de CI deben volver a consultarse contra el SHA de cada ejecución antes de tomar una decisión de liberación.
+
+### Cambios registrados
+
+| PR | Área | Cambio descrito | Estado de integración |
+|---|---|---|---|
+| [#129](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/129) | BookPI / presentación | Comprobación independiente del digest y sincronización de la presentación ejecutiva generada. | No consta fusionado en este corte. |
+| [#130](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/130) | Worker ML de Isabella | La confirmación de finalización debe indicar `status=COMPLETED` y el mismo `jobId`; se añade una regresión para rechazar una confirmación incongruente. | No consta fusionado en este corte; Quarantine Guard requiere revisión independiente. |
+| [#131](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/131) | CI | Evita superar el límite de tamaño del resumen de GitHub Actions; conserva el informe completo como artefacto mediante una acción fijada por SHA. | No consta fusionado en este corte. |
+| [#132](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/132) | Dependencias / CI | Retira el SDK `mem0ai` no referenciado en el código inspeccionado y su árbol Zod 3 asociado; incluye ajustes de plantilla de entorno, contrato de build y presentación generada. | No consta fusionado en este corte; requiere validación de la punta actual. |
+| [#133](https://github.com/AnubisVillasenor1/desarrollo-tamv-online-network/pull/133) | Contrato de build / documentación | Corrige la aserción obsoleta del contrato de build, sincroniza la presentación y declara `DATABASE_URL_UNPOOLED` en la plantilla de entorno. | No consta fusionado en este corte; puede solaparse con cambios incluidos en #132. |
+
+### Evidencia de CI y límites
+
+En la consulta de seguimiento reportada para el 31 de diciembre se observó una aprobación de la auditoría de dependencias de producción en una ejecución de PR #132, además de resultados satisfactorios reportados para la generación de SBOM y la validación de integración de Undermind/Red Hat. Esto **no** acredita que todas las ejecuciones de la punta actual hayan terminado correctamente: build, typecheck y suites integrales quedaron pendientes de confirmación en el reporte de seguimiento.
+
+- **Quarantine Guard:** puerta de revisión independiente; no debe omitirse ni neutralizarse para conseguir un verde artificial.
+- **Vercel:** se observó un bloqueo por límite de compilaciones. No equivale a un error de compilación ni prueba que el despliegue haya terminado.
+- **Producción:** no hay en este registro una verificación de humo posterior al despliegue ni evidencia de que estos PR se hayan fusionado.
+- **Dependencia Mem0:** la eliminación del SDK se justificó por ausencia de referencias detectadas en el código inspeccionado y por el árbol de dependencia vulnerable observado. Antes de fusionar, revisar imports, carga dinámica, scripts, variables de entorno y cualquier integración REST independiente que pudiera existir.
+- **Presentación generada:** el Markdown y HTML son artefactos derivados; su validez depende de la comparación con el generador y la prueba de sincronización, no de la edición manual aislada.
+
+### Criterios para avanzar
+
+1. Reconsultar los checks asociados al SHA actual de cada PR y resolver los fallos reproducibles.
+2. Ejecutar typecheck, pruebas completas y build de producción sobre el mismo candidato.
+3. Obtener la revisión independiente requerida por Quarantine Guard.
+4. Resolver el solapamiento entre #132 y #133 antes de integrar, conservando una sola fuente canónica para cada corrección.
+5. Aplicar las migraciones solo con el procedimiento de preflight y el entorno autorizados; no se deduce que estos cambios requieran una migración nueva.
+6. Tras la integración, ejecutar smoke tests del deployment y registrar URL, SHA desplegado, fecha, resultado y límites.
+
+**Clasificación de madurez:** documentación y cambios propuestos registrados; algunas comprobaciones parciales observadas; integración, validación integral y producción no demostradas por este documento. Aplica la regla TAMV: `ESPECIFICADO ≠ IMPLEMENTADO ≠ VALIDADO ≠ INTEGRADO ≠ EN PRODUCCIÓN ≠ EXTERNO-VERIFICADO`.
