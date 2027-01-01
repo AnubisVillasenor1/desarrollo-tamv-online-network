@@ -24,7 +24,15 @@ overrides:
   # GHSA-g3hv-75wg-m249 — DoS por amplificación de globparts. Acotado a la línea 10.x
   # que usa braintrust; subir también el minimatch de eslint cambiaría el instrumento
   # con el que se verifica todo lo demás.
-  "minimatch@>=10.0.0 <11.0.10": 11.0.10
+  # GHSA-69rp-mmxg-f33g, GHSA-p9q2-3w37-w9wr, GHSA-x3pc-7mcg-p4r2,
+  # GHSA-49wm-jrhm-7jr8 y GHSA-2mvf-44v5-7m6v: DoS por globparts en minimatch.
+  # 11.0.25 es el primer parche de la linea 11.x y arrastra
+  # @isaacs/nonrecursive-glob-match >=1.1.13 (tambien corregido).
+  "minimatch@>=10.0.0 <11.0.25": 11.0.25
+  # GHSA-p4f5-76q4-ffq7 (critical): RCE en el servidor de desarrollo de vite 7.x.
+  "vite@>=7.0.0 <7.3.8": 7.3.8
+  # GHSA-2xrw-5p2q-h55j (high): agotamiento de recursos en js-yaml 4.x.
+  "js-yaml@>=4.0.0 <4.3.3": 4.3.3
   # GHSA-qm7q-q8h9-jg8q y aviso hermano de SAFE_FOR_TEMPLATES (vía jspdf).
   "dompurify@<3.5.0": 3.5.0
   "lodash@<4.18.1": 4.18.1

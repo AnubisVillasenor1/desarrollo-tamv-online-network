@@ -1802,13 +1802,20 @@ paths:
       operationId: getObservabilityCustomMetrics
       tags: [Observability]
       summary: TAMV native custom metrics snapshot
+      description: >-
+        Snapshot en memoria (contadores, series y percentiles P50/P75/P95/P99) más
+        resumen persistido best-effort en PostgreSQL (tamv_observability_metrics).
+        Los atributos se filtran por allowlist y se sanean.
       responses:
         "200":
-          description: Metric counters/series/recent points
+          description: Metric counters/series/recent points and persisted summary
     post:
       operationId: postObservabilityCustomMetric
       tags: [Observability]
       summary: Emit a TAMV custom metric
+      description: >-
+        Registra una métrica en memoria y la persiste best-effort en PostgreSQL.
+        Nombres y atributos se sanean; atributos fuera de allowlist se descartan.
       requestBody:
         required: true
         content:

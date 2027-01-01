@@ -99,13 +99,78 @@ export function sanitizeMemoryText(value: unknown, maxChars = MAX_STORED_MESSAGE
   return normalized.length > maxChars ? `${normalized.slice(0, maxChars - 1).trimEnd()}…` : normalized;
 }
 
+const DEFAULT_MEM0_HOST = "https://api.mem0.ai";
+
+function normalizeMem0Entry(entry: unknown): Mem0SearchMemory | null {
+  if (!entry || typeof entry !== "object") return null;
+  const record = entry as Record<string, unknown>;
+  const nested = record.data && typeof record.data === "object" ? (record.data as Record<string, unknown>) : null;
+  const memory =
+    typeof record.memory === "string"
+      ? record.memory
+      : typeof nested?.memory === "string"
+        ? nested.memory
+        : typeof record.text === "string"
+          ? record.text
+          : undefined;
+  const score = typeof record.score === "number" && Number.isFinite(record.score) ? record.score : undefined;
+  if (!memory && score === undefined) return null;
+  return {
+    ...(memory ? { memory } : {}),
+    ...(score !== undefined ? { score } : {}),
+  };
+}
+
+async function mem0Request(config: Mem0Config, path: string, body: Record<string, unknown>): Promise<unknown> {
+  const base = (config.host ?? DEFAULT_MEM0_HOST).replace(/\/+$/u, "");
+  const response = await fetch(`${base}${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Token ${config.apiKey}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`mem0_http_${response.status}`);
+  return response.json() as Promise<unknown>;
+}
+
+/**
+ * Cliente HTTP mínimo para la API v3 de Mem0.
+ *
+ * Se evita el SDK `mem0ai` porque fija `zod@^3.24.1`, arrastrando una versión
+ * vulnerable que no puede actualizarse sin romper el propio SDK. Solo se usan
+ * dos endpoints (buscar y añadir), ambos con redacción previa en este módulo.
+ */
 async function defaultClientFactory(config: Mem0Config): Promise<Mem0ClientLike> {
-  const mod = await import("mem0ai");
-  const MemoryClient = (mod as unknown as { default: new (options: { apiKey: string; host?: string }) => unknown }).default;
-  return new MemoryClient({
-    apiKey: config.apiKey,
-    ...(config.host ? { host: config.host } : {}),
-  }) as Mem0ClientLike;
+  return {
+    async search(query, options) {
+      const payload: Record<string, unknown> = {
+        query,
+        output_format: "v1.1",
+        top_k: options.topK ?? MAX_MEMORY_ITEMS,
+        filters: options.filters,
+      };
+      if (options.latestOnly) payload.latest_only = true;
+      const raw = await mem0Request(config, "/v3/memories/search/", payload);
+      const results = Array.isArray(raw)
+        ? raw
+        : raw && typeof raw === "object" && Array.isArray((raw as { results?: unknown }).results)
+          ? ((raw as { results: unknown[] }).results)
+          : [];
+      return results.map(normalizeMem0Entry).filter((entry): entry is Mem0SearchMemory => entry !== null);
+    },
+    async add(messages, options) {
+      const payload: Record<string, unknown> = { messages };
+      if (options.userId) payload.user_id = options.userId;
+      if (options.metadata) payload.metadata = options.metadata;
+      if (typeof options.infer === "boolean") payload.infer = options.infer;
+      await mem0Request(config, "/v3/memories/add/", payload);
+      return { status: "ok" };
+    },
+  };
 }
 
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<{ ok: true; value: T } | { ok: false; timedOut: boolean }> {

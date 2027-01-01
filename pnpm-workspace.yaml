@@ -6,11 +6,13 @@ minimumReleaseAgeExclude:
 
 overrides:
   "cross-spawn@<7.1.0": 7.1.2
-  # GHSA-rfgr-cjwv-66j6 — ReDoS en semver. El árbol solo resuelve la línea 6.x
+  # GHSA-rfgr-cjwv-66j6: ReDoS en semver. El arbol solo resuelve la linea 6.x
   # (6.3.1); 6.3.2 es el parche publicado para ese major.
   "semver@>=6.0.0 <6.3.2": 6.3.2
-  # GHSA-f763-mv98-7rv9 — inyección SQL en mysql2 <=3.24.6 (dependencia transitiva).
+  # GHSA-f763-mv98-7rv9 (high): inyeccion SQL en mysql2 <= 3.24.6. 3.25.0 es el parche.
   "mysql2@<=3.24.6": 3.25.0
+  # GHSA-7589-6fvf-x4pw (high): ReDoS en Effect <= 3.22.0. 3.22.1 es el parche.
+  "effect@<=3.22.0": 3.22.1
 
 allowBuilds:
   better-sqlite3: false
