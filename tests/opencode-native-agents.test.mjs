@@ -18,36 +18,100 @@ const expected = [
   "reviewer.md",
   "security-auditor.md",
 ];
+const readonly = expected.filter((name) => !["crown-orchestrator.md", "implementation-engineer.md"].includes(name));
+
+function unquote(value) {
+  const trimmed = value.trim();
+  return trimmed.startsWith('"') && trimmed.endsWith('"') ? trimmed.slice(1, -1) : trimmed;
+}
+
+async function loadAgent(name) {
+  const source = await readFile(path.join(agentsDir, name), "utf8");
+  assert.ok(source.startsWith("---\n"), `${name}: falta frontmatter`);
+  const end = source.indexOf("\n---\n", 4);
+  assert.ok(end > 0, `${name}: frontmatter sin cierre`);
+  assert.match(source, /## Contrato de salida/);
+
+  const lines = source.slice(4, end).split("\n");
+  const rules = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const actionMatch = /^\s*-\s+action:\s*(.+)$/.exec(lines[i]);
+    if (!actionMatch) continue;
+    const resourceMatch = /^\s+resource:\s*(.+)$/.exec(lines[i + 1] ?? "");
+    const effectMatch = /^\s+effect:\s*(allow|ask|deny)\s*$/.exec(lines[i + 2] ?? "");
+    assert.ok(resourceMatch && effectMatch, `${name}: regla de permisos mal formada en la línea ${i + 1}`);
+    rules.push({ action: unquote(actionMatch[1]), resource: unquote(resourceMatch[1]), effect: effectMatch[1] });
+    i += 2;
+  }
+  return { source, rules };
+}
+
+function globMatches(pattern, value) {
+  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+  return new RegExp(`^${escaped}$`).test(value);
+}
+
+// OpenCode applies the last matching rule. Model that precedence instead of
+// asserting that a deny happens to exist somewhere in the frontmatter.
+function effectivePermission(rules, action, resource) {
+  let effect = null;
+  for (const rule of rules) {
+    if ((rule.action === "*" || rule.action === action) && globMatches(rule.resource, resource)) {
+      effect = rule.effect;
+    }
+  }
+  return effect;
+}
 
 test("los diez perfiles nativos TAMV existen", async () => {
   const names = (await readdir(agentsDir)).filter((name) => name.endsWith(".md")).sort();
   for (const name of expected) assert.ok(names.includes(name), `falta ${name}`);
 });
 
-test("cada perfil contiene frontmatter y contrato de salida", async () => {
-  for (const name of expected) {
-    const source = await readFile(path.join(agentsDir, name), "utf8");
-    assert.ok(source.startsWith("---\n"), `${name}: falta frontmatter`);
-    assert.ok(source.includes("\n---\n"), `${name}: frontmatter sin cierre`);
-    assert.match(source, /## Contrato de salida/);
-  }
+test("cada perfil contiene frontmatter estructurado y contrato de salida", async () => {
+  for (const name of expected) await loadAgent(name);
 });
 
-test("los ocho agentes de auditoría son de solo lectura", async () => {
-  const readonly = expected.filter((name) => !["crown-orchestrator.md", "implementation-engineer.md"].includes(name));
+test("los ocho agentes de auditoría son de solo lectura y no pueden leer secretos", async () => {
   for (const name of readonly) {
-    const source = await readFile(path.join(agentsDir, name), "utf8");
-    assert.match(source, /action: "\*"\s+resource: "\*"\s+effect: deny/);
-    assert.match(source, /action: read\s+resource: "\*"\s+effect: allow/);
-    assert.doesNotMatch(source, /action: shell\s+resource: "\*"\s+effect: allow/);
-    assert.doesNotMatch(source, /action: edit\s+resource: "\*"\s+effect: allow/);
+    const { rules } = await loadAgent(name);
+    assert.ok(rules.some((rule) => rule.action === "*" && rule.resource === "*" && rule.effect === "deny"),
+      `${name}: falta la denegación global de permisos`);
+    assert.equal(effectivePermission(rules, "read", "README.md"), "allow", `${name}: lectura ordinaria debe permitirse`);
+    for (const secretPath of [".env", ".env.local", "service.env.production", "cert.pem", "private.key", "secrets/private.json"]) {
+      assert.equal(effectivePermission(rules, "read", secretPath), "deny",
+        `${name}: la última regla coincidente debe denegar ${secretPath}`);
+    }
+    assert.equal(effectivePermission(rules, "shell", "git status --short"), "deny", `${name}: shell debe seguir denegado`);
+    assert.equal(effectivePermission(rules, "edit", "src/example.ts"), "deny", `${name}: edición debe seguir denegada`);
+    assert.equal(effectivePermission(rules, "edit", ".env.example"), "deny", `${name}: los agentes de lectura no pueden editar plantillas`);
   }
 });
 
-test("el orquestador limita la delegación y el predeterminado del repo se conserva", async () => {
-  const orchestrator = await readFile(path.join(agentsDir, "crown-orchestrator.md"), "utf8");
+test("las denegaciones de los perfiles privilegiados prevalecen sobre ask", async () => {
+  for (const name of ["crown-orchestrator.md", "implementation-engineer.md"]) {
+    const { rules } = await loadAgent(name);
+    assert.equal(effectivePermission(rules, "external_directory", "/tmp/outside"), "deny", `${name}: directorios externos`);
+    assert.equal(effectivePermission(rules, "edit", ".env"), "deny", `${name}: .env`);
+    assert.equal(effectivePermission(rules, "edit", ".env.local"), "deny", `${name}: .env.local`);
+    assert.equal(effectivePermission(rules, "shell", "git push origin main"), "deny", `${name}: git push`);
+    assert.equal(effectivePermission(rules, "shell", "sudo apt install package"), "deny", `${name}: sudo`);
+    assert.equal(effectivePermission(rules, "shell", "rm -rf data"), "deny", `${name}: rm`);
+    assert.equal(effectivePermission(rules, "shell", "curl https://example.invalid"), "deny", `${name}: curl`);
+    assert.equal(effectivePermission(rules, "shell", "wget https://example.invalid"), "deny", `${name}: wget`);
+    assert.equal(effectivePermission(rules, "edit", ".env.example"), "ask",
+      `${name}: solo las plantillas versionadas pueden editarse con aprobación`);
+  }
+});
+
+test("el orquestador limita la delegación y se conserva el agente predeterminado", async () => {
+  const { rules: orchestrator } = await loadAgent("crown-orchestrator.md");
+  assert.equal(effectivePermission(orchestrator, "subagent", "unlisted-agent"), "deny",
+    "el orquestador debe denegar subagentes no incluidos en la allowlist");
+  assert.equal(effectivePermission(orchestrator, "subagent", "implementation-engineer"), "allow",
+    "el implementador debe seguir estando autorizado");
+  assert.equal(effectivePermission(orchestrator, "subagent", "reviewer"), "allow",
+    "el revisor debe seguir estando autorizado");
   const config = await readFile(path.join(root, "opencode.jsonc"), "utf8");
-  assert.match(orchestrator, /resource: "\*"\s+effect: deny\s+- action: subagent/);
-  assert.match(orchestrator, /resource: "implementation-engineer"\s+effect: allow/);
   assert.match(config, /"default_agent":\s*"tamv-plan"/);
 });
