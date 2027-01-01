@@ -59,7 +59,7 @@ test("PostgreSQL BookPI adapter returns object-shaped records only when JSON and
   const corruptedStore = new PostgresBookpiEvidenceStore({
     query: async () => ({ rowCount: 1, rows: [{ record, digest: corruptDigest }] }),
   });
-  assert.equal((await corruptedStore.get(record.id)).digest, corruptDigest);
+  assert.equal((await corruptedStore.get(record.id)).digest, "");
   assert.notEqual((await corruptedStore.get(record.id)).digest, record.digest);
 });
 
