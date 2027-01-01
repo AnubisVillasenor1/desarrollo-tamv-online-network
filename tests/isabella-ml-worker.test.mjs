@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { buildExecutorPayload, executeMLJob, executorForJob, processOneMLJob, validateWorkerConfig } from "../scripts/isabella-ml-worker.mjs";
+import { buildExecutorPayload, executeMLJob, executorForJob, processOneMLJob, runWorker, validateWorkerConfig } from "../scripts/isabella-ml-worker.mjs";
 
 const env = (overrides = {}) => ({
   NODE_ENV: "test",
