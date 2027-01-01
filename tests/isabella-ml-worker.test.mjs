@@ -80,7 +80,7 @@ test("worker completes or safely fails a lease without logging payloads", async 
   const request = async (_url, _token, body) => {
     calls.push(body);
     if (body.action === "claim") return { job };
-    if (body.action === "complete") return { status: "COMPLETED" };
+    if (body.action === "complete") return { status: "COMPLETED", jobId: job.id };
     return {};
   };
   const completed = await processOneMLJob(config, request);
@@ -112,4 +112,57 @@ test("queue API separates producer and worker credentials and retains fencing ch
   assert.match(route, /lease_token=\$3/);
   assert.match(route, /ML_JOB_LEASE_LOST/);
   assert.match(route, /MODEL_ID_REQUIRED_FOR_JOB_TYPE/);
+});
+
+test("worker never sends fail when executor succeeded but completion acknowledgement is uncertain", async () => {
+  const config = validateWorkerConfig(env());
+  const job = { id: "job-1", lease_token: "lease-1", lease_owner: config.workerId, job_type: "INFERENCE", payload: { modelId: "m-1" } };
+  const actions = [];
+  const request = async (_url, _token, body) => {
+    actions.push(body.action);
+    if (body.action === "claim") return { job };
+    if (body.action === "complete") throw new Error("network timeout");
+    if (body.action === "fail") throw new Error("unexpected fail mutation");
+    return { result: "ok" };
+  };
+  await assert.rejects(() => processOneMLJob(config, request), /ML_JOB_COMPLETION_UNCONFIRMED/);
+  assert.deepEqual(actions, ["claim", undefined, "complete"]);
+  assert.equal(actions.includes("fail"), false);
+});
+
+test("worker retries transient queue errors with sanitized logs and exits on abort", async () => {
+  const controller = new AbortController();
+  const logs = [];
+  const waits = [];
+  let calls = 0;
+  const request = async () => {
+    calls += 1;
+    throw new Error("socket timeout secret-token-never-log");
+  };
+  const result = await runWorker(env(), {
+    signal: controller.signal,
+    request,
+    write: (line) => logs.push(line),
+    sleepFn: async (ms) => { waits.push(ms); controller.abort(); },
+  });
+  assert.deepEqual(result, { state: "stopped" });
+  assert.equal(calls, 1);
+  assert.equal(waits.length, 1);
+  assert.match(logs[0], /"state":"retrying"/);
+  assert.equal(logs.join("\\n").includes("secret-token-never-log"), false);
+});
+
+test("worker treats a mismatched completion acknowledgement as unconfirmed without sending fail", async () => {
+  const config = validateWorkerConfig(env());
+  const job = { id: "job-3", lease_token: "lease-3", lease_owner: config.workerId, job_type: "INFERENCE", payload: { modelId: "m-3" } };
+  const actions = [];
+  const request = async (_url, _token, body) => {
+    actions.push(body.action ?? "execute");
+    if (body.action === "claim") return { job };
+    if (body.action === "complete") return { status: "COMPLETED", jobId: "different-job" };
+    if (body.action === "fail") throw new Error("must not mutate failed after uncertain completion");
+    return { output: "ok" };
+  };
+  await assert.rejects(() => processOneMLJob(config, request), /ML_JOB_COMPLETION_UNCONFIRMED/);
+  assert.deepEqual(actions, ["claim", "execute", "complete"]);
 });
