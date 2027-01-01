@@ -10,6 +10,11 @@ This index organizes repository sources. Documentation describes contracts, deci
 4. **Dated audits:** point-in-time records, not current state unless independently rechecked.
 5. **Roadmaps, research, community proposals:** intent, not implementation or ratified policy unless approval and evidence are recorded.
 
+## Encyclopedia and implementation evidence
+
+- [TAMV Knowledge Encyclopedia](encyclopedia/README.md): canonical chapter registry, provenance and maturity labels.
+- [Implementation and CI record — 2026-12-31](encyclopedia/18-registro-de-integracion-y-reconciliacion.md#185-registro-de-implementacion-y-ci--31-de-diciembre-de-2026): dated record of PR #129–#133, CI gates, remaining review and release criteria.
+
 ## Community and research integrity
 
 - [Community entry point](community/README.md): participation pathways, current limits, and maintainer checklist.
