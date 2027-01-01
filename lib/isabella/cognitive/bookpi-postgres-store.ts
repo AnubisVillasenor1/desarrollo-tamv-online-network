@@ -8,6 +8,7 @@ import type { BookpiEvidenceRecord, BookpiEvidenceStore } from "./bookpi-evidenc
  */
 export class PostgresBookpiEvidenceStore implements BookpiEvidenceStore {
   private readonly pool: Pool;
+
   constructor(pool: Pool) {
     this.pool = pool;
   }

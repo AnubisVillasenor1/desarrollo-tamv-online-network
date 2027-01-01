@@ -35,4 +35,3 @@ Fuentes: docs/security/release-readiness.md
 - Sin verificar: El repositorio no contiene evidencia versionada suficiente para afirmar una certificación externa vigente de WEF, OSF, ISNI, ROR, Zenodo, DOAJ o revisión por pares.
 
 > Generado desde artefactos del repositorio. No es una certificación, no valida producción y no sustituye la verificación en un entorno vivo.
-

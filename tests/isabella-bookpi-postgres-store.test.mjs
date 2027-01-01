@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { BookpiEvidenceRegistry, computeBookpiEvidenceDigest } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
 import { PostgresBookpiEvidenceStore } from "../lib/isabella/cognitive/bookpi-postgres-store.ts";
 import { BookpiEvidenceRegistry, computeBookpiEvidenceDigest } from "../lib/isabella/cognitive/bookpi-evidence-registry.ts";
 
@@ -54,6 +55,31 @@ test("PostgreSQL BookPI adapter returns object-shaped records only when JSON and
     query: async () => ({ rowCount: 1, rows: [{ record: "not-json-object", digest: record.digest }] }),
   });
   assert.equal(await malformedStore.get(record.id), null);
+
+  const corruptDigest = "f".repeat(64);
+  const corruptedStore = new PostgresBookpiEvidenceStore({
+    query: async () => ({ rowCount: 1, rows: [{ record, digest: corruptDigest }] }),
+  });
+  assert.equal((await corruptedStore.get(record.id)).digest, corruptDigest);
+  assert.notEqual((await corruptedStore.get(record.id)).digest, record.digest);
+});
+
+test("PostgreSQL BookPI adapter fails closed when the independent digest is missing", async () => {
+  const store = new PostgresBookpiEvidenceStore({
+    query: async () => ({ rowCount: 1, rows: [{ record }] }),
+  });
+  assert.equal((await store.get(record.id)).digest, "");
+});
+
+test("BookPI registry rejects a row whose persisted digest differs from its canonical record", async () => {
+  const store = new PostgresBookpiEvidenceStore({
+    query: async () => ({ rowCount: 1, rows: [{ record, digest: "f".repeat(64) }] }),
+  });
+  const registry = new BookpiEvidenceRegistry(store);
+  assert.deepEqual(await registry.resolve(record.id), {
+    ok: false,
+    code: "EVIDENCE_DIGEST_MISMATCH",
+  });
 });
 
 test("PostgreSQL BookPI adapter rejects a mismatched independent digest even for a canonically valid record", async () => {
