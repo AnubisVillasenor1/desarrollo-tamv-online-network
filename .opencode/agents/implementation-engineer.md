@@ -21,6 +21,9 @@ permissions:
   - action: edit
     resource: "*.env.*"
     effect: deny
+  - action: edit
+    resource: "*.env.example"
+    effect: ask
   - action: shell
     resource: "git push *"
     effect: deny
