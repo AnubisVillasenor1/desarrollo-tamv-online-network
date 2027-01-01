@@ -798,7 +798,7 @@
     },
     {
       "path": "docs/presentation/tamv-executive-brief.md",
-      "sha256": "d3f4552f705c34ee0485e4c24a1534df0f914b0f66f69781c4cf2d6ae7421eea",
+      "sha256": "4a598da6d5f56ea671f97fdbde037f49834e2fb70d00a83c701385d5586c6aad",
       "byteLength": 1891,
       "tags": [
         "presentacion",
@@ -1362,8 +1362,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "2c95012b9e3d51f39fe64f346a1f00218748f14a56948ea0ccd7d4d27fa498a6",
-      "byteLength": 42809,
+      "sha256": "92e33dfcc9081cc40e9b36f8fb725e072d9121c214ef3ad72a25110469e87559",
+      "byteLength": 42924,
       "tags": [
         "institucional",
         "vision",
@@ -19166,12 +19166,12 @@
       "documentTitle": "TAMV Online Network — informe ejecutivo verificable",
       "path": "docs/presentation/tamv-executive-brief.md",
       "sectionLevel": 2,
-      "text": "## Evidencia 2\n\n- 375 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
+      "text": "## Evidencia 2\n\n- 376 archivos de prueba automatizados en el repositorio.\n- Versión declarada del paquete: 1.0.0, con Node 24.x.\n- El resultado remoto de GitHub Actions del commit candidato se mantiene pendiente de verificación en el proveedor.\n\nFuentes: tests/, package.json, docs/production/readiness-scorecard.md",
       "tags": [
         "presentacion",
         "consejo"
       ],
-      "sha256": "f568c1ac4414ca5f621cb239cf7e26a30fa02c0355e2efb32683cec77861664a",
+      "sha256": "6c027c56768b75427689c3be23aa55e0cc1811d6f06a53a8807158ffc6e8617c",
       "verified": true
     },
     {
@@ -29497,13 +29497,13 @@
       "documentTitle": "TAMV ONLINE NETWORK",
       "path": "README.md",
       "sectionLevel": 2,
-      "text": "## Navegación rápida\n\n- [Comunidad y foro](docs/community/foro-tamv.md)\n- [Contribución](CONTRIBUTING.md)\n- [Política de seguridad](SECURITY.md)\n- [Licencias y atribución](LICENSES.md)\n- [Documentación canónica](#documentación-canónica)\n- [Enciclopedia nativa del conocimiento](docs/encyclopedia/README.md)\n- [Estado técnico y límites](#estado-técnico-y-límites-corte-local-2026-12-31)",
+      "text": "## Navegación rápida\n\n- [Comunidad y foro](docs/community/foro-tamv.md)\n- [Contribución](CONTRIBUTING.md)\n- [Política de seguridad](SECURITY.md)\n- [Licencias y atribución](LICENSES.md)\n- [Documentación canónica](#documentación-canónica)\n- [Enciclopedia nativa del conocimiento](docs/encyclopedia/README.md)\n- [TAMV OpenCode Native Agents Ω 1.0 + Isabella Omega-3](docs/architecture/tamv-opencode-native-agents-omega3.md)\n- [Estado técnico y límites](#estado-técnico-y-límites-corte-local-2026-12-31)",
       "tags": [
         "institucional",
         "vision",
         "estado"
       ],
-      "sha256": "73061ff992ad862146374d6d2fe9f2066282c83b963df163db6a5cec74a06daf",
+      "sha256": "5a95bc1a3d8393ffe4409a6f5b8513473870e782e2ecacba29bf8e79006400b7",
       "verified": true
     },
     {
