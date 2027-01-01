@@ -208,6 +208,8 @@ jobs:
         run: python -m pytest isabella-foundation-core/tests -q
       - name: Run Isabella Native ML reference core tests
         run: python -m pytest isabella-native-ml -q
+      - name: Run Isabella Omega-3 reference-core tests
+        run: python -m unittest discover -s tools/isabella-omega3 -p 'test_*.py' -v
 
   msr-node:
     name: MSR node 0.3 Python tests (keys, BFT, HTTP transport)
