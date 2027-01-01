@@ -15,9 +15,6 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
-  - action: external_directory
-    resource: "*"
-    effect: deny
   - action: edit
     resource: "*.env"
     effect: deny
@@ -39,7 +36,6 @@ permissions:
   - action: shell
     resource: "wget *"
     effect: deny
-
 ---
 
 # implementation-engineer
