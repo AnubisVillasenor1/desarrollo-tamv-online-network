@@ -596,9 +596,10 @@
     },
     {
       "group": "admin",
-      "routeCount": 2,
+      "routeCount": 3,
       "routes": [
         "/api/admin/ai-usage",
+        "/api/admin/db-migrations",
         "/api/admin/marketplace/products/[id]/review"
       ]
     },
@@ -893,6 +894,13 @@
         "/api/v1/community/modules",
         "/api/v1/community/nexus",
         "/api/v1/community/status"
+      ]
+    },
+    {
+      "group": "v1/economy",
+      "routeCount": 1,
+      "routes": [
+        "/api/v1/economy"
       ]
     },
     {
