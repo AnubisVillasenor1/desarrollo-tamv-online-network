@@ -30,9 +30,7 @@ permissions:
   - action: read
     resource: "secrets/*"
     effect: deny
-  - action: read
-    resource: "*.env.example"
-    effect: allow
+
   - action: subagent
     resource: "*"
     effect: deny
