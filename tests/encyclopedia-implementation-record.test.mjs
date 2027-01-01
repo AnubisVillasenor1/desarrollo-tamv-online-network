@@ -34,16 +34,16 @@ test("encyclopedia publishes the dated implementation record through its actual 
 
   const historicalRows = chapter.split("### Cambios registrados")[1].split("### Evidencia de CI")[0]
   const historicalStatus = new Map([
-    [129, //No consta fusionado en el corte histórico del 31 de diciembre de 2026\./g/],
-    [130, //No consta fusionado en el corte histórico del 31 de diciembre de 2026; Quarantine Guard/g/],
-    [131, //No consta fusionado en el corte histórico del 31 de diciembre de 2026\./g/],
-    [132, //No consta fusionado en el corte histórico del 31 de diciembre de 2026; requiere validación/g/],
-    [133, //No consta fusionado en el corte histórico del 31 de diciembre de 2026; puede solaparse/g/],
+    [129, "No consta fusionado en el corte histórico del 31 de diciembre de 2026."],
+    [130, "No consta fusionado en el corte histórico del 31 de diciembre de 2026; Quarantine Guard"],
+    [131, "No consta fusionado en el corte histórico del 31 de diciembre de 2026."],
+    [132, "No consta fusionado en el corte histórico del 31 de diciembre de 2026; requiere validación"],
+    [133, "No consta fusionado en el corte histórico del 31 de diciembre de 2026; puede solaparse"],
   ])
   for (const [pr, status] of historicalStatus) {
     const row = historicalRows.split("\n").find((line) => line.includes("/pull/" + pr + ")"))
     assert.ok(row, `missing historical row for PR #${pr}`)
-    assert.match(row, status, `incorrect 31-Dec cutoff status for PR #${pr}`)
+    assert.ok(row.includes(status), `incorrect 31-Dec cutoff status for PR #${pr}`)
   }
 
   const integrationUpdate = chapter.split("### Actualización de integración — 1 de enero de 2027")[1]
