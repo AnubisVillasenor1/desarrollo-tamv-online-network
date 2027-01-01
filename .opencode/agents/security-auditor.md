@@ -16,6 +16,9 @@ permissions:
     resource: "*.env.*"
     effect: deny
   - action: read
+    resource: "*.env.example"
+    effect: allow
+  - action: read
     resource: "*.pem"
     effect: deny
   - action: read
@@ -27,9 +30,7 @@ permissions:
   - action: glob
     resource: "*"
     effect: allow
-  - action: grep
-    resource: "*"
-    effect: ask
+
 ---
 
 # security-auditor
