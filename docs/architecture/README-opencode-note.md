@@ -1,1 +1,0 @@
-Este archivo sirve como nota de integración de TAMV OpenCode Native Agents Ω 1.0. El índice canónico se actualiza en la misma solicitud de cambio.
