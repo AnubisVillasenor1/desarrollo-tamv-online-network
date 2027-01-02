@@ -108,3 +108,13 @@ test("la UI del marketplace consume el catálogo completo con filtros accesibles
   const css = await readFile(path.join(root, "components/marketplace-catalog.module.css"), "utf8");
   for (const color of ["#0B0D11", "#38B7A6", "#D6A54A"]) assert.ok(css.includes(color), color);
 });
+
+test("el Marketplace muestra Isabella Cero una sola vez como API parcial", () => {
+  const matches = entries.filter((entry) => entry.id === "api:isabella-cero");
+  assert.equal(matches.length, 1);
+  const [entry] = matches;
+  assert.equal(entry.category, "apis");
+  assert.deepEqual(entry.details, ["/api/isabella-cero"]);
+  assert.equal(entry.status, "parcial");
+  assert.equal(entry.evidencePath, "app/api/isabella-cero");
+});
