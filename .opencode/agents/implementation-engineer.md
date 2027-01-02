@@ -30,6 +30,12 @@ permissions:
   - action: read
     resource: "secrets/*"
     effect: deny
+  - action: read
+    resource: "*/secrets/*"
+    effect: deny
+  - action: read
+    resource: "**/secrets/**"
+    effect: deny
 
   - action: subagent
     resource: "*"
@@ -60,6 +66,27 @@ permissions:
     effect: deny
   - action: shell
     resource: "wget *"
+    effect: deny
+  - action: grep
+    resource: "*.env"
+    effect: deny
+  - action: grep
+    resource: "*.env.*"
+    effect: deny
+  - action: grep
+    resource: "*.pem"
+    effect: deny
+  - action: grep
+    resource: "*.key"
+    effect: deny
+  - action: grep
+    resource: "secrets/*"
+    effect: deny
+  - action: grep
+    resource: "*/secrets/*"
+    effect: deny
+  - action: grep
+    resource: "**/secrets/**"
     effect: deny
 ---
 
