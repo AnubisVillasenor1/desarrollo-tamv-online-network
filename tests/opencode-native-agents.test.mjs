@@ -100,7 +100,9 @@ test("los ocho agentes de auditoría son de solo lectura y no pueden leer secret
       assert.equal(effectivePermission(rules, "read", secretPath), "deny",
         `${name}: la última regla coincidente debe denegar ${secretPath}`);
     }
-    for (const secretPath of ["secrets/private.json", "config/secrets/private.json", "config/runtime/secrets/private.json"]) {\n      assert.equal(effectivePermission(rules, "grep", secretPath), "deny", `${name}: grep no puede inspeccionar contenido sensible (${secretPath})`);\n    }
+    for (const secretPath of ["secrets/private.json", "config/secrets/private.json", "config/runtime/secrets/private.json"]) {
+      assert.equal(effectivePermission(rules, "grep", secretPath), "deny", `${name}: grep no puede inspeccionar contenido sensible (${secretPath})`);
+    }
     assert.equal(rules.some((rule) => rule.action === "grep" && rule.effect !== "deny"), false,
       `${name}: grep no debe autorizarse si no puede limitar resultados por ruta`);
     assert.equal(effectivePermission(rules, "shell", "git status --short"), "deny", `${name}: shell debe seguir denegado`);
@@ -117,7 +119,9 @@ test("las denegaciones de los perfiles privilegiados prevalecen sobre ask", asyn
     for (const secretPath of [".env", ".env.local", "service.env.production", "cert.pem", "private.key", "secrets/private.json", "config/secrets/private.json", "config/runtime/secrets/private.json"]) {
       assert.equal(effectivePermission(rules, "read", secretPath), "deny", `${name}: lectura sensible prohibida para ${secretPath}`);
     }
-    for (const secretPath of ["secrets/private.json", "config/secrets/private.json", "config/runtime/secrets/private.json"]) {\n      assert.equal(effectivePermission(rules, "grep", secretPath), "deny", `${name}: grep sin alcance por ruta debe denegarse (${secretPath})`);\n    }
+    for (const secretPath of ["secrets/private.json", "config/secrets/private.json", "config/runtime/secrets/private.json"]) {
+      assert.equal(effectivePermission(rules, "grep", secretPath), "deny", `${name}: grep sin alcance por ruta debe denegarse (${secretPath})`);
+    }
     assert.equal(effectivePermission(rules, "edit", ".env"), "deny", `${name}: .env`);
     assert.equal(effectivePermission(rules, "edit", ".env.local"), "deny", `${name}: .env.local`);
     assert.equal(effectivePermission(rules, "shell", "git push origin main"), "deny", `${name}: git push`);
@@ -140,7 +144,8 @@ test("la política global también bloquea lecturas y búsquedas de secretos ani
     assert.equal(effectivePermission(rules, "grep", secretPath), "deny", `la política global debe denegar grep: ${secretPath}`);
   }
 });
-\ntest("el orquestador limita la delegación y se conserva el agente predeterminado", async () => {
+
+test("el orquestador limita la delegación y se conserva el agente predeterminado", async () => {
   const { rules: orchestrator } = await loadAgent("crown-orchestrator.md");
   assert.equal(effectivePermission(orchestrator, "subagent", "unlisted-agent"), "deny",
     "el orquestador debe denegar subagentes no incluidos en la allowlist");
