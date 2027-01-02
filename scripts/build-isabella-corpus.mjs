@@ -591,51 +591,7 @@ function main() {
   if (check) {
     const current = existsSync(target) ? readFileSync(target, "utf8") : "";
     if (current !== serialized) {
-      let detail = { reason: "byte-for-byte mismatch" };
-      try {
-        const stored = JSON.parse(current);
-        const storedManifest = Array.isArray(stored.sourceManifest) ? stored.sourceManifest : [];
-        const expectedManifest = corpus.sourceManifest;
-        const storedManifestByPath = new Map(storedManifest.map((entry) => [entry.path, entry]));
-        const expectedManifestByPath = new Map(expectedManifest.map((entry) => [entry.path, entry]));
-        const manifestPaths = [...new Set([...storedManifestByPath.keys(), ...expectedManifestByPath.keys()])];
-        const changedSources = manifestPaths.filter((sourcePath) =>
-          JSON.stringify(storedManifestByPath.get(sourcePath) ?? null) !==
-          JSON.stringify(expectedManifestByPath.get(sourcePath) ?? null)
-        );
-        const storedDocuments = Array.isArray(stored.documents) ? stored.documents : [];
-        const storedDocumentsById = new Map(storedDocuments.map((document) => [document.id, document]));
-        const expectedDocumentsById = new Map(corpus.documents.map((document) => [document.id, document]));
-        const documentIds = [...new Set([...storedDocumentsById.keys(), ...expectedDocumentsById.keys()])];
-        const changedDocuments = documentIds.filter((id) =>
-          JSON.stringify(storedDocumentsById.get(id) ?? null) !==
-          JSON.stringify(expectedDocumentsById.get(id) ?? null)
-        );
-        const changedPaths = [...new Set(changedDocuments.map((id) =>
-          storedDocumentsById.get(id)?.path ?? expectedDocumentsById.get(id)?.path ?? "(unknown)"
-        ))];
-        detail = {
-          reason: "byte-for-byte mismatch",
-          storedDocumentCount: storedDocuments.length,
-          expectedDocumentCount: corpus.documents.length,
-          storedSourceCount: storedManifest.length,
-          expectedSourceCount: expectedManifest.length,
-          manifestOrderMatches: storedManifest.map((entry) => entry.path).join("\n") === expectedManifest.map((entry) => entry.path).join("\n"),
-          documentOrderMatches: storedDocuments.map((document) => document.id).join("\n") === corpus.documents.map((document) => document.id).join("\n"),
-          changedSources: changedSources.slice(0, 30),
-          changedDocumentCount: changedDocuments.length,
-          changedDocumentPaths: changedPaths.slice(0, 30),
-          missingDocumentIds: documentIds.filter((id) => storedDocumentsById.has(id) && !expectedDocumentsById.has(id)).slice(0, 15),
-          absentDocumentIds: documentIds.filter((id) => !storedDocumentsById.has(id) && expectedDocumentsById.has(id)).slice(0, 15),
-        };
-      } catch (error) {
-        detail = {
-          reason: "unable to inspect committed corpus",
-          error: error instanceof Error ? error.message : "invalid JSON",
-        };
-      }
       process.stderr.write("El corpus está desactualizado. Ejecuta: pnpm isabella:corpus\n");
-      process.stderr.write(JSON.stringify(detail, null, 2) + "\n");
       process.exitCode = 1;
       return;
     }
