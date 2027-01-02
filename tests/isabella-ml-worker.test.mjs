@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { buildExecutorPayload, executeMLJob, executorForJob, processOneMLJob, validateWorkerConfig } from "../scripts/isabella-ml-worker.mjs";
+import { buildExecutorPayload, executeMLJob, executorForJob, processOneMLJob, runWorker, validateWorkerConfig } from "../scripts/isabella-ml-worker.mjs";
 
 const env = (overrides = {}) => ({
   NODE_ENV: "test",
@@ -116,7 +116,8 @@ test("queue API separates producer and worker credentials and retains fencing ch
 
 test("worker never sends fail when executor succeeded but completion acknowledgement is uncertain", async () => {
   const config = validateWorkerConfig(env());
-  const job = { id: "job-1", lease_token: "lease-1", lease_owner: config.workerId, job_type: "INFERENCE", payload: { modelId: "m-1" } };
+  const modelId = "11111111-1111-4111-8111-111111111111";
+  const job = { id: "job-1", lease_token: "lease-1", lease_owner: config.workerId, job_type: "INFERENCE", model_id: modelId, payload: { modelId } };
   const actions = [];
   const request = async (_url, _token, body) => {
     actions.push(body.action);
@@ -154,7 +155,8 @@ test("worker retries transient queue errors with sanitized logs and exits on abo
 
 test("worker treats a mismatched completion acknowledgement as unconfirmed without sending fail", async () => {
   const config = validateWorkerConfig(env());
-  const job = { id: "job-3", lease_token: "lease-3", lease_owner: config.workerId, job_type: "INFERENCE", payload: { modelId: "m-3" } };
+  const modelId = "33333333-3333-4333-8333-333333333333";
+  const job = { id: "job-3", lease_token: "lease-3", lease_owner: config.workerId, job_type: "INFERENCE", model_id: modelId, payload: { modelId } };
   const actions = [];
   const request = async (_url, _token, body) => {
     actions.push(body.action ?? "execute");

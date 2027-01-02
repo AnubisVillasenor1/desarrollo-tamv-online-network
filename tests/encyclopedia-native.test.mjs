@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve, relative } from "node:path";
 import test from "node:test";
+import { canonicalChapters, chapterSlugs } from "../lib/encyclopedia/chapter-data.ts";
 
 const root = process.cwd();
 const encyclopediaRoot = resolve(root, "docs/encyclopedia");
@@ -118,29 +119,50 @@ test("entrypoint links to the native knowledge encyclopedia", () => {
 });
 
 
-test("deployed encyclopedia reader whitelists and resolves every canonical chapter", () => {
+test("deployed reader, library, constellation and sitemap are wired to the canonical registry", () => {
   const route = readFileSync(resolve(root, "app/enciclopedia/[slug]/page.tsx"), "utf8");
   const library = readFileSync(resolve(root, "components/encyclopedia/encyclopedia-library.tsx"), "utf8");
+  const constellation = readFileSync(resolve(root, "components/encyclopedia/chapter-constellation.tsx"), "utf8");
   const index = readFileSync(resolve(encyclopediaRoot, "README.md"), "utf8");
   const sitemap = readFileSync(resolve(root, "app/sitemap.ts"), "utf8");
+  const registry = readJson("docs/encyclopedia/evidence/chapter-registry.json");
+
+  assert.equal(canonicalChapters.length, 25);
+  assert.equal(canonicalChapters.length, registry.canonicalCount);
+  assert.deepEqual(
+    canonicalChapters.map(({ id, file, title }) => ({ number: id, file, title })),
+    registry.canonical.map(({ number, file, title }) => ({ number, file, title })),
+  );
+  assert.deepEqual(
+    chapterSlugs,
+    Object.fromEntries(canonicalChapters.map(({ id, slug }) => [id, slug])),
+  );
+  assert.equal(new Set(canonicalChapters.map(({ slug }) => slug)).size, canonicalChapters.length);
+  assert.equal(new Set(canonicalChapters.map(({ file }) => file)).size, canonicalChapters.length);
+
+  assert.match(route, /canonicalChapters as chapters/);
   assert.match(route, /generateStaticParams/);
-  assert.match(route, /join\(process\.cwd\(\), "docs", "encyclopedia", chapter\.file\)/);
+  assert.match(route, /join\\(process\\.cwd\\(\\), "docs", "encyclopedia", chapter\\.file\\)/);
+  assert.doesNotMatch(route, /const chapters: Chapter\\[\\] = \\[/);
   assert.doesNotMatch(route, /dangerouslySetInnerHTML/);
-  for (let number = 0; number <= 24; number++) {
-    const id = String(number).padStart(2, "0");
-    const filenameMatch = index.match(new RegExp("\\[" + id + "\\.[^\\]]*\\]\\(([^)]+\\.md)\\)"));
-    assert.ok(filenameMatch, "chapter " + id + " must exist in the canonical index");
-    const filename = filenameMatch[1].split("/").pop();
-    assert.ok(existsSync(resolve(encyclopediaRoot, filename)), "chapter " + id + " source must exist: " + filename);
-    assert.ok(library.includes('id: "' + id + '"'), "chapter " + id + " must appear in the searchable library");
-    assert.ok(route.includes('id: "' + id + '"'), "chapter " + id + " must be whitelisted for the deployed reader");
+
+  assert.match(library, /canonicalChapters, chapterSlugs/);
+  assert.match(library, /canonicalChapters\\.map/);
+  assert.doesNotMatch(library, /export const chapters: Chapter\\[\\] = \\[/);
+  assert.match(constellation, /chapters\\.length/);
+  assert.match(constellation, /groups\\.length/);
+  assert.doesNotMatch(constellation, /21 CHAPTERS|Twenty-one chapters|los 21 capítulos/);
+
+  assert.match(sitemap, /canonicalChapters/);
+  assert.match(sitemap, /canonicalChapters\\.map/);
+  assert.doesNotMatch(sitemap, /^\\s*"\\/enciclopedia\\/\\d{2}-/m);
+
+  for (const chapter of canonicalChapters) {
+    assert.ok(existsSync(resolve(encyclopediaRoot, chapter.file)), "chapter source must exist: " + chapter.file);
+    assert.ok(index.includes("(" + chapter.file + ")"), "canonical index must link chapter " + chapter.id);
   }
-  const slugs = [...route.matchAll(/slug: "([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(slugs.length, 25, "all 25 canonical chapters must be registered");
-  for (const slug of slugs) assert.ok(sitemap.includes('"/enciclopedia/' + slug + '"'), "chapter " + slug + " must be listed in the public sitemap");
 });
-
-
+ 
 test("multi-universe chapter exposes scientific foundations, implementation stages, and epistemic limits", () => {
   const chapter = readFileSync(resolve(encyclopediaRoot, "16-arquitectura-multiuniverso-conocimiento-abierto.md"), "utf8");
   assert.match(chapter, /FAIR/);

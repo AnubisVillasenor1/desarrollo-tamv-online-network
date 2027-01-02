@@ -57,7 +57,7 @@ export function ChapterConstellation({ locale }: { locale: Locale }) {
     <div className="chapter-constellation__head">
       <div>
         <p className="eyebrow"><Orbit size={15} aria-hidden="true" /> {english ? "CHAPTER CONSTELLATION" : "CONSTELACIÓN DE CAPÍTULOS"}</p>
-        <h3>{english ? "Twenty-one chapters, four orbits." : "Veintiún capítulos, cuatro órbitas."}</h3>
+        <h3>{english ? `${chapters.length} chapters, ${groups.length} orbits.` : `${chapters.length} capítulos, ${groups.length} órbitas.`}</h3>
         <p>{english ? "Each orbit is a thematic collection. Select a node to read its scope, or open it directly in the online reader." : "Cada órbita es una colección temática. Selecciona un nodo para leer su alcance o ábrelo directamente en el lector en línea."}</p>
       </div>
       <div className="chapter-constellation__legend" aria-label={english ? "Thematic collections" : "Colecciones temáticas"}>
@@ -69,7 +69,7 @@ export function ChapterConstellation({ locale }: { locale: Locale }) {
     </div>
 
     <div className="chapter-constellation__body">
-      <svg className="chapter-constellation__map" viewBox="0 0 760 600" role="img" aria-label={english ? "Orbital map of the 21 encyclopedia chapters grouped in four thematic collections" : "Mapa orbital de los 21 capítulos de la enciclopedia agrupados en cuatro colecciones temáticas"}>
+      <svg className="chapter-constellation__map" viewBox="0 0 760 600" role="img" aria-label={english ? `Orbital map of the ${chapters.length} encyclopedia chapters grouped in ${groups.length} thematic collections` : `Mapa orbital de los ${chapters.length} capítulos de la enciclopedia agrupados en ${groups.length} colecciones temáticas`}>
         <defs>
           <radialGradient id="chapter-constellation-core" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#0c6a5f" stopOpacity="0.9" />
@@ -92,7 +92,7 @@ export function ChapterConstellation({ locale }: { locale: Locale }) {
         <circle cx={CENTER.x} cy={CENTER.y} r="46" fill="url(#chapter-constellation-core)" />
         <circle cx={CENTER.x} cy={CENTER.y} r="46" fill="none" stroke="#0c6a5f" strokeOpacity="0.55" strokeWidth="1.4" />
         <text x={CENTER.x} y={CENTER.y - 4} textAnchor="middle" className="chapter-constellation__core-title">TAMV</text>
-        <text x={CENTER.x} y={CENTER.y + 14} textAnchor="middle" className="chapter-constellation__core-sub">{english ? "21 CHAPTERS" : "21 CAPÍTULOS"}</text>
+        <text x={CENTER.x} y={CENTER.y + 14} textAnchor="middle" className="chapter-constellation__core-sub">{english ? `${chapters.length} CHAPTERS` : `${chapters.length} CAPÍTULOS`}</text>
         {PLACED.map((chapter) => {
           const isActive = chapter.id === activeId
           return <a

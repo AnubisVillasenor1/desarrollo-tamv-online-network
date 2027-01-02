@@ -63,3 +63,12 @@ test("analyze detecta claves duplicadas en la plantilla", () => {
   });
   assert.deepEqual(report.duplicates, ["FOO"]);
 });
+
+test("las variables opcionales de Vercel se publican sin valores", () => {
+  const lines = readFileSync(join(root, ".env.example"), "utf8").split(/\r?\n/);
+  for (const key of ["VERCEL_TOKEN", "VERCEL_PROJECT_ID", "VERCEL_PROJECT", "VERCEL_TEAM_ID"]) {
+    const assignments = lines.filter((line) => new RegExp(`^\\s*(?:export\\s+)?${key}\\s*=`).test(line));
+    assert.equal(assignments.length, 1, `${key} debe tener una sola asignación activa`);
+    assert.ok(/^\s*$/.test(assignments[0].slice(assignments[0].indexOf("=") + 1)), `${key} debe quedar vacía`);
+  }
+});
