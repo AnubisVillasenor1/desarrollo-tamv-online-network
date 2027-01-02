@@ -101,7 +101,7 @@ test("los ocho agentes de auditoría son de solo lectura y no pueden leer secret
         `${name}: la última regla coincidente debe denegar ${secretPath}`);
     }
     assert.equal(effectivePermission(rules, "grep", "API_KEY"), "deny", `${name}: grep no puede extraer líneas de archivos no visibles por ruta`);
-    assert.equal(effectivePermission(rules, "grep", "PRIVATE_TOKEN"), "deny", `${name}: grep debe quedar denegado por capacidad, no por patrón de ruta`
+    assert.equal(effectivePermission(rules, "grep", "PRIVATE_TOKEN"), "deny", `${name}: grep debe quedar denegado por capacidad, no por patrón de ruta`);
     assert.equal(rules.some((rule) => rule.action === "grep" && rule.effect !== "deny"), false,
       `${name}: grep no debe autorizarse si no puede limitar resultados por ruta`);
     assert.equal(effectivePermission(rules, "shell", "git status --short"), "deny", `${name}: shell debe seguir denegado`);
@@ -119,7 +119,7 @@ test("las denegaciones de los perfiles privilegiados prevalecen sobre ask", asyn
       assert.equal(effectivePermission(rules, "read", secretPath), "deny", `${name}: lectura sensible prohibida para ${secretPath}`);
     }
     assert.equal(effectivePermission(rules, "grep", "API_KEY"), "deny", `${name}: grep no puede extraer contenido fuera de las denegaciones de read`);
-    assert.equal(effectivePermission(rules, "grep", "PRIVATE_TOKEN"), "deny", `${name}: grep debe quedar denegado por capacidad`
+    assert.equal(effectivePermission(rules, "grep", "PRIVATE_TOKEN"), "deny", `${name}: grep debe quedar denegado por capacidad`);
     assert.equal(effectivePermission(rules, "edit", ".env"), "deny", `${name}: .env`);
     assert.equal(effectivePermission(rules, "edit", ".env.local"), "deny", `${name}: .env.local`);
     assert.equal(effectivePermission(rules, "shell", "git push origin main"), "deny", `${name}: git push`);
