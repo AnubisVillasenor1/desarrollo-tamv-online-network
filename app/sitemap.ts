@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { getSiteOrigin } from "@/lib/seo"
+import { canonicalChapters } from "@/lib/encyclopedia/chapter-data"
 
 const origin = getSiteOrigin()
 const publicPaths = [
@@ -25,31 +26,6 @@ const publicPaths = [
   "/fuentes",
   "/enciclopedia",
   "/multiverso",
-  "/enciclopedia/00-prefacio-metodologia",
-  "/enciclopedia/01-taxonomia-del-ecosistema",
-  "/enciclopedia/02-federaciones-y-modelos-historicos",
-  "/enciclopedia/03-proyectos-y-subproyectos",
-  "/enciclopedia/04-modulos-tecnicos",
-  "/enciclopedia/05-gobernanza-identidad-seguridad",
-  "/enciclopedia/06-ciencia-abierta-evidencia",
-  "/enciclopedia/07-librerias-estandares-plataformas",
-  "/enciclopedia/08-registro-bibliografico",
-  "/enciclopedia/09-matriz-trazabilidad",
-  "/enciclopedia/10-guia-consulta-glosario",
-  "/enciclopedia/11-inventario-mantenimiento",
-  "/enciclopedia/12-taxonomias-alternativas",
-  "/enciclopedia/13-investigacion-consolidacion",
-  "/enciclopedia/14-exodo-brutal",
-  "/enciclopedia/15-reconciliacion-versiones-respaldo",
-  "/enciclopedia/16-arquitectura-multiuniverso-conocimiento-abierto",
-  "/enciclopedia/17-hcu-perfiles-reproducibilidad",
-  "/enciclopedia/18-registro-integracion",
-  "/enciclopedia/19-secciones-pendientes",
-  "/enciclopedia/20-anexos-no-canonicos",
-  "/enciclopedia/21-federacion-fuentes-externas-y-contratos",
-  "/enciclopedia/22-fusion-repos-externos-lovable-y-registro",
-  "/enciclopedia/23-korima-codex-y-corpus-institucional",
-  "/enciclopedia/24-gobernanza-integral-ia-dominios-i-vi",
   "/gobernanza",
   "/soberania-digital",
   "/utamv",
@@ -74,7 +50,8 @@ const publicPaths = [
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return publicPaths.map((path) => {
+  const paths = [...publicPaths, ...canonicalChapters.map((chapter) => `/enciclopedia/${chapter.slug}`)]
+  return paths.map((path) => {
     const url = new URL(path, origin).toString()
     return {
       url,
