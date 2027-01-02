@@ -13,7 +13,7 @@ This index organizes repository sources. Documentation describes contracts, deci
 ## Encyclopedia and implementation evidence
 
 - [TAMV Knowledge Encyclopedia](encyclopedia/README.md): canonical chapter registry, provenance and maturity labels.
-- [Implementation and CI record — 2026-12-31](encyclopedia/18-registro-de-integracion-y-reconciliacion.md#185-registro-de-implementacion-y-ci--31-de-diciembre-de-2026): dated record of PR #129–#133, CI gates, remaining review and release criteria.
+- [Implementation and CI record — 2026-12-31](encyclopedia/18-registro-de-integracion-y-reconciliacion.md#185-registro-de-implementación-y-ci--31-de-diciembre-de-2026): dated record of PR #129–#133, CI gates, remaining review and release criteria.
 
 ## Community and research integrity
 
@@ -90,3 +90,10 @@ This index organizes repository sources. Documentation describes contracts, deci
 - `.mcp.json` and `.cursor/mcp.json` are equivalent configuration for different consumers.
 - `examples/standard-declaration.json` and `public/standards/example-declaration.json` are editable source and published copy; tests should detect drift.
 - Historical audits preserve different states and must not be collapsed by deleting dates.
+
+## Auditoría de integraciones y trazabilidad Undermind
+
+- [Auditoría de integraciones TAMV — 29 de diciembre de 2026](operations/INTEGRATION-AUDIT-2026-12-29.md): corte histórico con evidencias y brechas.
+- [TAMV Native AI Gateway — investigación a requisitos de implementación](research/undermind/PRODUCTION-AI-GATEWAY-IMPLEMENTATION.md): arquitectura objetivo, contratos y gates.
+- [Mapa de investigación a implementación — 29 de diciembre de 2026](research/undermind/RESEARCH-TO-IMPLEMENTATION-MAP-2026-12-29.md): trazabilidad de fuentes hacia componentes y pruebas.
+- [Vercel, Gateway, GitHub and GitBook assessment — 29 December 2026](integrations/vercel-gateway-gitbook-2026-12-29.md): informe histórico separado del estado actual.
