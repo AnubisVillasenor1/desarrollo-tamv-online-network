@@ -9,10 +9,31 @@ permissions:
   - action: read
     resource: "*"
     effect: allow
-  - action: glob
-    resource: "*"
+  - action: read
+    resource: "*.env"
+    effect: deny
+  - action: read
+    resource: "*.env.*"
+    effect: deny
+  - action: read
+    resource: "*.env.example"
     effect: allow
-  - action: grep
+  - action: read
+    resource: "*.pem"
+    effect: deny
+  - action: read
+    resource: "*.key"
+    effect: deny
+  - action: read
+    resource: "secrets/*"
+    effect: deny
+  - action: read
+    resource: "*/secrets/*"
+    effect: deny
+  - action: read
+    resource: "**/secrets/**"
+    effect: deny
+  - action: glob
     resource: "*"
     effect: allow
 ---
