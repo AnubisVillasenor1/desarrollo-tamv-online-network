@@ -120,6 +120,8 @@ test("las denegaciones de los perfiles privilegiados prevalecen sobre ask", asyn
     }
     assert.equal(effectivePermission(rules, "grep", "API_KEY"), "deny", `${name}: grep no puede extraer contenido fuera de las denegaciones de read`);
     assert.equal(effectivePermission(rules, "grep", "PRIVATE_TOKEN"), "deny", `${name}: grep debe quedar denegado por capacidad`);
+    assert.equal(rules.some((rule) => rule.action === "grep" && rule.effect !== "deny"), false,
+      `${name}: no debe existir ningún permiso grep menos restrictivo que deny`);
     assert.equal(effectivePermission(rules, "edit", ".env"), "deny", `${name}: .env`);
     assert.equal(effectivePermission(rules, "edit", ".env.local"), "deny", `${name}: .env.local`);
     assert.equal(effectivePermission(rules, "shell", "git push origin main"), "deny", `${name}: git push`);
@@ -142,6 +144,8 @@ test("la política global también bloquea lecturas y búsquedas de secretos ani
   }
   assert.equal(effectivePermission(rules, "grep", "API_KEY"), "deny", "grep global debe denegarse porque no autoriza por ruta");
   assert.equal(effectivePermission(rules, "grep", "PRIVATE_TOKEN"), "deny", "grep global no debe exponer coincidencias privadas");
+  assert.equal(rules.some((rule) => rule.action === "grep" && rule.effect !== "deny"), false,
+    "la política global no debe contener una autorización grep que anule el deny final");
 });
 
 test("el orquestador limita la delegación y se conserva el agente predeterminado", async () => {
