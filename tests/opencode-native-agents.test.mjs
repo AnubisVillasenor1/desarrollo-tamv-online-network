@@ -158,10 +158,6 @@ async function loadProjectConfig() {
   return config;
 }
 
-async function loadProjectPermissions() {
-  return (await loadProjectConfig()).permissions;
-}
-
 function globMatches(pattern, value) {
   const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
   return new RegExp(`^${escaped}$`).test(value);
