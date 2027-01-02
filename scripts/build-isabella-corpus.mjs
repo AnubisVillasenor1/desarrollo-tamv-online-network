@@ -620,8 +620,8 @@ function main() {
           expectedDocumentCount: corpus.documents.length,
           storedSourceCount: storedManifest.length,
           expectedSourceCount: expectedManifest.length,
-          manifestOrderMatches: storedManifest.map((entry) => entry.path).join("\\n") === expectedManifest.map((entry) => entry.path).join("\\n"),
-          documentOrderMatches: storedDocuments.map((document) => document.id).join("\\n") === corpus.documents.map((document) => document.id).join("\\n"),
+          manifestOrderMatches: storedManifest.map((entry) => entry.path).join("\n") === expectedManifest.map((entry) => entry.path).join("\n"),
+          documentOrderMatches: storedDocuments.map((document) => document.id).join("\n") === corpus.documents.map((document) => document.id).join("\n"),
           changedSources: changedSources.slice(0, 30),
           changedDocumentCount: changedDocuments.length,
           changedDocumentPaths: changedPaths.slice(0, 30),
@@ -634,8 +634,8 @@ function main() {
           error: error instanceof Error ? error.message : "invalid JSON",
         };
       }
-      process.stderr.write("El corpus está desactualizado. Ejecuta: pnpm isabella:corpus\\n");
-      process.stderr.write(JSON.stringify(detail, null, 2) + "\\n");
+      process.stderr.write("El corpus está desactualizado. Ejecuta: pnpm isabella:corpus\n");
+      process.stderr.write(JSON.stringify(detail, null, 2) + "\n");
       process.exitCode = 1;
       return;
     }
