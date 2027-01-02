@@ -77,3 +77,8 @@ Do not treat paper counts, repository catalog entries, hashes, model-generated s
 - Confirm author identities, affiliations, co-author contributions and consent.
 - Confirm the current target venue's article type, instructions, and declarations before submission.
 - Do not rewrite source manuscripts automatically based on a citation-audit heuristic; triage findings and resolve them against the original bibliography and publisher requirements.
+
+## Investigación Undermind: mapa a implementación
+
+- [Matriz de 20 búsquedas y gates de ingeniería](./undermind/RESEARCH-TO-IMPLEMENTATION-MAP-2026-12-29.md)
+- [Gateway soberano de IA: arquitectura y criterios de aceptación](./undermind/PRODUCTION-AI-GATEWAY-IMPLEMENTATION.md)
