@@ -59,15 +59,15 @@ Este registro documenta una intervención técnica sobre el repositorio canónic
 
 ### Evidencia de CI y límites
 
-En la consulta de seguimiento reportada para el 31 de diciembre se observó una aprobación de la auditoría de dependencias de producción en una ejecución de PR #132, además de resultados satisfactorios reportados para la generación de SBOM y la validación de integración de Undermind/Red Hat. Esto **no** acredita que todas las ejecuciones de la punta actual hayan terminado correctamente: build, typecheck y suites integrales quedaron pendientes de confirmación en el reporte de seguimiento.
+Al corte histórico del 31 de diciembre de 2026 se observó una aprobación de la auditoría de dependencias de producción en una ejecución de PR #132, además de resultados satisfactorios reportados para la generación de SBOM y la validación de integración de Undermind/Red Hat. Ese corte **no** acreditaba que todas las ejecuciones de entonces hubieran terminado correctamente: build, typecheck y suites integrales quedaron pendientes de confirmación en el reporte de seguimiento.
 
 - **Quarantine Guard:** puerta de revisión independiente; no debe omitirse ni neutralizarse para conseguir un verde artificial.
 - **Vercel:** se observó un bloqueo por límite de compilaciones. No equivale a un error de compilación ni prueba que el despliegue haya terminado.
-- **Producción:** no hay en este registro una verificación de humo posterior al despliegue ni evidencia de que estos PR se hayan fusionado.
-- **Dependencia Mem0:** la eliminación del SDK se justificó por ausencia de referencias detectadas en el código inspeccionado y por el árbol de dependencia vulnerable observado. Antes de fusionar, revisar imports, carga dinámica, scripts, variables de entorno y cualquier integración REST independiente que pudiera existir.
+- **Producción (corte histórico del 31 de diciembre de 2026):** en ese corte este registro no acreditaba un smoke test posterior al despliegue ni confirmación de fusión de estos PR. La actualización fechada el 1 de enero que sigue confirma las fusiones en `main`, pero no aporta por sí misma verificación productiva.
+- **Dependencia Mem0 (pendiente en el corte histórico):** la eliminación del SDK se justificó por ausencia de referencias detectadas en el código inspeccionado y por el árbol de dependencia vulnerable observado. Antes de la fusión, el plan era revisar imports, carga dinámica, scripts, variables de entorno y cualquier integración REST independiente que pudiera existir; esta anotación histórica no afirma que esa revisión siga pendiente.
 - **Presentación generada:** el Markdown y HTML son artefactos derivados; su validez depende de la comparación con el generador y la prueba de sincronización, no de la edición manual aislada.
 
-### Criterios para avanzar
+### Criterios para avanzar al corte histórico del 31 de diciembre de 2026
 
 1. Reconsultar los checks asociados al SHA actual de cada PR y resolver los fallos reproducibles.
 2. Ejecutar typecheck, pruebas completas y build de producción sobre el mismo candidato.
@@ -76,7 +76,7 @@ En la consulta de seguimiento reportada para el 31 de diciembre se observó una 
 5. Aplicar las migraciones solo con el procedimiento de preflight y el entorno autorizados; no se deduce que estos cambios requieran una migración nueva.
 6. Tras la integración, ejecutar smoke tests del deployment y registrar URL, SHA desplegado, fecha, resultado y límites.
 
-**Clasificación de madurez:** documentación y cambios propuestos registrados; algunas comprobaciones parciales observadas; integración, validación integral y producción no demostradas por este documento. Aplica la regla TAMV: `ESPECIFICADO ≠ IMPLEMENTADO ≠ VALIDADO ≠ INTEGRADO ≠ EN PRODUCCIÓN ≠ EXTERNO-VERIFICADO`.
+**Clasificación de madurez del corte histórico del 31 de diciembre:** había documentación y cambios propuestos registrados, algunas comprobaciones parciales y no se había demostrado la integración ni la producción en ese corte. La actualización siguiente confirma la integración posterior de los cinco PR en `main`, pero sigue sin demostrar validación productiva. Aplica la regla TAMV: `ESPECIFICADO ≠ IMPLEMENTADO ≠ VALIDADO ≠ INTEGRADO ≠ EN PRODUCCIÓN ≠ EXTERNO-VERIFICADO`.
 
 ### Actualización de integración — 1 de enero de 2027
 
