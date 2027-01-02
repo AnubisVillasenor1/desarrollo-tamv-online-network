@@ -46,21 +46,120 @@ async function loadAgent(name) {
   return { source, rules };
 }
 
-function parsePermissions(source) {
-  const rules = [];
-  const matcher = /\{\s*"action":\s*"([^"]+)"\s*,\s*"resource":\s*"([^"]+)"\s*,\s*"effect":\s*"(allow|ask|deny)"\s*\}/g;
-  for (const match of source.matchAll(matcher)) {
-    rules.push({ action: match[1], resource: match[2], effect: match[3] });
+function stripJsonComments(source) {
+  let output = "";
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < source.length; i += 1) {
+    const current = source[i];
+    const next = source[i + 1];
+
+    if (inString) {
+      output += current;
+      if (escaped) escaped = false;
+      else if (current === "\\") escaped = true;
+      else if (current === '"') inString = false;
+      continue;
+    }
+
+    if (current === '"') {
+      inString = true;
+      output += current;
+      continue;
+    }
+
+    if (current === "/" && next === "/") {
+      output += "  ";
+      i += 2;
+      while (i < source.length && source[i] !== "\n" && source[i] !== "\r") {
+        output += " ";
+        i += 1;
+      }
+      if (i < source.length) {
+        output += source[i];
+        if (source[i] === "\r" && source[i + 1] === "\n") {
+          output += "\n";
+          i += 1;
+        }
+      }
+      continue;
+    }
+
+    if (current === "/" && next === "*") {
+      output += "  ";
+      i += 2;
+      let closed = false;
+      while (i < source.length) {
+        if (source[i] === "*" && source[i + 1] === "/") {
+          output += "  ";
+          i += 1;
+          closed = true;
+          break;
+        }
+        output += source[i] === "\n" || source[i] === "\r" ? source[i] : " ";
+        i += 1;
+      }
+      if (!closed) throw new SyntaxError("JSONC contiene un comentario de bloque sin cerrar");
+      continue;
+    }
+
+    output += current;
   }
-  return rules;
+
+  if (inString) throw new SyntaxError("JSONC contiene una cadena sin cerrar");
+  return output;
+}
+
+function removeTrailingCommas(source) {
+  let output = "";
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < source.length; i += 1) {
+    const current = source[i];
+
+    if (inString) {
+      output += current;
+      if (escaped) escaped = false;
+      else if (current === "\\") escaped = true;
+      else if (current === '"') inString = false;
+      continue;
+    }
+
+    if (current === '"') {
+      inString = true;
+      output += current;
+      continue;
+    }
+
+    if (current === ",") {
+      let next = i + 1;
+      while (next < source.length && /\s/u.test(source[next])) next += 1;
+      if (source[next] === "]" || source[next] === "}") continue;
+    }
+
+    output += current;
+  }
+
+  return output;
+}
+
+function parseJsonc(source) {
+  return JSON.parse(removeTrailingCommas(stripJsonComments(source)));
+}
+
+async function loadProjectConfig() {
+  const source = await readFile(path.join(root, "opencode.jsonc"), "utf8");
+  const config = parseJsonc(source);
+  assert.ok(config && typeof config === "object" && !Array.isArray(config), "opencode.jsonc debe contener un objeto");
+  assert.ok(Array.isArray(config.permissions), "opencode.jsonc debe definir permissions");
+  assert.ok(config.agents && typeof config.agents === "object", "opencode.jsonc debe definir agents");
+  return config;
 }
 
 async function loadProjectPermissions() {
-  const config = await readFile(path.join(root, "opencode.jsonc"), "utf8");
-  const start = config.indexOf('"permissions": [');
-  const end = config.indexOf('],\n  "policies":', start);
-  assert.ok(start >= 0 && end > start, "opencode.jsonc: no se pudo aislar el arreglo permissions");
-  return parsePermissions(config.slice(start, end));
+  return (await loadProjectConfig()).permissions;
 }
 
 function globMatches(pattern, value) {
@@ -135,17 +234,64 @@ test("las denegaciones de los perfiles privilegiados prevalecen sobre ask", asyn
 });
 
 
-test("la política global también bloquea lecturas y búsquedas de secretos anidados", async () => {
-  const rules = await loadProjectPermissions();
+test("el parser JSONC ignora comentarios y comas finales sin alterar cadenas", () => {
+  const parsed = parseJsonc(`{
+    // Esta regla comentada no debe activar grep.
+    "url": "https://example.invalid/a//b",
+    /* Tampoco debe leerse este objeto como una regla activa:
+       { "action": "grep", "resource": "*", "effect": "allow" }
+    */
+    "permissions": [
+      { "effect": "deny", "resource": "*", "action": "grep" },
+    ],
+  }`);
+  assert.equal(parsed.url, "https://example.invalid/a//b");
+  assert.deepEqual(parsed.permissions, [{ effect: "deny", resource: "*", action: "grep" }]);
+});
+
+test("la política global bloquea secretos anidados y grep sin depender de regex sobre JSONC", async () => {
+  const config = await loadProjectConfig();
+  const rules = config.permissions;
   assert.equal(effectivePermission(rules, "read", "README.md"), "allow");
   assert.equal(effectivePermission(rules, "read", ".env.example"), "allow");
   for (const secretPath of [".env", ".env.local", "server.env.production", "cert.pem", "private.key", "secrets/private.json", "config/secrets/private.json", "config/runtime/secrets/private.json"]) {
     assert.equal(effectivePermission(rules, "read", secretPath), "deny", `la política global debe denegar lectura: ${secretPath}`);
   }
-  assert.equal(effectivePermission(rules, "grep", "API_KEY"), "deny", "grep global debe denegarse porque no autoriza por ruta");
-  assert.equal(effectivePermission(rules, "grep", "PRIVATE_TOKEN"), "deny", "grep global no debe exponer coincidencias privadas");
+  for (const query of ["API_KEY", "PRIVATE_TOKEN"]) {
+    assert.equal(effectivePermission(rules, "grep", query), "deny", `grep global debe denegarse: ${query}`);
+  }
   assert.equal(rules.some((rule) => rule.action === "grep" && rule.effect !== "deny"), false,
-    "la política global no debe contener una autorización grep que anule el deny final");
+    "la política global no debe contener una autorización grep activa");
+
+  const hardShellCommands = [
+    "git push origin main",
+    "sudo apt install package",
+    "rm -rf data",
+    "curl https://example.invalid",
+    "wget https://example.invalid",
+  ];
+  for (const agentName of ["tamv-plan", "tamv-build"]) {
+    const agent = config.agents[agentName];
+    assert.ok(agent && Array.isArray(agent.permissions), `${agentName} debe declarar permissions`);
+    const combined = [...rules, ...agent.permissions];
+    for (const command of hardShellCommands) {
+      assert.equal(effectivePermission(combined, "shell", command), "deny",
+        `${agentName} no debe reabrir el comando prohibido: ${command}`);
+    }
+    assert.equal(effectivePermission(combined, "grep", "API_KEY"), "deny", `${agentName} no debe reabrir grep`);
+  }
+
+  const planPermissions = [...rules, ...config.agents["tamv-plan"].permissions];
+  assert.equal(effectivePermission(planPermissions, "edit", ".env"), "deny");
+  assert.equal(effectivePermission(planPermissions, "edit", ".env.local"), "deny");
+  assert.equal(effectivePermission(planPermissions, "edit", ".env.example"), "deny",
+    "tamv-plan debe seguir siendo de solo propuesta, sin edición de plantilla");
+
+  const buildPermissions = [...rules, ...config.agents["tamv-build"].permissions];
+  assert.equal(effectivePermission(buildPermissions, "edit", ".env"), "deny");
+  assert.equal(effectivePermission(buildPermissions, "edit", ".env.local"), "deny");
+  assert.equal(effectivePermission(buildPermissions, "edit", ".env.example"), "ask",
+    "tamv-build puede editar la plantilla solo tras aprobación explícita");
 });
 
 test("el orquestador limita la delegación y se conserva el agente predeterminado", async () => {
@@ -156,6 +302,6 @@ test("el orquestador limita la delegación y se conserva el agente predeterminad
     "el implementador debe seguir estando autorizado");
   assert.equal(effectivePermission(orchestrator, "subagent", "reviewer"), "allow",
     "el revisor debe seguir estando autorizado");
-  const config = await readFile(path.join(root, "opencode.jsonc"), "utf8");
-  assert.match(config, /"default_agent":\s*"tamv-plan"/);
+  const config = await loadProjectConfig();
+  assert.equal(config.default_agent, "tamv-plan");
 });
