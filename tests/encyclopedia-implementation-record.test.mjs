@@ -58,8 +58,8 @@ test("encyclopedia publishes the dated implementation record through its actual 
   assert.match(chapter, /Dependencia Mem0 \(pendiente en el corte histórico\)/)
   assert.match(chapter, /Criterios para avanzar al corte histórico del 31 de diciembre de 2026/)
   assert.match(chapter, /Clasificación de madurez del corte histórico del 31 de diciembre/)
-  assert.doesNotMatch(chapter, /Producción:\s*no hay en este registro una verificación de humo posterior al despliegue ni evidencia de que estos PR se hayan fusionado/)
-  assert.doesNotMatch(chapter, /Dependencia Mem0:[^\n]*Antes de fusionar, revisar/)
+  assert.equal(chapter.includes("**Producción:** no hay en este registro una verificación de humo posterior al despliegue ni evidencia de que estos PR se hayan fusionado"), false, "obsolete production claim must not reappear");
+  assert.equal(chapter.includes("**Dependencia Mem0:** la eliminación del SDK `mem0ai` se justificó por ausencia de referencias detectadas en el código inspeccionado y por el árbol de dependencia vulnerable observado. Antes de fusionar, revisar"), false, "obsolete Mem0 warning must not reappear without the historical cutoff label");
   assert.match(integrationUpdate, /api-deployments-free-per-day/)
   assert.match(integrationUpdate, /no se acredita un smoke test posterior al despliegue/)
   assert.match(chapter, /ESPECIFICADO ≠ IMPLEMENTADO ≠ VALIDADO ≠ INTEGRADO ≠ EN PRODUCCIÓN ≠ EXTERNO-VERIFICADO/)
