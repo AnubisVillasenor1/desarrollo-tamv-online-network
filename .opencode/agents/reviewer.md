@@ -36,27 +36,6 @@ permissions:
   - action: glob
     resource: "*"
     effect: allow
-  - action: grep
-    resource: "*.env"
-    effect: deny
-  - action: grep
-    resource: "*.env.*"
-    effect: deny
-  - action: grep
-    resource: "*.pem"
-    effect: deny
-  - action: grep
-    resource: "*.key"
-    effect: deny
-  - action: grep
-    resource: "secrets/*"
-    effect: deny
-  - action: grep
-    resource: "*/secrets/*"
-    effect: deny
-  - action: grep
-    resource: "**/secrets/**"
-    effect: deny
 ---
 
 # reviewer
