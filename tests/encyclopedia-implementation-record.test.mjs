@@ -1,36 +1,46 @@
 import assert from "node:assert/strict"
 import { readFile } from "node:fs/promises"
 import test from "node:test"
+import { canonicalChapters } from "../lib/encyclopedia/chapter-data.ts"
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8")
 const chapterPath = "18-registro-de-integracion-y-reconciliacion.md"
 const sectionAnchor = "#185-registro-de-implementación-y-ci--31-de-diciembre-de-2026"
 
 test("encyclopedia publishes the dated implementation record through its actual reader catalog", async () => {
-  const [registryText, chapter, encyclopediaIndex, docsIndex, library, readerRoute] = await Promise.all([
+  const [registryText, chapter, encyclopediaIndex, docsIndex, library, readerRoute, sitemap] = await Promise.all([
     read("../docs/encyclopedia/evidence/chapter-registry.json"),
     read("../docs/encyclopedia/18-registro-de-integracion-y-reconciliacion.md"),
     read("../docs/encyclopedia/README.md"),
     read("../docs/README.md"),
     read("../components/encyclopedia/encyclopedia-library.tsx"),
     read("../app/enciclopedia/[slug]/page.tsx"),
+    read("../app/sitemap.ts"),
   ])
   const registry = JSON.parse(registryText)
   const chapter18 = registry.canonical.find((entry) => entry.number === "18")
 
   assert.equal(chapter18?.file, chapterPath)
-  const chapterLink = library.split("\n").find((line) => line.includes('id: "18"') && line.includes('href: "' + chapterPath + '"'))
-  assert.ok(chapterLink, "reader catalog must point chapter 18 to the canonical file")
-  const routeChapter = readerRoute.split("\n").find((line) => line.includes('id: "18"') && line.includes('file: "' + chapterPath + '"'))
-  assert.ok(routeChapter, "dynamic reader route must independently point chapter 18 to the canonical file")
-  assert.match(encyclopediaIndex, /two independent lists|dos listas independientes/i)
+  assert.equal(canonicalChapters.length, registry.canonicalCount)
+  assert.deepEqual(
+    canonicalChapters.map(({ id, file, title }) => ({ number: id, file, title })),
+    registry.canonical.map(({ number, file, title }) => ({ number, file, title })),
+    "reader, library and sitemap metadata must derive IDs, files and Spanish titles from the canonical registry",
+  )
+  assert.equal(canonicalChapters.find((entry) => entry.id === "18")?.slug, "18-registro-integracion")
+  assert.match(library, /canonicalChapters\\.map/)
+  assert.match(readerRoute, /canonicalChapters as chapters/)
+  assert.match(sitemap, /canonicalChapters\\.map/)
+  assert.doesNotMatch(library, /export const chapters: Chapter\\[\\] = \\[/)
+  assert.doesNotMatch(readerRoute, /const chapters: Chapter\\[\\] = \\[/)
+
 
   assert.match(chapter, /## 18.5 Registro de implementación y CI — 31 de diciembre de 2026/)
   assert.ok(docsIndex.includes(chapterPath + sectionAnchor), "docs index must point to the generated 18.5 anchor")
   assert.ok(encyclopediaIndex.includes(chapterPath + sectionAnchor), "encyclopedia index must point to the generated 18.5 anchor")
   assert.ok(encyclopediaIndex.includes("components/encyclopedia/encyclopedia-library.tsx"))
   assert.ok(encyclopediaIndex.includes("app/enciclopedia/[slug]/page.tsx"))
-  assert.doesNotMatch(encyclopediaIndex, /El lector de la enciclopedia obtiene el capítulo desde el registro canónico/)
+  assert.match(encyclopediaIndex, /fuente de verdad para el lector, el buscador y el sitemap/i)
 
   const historicalRows = chapter.split("### Cambios registrados")[1].split("### Evidencia de CI")[0]
   const historicalStatus = new Map([
