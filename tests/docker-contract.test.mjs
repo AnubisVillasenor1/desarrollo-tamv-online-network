@@ -92,3 +92,17 @@ test("compose documents that the Postgres password must be URL-safe", () => {
   assert.match(compose, /openssl rand -hex/);
   assert.match(compose, /sin \/ # \? @ : % ni espacios/);
 });
+
+test("LATIDO-G provisions the runtime user as a system account without creating a home", () => {
+  const runtimeStage = latidoDockerfile.slice(latidoDockerfile.indexOf("FROM base AS runtime\n"));
+  const useradd = runtimeStage.match(/\buseradd ([^\r\n\\]+)\blatido\s*\\/);
+  assert.ok(useradd, "the runtime stage must provision the latido account");
+  const options = useradd[1].trim().split(/\s+/);
+  assert.ok(options.includes("--system"));
+  assert.ok(options.includes("--no-create-home"));
+  for (const [flag, value] of [["--uid", "10001"], ["--gid", "latido"]]) {
+    const index = options.indexOf(flag);
+    assert.ok(index >= 0, "missing " + flag);
+    assert.equal(options[index + 1], value);
+  }
+});

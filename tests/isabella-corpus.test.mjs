@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { buildCorpus, splitDocumentSections } from "../scripts/build-isabella-corpus.mjs";
@@ -58,4 +59,22 @@ test("ORION aplica el filtro de etiquetas y reporta el tamaño real del conjunto
   const result = searchCorpus(corpus, { query: "gobernanza", tags: ["seguridad"] });
   assert.equal(result.searchedDocuments, 1);
   assert.deepEqual(result.artifacts.map((artifact) => artifact.artifactId), ["doc:security"]);
+});
+
+test("el corpus versionado conserva las secciones actuales del README y la presentación", () => {
+  const committed = JSON.parse(readFileSync(new URL("../data/isabella/corpus.json", import.meta.url), "utf8"));
+  const regenerated = buildCorpus();
+  for (const path of ["README.md", "docs/presentation/tamv-executive-brief.md"]) {
+    const manifest = regenerated.sourceManifest.find((source) => source.path === path);
+    const sections = regenerated.documents.filter((document) => document.path === path);
+    assert.ok(manifest && sections.length > 0, `la fuente debe estar indexada: ${path}`);
+    assert.deepEqual(committed.sourceManifest.filter((source) => source.path === path), [manifest], path);
+    const indexed = committed.documents.filter((document) => document.path === path);
+    assert.deepEqual(indexed.map(({ id }) => id), sections.map(({ id }) => id), path);
+    for (const [index, section] of indexed.entries()) {
+      const contentHash = createHash("sha256").update(section.text, "utf8").digest("hex");
+      assert.equal(section.sha256, contentHash, section.id);
+      assert.equal(contentHash, sections[index].sha256, section.id);
+    }
+  }
 });
